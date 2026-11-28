@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-28 sobre main `5e80869`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-28 sobre main `a333385`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -31,9 +31,9 @@ La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara q
 | R       | reducción de moteado de la presentación                                                                            | 313              |
 | G, P, S | conversión de barrido con la TGC (`TGC_BANDS` = 8) y los grises, persistencia de la misma geometría y presentación | 10, 80, 432, 438 |
 
-Fuera del grafo: el cine y la línea M guardan y devuelven cuadros sin lecturas GPU → CPU (decisión 80); el cine guarda la
-envolvente en R16F y el color en RG32F (decisión 254). A0 y A1 se reutilizan mientras sus entradas no cambien
-(decisión 256).
+Fuera del grafo, el cine y la línea M guardan y devuelven cuadros sin lecturas GPU → CPU (80). El cine guarda envolvente R16F y color RG32F (254).
+Con el cine congelado, A/B alterna dos cuadros adquiridos y conserva sus cursores y corte (459).
+A0 y A1 se reutilizan mientras sus entradas no cambien (256).
 
 Con atlas, B y A0 se ejecutan en etapas (B: clasificación, elevación, gradiente y eco) con SwiftShader o un renderer no
 identificable, para que el JIT de la CI compile cada una, y con s0028 en cualquier GPU (decisión 406). Solo la otra persona
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `5e80869` el 2026-11-28 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `a333385` el 2026-11-28 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -85,11 +85,11 @@ Las siete E2E Metal de RM pasan. La no-regresión estricta por estado no pasa en
 la corrección, condicionado a check y CI del commit final. La puerta original sigue fallida;
 no se repite rendimiento ni se presenta como una mejora visible del aspecto general.
 
-## Ventanas de la otra persona (decisiones 335 y 336)
+## Ventanas de inicio
 
-La hepatorrenal entra entre costillas con hígado y riñón longitudinal juntos (335); tres poses nuevas y cinco conservadas en las ocho
-tarjetas (336). Solo cambia la adquisición. Pares registrados en [image-visible-65](../evidence/INDEX.md#image-visible-65-paired) e
-[image-views-66](../evidence/INDEX.md#image-views-66-paired).
+La hepatorrenal entra entre costillas con hígado y riñón longitudinal juntos (335); tres poses nuevas y cinco conservadas en las ocho tarjetas (336). Solo cambia la adquisición.
+Pares registrados en [image-visible-65](../evidence/INDEX.md#image-visible-65-paired) e [image-views-66](../evidence/INDEX.md#image-views-66-paired).
+El banco offline hepatorrenal de s0028 empareja modo B y corte GLSL durante el abanico (457), con una lámina por comparación (458).
 
 ## Rejilla vascular nativa (decisión338)
 

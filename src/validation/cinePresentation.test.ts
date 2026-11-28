@@ -12,7 +12,9 @@ function mount() {
   vi.stubGlobal('document', { activeElement: null });
   const slider = new FakeElement('input'),
     label = new FakeElement('span'),
-    bar = new FakeElement('div');
+    bar = new FakeElement('div'),
+    mark = new FakeElement('button'),
+    compare = new FakeElement('button');
   Reflect.set(bar, 'contains', () => false);
   const host = new EventTarget();
   const frames = [
@@ -46,13 +48,16 @@ function mount() {
     slider: slider as unknown as HTMLInputElement,
     label: label as unknown as HTMLElement,
     bar: bar as unknown as HTMLElement,
+    mark: mark as unknown as HTMLButtonElement,
+    compare: compare as unknown as HTMLButtonElement,
+    status: new FakeElement('div') as unknown as HTMLElement,
     freezeButton: new FakeElement('button') as unknown as HTMLElement,
     host: host as unknown as HTMLElement,
     getSim: () => ({ renderer }) as unknown as Simulator,
     store,
   });
   store.set({ frozen: true });
-  return { cine, slider, label, renderer, store, host, events, frames };
+  return { cine, slider, label, renderer, store, host, events, frames, mark, compare };
 }
 
 it('presents the chosen historical acquisition and its trace cursor in the input event without another GPU loop', () => {
@@ -91,4 +96,20 @@ it('applies wheel and keyboard history selection immediately and ignores history
   host.dispatchEvent(wheel);
   expect(renderer.showCine).toHaveBeenCalledTimes(calls);
   expect(cine.cursorT()).toBeNull();
+});
+
+it('reuses the latest alternative frame and resets the comparison when marking A again', () => {
+  const { slider, mark, compare, renderer, label, frames } = mount();
+  mark.dispatch('click');
+  expect(compare.disabled).toBe(true);
+  slider.value = '1';
+  slider.dispatch('input');
+  compare.dispatch('click');
+  expect(renderer.cineShownFrame).toBe(frames[2]);
+  expect(label.textContent).toBe('A · 0,00 s');
+  compare.dispatch('click');
+  expect(renderer.cineShownFrame).toBe(frames[1]);
+  mark.dispatch('click');
+  expect(compare.disabled).toBe(true);
+  expect(label.textContent).toBe('A · −0,50 s');
 });

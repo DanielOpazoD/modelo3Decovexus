@@ -69,6 +69,37 @@ El contrato por ventana continúa en `docs/anatomy/vexus-window-acceptance.md`.
 Las notas internas y los tests no sustituyen reconocimiento/adquisición por
 ultrasonografistas ni validación educativa.
 
+## Barrido reproducible de la hepatorrenal de s0028
+
+En la primera ronda de un defecto ligado a movimiento, compila y sirve base y candidata. El mismo comando repite la maniobra
+en ambas con la pose de la tarjeta en la candidata. Revisa `comparacion.png`, localiza dónde aparece el defecto y prueba la causa
+en ese plano antes de ejecutar la batería amplia. Anota la comparación que decide el cambio.
+
+```sh
+tools/workspace/turno.sh node --import tsx tools/fidelity/hepatorenalSweep.ts --base-url http://127.0.0.1:6601 --url http://127.0.0.1:6600 --out /tmp/vexus-pareado
+```
+
+La lámina toma inicio, máxima inspiración y el abanico posterior hacia el lado opuesto. El emparejado comprueba reloj, pose y
+mandos. El marco de contacto y la excursión resultante se observan en cada versión. Si el cambio es la pose de la tarjeta, ejecuta
+cada build con su pose de partida y compara las figuras por fase y mandos.
+
+Con el build de producción servido en una preview local, la herramienta reproduce un ciclo de respiración profunda en el
+adulto sano con dos abanicos de ±5°. Guarda diez cuadros de modo B, su corte de tejidos consultado en la GPU en el mismo
+plano y un `barrido.json` con la pose efectiva, el reloj y los ajustes. Se inspira en la inspección sincronizada por episodios
+de [3D World Simulator](https://github.com/jwang771/3d-world-simulator/blob/e17a08a20ce91561cfac6052410301c48a7a5456/docs/guide.md#step-3-calibrate-and-inspect-in-the-browser).
+
+```sh
+tools/workspace/turno.sh node --import tsx tools/fidelity/hepatorenalSweep.ts --url http://127.0.0.1:6600 --out /tmp/vexus-barrido
+```
+
+La pose de referencia es la de la tarjeta. Para aislar un cambio de anatomía entre dos builds, pasa a ambos el mismo
+`--pose` con un JSON que contenga `z` y `lift` en mm y `phi`, `yaw`, `rock` y `tilt` en radianes. Se puede extraer la pose de una
+captura previa con `jq .pose /tmp/vexus-barrido/barrido.json`. Compara los mismos índices y revisa juntos el contorno, el seno
+y la sombra. El mapa contiene etiquetas del modelo. La consulta síncrona del banco está fuera del bucle de la aplicación.
+
+En la aplicación, congela una exploración, selecciona un cuadro y pulsa **Marcar A**. Recorre el cine hasta otro plano y alterna
+con **Ver A** y **Ver B**. El corte y el cursor de las tiras usan el cuadro que se presenta. Las marcas pertenecen a ese cine.
+
 ## Referencia externa y siguiente secuencia
 
 El usuario acepta continuar con el convexo **genérico de 3,5 MHz**, no con una

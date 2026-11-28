@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { WINDOW_GROUPS } from '../src/app/windowGroups';
-import { bootWithoutErrors, budget, checkAfterEach, withinFrames } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, withinFrames, withinSimSeconds } from './support';
 
 checkAfterEach();
 
@@ -72,23 +72,31 @@ async function textContrast(page: Page) {
         .map((v) => v / 255)
         .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
         .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-    return ['.brand', '#case-select', '.tab.active', '#mode-b', '.disclaimer', '#cine-time', '#hud-tl span', '#hud-tr span'].map(
-      (selector) => {
-        const element = document.querySelector<HTMLElement>(selector)!;
-        const ancestors: HTMLElement[] = [];
-        for (let node: HTMLElement | null = element; node; node = node.parentElement) ancestors.unshift(node);
-        let background = [255, 255, 255];
-        for (const node of ancestors) {
-          // El lienzo es un hermano bajo los avisos: el peor eco posible es blanco,
-          // aunque el fondo CSS del centro sea negro. No fingir contraste con ese negro.
-          if (node.id === 'sector-wrap') background = [255, 255, 255];
-          background = over(rgba(getComputedStyle(node).backgroundColor), background);
-        }
-        const color = over(rgba(getComputedStyle(element).color), background);
-        const [hi, lo] = [luminance(color), luminance(background)].sort((a, b) => b - a);
-        return { selector, contrast: (hi + 0.05) / (lo + 0.05), backgroundLuminance: luminance(background) };
-      },
-    );
+    return [
+      '.brand',
+      '#case-select',
+      '.tab.active',
+      '#mode-b',
+      '.disclaimer',
+      '#cine-time',
+      '#cine-mark',
+      '#hud-tl span',
+      '#hud-tr span',
+    ].map((selector) => {
+      const element = document.querySelector<HTMLElement>(selector)!;
+      const ancestors: HTMLElement[] = [];
+      for (let node: HTMLElement | null = element; node; node = node.parentElement) ancestors.unshift(node);
+      let background = [255, 255, 255];
+      for (const node of ancestors) {
+        // El lienzo es un hermano bajo los avisos: el peor eco posible es blanco,
+        // aunque el fondo CSS del centro sea negro. No fingir contraste con ese negro.
+        if (node.id === 'sector-wrap') background = [255, 255, 255];
+        background = over(rgba(getComputedStyle(node).backgroundColor), background);
+      }
+      const color = over(rgba(getComputedStyle(element).color), background);
+      const [hi, lo] = [luminance(color), luminance(background)].sort((a, b) => b - a);
+      return { selector, contrast: (hi + 0.05) / (lo + 0.05), backgroundLuminance: luminance(background) };
+    });
   });
 }
 
@@ -104,6 +112,9 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
   const evidence: unknown[] = [];
   try {
+    await withinSimSeconds(page, 1.5, 'dos cuadros para revisar el cine con teclado', () =>
+      page.evaluate(() => window.__vexusTest!.sim().renderer.cineCount >= 2 || 'cine aún incompleto'),
+    );
     await page.locator('#freeze').click();
     await expect(page.locator('#cine-bar')).toBeVisible();
     const frozen = await acquired(page);
@@ -142,6 +153,9 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
         await page.locator('#overlay').press('Tab');
         await expect(page.locator('#cine')).toBeFocused();
         await page.locator('#cine').press('Tab');
+        await expect(page.locator('#cine-mark')).toBeFocused();
+        await expect(page.locator('#cine-compare')).toBeDisabled();
+        await page.locator('#cine-mark').press('Tab');
         await expect(page.locator('#mode-b')).toBeFocused();
         expect(await cases.locator('option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value))).toEqual(
           expect.arrayContaining(['normal-adult', 'severe-congestion']),

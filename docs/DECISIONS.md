@@ -12901,3 +12901,27 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** Si la captura supera calidad y las fases quedan sin resolver, Medir orienta sobre filtro, escala y recaptura.
 **Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
 **Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
+
+## 457. La revisión hepatorrenal reproduce un barrido y alinea las dos lecturas
+
+**Contexto.** Un cuadro central en apnea puede ocultar un contorno que se deforma al abanicar o en inspiración profunda.
+**Opciones.** Capturas independientes o una maniobra con reloj, sonda y receptor reproducibles.
+**Decisión.** Reproducir offline dos abanicos de ±5° durante un ciclo profundo y tomar modo B y tejido GLSL del mismo cuadro.
+**Consecuencias.** El barrido permite localizar el defecto por fase y pose. La herramienta lee una preview de la aplicación.
+**Verificación.** Diez pares por versión a 14 cm. Dos ejecuciones del candidato renal dieron 20 PNG iguales en Metal.
+
+## 458. La maniobra pareada es la primera revisión de un defecto en movimiento
+
+**Contexto.** La captura central puede aprobar y ocultar el defecto en otra fase o al abanicar.
+**Opciones.** Revisar capturas sueltas o reproducir los mismos mandos, tiempos y poses en ambas versiones.
+**Decisión.** `--base-url` repite el barrido con la misma pose de referencia y produce una lámina de tres momentos.
+**Consecuencias.** La lámina y una cifra orientan la prueba focalizada. Un defecto fijo sigue pidiendo el par de cuadros.
+**Verificación.** Dos builds del piloto y emparejado de los diez cuadros. La lámina muestra modo B y corte candidato.
+
+## 459. El alumno alterna dos cuadros de su propia exploración
+
+**Contexto.** Con el deslizador resulta difícil volver a dos planos y ver qué cambió al mover la sonda.
+**Opciones.** Dos imágenes simultáneas o reutilizar el cuadro presentado con un marcador y el último plano alternativo.
+**Decisión.** Marcar A y alternar con B desde el cine congelado. El corte, los ajustes y los cursores siguen al cuadro adquirido.
+**Consecuencias.** Las marcas se reinician al salir del cine, cambiar de caso o sustituir el renderizador.
+**Verificación.** E2E con teclado, dos poses, correspondencia del corte y cambio de paciente en modo alumno.

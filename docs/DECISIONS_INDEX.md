@@ -460,3 +460,6 @@ Generado por `npm run docs:index` — no editar a mano.
 | [454](DECISIONS.md#L12880) | La prueba del filtro Color adquiere fases respiratorias comparables | vigente |
 | [455](DECISIONS.md#L12888) | La traza y la calidad comparten el espectro de la captura PW | vigente |
 | [456](DECISIONS.md#L12897) | Medir guía la recaptura cuando las fases renales quedan sin resolver | vigente |
+| [457](DECISIONS.md#L12905) | La revisión hepatorrenal reproduce un barrido y alinea las dos lecturas | vigente |
+| [458](DECISIONS.md#L12913) | La maniobra pareada es la primera revisión de un defecto en movimiento | vigente |
+| [459](DECISIONS.md#L12921) | El alumno alterna dos cuadros de su propia exploración | vigente |
