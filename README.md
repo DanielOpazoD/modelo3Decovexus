@@ -94,7 +94,8 @@ Torso 3D.
   imagen centra la caja), `P` PW (clic coloca la puerta), `Espacio` congela, `H` oculta el carril izquierdo, `[ ]`
   profundidad, `− +` ganancia, `Esc` cancela una herramienta y el calibre a medio poner (la medida anterior sigue).
 - **Cine** (`src/ui/controllers/cine.ts`): con la imagen congelada, el deslizador bajo la imagen, `← →` (Inicio y Fin)
-  y la rueda sobre la imagen recorren los últimos 6 s de cuadros; el cursor del ECG marca el cuadro mostrado, el HUD
+  y la rueda sobre la imagen recorren los últimos 6 s de cuadros. **Marcar A** fija el cuadro actual. Recorre el cine para elegir
+  el segundo y alterna con **Ver A** y **Ver B**. El cursor del ECG marca el cuadro mostrado, el HUD
   rotula sus ajustes (profundidad, ganancia, RD, THI, CX, RM y color) y el calibrador mide sobre él: su primer punto
   congela la imagen y, si el cuadro cambia antes del segundo, el calibre vuelve a empezar. En Medir, «VCI modo M»: con
   la franja congelada, dos calibres de pared a pared (diámetro máximo y mínimo) dan la colapsabilidad. Cada control

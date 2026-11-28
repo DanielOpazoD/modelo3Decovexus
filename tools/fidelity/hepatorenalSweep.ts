@@ -1,12 +1,12 @@
 /** Reproduce un ciclo de exploración en el simulador y lee el modo B y el corte del mismo cuadro. */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parseArgs } from 'node:util';
-import { chromium } from '@playwright/test';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { chromium, type Browser } from '@playwright/test';
 import { Tissue } from '../../src/anatomy/tissues';
 import type { ProbePose, Transducer } from '../../src/probe/probe';
 import { pixelToBeam, type SectorLayout } from '../../src/ultrasound/sectorGeometry';
-import { encodeBMode } from './captureBMode';
+import { encodeBMode, encodeRgba } from './captureBMode';
 
 const renalTissues = new Set<number>([Tissue.RenalCortex, Tissue.RenalMedulla, Tissue.RenalSinus, Tissue.RenalPelvis]);
 
@@ -72,6 +72,8 @@ function captureSweep({ center, build }: { center: ProbePose | null; build: stri
     )
       throw new Error('El cuadro presentado no corresponde a la maniobra');
     const { width, height, gray } = renderer.readDisplay();
+    const layout = { ...renderer.display };
+    if (width !== layout.width || height !== layout.height) throw new Error('El mapa y la imagen no comparten cuadro');
     if (!gray.some((value) => value > 0)) throw new Error('Cuadro ecográfico vacío');
     const { frame: probe, pose: acquiredPose, compression, sample, transducer } = shown.anatomy;
     const columns = 96,
@@ -109,7 +111,7 @@ function captureSweep({ center, build }: { center: ProbePose | null; build: stri
       resp: sample.resp,
       transducer,
       bmode: shown.bmode,
-      layout: { ...renderer.display },
+      layout,
       image: { width, height, bytes: bModeBytes },
       map: { width: columns, height: rows, bytes: tissueBytes },
     });
@@ -135,36 +137,36 @@ function projectMap(layout: SectorLayout, tr: Transducer, depth: number, map: { 
   return { image, renalCells };
 }
 
-const { values } = parseArgs({
-  options: { url: { type: 'string', default: 'http://127.0.0.1:6600' }, out: { type: 'string' }, pose: { type: 'string' } },
-});
-if (!values.out) throw new Error('Indica --out con un directorio nuevo');
-const out = resolve(values.out);
-const url = new URL(values.url);
-if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw new Error('El barrido usa una preview local');
-const response = await fetch(new URL('/vexus-build.json', url));
-if (!response.ok) throw new Error('La preview no tiene información de compilación');
-const info = (await response.json()) as { source?: { commit?: string } };
-const build = info.source?.commit;
-if (!build || !/^[a-f0-9]{40}$/.test(build)) throw new Error('Identidad de la compilación inválida');
-url.searchParams.set('e2e', 'app');
-url.searchParams.set('abdomen', 's0028');
-const center = values.pose ? readPose(values.pose) : null;
-const args = process.platform === 'darwin' ? ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] : ['--enable-gpu'];
-const browser = await chromium.launch({ args });
-try {
+type Episode = ReturnType<typeof captureSweep>;
+type Frame = Episode['frames'][number];
+
+async function acquire(browser: Browser, address: string, center: ProbePose | null): Promise<Episode> {
+  const url = new URL(address);
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw new Error('El barrido usa una preview local');
+  const response = await fetch(new URL('/vexus-build.json', url), { redirect: 'error' });
+  if (!response.ok) throw new Error('La preview no tiene información de compilación');
+  const info = (await response.json()) as { source?: { commit?: string } };
+  const build = info.source?.commit;
+  if (!build || !/^[a-f0-9]{40}$/.test(build)) throw new Error('Identidad de la compilación inválida');
+  url.searchParams.set('e2e', 'app');
+  url.searchParams.set('abdomen', 's0028');
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(url.href);
-  await page.waitForFunction(() => Boolean(window.__vexusTest?.sim().renderer.displayedFrame), undefined, { timeout: 90_000 });
-  await page.locator('[data-window="hepatorenal"]').click();
-  const { frames, ...episode } = await page.evaluate(captureSweep, { build, center });
-  if (errors.length) throw new Error(errors.join('\n'));
-  mkdirSync(out);
+  try {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(url.href);
+    await page.waitForFunction(() => Boolean(window.__vexusTest?.sim().renderer.displayedFrame), undefined, { timeout: 90_000 });
+    await page.locator('[data-window="hepatorenal"]').click();
+    const episode = await page.evaluate(captureSweep, { build, center });
+    if (errors.length) throw new Error(errors.join('\n'));
+    return episode;
+  } finally {
+    await page.close();
+  }
+}
+
+function saveEpisode(out: string, { frames, ...episode }: Episode) {
   const acquisitions = frames.map(({ image, map, ...state }, index) => {
-    if (image.width !== state.layout.width || image.height !== state.layout.height)
-      throw new Error('El mapa y la imagen no comparten cuadro');
     const stem = String(index).padStart(2, '0');
     const b = stem + '-b.png',
       anatomy = stem + '-anatomia.png';
@@ -174,7 +176,115 @@ try {
     return { ...state, image: b, anatomy, renalCells: projected.renalCells };
   });
   writeFileSync(join(out, 'barrido.json'), JSON.stringify({ ...episode, acquisitions }, null, 2) + '\n');
-  console.log(`${acquisitions.length} adquisiciones emparejadas de ${build.slice(0, 7)} en ${out}`);
+  console.log(`${acquisitions.length} adquisiciones emparejadas de ${episode.build.slice(0, 7)} en ${out}`);
+}
+
+function matchEpisodes(base: Episode, candidate: Episode): void {
+  if (base.caseId !== candidate.caseId || base.seed !== candidate.seed || base.initialRespiration !== candidate.initialRespiration)
+    throw new Error('Los barridos parten de pacientes o condiciones distintas');
+  if (base.frames.length !== candidate.frames.length) throw new Error('Los barridos duran distinto');
+  // Se emparejan entradas. Un cambio del contacto o de la excursión puede cambiar el marco efectivo y el diafragma.
+  const fields = ['n', 'step', 'time', 'pose', 'bmode', 'transducer', 'layout'] as const;
+  for (const [i, a] of base.frames.entries()) {
+    const b = candidate.frames[i];
+    const field = fields.find((key) => !isDeepStrictEqual(a[key], b[key]));
+    if (field) throw new Error(`No se pueden emparejar los cuadros ${i + 1}. Difiere ${field}`);
+  }
+}
+
+const palette = new Map<number, [number, number, number]>([
+  [Tissue.Liver, [76, 148, 116]],
+  [Tissue.RenalCortex, [48, 153, 201]],
+  [Tissue.RenalMedulla, [85, 114, 191]],
+  [Tissue.RenalSinus, [126, 211, 220]],
+  [Tissue.ColonicContents, [183, 122, 185]],
+  [Tissue.Bone, [224, 176, 87]],
+  [Tissue.Vertebra, [224, 176, 87]],
+]);
+
+function comparisonImage(frame: Frame, cut = false): string {
+  const { layout, bmode, transducer, image } = frame;
+  const bottom = Math.ceil(layout.apexY + layout.scale * (transducer.curvatureRadius + bmode.depthMm)) + 5;
+  const height = Math.min(image.height, bottom);
+  const gray = Buffer.from(image.bytes, 'base64').subarray(0, image.width * height);
+  if (!cut) return encodeBMode(image.width, height, gray).toString('base64');
+  const labels = projectMap(layout, transducer, bmode.depthMm, frame.map).image;
+  const rgba = Buffer.alloc(gray.length * 4);
+  for (let i = 0; i < gray.length; i++) {
+    const color = palette.get(labels[i]);
+    for (let c = 0; c < 3; c++) rgba[4 * i + c] = color ? 0.6 * color[c] + 0.4 * gray[i] : 0.45 * gray[i];
+    rgba[4 * i + 3] = 255;
+  }
+  return encodeRgba(image.width, height, rgba).toString('base64');
+}
+
+async function saveComparison(browser: Browser, out: string, base: Episode, candidate: Episode) {
+  const frames = candidate.frames;
+  const excursion = (i: number) => Math.max(base.frames[i].resp.diaphragmCaudalMm, frames[i].resp.diaphragmCaudalMm);
+  let peak = 1;
+  for (let i = 2; i < frames.length - 1; i++) if (excursion(i) > excursion(peak)) peak = i;
+  let opposite = Math.min(frames.length - 1, peak + 1);
+  for (let i = opposite + 1; i < frames.length; i++) if (frames[i].rockDeg > frames[opposite].rockDeg) opposite = i;
+  const selected = [0, peak, opposite];
+  const number = (n: number, decimals: number) => n.toFixed(decimals).replace('.', ',').replace('-', '−');
+  const captions = selected.map((i) => {
+    const a = base.frames[i],
+      b = frames[i];
+    const d0 = number(a.resp.diaphragmCaudalMm, 1),
+      d1 = number(b.resp.diaphragmCaudalMm, 1);
+    return `<strong>${number(b.time - frames[0].time, 2)} s · abanico ${number(b.rockDeg, 1)}°</strong><small>Diafragma ${d0 === d1 ? d1 : `${d0} → ${d1}`} mm</small>`;
+  });
+  const rows = [
+    { name: `Base · ${base.build.slice(0, 7)}`, frames: base.frames, cut: false },
+    { name: `Candidata · ${candidate.build.slice(0, 7)}`, frames, cut: false },
+    { name: 'Corte candidato', frames, cut: true },
+  ];
+  const contents = rows
+    .map(({ name, frames, cut }) => [
+      `<strong>${name}</strong>`,
+      ...selected.map((i) => `<img alt="${name}, cuadro ${i + 1}" src="data:image/png;base64,${comparisonImage(frames[i], cut)}">`),
+    ])
+    .flat();
+  const page = await browser.newPage({ viewport: { width: 1300, height: 1040 } });
+  try {
+    await page.setContent(`<!doctype html><html lang="es"><meta charset="utf-8"><style>
+    body {margin:0;background:#edf1f3;color:#172830;font:16px system-ui,sans-serif}
+    main {box-sizing:border-box;padding:24px;width:1300px}
+    h1 {margin:0;font-size:30px} p {margin:6px 0 16px;color:#3d5562}
+    .grid {display:grid;grid-template-columns:108px repeat(3,minmax(0,1fr));gap:12px;align-items:center}
+    img {width:100%;display:block;background:#000} small {display:block;color:#3d5562}
+    </style><main><h1>Barrido hepatorrenal de s0028</h1>
+    <p>Modo B a ${frames[0].bmode.depthMm} mm · mismo reloj, pose y mandos</p>
+    <div class="grid"><div></div>${captions.map((caption) => `<div>${caption}</div>`).join('')}${contents.join('')}</div>
+    <p>Hígado en verde · corteza y médula en azul · seno en cian · hueso en amarillo · contenido colónico en violeta</p></main></html>`);
+    await page.locator('img').evaluateAll((images) => Promise.all(images.map((img) => (img as HTMLImageElement).decode())));
+    await page.locator('main').screenshot({ path: join(out, 'comparacion.png') });
+  } finally {
+    await page.close();
+  }
+  console.log(`Lámina de ${selected.length} momentos de ${frames.length} cuadros emparejados en ${out}`);
+}
+
+const { values } = parseArgs({
+  options: {
+    url: { type: 'string', default: 'http://127.0.0.1:6600' },
+    'base-url': { type: 'string' },
+    out: { type: 'string' },
+    pose: { type: 'string' },
+  },
+});
+if (!values.out) throw new Error('Indica --out con un directorio nuevo');
+const out = resolve(values.out);
+const center = values.pose ? readPose(values.pose) : null;
+const args = process.platform === 'darwin' ? ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] : ['--enable-gpu'];
+const browser = await chromium.launch({ args });
+try {
+  const candidate = await acquire(browser, values.url, center);
+  const base = values['base-url'] ? await acquire(browser, values['base-url'], center ?? candidate.pose) : null;
+  if (base) matchEpisodes(base, candidate);
+  mkdirSync(out);
+  if (base) await saveComparison(browser, out, base, candidate);
+  else saveEpisode(out, candidate);
 } finally {
   await browser.close();
 }

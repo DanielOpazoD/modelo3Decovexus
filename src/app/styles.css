@@ -671,8 +671,10 @@ button.secondary {
 }
 /* cine (decisión 80): deslizador bajo la imagen con la imagen congelada; el aviso y el HUD de abajo le dejan sitio */
 .cine-bar {
+  --panel-2: #19242e;
+  --panel-3: #293846;
   bottom: 8px;
-  width: min(420px, 60%);
+  width: min(520px, 96%);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -683,11 +685,11 @@ button.secondary {
 }
 .cine-bar input {
   flex: 1;
+  min-width: 0;
   accent-color: var(--accent);
 }
 .cine-bar span {
-  min-width: 56px;
-  text-align: right;
+  min-width: 90px;
 }
 .app.frozen .disclaimer,
 .app.frozen .hud-br {
@@ -1431,10 +1433,6 @@ button.mode.active {
     transform: none;
     width: 100%;
     max-width: 420px;
-  }
-  .cine-bar input {
-    min-width: 0;
-    width: 0;
   }
   .banner {
     max-width: calc(100% - 24px);

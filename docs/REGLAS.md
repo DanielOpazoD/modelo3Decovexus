@@ -54,8 +54,9 @@ SwiftShader. Los autoimpuestos (bundle, descarga, memoria) se suben solo declara
 - `docs/estado/` es la verdad vigente y se actualiza en el mismo PR. `docs/DECISIONS.md` y `docs/CONTINUIDAD.md` son archivo: no
   hace falta leerlos para trabajar.
 - Una decisión nueva ocupa diez líneas como máximo, con la plantilla de `CONTRIBUTING.md`.
-- La evidencia de un PR es la lámina de antes y después y la cifra clave. No se producen manifiestos con hash, recibos, cierres
-  seriales ni verificadores de verificadores, salvo que el responsable los pida.
+- La evidencia es una lámina de antes y después y la cifra clave. Para un defecto que aparece al mover la sonda o respirar,
+  empareja una maniobra en la ventana afectada y revísala antes de lanzar la batería amplia. Para un defecto fijo basta un par de
+  cuadros. Conserva solo la evidencia que discrimina la causa (458).
 - Un intento fallido se registra en una línea («se probó X, falló por Y»). No se conservan carpetas de negativos.
 
 ## Lo que no cambia

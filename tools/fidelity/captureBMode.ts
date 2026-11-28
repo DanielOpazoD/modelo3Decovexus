@@ -5,6 +5,10 @@ import type { Page } from '@playwright/test';
 const { PNG } = createRequire(import.meta.url)('playwright-core/lib/utilsBundle') as {
   PNG: { sync: { write: (image: { width: number; height: number; data: Buffer }) => Buffer } };
 };
+export function encodeRgba(width: number, height: number, data: Buffer): Buffer {
+  return PNG.sync.write({ width, height, data });
+}
+
 export function encodeBMode(width: number, height: number, gray: ArrayLike<number>): Buffer {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || gray.length !== width * height)
     throw new Error('Dimensiones de B-mode inválidas');
@@ -15,7 +19,7 @@ export function encodeBMode(width: number, height: number, gray: ArrayLike<numbe
     data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = v;
     data[i * 4 + 3] = 255;
   }
-  return PNG.sync.write({ width, height, data });
+  return encodeRgba(width, height, data);
 }
 /** Requiere la imagen realmente congelada y sin color; exporta filas tal como readDisplay las presenta. */
 export async function captureBMode(page: Page, path: string): Promise<void> {
