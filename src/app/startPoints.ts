@@ -193,7 +193,7 @@ export const START_POINTS: readonly StartPoint[] = [
     yaw: 0.123,
     rock: -0.219,
     tilt: 0.275,
-    hint: 'Bazo y riñón izquierdo en coronal desde la línea axilar posterior izquierda, entre costillas. Compara el bazo con la corteza renal y busca la interfase esplenorrenal; la espiración profunda baja el riñón.',
+    hint: 'Bazo y riñón izquierdo en coronal desde la línea axilar posterior izquierda, entre costillas. Compara el bazo con la corteza renal y busca la interfase esplenorrenal. La inspiración profunda puede bajar el riñón.',
   },
   {
     // Decisión 411: sagital paramediano izquierdo en el epigastrio, por debajo de la subxifoidea; búsqueda sobre la anatomía fija de s0028.
@@ -372,8 +372,8 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // Decisión 383 (valoración del responsable): el riñón pasa de 66 a 82 mm en el plano, sale el duodeno y queda una costilla
   // en el borde en vez de dos cruzando el campo. El colon sigue a un lado: con hígado como ventana no hay pose que lo evite.
   hepatorenal: { phi: 3.2, z: -95, yaw: -0.8, rock: -0.188, tilt: -0.281 },
-  // Decisión 408: bazo craneal en el campo cercano y riñón izquierdo debajo, con la interfase; búsqueda con su hito en s0028Windows.
-  splenorenal: { phi: -0.2, z: -70, yaw: 0.123, rock: -0.219, tilt: 0.275 },
+  // Decisiones 408 y 455: bazo craneal y riñón izquierdo debajo. Apoyo más caudal y giro entre costillas para despejar el riñón.
+  splenorenal: { phi: -0.082, z: -81.5, yaw: 0.301, rock: 0.211, tilt: 0.243 },
   // Decisión 411: aorta en eje largo con el origen del tronco celíaco y la mesentérica superior en el plano, y la renal izquierda
   // entre las dos (a ≤ 3 mm del plano); búsqueda con su hito en s0028Windows.
   aortaSagittal: { phi: 1.7, z: -125, yaw: -0.016, rock: 0.098, tilt: 0.084 },

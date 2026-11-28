@@ -458,3 +458,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [452](DECISIONS.md#L12863) | El monitor de FC mide intervalos de un solo paciente | vigente |
 | [453](DECISIONS.md#L12872) | El bundle de pruebas carga los ganchos que usa el banco | vigente |
 | [454](DECISIONS.md#L12880) | La prueba del filtro Color adquiere fases respiratorias comparables | vigente |
+| [455](DECISIONS.md#L12888) | La revisión visual abre la ventana esplenorrenal entre costillas | vigente |

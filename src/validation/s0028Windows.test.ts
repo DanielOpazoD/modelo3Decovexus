@@ -8,6 +8,7 @@ import {
   shadowedLumen,
   s0028WindowTargets,
   scoreWindow,
+  splenorenalCoverage,
   type WindowScore,
 } from '../../tools/anatomy/s0028Windows';
 import { S0028_KIDNEY_FRAMES } from '../anatomy/people/s0028/cpu';
@@ -17,7 +18,9 @@ import { Tissue } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { startPointsFor, type StartPoint } from '../app/startPoints';
 import { windowPreset } from '../app/windowPreset';
+import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
+import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, probeFrame, type ProbePose } from '../probe/probe';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
@@ -57,6 +60,24 @@ it('las poses de la otra persona no sirven en s0028: la porta intrahepática y l
   // (0,5, la mitad de lo que pide una ventana; antes, 4). El control pasa a comparar las dos poses: la propia gana por 2 puntos.
   expect(foreign.hepatorenal.seen).toBeLessThanOrEqual(0.5);
   expect(foreign.hepatorenal.score).toBeLessThan(scores('s0028').hepatorenal.score - 2);
+});
+
+it('la esplenorrenal deja libres el riñón izquierdo y el bazo en las dos apneas y al abanicar', () => {
+  const { anatomy, scene, sample } = person;
+  const pose = poseOf('splenorenal', 's0028');
+  const inspiration = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, scene.vesselAreas());
+  while (inspiration.clock.step < 500) inspiration.step();
+  for (const [phase, state] of [
+    ['espiración', sample],
+    ['inspiración', inspiration.sample],
+  ] as const)
+    for (const delta of [-0.035, 0, 0.035]) {
+      const coverage = splenorenalCoverage(anatomy, state, { ...pose, tilt: pose.tilt + delta }, 140);
+      const description = `${phase}, abanico ${delta}: ${JSON.stringify(coverage)}`;
+      expect(coverage.renalVisibleFraction, description).toBeGreaterThan(0.85);
+      expect(coverage.visibleRenalMm2, description).toBeGreaterThan(1800);
+      expect(coverage.visibleSpleenMm2, description).toBeGreaterThan(900);
+    }
 });
 
 it('la subcostal portal enseña la porta principal en eje largo sobre la cava (decisiones 381 y 386)', () => {

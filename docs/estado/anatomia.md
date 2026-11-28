@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-11-26 sobre main `70e3691`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-11-28 sobre main `5e80869`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -27,6 +27,7 @@ prueba de la primera:
 cubre con legacy. Tras P8, el corte sustituye el default por s0028 cuando pase la lista de relaciones del TAC (decisiones
 317 y 322). Medida el 13-11-2026 sobre la propia persona s0028, la lista se cumple en sus 21 filas; falta
 que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
+La esplenorrenal de s0028 muestra el 95,5 % del corte renal sin barrera en espiración y queda una sombra sobre el bazo (455).
 
 ## Fases s0028
 
@@ -83,7 +84,7 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `70e3691` el 2026-11-26 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `5e80869` el 2026-11-28 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |

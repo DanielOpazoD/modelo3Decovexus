@@ -243,6 +243,33 @@ export function renalSection(
   return { lengthMm, boneNear: bone / lines, bowelLumen: lumen / samples };
 }
 
+/** Área esplenorrenal del corte antes de una barrera, ponderada por el tamaño de cada celda polar del sector. */
+export function splenorenalCoverage(anatomy: AnatomyQuery, sample: PhysiologySample, pose: ProbePose, depthMm: number) {
+  const contact = probeContact(pose, TR, anatomy.scene.torso);
+  anatomy.setProbeCompression(contact);
+  const rays = 81;
+  const angleStep = (2 * TR.halfSector) / rays;
+  const depthStep = 1.5;
+  let renalArea = 0;
+  let visibleRenalMm2 = 0;
+  let visibleSpleenMm2 = 0;
+  for (let i = 0; i < rays; i++) {
+    const theta = -TR.halfSector + (i + 0.5) * angleStep;
+    let clear = contactCoupling(contact, theta) >= 0.5;
+    for (let r = depthStep; r <= depthMm; r += depthStep) {
+      const hit = anatomy.classifyWorld(pointOnLine(contact.frame, TR, theta, r), sample);
+      if (SHADOWING.has(hit.tissue)) clear = false;
+      const area = (TR.curvatureRadius + r) * angleStep * depthStep;
+      if (KIDNEY_TISSUES.has(hit.tissue) && hit.material[0] > 0) {
+        renalArea += area;
+        if (clear) visibleRenalMm2 += area;
+      }
+      if (clear && hit.tissue === Tissue.Spleen) visibleSpleenMm2 += area;
+    }
+  }
+  return { visibleRenalMm2, visibleSpleenMm2, renalVisibleFraction: renalArea > 0 ? visibleRenalMm2 / renalArea : 0 };
+}
+
 /**
  * Fracción de la luz de los vasos dados, en el plano y dentro de `roi`, que tiene hueso, cartílago o pulmón por encima en su
  * misma línea de haz, o cae en una línea sin acoplar (decisión 388): la sombra costal que la tapa.

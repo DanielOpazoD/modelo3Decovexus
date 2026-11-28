@@ -51,7 +51,7 @@ describe('integridad de la evidencia de adquisición', () => {
           transducer: shot.liveTransducer,
           frame: shot.currentFrame,
           sample: { t: 2 },
-          scene: { hasAbdominalAtlas: true },
+          scene: { identity: { person: 's0028' }, hasAbdominalAtlas: true },
           physiology: { clock: { step: 50, dt: 0.04 } },
           renderer: { displayedAnatomy: anatomy, cineShownFrame: { n: 31, t: 2 }, compoundState: () => ({}) },
           displayed: { bmode: {}, color: shot.color },
@@ -64,6 +64,7 @@ describe('integridad de la evidencia de adquisición', () => {
     vi.stubGlobal('innerHeight', 800);
     vi.stubGlobal('devicePixelRatio', 1);
     const snapshot = acquisitionSnapshot('subxiphoid');
+    expect(snapshot.anatomyMode).toBe('s0028');
     expect(snapshot.seed).toBe(acquiredSeed);
     expect(snapshot.liveSeed).toBe(liveSeed);
     expect(() => validateAcquisition(snapshot, expected)).toThrow('seed differs');

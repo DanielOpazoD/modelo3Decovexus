@@ -78,7 +78,7 @@ export async function withWindowSession<T>(url: string, run: (session: WindowSes
  * Pulsa la tarjeta de la ventana `id` y espera a que la sonda y la imagen mostrada estén en su pose de inicio y a que la
  * persistencia se asiente. Se espera en cuadros del bucle, no en segundos: un cuadro tarda lo que tarde la GPU.
  */
-export async function selectWindow({ page, windows }: WindowSession, id: string): Promise<void> {
+export async function selectWindow({ page, windows }: Pick<WindowSession, 'page' | 'windows'>, id: string): Promise<void> {
   if (!windows.includes(id)) throw new UsageError(`Ventana desconocida: ${id}. Las de esta persona: ${windows.join(', ')}`);
   const loaded = await page.evaluate(() => {
     const scene = window.__vexusTest!.sim().scene;

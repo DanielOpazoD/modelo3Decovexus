@@ -12884,3 +12884,11 @@ pose tenían un límite de cuadros para una animación temporal. Cuatro discrepa
 **Decisión.** Adquirir a mitad y fin de inspiración y a mitad de espiración en el reloj fisiológico.
 **Consecuencias.** Los cortes se comparan en la misma fase y con la misma semilla, con los umbrales originales.
 **Verificación.** `lowFilterAcquisition`, sano y grave, con Metal y SwiftShader.
+
+## 455. La revisión visual abre la ventana esplenorrenal entre costillas
+
+**Contexto.** En modo B, dos sombras costales segmentaban el riñón izquierdo y el bazo.
+**Opciones.** La primera pose candidata perdió visibilidad al abanicar en inspiración.
+**Decisión.** Elegir otro apoyo y giro intercostales en s0028. El ciclo visual contrasta cine clínico, TAC registrado y modo B.
+**Consecuencias.** En espiración queda visible el 95,5 % del corte renal frente al 73,6 % anterior. Queda una sombra sobre el bazo.
+**Verificación.** `s0028Windows`, dos apneas y ±2° de abanico. `fidelity:audit` registra el cuadro presentado de s0028.
