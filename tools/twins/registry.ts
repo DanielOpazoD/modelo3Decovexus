@@ -960,7 +960,7 @@ export const TWINS: readonly TwinPair[] = [
       {
         kind: 'texto',
         file: 'src/validation/s0028WallGpu.test.ts',
-        title: 'la GPU s0028 pesa la celda U con la rampa por profundidad de su fila y la celda D/E como antes (gemelo de la CPU)',
+        title: 'la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno (gemelo de la CPU)',
       },
     ],
   },

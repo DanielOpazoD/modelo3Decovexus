@@ -7,6 +7,7 @@ import { RIGID_BASE } from '../anatomy/gpu/anatomy.glsl';
 import { personShader } from '../anatomy/gpu/personShader';
 import { HEART_SHAPE, heartShapeGlsl } from '../anatomy/organs/heart';
 import { S0028_HEART } from '../anatomy/people/s0028/cpu';
+import { S0028_RENAL_SUPPORT } from '../anatomy/people/s0028/renalRespiratorySupport';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
 import baseline from './fixtures/s0028-shader-default.json';
 import { S0028_BUNDLE as bundle } from './support/legacyPerson/anatomyBundle';
@@ -141,7 +142,7 @@ it('la reverberación tras gas no eleva bases negativas, en el default ni en s00
   expect(compact).toContain('exp(-0.5*z*z)');
 });
 
-it('la GPU s0028 pesa la celda U con la rampa por profundidad de su fila y la celda D/E como antes (gemelo de la CPU)', () => {
+it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno (gemelo de la CPU)', () => {
   // s0028RespiratoryWall / rampAt (s0028Wall.ts): celda D/E smoothstep(0, 25, −τ − cara interna); U smoothstep(p10, p90, −τ)
   // con la fila de la proyección recortada a [0, 180] y una lectura filtrada en la columna derivada.
   const source = personShader(PASSES.FRAG_RAWFIELD, { person: 's0028', bundle });
@@ -152,9 +153,10 @@ it('la GPU s0028 pesa la celda U con la rampa por profundidad de su fila y la ce
   expect(source).toMatch(
     /float s28RespWall\(vec3 m\)\{\s*float depth;vec3 g,s;vec2 xy,f;vec4 o,i,e;\s*vec2 rc=s28Project\(m,depth,g,s,xy\);\s*vec4 b=s28WallSurface\(rc,o,i,e,f\);\s*if\(s28Valid\(g,s,depth,b\)\)return smoothstep\(0\.0,25\.0,-depth-b\.z\);\s*vec2 r=s28Ramp\(rc\.y\);\s*return smoothstep\(r\.x,r\.y,-depth\);\s*\}/,
   );
-  expect(source).toContain(
-    'float respWeight(vec3 m){return s28RespWall(m)*smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(m.xy-uSpine.xy));}',
-  );
+  expect(source).toContain(`float respWeight(vec3 m){
+  float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(m.xy-uSpine.xy));
+  return s28RespWall(m)*mix(spine,${S0028_RENAL_SUPPORT.follow},s28RenalSupport(m));
+}`);
   expect(source).toMatch(/if\(s28Valid\(g,s,depth,b\)\)gi=s28Grad\(e,f,g,xy\);\s*else\{ramp=s28Ramp\(rc\.y\);inside=-depth;gi=-g;\}/);
   // El default no cambia (hash por programa en la prueba de arriba).
   expect(personShader(PASSES.FRAG_RAWFIELD, { person: 'current' })).not.toContain('s28Ramp');
