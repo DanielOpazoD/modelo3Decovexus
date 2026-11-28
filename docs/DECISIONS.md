@@ -12901,3 +12901,11 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** Si la captura supera calidad y las fases quedan sin resolver, Medir orienta sobre filtro, escala y recaptura.
 **Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
 **Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
+
+## 457. La revisión hepatorrenal reproduce un barrido y alinea las dos lecturas
+
+**Contexto.** Un cuadro central en apnea puede ocultar un contorno que se deforma al abanicar o en inspiración profunda.
+**Opciones.** Capturas independientes o una maniobra con reloj, sonda y receptor reproducibles.
+**Decisión.** Reproducir offline dos abanicos de ±5° durante un ciclo profundo y tomar modo B y tejido GLSL del mismo cuadro.
+**Consecuencias.** El barrido permite localizar el defecto por fase y pose. La herramienta lee una preview de la aplicación.
+**Verificación.** Diez pares por versión a 14 cm. Dos ejecuciones del candidato renal dieron 20 PNG iguales en Metal.

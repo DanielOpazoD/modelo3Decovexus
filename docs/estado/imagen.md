@@ -85,11 +85,11 @@ Las siete E2E Metal de RM pasan. La no-regresión estricta por estado no pasa en
 la corrección, condicionado a check y CI del commit final. La puerta original sigue fallida;
 no se repite rendimiento ni se presenta como una mejora visible del aspecto general.
 
-## Ventanas de la otra persona (decisiones 335 y 336)
+## Ventanas de inicio
 
-La hepatorrenal entra entre costillas con hígado y riñón longitudinal juntos (335); tres poses nuevas y cinco conservadas en las ocho
-tarjetas (336). Solo cambia la adquisición. Pares registrados en [image-visible-65](../evidence/INDEX.md#image-visible-65-paired) e
-[image-views-66](../evidence/INDEX.md#image-views-66-paired).
+La hepatorrenal entra entre costillas con hígado y riñón longitudinal juntos (335); tres poses nuevas y cinco conservadas en las ocho tarjetas (336). Solo cambia la adquisición.
+Pares registrados en [image-visible-65](../evidence/INDEX.md#image-visible-65-paired) e [image-views-66](../evidence/INDEX.md#image-views-66-paired).
+La hepatorrenal de s0028 tiene un banco offline de abanico con modo B y corte GLSL emparejados en respiración profunda (457).
 
 ## Rejilla vascular nativa (decisión338)
 

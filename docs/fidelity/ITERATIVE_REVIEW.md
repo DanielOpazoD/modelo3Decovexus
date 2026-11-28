@@ -69,6 +69,22 @@ El contrato por ventana continúa en `docs/anatomy/vexus-window-acceptance.md`.
 Las notas internas y los tests no sustituyen reconocimiento/adquisición por
 ultrasonografistas ni validación educativa.
 
+## Barrido reproducible de la hepatorrenal de s0028
+
+Con el build de producción servido en una preview local, la herramienta reproduce un ciclo de respiración profunda en el
+adulto sano con dos abanicos de ±5°. Guarda diez cuadros de modo B, su corte de tejidos consultado en la GPU en el mismo
+plano y un `barrido.json` con la pose efectiva, el reloj y los ajustes. Se inspira en la inspección sincronizada por episodios
+de [3D World Simulator](https://github.com/jwang771/3d-world-simulator/blob/e17a08a20ce91561cfac6052410301c48a7a5456/docs/guide.md#step-3-calibrate-and-inspect-in-the-browser).
+
+```sh
+tools/workspace/turno.sh node --import tsx tools/fidelity/hepatorenalSweep.ts --url http://127.0.0.1:6600 --out /tmp/vexus-barrido
+```
+
+La pose de referencia es la de la tarjeta. Para aislar un cambio de anatomía entre dos builds, pasa a ambos el mismo
+`--pose` con un JSON que contenga `z` y `lift` en mm y `phi`, `yaw`, `rock` y `tilt` en radianes. Se puede extraer la pose de una
+captura previa con `jq .pose /tmp/vexus-barrido/barrido.json`. Compara los mismos índices y revisa juntos el contorno, el seno
+y la sombra. El mapa contiene etiquetas del modelo. La consulta síncrona del banco está fuera del bucle de la aplicación.
+
 ## Referencia externa y siguiente secuencia
 
 El usuario acepta continuar con el convexo **genérico de 3,5 MHz**, no con una
