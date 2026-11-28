@@ -364,7 +364,8 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // Decisión 383 (valoración del responsable): el plano contiene el tramo final de la suprahepática derecha y su unión con la
   // cava; antes solo el 38 % de ese tramo quedaba en el plano y una sombra ocupaba un tercio del sector. Decisión 388: la huella
   // gira hacia el espacio intercostal y la costilla central deja de caer sobre la vena (del 20 % de su luz en sombra a 0).
-  intercostal: { phi: 3.435, z: -68, yaw: 0.07, rock: 0, tilt: 0.112 },
+  // Decisión 457. El plano se centra en el tramo terminal de la vena durante la inspiración tranquila.
+  intercostal: { phi: 3.474, z: -60.2, yaw: 0.006, rock: -0.078, tilt: 0.077 },
   subcostal: { phi: 2.35, z: -88.5, yaw: 1.114, rock: 0.325, tilt: -0.345 },
   // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13
   // rayos claros y 31 mm de aurícula); antes la entrada quedaba en el borde y la aurícula, fuera.

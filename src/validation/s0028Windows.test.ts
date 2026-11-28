@@ -17,7 +17,9 @@ import { Tissue } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { startPointsFor, type StartPoint } from '../app/startPoints';
 import { windowPreset } from '../app/windowPreset';
+import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
+import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, probeFrame, type ProbePose } from '../probe/probe';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
@@ -105,6 +107,25 @@ it('la intercostal muestra la suprahepática derecha entrando en la cava: una so
   // Control: en la pose anterior la vena (32,9 mm) y la cava no llegaban a unirse en el plano.
   const old: ProbePose = { phi: 3.55, z: -100, lift: 0, yaw: -0.838, rock: 0.488, tilt: 0.456 };
   expect(lumen(old, /^(hvRight|ivc)/).areaMm2).toBeLessThan(lumen(old, /^ivc/).areaMm2 + 0.5 * lumen(old, /^hvRight/).areaMm2);
+});
+
+it('la intercostal conserva la unión de la suprahepática derecha con la cava en inspiración tranquila', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  // Pico de la segunda inspiración. El ascenso ocupa el 40 % de cada ciclo.
+  const peak = Math.round((1.4 * 60) / (patient.respiratoryRateMin * engine.clock.dt));
+  while (engine.clock.step < peak) engine.step();
+
+  const pose = poseOf('intercostal', 's0028');
+  const roi = { theta: [-0.45, 0.39] as [number, number], r: [70, 169] as [number, number] };
+  const lumen = (vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 1.5, vessels);
+  const right = lumen(/^hvRight$/);
+  const cava = lumen(/^ivc/);
+  const joined = lumen(/^(hvRight$|ivc)/);
+
+  expect(right.lengthMm).toBeGreaterThan(40);
+  expect(joined.areaMm2).toBeGreaterThan(cava.areaMm2 + 0.75 * right.areaMm2);
+  expect(shadowedLumen(person.anatomy, engine.sample, pose, roi, /^hvRight$/).shadowed).toBeLessThan(0.1);
 });
 
 it('en la intercostal ninguna costilla cae sobre la suprahepática derecha (decisión 388)', () => {

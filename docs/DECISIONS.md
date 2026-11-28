@@ -12901,3 +12901,12 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** Si la captura supera calidad y las fases quedan sin resolver, Medir orienta sobre filtro, escala y recaptura.
 **Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
 **Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
+
+## 457. La intercostal sigue la suprahepática derecha durante la respiración tranquila
+
+**Contexto.** Al inspirar, el barrido de s0028 mostraba la cava separada de la vena derecha por un corte tangencial de su desembocadura.
+**Opciones.** Llevar el foco a 13 cm dejó el hueco en modo B. Reorientar la sonda mejoró la continuidad de la luz.
+**Decisión.** Deslizar y girar ligeramente la pose intercostal de s0028 para centrar el tramo terminal de la vena.
+**Consecuencias.** La derecha sigue legible hasta la cava al inspirar tranquilo. La cortina pulmonar puede ocultar el acceso en inspiración profunda.
+**Verificación.** Barrido pareado en Metal, TAC s0028 reproyectado y referencia clínica [Koratala, fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/#fig1).
+La prueba de unión en inspiración tranquila de `s0028Windows` falla con la pose anterior.
