@@ -27,6 +27,7 @@ prueba de la primera:
 cubre con legacy. Tras P8, el corte sustituye el default por s0028 cuando pase la lista de relaciones del TAC (decisiones
 317 y 322). Medida el 13-11-2026 sobre la propia persona s0028, la lista se cumple en sus 21 filas; falta
 que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
+La pose subxifoidea de s0028 abre el corte de la aurícula derecha en el eje largo de la cava (457).
 
 ## Fases s0028
 

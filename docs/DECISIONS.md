@@ -12901,3 +12901,12 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** Si la captura supera calidad y las fases quedan sin resolver, Medir orienta sobre filtro, escala y recaptura.
 **Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
 **Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
+
+## 457. La subxifoidea abre la aurícula derecha en el plano de la cava
+
+**Contexto.** La cava ya llegaba a la aurícula en modo B. Al abanicar durante la inspiración tranquila, la cavidad se cortaba de refilón.
+**Opciones.** Deslizar más hacia el reborde costal abrió la aurícula y metió más sombra vertebral. Se eligió ajustar el giro cerca del xifoides.
+**Decisión.** Mover ligeramente la huella y reorientar la pose subxifoidea de s0028 para incluir más aurícula en el eje largo de la VCI.
+**Consecuencias.** En el pico tranquilo del barrido se leen 32,5 mm de aurícula frente a 17,6. La inspiración profunda todavía puede recortarla.
+**Verificación.** Barrido pareado, TAC en el mismo sector y [ecografía y TAC de referencia, fig. 14](https://pmc.ncbi.nlm.nih.gov/articles/PMC8493765/#fig14).
+La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la pose anterior.

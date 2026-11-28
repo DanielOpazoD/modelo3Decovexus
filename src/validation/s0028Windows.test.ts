@@ -17,7 +17,9 @@ import { Tissue } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { startPointsFor, type StartPoint } from '../app/startPoints';
 import { windowPreset } from '../app/windowPreset';
+import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
+import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, probeFrame, type ProbePose } from '../probe/probe';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
@@ -155,6 +157,20 @@ it('la subxifoidea enseña la cava entrando en la aurícula derecha, en el centr
   // Control: la pose anterior (decisión 351) dejaba la entrada a 30° de un sector de ±34° y la aurícula fuera.
   const before = { phi: 1.65, z: -65, lift: 0, yaw: -0.037, rock: 0.063, tilt: -0.115 };
   expect(s0028AtriumWindow(person.anatomy, person.sample, before).longestRun).toBe(0);
+});
+
+it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiración tranquila', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  // Pico de la segunda inspiración. El ascenso ocupa el 40 % de cada ciclo.
+  const peak = Math.round((1.4 * 60) / (patient.respiratoryRateMin * engine.clock.dt));
+  while (engine.clock.step < peak) engine.step();
+
+  const pose = poseOf('subxiphoid', 's0028');
+  for (const degrees of [-5, 5]) {
+    const view = s0028AtriumWindow(person.anatomy, engine.sample, { ...pose, rock: pose.rock + (degrees * Math.PI) / 180 });
+    expect(view.accepted, JSON.stringify({ degrees, ...view })).toBe(true);
+  }
 });
 
 it('la ventana renal ofrece una vena interlobar a lo largo del haz, y sus interlobares van hacia el borde convexo (decisión 395)', () => {
