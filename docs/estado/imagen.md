@@ -114,7 +114,7 @@ con tres copias del clasificador (12 ms; por etapas, 3,6, decisión 406), y el r
 llegaba justo después del refresco (decisión 405). La ecografía cuesta 5–7 ms de GPU por cuadro (antes 15–19). Al mover la sonda,
 26–37 fps: el límite pasa a ser el contacto en la CPU (10 ms por pose, PR 63) y la carga ajena de la máquina.
 
-La lista de tubos deshace la respiración (421) y sigue D cada 10 mm (445). La rejilla se rehace 4–6 veces en tranquila y 8–10
-en profunda (antes hasta 16 y 31). En el M5 Max, la EDT de pared (450) dio 60 fps en 287/288 lecturas de 24 estados pareados.
-Profunda y apnea inspiratoria dieron 60 fps en todas sus lecturas. Una lectura inicial de 4 fps en apnea espiratoria no se reprodujo
-en dos cruces. Mediana pareada de GPU +0,24 ms (+5,2 %). Falta la medida en el M4 de referencia.
+La rejilla de tubos se rehace 4–6 veces en tranquila y 8–10 en profunda (antes hasta 16 y 31, decisiones 421 y 445).
+El banco en M5 Max dio 60 fps en 288/288 lecturas sobre la base (450). Con la EDT de pared (455) dio 60 fps en 287/288 lecturas
+de 24 estados pareados, incluidas todas las de profunda y apnea inspiratoria. Una lectura inicial de 4 fps en apnea espiratoria no
+se reprodujo en dos cruces. Mediana pareada de GPU +0,24 ms (+5,2 %). Falta medir en el M4 de referencia.
