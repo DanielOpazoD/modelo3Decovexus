@@ -1,6 +1,7 @@
 import { beforeAll, expect, it } from 'vitest';
 import {
   hepatorenalColonAngle,
+  hepatorenalPoleBalance,
   loadS0028,
   portalDarkLumen,
   renalSection,
@@ -93,7 +94,7 @@ it('la hepatorrenal muestra el riñón a lo largo, sin costillas cruzando el cam
   expect(before.bowelLumen).toBeGreaterThan(0.015);
 });
 
-it('la hepatorrenal de s0028 deja la sombra del colon hacia el borde caudal en ambas apneas', () => {
+it('la hepatorrenal de s0028 conserva dos polos redondeados y deja el colon hacia el borde caudal en ambas apneas', () => {
   const engine = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, person.scene.vesselAreas());
   for (let step = 0; step < Math.round(2 / engine.clock.dt); step++) engine.step();
   const pose = poseOf('hepatorenal', 's0028');
@@ -105,6 +106,7 @@ it('la hepatorrenal de s0028 deja la sombra del colon hacia el borde caudal en a
     expect(hepatorenalColonAngle(person.anatomy, sample, pose), phase).toBeGreaterThan(central);
     // Salir del riñón también despejaría el colon. Se exige el corte largo que se ve en la lámina de la decisión 455.
     expect(renalSection(person.anatomy, sample, pose, 140).lengthMm, phase).toBeGreaterThan(95);
+    expect(hepatorenalPoleBalance(person.anatomy, sample, pose), phase).toBeGreaterThan(0.72);
   }
   expect(hepatorenalColonAngle(person.anatomy, person.sample, before)).toBeLessThan(central);
 });

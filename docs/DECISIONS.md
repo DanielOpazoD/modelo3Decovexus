@@ -12894,3 +12894,11 @@ pose tenían un límite de cuadros para una animación temporal. Cuatro discrepa
 El primer haz caudal con 12 mm de contenido colónico pasa de 11,8° a 17,6° en espiración. Se ve hueso en el margen profundo.
 **Verificación.** Pares modo B–TAC y referencia [Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
 La e2e de contraste toma el plano, los tejidos y la profundidad del cuadro presentado en s0028.
+
+## 456. El polo superior derecho acompaña al riñón al inspirar
+
+**Contexto.** El responsable señaló la punta en apnea inspiratoria. El peso paravertebral dejaba parte del polo casi quieta.
+**Opciones.** El giro de la sonda conservó la punta. Liberar toda la zona lumbar desplazaba hueso al auditarla.
+**Decisión.** Región retroperitoneal derecha por fuera de la proyección ósea, con rampas suaves hacia el 80 % de la excursión diafragmática.
+**Consecuencias.** En el mismo plano inspiratorio, el cociente de grosores polares sube de 0,53 a 0,76. El contorno se redondea.
+**Verificación.** Lámina pareada, gradiente e inversa, prueba de contorno en ambas apneas y paridad de sólidos a 30 mm.

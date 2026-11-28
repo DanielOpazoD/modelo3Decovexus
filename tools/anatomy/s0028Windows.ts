@@ -10,7 +10,7 @@ import { S0028_HEART } from '../../src/anatomy/people/s0028/cpu';
 import { AnatomyQuery } from '../../src/anatomy/query';
 import { Tissue } from '../../src/anatomy/tissues';
 import { NORMAL_ADULT } from '../../src/cases';
-import { dot, length, normalize, sub, type Vec3 } from '../../src/core/vec3';
+import { add, cross, dot, length, normalize, scale, sub, type Vec3 } from '../../src/core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../../src/physiology/engine';
 import type { VesselId } from '../../src/physiology/vessels';
 import { contactCoupling, probeContact } from '../../src/probe/contact';
@@ -262,6 +262,48 @@ export function hepatorenalColonAngle(anatomy: AnatomyQuery, sample: PhysiologyS
     }
   }
   return TR.halfSector;
+}
+
+/** Cociente entre el grosor medio del polo más fino y del más grueso del riñón derecho en el plano adquirido. */
+export function hepatorenalPoleBalance(anatomy: AnatomyQuery, sample: PhysiologySample, pose: ProbePose): number {
+  const contact = probeContact(pose, TR, anatomy.scene.torso);
+  anatomy.setProbeCompression(contact);
+  const { face, elevation } = contact.frame;
+  const kidney = anatomy.scene.kidneyRight;
+  const source = anatomy.scene.person.cpu.regional!;
+  const center = anatomy.deformation.toWorld(kidney.center, sample.resp);
+  const centerInPlane = sub(center, scale(elevation, dot(sub(center, face), elevation)));
+  const projected = sub(kidney.u, scale(elevation, dot(kidney.u, elevation)));
+  if (length(projected) < 0.85) return 0;
+  const axis = normalize(projected);
+  const across = cross(elevation, axis);
+  const pitch = 2;
+  const chords: number[] = [];
+  for (let u = -62; u <= 62; u += pitch) {
+    const mid = add(centerInPlane, scale(axis, u));
+    let first = Infinity;
+    let last = -Infinity;
+    for (let v = -34; v <= 34; v += pitch) {
+      const material = anatomy.deformation.toMaterial(add(mid, scale(across, v)), sample.resp);
+      if (source.s0028SourceValue(material, 'kidneyRight').d > 0) continue;
+      first = Math.min(first, v);
+      last = Math.max(last, v);
+    }
+    chords.push(last >= first ? last - first + pitch : 0);
+  }
+  const first = chords.findIndex((width) => width > 0);
+  let last = chords.length - 1;
+  while (last > first && chords[last] === 0) last--;
+  if (last <= first) return 0;
+  // Hombros de ambos polos, entre el 14 % y el 35 % de cada extremo. El hilio queda entre ellos.
+  const shoulder = (from: number, to: number) => {
+    const span = last - first;
+    const slice = chords.slice(first + Math.ceil(from * span), first + Math.floor(to * span) + 1);
+    return slice.length ? slice.reduce((sum, width) => sum + width, 0) / slice.length : 0;
+  };
+  const a = shoulder(0.14, 0.35);
+  const b = shoulder(0.65, 0.86);
+  return a && b ? Math.min(a, b) / Math.max(a, b) : 0;
 }
 
 /**

@@ -90,7 +90,7 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 En current, la hepatorrenal entra entre costillas con hígado y riñón longitudinal juntos (335); tres poses nuevas y cinco conservadas en las ocho
 tarjetas (336). Solo cambia la adquisición. Pares registrados en [image-visible-65](../evidence/INDEX.md#image-visible-65-paired) e
 [image-views-66](../evidence/INDEX.md#image-views-66-paired).
-En s0028, la hepatorrenal alarga el corte renal y deja la sombra del colon en el borde caudal (455).
+En s0028, la hepatorrenal desplaza la sombra colónica al borde (455) y muestra un polo superior más redondeado al inspirar (456).
 
 ## Rejilla vascular nativa (decisión338)
 

@@ -459,3 +459,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [453](DECISIONS.md#L12872) | El bundle de pruebas carga los ganchos que usa el banco | vigente |
 | [454](DECISIONS.md#L12880) | La prueba del filtro Color adquiere fases respiratorias comparables | vigente |
 | [455](DECISIONS.md#L12888) | La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal | vigente |
+| [456](DECISIONS.md#L12898) | El polo superior derecho acompaña al riñón al inspirar | vigente |

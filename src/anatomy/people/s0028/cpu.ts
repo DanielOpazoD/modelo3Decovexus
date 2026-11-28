@@ -17,6 +17,7 @@ import { HEART_ATLAS_SHIFT, HEART_AXES, type HeartShape } from '../../organs/hea
 import { orthonormalBasis } from '../../primitives';
 import { Tissue } from '../../tissues';
 import { placeS0028RenalNetwork } from './renalNetwork';
+import { rightRenalSupport, rightRenalSupportGradient, S0028_RENAL_SUPPORT } from './renalRespiratorySupport';
 
 /** Riñones de s0028 (0 derecho, 1 izquierdo), medidos en sus máscaras: centroide, eje principal y dirección de la muesca hiliar. */
 /**
@@ -83,6 +84,11 @@ export function createS0028Cpu(assets: PersonAssets): InstalledCpuPerson {
     // de la otra persona (−0,4π) iban de delante atrás y el alumno las tomaba a 57° del haz (decisión 395).
     interlobarTurn: S0028_INTERLOBAR_TURN,
     renalNetwork: placeS0028RenalNetwork,
+    respiratorySupport: Object.freeze({
+      follow: S0028_RENAL_SUPPORT.follow,
+      weight: rightRenalSupport,
+      gradient: rightRenalSupportGradient,
+    }),
     heart: S0028_HEART,
     // Marco de cada riñón, de su máscara: centro, eje largo (componente principal) y dirección del hilio (su muesca). Sitúa los
     // vasos del hilio y las interlobares en el riñón de esta persona; el parénquima sigue saliendo del rótulo del TAC.

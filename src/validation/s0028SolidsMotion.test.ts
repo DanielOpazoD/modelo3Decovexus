@@ -3,11 +3,13 @@ import { beforeAll, expect, it, vi } from 'vitest';
 import { compressionReachMm, compressionSample, uncompress } from '../anatomy/compression';
 import { Interface } from '../anatomy/interfaces';
 import { AnatomyQuery } from '../anatomy/query';
+import { RESPIRATORY_DIRECTION as DIR } from '../anatomy/respiratoryDirection';
+import { respiratoryWeightGradient } from '../anatomy/respiratoryNormals';
 import { structureIdentity } from '../anatomy/structureIdentity';
 import { Tissue } from '../anatomy/tissues';
 import { ABDOMINAL_POSES, startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
-import type { Vec3 } from '../core/vec3';
+import { add, dot, length, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
@@ -136,11 +138,11 @@ it('respiración: sólo los estímulos E de 10/20 mm del diseño, mismo material
   query.setProbeCompression(k);
   let id = 1;
   for (const D of [10, 20]) {
-    // El TAC es estático: el campo vigente (w·D·dir) desplaza el centro renal (w = 1) en (0, 0,15, −1)·D normalizado.
+    // El TAC es estático. El centro renal sigue el 80 % de D a lo largo de la dirección respiratoria (decisión 456).
     const s = { ...sample, resp: { ...sample.resp, diaphragmCaudalMm: D } };
     const center: Vec3 = [-50.52, -27.72, -128.08]; // centroide de la máscara renal derecha (resp-weights-head.json)
     expect(query.deformation.displacement(center, s.resp).map((v) => +v.toFixed(3))).toEqual(
-      D === 10 ? [0, 1.483, -9.889] : [0, 2.967, -19.779],
+      D === 10 ? [0, 1.187, -7.911] : [0, 2.373, -15.823],
     );
     const req: CutMapRequest = {
       type: 'map',
@@ -176,6 +178,32 @@ it('respiración: sólo los estímulos E de 10/20 mm del diseño, mismo material
     expect(owned).toBeGreaterThan(1000);
   }
   vi.unstubAllGlobals();
+});
+
+it('el polo craneal derecho acompaña al riñón en apnea inspiratoria (decisión 456)', () => {
+  const query = new AnatomyQuery(scene);
+  const resp = { ...sample.resp, diaphragmCaudalMm: 30 };
+  const source = scene.person.cpu.regional!;
+  const points: Vec3[] = [[-20.5, -49, -92], [-22, -47.5, -93.5], scene.kidneyRight.center];
+  for (const p of points) {
+    expect(source.s0028SourceValue(p, 'kidneyRight').d, String(p)).toBeLessThan(0);
+    const moved = query.deformation.toWorld(p, resp);
+    // El testigo medial del polo superior descendía menos de 1 mm en el campo anterior.
+    expect(dot(sub(moved, p), DIR), String(p)).toBeGreaterThan(18);
+    expect(length(sub(query.deformation.toMaterial(moved, resp), p)), String(p)).toBeLessThan(0.005);
+  }
+  // En la salida medial, los ecos de superficie usan el gradiente del mismo campo continuo.
+  const p: Vec3 = [-14.75, -46, -94];
+  const h = 0.001;
+  const measured = ([0, 1, 2] as const).map((axis) => {
+    const d: Vec3 = [0, 0, 0];
+    d[axis] = h;
+    return (scene.respiratoryWeight(add(p, d)) - scene.respiratoryWeight(sub(p, d))) / (2 * h);
+  }) as Vec3;
+  const gradient = respiratoryWeightGradient(scene, p);
+  expect(length(gradient)).toBeGreaterThan(0.01);
+  expect(length(sub(gradient, measured))).toBeLessThan(0.001);
+  expect(1 + 30 * dot(gradient, DIR)).toBeGreaterThan(0.25);
 });
 
 it('compresión rígida por dueño (r3): el riñón se traslada entero y la columna no se mueve; el mapa sigue monótono', () => {

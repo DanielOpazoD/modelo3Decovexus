@@ -357,6 +357,10 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/deformation.ts', symbols: ['toMaterial', 'tissueVelocity'] },
       { file: 'src/anatomy/respiratoryNormals.ts', symbols: ['respiratoryWeightGradient'] },
       { file: 'src/anatomy/scene.ts', symbols: ['respiratoryWeight'] },
+      {
+        file: 'src/anatomy/people/s0028/renalRespiratorySupport.ts',
+        symbols: ['rightRenalSupport', 'rightRenalSupportGradient'],
+      },
     ],
     gpu: [
       {
@@ -364,7 +368,11 @@ export const TWINS: readonly TwinPair[] = [
         symbols: ['toMaterial', 'tissueVelocity', 'respWeight', 'respWeightGradient', 'anatomyWarpAt'],
         templates: ['anatomyGlsl', 'ANATOMY_GLSL'],
       },
-      { file: 'src/anatomy/gpu/s0028Wall.glsl.ts', symbols: ['respWeight', 'respWeightGradient'], templates: ['s0028WallShader'] },
+      {
+        file: 'src/anatomy/gpu/s0028Wall.glsl.ts',
+        symbols: ['respWeight', 'respWeightGradient', 's28RenalCoordinates', 's28RenalSupport', 's28RenalSupportGradient'],
+        templates: ['s0028WallShader'],
+      },
     ],
     evidence: [
       { ...E.equivalence, scope: 'mundo → material con respiración y compresión, en la clasificación' },
