@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { WINDOW_GROUPS } from '../src/app/windowGroups';
-import { bootWithoutErrors, budget, checkAfterEach, withinFrames } from './support';
+import { BOOT_MS, bootWithoutErrors, budget, checkAfterEach, withinFrames } from './support';
 
 checkAfterEach();
 
@@ -53,11 +53,13 @@ async function layoutProblems(page: Page): Promise<string[]> {
  * tuvo ocupado 15,16 s en un corredor lento y el sondeo caducó sin recibir la lista, que era [] (CI 44059006458). La rejilla
  * de escritorio cambia de columnas con una transición de 0,25 s, 15 cuadros a 60 fps: se dan 30.
  */
-const layoutSettles = (page: Page, what: string) =>
-  withinFrames(page, 30, what, async () => {
+async function layoutSettles(page: Page, what: string): Promise<void> {
+  await expect(page.locator('#nav-layers')).toBeEnabled({ timeout: BOOT_MS });
+  await withinFrames(page, 30, what, async () => {
     const problems = await layoutProblems(page);
     return problems.length === 0 || JSON.stringify(problems);
   });
+}
 
 /** Contraste del texto realmente computado, incluidas las superficies translúcidas. */
 async function textContrast(page: Page) {

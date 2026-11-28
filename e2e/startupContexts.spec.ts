@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, expectLoggedErrors, withinFrames } from './support';
+import { BOOT_MS, bootWithoutErrors, budget, expectLoggedErrors, withinFrames } from './support';
 
 declare global {
   interface Window {
@@ -10,6 +10,7 @@ declare global {
       navigatorDraws: number;
       overlappingFrames: number;
       lateFramebufferChecks: number;
+      navigatorSetupWhilePending: number;
       overlayPaints: number;
       frozenOverlay?: Uint8ClampedArray;
       ultrasoundDraws: number;
@@ -36,7 +37,7 @@ declare global {
   }
 }
 
-test('initializes both real WebGL contexts before acquisition and retains the 3D view on case change', async ({ page }, info) => {
+test('prepares the 3D context between acquisitions and retains the view on case change', async ({ page }, info) => {
   budget(90_000);
   await page.addInitScript(() => {
     const observed: Window['startupContexts'] = (window.startupContexts = {
@@ -46,6 +47,7 @@ test('initializes both real WebGL contexts before acquisition and retains the 3D
       navigatorDraws: 0,
       overlappingFrames: 0,
       lateFramebufferChecks: 0,
+      navigatorSetupWhilePending: 0,
       overlayPaints: 0,
       ultrasoundDraws: 0,
       reservationReady: false,
@@ -82,7 +84,10 @@ test('initializes both real WebGL contexts before acquisition and retains the 3D
     if (typeof getContext !== 'function') throw new Error('Canvas.getContext unavailable');
     Reflect.set(HTMLCanvasElement.prototype, 'getContext', function (this: HTMLCanvasElement, kind: string, options?: unknown) {
       const context: unknown = Reflect.apply(getContext, this, [kind, options]);
-      if (kind === 'webgl2' && context) observed.contexts.push({ canvas: this, readyAt: performance.now() });
+      if (kind === 'webgl2' && context) {
+        if (this.id !== 'gl' && pending.size) observed.navigatorSetupWhilePending++;
+        observed.contexts.push({ canvas: this, readyAt: performance.now() });
+      }
       return context;
     });
     for (const name of ['drawArrays', 'drawElements'] as const) {
@@ -98,6 +103,7 @@ test('initializes both real WebGL contexts before acquisition and retains the 3D
             lastFrame = frame;
           }
           if (this.canvas.parentElement?.id === 'nav3d') {
+            if (observed.firstNavigatorDraw === null && pending.size) observed.navigatorSetupWhilePending++;
             observed.firstNavigatorDraw ??= performance.now();
             observed.navigatorDraws++;
           }
@@ -107,6 +113,7 @@ test('initializes both real WebGL contexts before acquisition and retains the 3D
     }
   });
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  await expect(page.locator('#nav-layers')).toBeEnabled({ timeout: BOOT_MS });
   const initial = await page.evaluate(() => ({
     contexts: window.startupContexts.contexts.map(({ canvas, readyAt }) => ({ id: canvas.id, parent: canvas.parentElement?.id, readyAt })),
     firstUltrasoundDraw: window.startupContexts.firstUltrasoundDraw!,
@@ -114,15 +121,16 @@ test('initializes both real WebGL contexts before acquisition and retains the 3D
     navigatorDraws: window.startupContexts.navigatorDraws,
     overlappingFrames: window.startupContexts.overlappingFrames,
     lateFramebufferChecks: window.startupContexts.lateFramebufferChecks,
+    navigatorSetupWhilePending: window.startupContexts.navigatorSetupWhilePending,
   }));
   expect(initial.contexts).toHaveLength(2);
-  expect(initial.contexts.some((c) => c.id === 'gl')).toBe(true);
-  expect(initial.contexts.some((c) => c.parent === 'nav3d')).toBe(true);
-  // Evitar crear el contexto 3D con adquisiciones ya en vuelo. La relación de orden
-  // se observa en WebGL real y no depende de un umbral de velocidad.
-  for (const c of initial.contexts) expect(c.readyAt).toBeLessThanOrEqual(initial.firstUltrasoundDraw);
+  expect(initial.contexts.find((c) => c.id === 'gl')?.readyAt).toBeLessThanOrEqual(initial.firstUltrasoundDraw);
+  const navigatorContext = initial.contexts.find((c) => c.parent === 'nav3d');
+  expect(navigatorContext?.readyAt).toBeGreaterThan(initial.firstUltrasoundDraw);
+  expect(navigatorContext?.readyAt).toBeLessThanOrEqual(initial.firstNavigatorDraw);
   expect(initial.navigatorDraws).toBeGreaterThan(0);
-  expect(initial.firstNavigatorDraw).toBeLessThanOrEqual(initial.firstUltrasoundDraw);
+  // Verifica directamente que ni crear el contexto ni su primer dibujo pisan las vallas de ecografía.
+  expect(initial.navigatorSetupWhilePending).toBe(0);
   expect(initial.overlappingFrames).toBe(0);
   expect(initial.lateFramebufferChecks).toBe(0);
   await page.selectOption('#case-select', 'severe-congestion');
@@ -395,6 +403,7 @@ for (const stage of ['module', 'draw'] as const)
       });
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
     expectLoggedErrors(page, [/context-init-regression/]);
+    await expect(page.locator('#nav3d').getByRole('alert')).toHaveText('Vista 3D no disponible', { timeout: BOOT_MS });
     const logged = await page.evaluate(() => window.__vexusTest!.loggedErrors());
     expect(logged).toHaveLength(1);
     expect(logged[0]).toContain('context-init-regression');

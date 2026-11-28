@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, withinFrames, withinSimSeconds } from './support';
+import { BOOT_MS, bootWithoutErrors, budget, withinFrames, withinSimSeconds } from './support';
 
 for (const model of ['legacy', 'reference', 'atlas'] as const)
   test(`deslizar conserva tres ejes y girar es explícito, modelo=${model}`, async ({ page }, info) => {
@@ -31,6 +31,7 @@ for (const model of ['legacy', 'reference', 'atlas'] as const)
           target,
         )) || 'posición/ángulos en tránsito',
     );
+    await expect(page.locator('#nav-layers')).toBeEnabled({ timeout: BOOT_MS });
     const nav = await page.locator('#nav3d canvas').boundingBox();
     expect(nav).not.toBeNull();
     const sample = () =>

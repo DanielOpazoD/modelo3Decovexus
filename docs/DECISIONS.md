@@ -12901,3 +12901,11 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** Si la captura supera calidad y las fases quedan sin resolver, Medir orienta sobre filtro, escala y recaptura.
 **Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
 **Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
+
+## 457. El modo B arranca antes de cargar el visor 3D
+
+**Contexto.** En s0028 el primer B esperaba las mallas del 3D. El HTTP 503 de ese archivo cerraba todo el arranque.
+**Opciones.** Preparar un contexto 3D vacío de entrada o montar el visor después de las primeras adquisiciones.
+**Decisión.** `bootstrap` inicia B y difiere el módulo y las mallas. `GpuPageTurns` reserva el primer dibujo 3D al drenar el cuadro.
+**Consecuencias.** El alumno puede mover la sonda durante la descarga. Los fallos del visor se ven en su panel y en el registro.
+**Verificación.** E2E de espera, 503 y vallas. Con 2 s añadidos a las mallas, primer B 3,26–3,29 → 0,97–1,04 s en M5 Max.

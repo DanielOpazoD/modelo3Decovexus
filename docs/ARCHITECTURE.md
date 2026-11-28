@@ -92,6 +92,9 @@ el turno entre vistas tras drenar todas; la pausa estable no crea vallas.
 Una creación o consulta fallida conserva el contexto pendiente para recercarlo;
 solo una señal válida o su pérdida permiten liberarlo. Una valla de un contexto
 no acredita la finalización de otro ni del compositor.
+La descarga del módulo y las mallas 3D empieza tras las dos primeras adquisiciones.
+Su montaje tiene una reserva exclusiva corta después de drenar la ecografía
+y publica el error en el panel 3D si falla (457).
 
 Con SwiftShader o renderer no identificable, y con s0028 en cualquier GPU (decisión 406),
 la pasada B del atlas separa clasificación, elevación, gradiente y eco; la otra persona
