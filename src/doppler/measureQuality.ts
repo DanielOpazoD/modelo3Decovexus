@@ -64,6 +64,8 @@ export interface QualityOptions {
   side?: 'both' | 'pos' | 'neg';
   /** Margen sobre el suelo de ruido (dB). */
   marginDb?: number;
+  /** Suelo ya estimado para cada columna del mismo espectro, en su orden de adquisición. */
+  noiseFloorsDb?: readonly number[];
   /**
    * Ventana de fase de cada latido en la que el flujo debe estar (la diastólica en la vena renal).
    * Con ella, un latido también vale si la sangre cubre ≥ PHASE_COVERAGE de esa ventana y su fracción
@@ -309,7 +311,8 @@ export function assessQuality(
   let edgeEnergy = 0;
   let columnsSeen = 0;
   let columnsWithBlood = 0;
-  const floors = captureNoiseFloorsDb(columns);
+  const floors = opts.noiseFloorsDb ?? captureNoiseFloorsDb(columns);
+  if (floors.length !== columns.length) throw new Error('El suelo de ruido no corresponde a las columnas de la captura');
   const floorOf = new Map(columns.map((c, i) => [c, floors[i]]));
   // por latido: fracción de columnas con sangre y cobertura de su ventana de fase
   const perBeat: { fraction: number; phaseCover: number }[] = [];

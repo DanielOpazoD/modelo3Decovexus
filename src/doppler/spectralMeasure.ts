@@ -151,8 +151,15 @@ export interface MeasureOptions {
   gainDb?: number;
 }
 
+function smoothedSpectrum(columns: readonly SpectralColumn[]) {
+  const smoothed = smoothSpectrum(columns);
+  return { columns: smoothed, noiseFloorsDb: captureNoiseFloorsDb(smoothed) };
+}
+
+type SmoothedSpectrum = ReturnType<typeof smoothedSpectrum>;
+
 const qualityOf = (
-  columns: readonly SpectralColumn[],
+  spectrum: SmoothedSpectrum,
   beats: Beat[],
   opts: MeasureOptions,
   side: 'both' | 'pos' | 'neg',
@@ -161,11 +168,12 @@ const qualityOf = (
   present?: (c: SpectralColumn) => boolean,
 ) =>
   assessQuality(
-    smoothSpectrum(columns),
+    spectrum.columns,
     beats,
     {
       wallFilterHz: opts.wallFilterHz ?? 25,
       marginDb: opts.thresholdMarginDb,
+      noiseFloorsDb: spectrum.noiseFloorsDb,
       side,
       phaseWindow,
       present,
@@ -181,12 +189,14 @@ const qualityOf = (
  * de esta traza por ventana, así que un pico de ruido ya no decide S, D ni la PF.
  */
 export function observedTrace(columns: readonly SpectralColumn[], opts: MeasureOptions): ObservedTracePoint[] {
+  return traceFromSmoothedSpectrum(smoothedSpectrum(columns), opts);
+}
+
+function traceFromSmoothedSpectrum({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: MeasureOptions): ObservedTracePoint[] {
   const margin = opts.thresholdMarginDb ?? 12;
   const raw: ObservedTracePoint[] = [];
-  const smoothed = smoothSpectrum(columns);
-  const floors = captureNoiseFloorsDb(smoothed);
-  for (const [i, col] of smoothed.entries()) {
-    const floor = floors[i];
+  for (const [i, col] of columns.entries()) {
+    const floor = noiseFloorsDb[i];
     const env = columnEnvelope(col, opts.fftSize, floor + margin);
     const f = columnPercentileEnvelope(col, opts.fftSize, floor, margin);
     const vMm = velocityFromShiftMmS(f, opts.f0Hz, opts.angleCorrectionRad);
@@ -244,28 +254,23 @@ const medianFilter = (v: number[]): number[] =>
  * cuando dos flujos opuestos comparten la puerta (arteria y vena interlobares) cada uno
  * se lee en su lado de la línea de base, como hace el operador.
  */
-export function observedSideTraces(
-  columns: readonly SpectralColumn[],
-  opts: MeasureOptions,
-): { t: number[]; pos: number[]; neg: number[]; posFlow: boolean[]; negFlow: boolean[] } {
+function observedSideTraces({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: MeasureOptions) {
   const margin = opts.thresholdMarginDb ?? 12;
   const t: number[] = [];
   const pos: number[] = [];
   const neg: number[] = [];
   const posFlow: boolean[] = [];
   const negFlow: boolean[] = [];
-  const smoothed = smoothSpectrum(columns);
-  const floors = captureNoiseFloorsDb(smoothed);
   const toCm = (hz: number) => {
     const v = velocityFromShiftMmS(hz, opts.f0Hz, opts.angleCorrectionRad) / 10;
     return Number.isFinite(v) ? v : 0;
   };
-  for (const [i, col] of smoothed.entries()) {
+  for (const [i, col] of columns.entries()) {
     // envolvente unilateral de cada semiplano (decisión 94): el clutter simétrico junto a la línea de base (a ±80 cm/s
     // el del riñón llega a ±12 cm/s) ya no es flujo, y la vena monofásica del grave no «fluye» en sístole
     const fMin = flowBandMinHz(opts.wallFilterHz ?? 25, col.prfHz, col.powerDb.length);
-    const p = halfPlaneEnvelopeHz(col, col.powerDb.length, floors[i], 1, fMin, margin);
-    const n = halfPlaneEnvelopeHz(col, col.powerDb.length, floors[i], -1, fMin, margin);
+    const p = halfPlaneEnvelopeHz(col, col.powerDb.length, noiseFloorsDb[i], 1, fMin, margin);
+    const n = halfPlaneEnvelopeHz(col, col.powerDb.length, noiseFloorsDb[i], -1, fMin, margin);
     t.push(col.t);
     posFlow.push(Number.isFinite(p));
     negFlow.push(Number.isFinite(n));
@@ -301,7 +306,8 @@ export function acquiredBeats(columns: readonly SpectralColumn[], beats: Beat[])
 
 export function measureObservedHepatic(columns: readonly SpectralColumn[], beats: Beat[], opts: MeasureOptions): ObservedHepatic | null {
   beats = acquiredBeats(columns, beats);
-  const trace = observedTrace(columns, opts);
+  const spectrum = smoothedSpectrum(columns);
+  const trace = traceFromSmoothedSpectrum(spectrum, opts);
   if (trace.length < 10) return null;
   // Sentido anterógrado: signo mediano de la onda D (diástole temprana).
   const dSigns: number[] = [];
@@ -335,7 +341,7 @@ export function measureObservedHepatic(columns: readonly SpectralColumn[], beats
   if (!sList.length) return null;
   let sPeak = median(sList);
   let dPeak = median(dList);
-  const quality = qualityOf(columns, beats, opts, 'both', { s: sList, d: dList });
+  const quality = qualityOf(spectrum, beats, opts, 'both', { s: sList, d: dList });
   let bandPeak = Math.max(Math.abs(sPeak), dPeak);
   if (quality.issue === null && sList.every((s, i) => s > 0 && dList[i] > 0)) {
     // Las medianas independientes pueden invertir S/D al mezclar latidos de distinta amplitud.
@@ -497,8 +503,7 @@ export function portalTrace(
   directionWindow?: readonly [number, number],
 ): { trace: ObservedTracePoint[]; anterogradeSign: 1 | -1 } {
   const margin = opts.thresholdMarginDb ?? 12;
-  const smoothed = smoothSpectrum(columns);
-  const floors = captureNoiseFloorsDb(smoothed);
+  const { columns: smoothed, noiseFloorsDb: floors } = smoothedSpectrum(columns);
   const inWindow = directionWindow ? columns.filter((c) => c.t >= directionWindow[0] && c.t <= directionWindow[1]) : columns;
   const energy = sideEnergyDb(inWindow, opts);
   // Semiplano de mayor energía (+ = hacia la sonda); no identifica la dirección anatómica.
@@ -600,7 +605,9 @@ export function measureObservedPortal(columns: readonly SpectralColumn[], beats:
   const present = new Set(trace.filter((p) => Number.isFinite(p.vScreen)).map((p) => p.t));
   // la calidad juzga lo mismo que se trazó: una columna vale si tiene traza (el clutter simétrico no es flujo). Sin ningún
   // latido trazable la captura se devuelve igual, con su motivo (con aliasing fuerte, «suba la escala»), no en blanco
-  const quality = qualityOf(columns.filter(inEffective), effective, opts, 'both', undefined, undefined, (c) => present.has(c.t));
+  const quality = qualityOf(smoothedSpectrum(columns.filter(inEffective)), effective, opts, 'both', undefined, undefined, (c) =>
+    present.has(c.t),
+  );
   const pf = median(pfs);
   let lowerBound = false;
   if ((floorGap || 2 * floorEdges > maxs.length) && quality.issue === null) wallCut = true;
@@ -693,8 +700,7 @@ export function sideEnergyDb(columns: readonly SpectralColumn[], opts: MeasureOp
   const mirrorRatio = Math.pow(10, MIRROR_MARGIN_DB / 10);
   let pos = 1e-12;
   let neg = 1e-12;
-  const smoothed = smoothSpectrum(columns);
-  const floors = captureNoiseFloorsDb(smoothed);
+  const { columns: smoothed, noiseFloorsDb: floors } = smoothedSpectrum(columns);
   for (const [i, col] of smoothed.entries()) {
     const N = col.powerDb.length;
     const floor = floors[i];
@@ -716,14 +722,20 @@ export function sideEnergyDb(columns: readonly SpectralColumn[], opts: MeasureOp
 
 /**
  * Mínimo que se sostiene `width` s en la ventana `w`: el menor de los máximos locales de ±width/2 (solo valores finitos),
- * como `resolvableMinimum` de la verdad.
+ * como `resolvableMinimum` de la verdad. Las columnas están ordenadas por instante de adquisición.
  */
 function resolvableMinimumFinite(series: readonly { t: number; v: number }[], w: TimeWindow, width: number): number {
+  const halfWidth = width / 2;
   let best = Number.NaN;
+  let lo = 0;
+  let hi = 0;
   for (const p of series) {
     if (!(p.t >= w[0] && p.t <= w[1]) || !Number.isFinite(p.v)) continue;
+    // Las restas entre instantes conservan la inclusión original de ambos bordes en coma flotante.
+    while (lo < series.length && p.t - series[lo].t > halfWidth) lo++;
+    while (hi < series.length && series[hi].t - p.t <= halfWidth) hi++;
     let localMax = -Infinity;
-    for (const q of series) if (Math.abs(q.t - p.t) <= width / 2 && Number.isFinite(q.v)) localMax = Math.max(localMax, q.v);
+    for (let i = lo; i < hi; i++) if (Number.isFinite(series[i].v)) localMax = Math.max(localMax, series[i].v);
     if (Number.isNaN(best) || localMax < best) best = localMax;
   }
   return best;
@@ -755,7 +767,8 @@ export function renalSResolution(columns: readonly SpectralColumn[], opts: Measu
 
 export function measureObservedRenal(columns: readonly SpectralColumn[], beats: Beat[], opts: MeasureOptions): ObservedRenal | null {
   beats = acquiredBeats(columns, beats);
-  const tr = observedSideTraces(columns, opts);
+  const spectrum = smoothedSpectrum(columns);
+  const tr = observedSideTraces(spectrum, opts);
   if (tr.t.length < 10) return null;
   const at = (side: number[]) => tr.t.map((t, i) => ({ t, vScreen: side[i] }));
   const pos = at(tr.pos);
@@ -811,11 +824,14 @@ export function measureObservedRenal(columns: readonly SpectralColumn[], beats: 
   // el lado de la vena (la misma prueba de presencia que la calidad), es el detector el que se hunde
   // (a PRF ≤ 2600 Hz, en el pico de la vena, 3–6 columnas con +20 dB), no una pausa.
   const veinFlow = veinSign === 1 ? tr.posFlow : tr.negFlow;
-  const credible = vein.map((p, i) => p.vScreen > baseline || !veinFlow[i]);
   const veinFlowAt = new Map(tr.t.map((t, i) => [t, veinFlow[i]]));
   // …y sostenido al menos RENAL_GAP_MIN_S, la pausa que cuenta la verdad (decisión 94): con la envolvente unilateral, a
   // PRF alta una columna suelta sin flujo (el clutter de enfrente tapaba la base de la vena) hacía «bifásico» al sano
-  const credibleSeries = vein.map((p, i) => ({ t: p.t, v: credible[i] ? p.vScreen : Number.NaN }));
+  const credibleSeries = vein.map((p, i) => ({
+    t: p.t,
+    v: p.vScreen > baseline || !veinFlow[i] ? p.vScreen : Number.NaN,
+  }));
+  const minimaTrace = credibleSeries.map((p) => ({ t: p.t, vScreen: p.v * anterogradeSign }));
   const minList: number[] = [];
   const marks: CaptureMark[] = [];
   for (const [i, b] of measured.entries()) {
@@ -825,14 +841,7 @@ export function measureObservedRenal(columns: readonly SpectralColumn[], beats: 
     const mn = resolvableMinimumFinite(credibleSeries, [b.tR, b.tR + b.rr], RENAL_GAP_MIN_S);
     if (!Number.isFinite(mn)) continue;
     minList.push(mn);
-    mark(
-      marks,
-      credibleSeries.map((p) => ({ t: p.t, vScreen: p.v * anterogradeSign })),
-      [b.tR, b.tR + b.rr],
-      mn,
-      anterogradeSign,
-      'mín',
-    );
+    mark(marks, minimaTrace, [b.tR, b.tR + b.rr], mn, anterogradeSign, 'mín');
   }
   const vMin = minList.length ? median(minList) : Number.NaN;
   // la S junto al suelo de su banda no decide el patrón por debajo de lo que resuelve el espectro (decisión 447)
@@ -843,7 +852,7 @@ export function measureObservedRenal(columns: readonly SpectralColumn[], beats: 
     // …y la vena monofásica solo lleva flujo en diástole: el latido vale si la sangre cubre su ventana
     // diastólica y se repite igual en todos (C10)
     quality: qualityOf(
-      columns,
+      spectrum,
       beats,
       opts,
       veinSign === 1 ? 'pos' : 'neg',
