@@ -12901,3 +12901,12 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** Si la captura supera calidad y las fases quedan sin resolver, Medir orienta sobre filtro, escala y recaptura.
 **Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
 **Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
+
+## 457. La ventana subcostal sigue la suprahepática media hasta la cava
+
+**Contexto.** El barrido de s0028 cortaba la media de refilón y su unión con la VCI se perdía incluso al final de la espiración.
+**Opciones.** Se probó centrar la pose para la inspiración. Se perdía la unión al abrir la ventana o la puerta quedaba fuera del recuadro.
+**Decisión.** Reorientar la tarjeta subcostal desde el mismo reborde costal derecho y guiar la adquisición de la media en espiración final.
+**Consecuencias.** El alumno puede seguir la luz hasta la cava antes de colocar el PW. En inspiración la vena puede salir del plano.
+**Verificación.** Barrido pareado en Metal y TAC s0028 reproyectado en ambos planos. Referencias [Koratala, fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/#fig1)
+y [Lee, fig. 8](https://www.clinicalultrasound.org/upload/pdf/cu-4-2-44.pdf). La prueba de unión en `s0028Windows` falla con la pose anterior.

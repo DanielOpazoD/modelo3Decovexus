@@ -365,7 +365,8 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // cava; antes solo el 38 % de ese tramo quedaba en el plano y una sombra ocupaba un tercio del sector. Decisión 388: la huella
   // gira hacia el espacio intercostal y la costilla central deja de caer sobre la vena (del 20 % de su luz en sombra a 0).
   intercostal: { phi: 3.435, z: -68, yaw: 0.07, rock: 0, tilt: 0.112 },
-  subcostal: { phi: 2.35, z: -88.5, yaw: 1.114, rock: 0.325, tilt: -0.345 },
+  // Decisión 457: la oblicua incluye el trayecto de la VSH media hasta la cava al final de la espiración.
+  subcostal: { phi: 2.187, z: -84.5, yaw: 1.303, rock: 0.298, tilt: -0.375 },
   // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13
   // rayos claros y 31 mm de aurícula); antes la entrada quedaba en el borde y la aurícula, fuera.
   subxiphoid: { phi: 1.53, z: -46, yaw: -0.019, rock: 0.399, tilt: -0.132 },
@@ -387,10 +388,8 @@ const S0028_HINTS: Partial<Record<StartPoint['id'], string>> = {
     'Oblicua subcostal: porta principal y rama derecha en eje largo sobre la cava. PW en el tronco, lejos de la bifurcación. 15 cm; foco 10 cm.',
   intercostal:
     'Intercostal derecha, coronal con el marcador craneal. Afina entre costillas hasta la unión de la suprahepática derecha con la cava.',
-  // Decisión 349, medido: plano oblicuo (normal ≈ (−0,60; 0,05; 0,80)) con la media y la derecha hasta la cava; la media, a 19° del
-  // haz a 1–2 cm de la unión.
   subcostal:
-    'Oblicua subcostal derecha: la media y la derecha confluyen en la cava. Marcador hacia la izquierda del paciente, al xifoides; puerta en la media a 1–2 cm de la unión.',
+    'Oblicua subcostal derecha. Marcador hacia la izquierda del paciente, al xifoides. Al final de la espiración, sigue la suprahepática media hasta la cava y coloca la puerta 1–2 cm antes de la unión.',
   renal:
     'Riñón derecho en eje largo, coronal desde la línea axilar media. Distingue vena y arteria interlobares. Color ±15 cm/s; PW ±40 cm/s. Ajusta a la señal.',
 };

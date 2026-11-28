@@ -107,6 +107,18 @@ it('la intercostal muestra la suprahepática derecha entrando en la cava: una so
   expect(lumen(old, /^(hvRight|ivc)/).areaMm2).toBeLessThan(lumen(old, /^ivc/).areaMm2 + 0.5 * lumen(old, /^hvRight/).areaMm2);
 });
 
+it('la subcostal deja seguir la suprahepática media y su tronco común hasta la cava en apnea espiratoria', () => {
+  const pose = poseOf('subcostal', 's0028');
+  const roi = { theta: [-0.5, 0.5] as [number, number], r: [38, 176] as [number, number] };
+  const lumen = (vessels: RegExp) => portalDarkLumen(person.anatomy, person.sample, pose, roi, 1.5, vessels);
+  const cava = lumen(/^ivc/);
+  const middle = lumen(/^(hvMiddle|hvCommonTrunk)$/);
+  const joined = lumen(/^(hvMiddle$|hvCommonTrunk$|ivc)/);
+
+  expect(joined.lengthMm).toBeGreaterThan(40);
+  expect(joined.areaMm2).toBeGreaterThan(cava.areaMm2 + 0.75 * middle.areaMm2);
+});
+
 it('en la intercostal ninguna costilla cae sobre la suprahepática derecha (decisión 388)', () => {
   // Revisión del 14-11-2026: con la pose de la decisión 383 la costilla central tapaba el tramo alto de la vena y esta parecía
   // prolongar su sombra hasta la cava. Es donde se coloca el Doppler de la vena hepática.

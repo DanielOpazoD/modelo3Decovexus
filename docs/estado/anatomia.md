@@ -27,6 +27,7 @@ prueba de la primera:
 cubre con legacy. Tras P8, el corte sustituye el default por s0028 cuando pase la lista de relaciones del TAC (decisiones
 317 y 322). Medida el 13-11-2026 sobre la propia persona s0028, la lista se cumple en sus 21 filas; falta
 que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
+En la subcostal de s0028 se sigue la suprahepática media hasta la cava al final de la espiración (457).
 
 ## Fases s0028
 
