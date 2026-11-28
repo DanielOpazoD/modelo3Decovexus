@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-26 sobre main `70e3691`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-28 sobre main `5e80869`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `70e3691` el 2026-11-26 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `5e80869` el 2026-11-28 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -117,3 +117,4 @@ llegaba justo después del refresco (decisión 405). La ecografía cuesta 5–7 
 Con la sonda quieta, la rejilla de tubos se rehace 4–6 veces por respiración tranquila y 8–10 en profunda (421 y 445).
 El banco `fidelity --loop-fps` (450) registró 60 fps en las 288 lecturas del HUD sobre `3d460e8`: ocho escenas y tres
 maniobras en el M5 Max con Metal. Queda la medición de profunda y apnea inspiratoria en el M4 de referencia.
+El análisis PW de s0028 pasó de 112 a 42 ms en la renal grave a ±80 cm/s (455, comparación pareada en Node y M5 Max).

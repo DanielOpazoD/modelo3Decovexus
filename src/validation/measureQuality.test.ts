@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assessQuality, bloodInColumn, outerBandExcessDb, qualityText, wavesInconsistent } from '../doppler/measureQuality';
-import type { SpectralColumn } from '../doppler/spectral';
+import { captureNoiseFloorsDb, type SpectralColumn } from '../doppler/spectral';
 import type { Beat } from '../physiology/rhythm';
 
 /**
@@ -34,6 +34,15 @@ const beats: Beat[] = Array.from({ length: 5 }, (_, i) => ({ tR: 0.5 + i * 0.8, 
 const venous: [number, number] = [N / 2 + 12, N / 2 + 20]; // ≈ 375–625 Hz, hacia la sonda
 
 describe('Calidad de la captura PW', () => {
+  it('admite el suelo calculado sobre sus propias columnas y rechaza una ventana de longitud distinta', () => {
+    const cols = columns(5, (t) => (t > 2.1 && t < 2.9 ? null : venous));
+    const noiseFloorsDb = captureNoiseFloorsDb(cols);
+    const opts = { wallFilterHz: 25 };
+    const expected = assessQuality(cols, beats, opts);
+    expect(expected.issue).toBe('intermittent');
+    expect(assessQuality(cols, beats, { ...opts, noiseFloorsDb })).toEqual(expected);
+    expect(() => assessQuality(cols.slice(1), beats, { ...opts, noiseFloorsDb })).toThrow(/suelo de ruido/);
+  });
   it('una banda arterial opuesta sin plegado no demuestra aliasing en el lado venoso vacío', () => {
     // 1125–1500 Hz < Nyquist 2000 Hz, lejos de ambos bordes: sólo hay flujo positivo.
     const cols = columns(5, () => [100, 113]);

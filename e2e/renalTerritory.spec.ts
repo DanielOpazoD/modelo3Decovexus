@@ -120,3 +120,73 @@ for (const caseId of ['normal-adult', 'severe-congestion'] as const)
     await page.screenshot({ path: testInfo.outputPath(`venous-renal-arterial-rejected-${caseId}.png`) });
     expect(errors).toEqual([]);
   });
+
+test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', async ({ page }, testInfo) => {
+  budget(240_000);
+  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
+  const setSlider = (name: string, value: number) =>
+    page
+      .getByRole('slider', { name, exact: true })
+      .last()
+      .evaluate((el: HTMLInputElement, v) => {
+        el.value = String(v);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }, value);
+
+  await page.selectOption('#case-select', 'severe-congestion');
+  await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().patient.id)).toBe('severe-congestion');
+  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await page.evaluate(() => {
+    const t = window.__vexusTest!;
+    t.advance(Math.max(0, 30 - t.sim().physiology.clock.t));
+    t.goToStartPoint('renal');
+    const pose = t.sim().pose;
+    t.setPose({ ...pose, yaw: pose.yaw - 0.18 });
+    t.setFocus(90);
+    // El punto revisado del banco oblicuo, en la tercera vena interlobar de s0028.
+    t.placeGateAt(0.08158805432192831, 94.5);
+  });
+  await page.getByRole('tab', { name: 'Adquirir', exact: true }).click();
+  await setSlider('Profundidad', 100);
+  await page.locator('#mode-pw').click();
+  const dopplerTab = page.getByRole('tab', { name: 'Doppler', exact: true });
+  await dopplerTab.click();
+  await setSlider('Escala', 60);
+
+  const freeze = page.locator('#freeze');
+  const capture = async (filter: number) => {
+    await setSlider('Filtro de pared', filter);
+    if ((await freeze.getAttribute('aria-pressed')) === 'true') await freeze.click();
+    const acquired = await page.evaluate(() => {
+      const t = window.__vexusTest!;
+      t.advance(8);
+      const sim = t.sim();
+      sim.render();
+      return { nyquist: sim.pwNyquistCms(), vessel: sim.gateInfo?.vessel, filter: sim.pw.wallFilterHz };
+    });
+    expect(acquired.nyquist).toBeCloseTo(60, 1);
+    expect(acquired.vessel).toBe('interlobarVein3');
+    expect(acquired.filter).toBe(filter);
+    await freeze.click();
+    await expect(freeze).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('tab', { name: /^Medir/ }).click();
+    await page.getByRole('button', { name: 'Renal', exact: true }).click();
+    await page.getByRole('button', { name: 'Capturar', exact: true }).click();
+  };
+
+  await capture(95);
+  const result = page.locator('.result');
+  const hint = 'Prueba a bajar el filtro de pared. Reduce la escala PW si la onda D cabe completa y sin plegamiento. Vuelve a capturar.';
+  const announcement = page.locator('[aria-live="polite"]').filter({ hasText: hint });
+  await expect(result).toContainText('fases no resolubles');
+  await expect(result).toContainText(hint);
+  await expect(announcement).toHaveCount(1);
+  await result.screenshot({ path: testInfo.outputPath('renal-escala-aviso.png') });
+
+  await dopplerTab.click();
+  await capture(20);
+  await expect(result).toContainText('monofásico (solo D)');
+  await expect(result).not.toContainText(hint);
+  await expect(announcement).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

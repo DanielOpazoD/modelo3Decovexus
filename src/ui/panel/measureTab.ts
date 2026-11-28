@@ -559,6 +559,10 @@ export class MeasureTab {
     const h = usable(this.lastHepatic);
     const p = usable(this.lastPortal);
     const k = usable(this.lastRenal);
+    const renalHint =
+      k?.pattern === 'indeterminate'
+        ? 'Prueba a bajar el filtro de pared. Reduce la escala PW si la onda D cabe completa y sin plegamiento. Vuelve a capturar.'
+        : '';
     // sin calibrador en la imagen, el diámetro máximo del modo M
     const ivcMax = this.#ivcCaliperMm ?? this.#ivcM?.maxMm ?? null;
     // el contexto marcado entra en el grado: un territorio poco fiable cuenta como no evaluado (decisión 82)
@@ -622,13 +626,14 @@ export class MeasureTab {
             ? `Renal: máx. sist. ${velocityText(k.sPeak)} · diást. ${velocityText(k.dPeak)} · mín ${velocityText(k.vMin)} cm/s → <b>${renalText(k.pattern)}</b> <span class="small">(${k.beats} latidos)</span>`
             : '<span class="small">Renal: no evaluado; el clasificador devuelve el intervalo compatible.</span>'),
       ),
+      renalHint ? `<div class="small">${renalHint}</div>` : '',
       ...contextResultLines(res, modified),
     ];
     this.#shownDebug = this.#ctx.store.get().debug;
     this.#painted = [lines.join(''), mTruth]; // texto generado por el programa a partir de números
     this.#paint(this.#resultEl, this.#painted);
     // el lector de pantalla oye el grado nuevo al medir o al marcar un confusor, no cada repintado
-    const summary = `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}`;
+    const summary = `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
     if (this.#liveEl.textContent !== summary) this.#liveEl.textContent = summary;
     this.#ctx.sync();
   }
