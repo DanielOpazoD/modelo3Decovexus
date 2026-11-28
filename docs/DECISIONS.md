@@ -12901,3 +12901,11 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** Si la captura supera calidad y las fases quedan sin resolver, Medir orienta sobre filtro, escala y recaptura.
 **Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
 **Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
+
+## 457. El M5 Max con Metal es el equipo de referencia de rendimiento
+
+**Contexto.** El responsable dispone de un Apple M5 Max y fija ese equipo para el trabajo futuro.
+**Opciones.** Conseguir acceso a un M4 externo o medir en el M5 Max disponible en cada iteración.
+**Decisión.** REGLAS fija el M5 Max con Metal. El HUD del banco en el bucle real decide el umbral de 60 fps por estado.
+**Consecuencias.** La aceptación de rendimiento se hace en el equipo disponible. Las mediciones anteriores conservan su contexto.
+**Verificación.** El banco 450 sobre `a333385` dio una mediana de 60 fps en cada uno de los 24 estados, con carga de fondo.

@@ -25,7 +25,10 @@ espera a que no esté corriendo el runner de EchoTwin (`pgrep -f /Users/daniel/b
 `npm run fidelity -- --abdomen s0028 --loop-fps --out <archivo>` mide la cadencia del HUD con la
 sonda quieta en apnea espiratoria, respiración profunda y apnea inspiratoria. Tras asentar cada
 maniobra, recoge lecturas cada 500 ms durante al menos un ciclo respiratorio y publica las muestras,
-la mediana, el mínimo y el máximo de cada estado. El JSON registra el renderer y la versión de Chromium.
+la mediana, el mínimo y el máximo de cada estado. Para la aceptación de rendimiento, sirve el build
+del commit evaluado, indica su URL con `--url` y confirma en el JSON que el renderer es Apple M5 Max
+con Metal. El campo `fps` de cada estado es la mediana que se compara con los 60 fps de
+[REGLAS.md](../REGLAS.md). El JSON también registra la versión de Chromium.
 
 La composición espacial (decisión 58) está encendida por defecto, como en la aplicación:
 `npm run fidelity -- --compound false` mide la imagen de una mirada (la de las líneas base de abajo), y el

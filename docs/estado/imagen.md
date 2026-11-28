@@ -106,15 +106,14 @@ frente a 17–19). La ecografía tarda 7–9 ms de GPU por cuadro. Lo que queda 
 resolver el contacto de la sonda cuesta unos 5 ms por pose (`bodyDepth`) y, si el cuadro termina tarde, la siguiente RAF llega antes
 que la valla o que la reserva de turno.
 
-## Cadencia de s0028 (medida el 16-11-2026; condición del corte cumplida)
+## Cadencia de s0028
 
-s0028 cumple la regla del coste (`docs/REGLAS.md`): en el banco (`npm run fidelity -- --abdomen s0028`), 58–62 fps quieta en los
-ocho estados (M4, Metal, con carga ajena; antes 30–60). Dos causas, ninguna de la imagen: el programa único de B en la GPU nativa,
-con tres copias del clasificador (12 ms; por etapas, 3,6, decisión 406), y el ritmo del bucle, que perdía una RAF cuando la valla
-llegaba justo después del refresco (decisión 405). La ecografía cuesta 5–7 ms de GPU por cuadro (antes 15–19). Al mover la sonda,
-26–37 fps: el límite pasa a ser el contacto en la CPU (10 ms por pose, PR 63) y la carga ajena de la máquina.
+El 16-11-2026, el banco en M4 con Metal y carga ajena registró 58–62 fps con la sonda quieta (antes 30–60). La pasada B por
+etapas bajó de 12 a 3,6 ms (406) y el bucle dejó de perder una RAF si la valla llegaba después del refresco (405). La ecografía
+pasó de 15–19 a 5–7 ms de GPU por cuadro. En esa máquina, el contacto en CPU (10 ms por pose, PR 63) y la carga coincidieron
+con 26–37 fps al mover la sonda.
 
+La referencia vigente es el **M5 Max con Metal** (decisión 457). Sobre `a333385`, el banco `fidelity --loop-fps` (450)
+registró una mediana de 60 fps en los 24 estados con carga de fondo. De 288 lecturas del HUD, 287 dieron 60 fps y una, 59.
 Con la sonda quieta, la rejilla de tubos se rehace 4–6 veces por respiración tranquila y 8–10 en profunda (421 y 445).
-El banco `fidelity --loop-fps` (450) registró 60 fps en las 288 lecturas del HUD sobre `3d460e8`: ocho escenas y tres
-maniobras en el M5 Max con Metal. Queda la medición de profunda y apnea inspiratoria en el M4 de referencia.
 El análisis PW de s0028 pasó de 112 a 42 ms en la renal grave a ±80 cm/s (455, comparación pareada en Node y M5 Max).
