@@ -87,10 +87,9 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 
 ## Ventanas de inicio
 
-En current, la hepatorrenal entra entre costillas con hígado y riñón longitudinal juntos (335); tres poses nuevas y cinco conservadas en las ocho
-tarjetas (336). Solo cambia la adquisición. Pares registrados en [image-visible-65](../evidence/INDEX.md#image-visible-65-paired) e
+En current, la hepatorrenal entra entre costillas con hígado y riñón longitudinal juntos (335); tres poses nuevas y cinco conservadas en las ocho tarjetas (336). Pares registrados en [image-visible-65](../evidence/INDEX.md#image-visible-65-paired) e
 [image-views-66](../evidence/INDEX.md#image-views-66-paired).
-En s0028, la hepatorrenal desplaza la sombra colónica al borde (455) y muestra un polo superior más redondeado al inspirar (456).
+En s0028, la hepatorrenal desplaza la sombra colónica al borde (457) y muestra un polo superior más redondeado al inspirar (458).
 
 ## Rejilla vascular nativa (decisión338)
 
@@ -118,3 +117,4 @@ llegaba justo después del refresco (decisión 405). La ecografía cuesta 5–7 
 Con la sonda quieta, la rejilla de tubos se rehace 4–6 veces por respiración tranquila y 8–10 en profunda (421 y 445).
 El banco `fidelity --loop-fps` (450) registró 60 fps en las 288 lecturas del HUD sobre `3d460e8`: ocho escenas y tres
 maniobras en el M5 Max con Metal. Queda la medición de profunda y apnea inspiratoria en el M4 de referencia.
+El análisis PW de s0028 pasó de 112 a 42 ms en la renal grave a ±80 cm/s (455, comparación pareada en Node y M5 Max).

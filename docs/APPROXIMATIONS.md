@@ -739,7 +739,7 @@ el fondo); no hay compresión ni desplazamiento del colon fuera de la pera. El t
 persona. La tríada del hilio es una imagen idealizada del eje largo: colédoco, hepática propia y porta apilados en el plano de la
 subcostal portal, sin la disposición en «cabeza de ratón» del corte transversal. **[EXTRAPOLACIÓN PROPIA]**.
 
-### s0028: excursión renal derecha (456)
+### s0028: excursión renal derecha (458)
 
 El espacio retroperitoneal derecho sigue hasta el 80 % de la excursión diafragmática. Las rampas encajan en el TAC
 estático por fuera de la proyección del hueso y aproximan el movimiento conjunto de los polos. El factor y la

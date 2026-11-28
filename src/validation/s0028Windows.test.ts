@@ -104,7 +104,7 @@ it('la hepatorrenal de s0028 conserva dos polos redondeados y deja el colon haci
   for (const sample of [person.sample, engine.sample]) {
     const phase = `diafragma a ${sample.resp.diaphragmCaudalMm} mm`;
     expect(hepatorenalColonAngle(person.anatomy, sample, pose), phase).toBeGreaterThan(central);
-    // Salir del riñón también despejaría el colon. Se exige el corte largo que se ve en la lámina de la decisión 455.
+    // Salir del riñón también despejaría el colon. Se exige el corte largo que se ve en la lámina de la decisión 457.
     expect(renalSection(person.anatomy, sample, pose, 140).lengthMm, phase).toBeGreaterThan(95);
     expect(hepatorenalPoleBalance(person.anatomy, sample, pose), phase).toBeGreaterThan(0.72);
   }

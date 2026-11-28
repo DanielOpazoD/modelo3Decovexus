@@ -369,7 +369,7 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13
   // rayos claros y 31 mm de aurícula); antes la entrada quedaba en el borde y la aurícula, fuera.
   subxiphoid: { phi: 1.53, z: -46, yaw: -0.019, rock: 0.399, tilt: -0.132 },
-  // Decisión 455: desde más posterior, la sombra del colon queda en el borde caudal y se ven los dos polos en ambas apneas.
+  // Decisión 457: desde más posterior, la sombra del colon queda en el borde caudal y se ven los dos polos en ambas apneas.
   hepatorenal: { phi: 3.308, z: -105.2, yaw: -0.455, rock: -0.277, tilt: -0.075 },
   // Decisión 408: bazo craneal en el campo cercano y riñón izquierdo debajo, con la interfase; búsqueda con su hito en s0028Windows.
   splenorenal: { phi: -0.2, z: -70, yaw: 0.123, rock: -0.219, tilt: 0.275 },

@@ -73,7 +73,7 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
 - Riñón: borde D; el derecho, estirado a 110 mm (decisión 387); su vena nace en el hilio (389) y sus interlobares van hacia el borde convexo (395); desde la 402, 16 pares de arteria y vena juntas por las columnas de corteza, alrededor del seno y con arcuata, que se ven al abanicar o deslizar. La VCI tiene calibre regular donde se mide (396). Su interior lleva el rótulo offline del propio TAC (r5, decisión 341): corteza y médula E dentro de la máscara;
   en el hueco del hilio, seno graso y colector D y vasos e interfaces del seno E. La boca hiliar y lo no rotulado siguen U.
-  Al inspirar, la región renal derecha acompaña al 80 % de la excursión diafragmática, con transición paravertebral (456).
+  Al inspirar, la región renal derecha acompaña al 80 % de la excursión diafragmática, con transición paravertebral (458).
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).
   Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto.
 - La zona respaldada por pulmón (portal e intercostal altas) es pared torácica: se difiere a P7–P8.

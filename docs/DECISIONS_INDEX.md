@@ -458,5 +458,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [452](DECISIONS.md#L12863) | El monitor de FC mide intervalos de un solo paciente | vigente |
 | [453](DECISIONS.md#L12872) | El bundle de pruebas carga los ganchos que usa el banco | vigente |
 | [454](DECISIONS.md#L12880) | La prueba del filtro Color adquiere fases respiratorias comparables | vigente |
-| [455](DECISIONS.md#L12888) | La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal | vigente |
-| [456](DECISIONS.md#L12898) | El polo superior derecho acompaña al riñón al inspirar | vigente |
+| [455](DECISIONS.md#L12888) | La traza y la calidad comparten el espectro de la captura PW | vigente |
+| [456](DECISIONS.md#L12897) | Medir guía la recaptura cuando las fases renales quedan sin resolver | vigente |
+| [457](DECISIONS.md#L12905) | La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal | vigente |
+| [458](DECISIONS.md#L12915) | El polo superior derecho acompaña al riñón al inspirar | vigente |

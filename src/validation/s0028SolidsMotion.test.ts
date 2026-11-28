@@ -138,7 +138,7 @@ it('respiración: sólo los estímulos E de 10/20 mm del diseño, mismo material
   query.setProbeCompression(k);
   let id = 1;
   for (const D of [10, 20]) {
-    // El TAC es estático. El centro renal sigue el 80 % de D a lo largo de la dirección respiratoria (decisión 456).
+    // El TAC es estático. El centro renal sigue el 80 % de D a lo largo de la dirección respiratoria (decisión 458).
     const s = { ...sample, resp: { ...sample.resp, diaphragmCaudalMm: D } };
     const center: Vec3 = [-50.52, -27.72, -128.08]; // centroide de la máscara renal derecha (resp-weights-head.json)
     expect(query.deformation.displacement(center, s.resp).map((v) => +v.toFixed(3))).toEqual(
@@ -180,7 +180,7 @@ it('respiración: sólo los estímulos E de 10/20 mm del diseño, mismo material
   vi.unstubAllGlobals();
 });
 
-it('el polo craneal derecho acompaña al riñón en apnea inspiratoria (decisión 456)', () => {
+it('el polo craneal derecho acompaña al riñón en apnea inspiratoria (decisión 458)', () => {
   const query = new AnatomyQuery(scene);
   const resp = { ...sample.resp, diaphragmCaudalMm: 30 };
   const source = scene.person.cpu.regional!;

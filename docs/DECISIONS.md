@@ -12885,7 +12885,24 @@ pose tenían un límite de cuadros para una animación temporal. Cuatro discrepa
 **Consecuencias.** Los cortes se comparan en la misma fase y con la misma semilla, con los umbrales originales.
 **Verificación.** `lowFilterAcquisition`, sano y grave, con Metal y SwiftShader.
 
-## 455. La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal
+## 455. La traza y la calidad comparten el espectro de la captura PW
+
+**Contexto.** Las capturas renal y suprahepática suavizaban y ordenaban las mismas columnas para la traza y para la calidad.
+**Opciones.** Reducir los bins o el número de latidos habría cambiado la medida y su resolución.
+**Decisión.** Compartir el espectro suavizado y su ruido por columna. Ordenar una copia de las potencias en `Float32Array` y recorrer
+la ventana del mínimo renal con dos índices temporales.
+**Consecuencias.** En s0028, renal grave a ±80 pasa de 112 a 42 ms. Reducción mediana del 62 % renal, 64 % suprahepática y 37 % portal.
+**Verificación.** En 12 capturas pareadas del M5 Max con Node se comparan todos los campos, incluidas marcas, traza y motivo de calidad.
+
+## 456. Medir guía la recaptura cuando las fases renales quedan sin resolver
+
+**Contexto.** El suelo del espectro y el filtro de pared pueden ocultar la fase sistólica con la onda D visible.
+**Opciones.** Cambiar el umbral habría confundido capturas mono y bifásicas en la exploración del banco.
+**Decisión.** Si la captura supera calidad y las fases quedan sin resolver, Medir orienta sobre filtro, escala y recaptura.
+**Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
+**Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
+
+## 457. La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal
 
 **Contexto.** En el TAC registrado al haz, la banda caudal cruza el ángulo hepático del colon. La transmisión cae detrás.
 **Opciones.** Algunas poses despejan el polo caudal en espiración y lo pierden al inspirar. Se compararon ambas apneas.
@@ -12895,7 +12912,7 @@ El primer haz caudal con 12 mm de contenido colónico pasa de 11,8° a 17,6° en
 **Verificación.** Pares modo B–TAC y referencia [Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
 La e2e de contraste toma el plano, los tejidos y la profundidad del cuadro presentado en s0028.
 
-## 456. El polo superior derecho acompaña al riñón al inspirar
+## 458. El polo superior derecho acompaña al riñón al inspirar
 
 **Contexto.** El responsable señaló la punta en apnea inspiratoria. El peso paravertebral dejaba parte del polo casi quieta.
 **Opciones.** El giro de la sonda conservó la punta. Liberar toda la zona lumbar desplazaba hueso al auditarla.

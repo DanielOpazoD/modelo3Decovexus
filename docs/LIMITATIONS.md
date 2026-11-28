@@ -157,13 +157,18 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **Las suprahepáticas no agotan el caudal hepático** (`hepatic-doppler-flow-not-conserved`, decisión 299): con todo el caudal de la red en estas luces, la S del sano sería 43–51 cm/s, y los dos estudios abiertos comparables dan 21–23. Para leer lo publicado, las colectoras llevan el 51,7 % de ese caudal: S 24,0 cm/s en la derecha y 22,6 en la media (23,1 ± 6,0, Sudhamshu 2006; 21 ± 1,9 en otra fase, Teichgräber 1997). El resto no pasa por ningún tubo; el caudal completo sigue en la red y en la cava. No se encontraron cifras abiertas de ecocardiografía, más cerca de la cava, para contrastarlas. La verdad, que mide la vena derecha, no depende de esta escala (`S_REVERSAL_FLOOR_CMS`). La A en apnea (−3,2) queda por debajo de la de inspiración intermedia publicada (−8 ± 1,1); respirando, −6,2. Falta una calibración conjunta de caudal, área y presión auricular.
 - **El suelo de la S invertida está referido a la vena derecha** (`hepatic-reversal-floor-right-vein`, decisión 299): 1,124 cm/s es el mismo caudal retrógrado que los 2 cm/s de antes en la derecha, la de la verdad. En la media y el tronco común equivale a 2,55 y 2,34 cm/s de antes, y la captura no sabe qué vena mide: cerca del umbral, una S levemente retrógrada de esas venas puede leerse positiva (grave tras diuresis de 350 mL, −2,48 → +1,93 cm/s en la media). En 24 adquisiciones completas de derecha y media tras diuresis, ninguna aceptada contradijo a la verdad.
 - **A escala alta, la S renal junto al suelo de la banda no siempre resuelve el patrón** (`renal-high-scale-monophasic`,
-  decisiones 309 y 447): la envolvente lee en el suelo + 1 bin una S que está bajo el suelo, en él o hasta ½ bin más arriba;
+  decisiones 309, 447 y 456): la envolvente lee en el suelo + 1 bin una S que está bajo el suelo, en él o hasta ½ bin más arriba;
   el patrón solo se decide si la frontera 0,3·D queda fuera de lo que esa lectura admite, y si no sale «fases no
   resolubles» y el grado queda incompleto. Con la congestión grave en apnea (filtro 20 Hz) ninguna captura aceptada sale
   bifásica de ±40 a ±80, pero quedan sin resolver 12 de 37 a ±40, 10 de 98 a ±50, 30 de 39 a ±60 y 7 de 64 a ±80; tras un
   diurético (bifásica de verdad) ninguna sale monofásica y a ±80 quedan sin resolver 45 de 48. A ±30 aún salen 2 de 39
   bifásicas falsas (antes 6). En la cirrosis de s0028 a ±92 cm/s, la D cae en dos bins adyacentes y el cociente medido
   (0,303) cruza el umbral, pese al 0,23 de la verdad. A ±40, la misma cadena mide 0,237 y recupera el patrón monofásico.
+  En el banco PW aislado, con la puerta inicial optimizada, s0028 dio el patrón de referencia en 32/32 a ±60 y ±80.
+  En el atlas alternativo, 15 de 26 capturas aceptadas quedaron sin resolver y tres del sano se leyeron bifásicas.
+  Con un haz oblicuo (~58°) en s0028 y filtro a 20 Hz, quedaron sin resolver 9/10 del grave con y sin diuresis a ±80.
+  Las diez dieron su patrón de referencia a ±60. En la aplicación, a ±60 con filtro a 95 Hz, la captura oblicua del grave
+  queda sin resolver. Al volver a adquirir con el filtro a 20 Hz, se distingue el patrón monofásico.
 - **La ventana renal pide apnea para la puerta** (`renal-window-apnea-gate`, decisiones 303 y 309): respirando, la búsqueda automática de puerta no encuentra la vena interlobar en el plano en una parte de las sesiones, y ninguna captura se acepta. Hay que afinar con el movimiento o pedir apnea.
 - **Exclusión junto al borde de la banda** (`hepatic-edge-exclusion`, decisión 299): una onda suprahepática en el último 15 % de la banda se rechaza como `aliasing` aunque no se haya plegado; el alumno sube la escala y la mide. No es una detección exhaustiva: en un testigo sintético de banda estrecha, una S anterógrada a +1,2–1,7 de Nyquist reaparece más adentro y pasa, también antes de este cambio. En la cadena del producto, sin capturas falsas aceptadas (paneles de la decisión).
 
@@ -736,7 +741,7 @@ Lo que se midió buscando deuda de imagen y se dejó como está, con la cifra qu
   paredes invade la luz.
 - **Sombras de la hepatorrenal** (`s0028-hepatorenal-deep-wall`): en la pose de inicio, el contenido colónico atenúa el haz en
   el borde caudal. Moviendo la sonda, esa sombra puede acercarse al riñón. En el fondo, el plano corta hueso y pared posterior
-  detrás del órgano (decisión 455).
+  detrás del órgano (decisión 457).
 - **Vesícula corta y fuera del menú** (`s0028-gallbladder-short`): 58 mm de largo (una en ayunas mide 70–100) porque su fosa
   está acotada por el colon, a 10–14 mm, y por dos ramas de la suprahepática media, a 20–25 mm (decisión 413). Ninguna de las
   diez ventanas la muestra en eje largo; se ve desde subcostal derecho (phi 2,4, z −115).

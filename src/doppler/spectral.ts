@@ -371,7 +371,7 @@ export function columnPercentileEnvelope(col: SpectralColumn, fftSize: number, f
 }
 
 export function noiseFloorDb(col: SpectralColumn): number {
-  const arr = Array.from(col.powerDb).sort((a, b) => a - b);
+  const arr = col.powerDb.slice().sort();
   return arr[arr.length >> 1];
 }
 
@@ -390,7 +390,7 @@ export function noiseFloorDb(col: SpectralColumn): number {
  */
 export function captureNoiseFloorsDb(columns: readonly SpectralColumn[]): number[] {
   const stats = columns.map((c) => {
-    const arr = Array.from(c.powerDb).sort((a, b) => a - b);
+    const arr = c.powerDb.slice().sort();
     return { median: arr[arr.length >> 1], p25: arr[Math.floor((arr.length - 1) / 4)] };
   });
   if (stats.length === 0) return [];

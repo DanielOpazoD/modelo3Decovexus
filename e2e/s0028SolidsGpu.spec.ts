@@ -254,7 +254,7 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
     out.push(compare('conflictos grasa P2', 0, NO, a.fatBand));
     // El quiste es pequeño: los planos y las cajas gruesas no garantizan una clase E con suficientes muestras.
     out.push(compare('quiste E', 0, NO, a.cysts));
-    // Tres planos por riñón fuera de la rejilla del TAC. Se añade D = 30 mm en el derecho (decisión 456).
+    // Tres planos por riñón fuera de la rejilla del TAC. Se añade D = 30 mm en el derecho (decisión 458).
     for (const [ki, kb] of a.kidneys.entries()) {
       const c = kb.o.map((o, ax) => o + (1.5 * (kb.n[ax] - 1)) / 2 + [0.37, 0.29, 0.41][ax]);
       for (const [name, u, v] of [
