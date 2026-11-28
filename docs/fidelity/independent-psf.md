@@ -65,6 +65,25 @@ el modelo 2D; el comparador lo infiere para originales antiguos y rechaza una
 declaración 3D bajo el mismo protocolo. Datos en
 `../fidelity-next15-evidence/speckle/material-rf-17-zero-elevation-b/VERIFIED.json`.
 
+## Piloto con un fantoma físico
+
+En el [fantoma de hilos de DTU](https://courses.healthtech.dtu.dk/22485/ultrasound_data/convex_matrix_meas.html)
+se reconstruyeron las emisiones B 59–72 de `duplex/B_mode/seq_0001` con los
+retardos y posiciones de `parameters.mat`. El BK 8820e nominal de 3,5 MHz usa
+excitación digital de 3,0 MHz, foco de 42,24 mm y RF a 17,5 MHz, con c = 1491 m/s.
+Se restó la mediana por canal, se obtuvo la señal analítica y se aplicó retardo
+y suma en el rayo central de cada emisión. Para el hilo a 44,5 mm, las anchuras
+a media amplitud fueron 0,62 mm axial y 2,41 mm lateral con recepción Hann a F/2.
+La recepción uniforme a F/2 dio 0,61 y 1,49 mm en la misma RF. El paso lateral
+de adquisición fue 0,57 mm. Son perfiles de un hilo físico reconstruidos en
+desarrollo, con apertura y compresión diferentes de las de la aplicación.
+
+El convexo genérico en fundamental, con esa profundidad y foco, da 0,66 mm
+axial y 1,30 mm lateral en su ley de haz. El cambio de 0,92 mm lateral entre las
+dos reconstrucciones físicas muestra la sensibilidad a la apertura. Antes de
+ajustar el modelo conviene igualar recepción y medir más hilos y planos. Quedan
+pendientes la caracterización elevacional y un fantoma de flujo pulsátil lento.
+
 ## Ejecución y evidencia
 
 El entorno Python es opcional y separado de la aplicación. Sus versiones y

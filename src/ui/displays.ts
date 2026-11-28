@@ -4,7 +4,7 @@ import { nyquistVelocityCms } from '../core/units';
 import { spectralBinAt } from './spectralAxis';
 import { colorMapRgb } from '../ultrasound/colorMap';
 import type { Simulator } from '../app/simulator';
-import type { SpectralColumn } from '../doppler/spectral';
+import { spectralDisplayOffsetDb, type SpectralColumn } from '../doppler/spectral';
 import { overlayOnSpectrum, spectrumRowOf, type CaptureOverlay } from './captureOverlay';
 import { cssScale, labelFont, wrapParts } from './canvasText';
 
@@ -264,6 +264,7 @@ export class SpectrogramView {
     }
     // Columnas nuevas → el tramo de píxeles de su intervalo de tiempo
     const fft = sim.spectral.fftSize;
+    const noiseCorrectionDb = spectralDisplayOffsetDb(fft);
     const dtCol = sim.spectral.hop / pw.prfHz;
     for (const col of columns) {
       // Old bins must never be relabelled with the current Nyquist scale.
@@ -282,7 +283,7 @@ export class SpectrogramView {
         const db = col.powerDb[kk];
         // Mapeo de brillo: 45 dB de rango sobre el suelo de ruido a ganancia 0 (la
         // ganancia ya multiplica la IQ, así que el ruido sube con ella).
-        let g = (db + 52) / 45;
+        let g = (db + noiseCorrectionDb + 52) / 45;
         g = Math.max(0, Math.min(1, g));
         g = Math.pow(g, 1.4);
         const v = Math.round(g * 255);

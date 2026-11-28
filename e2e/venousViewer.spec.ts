@@ -385,18 +385,26 @@ test('PW comparado: calidad visible sin marcas y recuperación al ampliar escala
   budget(240_000);
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&docente=1');
   await page.selectOption('#case-select', 'severe-congestion');
+  await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().patient.id)).toBe('severe-congestion');
   await page
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
     .click();
   await page.locator('#debug-toggle').check({ force: true });
   await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
-  await page.evaluate(() => {
-    window.__vexusTest!.advance(30);
-    window.__vexusTest!.sim().render();
+  const before = await page.evaluate(() => {
+    const sim = window.__vexusTest!.sim();
+    const clock = sim.physiology.clock;
+    // A 29,4 s, el historial del caso grave contiene latidos que se pliegan a ±20 cm/s.
+    // Los dos ajustes reconstruyen el mismo tramo, con un cierre independiente del ritmo del navegador.
+    const end = Math.round(29.4 / clock.dt);
+    while (clock.step < end) sim.physiology.step();
+    if (clock.step !== end) throw new Error('Se sobrepasó el instante de cierre de la captura renal');
+    sim.render();
+    document.querySelector<HTMLButtonElement>('#freeze')!.click();
+    return clock.t;
   });
-  await page.locator('#freeze').click();
-  const before = await page.evaluate(() => window.__vexusTest!.sim().physiology.clock.t);
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Abrir comparación venosa' }).click({ force: true });
   const dialog = page.getByRole('dialog', { name: 'Comparación venosa' });
   await expect(dialog).toBeVisible();
