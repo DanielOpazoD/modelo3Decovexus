@@ -65,8 +65,9 @@ Cada objetivo dice qué significa, cómo se mide y dónde está hoy.
    - Se mide con `styles.test.ts`, las e2e de la interfaz y capturas a 1600 × 1000 y 1280 × 800.
 7. **Un navegador corriente basta.** Un portátil con GPU integrada debe dar 60 fps, un arranque rápido y un
    bundle acotado.
-   - Se mide con `frameCostMs`, el presupuesto del bundle (`tools/ci/bundle-budget.ts`) y el arranque de la e2e con
-     SwiftShader.
+   - La cadencia se mide en el bucle real con `npm run fidelity -- --abdomen s0028 --loop-fps`, en el equipo de referencia
+     de [REGLAS.md](REGLAS.md). `frameCostMs` ayuda a localizar el coste. El presupuesto del bundle
+     (`tools/ci/bundle-budget.ts`) y el arranque de la e2e con SwiftShader cubren el paquete y la ejecución en CI.
 8. **Honestidad.**
    - Lo que el modelo no hace se declara (`docs/LIMITATIONS.md`, `docs/APPROXIMATIONS.md`).
    - Un valor sin respaldo se etiqueta como `[EXTRAPOLACIÓN PROPIA]` o `NEEDS_CALIBRATION`.

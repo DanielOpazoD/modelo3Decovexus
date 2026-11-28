@@ -38,10 +38,10 @@ no cumple ninguna de las dos no se modela, por correcto que sea anatómicamente.
 
 ## Coste GPU
 
-Techo absoluto, no relativo: **el bucle real de la aplicación sostiene 60 fps con la sonda quieta en cada estado del banco** (campo
-`fps` de `npm run fidelity`, la lectura del propio HUD), en el equipo de referencia (Apple M4, Metal) sin otra carga. Un cambio que lo
-mantiene pasa, suba o baje el coste respecto de `main`; la cifra se anota en el PR. Con carga ajena no se concluye nada absoluto: se
-miden las dos versiones a la vez, alternadas, y se informa la razón entre ellas.
+**El bucle real sostiene 60 fps con la sonda quieta en cada estado del banco**, en el **Apple M5 Max con Metal** y sin otra carga
+(decisión 457). El campo `fps` de `npm run fidelity -- --abdomen s0028 --loop-fps` es la mediana de las lecturas del HUD de cada
+estado. Anota en el PR el renderer real y la cifra. Con carga ajena, compara `main` y el candidato en corridas alternadas e informa
+la razón entre ellas. La aceptación absoluta requiere la medición sin esa carga.
 
 Se mide el bucle real, no un sustituto. El 11-11-2026 `frameCostMs` (cuadros síncronos fuera del bucle) dio un 33 % más de coste a la
 red renal de la decisión 339, que en el bucle real resultó un 30 % más rápida con la sonda quieta y un 8 % girándola.
