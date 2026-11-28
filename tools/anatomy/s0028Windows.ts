@@ -243,6 +243,27 @@ export function renalSection(
   return { lengthMm, boneNear: bone / lines, bowelLumen: lumen / samples };
 }
 
+/** Primer ángulo caudal con al menos 12 mm de contenido colónico antes de 115 mm, donde pasa el haz hacia el riñón. */
+export function hepatorenalColonAngle(anatomy: AnatomyQuery, sample: PhysiologySample, pose: ProbePose): number {
+  const contact = probeContact(pose, TR, anatomy.scene.torso);
+  anatomy.setProbeCompression(contact);
+  const angleStep = (2 * TR.halfSector) / 81;
+  const stepMm = 1.5;
+  for (let line = 0; line <= 40; line++) {
+    const angle = line * angleStep;
+    const theta = -angle; // El marcador es craneal y θ negativo queda a la derecha de la imagen.
+    if (contactCoupling(contact, theta) < 0.5) continue;
+    let colonMm = 0;
+    for (let r = stepMm; r <= 115; r += stepMm) {
+      const tissue = anatomy.classifyWorld(pointOnLine(contact.frame, TR, theta, r), sample).tissue;
+      if (SHADOWING.has(tissue)) break;
+      if (tissue === Tissue.ColonicContents) colonMm += stepMm;
+      if (colonMm >= 12) return angle;
+    }
+  }
+  return TR.halfSector;
+}
+
 /**
  * Fracción de la luz de los vasos dados, en el plano y dentro de `roi`, que tiene hueso, cartílago o pulmón por encima en su
  * misma línea de haz, o cae en una línea sin acoplar (decisión 388): la sombra costal que la tapa.

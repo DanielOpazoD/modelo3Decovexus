@@ -734,9 +734,9 @@ Lo que se midió buscando deuda de imagen y se dejó como está, con la cifra qu
 - **Calibres de la tríada algo grandes** (`s0028-triad-calibres-enlarged`): colédoco de 5 mm y hepática propia de 4,4–4,8 mm
   (decisión 412). Con 4,4 y 3,6–4,0 mm, ya con el reparto de la decisión 415, vuelven a verse como líneas finas: el eco de sus
   paredes invade la luz.
-- **Zona oscura profunda de la hepatorrenal** (`s0028-hepatorenal-deep-wall`): a la derecha del riñón, por debajo de 9 cm, el
-  plano sale a la pared posterior (grasa y músculo, hipoecoicos) y cruza otra punta de costilla. No es gas ni un defecto de
-  clasificación.
+- **Sombras de la hepatorrenal** (`s0028-hepatorenal-deep-wall`): en la pose de inicio, el contenido colónico atenúa el haz en
+  el borde caudal. Moviendo la sonda, esa sombra puede acercarse al riñón. En el fondo, el plano corta hueso y pared posterior
+  detrás del órgano (decisión 455).
 - **Vesícula corta y fuera del menú** (`s0028-gallbladder-short`): 58 mm de largo (una en ayunas mide 70–100) porque su fosa
   está acotada por el colon, a 10–14 mm, y por dos ramas de la suprahepática media, a 20–25 mm (decisión 413). Ninguna de las
   diez ventanas la muestra en eje largo; se ve desde subcostal derecho (phi 2,4, z −115).

@@ -1,6 +1,42 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { Tissue } from '../src/anatomy/tissues';
 import { bootWithoutErrors, budget, checkAfterEach } from './support';
-import { measureHepatorenal } from '../tools/fidelity/hepatorenalMeasurements';
+import { matchedBands, measureHepatorenal, type MatchedSample } from '../tools/fidelity/hepatorenalMeasurements';
+
+async function acquiredTissueSamples(page: Page): Promise<MatchedSample[]> {
+  return page.evaluate(
+    ({ liver, cortex }) => {
+      const sim = window.__vexusTest!.sim();
+      const renderer = sim.renderer;
+      const shown = renderer.displayedAnatomy;
+      if (!shown || !sim.frozen || sim.scene.identity.person !== 's0028') throw new Error('Falta la adquisición congelada de s0028');
+      const { gray, width, height } = renderer.readDisplay();
+      const transmission = renderer.readTransmission();
+      const { frame, transducer, sample } = shown;
+      const depth = sim.displayed.bmode.depthMm;
+      const samples: MatchedSample[] = [];
+      for (let y = 0; y < height; y += 2)
+        for (let x = 0; x < width; x += 2) {
+          const beam = renderer.pixelToBeam(x + 0.5, y + 0.5, transducer, depth);
+          if (!beam || beam.r < 30 || beam.r > 160) continue;
+          const { theta, r } = beam;
+          const row = Math.min(transmission.samples - 1, Math.floor((r / depth) * transmission.samples));
+          const line = Math.min(transmission.lines - 1, Math.floor((theta / (2 * transducer.halfSector) + 0.5) * transmission.lines));
+          if (!(transmission.single[row * transmission.lines + line] > 0.01)) continue;
+          const rho = transducer.curvatureRadius + r;
+          const world = frame.curvatureCenter.map(
+            (v, i) => v + rho * (frame.axial[i] * Math.cos(theta) + frame.lateral[i] * Math.sin(theta)),
+          ) as [number, number, number];
+          const c = sim.anatomy.classifyWorld(world, sample);
+          if (c.boundaryDistance < 2 || c.interfaceDistance < 2 || (c.tissue !== liver && c.tissue !== cortex)) continue;
+          samples.push({ tissue: c.tissue === liver ? 'liver' : 'cortex', depthMm: r, gray: gray[y * width + x] });
+        }
+      return samples;
+    },
+    { liver: Tissue.Liver, cortex: Tissue.RenalCortex },
+  );
+}
+
 checkAfterEach();
 for (const reference of [false, true])
   test(`ventana hepatorrenal normal: adquisición y contraste emparejado (${reference ? 'referencia' : 's0028'})`, async ({
@@ -25,10 +61,10 @@ for (const reference of [false, true])
     expect(clip).not.toBeNull();
     const path = info.outputPath('hepatorenal.png');
     await page.screenshot({ path, clip: clip!, animations: 'disabled' });
-    const pose = reference
-      ? { phi: 3.2, z: -80, yaw: 0, tilt: -0.4, rock: -0.2, lift: 0 }
-      : { phi: 3.2, z: -80, yaw: -0.1, tilt: -0.4, rock: 0.1, lift: 0 };
-    const r = measureHepatorenal(path, pose, reference);
+    // La máscara de s0028 se calcula en el plano mostrado. La referencia conserva el protocolo histórico de 18 cm.
+    const r = reference
+      ? measureHepatorenal(path, { phi: 3.2, z: -80, yaw: 0, tilt: -0.4, rock: -0.2, lift: 0 }, true)
+      : matchedBands(await acquiredTissueSamples(page));
     expect(r.bands.length).toBeGreaterThanOrEqual(3);
     expect(r.matchedPixels).toBeGreaterThan(150);
     expect(r.ratio).not.toBeNull();

@@ -1,5 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import {
+  hepatorenalColonAngle,
   loadS0028,
   portalDarkLumen,
   renalSection,
@@ -17,7 +18,9 @@ import { Tissue } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { startPointsFor, type StartPoint } from '../app/startPoints';
 import { windowPreset } from '../app/windowPreset';
+import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
+import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, probeFrame, type ProbePose } from '../probe/probe';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
@@ -88,6 +91,22 @@ it('la hepatorrenal muestra el riñón a lo largo, sin costillas cruzando el cam
   expect(before.lengthMm).toBeLessThan(70);
   expect(before.boneNear).toBeGreaterThan(0.05);
   expect(before.bowelLumen).toBeGreaterThan(0.015);
+});
+
+it('la hepatorrenal de s0028 deja la sombra del colon hacia el borde caudal en ambas apneas', () => {
+  const engine = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, person.scene.vesselAreas());
+  for (let step = 0; step < Math.round(2 / engine.clock.dt); step++) engine.step();
+  const pose = poseOf('hepatorenal', 's0028');
+  const before: ProbePose = { phi: 3.2, z: -95, yaw: -0.8, rock: -0.188, tilt: -0.281, lift: 0 };
+  const central = CONVEX_C35.halfSector / 2;
+  // En el corte anterior, una columna de contenido atenúa el haz junto al riñón. El centro debe quedar libre en las dos apneas.
+  for (const sample of [person.sample, engine.sample]) {
+    const phase = `diafragma a ${sample.resp.diaphragmCaudalMm} mm`;
+    expect(hepatorenalColonAngle(person.anatomy, sample, pose), phase).toBeGreaterThan(central);
+    // Salir del riñón también despejaría el colon. Se exige el corte largo que se ve en la lámina de la decisión 455.
+    expect(renalSection(person.anatomy, sample, pose, 140).lengthMm, phase).toBeGreaterThan(95);
+  }
+  expect(hepatorenalColonAngle(person.anatomy, person.sample, before)).toBeLessThan(central);
 });
 
 it('la intercostal muestra la suprahepática derecha entrando en la cava: una sola luz negra (decisión 383)', () => {

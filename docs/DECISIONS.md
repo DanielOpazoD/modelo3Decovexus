@@ -12884,3 +12884,13 @@ pose tenían un límite de cuadros para una animación temporal. Cuatro discrepa
 **Decisión.** Adquirir a mitad y fin de inspiración y a mitad de espiración en el reloj fisiológico.
 **Consecuencias.** Los cortes se comparan en la misma fase y con la misma semilla, con los umbrales originales.
 **Verificación.** `lowFilterAcquisition`, sano y grave, con Metal y SwiftShader.
+
+## 455. La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal
+
+**Contexto.** En el TAC registrado al haz, la banda caudal cruza el ángulo hepático del colon. La transmisión cae detrás.
+**Opciones.** Algunas poses despejan el polo caudal en espiración y lo pierden al inspirar. Se compararon ambas apneas.
+**Decisión.** Apoyo más posterior de la tarjeta, con rotación e inclinación para conservar el hígado sobre el riñón.
+**Consecuencias.** A 14 cm, el eje renal visible pasa de 88 a 108 mm en espiración y de 77 a 101 mm en inspiración.
+El primer haz caudal con 12 mm de contenido colónico pasa de 11,8° a 17,6° en espiración. Se ve hueso en el margen profundo.
+**Verificación.** Pares modo B–TAC y referencia [Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
+La e2e de contraste toma el plano, los tejidos y la profundidad del cuadro presentado en s0028.

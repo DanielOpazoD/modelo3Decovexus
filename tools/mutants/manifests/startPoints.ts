@@ -16,7 +16,7 @@ export const startPoints: MutantManifest = {
       name: 'hepatorrenal-con-costillas-y-duodeno',
       origin: 'decisión 383',
       breaks: 'La hepatorrenal vuelve a la pose con dos costillas cruzando el campo, el duodeno junto al riñón y 66 mm de riñón.',
-      from: '  hepatorenal: { phi: 3.2, z: -95, yaw: -0.8, rock: -0.188, tilt: -0.281 },',
+      from: '  hepatorenal: { phi: 3.308, z: -105.2, yaw: -0.455, rock: -0.277, tilt: -0.075 },',
       to: '  hepatorenal: { phi: 3.2, z: -90, yaw: -1.05, rock: 0.076, tilt: -0.236 },',
       tests: ['src/validation/s0028Windows.test.ts'],
     },
