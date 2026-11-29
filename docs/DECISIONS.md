@@ -13045,3 +13045,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** La zona superficial sin dueño prolonga la grasa preperitoneal. El flanco hepático transita entre pared y víscera con una rampa de profundidad de 42–94 mm. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Las máscaras fuente conservan su prioridad. El peso y su gradiente usan los mismos parámetros en TS y GLSL.
 **Verificación.** Prueba de ida y vuelta de la deformación y orden en GPU a 30 mm. Barrido de s0028 con pose, foco y ciclo fijos.
+
+## 474. Se reconstruye el contacto lateral de la cápsula hepática con la pared
+
+**Contexto.** Corregido el pliegue respiratorio, la unión seguía formando una escotadura angular al espirar.
+**Opciones.** Conservar el detalle segmentado, o reconstruir el tramo de contacto con una superficie continua y controlar el tejido adyacente.
+**Decisión.** Ajuste cuadrático local del campo de distancia. La carta del flanco usa un perfil gradual de sus tres fascias. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Ambos motores leen los mismos campos. La malla se genera de la misma cápsula. El relleno se filtra contra la pared, huesos, órganos y vasos.
+**Verificación.** El borde se juzga en la misma ventana al espirar, inspirar e inclinar ligeramente la sonda. Se registra la forma en modo B junto al TAC.

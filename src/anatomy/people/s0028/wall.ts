@@ -147,6 +147,16 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
       COLS = 512,
       R = Math.ceil(3 * CHART_SMOOTH_CELLS);
     const kernel = Array.from({ length: 2 * R + 1 }, (_, i) => Math.exp(-0.5 * ((i - R) / CHART_SMOOTH_CELLS) ** 2));
+    // En el flanco hepático se reconstruyen las fascias en una banda que cruza la unión de la pared con la cápsula.
+    const flankRows = Array.from({ length: ROWS }, (_, r) => {
+      const z = -210 + 1.5 * r;
+      return smoothstep(-143, -127, z) - smoothstep(-100, -84, z);
+    });
+    const flankCols = Array.from({ length: COLS }, (_, c) => {
+      const phi = (c * 2 * Math.PI) / COLS;
+      return smoothstep(3.11, 3.24, phi) - smoothstep(3.4, 3.55, phi);
+    });
+    const flankKernel = kernel.map((_, i) => Math.exp(-0.5 * ((i - R) / 8) ** 2));
     const cell = (row: number, col: number, page: number, k: number) => {
       const band = row < 90 ? 0 : 1;
       return (band * 8 + (col >> 6)) * TILE_WORDS + ((page * 91 + row - 90 * band) * 65 + (col & 63)) * 2 + k;
@@ -216,6 +226,7 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
             let sum = 0,
               weight = 0;
             const here = from[row * COLS + col];
+            const flank = flankRows[row] * flankCols[col];
             for (let d = -R; d <= R; d++) {
               const r = along ? row + d : row,
                 c = along ? col : (col + d + COLS) % COLS;
@@ -224,7 +235,7 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
               if (Number.isNaN(v)) continue;
               // Bilateral: un vecino al otro lado de un escalón (el reborde costal) apenas pesa y el escalón se conserva.
               const step = Number.isNaN(here) ? 0 : (v - here) / CHART_STEP_MM,
-                w = kernel[d + R] * Math.exp(-0.5 * step * step);
+                w = mix(kernel[d + R], flankKernel[d + R], flank) * Math.exp(-0.5 * (1 - flank) * step * step);
               sum += w * v;
               weight += w;
             }

@@ -30,6 +30,7 @@ no cumple ninguna de las dos no se modela, por correcto que sea anatómicamente.
   (material, artefacto, pose o anatomía) y la cifra se ajusta después. Decisión 351.
 - **Anatomía e imagen:** la lista de `docs/anatomia/relaciones-tac.md` sobre láminas del mismo plano, modelo y TAC, que el
   responsable puede ver. Los números confirman lo que se ve y detectan retrocesos; no son metas.
+  Un borde reconstruido se juzga en el mismo plano al espirar e inspirar y con una inclinación corta de la sonda (474).
 - **Código:** la CI del último commit del PR en verde (check y e2e). El `npm run check` local completo ya no es obligatorio cuando
   la CI corre lo mismo; en local bastan el gancho de push y las pruebas del área tocada. Sin CI disponible, el check local la
   sustituye.

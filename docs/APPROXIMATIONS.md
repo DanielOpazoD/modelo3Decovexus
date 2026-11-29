@@ -599,6 +599,8 @@ las caras hacia el riñón, la vesícula, la cava y el hilio seguían siendo las
 la superficie: desde ella ninguna cara del hígado es exactamente la de su máscara.
 En el flanco derecho (473), el peso respiratorio sigue una rampa entre 42 y 94 mm bajo la piel. Su extensión lateral es
 una idealización local para que las trayectorias sigan siendo invertibles a inspiración profunda.
+En el contacto lateral se ajusta una superficie cuadrática al campo hepático y una transición suave a los tejidos vecinos (474).
+Las capas de pared de ese tramo se estiman a partir de la misma carta con un suavizado local que admite puentes entre nodos de distinta profundidad.
 
 ### s0028: espejo pleural solo en la base del pulmón (362)
 
