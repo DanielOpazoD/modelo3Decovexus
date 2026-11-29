@@ -428,6 +428,123 @@ export function envelopeFloorHz(wallHz: number, prfHz: number, fftSize: number):
  * era «no medible» con una orden imposible. Un hueco por la vena que sale de la puerta no es un valle: esa captura ya es «intermitente».
  */
 const PORTAL_WALL_SEVERE_MARGIN = 10;
+
+/** Cuatro centros sucesivos de Hann cubren tres avances (3/8 de la ventana), además de sus pulsos compartidos. */
+const PORTAL_LOW_BAND_RUN = 4;
+/** El tramo lento debe ganar 6 dB sobre esa misma banda cuando el flujo es rápido. [EXTRAPOLACIÓN PROPIA] */
+const PORTAL_LOW_BAND_RISE_DB = 6;
+
+/** Pico unilateral del semiplano crudo. Cero si está por debajo del ruido o del espejo. */
+function portalRawPeakBin(col: SpectralColumn, sign: number, floorDb: number, signalMarginDb: number): number {
+  const db = col.powerDb;
+  const mid = db.length / 2;
+  let peak = 1;
+  for (let k = 2; k < mid; k++) {
+    if (db[mid + sign * k] > db[mid + sign * peak]) peak = k;
+  }
+  const power = db[mid + sign * peak];
+  return power >= Math.max(floorDb + signalMarginDb, db[mid - sign * peak] + MIRROR_MARGIN_DB) ? peak : 0;
+}
+
+/** Extremo de la banda lenta unilateral, antes de ensancharla al suavizar el espectro. */
+function portalLowBandUpperBin(col: SpectralColumn, peak: number, sign: number, floorDb: number): number {
+  const db = col.powerDb;
+  const mid = db.length / 2;
+  const power = db[mid + sign * peak];
+  for (let k = mid - 1; k > peak; k--) {
+    const higher = db[mid + sign * k];
+    if (higher >= Math.max(floorDb + 6, power - 6, db[mid - sign * k] + MIRROR_MARGIN_DB)) return k;
+  }
+  return peak;
+}
+
+/**
+ * Cota de PF cuando la traza habitual pierde el valle a PRF baja. En cada latido
+ * se necesita una banda lenta unilateral sostenida, que crezca sobre su fondo
+ * y se conecte por los dos lados con el bin intermedio. Un reflector lento
+ * presente cuando la porta pierde la puerta puede ser unilateral por sí solo.
+ * Para la cota se usa el extremo superior del último bin y se resta un bin
+ * al pico que sí se trazó. [EXTRAPOLACIÓN PROPIA]
+ */
+function portalSlowValleyBounds(
+  columns: readonly SpectralColumn[],
+  beats: readonly Beat[],
+  peaks: readonly number[],
+  sign: number,
+  binCms: number,
+  wallHz: number,
+  marginDb: number,
+): number[] | undefined {
+  const last = columns.at(-1)!;
+  const size = last.powerDb.length;
+  const mid = size / 2;
+  const windowS = size / last.prfHz;
+  const maxGap = (1.5 * windowS) / 8;
+  const binHz = last.prfHz / size;
+  if (
+    columns.some(
+      (col, i) =>
+        col.powerDb.length !== size ||
+        col.prfHz !== last.prfHz ||
+        (i > 0 && (col.t <= columns[i - 1].t || col.t - columns[i - 1].t > maxGap)),
+    )
+  )
+    return undefined;
+  const floors = captureNoiseFloorsDb(columns);
+  const rawPeaks = Uint8Array.from(columns, (col, i) => portalRawPeakBin(col, sign, floors[i], marginDb));
+  const intermediate: number[] = [];
+  for (let k = 0; k < columns.length; k++) {
+    if (rawPeaks[k] === 3) intermediate.push(columns[k].t);
+  }
+  const minimumPf = PF_SEVERE + PORTAL_WALL_SEVERE_MARGIN;
+  const bounds: number[] = [];
+  let i = 0;
+  for (const [b, beat] of beats.entries()) {
+    const peak = peaks[b] - binCms;
+    const maxBin = Math.min(3, ((1 - minimumPf / 100) * peak) / binCms - 0.5);
+    if (!(maxBin >= 1)) return undefined;
+    const shoulderSpan = Math.min(beat.rr / 4, 3.5 * windowS);
+    while (i < columns.length && columns[i].t < beat.tR) i++;
+    const background: number[] = [];
+    for (let k = i; k < columns.length && columns[k].t < beat.tR + beat.rr; k++) {
+      if (rawPeaks[k] < 5) continue;
+      const db = columns[k].powerDb;
+      background.push(Math.max(db[mid + sign], db[mid + 2 * sign]));
+    }
+    if (background.length < PORTAL_LOW_BAND_RUN) return undefined;
+    const lowBandThreshold = median(background) + PORTAL_LOW_BAND_RISE_DB;
+    let count = 0;
+    let highest = 0;
+    let best = Infinity;
+    let start = 0;
+    for (; i < columns.length && columns[i].t < beat.tR + beat.rr; i++) {
+      const col = columns[i];
+      const bin = rawPeaks[i];
+      const upper =
+        bin > 0 && bin <= 2 && bin * binHz >= wallHz && col.powerDb[mid + sign * bin] >= lowBandThreshold
+          ? portalLowBandUpperBin(col, bin, sign, floors[i])
+          : Infinity;
+      if (upper > maxBin) {
+        count = 0;
+        highest = 0;
+        continue;
+      }
+      if (count === 0) start = col.t;
+      highest = Math.max(highest, upper);
+      if (
+        ++count >= PORTAL_LOW_BAND_RUN &&
+        highest < best &&
+        intermediate.some((t) => t < start && t >= start - shoulderSpan) &&
+        intermediate.some((t) => t > col.t && t <= col.t + shoulderSpan)
+      )
+        best = highest;
+    }
+    if (!Number.isFinite(best)) return undefined;
+    bounds.push(portalPulsatilityFraction(peak, (best + 0.5) * binCms));
+  }
+  return bounds;
+}
+
 /**
  * Fracción de Vmáx que el borde de un valle en el suelo puede pasar del suelo más un bin: la traza suavizada (60 ms) sube por la
  * pendiente de la onda y la envolvente de una banda débil la pierde antes de su primer bin (grave tras +150 mL: bordes hasta
@@ -610,13 +727,24 @@ export function measureObservedPortal(columns: readonly SpectralColumn[], beats:
   );
   const pf = median(pfs);
   let lowerBound = false;
+  let slowValleyBounds: number[] | undefined;
   if ((floorGap || 2 * floorEdges > maxs.length) && quality.issue === null) wallCut = true;
   if (clipped || wrapped) quality.issue = 'aliasing';
-  else if (wallCut && quality.issue === null && Math.min(...pfs) >= PF_SEVERE + PORTAL_WALL_SEVERE_MARGIN) lowerBound = true;
-  else if (wallCut && (quality.issue === null || quality.issue === 'intermittent')) {
-    quality.issue = 'wall-filter';
-    // bajar el filtro hasta el mínimo del mando no mueve el suelo: el mensaje no lo ordena
-    if (floorHzOf(wallHz) <= floorHzOf(PW_WALL_FILTER_MIN_HZ)) quality.wallFilterLow = true;
+  else if (wallCut) {
+    if (quality.issue === null) {
+      lowerBound = Math.min(...pfs) >= PF_SEVERE + PORTAL_WALL_SEVERE_MARGIN;
+      // Con la FFT corta, el mínimo de dos bins de la traza principal pierde las bandas más lentas.
+      if (!lowerBound && latest.powerDb.length === 32 && wallHz <= 2 * binHz && measured.length === effective.length) {
+        const sign = opts.invert ? -anterogradeSign : anterogradeSign;
+        slowValleyBounds = portalSlowValleyBounds(columns, measured, maxs, sign, cmsOf(binHz), wallHz, opts.thresholdMarginDb ?? 12);
+        lowerBound = slowValleyBounds !== undefined;
+      }
+    }
+    if (!lowerBound && (quality.issue === null || quality.issue === 'intermittent')) {
+      quality.issue = 'wall-filter';
+      // bajar el filtro hasta el mínimo del mando no mueve el suelo: el mensaje no lo ordena
+      if (floorHzOf(wallHz) <= floorHzOf(PW_WALL_FILTER_MIN_HZ)) quality.wallFilterLow = true;
+    }
   }
   if (
     quality.issue === null &&
@@ -625,18 +753,19 @@ export function measureObservedPortal(columns: readonly SpectralColumn[], beats:
   )
     quality.issue = 'inconsistent';
   if (!maxs.length && quality.issue === null) quality.issue = 'few-beats';
+  const bounds = quality.issue === null ? slowValleyBounds : undefined;
   return {
     kind: 'portal',
     quality,
     vMax: median(maxs),
-    vMin: median(mins),
-    pulsatilityFraction: pf,
+    vMin: bounds ? Number.NaN : median(mins),
+    pulsatilityFraction: bounds ? median(bounds) : pf,
     // solo si la captura queda aceptada: un rechazo posterior («la onda cambia», pocos latidos) no la lleva
     ...(lowerBound && quality.issue === null && { pulsatilityLowerBound: true }),
-    pulsatilityByBeat: pfs,
+    pulsatilityByBeat: bounds ?? pfs,
     beats: maxs.length,
     measuredBeats: measured,
-    marks,
+    marks: bounds ? marks.filter(({ label }) => label === 'Vmáx') : marks,
     anterogradeSign,
     trace,
   };

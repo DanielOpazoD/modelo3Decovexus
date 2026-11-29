@@ -6,24 +6,25 @@ import type { Beat } from '../physiology/rhythm';
 import { openSession } from './support/studentChain';
 
 const f0Hz = 2.5e6;
-const rr = 0.8;
 const twoPi = 2 * Math.PI;
-const beats: Beat[] = Array.from({ length: 7 }, (_, i) => {
-  const tR = 1 + i * rr;
-  return {
-    index: i,
-    tR,
-    rr,
-    tP: tR - 0.16,
-    tX: tR + 0.16,
-    tV: tR + 0.35,
-    tY: tR + 0.46,
-    tTend: tR + 0.37,
-    tAtrialContraction: tR - 0.11,
-    atrialAmplitude: 1,
-    systoleScale: 1,
-  };
-});
+function portalBeats(rr: number): Beat[] {
+  return Array.from({ length: Math.min(7, Math.floor(6.35 / rr)) }, (_, i) => {
+    const tR = 1 + i * rr;
+    return {
+      index: i,
+      tR,
+      rr,
+      tP: tR - 0.16,
+      tX: tR + 0.16,
+      tV: tR + 0.35,
+      tY: tR + 0.46,
+      tTend: tR + 0.37,
+      tAtrialContraction: tR - 0.11,
+      atrialAmplitude: 1,
+      systoleScale: 1,
+    };
+  });
+}
 
 function randomFor(seed: number): () => number {
   let state = seed >>> 0;
@@ -34,9 +35,11 @@ function randomFor(seed: number): () => number {
 }
 
 /** Testigo de IQ con dispersores coherentes y ruido. El mínimo y el máximo de su velocidad son conocidos. */
-function acquirePortal(peak: number, minFraction: number, sharpness: number, seed: number) {
+function acquirePortal(peak: number, minFraction: number, sharpness: number, seed: number, reflector?: 'persistente' | 'pulsátil') {
   const random = randomFor(seed);
   const prfHz = prfFromNyquistCms(8, f0Hz);
+  const rr = reflector ? 0.93 : 0.8;
+  const beats = portalBeats(rr);
   const count = Math.ceil(prfHz * 7.5);
   const re = new Float32Array(count);
   const im = new Float32Array(count);
@@ -51,7 +54,16 @@ function acquirePortal(peak: number, minFraction: number, sharpness: number, see
       re[i] += Math.cos(particle.phase) / particles.length;
       im[i] += Math.sin(particle.phase) / particles.length;
     }
-    const amplitude = 0.04 * Math.sqrt(-2 * Math.log(1 - random()));
+    if (reflector) {
+      // La porta casi sale de la puerta a la vez que hay un reflector lento del mismo signo.
+      const dropout = ((1 + Math.cos(phase)) / 2) ** 1.5;
+      const transmission = 1 - 0.96 * dropout;
+      const tissue = twoPi * (22 * (i / prfHz) + 0.7 * Math.sin((twoPi * i) / (prfHz * 4.4)));
+      const echo = reflector === 'pulsátil' ? 0.2 * (0.03 + 0.97 * dropout) : 0.2;
+      re[i] = re[i] * transmission + echo * Math.cos(tissue);
+      im[i] = im[i] * transmission + echo * Math.sin(tissue);
+    }
+    const amplitude = (reflector ? 0.065 : 0.04) * Math.sqrt(-2 * Math.log(1 - random()));
     const angle = twoPi * random();
     re[i] += amplitude * Math.cos(angle);
     im[i] += amplitude * Math.sin(angle);
@@ -64,10 +76,36 @@ function acquirePortal(peak: number, minFraction: number, sharpness: number, see
   if (source.kind !== 'ready') throw new Error('Sin espectro de la adquisición');
   const m = measureObservedPortal(source.columns, beats, { ...source.acquiredEquipment, angleCorrectionRad: 0, invert: false });
   if (!m) throw new Error('Sin resultado de la captura');
-  return { m, chain, source };
+  return { m, chain, source, beats };
 }
 
 describe('resolución del valle portal a escala baja', () => {
+  it('recupera una cota grave cuando el espectro conserva flujo unilateral cerca de la base en cada latido', () => {
+    const { m, source, beats } = acquirePortal(4, 0, 3, 3);
+    expect(m.quality.issue).toBeNull();
+    expect(m.pulsatilityLowerBound).toBe(true);
+    expect(m.pulsatilityByBeat.every((pf) => pf >= 60 && pf <= 100)).toBe(true);
+    expect(m.pulsatilityFraction).toBeGreaterThanOrEqual(60);
+    expect(m.vMin).toBeNaN();
+    expect(m.marks).toHaveLength(m.measuredBeats.length);
+    expect(m.marks.every(({ label }) => label === 'Vmáx')).toBe(true);
+    const inverted = measureObservedPortal(source.columns, beats, { ...source.acquiredEquipment, angleCorrectionRad: 0, invert: true });
+    expect(inverted?.pulsatilityByBeat).toEqual(m.pulsatilityByBeat);
+    expect(inverted?.marks.map((mark) => mark.vScreen)).toEqual(m.marks.map((mark) => -mark.vScreen));
+  });
+
+  it.each(['persistente', 'pulsátil'] as const)('no da una cota cuando un reflector %s sustituye a la porta', (reflector) => {
+    const { m } = acquirePortal(4.2, 0.54, 2, 23, reflector);
+    expect(m.quality.issue).toBe('wall-filter');
+    expect(m.pulsatilityLowerBound).toBeUndefined();
+  });
+
+  it('conserva el rechazo cuando faltan los tramos intermedios que apoyan su valle lento', () => {
+    const { m } = acquirePortal(4, 0, 1, 3);
+    expect(m.quality.issue).toBe('wall-filter');
+    expect(m.pulsatilityLowerBound).toBeUndefined();
+  });
+
   it.each([
     [4, 3, 3],
     [5.5, 6, 7],

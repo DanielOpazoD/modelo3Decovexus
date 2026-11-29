@@ -574,11 +574,12 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   medidos: 99–100 % de las aceptadas; de la de 7 s: 94,6–98,3 %), no contra el trazado automático de un equipo real ni
   contra clips. Con respiración tranquila la porta del sano sale a
   menudo «intermitente» a ±40–±60: su banda, a −32 dB, pierde la traza en algún latido.
-- **Un valle portal muy breve aún puede medirse por encima de cero** (`slow-portal-weak-band-exact`, decisiones 433, 443 y 457):
+- **Un valle portal muy breve aún puede medirse por encima de cero** (`slow-portal-weak-band-exact`, decisiones 433, 443, 457 y 459):
   en 108 señales IQ simuladas con Vmáx de 4–6,2 cm/s, valle en cero y escala ±8 cm/s, adaptar la ventana dejó 3 lecturas
   exactas con error mayor de 15 puntos, frente a 76 con 128 pulsos. Las tres estiman PF de 63–64 % con verdad 100 %
-  y conservan patrón grave. Hubo 18 cotas inferiores y 87 capturas sin medida. Los ocho casos estándar tienen portas
-  graves de 11–28 cm/s; este ensayo de resolución no caracteriza su sensibilidad ni un equipo real.
+  y conservan patrón grave. Al buscar evidencia de flujo lento en el valle, las cotas inferiores subieron de 18 a 31
+  y quedaron 74 capturas sin medida y las mismas tres lecturas exactas erróneas. Los ocho casos estándar tienen portas
+  graves de 11–28 cm/s; este ensayo de resolución usa señales simuladas con verdad conocida.
 - **Cuatro latidos no bastan en la FA** (`af-capture-beat-sampling`, decisiones 49 y 94): la captura mide los 4 últimos
   latidos completos, y en la FA la PF portal cambia de un latido a otro (12–47 % en una misma captura de la cadena del
   alumno, con respiración). La mediana de esos 4 puede quedar a más de 10 puntos de la de los ~11 latidos de 7 s (26 frente
