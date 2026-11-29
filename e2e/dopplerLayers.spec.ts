@@ -136,7 +136,7 @@ test('production GPU prefix integrates every tissue exponent, fixed barriers and
       source: FRAG_TRANS_PREFIX,
       tissues: TISSUES.map(({ alpha1, b, gas, bone }) => ({ alpha1, b, gas: !!gas, bone: !!bone })),
       vec4s: TISSUE_VEC4,
-      lungId: Tissue.Lung,
+      lungId: Number(Tissue.Lung),
     },
   );
   await info.attach('all-tissue-prefix-oracle.json', { body: JSON.stringify(results, null, 2), contentType: 'application/json' });

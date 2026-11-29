@@ -137,13 +137,13 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **La velocidad radial de pared aórtica no entra en Doppler** (`aorta-wall-velocity-not-in-doppler`, decisión 314): la luz pulsa en B/M y su área corrige la velocidad axial por Q/A, pero `tissueVelocity` conserva solo la respiración. No hay Doppler tisular radial ni clutter por esa expansión. Las ramas arteriales mantienen calibre fijo. La amplitud nominal de 1,6 mm sobre 20 mm es una extrapolación propia, no una calibración clínica. El navegador 3D tampoco late: es un mapa espacial.
 - **La resistencia arterial regional es simplificada** (`fixed-arterial-resistive-index`): el IR renal
   sigue determinado por el pulso común (≈0,60 en Doppler y ≈0,53 en la red, decisión 297), que empieza a subir antes
-  de la R. El flujo de la hepática ya acelera tras la apertura aórtica (decisión 485) y varía con el llenado previo,
+  de la R. En s0028 la hepática acelera tras la apertura aórtica (decisión 485) y varía con el llenado previo,
   pero su lecho vascular y sus constantes de pulso no se ajustan individualmente. El IR simulado no representa
   un diagnóstico vascular.
 - **En FA la amplitud de las ondas no depende del ciclo previo** (`af-waves-ignore-preceding-cycle`, decisiones 420 y 442): la
   sístole sigue al RR previo, la R siguiente recorta la D y apaga el descenso y, y el ventrículo expulsa menos tras un ciclo
   corto, pero las amplitudes de la AD y del pulso arterial común son las mismas tras una pausa que tras un ciclo corto. La
-  excepción es la entrada hepática, cuya amplitud escala con el RR previo (485). En apnea ningún grupo de cuatro latidos
+  excepción en s0028 es la entrada hepática, cuya amplitud escala con el RR previo (485). En apnea ningún grupo de cuatro latidos
   da S > D; la medición se compara con la verdad de sus propios latidos.
 - **Presión perivascular hepática uniforme** (`hepatic-perivascular-pressure-proxy`, decisión 451): la PIA aproxima la presión
   exterior de todas las suprahepáticas. El área residual y la distensibilidad son extrapolaciones. Queda por medir la presión
@@ -504,8 +504,8 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **De frente, el eco de la pared de enfrente estrecha la luz de la VCI en el modo M** (`m-mode-lumen-blooming`,
   decisiones 80 y 484): con la línea M casi perpendicular a la VCI (≥ 84°) el eco especular de la pared posterior,
   máximo de frente, se come alrededor de 1 mm de la luz en la presentación logarítmica. En s0028, el eco basado
-  en la impedancia redujo el brillo intraluminal, con un sesgo residual en la colapsabilidad (5–8 puntos, según
-  cómo se identifiquen los bordes y los extremos). En el modelo previo, con la línea 2 cm por debajo de la
+  en la impedancia redujo el brillo intraluminal. El sesgo residual en la colapsabilidad depende de cómo se
+  identifiquen los bordes y los extremos. En el modelo previo, con la línea 2 cm por debajo de la
   desembocadura de las suprahepáticas (~80°), tampoco se sostiene una garantía de ±2 puntos.
   En la CI de `a3a5b1a` la envolvente dio 27,90 % frente a 30,42 % del motor; redondear por separado los cuatro
   clics a píxeles CSS enteros redujo la medida a 25 %. La prueba separa ahora transformación de coordenadas,
