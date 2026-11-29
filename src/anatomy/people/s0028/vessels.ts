@@ -300,9 +300,8 @@ function fitJunctions(vessels: VesselDef[]): void {
  *   mesentérica nace de la cara anterior de la aorta, cruza por delante de la vena renal izquierda y baja a la izquierda de su
  *   vena; la renal derecha pasa por detrás de la cava. La hepática común atravesaba el tronco portal por su centro: sale del
  *   tronco celíaco por encima de la confluencia y queda por delante de la porta, y la hepática propia continúa desde ahí.
- * - Tríada portal (decisiones 409 y 412): la hepática propia corre paralela al tronco portal y a su rama derecha, a 1,5 mm de su
- *   pared y entre ella y el colédoco, en el plano de la subcostal portal (la imagen clásica del hilio: tres tubos paralelos), y
- *   sigue a la porta derecha hasta su rama anterior; antes iba 7–22 mm por delante y cruzaba la suprahepática media.
+ * - Tríada portal (decisiones 409, 412 y 479): la hepática propia acompaña a la porta por detrás del colédoco. En el hilio es
+ *   más fina que el conducto y su curva deja un tramo corto en eje largo. Sigue a la porta derecha hasta su rama anterior.
  */
 const ROUTES: Partial<Record<VesselDef['id'], { keep: readonly ('first' | 'last')[]; nodes: readonly (readonly number[])[] }>> = {
   portalSmv: {
@@ -341,13 +340,13 @@ const ROUTES: Partial<Record<VesselDef['id'], { keep: readonly ('first' | 'last'
     keep: [],
     nodes: [
       [-6, 21, -72.5, 2.4],
-      [-17.6, 22.2, -76.9, 2.4],
-      [-25.2, 22, -73.7, 2.34],
-      [-33.4, 21, -70.2, 2.28],
-      [-41, 19.7, -66.9, 2.22],
-      [-50, 18.2, -62.9, 2.16],
-      [-60.4, 16.5, -58.4, 2.1],
-      [-67, 16.4, -51, 1.9],
+      [-16.4, 22.7, -74, 2.08],
+      [-24.6, 22.2, -72.2, 1.98],
+      [-33.2, 21.1, -70, 2],
+      [-41.2, 19.6, -66.7, 2],
+      [-50.2, 18.1, -62.65, 1.96],
+      [-59.5, 16.8, -56.3, 1.8],
+      [-67, 16.4, -51, 1.8],
       [-69.5, 15.2, -46, 1.8],
     ],
   },
@@ -496,9 +495,9 @@ const S0028_GALLBLADDER_CENTER: Vec3 = S0028_GALLBLADDER.nodes[1].p;
 
 /**
  * Conductos de la tríada portal de s0028 (decisiones 409 y 412), nodos (x, y, z, radio) en mm LAS. El colédoco sube desde la
- * cabeza del páncreas y, sobre el tronco portal, corre paralelo a él delante de la hepática propia, a 1,2 mm de su pared, en el
- * plano de la subcostal portal; la confluencia biliar queda delante de la porta derecha, y cada hepático sigue a su porta. Antes
- * de la decisión 409 el colédoco iba a 3,5–11 mm de la porta y los hepáticos cruzaban la porta izquierda y las suprahepáticas.
+ * cabeza del páncreas y corre por delante de la hepática propia en el plano de la subcostal portal. La confluencia biliar queda
+ * delante de la porta derecha y cada hepático sigue a su porta. Antes de la decisión 409 el colédoco iba a 3,5–11 mm de la
+ * porta y los hepáticos cruzaban la porta izquierda y las suprahepáticas.
  * [EXTRAPOLACIÓN PROPIA: el TAC sin contraste biliar no los muestra; es la imagen idealizada del eje largo del hilio.]
  */
 const S0028_BILE_DUCTS: Partial<Record<DuctDef['id'], readonly (readonly number[])[]>> = {

@@ -115,29 +115,30 @@ Lo que hay que saber al leerla:
 - **Reconstrucción posterior a la tabla (478).** El atlas de s0028 ocupa 492,1 ml en su máscara gástrica tras acercar las paredes
   del tramo antral que cruza la portal subcostal. Los 568,8 ml de la tabla corresponden al campo anterior, distendido como en el TAC.
 
-### Estimado a propósito: tríada portal y vesícula (decisiones 412 y 413), medido el 16-11-2026
+### Estimado a propósito: tríada portal y vesícula (412, 413 y 479)
 
-Estas dos no salen del TAC, que no muestra la vía biliar ni la arteria hepática y tiene la vesícula contraída. Son la imagen
-pedagógica habitual (decisión 361), colocada en la anatomía de esta persona. La columna de referencia dice de dónde sale cada cifra.
+El TAC registra la porta y la fosa vesicular. La imagen de la vesícula en ayunas, el colédoco y el trayecto arterial son
+aproximaciones sobre esos vecinos (decisión 361). Las cifras de la vesícula se midieron el 16-11-2026.
 
-| Relación básica                                                                    |  Modelo s0028 | Referencia                            | ¿Se cumple?    |
-| ---------------------------------------------------------------------------------- | ------------: | ------------------------------------- | -------------- |
-| Vesícula en ayunas: volumen de la luz (ml)                                         |          21,1 | TAC 4,7 (contraída); en ayunas, 20–50 | Sí, estimada   |
-| Vesícula: largo de fondo a cuello (mm)                                             |            58 | en ayunas, 70–100                     | Corta: su fosa |
-| Vesícula del TAC dentro de la luz de la del modelo (%)                             |            94 | —                                     | Sí             |
-| Vesícula: fondo delante, abajo y afuera del cuello; el cuello mira al hilio        |            sí | disposición habitual                  | Sí             |
-| Vesícula: vasos a menos de 1 mm de la cara externa de su pared                     |       ninguno | —                                     | Sí             |
-| Vesícula: colon desplazado bajo el fondo (ml)                                      |            13 | el fondo apoya en el ángulo hepático  | Sí, estimado   |
-| Tríada en la subcostal portal: colédoco y arteria a ≤ 1 mm del plano (mm seguidos) |            44 | —                                     | Sí             |
-| Tríada: orden en profundidad, colédoco – arteria – porta                           |            sí | eje largo clásico del hilio           | Sí, idealizada |
-| Tríada: separación colédoco–arteria a lo largo del tramo, variación (mm)           |           0,6 | paralelos                             | Sí             |
-| Tríada: calibre del colédoco y de la hepática propia (mm)                          | 5,0 y 4,2–4,8 | ≤ 6 y 3–5                             | Sí             |
-| Tríada: hueco mínimo entre paredes de conducto, arteria, porta y suprahepáticas    |      > 0,3 mm | no se tocan                           | Sí             |
+| Relación básica                                                                 |   Modelo s0028 | Referencia                            | ¿Se cumple?    |
+| ------------------------------------------------------------------------------- | -------------: | ------------------------------------- | -------------- |
+| Vesícula en ayunas: volumen de la luz (ml)                                      |           21,1 | TAC 4,7 (contraída); en ayunas, 20–50 | Sí, estimada   |
+| Vesícula: largo de fondo a cuello (mm)                                          |             58 | en ayunas, 70–100                     | Corta: su fosa |
+| Vesícula del TAC dentro de la luz de la del modelo (%)                          |             94 | —                                     | Sí             |
+| Vesícula: fondo delante, abajo y afuera del cuello; el cuello mira al hilio     |             sí | disposición habitual                  | Sí             |
+| Vesícula: vasos a menos de 1 mm de la cara externa de su pared                  |        ninguno | —                                     | Sí             |
+| Vesícula: colon desplazado bajo el fondo (ml)                                   |             13 | el fondo apoya en el ángulo hepático  | Sí, estimado   |
+| Tríada subcostal: tramo común con colédoco y arteria a ≤ 1 mm del plano (mm)    |          20–30 | arteria oblicua en el eje largo (479) | Sí, idealizada |
+| Tríada: orden en profundidad, colédoco – arteria – porta                        |             sí | eje largo clásico del hilio           | Sí, idealizada |
+| Tríada: variación de separación colédoco–arteria en el tramo común (mm)         |          < 1,5 | curso casi paralelo                   | Sí             |
+| Tríada: calibre del colédoco y de la hepática propia en el tramo común (mm)     | 5 y cerca de 4 | conducto mayor que la arteria (479)   | Sí, estimada   |
+| Tríada: hueco mínimo entre paredes de conducto, arteria, porta y suprahepáticas |       > 0,3 mm | no se tocan                           | Sí             |
 
 Lo que hay que saber: la vesícula es más corta que una en ayunas típica porque su fosa en esta persona está acotada (el colon
 a 10–14 mm por debajo, una rama de la suprahepática media a 25 mm por fuera y su tributaria a 20 mm por delante). En un corte
-transversal del ligamento la tríada no forma la «cabeza de ratón»: los tres van apilados para verse paralelos en el eje largo.
-Láminas, fuera del repositorio: `.cache/revision/laminas-16-11-triada-vesicula.png`. Las pruebas que vigilan estas filas son
+transversal del ligamento la tríada no forma la «cabeza de ratón». La ventana docente muestra tres ejes casi paralelos en un
+tramo común más breve que los 44 mm de la decisión 412. Al abanicar, la luz arterial cambia de sección antes que el colédoco.
+Lámina histórica, fuera del repositorio: `.cache/revision/laminas-16-11-triada-vesicula.png`. Las pruebas que vigilan estas filas son
 `s0028Vessels.test.ts` y `s0028Gallbladder.test.ts`. **Falta la revisión del responsable.** No es validación clínica.
 
 Láminas, fuera del repositorio: `relaciones-axial.png`, `relaciones-coronal.png` y `relaciones-sagital.png` (el mismo corte en

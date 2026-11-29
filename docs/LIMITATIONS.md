@@ -739,9 +739,9 @@ Lo que se midió buscando deuda de imagen y se dejó como está, con la cifra qu
 - **Corte gris de la porta en su bifurcación, en la subcostal portal** (`s0028-portal-bifurcation-out-of-plane`): el tronco y la
   rama derecha no caben en un mismo plano y la bifurcación queda 3 mm fuera. Girar la sonda 2,3° la cierra pero baja la luz
   portal continua de 79 a 59 mm (la decisión 386 exige más de 70). El reparto de la decisión 415 lo oscurece, no lo cierra.
-- **Calibres de la tríada algo grandes** (`s0028-triad-calibres-enlarged`): colédoco de 5 mm y hepática propia de 4,4–4,8 mm
-  (decisión 412). Con 4,4 y 3,6–4,0 mm, ya con el reparto de la decisión 415, vuelven a verse como líneas finas: el eco de sus
-  paredes invade la luz.
+- **Calibre pedagógico del colédoco** (`s0028-triad-calibres-enlarged`): el colédoco conserva los 5 mm de la decisión 412
+  para que su eco de pared no llene la luz. Con la arteria más fina y oblicua (479), su luz en modo B es tenue cerca de
+  los extremos del tramo y el Doppler color ayuda a seguirla.
 - **Sombras de la hepatorrenal** (`s0028-hepatorenal-deep-wall`): en la pose de inicio, el contenido colónico atenúa el haz en
   el borde caudal. Moviendo la sonda, esa sombra puede acercarse al riñón. En el fondo, el plano corta hueso y pared posterior
   detrás del órgano (decisión 466).

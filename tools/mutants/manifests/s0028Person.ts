@@ -15,10 +15,9 @@ export const s0028Vessels: MutantManifest = {
     {
       name: 'triada-con-la-arteria-cruzando',
       origin: 'decisión 412',
-      breaks:
-        'La hepática propia vuelve a cruzar por detrás del colédoco y sale del plano: la subcostal portal pierde los tres tubos paralelos.',
-      from: '      [-33.4, 21, -70.2, 2.28],',
-      to: '      [-33, 15.8, -76.3, 2.28],',
+      breaks: 'La hepática propia cruza por detrás del colédoco y la subcostal portal pierde el tramo común en eje largo.',
+      from: '      [-33.2, 21.1, -70, 2],',
+      to: '      [-33, 15.8, -76.3, 2],',
       tests: ['src/validation/s0028Vessels.test.ts'],
     },
     {

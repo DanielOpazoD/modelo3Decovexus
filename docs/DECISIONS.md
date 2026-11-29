@@ -13085,3 +13085,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Acercar las paredes del tramo distal en una banda oblicua y redondear su espesor desde la sección central hacia los extremos. [EXTRAPOLACIÓN PROPIA], inspirada en las [ecografías de Cubillos et al.](https://doi.org/10.1007/s12630-011-9661-9)
 **Consecuencias.** El campo digestivo de 1,5 mm y su malla se regeneran fuera del bucle. El píloro y el cuerpo proximal conservan el contorno registrado.
 **Verificación.** Tres secciones materiales, barrido pareado a ±5°, adquisición portal y vista subxifoidea vecina.
+
+## 479. La arteria hepática se distingue del colédoco al abanicar
+
+**Contexto.** En la subcostal portal, 44 mm de ejes casi coplanares y de calibre parecido daban dos luces gemelas.
+**Opciones.** Abrir toda la tríada al mismo plano (412) o acortar la coincidencia como en las [ecografías longitudinales](https://www.osumcradiology.org/resources/Book-Club-Schedule/Book-Club-selected-reading/US-req/Biliary-System-%26-Kidney.pdf#page=2).
+**Decisión.** La arteria propia conserva el eje largo común durante 2–3 cm, con un diámetro cercano a 4 mm y una curva suave fuera del plano. [EXTRAPOLACIÓN PROPIA], guiada por el [calibre ecográfico de referencia](https://www.mdpi.com/2075-4418/16/12/1840#sec2dot5-diagnostics-16-01840).
+**Consecuencias.** La porta registrada en el TAC y el colédoco de 5 mm conservan sus trayectos. Se mantienen los extremos arteriales, el reparto de caudal y el orden longitudinal de la tríada.
+**Verificación.** Geometría y separación entre paredes, Doppler de los tres ejes, barridos pareados B y Color, PW del tronco portal y ventana intrahepática vecina.

@@ -360,9 +360,8 @@ it('el riñón derecho de s0028 mide 110 mm, sin pisar a sus vecinos, y la venta
   expect(renalSection(person.anatomy, person.sample, poseOf('renal', 's0028'), 140).lengthMm).toBeGreaterThan(95);
 });
 
-it('en color, la tríada de la subcostal portal enseña arteria y porta con flujo en el mismo sentido y el colédoco sin flujo (decisión 412)', () => {
-  // Lo que el alumno aprende en esa imagen: de los tres tubos paralelos, el que no se colorea es el colédoco. Oráculo propio: se
-  // recorre el eje de cada tubo en el plano de la ventana y se mira la sangre y su velocidad a lo largo del haz en ese punto.
+it('en color, la tríada de la subcostal portal enseña arteria y porta con flujo en el mismo sentido y el colédoco sin flujo (decisión 479)', () => {
+  // Se recorre el eje de cada tubo dentro del plano de la ventana y se mira su tejido y su velocidad a lo largo del haz.
   const contact = probeContact(poseOf('portalSubcostal', 's0028'), CONVEX_C35, person.scene.torso);
   person.anatomy.setProbeCompression(contact);
   const f = contact.frame;
@@ -400,9 +399,10 @@ it('en color, la tríada de la subcostal portal enseña arteria y porta con fluj
   const [artery, portal, duct] = [along('hepaticArtery'), along('pvTrunk'), along('cbd')];
   const share = (samples: typeof artery, ok: (s: (typeof artery)[number]) => boolean) => samples.filter(ok).length / samples.length;
   const mean = (samples: typeof artery) => samples.reduce((sum, s) => sum + (s.towards ?? 0), 0) / samples.length;
-  // Medido el 17-11-2026: 50, 41 y 41 mm de eje en el plano. Toda la arteria es sangre y el 96 % se aleja de la sonda (su primer
-  // tramo cruza el haz casi de través); la porta, toda. Velocidad media a lo largo del haz: −284 y −42 mm/s.
-  for (const samples of [artery, portal, duct]) expect(samples.length).toBeGreaterThan(30);
+  // El eje arterial aparece en un tramo de 2–3 cm. La porta y el colédoco siguen visibles en un recorrido más largo.
+  expect(artery.length).toBeGreaterThanOrEqual(20);
+  expect(artery.length).toBeLessThanOrEqual(30);
+  for (const samples of [portal, duct]) expect(samples.length).toBeGreaterThan(30);
   for (const samples of [artery, portal]) expect(share(samples, (s) => s.tissue === Tissue.Blood && s.towards !== null)).toBe(1);
   // Las dos se alejan de la sonda (hacia el hígado, azul en el mapa habitual), y la arteria va más deprisa.
   expect(share(artery, (s) => s.towards! < 0)).toBeGreaterThan(0.9);
