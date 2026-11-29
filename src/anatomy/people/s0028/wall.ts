@@ -156,6 +156,16 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
       const phi = (c * 2 * Math.PI) / COLS;
       return smoothstep(3.11, 3.24, phi) - smoothstep(3.4, 3.55, phi);
     });
+    // El alisado baja el apoyo del flanco posterior donde también pasa la ventana renal. Perfil enraizado en su
+    // espesor regional de 52–53 mm, decreciente hacia craneal. Las tres capas se trasladan juntas.
+    const contactRows = Array.from({ length: ROWS }, (_, r) => {
+      const z = -210 + 1.5 * r;
+      return { weight: smoothstep(-130, -118, z) - smoothstep(-103, -84, z), depth: 52.5 - 7 * smoothstep(-112, -94, z) };
+    });
+    const contactCols = Array.from({ length: COLS }, (_, c) => {
+      const phi = (c * 2 * Math.PI) / COLS;
+      return smoothstep(3.315, 3.366, phi) - smoothstep(3.47, 3.52, phi);
+    });
     const flankKernel = kernel.map((_, i) => Math.exp(-0.5 * ((i - R) / 8) ** 2));
     const cell = (row: number, col: number, page: number, k: number) => {
       const band = row < 90 ? 0 : 1;
@@ -265,10 +275,12 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
           const a = fields[0][i],
             b = Math.max(fields[1][i], a + 0.05),
             c = Math.max(fields[2][i], b);
+          const contact = contactRows[row];
+          const shift = Number.isNaN(c) ? 0 : Math.max(1.55 - a, contact.depth - c) * contact.weight * contactCols[col];
           const at = tile * TILE_WORDS + (y * 65 + x) * 2;
-          if (!Number.isNaN(a)) smooth[at] = toHalf(a);
-          if (!Number.isNaN(b)) smooth[at + 1] = toHalf(b);
-          if (!Number.isNaN(c)) smooth[at + 91 * 65 * 2] = toHalf(c);
+          if (!Number.isNaN(a)) smooth[at] = toHalf(a + shift);
+          if (!Number.isNaN(b)) smooth[at + 1] = toHalf(b + shift);
+          if (!Number.isNaN(c)) smooth[at + 91 * 65 * 2] = toHalf(c + shift);
           // Un nodo rellenado es una estimación en sus tres fronteras: procedencia E, E, E.
           if (filled[i]) smooth[at + 91 * 65 * 2 + 1] = CHART_FILLED_CODE;
         }

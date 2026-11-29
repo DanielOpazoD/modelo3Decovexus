@@ -13061,3 +13061,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** La generación de ramas descuenta la vesícula en ayunas más 1 mm de su espacio disponible. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** El generador vuelve a adaptar las ramas cuando cambia el hígado. TS y GLSL usan el mismo árbol resultante.
 **Verificación.** Rejilla de la decisión 413 con holgura de 1 mm alrededor de la pared. El caso falla con el campo anterior.
+
+## 476. La fascia reconstruida conserva el apoyo de la ventana renal
+
+**Contexto.** El alisado hepático adelantó el cruce del haz con la fascia posterior unos 4 mm. La compresión sacó la tercera vena interlobar de la puerta renal oblicua.
+**Opciones.** Cambiar la toma del ensayo o conservar el apoyo posterior compartido por las dos ventanas.
+**Decisión.** Anclar el tramo posterior en los 52–53 mm de la carta de partida y reducir su profundidad hacia craneal. Se desplazan juntas las tres fronteras. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El contacto y los dos motores usan la misma carta. Si una pared es compartida, también se adquiere la ventana vecina.
+**Verificación.** Misma pose y puerta del ensayo renal. Medida del espesor y de la continuidad hepática en las dos fases y al inclinar la sonda.

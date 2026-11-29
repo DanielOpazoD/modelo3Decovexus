@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-11-29 sobre main `2dc4e5b`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-11-29 sobre main `85d342a`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -67,8 +67,8 @@ y en el hash de los programas GLSL; cada PR del programa estructural lo vuelve a
 
 U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
 
-- La carta de pared v2 cubre el 90,98 % con D o E (320). En U el contacto acopla por la piel. Metal interpola los mismos
-  nodos de profundidad que la CPU (465). El flanco hepático usa una rampa respiratoria y se rehace el contacto pared–cápsula (473–474).
+- La carta v2 cubre el 90,98 % con D o E (320). En U acopla por la piel. Metal y CPU interpolan los mismos nodos (465).
+  El contacto hepático reconstruido conserva su rampa respiratoria y el apoyo de la toma renal oblicua (473–474, 476).
 - Dos dueños independientes en un punto son conflicto: U, conservados en `solids`, sin precedencia (decisión 321). El
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
 - El polo superior derecho acompaña la inspiración (467). El riñón lleva borde D, interior del TAC (341) y 16 pares de interlobares (402);
@@ -84,7 +84,7 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `2dc4e5b` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `85d342a` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
