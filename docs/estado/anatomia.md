@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-11-29 sobre main `2dc4e5b`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-11-29 sobre main `85d342a`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -67,8 +67,8 @@ y en el hash de los programas GLSL; cada PR del programa estructural lo vuelve a
 
 U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
 
-- La carta de pared v2 cubre el 90,98 % con D o E (320). En U el contacto acopla por la piel. Metal interpola los mismos
-  nodos de profundidad que la CPU (465).
+- La carta v2 cubre el 90,98 % con D o E (320). En U acopla por la piel. Metal y CPU interpolan los mismos nodos (465).
+  El contacto hepático reconstruido conserva su rampa respiratoria y el apoyo de la toma renal oblicua (473–474, 476).
 - Dos dueños independientes en un punto son conflicto: U, conservados en `solids`, sin precedencia (decisión 321). El
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
 - El polo superior derecho acompaña la inspiración (467). El riñón lleva borde D, interior del TAC (341) y 16 pares de interlobares (402);
@@ -84,19 +84,19 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `2dc4e5b` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `85d342a` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  21.199.547 |  3.800.453 | 318      |
-| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   9.048.961 | 10.461.041 | 317      |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  20.741.607 |  4.258.393 | 318      |
+| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.586.990 | 10.923.012 | 317      |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.029 |       3981 | 317      |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | 317      |
-| `abdominal-direct.gzip.bin`                         |   9.048.961 |   9.048.961 |          0 | 317      |
+| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.586.990 |    461.971 | 317      |
 | `annotation-capacity.gzip.bin`                      |     856.999 |     334.410 |    522.589 | 320      |
 | `candidate-manifest.bin`                            |      38.617 |      38.309 |        308 | 321      |
 | `skin-polar.gzip.bin`                               |     947.509 |     947.509 |          0 | 317      |
-| `surfaces.gzip.bin`                                 |   9.672.026 |   5.539.098 |  4.132.928 | 318      |
+| `surfaces.gzip.bin`                                 |   9.672.026 |   5.543.129 |  4.128.897 | 318      |
 | `thoracic-direct.gzip.bin`                          |   5.287.620 |   5.287.620 |          0 | 317      |
 
 <!-- fin de presupuestos s0028 -->

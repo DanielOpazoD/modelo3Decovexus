@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-29 sobre main `2dc4e5b`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-29 sobre main `85d342a`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `2dc4e5b` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `85d342a` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -87,7 +87,7 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 
 ## Ventanas
 
-En s0028, la hepatorrenal despeja ambos polos (466–467) y la esplenorrenal reduce la sombra sobre el riñón izquierdo (468).
+En s0028, la hepatorrenal despeja ambos polos (466–467) y reconstruye el contacto de la cápsula con la pared (473–474). La esplenorrenal reduce la sombra sobre el riñón izquierdo (468).
 Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470).
 Las otras poses se documentan en las decisiones 335 y 336. [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
 

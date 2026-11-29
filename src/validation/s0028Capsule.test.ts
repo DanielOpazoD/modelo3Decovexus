@@ -18,6 +18,50 @@ beforeAll(() => {
   ({ scene } = loadS0028Fixture());
 }, 60_000);
 
+it('el contacto superficial de la hepatorrenal mantiene la grasa entre la pared medida y la cápsula', () => {
+  // Puntos materiales del quiebre en la hepatorrenal de s0028 durante la inspiración profunda.
+  const strip: Vec3[] = [
+    [-106.735, -17.27, -122.842],
+    [-107.606, -16.662, -123.775],
+    [-107.413, -15.675, -124.481],
+  ];
+  for (const point of strip) {
+    const liver = s0028SourceValue(point, 'liver').d;
+    const inside = s0028InsideWall(point);
+    expect(inside).not.toBeNull();
+    expect(inside!).toBeGreaterThan(0);
+    expect(inside!).toBeLessThan(S0028_PREPERITONEAL_MM);
+    expect(liver).toBeGreaterThan(0);
+    const visible = scene.classify(point, BASELINE_CALIBER);
+    expect(visible.solids?.state).toBe('U');
+    expect(visible.tissue, point.join(',')).toBe(Tissue.Fat);
+    expect(visible.approximation).toBe('grasa-estimada');
+    if (liver < S0028_LIVER_SEAM_MM) {
+      expect(visible.interface).toBe(Interface.Peritoneum);
+      expect(visible.interfaceDistance).toBeCloseTo(liver, 9);
+    } else expect(visible.interface).toBe(Interface.None);
+  }
+  expect(scene.classify([-113.45, -19.513, -115.911], BASELINE_CALIBER)).toMatchObject({
+    tissue: Tissue.Muscle,
+    wall: 'band-D/E',
+  });
+  expect(scene.classify([-109.655, -19.373, -117.283], BASELINE_CALIBER).tissue).toBe(Tissue.Fat);
+});
+
+it('la cápsula reconstruida cierra la escotadura sin ocupar la fascia de la pared', () => {
+  // Los dos testigos parenquimatosos estaban en el hueco de la cápsula anterior.
+  for (const p of [
+    [-107.471, -19.649, -115.654],
+    [-105.78, -19.907, -114.098],
+  ] satisfies Vec3[]) {
+    expect(scene.classify(p, BASELINE_CALIBER).tissue).toBe(Tissue.Liver);
+    expect(s0028InsideWall(p)!).toBeGreaterThan(1);
+  }
+  const face: Vec3 = [-108.571, -19.649, -115.654];
+  expect(scene.classify(face, BASELINE_CALIBER).tissue).toBe(Tissue.LiverCapsule);
+  expect(s0028InsideWall(face)!).toBeGreaterThan(1);
+});
+
 it('la lista de s0028 da a su grasa la ganancia de la mesentérica; sin lista, la tabla común no cambia', () => {
   const fat = capsuleExteriorGain(Tissue.MesentericFat);
   expect(fat).toBeGreaterThan(3);
@@ -48,21 +92,23 @@ it('en la escena, la cápsula sube donde al otro lado hay grasa perirrenal o mes
         const g = scene.faceGradient(p, BASELINE_CALIBER, 'liverSurface');
         if (!g || g.norm < 1e-6 || c.interfaceDistance / g.norm > CAPSULE_PROJECTION_MAX_MM) continue;
         const q = p.map((v, a) => v + g.normal[a] * (c.interfaceDistance / g.norm + CAPSULE_OUTSIDE_MM)) as Vec3;
-        const exterior = scene.classify(q, BASELINE_CALIBER).tissue,
-          gain = liverCapsuleSiteGain(p, scene, BASELINE_CALIBER);
+        const neighbor = scene.classify(q, BASELINE_CALIBER);
+        const exterior = neighbor.tissue;
+        const gain = liverCapsuleSiteGain(p, scene, BASELINE_CALIBER);
         const isFat =
           exterior === Tissue.MesentericFat || exterior === Tissue.RetroperitonealFat || S0028_CAPSULE_FAT_TISSUES.includes(exterior);
         expect(gain, `${p.join(',')} ${Tissue[exterior]}`).toBe(isFat ? fat : 1);
+        if (exterior === Tissue.Muscle && neighbor.wall !== 'band-D/E')
+          expect(s0028SourceValue(q, 'posteriorMuscle').d, q.join(',')).toBeLessThan(0);
         const bin = isFat ? lit : dark;
         bin[exterior] = (bin[exterior] ?? 0) + 1;
       }
-  // Medido el 13-11-2026 en un nodo de cada dos: 66 puntos con grasa perirrenal al otro lado y 879 con mesentérica suben; 452 con
-  // grasa de pared, 443 con músculo y 521 con diafragma, no. El 16-11-2026, 633 con mesentérica, y 590 con la vesícula en ayunas
-  // (decisión 413): los 43 que faltan miraban a la grasa de la fosa vesicular, que ahora ocupa la vesícula llena.
+  // La cobertura del contacto con la pared cuenta la franja completa de grasa y músculo. El oráculo anterior comprueba
+  // el medio y la ganancia en cada punto, incluido el origen del músculo.
   expect(lit[Tissue.PerirenalFat]).toBeGreaterThan(40);
   expect(lit[Tissue.MesentericFat]).toBeGreaterThan(500);
   expect(dark[Tissue.Fat]).toBeGreaterThan(300);
-  expect(dark[Tissue.Muscle]).toBeGreaterThan(300);
+  expect(dark[Tissue.Fat] + (dark[Tissue.Muscle] ?? 0)).toBeGreaterThan(600);
   expect(dark[Tissue.Diaphragm]).toBeGreaterThan(300);
 });
 

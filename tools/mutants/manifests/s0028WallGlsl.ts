@@ -16,8 +16,8 @@ export const s0028WallGlsl: MutantManifest = {
       name: 'rampa-U-nula-GPU',
       origin: 'P2 r2b-U (decisión 320)',
       breaks: 'La GPU pesa la celda U con 0 en vez de su rampa: el gemelo GLSL deja de coincidir con la CPU.',
-      from: '  vec2 r=s28Ramp(rc.y);\n  return smoothstep(r.x,r.y,-depth);',
-      to: '  return 0.0;',
+      from: 'else{vec2 r=s28Ramp(rc.y);w=smoothstep(r.x,r.y,-depth);}',
+      to: 'else{w=0.0;}',
       tests: ['src/validation/s0028WallGpu.test.ts', 'src/validation/shaderLimits.test.ts'],
     },
     {

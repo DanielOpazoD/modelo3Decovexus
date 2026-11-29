@@ -47,6 +47,20 @@ it('s0028 desactiva hepaticCostalBody y la piel E mide 1,5 mm', () => {
   expect(scene.torso.skinMm).toBe(1.5);
 });
 
+it('la cara profunda del flanco hepático sigue un perfil gradual a través del empalme', () => {
+  for (const phi of [3.25, 3.34, 3.42]) {
+    const profile = Array.from({ length: 32 }, (_, i) => {
+      const wall = s0028WallSurface(phi, -126 + i);
+      if (wall.kind !== 'known') throw new Error('Falta carta en el contacto hepático');
+      return wall.interfaceMm;
+    });
+    for (let i = 1; i + 1 < profile.length; i++) {
+      expect(Math.abs(profile[i + 1] - profile[i]), String(phi)).toBeLessThan(1);
+      expect(Math.abs(profile[i - 1] - 2 * profile[i] + profile[i + 1]), String(phi)).toBeLessThan(0.35);
+    }
+  }
+});
+
 /** Lectura bilineal independiente de la carta cargada, que es la del recurso alisada (decisión 373): fila y columna fraccionarias. */
 function chartBounds(row: number, col: number): [number, number] {
   const band = row < 90 ? 0 : 1,
@@ -544,11 +558,8 @@ it('conserva los campos fuente sin convertir autóctonos en QL ni rellenar músc
           expect(s0028SourceValue(p, 'posteriorMuscle').d).toBeLessThan(0);
           psoas++;
         }
-        // El músculo de la banda de la pared (decisión 352) no es un campo fuente: sólo se exige máscara al de dentro. La cáscara
-        // pared–hígado (decisión 361) va rotulada y nunca a menos de 10 mm del riñón.
-        if (c.approximation === 'wall-liver-shell')
-          expect(Math.min(s0028SourceValue(p, 'kidneyRight').d, s0028SourceValue(p, 'kidneyLeft').d)).toBeGreaterThan(10);
-        if (c.tissue === Tissue.Muscle && c.wall !== 'band-D/E' && c.approximation !== 'wall-liver-shell') {
+        // El músculo fuera de la banda de pared requiere su campo fuente.
+        if (c.tissue === Tissue.Muscle && c.wall !== 'band-D/E') {
           expect(s0028SourceValue(p, 'posteriorMuscle').d).toBeLessThan(0);
           autochthon++;
         }

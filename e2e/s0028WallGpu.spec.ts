@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { bootWithoutErrors, budget } from './support';
+import { RESPIRATORY_DIRECTION as DIR } from '../src/anatomy/respiratoryDirection';
+import flankAnchors from '../src/validation/fixtures/s0028-hepatic-flank.json' with { type: 'json' };
 import fixtures from '../src/validation/fixtures/s0028-wall-chart.json' with { type: 'json' };
 import witnesses from '../src/validation/fixtures/s0028-solid-witnesses.json' with { type: 'json' };
 
@@ -80,5 +82,31 @@ test('la GPU s0028 conserva la banda D/E con identidad U y el panículo regional
     expect(resp.p99GradientDiff, respTag).toBeLessThan(0.1);
   }
   await test.info().attach('respiracion-s0028', { body: JSON.stringify(resp, null, 2), contentType: 'application/json' });
+  const flank = await page.evaluate(
+    ({ anchors, direction }) => {
+      const sim = window.__vexusTest!.sim();
+      const offsets = Array.from({ length: 177 }, (_, i) => -24 + i * 0.25);
+      const points = new Float32Array(anchors.flatMap((p) => offsets.flatMap((mm) => p.map((x, k) => x + mm * direction[k]))));
+      const gpu = sim.gpuRespiration(points);
+      let maxWeightDiff = 0;
+      let minAdvance = Infinity;
+      let minJacobian = Infinity;
+      for (let i = 0; i < points.length / 3; i++) {
+        const weight = gpu[4 * i];
+        const cpu = sim.scene.respiratoryWeight([points[3 * i], points[3 * i + 1], points[3 * i + 2]]);
+        maxWeightDiff = Math.max(maxWeightDiff, Math.abs(weight - cpu));
+        if (i % offsets.length !== 0) minAdvance = Math.min(minAdvance, 0.25 + 30 * (weight - gpu[4 * (i - 1)]));
+        const axialSlope = direction.reduce((sum, d, k) => sum + d * gpu[4 * i + 1 + k], 0);
+        minJacobian = Math.min(minJacobian, 1 + 30 * axialSlope);
+      }
+      return { maxWeightDiff, minAdvance, minJacobian };
+    },
+    { anchors: flankAnchors, direction: DIR },
+  );
+  const flankTag = 'flanco hepático (' + renderer + '): ' + JSON.stringify(flank);
+  expect(flank.maxWeightDiff, flankTag).toBeLessThan(0.005);
+  expect(flank.minAdvance, flankTag).toBeGreaterThan(0.1);
+  expect(flank.minJacobian, flankTag).toBeGreaterThan(0.3);
+  await test.info().attach('flanco-hepatico-s0028', { body: JSON.stringify(flank), contentType: 'application/json' });
   expect(errors).toEqual([]);
 });

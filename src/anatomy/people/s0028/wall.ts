@@ -1,4 +1,5 @@
-import { smoothstep, type Vec3 } from '../../../core/vec3';
+import { mix, scale, smoothstep, type Vec3 } from '../../../core/vec3';
+import { flankDepthSlope, flankDepthWeight, rightFlankBlend, rightFlankBlendGradient } from './respiratorySupport';
 import { HALF, toHalf } from '../../halfFloat';
 import type { PersonAssets } from '../../personAssets';
 import { S0028_WALL_PACKAGE as P } from '../../s0028WallData';
@@ -146,6 +147,26 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
       COLS = 512,
       R = Math.ceil(3 * CHART_SMOOTH_CELLS);
     const kernel = Array.from({ length: 2 * R + 1 }, (_, i) => Math.exp(-0.5 * ((i - R) / CHART_SMOOTH_CELLS) ** 2));
+    // En el flanco hepático se reconstruyen las fascias en una banda que cruza la unión de la pared con la cápsula.
+    const flankRows = Array.from({ length: ROWS }, (_, r) => {
+      const z = -210 + 1.5 * r;
+      return smoothstep(-143, -127, z) - smoothstep(-100, -84, z);
+    });
+    const flankCols = Array.from({ length: COLS }, (_, c) => {
+      const phi = (c * 2 * Math.PI) / COLS;
+      return smoothstep(3.11, 3.24, phi) - smoothstep(3.4, 3.55, phi);
+    });
+    // El alisado baja el apoyo del flanco posterior donde también pasa la ventana renal. Perfil enraizado en su
+    // espesor regional de 52–53 mm, decreciente hacia craneal. Las tres capas se trasladan juntas.
+    const contactRows = Array.from({ length: ROWS }, (_, r) => {
+      const z = -210 + 1.5 * r;
+      return { weight: smoothstep(-130, -118, z) - smoothstep(-103, -84, z), depth: 52.5 - 7 * smoothstep(-112, -94, z) };
+    });
+    const contactCols = Array.from({ length: COLS }, (_, c) => {
+      const phi = (c * 2 * Math.PI) / COLS;
+      return smoothstep(3.315, 3.366, phi) - smoothstep(3.47, 3.52, phi);
+    });
+    const flankKernel = kernel.map((_, i) => Math.exp(-0.5 * ((i - R) / 8) ** 2));
     const cell = (row: number, col: number, page: number, k: number) => {
       const band = row < 90 ? 0 : 1;
       return (band * 8 + (col >> 6)) * TILE_WORDS + ((page * 91 + row - 90 * band) * 65 + (col & 63)) * 2 + k;
@@ -215,6 +236,7 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
             let sum = 0,
               weight = 0;
             const here = from[row * COLS + col];
+            const flank = flankRows[row] * flankCols[col];
             for (let d = -R; d <= R; d++) {
               const r = along ? row + d : row,
                 c = along ? col : (col + d + COLS) % COLS;
@@ -223,7 +245,7 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
               if (Number.isNaN(v)) continue;
               // Bilateral: un vecino al otro lado de un escalón (el reborde costal) apenas pesa y el escalón se conserva.
               const step = Number.isNaN(here) ? 0 : (v - here) / CHART_STEP_MM,
-                w = kernel[d + R] * Math.exp(-0.5 * step * step);
+                w = mix(kernel[d + R], flankKernel[d + R], flank) * Math.exp(-0.5 * (1 - flank) * step * step);
               sum += w * v;
               weight += w;
             }
@@ -253,10 +275,12 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
           const a = fields[0][i],
             b = Math.max(fields[1][i], a + 0.05),
             c = Math.max(fields[2][i], b);
+          const contact = contactRows[row];
+          const shift = Number.isNaN(c) ? 0 : Math.max(1.55 - a, contact.depth - c) * contact.weight * contactCols[col];
           const at = tile * TILE_WORDS + (y * 65 + x) * 2;
-          if (!Number.isNaN(a)) smooth[at] = toHalf(a);
-          if (!Number.isNaN(b)) smooth[at + 1] = toHalf(b);
-          if (!Number.isNaN(c)) smooth[at + 91 * 65 * 2] = toHalf(c);
+          if (!Number.isNaN(a)) smooth[at] = toHalf(a + shift);
+          if (!Number.isNaN(b)) smooth[at + 1] = toHalf(b + shift);
+          if (!Number.isNaN(c)) smooth[at + 91 * 65 * 2] = toHalf(c + shift);
           // Un nodo rellenado es una estimación en sus tres fronteras: procedencia E, E, E.
           if (filled[i]) smooth[at + 91 * 65 * 2 + 1] = CHART_FILLED_CODE;
         }
@@ -548,18 +572,34 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
    */
   function s0028RespiratoryWall(p: Vec3): number {
     if (!buffers) return 0;
+    const blend = rightFlankBlend(p);
+    const flank = blend > 0 ? flankDepthWeight(-(s0028Depth(p) ?? 0)) : 0;
+    if (blend === 1) return flank;
     const inside = insideCore(p[0], p[1], p[2], U_QUERY, false);
-    if (inside !== null) return smoothstep(0, 25, inside);
+    if (inside !== null) return mix(smoothstep(0, 25, inside), flank, blend);
     const r = buffers.ramps,
       row = U_QUERY[1],
       lo = Math.floor(row),
       hi = Math.min(180, lo + 1),
       t = row - lo;
-    return smoothstep(
+    const legacy = smoothstep(
       HALF[r[2 * lo]] * (1 - t) + HALF[r[2 * hi]] * t,
       HALF[r[2 * lo + 1]] * (1 - t) + HALF[r[2 * hi + 1]] * t,
       -U_QUERY[0],
     );
+    return mix(legacy, flank, blend);
+  }
+
+  function s0028FlankRespiratoryGradient(p: Vec3) {
+    const blend = rightFlankBlend(p);
+    if (blend === 0) return null;
+    const depth = -(s0028Depth(p) ?? 0);
+    return {
+      blend,
+      blendGradient: rightFlankBlendGradient(p),
+      weight: flankDepthWeight(depth),
+      gradient: scale(s0028DepthGradient(p) ?? [0, 0, 0], -flankDepthSlope(depth)),
+    };
   }
 
   /** La rampa U en p (−τ y p10/p90 de su fila) para el gradiente respiratorio; null en una celda D/E. */
@@ -581,6 +621,7 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
     s0028ContactInside,
     s0028ContactFace,
     s0028RespiratoryWall,
+    s0028FlankRespiratoryGradient,
     s0028RespiratoryRamp,
   });
 }

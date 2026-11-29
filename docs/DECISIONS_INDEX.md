@@ -476,3 +476,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [470](DECISIONS.md#L13015) | La intercostal sigue la suprahepática derecha durante la respiración tranquila | vigente |
 | [471](DECISIONS.md#L13024) | La subxifoidea abre la aurícula derecha en el plano de la cava | vigente |
 | [472](DECISIONS.md#L13032) | Las repeticiones cortas de GLSL caben en cuatro caracteres | vigente |
+| [473](DECISIONS.md#L13041) | El contacto del hígado con la pared conserva la continuidad al inspirar | vigente |
+| [474](DECISIONS.md#L13049) | Se reconstruye el contacto lateral de la cápsula hepática con la pared | vigente |
+| [475](DECISIONS.md#L13058) | Las ramas hepáticas de s0028 respetan la fosa vesicular | vigente |
+| [476](DECISIONS.md#L13065) | La fascia reconstruida conserva el apoyo de la ventana renal | vigente |

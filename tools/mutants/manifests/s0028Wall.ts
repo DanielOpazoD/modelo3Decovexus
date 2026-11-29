@@ -32,8 +32,8 @@ export const s0028Wall: MutantManifest = {
       name: 'rampa-U-nula-CPU',
       origin: 'P2 r2b-U (decisión 320)',
       breaks: 'Peso respiratorio 0 en las celdas U en vez de la rampa p10/p90 de su fila: órganos quietos bajo U.',
-      from: 'if (inside !== null) return smoothstep(0, 25, inside);\n    const r = buffers.ramps,',
-      to: 'if (inside !== null) return smoothstep(0, 25, inside);\n  if (inside === null) return 0;\n  const r = buffers.ramps,',
+      from: 'return mix(legacy, flank, blend);',
+      to: 'return mix(0 * legacy, flank, blend);',
       tests: ['src/validation/s0028UContact.test.ts'],
     },
     {

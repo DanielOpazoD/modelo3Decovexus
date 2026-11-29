@@ -1,5 +1,5 @@
 import { S0028_BUNDLE as B } from '../people/s0028/descriptor';
-import { S0028_RENAL_SUPPORT } from '../people/s0028/renalRespiratorySupport';
+import { S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../people/s0028/respiratorySupport';
 import { S0028_SCARPA_FRACTION } from '../people/s0028/solidsData';
 import { S0028_TUBE_SEGMENTS } from '../people/s0028/vessels';
 import { s0028SolidsShader } from './s0028Solids.glsl';
@@ -20,6 +20,9 @@ const renalX = S0028_RENAL_SUPPORT.lateral.map(glslFloat);
 const renalT = S0028_RENAL_SUPPORT.transverse.map(glslFloat);
 const renalS = S0028_RENAL_SUPPORT.axial.map(glslFloat);
 const renalFollow = glslFloat(S0028_RENAL_SUPPORT.follow);
+const flankX = S0028_FLANK_SUPPORT.lateral.map(glslFloat);
+const flankT = S0028_FLANK_SUPPORT.transverse.map(glslFloat);
+const flankDepth = S0028_FLANK_SUPPORT.depth.map(glslFloat).join(',');
 
 export const S0028_WALL_GLSL = /* glsl */ `
 // Los ejes de s0028 son curvas repartidas en más tramos que los de la otra persona (decisión 354): su techo por tubo.
@@ -115,15 +118,23 @@ vec3 s28FaceGradient(vec3 p,int k,out float sd,out bool valid){
 vec2 s28Ramp(float row){
   return textureLod(uAbdominalAtlas,(vec3(${R[0]}.0+row,${R[1]}.0,${R[2]}.0)+0.5)/vec3(textureSize(uAbdominalAtlas,0)),0.0).rg;
 }
-// Peso de pared del enlace respiratorio sin el factor de columna (gemelo: s0028RespiratoryWall). Celda D/E: smoothstep(0,
-// 25, profundidad bajo la cara interna); U: rampa por profundidad smoothstep(p10, p90, −τ) de su fila.
+float s28FlankBlend(vec3 m){
+  if(m.x>=${flankX[1]})return 0.0;
+  float t=dot(m.yz,vec2(-uResp.w,uResp.z));
+  return (1.0-smoothstep(${flankX[0]},${flankX[1]},m.x))*
+    (smoothstep(${flankT[0]},${flankT[1]},t)-smoothstep(${flankT[2]},${flankT[3]},t));
+}
+// Peso respiratorio de la pared. En el contacto lateral, la profundidad sustituye la proyección sobre la carta.
 float s28RespWall(vec3 m){
+  float a=s28FlankBlend(m);
   float depth;vec3 g,s;vec2 xy,f;vec4 o,i,e;
   vec2 rc=s28Project(m,depth,g,s,xy);
+  if(a>=1.0)return smoothstep(${flankDepth},-depth);
   vec4 b=s28WallSurface(rc,o,i,e,f);
-  if(s28Valid(g,s,depth,b))return smoothstep(0.0,25.0,-depth-b.z);
-  vec2 r=s28Ramp(rc.y);
-  return smoothstep(r.x,r.y,-depth);
+  float w;
+  if(s28Valid(g,s,depth,b))w=smoothstep(0.0,25.0,-depth-b.z);
+  else{vec2 r=s28Ramp(rc.y);w=smoothstep(r.x,r.y,-depth);}
+  return a>0.0?mix(w,smoothstep(${flankDepth},-depth),a):w;
 }
 // Gemelo del apoyo respiratorio renal de s0028. La coordenada transversal es ortogonal a uResp.yzw.
 vec2 s28RenalCoordinates(vec3 m){return vec2(dot(m.yz,vec2(-uResp.w,uResp.z)),dot(m.yz,uResp.zw));}
@@ -232,6 +243,8 @@ vec3 s28RenalSupportGradient(vec3 m){
 vec3 respWeightGradient(vec3 m){
  float depth;vec3 g,s;vec2 xy,f;vec4 o,i,e;
  vec2 rc=s28Project(m,depth,g,s,xy);
+ float flank=s28FlankBlend(m);
+ if(flank>=1.0)return -g*smoothstepSlope(${flankDepth},-depth);
  vec4 b=s28WallSurface(rc,o,i,e,f);
  // Celda D/E: la cara interna regional (gradiente analítico); U: la rampa por profundidad de su fila y −∇τ.
  vec2 ramp=vec2(0.0,25.0);float inside=-depth-b.z;vec3 gi;
@@ -244,7 +257,15 @@ vec3 respWeightGradient(vec3 m){
  float wall=smoothstep(ramp.x,ramp.y,inside);
  float w=wall*(1.0-release)*smoothstepSlope(uSpine.z+5.0,uSpine.z+35.0,r)/max(r,1e-9);
  vec3 renal=release>0.0&&release<1.0?s28RenalSupportGradient(m):vec3(0.0);
- return a*gi+vec3(w*delta,0.0)+wall*(${renalFollow}-spine)*renal;
+ vec3 baseGrad=a*gi+vec3(w*delta,0.0)+wall*(${renalFollow}-spine)*renal;
+ if(flank<=0.0)return baseGrad;
+ vec2 flankAxis=vec2(-uResp.w,uResp.z);
+ float t=dot(m.yz,flankAxis);
+ float bx=1.0-smoothstep(${flankX[0]},${flankX[1]},m.x);
+ float bt=smoothstep(${flankT[0]},${flankT[1]},t)-smoothstep(${flankT[2]},${flankT[3]},t);
+ float slope=bx*(smoothstepSlope(${flankT[0]},${flankT[1]},t)-smoothstepSlope(${flankT[2]},${flankT[3]},t));
+ vec3 blendGrad=vec3(-smoothstepSlope(${flankX[0]},${flankX[1]},m.x)*bt,flankAxis*slope);
+ return mix(baseGrad,-g*smoothstepSlope(${flankDepth},-depth),flank)+(smoothstep(${flankDepth},-depth)-wall)*blendGrad;
 }`,
   );
   changed = replace(

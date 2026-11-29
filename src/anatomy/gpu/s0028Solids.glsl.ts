@@ -4,7 +4,6 @@ import {
   S0028_RENAL_FACE_MM,
   S0028_HEART_WALL_MM,
   S0028_LIVER_GAP_KIDNEY_MM,
-  S0028_LIVER_GAP_MM,
   S0028_LIVER_SEAM_MM,
   S0028_LUMBAR_BODY_RADIUS_MM,
   S0028_PREPERITONEAL_MM,
@@ -271,12 +270,14 @@ void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
       float cs=chestSd(m);c.n=normalize(vec3(chestSd(m+vec3(1.5,0.0,0.0))-cs,chestSd(m+vec3(0.0,1.5,0.0))-cs,chestSd(m+vec3(0.0,0.0,1.5))-cs)+vec3(0.0,0.0,-1e-4));
       if(dome>0.5*DIAPHRAGM_MM){c.iface=IF_DIAPHRAGM_LIVER;c.ifd=DIAPHRAGM_MM-dome;}}
     else{
-      // La cáscara sin máscara entre la cara interna de la pared y el hígado es músculo de la pared, y su peritoneo, la superficie
-      // hepática (decisión 361).
-      float lv=s28PA(m,0);
-      if(ren<3&&e.z>=0.0&&e.z<${S0028_LIVER_GAP_MM.toFixed(1)}&&lv<${S0028_LIVER_GAP_MM.toFixed(1)}&&e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}){c.tissue=T_MUSCLE;c.bd=lv;c.iface=IF_PERITONEUM;c.ifd=lv;}
       // Dentro de la cavidad lo no rotulado es grasa visceral (decisión 364); en la pared y junto al riñón sigue siendo U.
-      else{c.tissue=ren==3||ren==5?T_RENAL_SINUS:ren==4?T_RENAL_PELVIS:e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}&&(e.z<999.0||-torsoDepth(m)>${S0028_SUBCUTANEOUS_REACH_MM.toFixed(1)})?(e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}||s28PT(m,3)<${S0028_EPICARDIAL_MM.toFixed(1)}?T_FAT:T_MESENTERIC_FAT):e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}?T_FAT:T_UNSEGMENTED;c.bd=0.0;}
+      c.tissue=ren==3||ren==5?T_RENAL_SINUS:ren==4?T_RENAL_PELVIS:
+        e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}&&(e.z<999.0||-torsoDepth(m)>${S0028_SUBCUTANEOUS_REACH_MM.toFixed(1)})
+          ?(e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}||s28PT(m,3)<${S0028_EPICARDIAL_MM.toFixed(1)}?T_FAT:T_MESENTERIC_FAT)
+          :e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}?T_FAT:T_UNSEGMENTED;
+      c.bd=0.0;
+      // La franja estimada sigue la grasa de la pared y lleva la misma cara hepática que la grasa rotulada.
+      if(c.tissue==T_FAT&&e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}){float lv=s28PA(m,0);if(lv<${S0028_LIVER_SEAM_MM.toFixed(1)}){c.iface=IF_PERITONEUM;c.ifd=max(lv,0.0);}}
     }
   }
   // Contorno acústico renal: el borde O de la máscara, a ambos lados aunque los dos sean U.

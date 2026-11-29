@@ -14,12 +14,16 @@ otro dueño.
 
 Los tres pasos parten del recurso original (sha256 del crudo; el filtro debe correr con él instalado) y `apply` vuelve a escribir
 solo los vóxeles cuya distancia cambia.
+
+El borde del flanco derecho (474) se rehace después sobre el atlas de la decisión 372. Usar los mismos comandos con
+flank-candidates y flank-apply. El segundo modo admite --raw para volver a empaquetar el atlas sin pérdida.
 """
 import gzip, hashlib, json, sys
 import numpy as np
 from scipy import ndimage as ndi
 
 ORIGINAL_RAW_SHA256 = 'cb91610c5ad9421d4ceb4f42bd301b7ee7588ae066048e010d665165a4be9a08'
+FLANK_RAW_SHA256 = 'b5e4765fd2870317fe6e08780f0ce3184ee9f0abf214c8e525014232aaa40630'
 TEXTURE = (189, 256, 685)  # ancho, alto, cortes del atlas abdominal RG16F
 ORIGIN = np.array([-133.98527431275116, -81.71478450019774, -142.48879268882285])
 DIMS = (173, 117, 112)
@@ -85,22 +89,54 @@ def reshaped(mask):
     return np.where(weight > 0.01, np.round((exact + weight * (smooth - exact)) * 16) / 16, exact)
 
 
+def rounded_flank(old):
+    """Parche cuadrático del contacto hepático derecho, en el marco LAS del atlas."""
+    box = (slice(0, 54), slice(13, 67), slice(0, 43))
+    local = old[box]
+    z, y, x = (ORIGIN[axis] + PITCH * np.arange(s.start, s.stop, dtype=np.float64)
+               for axis, s in zip((2, 1, 0), box))
+    z, y, x = np.meshgrid(z, y, x, indexing='ij')
+
+    def band(a, b, c, d, t):
+        return smoothstep(a, b, t) - smoothstep(c, d, t)
+
+    weight = band(-135, -125, -91, -78, x) * band(-61, -42, -4, 13, y) * band(-142, -134, -84, -66, z)
+    a, b, c = (x + 106) / 21, (y + 22) / 30, (z + 112) / 38
+    basis = np.stack((np.ones_like(a), a, b, c, a*b, a*c, b*c, a*a, b*b, c*c), axis=-1)
+    samples = (np.abs(local) < 7) & (weight > 0.1)
+    fit, _, rank, _ = np.linalg.lstsq(basis[samples], local[samples], rcond=None)
+    if rank != basis.shape[-1]:
+        raise ValueError('El flanco no tiene suficientes apoyos en la cápsula')
+    # Se rellena suavemente la escotadura superficial sobre el ajuste. En la periferia del parche vuelve el TAC.
+    relief = 2.4 * np.exp(-0.5 * (((y + 22) / 12)**2 + ((z + 113) / 15)**2))
+    target = basis @ fit - relief
+    delta = 7.0 * np.tanh((target - local) / 7.0)
+    weight *= 1 - smoothstep(7.0, 12.0, np.abs(local))
+    result = old.copy()
+    result[box] = np.where(weight > 0, np.round((local + weight * delta) * 16) / 16, local)
+    return result
+
+
 def main():
     mode, source = sys.argv[1:3]
+    if mode not in ('candidates', 'apply', 'flank-candidates', 'flank-apply'):
+        raise SystemExit('Modo de reconstrucción desconocido')
+    flank = mode.startswith('flank-')
     raw, volume = load(source)
+    expected = FLANK_RAW_SHA256 if flank else ORIGINAL_RAW_SHA256
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise SystemExit('El recurso no es el atlas de partida de esta reconstrucción')
     liver = block(volume)
     old = liver[..., 0].astype(np.float32)
     mask = old < 0
-    new = reshaped(mask)
+    new = rounded_flank(old) if flank else reshaped(mask)
     gained = (new < 0) & ~mask
-    if mode == 'candidates':
+    if mode.endswith('candidates'):
         zyx = np.argwhere(gained)
         points = (ORIGIN + PITCH * zyx[:, ::-1]).round(6).tolist()
         json.dump({'index': zyx.tolist(), 'points': points}, open(sys.argv[3], 'w'))
         print(f'{len(zyx)} candidatos, {len(zyx) * PITCH ** 3 / 1000:.1f} ml')
         return
-    if hashlib.sha256(raw).hexdigest() != ORIGINAL_RAW_SHA256:
-        raise SystemExit('El recurso no es el original: aplica sobre el de la decisión 357 o anterior')
     accepted = np.zeros_like(mask)
     accepted[tuple(np.array(json.load(open(sys.argv[3]))['index']).T)] = True
     # Lo rechazado por el filtro (pared u otro dueño) sigue fuera del hígado.
@@ -110,12 +146,13 @@ def main():
     changed = np.abs(new - old) > 0.01
     liver[..., 0][changed] = new[changed].astype(np.float16)
     out = volume.tobytes()
-    packed = gzip.compress(out, compresslevel=9, mtime=0)
-    open(sys.argv[4], 'wb').write(packed)
+    packed = None if '--raw' in sys.argv[5:] else gzip.compress(out, compresslevel=9, mtime=0)
+    open(sys.argv[4], 'wb').write(out if packed is None else packed)
     after = liver[..., 0].astype(np.float32) < 0
     print(json.dumps({'gainedMl': round(int((after & ~mask).sum()) * PITCH ** 3 / 1000, 1), 'lostMl': round(int((mask & ~after).sum()) * PITCH ** 3 / 1000, 1),
                       'liverMl': round(int(after.sum()) * PITCH ** 3 / 1000, 1), 'changedVoxels': int(changed.sum()), 'rawBytes': len(out),
-                      'gzipBytes': len(packed), 'sha256Raw': hashlib.sha256(out).hexdigest(), 'sha256Gzip': hashlib.sha256(packed).hexdigest()}, indent=1))
+                      'rejectedVoxels': int(rejected.sum()), 'sha256Raw': hashlib.sha256(out).hexdigest(),
+                      **({'gzipBytes': len(packed), 'sha256Gzip': hashlib.sha256(packed).hexdigest()} if packed else {})}, indent=1))
 
 
 main()

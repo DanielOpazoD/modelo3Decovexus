@@ -13037,3 +13037,35 @@ La prueba de unión en inspiración tranquila de `s0028Windows` falla con la pos
 **Consecuencias.** El navegador reconstruye los mismos programas al inicializarlos. La ruta larga sigue disponible y se valida al decodificar.
 **Verificación.** Huellas de las dos personas, pruebas de transporte y build. JS de s0028 de 1.147.871 a 1.141.627 B, con 3.205 B de margen.
 La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la pose anterior.
+
+## 473. El contacto del hígado con la pared conserva la continuidad al inspirar
+
+**Contexto.** En la hepatorrenal, una cuña muscular estimada oscurecía el contacto. En inspiración profunda también se plegaba el campo respiratorio.
+**Opciones.** Prolongar solo la grasa redujo la cuña y dejó un quiebre. Se corrigió el desplazamiento en la zona donde saltaba el borde.
+**Decisión.** La zona superficial sin dueño prolonga la grasa preperitoneal. El flanco hepático transita entre pared y víscera con una rampa de profundidad de 40–92 mm. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Las máscaras fuente conservan su prioridad. El peso y su gradiente usan los mismos parámetros en TS y GLSL.
+**Verificación.** Prueba de ida y vuelta de la deformación y orden en GPU a 30 mm. Barrido de s0028 con pose, foco y ciclo fijos.
+
+## 474. Se reconstruye el contacto lateral de la cápsula hepática con la pared
+
+**Contexto.** Corregido el pliegue respiratorio, la unión seguía formando una escotadura angular al espirar.
+**Opciones.** Conservar el detalle segmentado, o reconstruir el tramo de contacto con una superficie continua y controlar el tejido adyacente.
+**Decisión.** Ajuste cuadrático local del campo de distancia. La carta del flanco usa un perfil gradual de sus tres fascias. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Ambos motores leen los mismos campos. La malla se genera de la misma cápsula. El relleno se filtra contra la pared, huesos, órganos y vasos.
+**Verificación.** Dos barridos de 25 pares con sonda fija y con inclinación de ±2,5°. El TAC sitúa el contacto. Nueve pruebas de navegador en Metal.
+**Coste.** El atlas abdominal recompreso baja de 9.048.961 a 8.586.990 B. La malla se regenera a partir del mismo campo.
+
+## 475. Las ramas hepáticas de s0028 respetan la fosa vesicular
+
+**Contexto.** Al reconstruir la cápsula, una rama estimada de la suprahepática media llegó a menos de 1 mm de la pared vesicular.
+**Decisión.** La generación de ramas descuenta la vesícula en ayunas más 1 mm de su espacio disponible. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El generador vuelve a adaptar las ramas cuando cambia el hígado. TS y GLSL usan el mismo árbol resultante.
+**Verificación.** Rejilla de la decisión 413 con holgura de 1 mm alrededor de la pared. El caso falla con el campo anterior.
+
+## 476. La fascia reconstruida conserva el apoyo de la ventana renal
+
+**Contexto.** El alisado hepático adelantó el cruce del haz con la fascia posterior unos 4 mm. La compresión sacó la tercera vena interlobar de la puerta renal oblicua.
+**Opciones.** Cambiar la toma del ensayo o conservar el apoyo posterior compartido por las dos ventanas.
+**Decisión.** Anclar el tramo posterior en los 52–53 mm de la carta de partida y reducir su profundidad hacia craneal. Se desplazan juntas las tres fronteras. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El contacto y los dos motores usan la misma carta. Si una pared es compartida, también se adquiere la ventana vecina.
+**Verificación.** Misma pose y puerta del ensayo renal. Medida del espesor y de la continuidad hepática en las dos fases y al inclinar la sonda.

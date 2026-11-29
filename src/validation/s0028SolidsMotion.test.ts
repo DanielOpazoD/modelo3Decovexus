@@ -9,12 +9,13 @@ import { structureIdentity } from '../anatomy/structureIdentity';
 import { Tissue } from '../anatomy/tissues';
 import { ABDOMINAL_POSES, startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
-import { add, dot, length, sub, type Vec3 } from '../core/vec3';
+import { add, dot, length, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
 import { cutMapDirections, cutMapPoint } from '../ui/cutMapGeometry';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../ui/cutMapWorker';
+import flankAnchors from './fixtures/s0028-hepatic-flank.json' with { type: 'json' };
 import { abdominalAtlas } from './support/legacyPerson/abdominalAtlas';
 import { S0028_BUNDLE as B } from './support/legacyPerson/anatomyBundle';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
@@ -53,9 +54,9 @@ it('contacto: P3 conserva la carta P2 y su U; los 30 contactos s0028 quedan fija
   // la piel); `s0028UContact.test.ts` comprueba la regla. Hasta la 376 era a8bc…7533: los huecos cerrados de la carta se rellenan y
   // los nodos que apoyan sobre ellos tienen ahora pared; `s0028WallChart.test.ts` comprueba que lo medido no se mueve.
   // Hasta la 377 era 3d12…74da: el alisado de la carta pasa a 5 celdas respetando escalones de más de 7 mm y sus caras cambian
-  // 0,87 mm de media.
+  // 0,87 mm de media. La decisión 474 cambia los contactos que pasan por el flanco hepático reconstruido.
   expect(createHash('sha256').update(JSON.stringify(values)).digest('hex')).toBe(
-    '05f55e97c051a284e8611d9ae4b6b24acea18c014abc689ad90250f65dc20f15',
+    '429eb7cb36d3779d2753de85ccae1e35dbaa9fc987338a495b427d9e661b9dd6',
   );
 });
 
@@ -86,14 +87,8 @@ it('reposo y compresión: dueños evaluados en el material, invariantes de lími
           for (const o of owners) expect(o.id === 'compatible_fat' ? o.d === 0 : o.d < 0, `${id} ${o.id}`).toBe(true);
           const tube = c.vesselHit || c.interface === Interface.DuctLumen;
           if (state === 'conflict') expect(c.tissue).toBe(Tissue.UnsegmentedSoftTissue);
-          // Sin dueño, U; o el seno renal rotulado en el hueco del hilio (decisión 341); o la cáscara pared–hígado, rotulada (361).
-          else if (
-            state === 'U' &&
-            !tube &&
-            c.tissue !== Tissue.Diaphragm &&
-            c.approximation !== 'wall-liver-shell' &&
-            c.approximation !== 'grasa-estimada'
-          )
+          // Sin dueño, U, seno o pelvis en el hueco del hilio (341), diafragma o grasa estimada.
+          else if (state === 'U' && !tube && c.tissue !== Tissue.Diaphragm && c.approximation !== 'grasa-estimada')
             expect([Tissue.UnsegmentedSoftTissue, Tissue.RenalSinus, Tissue.RenalPelvis]).toContain(c.tissue);
           else if (owners[0]?.id.startsWith('kidney_r')) {
             kidney++;
@@ -178,6 +173,25 @@ it('respiración: sólo los estímulos E de 10/20 mm del diseño, mismo material
     expect(owned).toBeGreaterThan(1000);
   }
   vi.unstubAllGlobals();
+});
+
+it('la inspiración profunda mantiene el orden de las fibras entre el flanco y la cápsula hepática', () => {
+  const query = new AnatomyQuery(scene);
+  const resp = { ...sample.resp, diaphragmCaudalMm: 30 };
+  // Las fibras atraviesan discontinuidades observadas en el cuadro hepatorrenal a inspiración máxima.
+  for (const [x, y, z] of flankAnchors) {
+    const anchor: Vec3 = [x, y, z];
+    let previous = -Infinity;
+    for (let mm = -24; mm <= 20; mm += 0.25) {
+      const material = add(anchor, scale(DIR, mm));
+      const world = query.deformation.toWorld(material, resp);
+      const projected = dot(sub(world, anchor), DIR);
+      expect(projected - previous, `${anchor.join(',')} ${mm}`).toBeGreaterThan(0.1);
+      previous = projected;
+      const recovered = query.deformation.toMaterial(world, resp);
+      expect(length(sub(recovered, material)), `${anchor.join(',')} ${mm}`).toBeLessThan(0.005);
+    }
+  }
 });
 
 it('el polo craneal derecho acompaña al riñón en apnea inspiratoria (decisión 467)', () => {
