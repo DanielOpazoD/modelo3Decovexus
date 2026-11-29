@@ -508,11 +508,12 @@ vec4 s28WallAt(vec3 p,out bool valid){`,
   // Cambio deliberado de B (decisión 325, 509cf14b9fd7f51b → 0f025cc657d91e93): la gaussiana de las réplicas tras el gas
   // eleva al cuadrado sin pow de base negativa, el gas intestinal (tipo 2) dibuja su cara irregular con la R de la pleura y
   // su cola sucia lleva estrías; sin gas intestinal en la línea las cuentas son las de antes.
-  it('el main de los programas de la mirada 0 es, letra a letra, el de antes de la composición', () => {
+  // 483: A2 añade a .w la pérdida de entrada en pulmón aireado. Conserva los canales de B.
+  it('la mirada 0 conserva las huellas vigentes de A2, A y B', () => {
     const mainOf = (src: string): string => src.slice(src.lastIndexOf('\nvoid main() {'));
     const print = (src: string): string => createHash('sha256').update(mainOf(src)).digest('hex').slice(0, 16);
     expect(Object.fromEntries(LOOK_PAIRS.map((p) => [p.name, print(p.look0)]))).toEqual({
-      FRAG_TRANS_PREFIX: 'c2c9e328bd1cb157',
+      FRAG_TRANS_PREFIX: 'e70b056adc594ed4',
       FRAG_TRANSMISSION: '8e60c30b337d5edd',
       FRAG_RAWFIELD: '0f025cc657d91e93',
     });

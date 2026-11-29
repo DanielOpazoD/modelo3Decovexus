@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
-import { INTERLOBAR_FLOW_SHARE, VESSEL_IDS, VESSEL_META } from '../physiology/vessels';
+import { INTERLOBAR_FLOW_SHARE, VESSEL_META } from '../physiology/vessels';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
 describe('presupuesto de flujo renal y unidades Q/A', () => {
@@ -15,7 +15,7 @@ describe('presupuesto de flujo renal y unidades Q/A', () => {
         const s = e.step();
         if (step % 25) continue;
         for (const system of ['interlobarArtery', 'interlobarVein'] as const) {
-          const branches = VESSEL_IDS.filter((id) => VESSEL_META[id].system === system);
+          const branches = [...scene.vesselById.keys()].filter((id) => VESSEL_META[id].system === system);
           // La arteria muestra su propio pulso, con el caudal medio de la red (decisión 297; `arterialVelocities.test.ts`)
           const total = system === 'interlobarArtery' ? (2 * s.velocities.renalArteryRight * areas.renalArteryRight) / 1000 : s.qRenalVein;
           const right = total / 2;

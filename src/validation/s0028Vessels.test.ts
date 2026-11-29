@@ -256,7 +256,11 @@ it('solo se mueven los troncos y los vasos que nacían de ellos; cada uno sigue 
   };
   // Además de los troncos y sus seguidores: la esplénica (acompaña a su vena) y las dos hepáticas, retrazadas (decisión 354).
   const rerouted = ['splenicArtery', 'commonHepaticArtery', 'hepaticArtery'];
-  expect([...moved].sort()).toEqual([...Object.keys(S0028_TRUNKS), ...Object.keys(followers), ...rerouted].sort());
+  // La interlobar conserva la trayectoria cortical. Su último nodo sigue al hilio venoso.
+  expect([...moved].sort()).toEqual([...Object.keys(S0028_TRUNKS), ...Object.keys(followers), ...rerouted, 'interlobarVeinLeft'].sort());
+  const vein = axis(scene, 'interlobarVeinLeft');
+  expect(vein.slice(0, -1)).toEqual(axis(foreign, 'interlobarVeinLeft').slice(0, -1));
+  expect(vein.at(-1)!.p).toEqual(axis(scene, 'renalVeinLeft')[0].p);
   // La arteria esplénica, sin máscara, acompaña a la vena esplénica de la persona desde su origen celíaco (decisión 350).
   const artery = axis(scene, 'splenicArtery');
   expect(artery[0].p).toEqual(axis(foreign, 'splenicArtery')[0].p);

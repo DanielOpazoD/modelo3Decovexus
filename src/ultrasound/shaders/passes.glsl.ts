@@ -627,7 +627,8 @@ ${steeredOnly(look, STEERED_PREFIX_DECL_GLSL)}void main() {
   float boneHit = h0.z >= 0.0 && h0.z <= kf ? (h0.z + 0.5) * step : -1.0;
   o0 = vec4(attenDb, gasHit, boneHit, mirrorHit);
   // la dirección (la reflejada tras el espejo) y el tipo de gas los pone la pasada A desde A0 (decisión 86)
-  o1 = vec4(step * psi, pa, boneDb, dopplerDb + (throughLung ? ${glslFloat(LUNG_DOPPLER_ENTRY_DB)} : 0.0));
+  if (throughLung) dopplerDb += ${glslFloat(LUNG_DOPPLER_ENTRY_DB)};
+  o1 = vec4(step * psi, pa, boneDb, dopplerDb);
 ${steeredOnly(look, STEERED_PREFIX_MAIN_GLSL)}}
 `;
 }
