@@ -12976,3 +12976,21 @@ Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de r
 En SwiftShader, las pruebas de estrías usan su propia tabla procedural y recuperan 125 y 128 muestras de las cero originales.
 **Coste.** Con la sonda quieta en 24 estados pareados, el M5 Max dio +0,24 ms de GPU (+5,2 %) y 287/288 lecturas a 60 fps.
 La caída inicial en apnea espiratoria no se reprodujo en dos cruces. Falta medir en el M4 de referencia.
+
+## 466. La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal
+
+**Contexto.** En el TAC registrado al haz, la banda caudal cruza el ángulo hepático del colon. La transmisión cae detrás.
+**Opciones.** Algunas poses despejan el polo caudal en espiración y lo pierden al inspirar. Se compararon ambas apneas.
+**Decisión.** Apoyo más posterior de la tarjeta, con rotación e inclinación para conservar el hígado sobre el riñón.
+**Consecuencias.** A 14 cm, el eje renal visible pasa de 88 a 108 mm en espiración y de 77 a 101 mm en inspiración.
+El primer haz caudal con 12 mm de contenido colónico pasa de 11,8° a 17,6° en espiración. Se ve hueso en el margen profundo.
+**Verificación.** Pares modo B–TAC y referencia [Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
+La e2e de contraste toma el plano, los tejidos y la profundidad del cuadro presentado en s0028.
+
+## 467. El polo superior derecho acompaña al riñón al inspirar
+
+**Contexto.** El responsable señaló la punta en apnea inspiratoria. El peso paravertebral dejaba parte del polo casi quieta.
+**Opciones.** El giro de la sonda conservó la punta. Liberar toda la zona lumbar desplazaba hueso al auditarla.
+**Decisión.** Región retroperitoneal derecha por fuera de la proyección ósea, con rampas suaves hacia el 80 % de la excursión diafragmática.
+**Consecuencias.** En el mismo plano inspiratorio, el cociente de grosores polares sube de 0,53 a 0,76. El contorno se redondea.
+**Verificación.** Lámina pareada, gradiente e inversa, prueba de contorno en ambas apneas y paridad de sólidos a 30 mm.

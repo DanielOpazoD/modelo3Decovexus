@@ -21,12 +21,18 @@ export function respiratoryWeightGradient(scene: AnatomyScene, m: Vec3): Vec3 {
     const u = (x - a) / (b - a);
     return u > 0 && u < 1 ? (6 * u * (1 - u)) / (b - a) : 0;
   };
-  const a = -spine * slope(lo, hi, inside);
-  const b = (wall * slope(scene.spine.r + 5, scene.spine.r + 35, r)) / Math.max(r, 1e-9);
-  if (a === 0) return [b * dx, b * dy, 0];
+  const model = scene.person.cpu.respiratorySupport;
+  const renal = model?.weight(m) ?? 0;
+  const delta = model ? model.follow - spine : 0;
+  const a = -(spine + delta * renal) * slope(lo, hi, inside);
+  const b = (wall * (1 - renal) * slope(scene.spine.r + 5, scene.spine.r + 35, r)) / Math.max(r, 1e-9);
+  const support = model && renal > 0 && renal < 1 ? model.gradient(m) : [0, 0, 0];
+  const d = wall * delta;
+  const grad: Vec3 = [b * dx + d * support[0], b * dy + d * support[1], d * support[2]];
+  if (a === 0) return grad;
   // ∇inside: −∇τ en el tronco genérico y en la rampa U; en una celda D/E, el gradiente analítico de la cara interna.
   const g: Vec3 = s0028 ? [-s0028.gradient[0], -s0028.gradient[1], -s0028.gradient[2]] : torsoDepthGradient(m, scene.torso);
-  return [a * g[0] + b * dx, a * g[1] + b * dy, a * g[2]];
+  return [a * g[0] + grad[0], a * g[1] + grad[1], a * g[2] + grad[2]];
 }
 
 /** Inverse-transpose order: respiratory covector first, then probe compression. */

@@ -51,6 +51,12 @@ export interface AnatomyPerson {
    * lista, tras las hepáticas (no mueven el índice, la semilla de su forma, de ningún otro tubo).
    */
   readonly renalNetwork?: (vessels: VesselDef[]) => VesselDef[];
+  /** Región y amplitud del movimiento propio sobre el anclaje respiratorio paravertebral. */
+  readonly respiratorySupport?: {
+    readonly follow: number;
+    readonly weight: (point: Vec3) => number;
+    readonly gradient: (point: Vec3) => Vec3;
+  };
   readonly regional?: ReturnType<typeof createSourceQueries> &
     ReturnType<typeof createWallQueries> &
     ReturnType<typeof createSolidsQueries>;

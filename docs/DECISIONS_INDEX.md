@@ -469,3 +469,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [463](DECISIONS.md#L12953) | El segundo foco DTU amplía la recepción profunda de B fundamental | vigente |
 | [464](DECISIONS.md#L12961) | La cava de s0028 recupera su perfil entre los sitios de medida | vigente |
 | [465](DECISIONS.md#L12969) | Metal interpola los mismos nodos de pared que TypeScript | vigente |
+| [466](DECISIONS.md#L12980) | La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal | vigente |
+| [467](DECISIONS.md#L12990) | El polo superior derecho acompaña al riñón al inspirar | vigente |

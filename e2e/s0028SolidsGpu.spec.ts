@@ -254,7 +254,7 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
     out.push(compare('conflictos grasa P2', 0, NO, a.fatBand));
     // El quiste es pequeño: los planos y las cajas gruesas no garantizan una clase E con suficientes muestras.
     out.push(compare('quiste E', 0, NO, a.cysts));
-    // Tres planos por riñón (fuera de la rejilla del TAC), con respiración D = 0, 10 y 20 mm.
+    // Tres planos por riñón fuera de la rejilla del TAC. Se añade D = 30 mm en el derecho (decisión 467).
     for (const [ki, kb] of a.kidneys.entries()) {
       const c = kb.o.map((o, ax) => o + (1.5 * (kb.n[ax] - 1)) / 2 + [0.37, 0.29, 0.41][ax]);
       for (const [name, u, v] of [
@@ -270,7 +270,7 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
               t = -60 + 2 * j;
             pts.push(c[0] + s * u[0] + t * v[0], c[1] + s * u[1] + t * v[1], c[2] + s * u[2] + t * v[2]);
           }
-        for (const D of [0, 10, 20]) out.push(compare(`riñón ${ki ? 'I' : 'D'} ${name}`, D, NO, pts, W));
+        for (const D of ki ? [0, 10, 20] : [0, 10, 20, 30]) out.push(compare(`riñón ${ki ? 'I' : 'D'} ${name}`, D, NO, pts, W));
       }
     }
     // Las diez ventanas: plano de imagen con la compresión del contacto de su pose y D = 0, 10 y 20 mm.
@@ -326,7 +326,7 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
     expect(r.analyticGpu, tag(r)).toBe(0);
     if (r.interior) expect(1 - r.interiorSame / r.interior, tag(r)).toBeLessThanOrEqual(0.005);
     // Sin respiración: cada clase P3 de la CPU con el mismo tejido en la GPU y el contorno con su distancia y su normal.
-    // Con D = 10 y 20 mm la inversa respiratoria (la misma bisección en CPU y GPU) mueve fronteras ~1e-2 mm: sólo bordes.
+    // Con respiración, la inversa por bisección en CPU y GPU puede desplazar fronteras ~1e-2 mm.
     expect(r.points - r.same - r.ties, tag(r)).toBeLessThanOrEqual(Math.max(3, (still ? 0.005 : 0.01) * r.points));
     if (r.renalCpu >= 20) expect(r.renalBoth / r.renalCpu, tag(r)).toBeGreaterThanOrEqual(still ? 0.99 : 0.98);
     if (!still) continue;
