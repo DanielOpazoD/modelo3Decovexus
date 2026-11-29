@@ -41,12 +41,12 @@
       "s0028": "a389d1fd8b416e007ec2eb576f9515823086643ffb03d40ee1fda40c6c7b46c0"
     },
     "FRAG_TRANSMISSION": {
-      "default": "20c611e2284f1bdb44abdf4eda8ca3c88da46c69384b42b4551ab346aad4fc5a",
-      "s0028": "20c611e2284f1bdb44abdf4eda8ca3c88da46c69384b42b4551ab346aad4fc5a"
+      "default": "b8de18586c11e25e67a8a4ff3b788dd016c3dbef6ef9e4a14965f5e80e100c2d",
+      "s0028": "b8de18586c11e25e67a8a4ff3b788dd016c3dbef6ef9e4a14965f5e80e100c2d"
     },
     "FRAG_TRANSMISSION_STEERED": {
-      "default": "3c8c50b47a776fcdb8ef701718953ffaac1b53981cdaad989c9543e46c5ab50c",
-      "s0028": "3c8c50b47a776fcdb8ef701718953ffaac1b53981cdaad989c9543e46c5ab50c"
+      "default": "7192a2a1523967e0285cc671a2beb2f3c973cd6b07dbeea1d91f761c14a252f9",
+      "s0028": "7192a2a1523967e0285cc671a2beb2f3c973cd6b07dbeea1d91f761c14a252f9"
     },
     "FRAG_RAWFIELD": {
       "default": "df36962e6d338b0fc20e993b3f286f2c938a83bd2113fec5ecdd57db957835de",
@@ -203,12 +203,12 @@
       "s0028": "93ebe4c2209916b9af58fd5c85c0737526bda71abe767e93f1833e1ff852279d"
     },
     "FRAG_TRANSMISSION": {
-      "default": "9657c662c38263632fa713f8fd79b004e130e0e01dc4a885a28927037694326e",
-      "s0028": "9657c662c38263632fa713f8fd79b004e130e0e01dc4a885a28927037694326e"
+      "default": "c2e26889db17a85311c94d7e442515108b8c87f7e609bf679a345bafce0977b2",
+      "s0028": "c2e26889db17a85311c94d7e442515108b8c87f7e609bf679a345bafce0977b2"
     },
     "FRAG_TRANSMISSION_STEERED": {
-      "default": "e78c0762ad153c7c26c4799fccd5310955bac802fd36d0159d6fa5bf86a32abb",
-      "s0028": "e78c0762ad153c7c26c4799fccd5310955bac802fd36d0159d6fa5bf86a32abb"
+      "default": "c67390122255c484dac534b44f806fea6c15466e36cd2e6a0167b03c9dfd2242",
+      "s0028": "c67390122255c484dac534b44f806fea6c15466e36cd2e6a0167b03c9dfd2242"
     },
     "FRAG_RAWFIELD": {
       "default": "d016003b3ae6c27fb36da55115ebc28b267c634c7c4795f57d64c7266c42608e",

@@ -210,10 +210,12 @@ Las cotas absolutas y el crecimiento de la anchura se verifican por separado.
 
 El barrido pareado hepatorrenal de s0028 usa B fundamental compuesto, 160 mm de profundidad,
 foco 120 mm, un ciclo tranquilo y dos abanicos de ±5°. En el bucle real del M5 Max con Metal
-se alternó el orden de versiones. Los 12 estados quietos dieron 144 de 144 lecturas a 60 fps
-por versión y una mediana GPU de 4,38 → 4,62 ms por cuadro. La mediana de los cambios por
-estado fue +0,30 %. En cuatro abanicos en vivo se registraron 72 de 72 lecturas a 60 fps
-por versión y medianas GPU de 5,47 → 5,50 ms.
+se alternó el orden de versiones y se invirtió en la segunda tanda. Los 12 estados con sonda
+quieta dieron 288 de 288 lecturas a 60 fps por versión. La mediana GPU fue de 4,40 → 4,20 ms
+por cuadro y el p95, de 5,55 → 5,81 ms. Ocho pares con abanico en vivo dieron 144 de 144 lecturas
+a 60 fps por versión, una mediana GPU de 4,97 → 5,02 ms y un p95 de 5,60 → 5,88 ms.
+La mediana del cambio por par fue −2,36 % con sonda quieta y +0,44 % en movimiento. En movimiento
+fue −3,66 % en una tanda y +2,71 % en la otra.
 
 Para reproducir la medida de recepción con el informe B del banco anterior:
 

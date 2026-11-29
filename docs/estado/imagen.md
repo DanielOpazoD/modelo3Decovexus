@@ -117,4 +117,4 @@ El [ajuste DTU](../fidelity/independent-psf.md#recepción-profunda-en-fundamenta
 En el M5 Max con Metal, el bucle B armónico y compuesto dio 60 fps en las 360 lecturas de cada versión con sonda quieta en 30 estados.
 El temporizador de GPU dio una mediana de 4,43 → 4,35 ms por cuadro y p95 de 5,53 → 5,31 ms.
 Cuatro repeticiones por versión del abanico hepatorrenal dieron 59,86–60,02 → 59,85–59,92 fps y 72 lecturas del HUD a 60 por versión.
-En fundamental (463), hubo 60 fps en 144 lecturas quietas y 72 en movimiento por versión. Las medianas GPU fueron 4,38 → 4,62 y 5,47 → 5,50 ms.
+En fundamental (463), hubo 60 fps en 288 lecturas quietas y 144 en movimiento por versión. Las medianas GPU fueron 4,40 → 4,20 y 4,97 → 5,02 ms.
