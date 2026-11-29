@@ -12994,3 +12994,11 @@ La e2e de contraste toma el plano, los tejidos y la profundidad del cuadro prese
 **Decisión.** Región retroperitoneal derecha por fuera de la proyección ósea, con rampas suaves hacia el 80 % de la excursión diafragmática.
 **Consecuencias.** En el mismo plano inspiratorio, el cociente de grosores polares sube de 0,53 a 0,76. El contorno se redondea.
 **Verificación.** Lámina pareada, gradiente e inversa, prueba de contorno en ambas apneas y paridad de sólidos a 30 mm.
+
+## 468. La revisión visual abre la ventana esplenorrenal entre costillas
+
+**Contexto.** En modo B, dos sombras costales segmentaban el riñón izquierdo y el bazo.
+**Opciones.** La primera pose candidata perdió visibilidad al abanicar en inspiración.
+**Decisión.** Elegir otro apoyo y giro intercostales en s0028. El ciclo visual contrasta cine clínico, TAC registrado y modo B.
+**Consecuencias.** En espiración queda visible el 95,5 % del corte renal frente al 73,6 % anterior. Queda una sombra sobre el bazo.
+**Verificación.** `s0028Windows`, dos apneas y ±2° de abanico. `fidelity:audit` registra el cuadro presentado de s0028.

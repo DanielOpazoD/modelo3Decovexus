@@ -7,6 +7,7 @@ import { bootWithoutErrors, budget, withinFrames } from './support';
 
 test('conserva pose adquirida al mover controles congelados y recuperar cine antiguo', async ({ page }, info) => {
   budget(90_000);
+  const expected = { anatomy: 's0028', caseId: 'normal-adult' };
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
   // Let the ordinary GPU pacer acquire the historical frames. Rendering twenty
   // frames synchronously bypassed its fence and queued minutes of SwiftShader
@@ -25,7 +26,8 @@ test('conserva pose adquirida al mover controles congelados y recuperar cine ant
   await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().renderer.cineShownFrame?.n)).toBe(oldFrame);
   const before = await page.evaluate(acquisitionSnapshot, 'subxiphoid' as const);
   expect(before.schemaVersion).toBe(3);
-  validateAcquisition(before, { anatomy: 'atlas', caseId: 'normal-adult' });
+  validateAcquisition(before, expected);
+  expect(() => validateAcquisition(before, { ...expected, anatomy: 'atlas' })).toThrow('Unexpected acquisition domain');
   const pixels = async (name: string) => {
     const path = info.outputPath(name + '.png');
     // Read the presented B-mode target, never a discarded browser backbuffer.
@@ -48,9 +50,7 @@ test('conserva pose adquirida al mover controles congelados y recuperar cine ant
   expect(moved.acquiredTimeSeconds).toBe(before.acquiredTimeSeconds);
   expect(await pixels('frozen-moved')).toBe(oldPixels);
   // Static registered comparisons still reject a presented/current geometry mismatch.
-  expect(() => validateAcquisition(moved, { anatomy: 'atlas', caseId: 'normal-adult' })).toThrow(
-    'Presented pose differs from the live probe',
-  );
+  expect(() => validateAcquisition(moved, expected)).toThrow('Presented pose differs from the live probe');
   await page.locator('#freeze').click();
   await page.evaluate(() => {
     const s = window.__vexusTest!.sim();

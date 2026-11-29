@@ -16,7 +16,7 @@ export function acquisitionSnapshot(view: StartPoint['id']) {
     liveSeed: sim.patient.seed,
     patient: sim.patient,
     sample: anatomy.sample,
-    anatomyMode: sim.scene.hasAbdominalAtlas ? 'atlas' : 'legacy',
+    anatomyMode: sim.scene.identity.person === 's0028' ? 's0028' : sim.scene.hasAbdominalAtlas ? 'atlas' : 'legacy',
     pose: anatomy.pose,
     livePose: sim.pose,
     presentedFrame: shown.n,
