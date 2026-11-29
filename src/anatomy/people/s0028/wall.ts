@@ -1,4 +1,5 @@
-import { smoothstep, type Vec3 } from '../../../core/vec3';
+import { mix, scale, smoothstep, type Vec3 } from '../../../core/vec3';
+import { flankDepthSlope, flankDepthWeight, rightFlankBlend, rightFlankBlendGradient } from './respiratorySupport';
 import { HALF, toHalf } from '../../halfFloat';
 import type { PersonAssets } from '../../personAssets';
 import { S0028_WALL_PACKAGE as P } from '../../s0028WallData';
@@ -548,18 +549,34 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
    */
   function s0028RespiratoryWall(p: Vec3): number {
     if (!buffers) return 0;
+    const blend = rightFlankBlend(p);
+    const flank = blend > 0 ? flankDepthWeight(-(s0028Depth(p) ?? 0)) : 0;
+    if (blend === 1) return flank;
     const inside = insideCore(p[0], p[1], p[2], U_QUERY, false);
-    if (inside !== null) return smoothstep(0, 25, inside);
+    if (inside !== null) return mix(smoothstep(0, 25, inside), flank, blend);
     const r = buffers.ramps,
       row = U_QUERY[1],
       lo = Math.floor(row),
       hi = Math.min(180, lo + 1),
       t = row - lo;
-    return smoothstep(
+    const legacy = smoothstep(
       HALF[r[2 * lo]] * (1 - t) + HALF[r[2 * hi]] * t,
       HALF[r[2 * lo + 1]] * (1 - t) + HALF[r[2 * hi + 1]] * t,
       -U_QUERY[0],
     );
+    return mix(legacy, flank, blend);
+  }
+
+  function s0028FlankRespiratoryGradient(p: Vec3) {
+    const blend = rightFlankBlend(p);
+    if (blend === 0) return null;
+    const depth = -(s0028Depth(p) ?? 0);
+    return {
+      blend,
+      blendGradient: rightFlankBlendGradient(p),
+      weight: flankDepthWeight(depth),
+      gradient: scale(s0028DepthGradient(p) ?? [0, 0, 0], -flankDepthSlope(depth)),
+    };
   }
 
   /** La rampa U en p (−τ y p10/p90 de su fila) para el gradiente respiratorio; null en una celda D/E. */
@@ -581,6 +598,7 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
     s0028ContactInside,
     s0028ContactFace,
     s0028RespiratoryWall,
+    s0028FlankRespiratoryGradient,
     s0028RespiratoryRamp,
   });
 }

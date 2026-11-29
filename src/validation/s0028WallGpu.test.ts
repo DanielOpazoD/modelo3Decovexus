@@ -7,7 +7,7 @@ import { RIGID_BASE } from '../anatomy/gpu/anatomy.glsl';
 import { personShader } from '../anatomy/gpu/personShader';
 import { HEART_SHAPE, heartShapeGlsl } from '../anatomy/organs/heart';
 import { S0028_HEART } from '../anatomy/people/s0028/cpu';
-import { S0028_RENAL_SUPPORT } from '../anatomy/people/s0028/renalRespiratorySupport';
+import { S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../anatomy/people/s0028/respiratorySupport';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
 import baseline from './fixtures/s0028-shader-default.json';
 import { S0028_BUNDLE as bundle } from './support/legacyPerson/anatomyBundle';
@@ -151,8 +151,12 @@ it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno
     `vec2 s28Ramp(float row){\n  return textureLod(uAbdominalAtlas,(vec3(${x}.0+row,${y}.0,${z}.0)+0.5)/vec3(textureSize(uAbdominalAtlas,0)),0.0).rg;\n}`,
   );
   expect(source).toMatch(
-    /float s28RespWall\(vec3 m\)\{\s*float depth;vec3 g,s;vec2 xy,f;vec4 o,i,e;\s*vec2 rc=s28Project\(m,depth,g,s,xy\);\s*vec4 b=s28WallSurface\(rc,o,i,e,f\);\s*if\(s28Valid\(g,s,depth,b\)\)return smoothstep\(0\.0,25\.0,-depth-b\.z\);\s*vec2 r=s28Ramp\(rc\.y\);\s*return smoothstep\(r\.x,r\.y,-depth\);\s*\}/,
+    /vec4 b=s28WallSurface\(rc,o,i,e,f\);\s*float w;\s*if\(s28Valid\(g,s,depth,b\)\)w=smoothstep\(0\.0,25\.0,-depth-b\.z\);\s*else\{vec2 r=s28Ramp\(rc\.y\);w=smoothstep\(r\.x,r\.y,-depth\);\}/,
   );
+  const flankDepth = S0028_FLANK_SUPPORT.depth.map((n) => n.toFixed(1)).join(',');
+  expect(source).toContain(`if(a>=1.0)return smoothstep(${flankDepth},-depth);`);
+  expect(source).toContain(`return a>0.0?mix(w,smoothstep(${flankDepth},-depth),a):w;`);
+  expect(source).toContain(`if(flank>=1.0)return -g*smoothstepSlope(${flankDepth},-depth);`);
   expect(source).toContain(`float respWeight(vec3 m){
   float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(m.xy-uSpine.xy));
   return s28RespWall(m)*mix(spine,${S0028_RENAL_SUPPORT.follow},s28RenalSupport(m));

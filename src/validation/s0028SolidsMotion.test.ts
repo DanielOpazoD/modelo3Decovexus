@@ -9,12 +9,13 @@ import { structureIdentity } from '../anatomy/structureIdentity';
 import { Tissue } from '../anatomy/tissues';
 import { ABDOMINAL_POSES, startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
-import { add, dot, length, sub, type Vec3 } from '../core/vec3';
+import { add, dot, length, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
 import { cutMapDirections, cutMapPoint } from '../ui/cutMapGeometry';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../ui/cutMapWorker';
+import flankAnchors from './fixtures/s0028-hepatic-flank.json' with { type: 'json' };
 import { abdominalAtlas } from './support/legacyPerson/abdominalAtlas';
 import { S0028_BUNDLE as B } from './support/legacyPerson/anatomyBundle';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
@@ -172,6 +173,25 @@ it('respiración: sólo los estímulos E de 10/20 mm del diseño, mismo material
     expect(owned).toBeGreaterThan(1000);
   }
   vi.unstubAllGlobals();
+});
+
+it('la inspiración profunda mantiene el orden de las fibras entre el flanco y la cápsula hepática', () => {
+  const query = new AnatomyQuery(scene);
+  const resp = { ...sample.resp, diaphragmCaudalMm: 30 };
+  // Las fibras atraviesan discontinuidades observadas en el cuadro hepatorrenal a inspiración máxima.
+  for (const [x, y, z] of flankAnchors) {
+    const anchor: Vec3 = [x, y, z];
+    let previous = -Infinity;
+    for (let mm = -24; mm <= 20; mm += 0.25) {
+      const material = add(anchor, scale(DIR, mm));
+      const world = query.deformation.toWorld(material, resp);
+      const projected = dot(sub(world, anchor), DIR);
+      expect(projected - previous, `${anchor.join(',')} ${mm}`).toBeGreaterThan(0.1);
+      previous = projected;
+      const recovered = query.deformation.toMaterial(world, resp);
+      expect(length(sub(recovered, material)), `${anchor.join(',')} ${mm}`).toBeLessThan(0.005);
+    }
+  }
 });
 
 it('el polo craneal derecho acompaña al riñón en apnea inspiratoria (decisión 467)', () => {

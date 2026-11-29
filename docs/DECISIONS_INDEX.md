@@ -476,3 +476,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [470](DECISIONS.md#L13015) | La intercostal sigue la suprahepática derecha durante la respiración tranquila | vigente |
 | [471](DECISIONS.md#L13024) | La subxifoidea abre la aurícula derecha en el plano de la cava | vigente |
 | [472](DECISIONS.md#L13032) | Las repeticiones cortas de GLSL caben en cuatro caracteres | vigente |
+| [473](DECISIONS.md#L13041) | El contacto del hígado con la pared conserva la continuidad al inspirar | vigente |

@@ -87,7 +87,7 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 
 ## Ventanas
 
-En s0028, la hepatorrenal despeja ambos polos (466–467) y la esplenorrenal reduce la sombra sobre el riñón izquierdo (468).
+En s0028, la hepatorrenal despeja ambos polos (466–467) y conserva el contacto hígado–pared al inspirar profundo (473). La esplenorrenal reduce la sombra sobre el riñón izquierdo (468).
 Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470).
 Las otras poses se documentan en las decisiones 335 y 336. [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
 

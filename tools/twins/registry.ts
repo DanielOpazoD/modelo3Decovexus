@@ -358,8 +358,8 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/respiratoryNormals.ts', symbols: ['respiratoryWeightGradient'] },
       { file: 'src/anatomy/scene.ts', symbols: ['respiratoryWeight'] },
       {
-        file: 'src/anatomy/people/s0028/renalRespiratorySupport.ts',
-        symbols: ['rightRenalSupport', 'rightRenalSupportGradient'],
+        file: 'src/anatomy/people/s0028/respiratorySupport.ts',
+        symbols: ['rightRenalSupport', 'rightRenalSupportGradient', 'rightFlankBlend', 'rightFlankBlendGradient'],
       },
     ],
     gpu: [
@@ -370,7 +370,7 @@ export const TWINS: readonly TwinPair[] = [
       },
       {
         file: 'src/anatomy/gpu/s0028Wall.glsl.ts',
-        symbols: ['respWeight', 'respWeightGradient', 's28RenalCoordinates', 's28RenalSupport', 's28RenalSupportGradient'],
+        symbols: ['respWeight', 'respWeightGradient', 's28RenalCoordinates', 's28RenalSupport', 's28RenalSupportGradient', 's28FlankBlend'],
         templates: ['s0028WallShader'],
       },
     ],
@@ -381,7 +381,7 @@ export const TWINS: readonly TwinPair[] = [
         kind: 'gpu',
         file: 'e2e/s0028WallGpu.spec.ts',
         title: 'la GPU s0028 conserva la banda D/E con identidad U y el panículo regional CPU',
-        scope: 'peso respiratorio y su gradiente (variante s0028)',
+        scope: 'peso y gradiente respiratorios de s0028, y orden del tejido en el flanco hepático',
       },
     ],
     gap: '`tissueVelocity` (velocidad del tejido para el Doppler) no se compara: la e2e compara la de la sangre.',

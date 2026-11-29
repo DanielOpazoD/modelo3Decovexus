@@ -13,6 +13,13 @@ export const S0028_RENAL_SUPPORT = {
   follow: 0.8,
 } as const;
 
+/** Flanco derecho junto al hígado. La transición cruza el movimiento, con profundidad bajo la piel en mm. */
+export const S0028_FLANK_SUPPORT = {
+  lateral: [-98, -87],
+  transverse: [-58, -51, -24, -16],
+  depth: [42, 94],
+} as const;
+
 function slope(lo: number, hi: number, x: number): number {
   const t = (x - lo) / (hi - lo);
   return t > 0 && t < 1 ? (6 * t * (1 - t)) / (hi - lo) : 0;
@@ -27,6 +34,24 @@ function bandWeight(x: number, [lowerEdge, lowerFlat, upperFlat, upperEdge]: Ban
 function bandSlope(x: number, [lowerEdge, lowerFlat, upperFlat, upperEdge]: Band): number {
   return slope(lowerEdge, lowerFlat, x) - slope(upperFlat, upperEdge, x);
 }
+
+/** Peso del anclaje lateral. Sus límites son ortogonales al desplazamiento respiratorio. @twin deformacion */
+export function rightFlankBlend([x, y, z]: Vec3): number {
+  const { lateral, transverse } = S0028_FLANK_SUPPORT;
+  if (x >= lateral[1]) return 0;
+  return (1 - smoothstep(...lateral, x)) * bandWeight(-DIR[2] * y + DIR[1] * z, transverse);
+}
+
+/** Derivada del anclaje lateral en coordenadas del cuerpo. @twin deformacion */
+export function rightFlankBlendGradient([x, y, z]: Vec3): Vec3 {
+  const { lateral, transverse } = S0028_FLANK_SUPPORT;
+  const across = -DIR[2] * y + DIR[1] * z;
+  const alongAcross = (1 - smoothstep(...lateral, x)) * bandSlope(across, transverse);
+  return [-slope(...lateral, x) * bandWeight(across, transverse), -DIR[2] * alongAcross, DIR[1] * alongAcross];
+}
+
+export const flankDepthWeight = (depth: number): number => smoothstep(...S0028_FLANK_SUPPORT.depth, depth);
+export const flankDepthSlope = (depth: number): number => slope(...S0028_FLANK_SUPPORT.depth, depth);
 
 /** Participación del movimiento renal, frente a la fijación paravertebral. @twin deformacion */
 export function rightRenalSupport([x, y, z]: Vec3): number {

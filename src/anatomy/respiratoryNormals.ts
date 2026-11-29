@@ -1,4 +1,4 @@
-import { dot, smoothstep, type Vec3 } from '../core/vec3';
+import { add, dot, scale, smoothstep, type Vec3 } from '../core/vec3';
 import { warpAt, type ProbeCompression, type Warp } from './compression';
 import { torsoDepth, torsoDepthGradient } from './primitives';
 import { RESPIRATORY_DIRECTION as DIR } from './respiratoryDirection';
@@ -6,7 +6,10 @@ import type { AnatomyScene } from './scene';
 
 /** Derivada analítica del mismo peso, fuera de las uniones no diferenciables del perfil torácico. @twin deformacion */
 export function respiratoryWeightGradient(scene: AnatomyScene, m: Vec3): Vec3 {
-  const s0028 = scene.person?.cpu.regional?.s0028WallFaceGradient(m, 2);
+  const regional = scene.person?.cpu.regional;
+  const flank = regional?.s0028FlankRespiratoryGradient(m);
+  if (flank?.blend === 1) return flank.gradient;
+  const s0028 = regional?.s0028WallFaceGradient(m, 2);
   // s0028 U: sin cara interna; el peso es la rampa por profundidad de su fila, smoothstep(p10, p90, −τ), y ∇ = −∇τ.
   const ramp = s0028 === null ? scene.person.cpu.regional!.s0028RespiratoryRamp(m) : null;
   if (s0028 === null && ramp === null) return [0, 0, 0];
@@ -29,10 +32,16 @@ export function respiratoryWeightGradient(scene: AnatomyScene, m: Vec3): Vec3 {
   const support = model && renal > 0 && renal < 1 ? model.gradient(m) : [0, 0, 0];
   const d = wall * delta;
   const grad: Vec3 = [b * dx + d * support[0], b * dy + d * support[1], d * support[2]];
-  if (a === 0) return grad;
-  // ∇inside: −∇τ en el tronco genérico y en la rampa U; en una celda D/E, el gradiente analítico de la cara interna.
-  const g: Vec3 = s0028 ? [-s0028.gradient[0], -s0028.gradient[1], -s0028.gradient[2]] : torsoDepthGradient(m, scene.torso);
-  return [a * g[0] + grad[0], a * g[1] + grad[1], a * g[2] + grad[2]];
+  if (a !== 0) {
+    // ∇inside: −∇τ en el tronco genérico y en la rampa U; en D/E, la derivada de la cara interna.
+    const g = s0028 ? scale(s0028.gradient, -1) : torsoDepthGradient(m, scene.torso);
+    grad[0] += a * g[0];
+    grad[1] += a * g[1];
+    grad[2] += a * g[2];
+  }
+  if (!flank) return grad;
+  // Todo el anclaje lateral está fuera del soporte de la columna y del riñón.
+  return add(add(scale(grad, 1 - flank.blend), scale(flank.gradient, flank.blend)), scale(flank.blendGradient, flank.weight - wall));
 }
 
 /** Inverse-transpose order: respiratory covector first, then probe compression. */

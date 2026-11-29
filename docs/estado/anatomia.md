@@ -68,7 +68,7 @@ y en el hash de los programas GLSL; cada PR del programa estructural lo vuelve a
 U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
 
 - La carta de pared v2 cubre el 90,98 % con D o E (320). En U el contacto acopla por la piel. Metal interpola los mismos
-  nodos de profundidad que la CPU (465).
+  nodos de profundidad que la CPU (465). El flanco hepático usa una rampa de profundidad en inspiración profunda (473).
 - Dos dueños independientes en un punto son conflicto: U, conservados en `solids`, sin precedencia (decisión 321). El
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
 - El polo superior derecho acompaña la inspiración (467). El riñón lleva borde D, interior del TAC (341) y 16 pares de interlobares (402);
