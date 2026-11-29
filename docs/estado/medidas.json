@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 16936
+   "actual": 17007
   },
   {
    "what": "`annotation-capacity.gzip.bin`",
@@ -81,7 +81,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 65470
+   "actual": 14410
   },
   {
    "what": "`cpu.js`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 65432
   },
   {
    "what": "`cutMapView.js`",
@@ -225,7 +225,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1631
+   "actual": 29352
   },
   {
    "what": "`runtime.js`",
@@ -233,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 29343
+   "actual": 1631
   },
   {
    "what": "`series.js`",
@@ -289,7 +289,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5730
+   "actual": 485
   },
   {
    "what": "`surfaces.js`",
@@ -297,7 +297,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 485
+   "actual": 5730
   },
   {
    "what": "`teacherTab.js`",
@@ -377,7 +377,7 @@
    "unit": "B",
    "decision": 322,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1059557
+   "actual": 1059628
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -385,7 +385,7 @@
    "unit": "B",
    "decision": 322,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1143574
+   "actual": 1143616
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -485,7 +485,7 @@
     "branches": 3211,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "9ccfa9ea715330ed11dfc76475ecda785a6174b1155d2e717d451559deee33e3"
+    "sourceSha256": "40310774c1fa510ac17b304d3d67585220c948589ab4465edef20d2d122898fe"
    }
   },
   {
@@ -504,7 +504,7 @@
     "branches": 1285,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "0bef2aec37a101742d9979ff519b9547efafb271bd22a11dd4e6345a26fff448"
+    "sourceSha256": "9a919414abd23b09edf3e760806301dd2a491221680f4e60673e7516a00f7858"
    }
   },
   {
@@ -523,7 +523,7 @@
     "branches": 992,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "634bdfbc01d438c48ff05aec0ae7706110ac77e95488bd0b0c214af3354332cf"
+    "sourceSha256": "f33e8a451504e2e59de8769ff853e8efceb8e410033d3d53f4defa86c7e22408"
    }
   },
   {
@@ -542,7 +542,7 @@
     "branches": 977,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "8ae0b503e612c0148d0d03f0caf67bca829b4b6ec837aa592c5553f712193490"
+    "sourceSha256": "e461ad3ed58ec54d6840d1d65e5a14f4b7a28dcc351f7a806c2050caecc61f5c"
    }
   },
   {
@@ -561,7 +561,7 @@
     "branches": 689,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "43de1966fcecc9f1aca85566bd676123dad799cdefab2a21a7a1e43c3cbc816e"
+    "sourceSha256": "8ef9e468c8e7b6b04ca000c008703241cd104213f010927efce639d9e03748b9"
    }
   },
   {
@@ -580,7 +580,7 @@
     "branches": 1472,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "f6f6966396d7e069e509783d3d8cec2f68d4ece8eec005b6f0fa08e27663cf11"
+    "sourceSha256": "301bdb437de41bb31cc13d07d8918c8cfe7818b04b2de2b64bf3364d2f7c2bdb"
    }
   },
   {
@@ -599,7 +599,7 @@
     "branches": 717,
     "slots": 102,
     "samplers": 11,
-    "sourceSha256": "22ba4f26dda6f6ab6362140f8419cdf04387220e37c60d675bb99df859fffc5b"
+    "sourceSha256": "99524550b1aedb40495ddbf8f4486e3728eb7e760962e4fdd4b0513d5019a547"
    }
   },
   {
@@ -618,7 +618,7 @@
     "branches": 650,
     "slots": 110,
     "samplers": 7,
-    "sourceSha256": "38f7641c6ec37d33f24a3c84f4e62c179c9076bd882b33a758ba89d672d28e6c"
+    "sourceSha256": "25649ce39f8f22b595944a8d63549647d81e60122d50114ae6273e52365c4f1f"
    }
   }
  ],
