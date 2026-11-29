@@ -219,11 +219,19 @@ test('PW comparado: potencia espectral real, ECG, marcas opcionales y escala ind
   expect(await alignedAxes()).toBe(true);
   // Baseline is a reversible display transform. It must not reconstruct IQ or move the patient's clock.
   const snapshot = () => canvases.evaluateAll(spectralSnapshot);
+  const auto = dialog.getByRole('checkbox', { name: 'Base automática Suprahepática derecha', exact: true });
+  await expect(auto).toBeChecked();
+  const baseline = dialog.getByRole('slider', { name: /^Línea de base/ }).first();
+  await baseline.evaluate((input: HTMLInputElement) => {
+    input.value = '0';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(auto).not.toBeChecked();
+  await expect(canvases.first()).toHaveAttribute('data-baseline', '0');
   const original = await snapshot();
   const gateCenters = await canvases.evaluateAll((els) => els.map((e) => (e as HTMLCanvasElement).dataset.gateCenter));
   expect(gateCenters.every((g) => g?.startsWith('['))).toBe(true);
   expect(original.every((r) => r.zeroY !== null)).toBe(true);
-  const baseline = dialog.getByRole('slider', { name: /^Línea de base/ }).first();
   await baseline.focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
   await expect(canvases.first()).toHaveAttribute('data-baseline', '0.2');

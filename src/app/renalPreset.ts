@@ -9,7 +9,7 @@ export function renalPreset(f0Doppler: number, atlas: boolean): readonly Equipme
     { type: 'color', patch: { theta0: -0.35, theta1: 0.35, r0: atlas ? 60 : 45, r1: 125, prfHz, wallFilterHz: 50, gainDb: 6 } },
     {
       type: 'pw',
-      patch: { prfHz: prfFromNyquistCms(40, f0Doppler), wallFilterHz: 20, baselineShift: 0, angleCorrection: 0, invert: false },
+      patch: { prfHz: prfFromNyquistCms(40, f0Doppler), wallFilterHz: 20, angleCorrection: 0, invert: false },
     },
   ];
 }

@@ -12,6 +12,7 @@ import {
   type RenalSpectralWindow,
 } from '../../app/venousSpectral';
 import { captureProtocolVessel } from '../../doppler/capture';
+import { AutoPwBaseline } from '../../doppler/autoBaseline';
 import { qualityText } from '../../doppler/qualityMessages';
 import type { CaptureMark } from '../../doppler/spectralMeasure';
 import { spectralSampling } from '../../doppler/spectralSampling';
@@ -99,7 +100,9 @@ export class VenousViewer {
   #hepaticWindow: HepaticSpectralWindow = 'standard';
   #canvases: HTMLCanvasElement[] = [];
   #paintKeys = ['', '', ''];
-  #baselines = [0, 0, 0.1];
+  #baselines: (number | null)[] = [null, null, null];
+  readonly #autoBaselines = [new AutoPwBaseline(), new AutoPwBaseline(), new AutoPwBaseline()];
+  readonly #baselineSliders: HTMLInputElement[] = [];
   #inverted = [false, false, false];
   readonly #presentation = VENOUS_PW_PRESENTATION.map((p) => ({ ...p }));
   #spectralControls: HTMLElement[] = [];
@@ -325,14 +328,26 @@ export class VenousViewer {
         baseline.min = '-0.4';
         baseline.max = '0.4';
         baseline.step = '0.05';
-        baseline.value = String(this.#baselines[i]);
+        baseline.value = String(this.#baselines[i] ?? 0);
         baseline.setAttribute('aria-label', `Línea de base ${r.label}`);
-        baseline.addEventListener('input', () => {
-          this.#baselines[i] = Number(baseline.value);
+        const autoLabel = element('label');
+        const auto = element('input');
+        auto.type = 'checkbox';
+        auto.checked = this.#baselines[i] === null;
+        auto.setAttribute('aria-label', `Base automática ${r.label}`);
+        auto.addEventListener('change', () => {
+          this.#baselines[i] = auto.checked ? null : Number(baseline.value);
           this.#drawSpectra();
         });
+        baseline.addEventListener('input', () => {
+          this.#baselines[i] = Number(baseline.value);
+          auto.checked = false;
+          this.#drawSpectra();
+        });
+        this.#baselineSliders[i] = baseline;
         baselineLabel.appendChild(baseline);
-        controls.appendChild(baselineLabel);
+        autoLabel.append(auto, ' Base automática');
+        controls.append(baselineLabel, autoLabel);
         const image = element('details');
         const summary = element('summary');
         summary.textContent = 'Imagen y muestreo';
@@ -621,6 +636,11 @@ export class VenousViewer {
       const columns = acquisition.chains[0].spectral.columns;
       const canvas = this.#canvases[i];
       const scale = acquisition.nyquistCms(0);
+      const baseline =
+        this.#baselines[i] ??
+        this.#autoBaselines[i].update(columns, acquisition.prfHz(0), this.#wallFilters[i], acquisition.chains[0]) *
+          (this.#inverted[i] ? -1 : 1);
+      if (Number(this.#baselineSliders[i].value) !== baseline) this.#baselineSliders[i].value = String(baseline);
       const sampling = spectralSampling(columns.at(-1), acquisition.f0Hz);
       const samplingText = sampling
         ? `FFT ${sampling.fftSize} · paso ${sampling.binCms.toFixed(2)} cm/s por bin · ventana ${sampling.windowMs.toFixed(1)} ms. No equivale a exactitud clínica ni a resolución efectiva.`
@@ -632,7 +652,7 @@ export class VenousViewer {
         targetH = Math.round(184 * ratio);
       if (canvas.width !== targetW) canvas.width = targetW;
       if (canvas.height !== targetH) canvas.height = targetH;
-      const paintKey = `${targetW}/${targetH}/${scale}/${this.#baselines[i]}/${this.#inverted[i]}/${this.#presentation[i].gainDb}/${this.#presentation[i].dynamicRangeDb}/${start}/${end}/${columns.at(-1)?.t}/${this.#marksT[i]}/${this.#annotations}/${this.#paused ? cursor?.t : ''}`;
+      const paintKey = `${targetW}/${targetH}/${scale}/${baseline}/${this.#inverted[i]}/${this.#presentation[i].gainDb}/${this.#presentation[i].dynamicRangeDb}/${start}/${end}/${columns.at(-1)?.t}/${this.#marksT[i]}/${this.#annotations}/${this.#paused ? cursor?.t : ''}`;
       if (paintKey !== this.#paintKeys[i])
         drawVenousSpectrum(
           this.#canvases[i],
@@ -643,7 +663,7 @@ export class VenousViewer {
           this.#annotations ? this.#marks[i] : [],
           this.#paused ? (cursor?.t ?? null) : null,
           ratio,
-          this.#baselines[i],
+          baseline,
           this.#presentation[i],
           this.#inverted[i],
           acquisition.chains[0].spectral.hop,
@@ -656,7 +676,7 @@ export class VenousViewer {
       canvas.dataset.prfHz = String(acquisition.prfHz(0));
       canvas.dataset.gateLengthMm = String(acquisition.gateLengthMm(0));
       canvas.dataset.gateDepthMm = String(acquisition.gateDepthsMm[0]);
-      this.#canvases[i].dataset.baseline = String(this.#baselines[i]);
+      canvas.dataset.baseline = String(baseline);
       this.#canvases[i].dataset.columns = String(columns.length);
       this.#canvases[i].dataset.lastTime = String(columns.at(-1)?.t ?? '');
       this.#canvases[i].dataset.gateCenter = JSON.stringify(acquisition.gateInfo[0].world);

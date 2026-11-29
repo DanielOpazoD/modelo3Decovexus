@@ -11,9 +11,9 @@ Medido en el candidato basado en main `7596997` el 2026-11-29 con `tools/docs/es
 
 | Capa                                    |  Cuántas | Dónde                                   |
 | --------------------------------------- | -------: | --------------------------------------- |
-| Archivos vitest (rápidos + lentos)      |      371 | `src/**/*.test.ts`                      |
+| Archivos vitest (rápidos + lentos)      |      372 | `src/**/*.test.ts`                      |
 | De ellos, lentos (`// @tier slow`)      |       40 | `npm run test:slow`, `check`, CI        |
-| Especificaciones e2e / llamadas `test(` | 93 / 156 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
+| Especificaciones e2e / llamadas `test(` | 93 / 157 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
 | Contratos Python                        |       20 | `tools/anatomy/*_test.py` (local)       |
 
 <!-- fin de capas -->

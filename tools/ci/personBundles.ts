@@ -30,7 +30,8 @@ export interface PersonBundleGraph {
 // Decisión 402: +8 KiB para su red interlobar (16 pares de arteria y vena: datos generados, no código); la pasaba en 5,9 KiB.
 // Decisión 409: +4 KiB para la tríada portal (rutas de colédoco, hepáticos y arteria: datos), que la pasaba en 470 B, y lo que
 // piden el latido (410) y la ventana de la aorta (411) encima: 2,3 KiB medidos con las tres.
-export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 73 * KB;
+// Decisión 487: +2 KiB para el ajuste automático de línea de base en PW y en la comparación venosa.
+export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 75 * KB;
 export const DEFAULT_JS_BUDGET = TOTAL_JS_BUDGET;
 export const S0028_JS_BUDGET = PERSON_JS_CEILING;
 

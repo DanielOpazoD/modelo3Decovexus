@@ -20,7 +20,7 @@ async function snapshot(page: Page) {
       }
     const cursor = s.frozen ? s.renderer.cineShownFrame?.t : undefined;
     const t = cursor === undefined ? s.physiology.clock.t : Math.min(s.physiology.clock.t, cursor + 0.9 * seconds);
-    return { points, bitmap, w: c.width, h: c.height, seconds, t, baseline: s.pw.baselineShift, invert: s.pw.invert };
+    return { points, bitmap, w: c.width, h: c.height, seconds, t, baseline: s.pwDisplayBaseline, invert: s.pw.invert };
   });
 }
 

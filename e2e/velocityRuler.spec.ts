@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, budget, windowAcquired, withinSimSeconds } from './support';
 
 test('escala PW lateral: cero, inversión, tamaño y ECG alineados', async ({ page }, testInfo) => {
   budget(180_000);
@@ -144,5 +144,53 @@ test('escala PW lateral: cero, inversión, tamaño y ECG alineados', async ({ pa
   await page.screenshot({ path: testInfo.outputPath('venous-pw-lateral-scale-renal.png') });
   await page.locator('#mode-pw').click();
   await expect(page.locator('#pw-scale')).not.toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('la línea de base PW se encuadra en ambos sentidos y cede al mando manual', async ({ page }) => {
+  budget(220_000);
+  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
+  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await page.locator('[data-window="splenorenal"]').click();
+  await windowAcquired(page, 'splenorenal');
+  await page.evaluate(() => window.__vexusTest!.advance(8));
+  await page.locator('#mode-pw').click();
+  await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
+  await page
+    .getByRole('slider', { name: 'Escala', exact: true })
+    .last()
+    .evaluate((input: HTMLInputElement) => {
+      input.value = '65';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  const auto = page.getByRole('button', { name: 'Base automática', exact: true });
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  const state = () =>
+    page.evaluate(() => {
+      const s = window.__vexusTest!.sim();
+      return { shift: s.pwDisplayBaseline, prf: s.pw.prfHz, acquired: s.spectral.columns.at(-1)?.prfHz, vessel: s.gateInfo?.vessel };
+    });
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(-0.1933, 75.7));
+  await withinSimSeconds(page, 8, 'base desplazada para la arteria', async () => {
+    const q = await state();
+    return (q.vessel === 'interlobarArteryLeft' && q.shift > 0.04 && q.acquired === q.prf) || JSON.stringify(q);
+  });
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(-0.2135, 76.2));
+  await withinSimSeconds(page, 8, 'base desplazada para la vena', async () => {
+    const q = await state();
+    return (q.vessel === 'interlobarVeinLeft' && q.shift < -0.04 && q.acquired === q.prf) || JSON.stringify(q);
+  });
+  await page.locator('#freeze').click();
+  const venous = await state();
+  expect(await state()).toEqual(venous);
+  await page.getByRole('slider', { name: 'Línea de base', exact: true }).evaluate((input: HTMLInputElement) => {
+    input.value = '0.2';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(auto).toHaveAttribute('aria-pressed', 'false');
+  expect(await state()).toEqual({ ...venous, shift: 0.2 });
+  await auto.click();
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  expect(await state()).toEqual(venous);
   expect(errors).toEqual([]);
 });

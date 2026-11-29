@@ -223,6 +223,7 @@ export class SpectrogramView {
     secondsVisible: number,
     cursorT: number | null = null,
     capture: CaptureOverlay | null = null,
+    baselineShift = sim.pw.baselineShift,
   ): void {
     const ctx = this.#canvas.getContext('2d');
     if (!ctx) return;
@@ -234,7 +235,7 @@ export class SpectrogramView {
       this.reset();
     }
     const pw = sim.pw;
-    const presentation = `${sim.pwChain.revision}/${pw.prfHz}/${pw.baselineShift}/${pw.invert}/${secondsVisible}`;
+    const presentation = `${sim.pwChain.revision}/${pw.prfHz}/${baselineShift}/${pw.invert}/${secondsVisible}`;
     if (presentation !== this.#presentation) {
       this.reset();
       this.#presentation = presentation;
@@ -279,7 +280,7 @@ export class SpectrogramView {
       for (let y = 0; y < H; y++) {
         // Muestreo en el centro del píxel y vecindad circular de la FFT.
         // En esta consola invertir también refleja la posición de la base.
-        const kk = spectralBinAt((y + 0.5) / H, fft, pw.invert ? -pw.baselineShift : pw.baselineShift, pw.invert);
+        const kk = spectralBinAt((y + 0.5) / H, fft, pw.invert ? -baselineShift : baselineShift, pw.invert);
         const db = col.powerDb[kk];
         // Mapeo de brillo: 45 dB de rango sobre el suelo de ruido a ganancia 0 (la
         // ganancia ya multiplica la IQ, así que el ruido sube con ella).
@@ -305,7 +306,7 @@ export class SpectrogramView {
     }
     // Línea de base y escala
     const baselineY = (() => {
-      let frac = 0.5 - pw.baselineShift; // posición de f=0 dentro de la banda, de abajo a arriba
+      let frac = 0.5 - baselineShift; // posición de f=0 dentro de la banda, de abajo a arriba
       if (pw.invert) frac = 1 - frac;
       return H * (1 - frac);
     })();
@@ -338,7 +339,14 @@ export class SpectrogramView {
       ctx.stroke();
     }
     if (capture && capture.revision === sim.pwChain.revision && capture.prfHz === pw.prfHz && overlayOnSpectrum(capture, columns))
-      drawCaptureOverlay(ctx, capture, (t) => ecgX(t, this.#timeline.rightT, secondsVisible, W), H, pw, k);
+      drawCaptureOverlay(
+        ctx,
+        capture,
+        (t) => ecgX(t, this.#timeline.rightT, secondsVisible, W),
+        H,
+        { baselineShift, invert: pw.invert },
+        k,
+      );
     if (cursorT !== null) drawCursor(ctx, ecgX(cursorT, this.#timeline.rightT, secondsVisible, W), H, k);
   }
 }
