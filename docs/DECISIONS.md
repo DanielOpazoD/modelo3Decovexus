@@ -12200,7 +12200,7 @@ sonda. La pose renal se rebusca con su objetivo de siempre (la interlobar media 
 **Consecuencias.** Puerta a cos 0,93; renal de la verdad en los ocho casos; cirrosis grado 3; riñón 107 mm en la ventana (99).
 **Verificación.** `s0028Windows`, `s0028Traps` (capa lenta), un mutante, Metal.
 
-## 396. La VCI de s0028 tiene calibre regular donde se mide
+## 396. La VCI de s0028 tiene calibre regular donde se mide [Estado: superada por 464]
 
 **Contexto.** La verdad de la VCI es el diámetro del radio de referencia (10 mm); la de s0028, de su TAC, iba de 8,7 mm de radio
 tras el hígado a 12,5 a 2 cm de la aurícula, y la fisiología la escala entera: la imagen daba la verdad × radio local / 10. El sano
@@ -12957,3 +12957,11 @@ Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de r
 **Decisión.** En B fundamental se usa `min(30 mm, r/3,3)`; en armónica se usa `min(27 mm, r/3,3)`. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** PSF, penumbra y refracción comparten el perfil. TS y GLSL buscan hasta 43 líneas para cubrir el cono de 41 más su margen. La prueba espectral compara a igual recepción.
 **Verificación.** A 120–140 mm la mediana de PSF B pasa de 3,37 a 3,04 mm, con Hann a 2,93 mm. Barrido pareado y bucle real de s0028 en Metal.
+
+## 464. La cava de s0028 recupera su perfil entre los sitios de medida
+
+**Contexto.** Al respirar en la subxifoidea, el tramo de radio fijo se ve como una banda de paredes paralelas. En los cines reales se reconocen estrechamientos locales y una transición hacia las confluencias.
+**Opciones.** Recuperar el TAC completo falsea el calibre docente en dos sitios. Se conserva su perfil entre esas zonas y se compara en movimiento.
+**Decisión.** Se conserva el radio de referencia en z −48 a −36 y −6 a 5 mm. Fuera de esos tramos vuelve el perfil del TAC con transición suave de 8 mm. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** La luz recupera su estrechamiento y apertura en el segmento retrohepático. TS, GLSL y el visor reciben los mismos nodos y el calibre de la fisiología.
+**Verificación.** Un ciclo de respiración profunda en la misma pose de s0028 y prueba de los ocho casos en los sitios de medida.

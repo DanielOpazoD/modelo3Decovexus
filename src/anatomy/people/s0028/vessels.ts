@@ -1,4 +1,4 @@
-import type { Vec3 } from '../../../core/vec3';
+import { smoothstep, type Vec3 } from '../../../core/vec3';
 import type { TubeNode } from '../../primitives';
 import { S0028_HEPATIC_BRANCHES, S0028_PORTAL_BRANCHES, S0028_TRUNKS } from '../../s0028TrunksData';
 import type { DuctDef, VesselDef } from '../../vesselTree';
@@ -104,30 +104,42 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
   startRenalVeinsAtHilum(vessels);
 }
 
-/** Tramo de la VCI de s0028 donde se mide en VExUS (z, mm): de 2 cm bajo la suprahepática derecha a 1 cm de la aurícula. */
-export const S0028_IVC_MEASUREMENT_Z: readonly [number, number] = [-55, 5];
+/** Tramos para los calibres de s0028, bajo la suprahepática derecha y antes de la aurícula, en z material. */
+const IVC_MEASUREMENT_SPANS = [
+  [-48, -36],
+  [-6, 5],
+] as const;
+const IVC_PROFILE_TRANSITION_MM = 8;
 /**
- * La VCI de s0028 tiene un calibre regular donde se mide (decisión 396). La de su TAC va de 8,7 mm de radio tras el hígado a
- * 12,5 a 2 cm de la aurícula, y la fisiología la escala entera con el radio de referencia (`ivcSupra.refRadius`, 10 mm: el
- * diámetro de la verdad): la imagen daba la verdad × radio local / 10, y el sano (18,7 mm) medía 23,5 a 2 cm de la aurícula,
- * por encima del corte de 2 cm del VExUS. En el tramo de medida lleva el radio de referencia; la apertura del TAC queda en la
- * entrada a la aurícula. Modelo idealizado (decisión 361). Solo construcción. Va tras el alisado (`smoothS0028Vessels`):
- * `smoothAxis` solo conserva los extremos y borraba el nodo de z = 5. Una sola vez: el nodo insertado puede quedar en z = 5 + ε,
- * y otra llamada insertaría uno duplicado.
+ * Recupera el perfil del TAC entre las dos zonas de medida (decisión 464). Cada zona usa el radio de referencia de la
+ * fisiología. Fuera de ellas se recupera progresivamente el radio del tronco del TAC. Los cuatro extremos se insertan
+ * tras el alisado y la interpolación `smoothRadius` une la transición en CPU y GPU.
  */
-function regularIvcWhereMeasured(vessels: VesselDef[]): void {
+function shapeIvcBetweenMeasurementSites(vessels: VesselDef[]): void {
   const reference = vessels.find((v) => v.id === 'ivcSupra' && v.flowFactor === undefined)?.refRadius;
   const ivc = vessels.find((v) => v.id === 'ivcInfra' && v.flowFactor === undefined);
   if (reference === undefined || !ivc) return;
-  const [lo, hi] = S0028_IVC_MEASUREMENT_Z;
-  // Un nodo en el extremo alto del tramo, donde lo cruce el eje: la apertura del TAC queda en su último centímetro.
+  const ends = IVC_MEASUREMENT_SPANS.flat();
   const nodes = ivc.tube.nodes.flatMap((n, k, all) => {
     const next = all[k + 1];
-    if (!next || !(n.p[2] < hi && next.p[2] > hi)) return [n];
-    const t = (hi - n.p[2]) / (next.p[2] - n.p[2]);
-    return [n, { ...n, p: n.p.map((x, i) => x + t * (next.p[i] - x)) as Vec3, r: reference }];
+    if (!next) return [n];
+    const anchors = ends
+      .filter((z) => n.p[2] < z && next.p[2] > z)
+      .map((z): TubeNode => {
+        const t = (z - n.p[2]) / (next.p[2] - n.p[2]);
+        return { p: [n.p[0] + t * (next.p[0] - n.p[0]), n.p[1] + t * (next.p[1] - n.p[1]), z], r: reference };
+      });
+    return [n, ...anchors];
   });
-  ivc.tube = { ...ivc.tube, nodes: nodes.map((n) => (n.p[2] >= lo && n.p[2] <= hi ? { ...n, r: reference } : n)) };
+  ivc.tube = {
+    ...ivc.tube,
+    nodes: nodes.map((n) => {
+      const z = n.p[2];
+      const distanceToSite = Math.min(...IVC_MEASUREMENT_SPANS.map(([lo, hi]) => Math.max(0, lo - z, z - hi)));
+      const weight = smoothstep(0, IVC_PROFILE_TRANSITION_MM, distanceToSite);
+      return { ...n, r: reference + weight * (n.r - reference) };
+    }),
+  };
 }
 
 /**
@@ -467,8 +479,8 @@ export function smoothAxis(nodes: readonly TubeNode[], maxSegments = S0028_TUBE_
 }
 
 /**
- * Los troncos de las máscaras y los vasos que los acompañan, con el eje como curva; después, la VCI con calibre regular donde se
- * mide (decisión 396). Las ramas procedurales ya están colocadas.
+ * Los troncos de las máscaras y los vasos que los acompañan con su eje curvo. Después se ajusta el perfil de la VCI a sus
+ * tramos de medida (decisión 464). Las ramas procedurales ya están colocadas.
  */
 export function smoothS0028Vessels(vessels: VesselDef[]): void {
   for (const v of vessels)
@@ -476,7 +488,7 @@ export function smoothS0028Vessels(vessels: VesselDef[]): void {
     // (`MAX_NODES`) y las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
     if (v.flowFactor === undefined && (v.id in S0028_TRUNKS || SMOOTHED.includes(v.id)))
       v.tube = { ...v.tube, nodes: smoothAxis(v.tube.nodes, v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : S0028_TUBE_SEGMENTS / 2) };
-  regularIvcWhereMeasured(vessels);
+  shapeIvcBetweenMeasurementSites(vessels);
 }
 
 /** Centro del cuerpo de la vesícula en ayunas de s0028 (decisión 413), en mm LAS: hacia él se busca el cístico. */

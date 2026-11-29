@@ -39,9 +39,9 @@ export const s0028Vessels: MutantManifest = {
     },
     {
       name: 'vci-del-tac-donde-se-mide',
-      origin: 'decisión 396',
-      breaks: 'La VCI de s0028 vuelve al calibre de su TAC donde se mide: el sano pasa de 2 cm a 2 cm de la aurícula.',
-      from: '  regularIvcWhereMeasured(vessels);',
+      origin: 'decisiones 396 y 464',
+      breaks: 'La VCI de s0028 vuelve al calibre de su TAC donde se mide: el diámetro del caso sano supera 20 mm a 2 cm de la aurícula.',
+      from: '  shapeIvcBetweenMeasurementSites(vessels);',
       to: '',
       tests: ['src/validation/s0028IvcSite.test.ts'],
     },

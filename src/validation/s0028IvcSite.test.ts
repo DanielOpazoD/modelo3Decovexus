@@ -1,6 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
-import { S0028_IVC_MEASUREMENT_Z } from '../anatomy/people/s0028/vessels';
+import { S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
 import { AnatomyQuery } from '../anatomy/query';
 import { Tissue } from '../anatomy/tissues';
 import { CASES } from '../cases';
@@ -76,12 +76,20 @@ it('s0028: en el sitio de medida, la VCI de la imagen es la de la fisiología y 
   }
 });
 
-it('s0028: la VCI lleva el radio de referencia en todo el tramo de medida, hasta su nodo de z 5 (decisión 396)', () => {
+it('s0028: la VCI conserva dos tramos de medida y recupera el perfil entre ellos', () => {
   const scene = new AnatomyScene(CASES[0]);
-  const [lo, hi] = S0028_IVC_MEASUREMENT_Z;
   const reference = scene.vesselById.get('ivcSupra')!.refRadius;
   const nodes = scene.vesselById.get('ivcInfra')!.tube.nodes;
-  // el alisado del eje (`smoothS0028Vessels`) solo conserva los extremos: con la regularización antes, borraba el nodo de z 5
-  expect(nodes.some((n) => Math.abs(n.p[2] - hi) < 1e-6)).toBe(true);
-  for (const n of nodes.filter((n) => n.p[2] >= lo && n.p[2] <= hi)) expect(n.r, `z ${n.p[2].toFixed(1)}`).toBe(reference);
+  expect(nodes.length - 1).toBeLessThanOrEqual(S0028_TUBE_SEGMENTS);
+  const between = nodes.filter((n) => n.p[2] > -36 && n.p[2] < -6);
+  // El perfil medido se estrecha caudal al confluente y vuelve a abrirse hacia él.
+  expect(Math.min(...between.map((n) => n.r))).toBeLessThan(reference - 0.25);
+  expect(Math.max(...between.map((n) => n.r))).toBeGreaterThan(reference + 1);
+  for (const [lo, hi] of [
+    [-48, -36],
+    [-6, 5],
+  ]) {
+    for (const z of [lo, hi]) expect(nodes.find((n) => Math.abs(n.p[2] - z) < 1e-6)?.r, `ancla z ${z}`).toBe(reference);
+    for (const n of nodes.filter((n) => n.p[2] >= lo && n.p[2] <= hi)) expect(n.r, `z ${n.p[2].toFixed(1)}`).toBe(reference);
+  }
 });
