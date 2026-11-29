@@ -25,7 +25,7 @@
    "unit": "B",
    "decision": 317,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 9048961
+   "actual": 8586990
   },
   {
    "what": "`abdominal-surface.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 264045
+   "actual": 264036
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -81,7 +81,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 64650
+   "actual": 65470
   },
   {
    "what": "`cpu.js`",
@@ -137,7 +137,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 27174
+   "actual": 27173
   },
   {
    "what": "`index.css`",
@@ -225,7 +225,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 28396
+   "actual": 1631
   },
   {
    "what": "`runtime.js`",
@@ -233,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1631
+   "actual": 29343
   },
   {
    "what": "`series.js`",
@@ -281,15 +281,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5539098
-  },
-  {
-   "what": "`surfaces.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": 318,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 485
+   "actual": 5543129
   },
   {
    "what": "`surfaces.js`",
@@ -298,6 +290,14 @@
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
    "actual": 5730
+  },
+  {
+   "what": "`surfaces.js`",
+   "limit": 122880,
+   "unit": "B",
+   "decision": 318,
+   "source": "tools/ci/bundleBudgets.ts",
+   "actual": 485
   },
   {
    "what": "`teacherTab.js`",
@@ -313,7 +313,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68293
+   "actual": 68444
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -369,7 +369,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 110377
+   "actual": 110416
   },
   {
    "what": "JS clausura default (Workers y ganchos incluidos)",
@@ -377,7 +377,7 @@
    "unit": "B",
    "decision": 322,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1059377
+   "actual": 1059557
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -385,7 +385,7 @@
    "unit": "B",
    "decision": 322,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1141627
+   "actual": 1143574
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -393,7 +393,7 @@
    "unit": "B",
    "decision": 318,
    "source": "src/anatomy/people/s0028/surfaces.ts",
-   "actual": 21199547
+   "actual": 20741607
   },
   {
    "what": "Cada `.gzip` fijado del paquete s0028 (por archivo)",
@@ -401,7 +401,7 @@
    "unit": "B",
    "decision": 317,
    "source": "src/anatomy/people/s0028/runtime.ts",
-   "actual": 9048961
+   "actual": 8586990
   },
   {
    "what": "Textura abdominal s0028 en memoria (RAW)",
@@ -481,11 +481,11 @@
     "sourceSha256": "df36962e6d338b0fc20e993b3f286f2c938a83bd2113fec5ecdd57db957835de"
    },
    "s0028": {
-    "tokens": 437137,
-    "branches": 3146,
+    "tokens": 440649,
+    "branches": 3211,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "12a8cfb019d2ef82a2f24be362bf0339cff2d0764861d79577364b6914c9529e"
+    "sourceSha256": "9ccfa9ea715330ed11dfc76475ecda785a6174b1155d2e717d451559deee33e3"
    }
   },
   {
@@ -500,11 +500,11 @@
     "sourceSha256": "08b1de32632eedb0c8f4b83c1ecf60b883317322a3875919eb86db76eb80f531"
    },
    "s0028": {
-    "tokens": 178815,
-    "branches": 1240,
+    "tokens": 181379,
+    "branches": 1285,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "7fd096e91922486e9b6fdeb2855575e778114bb19f6e86589aebbfbfc3891dc6"
+    "sourceSha256": "0bef2aec37a101742d9979ff519b9547efafb271bd22a11dd4e6345a26fff448"
    }
   },
   {
@@ -519,11 +519,11 @@
     "sourceSha256": "42cc4272a2079d44f6439885bf0070a44e2cb0fde71c2068db89ab46522e9a07"
    },
    "s0028": {
-    "tokens": 139620,
-    "branches": 955,
+    "tokens": 141579,
+    "branches": 992,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "6d4fa1a6d82d75be70c39a929dc9933dfb565346faeee0cd67e6ee1d63ec366d"
+    "sourceSha256": "634bdfbc01d438c48ff05aec0ae7706110ac77e95488bd0b0c214af3354332cf"
    }
   },
   {
@@ -538,11 +538,11 @@
     "sourceSha256": "eaf4b883b5f76a607ab6fc93c9b99194c98a768a21a1dd25192a026f512ebc51"
    },
    "s0028": {
-    "tokens": 138411,
-    "branches": 940,
+    "tokens": 140370,
+    "branches": 977,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "8996306c7cc806431a1c7487819225b18eed1153dab563423c6338afe8f3b0af"
+    "sourceSha256": "8ae0b503e612c0148d0d03f0caf67bca829b4b6ec837aa592c5553f712193490"
    }
   },
   {
@@ -557,11 +557,11 @@
     "sourceSha256": "885332e4ba38b888b1b21ba410b1d2b1d0275fa6b05d9f4fd97b420b2d20d7ef"
    },
    "s0028": {
-    "tokens": 110059,
-    "branches": 653,
+    "tokens": 112039,
+    "branches": 689,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "bb8d8228ceeaf069a2cadfd8c5aa955beea6e421a28944f98582c0b65a12ce7d"
+    "sourceSha256": "43de1966fcecc9f1aca85566bd676123dad799cdefab2a21a7a1e43c3cbc816e"
    }
   },
   {
@@ -576,11 +576,11 @@
     "sourceSha256": "07f84b47e173ab2c3327b133ceabade389d36f54fccd314a4c5ec2ae82a8fb28"
    },
    "s0028": {
-    "tokens": 186653,
-    "branches": 1417,
+    "tokens": 189691,
+    "branches": 1472,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "6d858d2fbd641066a0efac7b2bd14f89c7f126b8f0de6388f12ea406a01fd3c7"
+    "sourceSha256": "f6f6966396d7e069e509783d3d8cec2f68d4ece8eec005b6f0fa08e27663cf11"
    }
   },
   {
@@ -595,11 +595,11 @@
     "sourceSha256": "cd066e23fe798854032cbc3d3969fa4d073742726b4bd8f313cbff4a558fe6da"
    },
    "s0028": {
-    "tokens": 86900,
-    "branches": 690,
+    "tokens": 88474,
+    "branches": 717,
     "slots": 102,
     "samplers": 11,
-    "sourceSha256": "a637a6a9866c055e080be5b2d504a632837d62d3fd405d0d1f6767b558cf21c9"
+    "sourceSha256": "22ba4f26dda6f6ab6362140f8419cdf04387220e37c60d675bb99df859fffc5b"
    }
   },
   {
@@ -614,15 +614,15 @@
     "sourceSha256": "8a415f676b184d7cf2b84accf1281e17ad77ee881e7bfb121b9d2f489fcf28cc"
    },
    "s0028": {
-    "tokens": 80009,
-    "branches": 637,
+    "tokens": 80648,
+    "branches": 650,
     "slots": 110,
     "samplers": 7,
-    "sourceSha256": "c7725191b6ba764e0fb4b2635723e454e5e91696ea5af1427be9e240fd0bd1da"
+    "sourceSha256": "38f7641c6ec37d33f24a3c84f4e62c179c9076bd882b33a758ba89d672d28e6c"
    }
   }
  ],
- "s0028DescriptorSha256": "3201286d10bc1723cd95729be079cba3813a1376fc461b0a524716c3b0533f8c",
+ "s0028DescriptorSha256": "3e3d111b80ecbaf3c49de77eb4dfd6ec822ca9fd923b4a5adf3e148d95474977",
  "tests": {
   "vitestFiles": 371,
   "slowFiles": 40,

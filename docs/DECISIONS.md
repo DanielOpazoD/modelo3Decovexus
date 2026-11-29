@@ -13052,4 +13052,5 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Opciones.** Conservar el detalle segmentado, o reconstruir el tramo de contacto con una superficie continua y controlar el tejido adyacente.
 **Decisión.** Ajuste cuadrático local del campo de distancia. La carta del flanco usa un perfil gradual de sus tres fascias. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Ambos motores leen los mismos campos. La malla se genera de la misma cápsula. El relleno se filtra contra la pared, huesos, órganos y vasos.
-**Verificación.** El borde se juzga en la misma ventana al espirar, inspirar e inclinar ligeramente la sonda. Se registra la forma en modo B junto al TAC.
+**Verificación.** Dos barridos de 25 pares con sonda fija y con inclinación de ±2,5°. El TAC sitúa el contacto. Nueve pruebas de navegador en Metal.
+**Coste.** El atlas abdominal recompreso baja de 9.048.961 a 8.586.990 B. La malla se regenera a partir del mismo campo.
