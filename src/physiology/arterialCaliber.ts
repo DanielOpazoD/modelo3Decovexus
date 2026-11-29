@@ -1,9 +1,45 @@
 import { gauss, type Beat } from './rhythm';
+import { LV_EJECTION_DELAY_S } from './ventricles';
 
 export interface ArterialMechanics {
   pulsePressureMmHg: number;
   diastolicPulse: number;
   compliancePerMmHg: number;
+}
+
+// Apertura aórtica, tránsito a la hepática y dos constantes arteriales en serie [EXTRAPOLACIÓN PROPIA].
+const HEPATIC_DELAY_S = LV_EJECTION_DELAY_S + 0.017;
+const HEPATIC_RISE_S = 0.026;
+const HEPATIC_RUNOFF_S = 0.175;
+
+/** Respuesta causal de la presión pulsátil a la eyección; el caudal se calcula en la red (decisión 485). */
+export class HepaticArterialPulse {
+  private slow = 0;
+  private fast = 0;
+  private onset = -Infinity;
+  private mean: number;
+  private readonly slowDecay: number;
+  private readonly fastDecay: number;
+
+  constructor(dt: number, rr: number) {
+    this.slowDecay = Math.exp(-dt / HEPATIC_RUNOFF_S);
+    this.fastDecay = Math.exp(-dt / HEPATIC_RISE_S);
+    this.mean = ((HEPATIC_RUNOFF_S - HEPATIC_RISE_S) * Math.sqrt(rr / 0.8)) / rr;
+  }
+
+  step(t: number, beat: Beat, meanWeight: number): number {
+    this.slow *= this.slowDecay;
+    this.fast *= this.fastDecay;
+    const onset = beat.tR + HEPATIC_DELAY_S;
+    if (onset > this.onset && t >= onset) {
+      this.onset = onset;
+      this.slow += beat.systoleScale * Math.exp((onset - t) / HEPATIC_RUNOFF_S);
+      this.fast += beat.systoleScale * Math.exp((onset - t) / HEPATIC_RISE_S);
+    }
+    const pulse = this.slow - this.fast;
+    this.mean += (pulse - this.mean) * meanWeight;
+    return (0.67 + 1.82 * pulse) / (0.67 + 1.82 * this.mean);
+  }
 }
 
 /**

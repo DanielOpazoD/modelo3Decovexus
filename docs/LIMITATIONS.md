@@ -138,15 +138,16 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **Columna segmentada con arco posterior provisional** (`vertebra-continuous-geometry`, identificador histórico; decisiones 103 y 108): los cuerpos tienen sección elíptica y segmentación craneocaudal con discos intervertebrales. La cortical de cuerpos y platillos depende de la incidencia y su normal deriva del mismo campo CPU/GLSL. El arco posterior sigue siendo una caja continua sin canal, pedículos ni apófisis anatómicas individualizadas; aporta oclusión pero no eco cortical propio. La separación retrohepática usa una envolvente continua para no transmitir los surcos discales al hígado. Dimensiones, rugosidad y respuesta acústica siguen estimadas; no están calibradas contra clips vertebrales. La sombra conserva el modelo óseo opaco previo (100 dB de entrada), sin corteza/esponjosa ni señales RF intravertebrales. No permite entrenamiento de punción neuraxial ni evaluación de densidad ósea.
 
 - **La velocidad radial de pared aórtica no entra en Doppler** (`aorta-wall-velocity-not-in-doppler`, decisión 314): la luz pulsa en B/M y su área corrige la velocidad axial por Q/A, pero `tissueVelocity` conserva solo la respiración. No hay Doppler tisular radial ni clutter por esa expansión. Las ramas arteriales mantienen calibre fijo. La amplitud nominal de 1,6 mm sobre 20 mm es una extrapolación propia, no una calibración clínica. El navegador 3D tampoco late: es un mapa espacial.
-- **El índice de resistencia arterial es fijo** (`fixed-arterial-resistive-index`): el pulso arterial
-  es multiplicativo y el mismo en todos los casos, así que el IR renal (0,60 en el Doppler, 0,53 en la red; decisión 297) y el hepático
-  (0,63) no cambian entre casos; además el pulso sube 130–170 ms antes de la R: la última muestra antes de la R no es el mínimo del ciclo y da un IR menor. Medir el IR hoy no
-  enseñaría nada.
+- **La resistencia arterial regional es simplificada** (`fixed-arterial-resistive-index`): el IR renal
+  sigue determinado por el pulso común (≈0,60 en Doppler y ≈0,53 en la red, decisión 297), que empieza a subir antes
+  de la R. El flujo de la hepática ya acelera tras la apertura aórtica (decisión 485) y varía con el llenado previo,
+  pero su lecho vascular y sus constantes de pulso no se ajustan individualmente. El IR simulado no representa
+  un diagnóstico vascular.
 - **En FA la amplitud de las ondas no depende del ciclo previo** (`af-waves-ignore-preceding-cycle`, decisiones 420 y 442): la
   sístole sigue al RR previo, la R siguiente recorta la D y apaga el descenso y, y el ventrículo expulsa menos tras un ciclo
-  corto, pero las amplitudes de la AD y del pulso arterial son las mismas tras una pausa que tras un ciclo corto (sin
-  Frank-Starling latido a latido). En apnea ningún grupo de cuatro latidos da S > D; la medición se compara con la verdad de
-  sus propios latidos.
+  corto, pero las amplitudes de la AD y del pulso arterial común son las mismas tras una pausa que tras un ciclo corto. La
+  excepción es la entrada hepática, cuya amplitud escala con el RR previo (485). En apnea ningún grupo de cuatro latidos
+  da S > D; la medición se compara con la verdad de sus propios latidos.
 - **Presión perivascular hepática uniforme** (`hepatic-perivascular-pressure-proxy`, decisión 451): la PIA aproxima la presión
   exterior de todas las suprahepáticas. El área residual y la distensibilidad son extrapolaciones. Queda por medir la presión
   local y la forma de la sección bajo compresión en distintos tramos.

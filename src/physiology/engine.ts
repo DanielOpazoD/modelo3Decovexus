@@ -1,4 +1,4 @@
-import { arterialCaliberAt, AORTA_MECHANICS, nominalPulseMean } from './arterialCaliber';
+import { arterialCaliberAt, AORTA_MECHANICS, HepaticArterialPulse, nominalPulseMean } from './arterialCaliber';
 import { SimulationClock } from '../core/clock';
 import { supraIvcAreaMm2, supraIvcSection } from './supraIvc';
 import { Circulation, circulationBaseline, type AppliedIntervention, type Intervention } from './circulation';
@@ -123,6 +123,8 @@ export class PhysiologyEngine {
   private lastPmsf: number;
   /** Media móvil causal del pulso arterial (`PULSE_MEAN_TAU_S`): la red recibe p − p̄ y (1 + g·p)/(1 + g·p̄). */
   private pulseMean: number;
+  private readonly hepaticPulse: HepaticArterialPulse;
+  private readonly pulseMeanWeight: number;
   private readonly shares: ReturnType<typeof hepaticFlowShares> & ReturnType<typeof portalFlowShares>;
 
   constructor(patient: PatientState, areas: VesselAreas, opts: { dt?: number; historySeconds?: number } = {}) {
@@ -134,6 +136,8 @@ export class PhysiologyEngine {
     this.historySeconds = opts.historySeconds ?? 12;
     this.rhythm = new RhythmGenerator(patient, patient.seed ^ 0x51a7);
     this.pulseMean = nominalPulseMean(this.rhythm.nominalRR());
+    this.pulseMeanWeight = -Math.expm1(-this.clock.dt / PULSE_MEAN_TAU_S);
+    this.hepaticPulse = new HepaticArterialPulse(this.clock.dt, this.rhythm.nominalRR());
     this.respiratory = new RespiratoryModel(patient);
     this.circulation = new Circulation(patient, this.respiratory.pleuralAtEndExpiration());
     this.rightAtrium = new RightAtriumModel(patient, this.rhythm, () => this.circulation.atrialLoad);
@@ -232,8 +236,17 @@ export class PhysiologyEngine {
     const plExp = this.respiratory.pleuralAtEndExpiration();
     const pRa = this.rightAtrium.pressure(t, resp.pleuralMmHg, plExp);
     const arterial = arterialCaliberAt({ t, beats: this.rhythm.beatsAround(t), mechanics: AORTA_MECHANICS });
-    this.pulseMean += (arterial.pulse - this.pulseMean) * (1 - Math.exp(-this.clock.dt / PULSE_MEAN_TAU_S));
-    const out = this.network.step(this.clock.dt, arterial.pulse, pRa, resp.abdominalMmHg, loop.arterialMeanMmHg, this.pulseMean);
+    this.pulseMean += (arterial.pulse - this.pulseMean) * this.pulseMeanWeight;
+    const hepaticFactor = this.hepaticPulse.step(t, this.rhythm.currentBeat(t), this.pulseMeanWeight);
+    const out = this.network.step(
+      this.clock.dt,
+      arterial.pulse,
+      pRa,
+      resp.abdominalMmHg,
+      loop.arterialMeanMmHg,
+      this.pulseMean,
+      hepaticFactor,
+    );
     this.ivcWallAreaMm2 += (out.ivcAreaMm2 - this.ivcWallAreaMm2) * (1 - Math.exp(-this.clock.dt / IVC_WALL_TAU_S));
     const supraArea = supraIvcAreaMm2(out.pJunction - resp.pleuralMmHg);
     this.ivcSupraWallAreaMm2 += (supraArea - this.ivcSupraWallAreaMm2) * (1 - Math.exp(-this.clock.dt / IVC_WALL_TAU_S));

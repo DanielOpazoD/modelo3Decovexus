@@ -13130,3 +13130,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Usar el coeficiente de reflexión pared–sangre en la luz de la cava y retirar su suelo de colágeno. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** B y M reciben el mismo eco de menor amplitud, sin alterar la geometría, el pulso, la ganancia ni los calibres.
 **Verificación.** A igual ganancia y línea, el gris mediano dentro del halo posterior baja de 70 a 61/255. El sesgo residual de la colapsabilidad sigue declarado.
+
+## 485. La arteria hepática acelera tras la eyección ventricular
+
+**Contexto.** El pulso gaussiano ya aceleraba antes de la R. En el PW sano, la subida precedía a la R unos 20 ms en la toma de la tríada.
+**Decisión.** En la red, alimentar la rama hepática con una respuesta arterial de dos constantes (26 y 175 ms) desde la apertura aórtica más 17 ms de tránsito. Centrarla con su media causal. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El mismo caudal llega al hígado y se adquiere por Color, PW y audio. La fase diastólica conserva flujo anterógrado y la amplitud responde al RR previo.
+**Verificación.** En la toma pareada el inicio espectral sano pasa de −20 a +75 ms de la R; el pico queda en 91 cm/s. Caudales medios y reparto conservados en pruebas. [Doppler hepático en voluntarios](https://pubmed.ncbi.nlm.nih.gov/8935372/).

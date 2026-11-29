@@ -266,7 +266,14 @@ export class VenousNetwork {
    * del modelo, y la del lazo cerrado cuando una intervención cambia el gasto (decisión 79). `pArtPulseMean`: media
    * móvil causal del pulso; el pulso entra centrado en ella, así que la media de la red no depende de la FC.
    */
-  evaluate(pArtPulseFactor: number, pRa: number, pAbd: number, pArtMean = this.k.pArtMean, pArtPulseMean = 0): NetworkOutputs {
+  evaluate(
+    pArtPulseFactor: number,
+    pRa: number,
+    pAbd: number,
+    pArtMean = this.k.pArtMean,
+    pArtPulseMean = 0,
+    hepaticFactor = pulseGain(1.1, pArtPulseFactor, pArtPulseMean),
+  ): NetworkOutputs {
     const k = this.k;
     const s = this.state;
     const pSplanchnic = (s.vSplanchnic - k.v0Splanchnic) / k.cSplanchnic;
@@ -275,10 +282,7 @@ export class VenousNetwork {
     const geo = this.ivcGeometry(s.vIvc);
     const pIvc = pAbd + geo.ptm;
     const qPortal = (pSplanchnic + pAbd - pHepatic) / k.rPortal;
-    // Arteria hepática: el caudal arterial es mucho más pulsátil que la
-    // presión media (lecho de alta resistencia con distensibilidad aguas
-    // arriba); factor 1,1 → IR 0,63 medido sobre la verdad en los tres casos [EXTRAPOLACIÓN PROPIA].
-    const qHepaticArtery = Math.max(0, (pArtMean - pHepatic) / k.rHepaticArtery) * pulseGain(1.1, pArtPulseFactor, pArtPulseMean);
+    const qHepaticArtery = Math.max(0, (pArtMean - pHepatic) / k.rHepaticArtery) * hepaticFactor;
     // El cuerpo inferior está fuera del abdomen: su presión externa es ~0, por lo
     // que una presión abdominal alta reduce su retorno hacia la VCI.
     const qLowerBody = (pLowerBody - pIvc) / k.rLowerBody;
@@ -338,12 +342,20 @@ export class VenousNetwork {
    * Integra un paso `dt` (s) con Euler semi-implícito y subpasos. `pRa`, `pAbd`, `pArtMean` y
    * `pArtPulseMean` son condiciones de contorno del paso; `pArtPulseFactor` ∈ [−0,5, 1].
    */
-  step(dt: number, pArtPulseFactor: number, pRa: number, pAbd: number, pArtMean = this.k.pArtMean, pArtPulseMean = 0): NetworkOutputs {
+  step(
+    dt: number,
+    pArtPulseFactor: number,
+    pRa: number,
+    pAbd: number,
+    pArtMean = this.k.pArtMean,
+    pArtPulseMean = 0,
+    hepaticFactor = pulseGain(1.1, pArtPulseFactor, pArtPulseMean),
+  ): NetworkOutputs {
     const k = this.k;
     const sub = 4;
     const h = dt / sub;
     for (let i = 0; i < sub; i++) {
-      const o = this.evaluate(pArtPulseFactor, pRa, pAbd, pArtMean, pArtPulseMean);
+      const o = this.evaluate(pArtPulseFactor, pRa, pAbd, pArtMean, pArtPulseMean, hepaticFactor);
       const s = this.state;
       const pArtIn = pArtMean + k.pArtPulse * (pArtPulseFactor - pArtPulseMean);
       const qArtSp = (pArtIn - o.pSplanchnic) / k.rArtSplanchnic;
@@ -380,7 +392,7 @@ export class VenousNetwork {
       const vIvcMin = (Math.PI * (IVC_RESIDUAL_LUMEN_MM / 2) ** 2 * k.ivcLengthMm) / 1000;
       if (s.vIvc < vIvcMin) s.vIvc = vIvcMin;
     }
-    this.outputs = this.evaluate(pArtPulseFactor, pRa, pAbd, pArtMean, pArtPulseMean);
+    this.outputs = this.evaluate(pArtPulseFactor, pRa, pAbd, pArtMean, pArtPulseMean, hepaticFactor);
     return this.outputs;
   }
 }

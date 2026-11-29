@@ -488,3 +488,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [482](DECISIONS.md#L13113) | Las columnas corticales separan las pirámides derechas al abanicar | vigente |
 | [483](DECISIONS.md#L13120) | El pulmón aireado corta el Doppler directo | vigente |
 | [484](DECISIONS.md#L13127) | El eco de la luz de la cava sigue al salto de impedancia | vigente |
+| [485](DECISIONS.md#L13134) | La arteria hepática acelera tras la eyección ventricular | vigente |

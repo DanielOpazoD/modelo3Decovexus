@@ -19,6 +19,7 @@ export interface VentricularEmptying {
 
 /** Función sistólica del VD de un adulto sano en los casos (`rvFunction`): la de un vaciado completo. */
 export const RV_FUNCTION_NORMAL = 0.85;
+export const LV_EJECTION_DELAY_S = 0.05;
 const cosineRamp = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
 
 /**
@@ -26,7 +27,7 @@ const cosineRamp = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Mat
  * es la contracción auricular y `residual`, lo que el latido anterior dejó sin llenar en esta R.
  */
 export function emptyingAt(tau: number, rr: number, atrial: number, rrPrev = rr, residual = 0): number {
-  const ejectStart = 0.05,
+  const ejectStart = LV_EJECTION_DELAY_S,
     ejectEnd = Math.min(0.33, ejectStart + 0.3 * rrPrev),
     relaxEnd = ejectEnd + 0.06;
   if (tau < ejectStart) return residual;
