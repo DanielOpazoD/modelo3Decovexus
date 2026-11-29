@@ -13011,3 +13011,12 @@ La e2e de contraste toma el plano, los tejidos y la profundidad del cuadro prese
 **Consecuencias.** El alumno puede seguir la luz hasta la cava antes de colocar el PW. En inspiración la vena puede salir del plano.
 **Verificación.** Barrido pareado en Metal y TAC s0028 reproyectado en ambos planos. Referencias [Koratala, fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/#fig1)
 y [Lee, fig. 8](https://www.clinicalultrasound.org/upload/pdf/cu-4-2-44.pdf). La prueba de unión en `s0028Windows` falla con la pose anterior.
+
+## 470. La intercostal sigue la suprahepática derecha durante la respiración tranquila
+
+**Contexto.** Al inspirar, el barrido de s0028 mostraba la cava separada de la vena derecha por un corte tangencial de su desembocadura.
+**Opciones.** Llevar el foco a 13 cm dejó el hueco en modo B. Reorientar la sonda mejoró la continuidad de la luz.
+**Decisión.** Deslizar y girar ligeramente la pose intercostal de s0028 para centrar el tramo terminal de la vena.
+**Consecuencias.** La derecha sigue legible hasta la cava al inspirar tranquilo. La cortina pulmonar puede ocultar el acceso en inspiración profunda.
+**Verificación.** Barrido pareado en Metal, TAC s0028 reproyectado y referencia clínica [Koratala, fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/#fig1).
+La prueba de unión en inspiración tranquila de `s0028Windows` falla con la pose anterior.

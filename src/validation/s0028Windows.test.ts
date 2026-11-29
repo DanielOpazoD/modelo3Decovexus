@@ -159,6 +159,25 @@ it('la subcostal deja seguir la suprahepática media y su tronco común hasta la
   expect(joined.areaMm2).toBeGreaterThan(cava.areaMm2 + 0.75 * middle.areaMm2);
 });
 
+it('la intercostal conserva la unión de la suprahepática derecha con la cava en inspiración tranquila', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  // Pico de la segunda inspiración. El ascenso ocupa el 40 % de cada ciclo.
+  const peak = Math.round((1.4 * 60) / (patient.respiratoryRateMin * engine.clock.dt));
+  while (engine.clock.step < peak) engine.step();
+
+  const pose = poseOf('intercostal', 's0028');
+  const roi = { theta: [-0.45, 0.39] as [number, number], r: [70, 169] as [number, number] };
+  const lumen = (vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 1.5, vessels);
+  const right = lumen(/^hvRight$/);
+  const cava = lumen(/^ivc/);
+  const joined = lumen(/^(hvRight$|ivc)/);
+
+  expect(right.lengthMm).toBeGreaterThan(40);
+  expect(joined.areaMm2).toBeGreaterThan(cava.areaMm2 + 0.75 * right.areaMm2);
+  expect(shadowedLumen(person.anatomy, engine.sample, pose, roi, /^hvRight$/).shadowed).toBeLessThan(0.1);
+});
+
 it('en la intercostal ninguna costilla cae sobre la suprahepática derecha (decisión 388)', () => {
   // Revisión del 14-11-2026: con la pose de la decisión 383 la costilla central tapaba el tramo alto de la vena y esta parecía
   // prolongar su sombra hasta la cava. Es donde se coloca el Doppler de la vena hepática.
