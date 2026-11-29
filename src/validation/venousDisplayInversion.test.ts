@@ -3,6 +3,7 @@ import { spectralBinAt } from '../ui/spectralAxis';
 import { VENOUS_PW_PRESENTATION, presentationPower, spectralGrey, type SpectralPresentation } from '../ui/spectralPresentation';
 import { drawVenousSpectrum } from '../ui/venousSpectralPlot';
 import type { SpectralColumn } from '../doppler/spectral';
+import { receiverNoiseDb } from '../doppler/sampleVolume';
 
 function paint(columns: readonly SpectralColumn[], invert: boolean, baselineShift = 0, presentation?: SpectralPresentation) {
   let bitmap: { data: Uint8ClampedArray; width: number; height: number };
@@ -60,8 +61,9 @@ describe('INV del espectro PW: transformación de presentación', () => {
           x0 = Math.max(0, Math.floor((col.t - hopS / 2) * plotW)),
           x1 = Math.min(plotW, Math.ceil((col.t + hopS / 2) * plotW));
         const power = presentationPower(columns, c);
+        const noiseDelta = receiverNoiseDb(0, 128) - receiverNoiseDb(0, power.length);
         for (let y = 0; y < plotH; y++) {
-          const value = spectralGrey(power[spectralBinAt((y + 0.5) / plotH, power.length, baselineShift, invert)], p);
+          const value = spectralGrey(power[spectralBinAt((y + 0.5) / plotH, power.length, baselineShift, invert)] + noiseDelta, p);
           for (let x = x0; x < x1; x++) data.fill(value, (y * plotW + x) * 4, (y * plotW + x) * 4 + 3);
         }
       }

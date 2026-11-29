@@ -646,6 +646,7 @@ export class VenousViewer {
           this.#baselines[i],
           this.#presentation[i],
           this.#inverted[i],
+          acquisition.chains[0].spectral.hop,
         );
       this.#paintKeys[i] = paintKey;
       canvas.dataset.nyquistCms = String(scale);

@@ -64,5 +64,38 @@ conservado en sano/congestión. No acredita todas las fases respiratorias.
   velocidades clínicas. Las cifras del simulador anteriores son axiales,
   sin esa corrección; no deben compararse directamente con sus referencias.
 
-No se incorporan imágenes de terceros a la aplicación. La validación clínica
-prospectiva y la calibración de velocidades absolutas siguen pendientes.
+## Maniobra pareada de s0028 y ventana PW a baja PRF
+
+En la ventana subcostal del adulto sano se capturaron diez instantes de un
+ciclo tranquilo de 4,29 s, con abanico de ±5°, profundidad de 15 cm y la misma
+pose, semilla y mandos en ambas versiones. Los cuadros Color se adquirieron a
+petición en esos instantes para registrar el mismo plano. Cada píxel del sector
+se llevó al marco material del
+[TAC original de s0028](https://zenodo.org/records/22688904); los contornos
+se calcularon con las máscaras de hígado, cava y porta/esplénica del conjunto.
+El tronco se alarga en plano al principio y cerca del pico inspiratorio.
+Cerca de +5°, ya en espiración, el corte pierde el tronco y Color aún muestra
+otros vasos. Los mapas de tejido y vaso fueron idénticos antes y después.
+Las diez parejas B difirieron hasta 2/255 y las diez Color hasta 4/255 por canal.
+
+La [ventana subcostal en un voluntario de DTU](https://courses.healthtech.dtu.dk/22485/ultrasound_data/convex_in_vivo_liver.html)
+muestra un lumen alargado con paredes brillantes y un vaso redondo más profundo.
+En el simulador el lumen se ve más negro y las paredes más continuas. Las
+[figuras 21 y 25 de Assavapokee et al.](https://link.springer.com/article/10.1186/s13089-024-00396-z)
+sirven como referencias de desarrollo para ubicar la puerta con Color y
+reconocer el acercamiento a la línea de base en PW grave.
+
+Para aislar la resolución temporal, se comparó exactamente la misma IQ
+sintética a ±8 cm/s con ventanas de 246 y 62 ms. De 108 señales con valle en
+cero, 76 frente a 3 se aceptaron como exactas con un error superior a 15 puntos
+de PF. Con la nueva ventana hubo 18 cotas inferiores, 87 capturas sin medida
+y 3 exactas todavía subestimadas, todas con PF de rango grave. Otros 216 controles
+con velocidades mínimas de 0,5 o 0,7 veces el pico produjeron 205 lecturas dentro de
+15 puntos y 11 rechazos. La ventana reduce el promedio temporal a costa de
+aumentar el paso de 0,125 a 0,5 cm/s al usar 2,5 MHz.
+
+El TAC registra geometría. Los [perfiles del fantoma de hilos](independent-psf.md#piloto-con-un-fantoma-físico)
+aportan una referencia física para el modo B.
+Los clips ya consultados se usan en desarrollo; el lote independiente para
+[evaluación ciega](human-validation.md), los participantes y la calibración de
+velocidades absolutas siguen pendientes.

@@ -11,9 +11,9 @@ export const VENOUS_PW_PRESENTATION: readonly SpectralPresentation[] = [
 ];
 const cache = new WeakMap<SpectralColumn, { before: Float32Array | undefined; after: Float32Array | undefined; db: Float32Array }>();
 /** Short symmetric power averaging, not envelope filling. No frequency bins or timestamps move. */
-export function presentationPower(columns: readonly SpectralColumn[], index: number): Float32Array {
+export function presentationPower(columns: readonly SpectralColumn[], index: number, hopSamples = 16): Float32Array {
   const c = columns[index],
-    hop = 16 / c.prfHz;
+    hop = hopSamples / c.prfHz;
   const adjacent = (n: SpectralColumn | undefined) =>
     n && n.prfHz === c.prfHz && n.powerDb.length === c.powerDb.length && Math.abs(n.t - c.t) <= hop * 1.01 ? n : undefined;
   const before = adjacent(columns[index - 1]),

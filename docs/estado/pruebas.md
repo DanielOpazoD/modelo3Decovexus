@@ -34,6 +34,11 @@ respiración tranquila.
 `s0028ExamChain.test.ts` reproduce el aliasing de la D suprahepática a ±40 cm/s en el caso de PIA alta y verifica que
 la S invertida se mide a ±80 cm/s (decisión 451). `examChain.test.ts` comprueba el examen completo con la escala suficiente.
 
+`pwLowPrfPortal.test.ts` verifica cotas o rechazo en tres señales IQ lentas con valle conocido en cero, un control
+de flujo continuo y el descarte del espectro previo al cambiar la escala (decisión 457).
+La e2e de recuperación renal del visor comparado congela el historial a 29,4 s y comprueba aliasing a ±20 y
+recuperación a ±80 cm/s en los mismos latidos.
+
 ## Tiempos
 
 Medidos en el cierre serial de P3 r2 sobre este Mac (10 núcleos, carga ajena variable;
