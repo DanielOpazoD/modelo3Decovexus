@@ -71,7 +71,7 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
   El contacto hepático reconstruido conserva su rampa respiratoria y el apoyo de la toma renal oblicua (473–474, 476).
 - Dos dueños independientes en un punto son conflicto: U, conservados en `solids`, sin precedencia (decisión 321). El
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
-- El polo superior derecho acompaña la inspiración (467). El riñón lleva borde D, interior del TAC (341) y 16 pares de interlobares (402);
+- El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341) y 16 pares de interlobares (402);
   seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
 - El perfil retrohepático reaparece entre los sitios de medida (464). La subxifoidea incluye más aurícula junto a la cava (471).
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).

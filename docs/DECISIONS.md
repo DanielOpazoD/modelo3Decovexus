@@ -13069,3 +13069,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Anclar el tramo posterior en los 52–53 mm de la carta de partida y reducir su profundidad hacia craneal. Se desplazan juntas las tres fronteras. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** El contacto y los dos motores usan la misma carta. Si una pared es compartida, también se adquiere la ventana vecina.
 **Verificación.** Misma pose y puerta del ensayo renal. Medida del espesor y de la continuidad hepática en las dos fases y al inclinar la sonda.
+
+## 477. El arco cortical derecho acompaña al riñón durante el abanico
+
+**Contexto.** Cerca del pico inspiratorio se quebraba el arco renal bajo el hígado. Tres puntos de la corteza diferían 6 mm en excursión a D30.
+**Opciones.** Reconstruir la máscara polar o corregir el movimiento. El TAC en el mismo sector y el control rígido localizaron el quiebre en el campo respiratorio.
+**Decisión.** Ampliar la meseta del 80 % del lecho derecho al cuerpo y polo caudal visibles. Mantener el límite posterior paravertebral y la salida caudal gradual. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** TypeScript y GLSL comparten el campo. Se conserva la anatomía en reposo. El hilio cambia con el plano de corte.
+**Verificación.** El ensayo cortical detecta el diferencial de 6 mm y comprueba la vuelta al material y la fijación vertebral. Barrido de 25 pares a ±2,5° y cotejo con el [corte longitudinal de Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2)
