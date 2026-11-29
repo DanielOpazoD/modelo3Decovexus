@@ -27,7 +27,7 @@ describe('variabilidad de los latidos portales observados', () => {
   });
   it('una PF medida con el valle en el filtro de pared se presenta como cota inferior', () => {
     expect(portalBeatSummary({ beats: 4, pulsatilityFraction: 88, pulsatilityByBeat: [85, 88, 88, 90], pulsatilityLowerBound: true })).toBe(
-      'PF ≥ 88,0 % · rango entre 4 latidos 85,0–90,0 %',
+      'PF ≥ 88,0 % · cotas en 4 latidos 85,0–90,0 %',
     );
   });
   it('no informa rangos de datos incompletos o no finitos', () => {

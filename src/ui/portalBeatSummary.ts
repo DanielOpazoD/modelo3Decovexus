@@ -11,5 +11,6 @@ export function portalBeatSummary(
   const lo = Math.min(...values),
     hi = Math.max(...values);
   const crossing = PF_THRESHOLDS.filter((t) => lo < t && hi >= t);
-  return `PF ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)} · rango entre ${m.beats} latidos ${pulsatilityValueText(lo)}–${pulsatilityValueText(hi)} %${crossing.length ? ` · cruza ${crossing.join('/')} %: ampliar registro` : ''}`;
+  const range = m.pulsatilityLowerBound ? 'cotas en' : 'rango entre';
+  return `PF ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)} · ${range} ${m.beats} latidos ${pulsatilityValueText(lo)}–${pulsatilityValueText(hi)} %${crossing.length ? ` · cruza ${crossing.join('/')} %: ampliar registro` : ''}`;
 }
