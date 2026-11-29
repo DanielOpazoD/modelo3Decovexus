@@ -474,3 +474,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [468](DECISIONS.md#L12998) | La revisión visual abre la ventana esplenorrenal entre costillas | vigente |
 | [469](DECISIONS.md#L13006) | La ventana subcostal sigue la suprahepática media hasta la cava | vigente |
 | [470](DECISIONS.md#L13015) | La intercostal sigue la suprahepática derecha durante la respiración tranquila | vigente |
+| [471](DECISIONS.md#L13024) | La subxifoidea abre la aurícula derecha en el plano de la cava | vigente |

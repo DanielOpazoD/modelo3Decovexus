@@ -13020,3 +13020,12 @@ y [Lee, fig. 8](https://www.clinicalultrasound.org/upload/pdf/cu-4-2-44.pdf). La
 **Consecuencias.** La derecha sigue legible hasta la cava al inspirar tranquilo. La cortina pulmonar puede ocultar el acceso en inspiración profunda.
 **Verificación.** Barrido pareado en Metal, TAC s0028 reproyectado y referencia clínica [Koratala, fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/#fig1).
 La prueba de unión en inspiración tranquila de `s0028Windows` falla con la pose anterior.
+
+## 471. La subxifoidea abre la aurícula derecha en el plano de la cava
+
+**Contexto.** La cava ya llegaba a la aurícula en modo B. Al abanicar durante la inspiración tranquila, la cavidad se cortaba de refilón.
+**Opciones.** Deslizar más hacia el reborde costal abrió la aurícula y metió más sombra vertebral. Se eligió ajustar el giro cerca del xifoides.
+**Decisión.** Mover ligeramente la huella y reorientar la pose subxifoidea de s0028 para incluir más aurícula en el eje largo de la VCI.
+**Consecuencias.** En el pico tranquilo del barrido se leen 32,5 mm de aurícula frente a 17,6. La inspiración profunda todavía puede recortarla.
+**Verificación.** Barrido pareado, TAC en el mismo sector y [ecografía y TAC de referencia, fig. 14](https://pmc.ncbi.nlm.nih.gov/articles/PMC8493765/#fig14).
+La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la pose anterior.

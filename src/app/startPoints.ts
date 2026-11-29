@@ -370,7 +370,8 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   subcostal: { phi: 2.187, z: -84.5, yaw: 1.303, rock: 0.298, tilt: -0.375 },
   // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13
   // rayos claros y 31 mm de aurícula); antes la entrada quedaba en el borde y la aurícula, fuera.
-  subxiphoid: { phi: 1.53, z: -46, yaw: -0.019, rock: 0.399, tilt: -0.132 },
+  // Decisión 471. Este giro abre el corte de la aurícula junto a la cava durante la inspiración tranquila.
+  subxiphoid: { phi: 1.562, z: -47.8, yaw: -0.097, rock: 0.452, tilt: -0.056 },
   // Decisión 466: desde más posterior, la sombra del colon queda en el borde caudal y se ven los dos polos en ambas apneas.
   hepatorenal: { phi: 3.308, z: -105.2, yaw: -0.455, rock: -0.277, tilt: -0.075 },
   // Decisiones 408 y 468: bazo craneal y riñón izquierdo debajo. Apoyo más caudal y giro entre costillas para despejar el riñón.

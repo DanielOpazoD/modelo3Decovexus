@@ -228,6 +228,20 @@ it('la subxifoidea enseña la cava entrando en la aurícula derecha, en el centr
   expect(s0028AtriumWindow(person.anatomy, person.sample, before).longestRun).toBe(0);
 });
 
+it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiración tranquila', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  // Pico de la segunda inspiración. El ascenso ocupa el 40 % de cada ciclo.
+  const peak = Math.round((1.4 * 60) / (patient.respiratoryRateMin * engine.clock.dt));
+  while (engine.clock.step < peak) engine.step();
+
+  const pose = poseOf('subxiphoid', 's0028');
+  for (const degrees of [-5, 5]) {
+    const view = s0028AtriumWindow(person.anatomy, engine.sample, { ...pose, rock: pose.rock + (degrees * Math.PI) / 180 });
+    expect(view.accepted, JSON.stringify({ degrees, ...view })).toBe(true);
+  }
+});
+
 it('la ventana renal ofrece una vena interlobar a lo largo del haz, y sus interlobares van hacia el borde convexo (decisión 395)', () => {
   // Con el giro de la fila de la otra persona (−0,4π) iban de delante atrás y la mejor puerta quedaba a 57° del vaso (cos 0,54):
   // la S pequeña de la renal monofásica, cerca del suelo, salía bifásica. Medido el 15-11-2026: cos 0,93 con 1,3 mm a la pared.
