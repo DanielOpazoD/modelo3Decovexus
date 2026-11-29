@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 266535
+   "actual": 266602
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -81,7 +81,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 65027
   },
   {
    "what": "`cpu.js`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 65027
+   "actual": 14410
   },
   {
    "what": "`cutMapView.js`",
@@ -193,7 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 19601
+   "actual": 19588
   },
   {
    "what": "`query.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47908
+   "actual": 47954
   },
   {
    "what": "`testHooks.js`",
@@ -377,7 +377,7 @@
    "unit": "B",
    "decision": 322,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1063014
+   "actual": 1063114
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -385,7 +385,7 @@
    "unit": "B",
    "decision": 487,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1146598
+   "actual": 1146698
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

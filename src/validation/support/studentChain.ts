@@ -39,7 +39,7 @@ export function openSession(base: PatientState, respiratoryPattern: RespiratoryP
   const patient = { ...clonePatient(base), respiratoryPattern, seed: base.seed + seedOffset };
   const scene = new AnatomyScene(patient);
   const anatomy = new AnatomyQuery(scene);
-  const engine = new PhysiologyEngine(patient, scene.vesselAreas(), { historySeconds });
+  const engine = new PhysiologyEngine(patient, scene.vesselAreas(), { historySeconds, hepaticEjection: scene.identity.person === 's0028' });
   const chain = new PwDopplerChain(anatomy, patient.seed);
   for (let i = 0; i < Math.round(2 / engine.clock.dt); i++) engine.step();
   return { patient, scene, anatomy, engine, chain };

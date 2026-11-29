@@ -3,13 +3,14 @@ import { wrongVesselText } from './vesselIdentity';
 
 export const CAPTURE_BEATS = 4;
 const RENAL_IDENTITY_REASON = 'domina la arteria y no se identifica la vena con seguridad (ajuste la puerta)';
+const ALIASING_REASON = 'aliasing (suba la escala y vuelva a capturar)';
 
 /** Texto para el alumno: qué pasó y cómo corregirlo. */
 export function qualityText(q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' | 'renalArterialDominance' | 'wallFilterLow'>): string {
-  if (!q.renalArterialDominance || q.issue === 'renal-identity') return primaryQualityText(q);
-  // An empty inferred venous side does not mean this arterial gate has no flow.
-  if (q.issue === null || q.issue === 'no-signal') return primaryQualityText({ issue: 'renal-identity' });
-  return `${primaryQualityText(q)}; además, ${RENAL_IDENTITY_REASON}`;
+  if (!q.renalArterialDominance) return primaryQualityText(q);
+  // Amplíe o espere solo después de localizar la vena. El plegado sigue siendo un obstáculo físico independiente.
+  const identity = primaryQualityText({ issue: 'renal-identity' });
+  return q.issue === 'aliasing' ? `${identity}. También hay ${ALIASING_REASON}` : identity;
 }
 
 function primaryQualityText(q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' | 'wallFilterLow'>): string {
@@ -27,7 +28,7 @@ function primaryQualityText(q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' 
     case 'inconsistent':
       return 'no medible: la onda cambia entre latidos (revise la puerta; si respira, pida apnea)';
     case 'aliasing':
-      return 'no medible: aliasing (suba la escala y vuelva a capturar)';
+      return `no medible: ${ALIASING_REASON}`;
     case 'wall-filter':
       // con el filtro bajo el suelo lo fijan el margen y la rejilla de la FFT (`flowBandMinHz`): bajarlo no lo mueve
       return q.wallFilterLow

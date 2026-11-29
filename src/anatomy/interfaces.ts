@@ -205,8 +205,8 @@ export const INTERFACES: Readonly<Record<Interface, InterfaceProps>> = {
   [Interface.BladderLumen]: face('urotelio / orina', [Tissue.BladderWall, Tissue.Fluid], 0.015, 0.04, 0.22, true),
   [Interface.None]: face('ninguna', [Tissue.Air, Tissue.Air], 0, 0, 1, true),
   [Interface.VeinLumen]: face('luz venosa (pared fina)', [Tissue.VesselWallThin, Tissue.Blood], 0.025, 0.02, 0.14, true),
-  // En la cava, el salto pared–sangre basta para formar el eco sin invadir la luz (decisión 484).
-  [Interface.IvcLumen]: face('luz de la VCI', [Tissue.VesselWallThin, Tissue.Blood], 0, 0.02, 0.18, true),
+  // Endotelio de la cava: menor dispersión fina para que la pared curva conserve su eco (decisión 484).
+  [Interface.IvcLumen]: face('luz de la VCI', [Tissue.VesselWallThin, Tissue.Blood], 0, 0.01, 0.18, true),
   [Interface.PortalLumen]: {
     name: 'luz portal (vaina de Glisson)',
     sides: [Tissue.VesselWallPortal, Tissue.Blood],

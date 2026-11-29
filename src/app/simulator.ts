@@ -173,7 +173,7 @@ export class Simulator {
     this.audio = audio ?? new DopplerAudio();
     this.scene = new AnatomyScene(patient, undefined, person);
     this.anatomy = new AnatomyQuery(this.scene);
-    this.physiology = new PhysiologyEngine(patient, this.scene.vesselAreas());
+    this.physiology = new PhysiologyEngine(patient, this.scene.vesselAreas(), { hepaticEjection: person.identity.person === 's0028' });
     this.pwChain = new PwDopplerChain(this.anatomy, patient.seed, this.audio);
     this.equipment = this.#requestedEquipment;
     this.#lastContact = probeContact(this.pose, this.transducer, this.scene.torso);
