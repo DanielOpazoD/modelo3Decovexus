@@ -8,12 +8,9 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 
 ## Anatomía y fisiología
 
-- **Solo el riñón derecho tiene vasos interlobares** (`no-left-interlobar-vessels`): el izquierdo
-  tiene arteria y vena renal pero no vasos intrarrenales; las 14 pirámides, el seno (con doce dedos entre las papilas) y
-  la pelvis son procedurales (decisiones 37, 43, 68 y 87), sin cálices diferenciados. La vena renal es un solo tubo que
-  nace en el borde medial del seno y resume las segmentarias que la forman en el hilio; dentro del seno solo hay las
-  interlobares derechas y el extremo de la arteria renal. Sin pirámides en la cara medial (el seno está desplazado hacia
-  el hilio y allí el parénquima no deja sitio).
+- **Red interlobar izquierda parcial** (`limited-left-interlobar-network`): s0028 incorpora un par adquirible
+  por la esplenorrenal (decisión 486). Las demás ramas izquierdas y los cálices diferenciados quedan fuera del
+  modelo. En las personas anteriores se conservan solo las interlobares derechas.
 - **La pared abdominal queda en la mitad baja de lo real** (`near-field-partial-compensation`, decisiones 308 y 310): con +8 dB nominales y su textura, la franja de 3–25 mm queda en 0,92–1,03 veces el hígado, frente a 0,80–1,65 en seis ecografías reales. Dos metas de la decisión 62 quedan relajadas: `lineSaturated` ≤ 3,5 % (308, por el propietario) y `fatToLiver` ≤ 0,92 (0,72 en la 308, por el propietario; 0,92 en la 310, declarado para que pueda revertirlo). Las líneas siguen siendo más regulares que en una pared real, sobre todo cerca de la piel.
 - **La frontera de clasificación del riñón no descuenta los tubos ni la compresión** (`kidney-boundary-ignores-tubes`, decisión 305): una interlobar o su pared pueden estar dentro de la distancia declarada a la frontera, y la guarda de la elevación puede reutilizar el tejido del centro junto a ellas; es anterior y vale para todos los órganos. Esa distancia se mide en material: con la compresión de la sonda, fuera del plano central, hay un testigo de seno a corteza a 0,90 × la frontera, que no activa la guarda. En material, entre las regiones del riñón, 0 cruces en 1,6 millones de ensayos; solo la pelvis tiene una cota demostrada, y el 0,75 sale de una medida. Dentro de la pelvis la frontera no pasa de 0,9 mm, así que las comprobaciones CPU/GPU que exigen ≥ 1 mm ya no miran ese tejido.
 - **La médula es menor que la real** (`renal-medulla-atlas-thin`, decisiones 305 y 309): con el atlas, el 8–9 % del parénquima en volumen y el 12–13 % en el plano de la ventana, sin él el 8,6 %, frente al 28–35 % (Liefke 2022, Radiology 1983). En 45 mm de grosor, con 7 de corteza y un seno de 13, solo quedan unos 7 mm de médula: no se adelgaza más la corteza ni se engorda más el riñón para acercar el número.

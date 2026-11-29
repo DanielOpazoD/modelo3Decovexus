@@ -14,7 +14,7 @@ import { HALF } from '../../src/anatomy/halfFloat';
 import { S0028_BUNDLE as B } from '../../src/anatomy/people/s0028/descriptor';
 import { S0028_RENAL_CODES } from '../../src/anatomy/people/s0028/solids';
 import { s0028FatPages } from '../../src/anatomy/people/s0028/solidsData';
-import { encodeS0028RenalRuns, S0028_RENAL_RUNS_FORMAT } from './s0028RenalRuns';
+import { encodeS0028RenalRuns, writeS0028RenalRuns } from './s0028RenalRuns';
 
 interface SourceBox {
   side: string;
@@ -142,8 +142,5 @@ writeFileSync(
     ) +
     ' as const;\n',
 );
-writeFileSync(
-  'src/anatomy/s0028RenalInteriorRuns.ts',
-  header(S0028_RENAL_RUNS_FORMAT) + 'export const S0028_RENAL_INTERIOR_RUNS = ' + JSON.stringify(boxes.map((b) => b.runs)) + ' as const;\n',
-);
+writeS0028RenalRuns(boxes.map((b) => b.runs));
 console.log(JSON.stringify({ sha256, pages: placed, runChars: boxes.map((b) => b.runs.length) }));

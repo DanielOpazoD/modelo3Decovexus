@@ -13137,3 +13137,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** En la red, alimentar la rama hepática con una respuesta arterial de dos constantes (26 y 175 ms) desde la apertura aórtica más 17 ms de tránsito. Centrarla con su media causal. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** El mismo caudal llega al hígado y se adquiere por Color, PW y audio. La fase diastólica conserva flujo anterógrado y la amplitud responde al RR previo.
 **Verificación.** En la toma pareada el inicio espectral sano pasa de −20 a +75 ms de la R; el pico queda en 91 cm/s. Caudales medios y reparto conservados en pruebas. [Doppler hepático en voluntarios](https://pubmed.ncbi.nlm.nih.gov/8935372/).
+
+## 486. La esplenorrenal de s0028 permite adquirir un par interlobar izquierdo
+
+**Contexto.** El seno izquierdo se veía en B, pero al poner la puerta sobre el par esperado no se adquiría flujo intrarrenal.
+**Decisión.** Añadir una arteria y una vena en una columna cortical del TAC, con raíces en sus vasos izquierdos y caudales del lecho renal. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Las madres nuevas preceden a los alias en el corte. El par agrega 2 tubos y 10 nodos. La RLE de ambos rótulos usa sustitución de pares sin pérdida y recupera 1.647 bytes de datos.
+**Verificación.** En la pose habitual se adquieren direcciones opuestas en Color y PW; los rótulos reconstruidos conservan sus dos huellas independientes. [Interlobares en voluntarios](https://pubmed.ncbi.nlm.nih.gov/8369185/).

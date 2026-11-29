@@ -400,11 +400,13 @@ export class PhysiologyEngine {
         case 'interlobarArtery1':
         case 'interlobarArtery2':
         case 'interlobarArtery3':
+        case 'interlobarArteryLeft':
           q = 0.5 * qRenalShown * INTERLOBAR_FLOW_SHARE;
           break;
         case 'interlobarVein1':
         case 'interlobarVein2':
         case 'interlobarVein3':
+        case 'interlobarVeinLeft':
           q = 0.5 * out.qRenalVein * INTERLOBAR_FLOW_SHARE;
           break;
       }

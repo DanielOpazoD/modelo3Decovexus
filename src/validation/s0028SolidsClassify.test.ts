@@ -89,9 +89,18 @@ const AFTER = [
   [3, 1, 2, 4, 0],
   [0, 1, 2, 3, 4],
 ];
+function oracleRuns(runs: string): string {
+  if (!runs.startsWith('~')) return runs;
+  const [, pairs, compact] = runs.split('~');
+  const table = new Map<string, string>();
+  const tokens = '!#$%&()*+,-./:;<=>?@[]^_{}|';
+  const expand = (text: string) => Array.from(text, (c) => table.get(c) ?? c).join('');
+  for (let i = 0; i < pairs.length / 2; i++) table.set(tokens[i], expand(pairs.slice(2 * i, 2 * i + 2)));
+  return expand(compact);
+}
 function oracleLabels(runs: string): number[] {
   const out: number[] = [],
-    digits = [...runs].map((c) => RUN_DIGITS.indexOf(c));
+    digits = [...oracleRuns(runs)].map((c) => RUN_DIGITS.indexOf(c));
   let label = 6;
   for (let at = 0; at < digits.length;) {
     const head = digits[at++];
@@ -157,9 +166,9 @@ it('tramos del interior renal por orden de transición: coinciden con el rótulo
     const codes = s0028RenalRunCodes(RUNS[i], labels.length);
     expect(codes.every((code, k) => code === S0028_RENAL_CODES[labels[k]])).toBe(true);
     expect(encodeS0028RenalRuns(codes)).toBe(RUNS[i]);
-    // Solo cifras y letras: una cadena con otros signos reservaría nombres cortos del GLSL en el build.
-    expect(RUNS[i]).toMatch(/^[0-9A-Za-z]+$/);
+    expect(RUNS[i]).toMatch(/^~[^~]+~[^~]+$/);
   });
+  expect(RUNS.reduce((bytes, box) => bytes + box.length, 0)).toBeLessThan(13_000);
   // Longitudes en el límite de cada forma (corta, una cifra más, tres más) para la primera etiqueta, la segunda y las demás, tras
   // cada etiqueta.
   const edges = (
@@ -187,7 +196,8 @@ it('tramos del interior renal por orden de transición: coinciden con el rótulo
   ).flatMap(([label, n]) => Array<number>(n).fill(label));
   const encoded = encodeS0028RenalRuns(edges.map((label) => S0028_RENAL_CODES[label]));
   // Cada tramo en su forma: 6 de una cifra, 9 de dos y 4 de cuatro.
-  expect(encoded).toHaveLength(6 + 2 * 9 + 4 * 4);
+  expect(oracleRuns(encoded)).toHaveLength(6 + 2 * 9 + 4 * 4);
+  expect(Array.from(s0028RenalRunCodes(oracleRuns(encoded), edges.length))).toEqual(edges.map((label) => S0028_RENAL_CODES[label]));
   expect(oracleLabels(encoded)).toEqual(edges);
   expect(Array.from(s0028RenalRunCodes(encoded, edges.length))).toEqual(edges.map((label) => S0028_RENAL_CODES[label]));
   expect(() => s0028RenalRunCodes(RUNS[0].slice(0, -1), RENAL_LABELS[0].length)).toThrow('Interior renal s0028 truncado');

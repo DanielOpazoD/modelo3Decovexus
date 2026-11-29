@@ -27,7 +27,7 @@ import { s0028FatPages, s0028WideFatPages } from '../../src/anatomy/people/s0028
 import { S0028_RENAL_INTERIOR as R } from '../../src/anatomy/s0028RenalInteriorData';
 import { S0028_RENAL_INTERIOR_RUNS as RUNS } from '../../src/anatomy/s0028RenalInteriorRuns';
 import type { Vec3 } from '../../src/core/vec3';
-import { encodeS0028RenalRuns, S0028_RENAL_RUNS_FORMAT } from './s0028RenalRuns';
+import { encodeS0028RenalRuns, writeS0028RenalRuns } from './s0028RenalRuns';
 import { loadS0028 } from './s0028Windows';
 
 const INPUT_RAW_SHA256 = 'f93e2d2ea1870a345fa971fd1a2237c58152e4aea79a14b3e785f2eb4025c4de';
@@ -298,11 +298,5 @@ if (process.argv.includes('--write')) {
       ) +
       ' as const;\n',
   );
-  writeFileSync(
-    'src/anatomy/s0028RenalInteriorRuns.ts',
-    header(S0028_RENAL_RUNS_FORMAT) +
-      'export const S0028_RENAL_INTERIOR_RUNS = ' +
-      JSON.stringify([encodeS0028RenalRuns(codes), RUNS[1]]) +
-      ' as const;\n',
-  );
+  writeS0028RenalRuns([encodeS0028RenalRuns(codes), RUNS[1]]);
 }

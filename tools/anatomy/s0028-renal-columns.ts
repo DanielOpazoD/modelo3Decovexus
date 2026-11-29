@@ -6,13 +6,12 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { s0028RenalRunCodes } from '../../src/anatomy/people/s0028/solids';
 import { S0028_RENAL_INTERIOR } from '../../src/anatomy/s0028RenalInteriorData';
 import { S0028_RENAL_INTERIOR_RUNS as installed } from '../../src/anatomy/s0028RenalInteriorRuns';
-import { encodeS0028RenalRuns, S0028_RENAL_RUNS_FORMAT } from './s0028RenalRuns';
+import { encodeS0028RenalRuns, writeS0028RenalRuns } from './s0028RenalRuns';
 
 const reference = process.argv[2];
 const { dimensions } = S0028_RENAL_INTERIOR.boxes[0];
@@ -32,13 +31,5 @@ const count = job.stdout.reduce((sum, value, i) => {
   return sum + 1;
 }, 0);
 if (!count) throw new Error('Reconstrucción vacía');
-writeFileSync(
-  'src/anatomy/s0028RenalInteriorRuns.ts',
-  '/** Interior de s0028 instalado y estirado (341, 387). Columnas derechas estimadas en la decisión 482.\n' +
-    ' * ' +
-    S0028_RENAL_RUNS_FORMAT +
-    '\n */\nexport const S0028_RENAL_INTERIOR_RUNS = ' +
-    JSON.stringify([encodeS0028RenalRuns(job.stdout), installed[1]]) +
-    ' as const;\n',
-);
+writeS0028RenalRuns([encodeS0028RenalRuns(job.stdout), installed[1]]);
 console.log(`${count} vóxeles repuestos en las pirámides y columnas derechas`);

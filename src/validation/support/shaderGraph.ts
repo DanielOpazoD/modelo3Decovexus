@@ -30,6 +30,7 @@ export function loadShaderGraph(
     const require = (spec: string): unknown => {
       if (!spec.startsWith('.')) return nodeRequire(spec);
       const base = join(dirname(path), spec);
+      if (spec.endsWith('.json')) return nodeRequire(base);
       const file = [base, `${base}.ts`, join(base, 'index.ts')].find((f) => sources.has(f));
       if (!file) throw new Error(`${path}: no se resuelve ${spec}`);
       return load(file);
