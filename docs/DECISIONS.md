@@ -13109,3 +13109,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Descartar composición y persistencia cuando la separación estimada al fondo supere dos muestras axiales B. Se mide desde el primer plano de la historia, incluso con movimientos graduales. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Se abre una época nueva para el cine. Si se reconstruye la historia al redimensionar un cine congelado, se toma el plano de su cuadro.
 **Verificación.** Tres regresiones fallan con la historia anterior. El regreso a 0° se reabre desde el primer cuadro del barrido original en Metal.
+
+## 482. Las columnas corticales separan las pirámides derechas al abanicar
+
+**Contexto.** 6.557 de los 6.560 vóxeles medulares del rótulo derecho formaban un solo bloque. Una primera separación produjo un cambio visual tenue.
+**Decisión.** Reconstruir ocho pirámides desde los núcleos del rótulo, estrechas hacia el seno, con corteza entre ellas. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Cambian 4.958 vóxeles del parénquima derecho en el mismo recurso TS/GLSL; seno, colector y cápsula conservan sus códigos.
+**Verificación.** Dos columnas fallan con el rótulo anterior. Barrido hepatorrenal de 25 pares en Metal y contraste con la [ecografía longitudinal de Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).

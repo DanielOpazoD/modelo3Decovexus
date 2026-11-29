@@ -41,6 +41,16 @@ beforeAll(() => {
 }, 60_000);
 const at = (p: Vec3) => scene.classify(p, BASELINE_CALIBER);
 const ids = (c: Classification) => c.solids?.owners.map((o) => o.id) ?? [];
+
+it('el abanico hepatorrenal encuentra columnas de corteza entre núcleos de médula del riñón derecho', () => {
+  const { originMm } = R.boxes[0];
+  const label = ([x, y, z]: Vec3) =>
+    scene.person.cpu.regional!.s0028RenalInterior([originMm[0] + 1.5 * x, originMm[1] + 1.5 * y, originMm[2] + 1.5 * z]);
+  // Perfiles que cortan los puentes medulares en dos planos del barrido, a ambos lados del seno.
+  expect([26, 27, 28, 29, 30, 31, 32, 33, 34].map((y) => label([13, y, 25]))).toEqual([2, 2, 2, 1, 1, 1, 2, 2, 2]);
+  expect([27, 28, 29, 30, 31, 32, 33, 34, 35].map((y) => label([23, y, 19]))).toEqual([2, 2, 2, 1, 1, 1, 2, 2, 2]);
+});
+
 /** Compartimentos que s0028 no identifica (decisión 321): los de la arquitectura analítica de la otra persona. */
 const NEVER = [Tissue.RenalCapsule, Tissue.QuadratusLumborum, Tissue.RetroperitonealFat];
 const FATS = [Tissue.Fat, Tissue.MesentericFat, Tissue.PerirenalFat];
@@ -132,17 +142,17 @@ function brick(name: string, step: number, visit: (p: Vec3, d: number) => void):
       }
 }
 
-it('tramos del interior renal por orden de transición: los mismos rótulos vóxel a vóxel que con los formatos anteriores, y los que escribe la herramienta', () => {
-  // SHA-256 de los rótulos de cada caja expandidos del formato anterior (letra y longitud en base 36, main 7ed9cee): compactar
-  // los tramos (base 62 en 6a39c5f; la etiqueta por su orden tras la anterior desde la clausura de 1.148.598 B) no cambió ningún vóxel.
-  const before = [
-    'ad62d713a0bf327f970f57c261d99d15842b3d40d3551650b4452aeb38d64017',
+it('tramos del interior renal por orden de transición: coinciden con el rótulo independiente y la herramienta los reproduce', () => {
+  // Derechos: base 7ed9cee con las columnas aplicadas directamente en la matriz de rótulos (482).
+  // Izquierdos: matriz original de 7ed9cee, expandida del formato anterior (letra y longitud en base 36).
+  const expected = [
+    '2cfd51912ebf8ccdf6a34afc057d4ee091262a6d9a4b22cde424d8a1f5ef8e79',
     '16761886b537405c1c31f12666d06a302018edb2a34f1e2466fc779a252c1a38',
   ];
   RENAL_LABELS.forEach((labels, i) => {
     const b = R.boxes[i];
     expect(labels.length).toBe(b.dimensions[0] * b.dimensions[1] * b.dimensions[2]);
-    expect(createHash('sha256').update(Uint8Array.from(labels)).digest('hex')).toBe(before[i]);
+    expect(createHash('sha256').update(Uint8Array.from(labels)).digest('hex')).toBe(expected[i]);
     // El lector de la aplicación da el código de ese rótulo en cada vóxel, y la herramienta vuelve a escribir los mismos tramos.
     const codes = s0028RenalRunCodes(RUNS[i], labels.length);
     expect(codes.every((code, k) => code === S0028_RENAL_CODES[labels[k]])).toBe(true);
