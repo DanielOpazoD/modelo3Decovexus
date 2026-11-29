@@ -399,7 +399,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [393](DECISIONS.md#L12175) | Los casos llevan su nombre descriptivo por defecto | vigente |
 | [394](DECISIONS.md#L12184) | Congestión venosa grave con flujo portal invertido | vigente |
 | [395](DECISIONS.md#L12193) | Las interlobares de s0028 van hacia el borde convexo | vigente |
-| [396](DECISIONS.md#L12203) | La VCI de s0028 tiene calibre regular donde se mide | vigente |
+| [396](DECISIONS.md#L12203) | La VCI de s0028 tiene calibre regular donde se mide | superada por 464 |
 | [397](DECISIONS.md#L12213) | s0028 usa también la rejilla vascular de 8 mm | vigente |
 | [398](DECISIONS.md#L12224) | En el corazón de s0028 solo la cava pierde la pared, también en la GPU | vigente |
 | [399](DECISIONS.md#L12236) | Tras el corte, la escena procedural queda como apoyo de pruebas, fuera del producto | vigente |
@@ -467,3 +467,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [461](DECISIONS.md#L12937) | El haz B ajusta la apertura de recepción según la profundidad | vigente |
 | [462](DECISIONS.md#L12946) | El banco local de rendimiento usa el M5 Max con Metal | vigente |
 | [463](DECISIONS.md#L12953) | El segundo foco DTU amplía la recepción profunda de B fundamental | vigente |
+| [464](DECISIONS.md#L12961) | La cava de s0028 recupera su perfil entre los sitios de medida | vigente |
