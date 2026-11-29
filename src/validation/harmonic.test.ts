@@ -81,10 +81,11 @@ describe('Armónica tisular (decisión 77): haz y modelo', () => {
     expect(ratio(20, 20)).toBeLessThan(1.4);
     // fuera del foco manda el desenfoque (÷√2) o la recepción: igual o más estrecho
     for (const r of [20, 45, 150, 200]) expect(ratio(r)).toBeLessThan(1.02);
-    // el haz de la imagen B sigue al conmutador (con la emisión apodizada, la bajada de la frecuencia y, en armónica, el
-    // pulso de su banda y la ganancia focal de la fuente p1²: decisión 84); el Doppler no lo lee y conserva el del perfil
+    // En B, fundamental y armónica comparten la apertura calibrada con DTU (461).
+    // La emisión, el pulso y la ganancia focal siguen al conmutador (84).
     const bF = bmodeBeam(CONVEX_C35_PROFILE, { harmonic: false });
     const bH = bmodeBeam(CONVEX_C35_PROFILE, { harmonic: true });
+    const bReceive = { apertureRxMaxMm: 27, fNumberRxMin: 3.3 };
     const imaging = {
       kTx: 0,
       txConeFraction: 0,
@@ -94,8 +95,10 @@ describe('Armónica tisular (decisión 77): haz y modelo', () => {
       axialSigma0Mm: 0,
       focalExponent: 0,
     };
-    expect({ ...bF, ...imaging }).toEqual({ ...CONVEX_C35_PROFILE.beam, ...imaging });
-    expect({ ...bH, ...imaging }).toEqual({ ...h, ...imaging });
+    expect({ ...bF, ...imaging }).toEqual({ ...CONVEX_C35_PROFILE.beam, ...bReceive, ...imaging });
+    expect({ ...bH, ...imaging }).toEqual({ ...h, ...bReceive, ...imaging });
+    expect(CONVEX_C35_PROFILE.beam.apertureRxMaxMm).toBe(26);
+    expect(CONVEX_C35_PROFILE.beam.fNumberRxMin).toBe(2.5);
     expect(bF.axialSigma0Mm).toBe(CONVEX_C35_PROFILE.beam.axialSigma0Mm);
     expect(bH.axialSigma0Mm).toBeGreaterThan(bF.axialSigma0Mm);
     // la emisión del armónico baja con la mitad de la pendiente de su eco (la de f1)
