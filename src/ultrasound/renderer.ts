@@ -1646,7 +1646,7 @@ export class UltrasoundRenderer {
     p.tex('uHits0', 2, this.tHits.textures[0]);
     // la dirección reflejada del espejo, que A pone en su o1 (decisión 86: A2 o1 lleva la refracción)
     p.tex('uHits1', 5, this.tHits.textures[1]);
-    // La penumbra y la refracción de la luz usan las mismas aperturas que la PSF lateral de B.
+    // La penumbra y la refracción de las luces usan las mismas aperturas que la PSF lateral de B.
     const refr = refractionBeam(beam, inputs.bmode.focusMm);
     p.v4('uAperture', txApertureMm(inputs.bmode.focusMm, beam), beam.apertureRxMaxMm, beam.fNumberRxMin, refr.cRxMm);
     p.v4('uRefr', refr.focusMm, refr.txScale, refr.cTxMm, refr.diffractionMm);

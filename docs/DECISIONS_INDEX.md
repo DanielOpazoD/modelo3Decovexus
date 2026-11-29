@@ -464,3 +464,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [458](DECISIONS.md#L12913) | El modo B arranca antes de cargar el visor 3D | vigente |
 | [459](DECISIONS.md#L12921) | La porta lenta recupera cotas cuando se observa la banda del valle | vigente |
 | [460](DECISIONS.md#L12929) | El fantoma físico compara resolución y geometría por sector y profundidad | vigente |
+| [461](DECISIONS.md#L12937) | El haz B ajusta la apertura de recepción según la profundidad | vigente |
+| [462](DECISIONS.md#L12945) | El banco local de rendimiento usa el M5 Max con Metal | vigente |

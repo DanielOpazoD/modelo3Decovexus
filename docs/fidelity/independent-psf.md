@@ -137,6 +137,43 @@ python tools/fidelity/dtuWirePhantom_test.py
 `model.json` agrupa las mediciones por profundidad y ángulo con las leyes
 del haz B fundamental del checkout, para comparar candidatos contra la misma RF.
 
+### Ajuste de la apertura de recepción en B
+
+El convexo genérico abre la recepción B hasta `min(27 mm, r/3,3)`. La ley anterior
+usaba `min(26 mm, r/2,5)`. El número F mínimo mayor limita el cono somero y
+ensancha su respuesta lateral. La cuerda máxima de 27 mm recupera algo de
+resolución a partir de unos 90 mm. Es la misma apertura en la PSF, la penumbra y
+la refracción de las luces; la emisión y el paso axial se calculan con sus propias leyes.
+El Doppler usa su perfil de banda estrecha. La elección de número F y apertura
+efectiva sigue el modelo de recepción dinámica de
+[Perrot et al.](https://doi.org/10.1016/j.ultras.2020.106309).
+
+Se buscaron cuerdas de 26 a 27,8 mm y números F de 2,50 a 3,80 con las filas pares, minimizando el error lateral
+por banda de profundidad hacia el centro geométrico de las dos respuestas DTU
+y penalizando el exceso fuera de ellas. Se conservó el factor de ponderación
+equivalente del modelo y las guardas de PSF y cobertura de la apertura.
+Quedan 66 de los 99 anchos del modelo entre las dos reconstrucciones
+físicas del mismo hilo, frente a 40 antes. En las 51 mediciones de filas impares
+excluidas del ajuste la cifra pasa de 19 a 30. Entre 20 y 60 mm se pasa de 3 a 20
+de 21. Entre 120 y 140 mm se pasa de 1 a 3 de 22.
+
+| Profundidad radial | Hilos | DTU uniforme | Antes | Ajustado | DTU Hann |
+| ------------------ | ----: | -----------: | ----: | -------: | -------: |
+| 20–40 mm           |     9 |         1,50 |  1,34 |     1,63 |     2,21 |
+| 40–60 mm           |    12 |         1,48 |  1,39 |     1,72 |     2,29 |
+| 60–80 mm           |    15 |         1,56 |  1,72 |     2,02 |     2,39 |
+| 80–100 mm          |    16 |         1,78 |  2,24 |     2,16 |     2,53 |
+| 100–120 mm         |    21 |         2,08 |  2,84 |     2,73 |     2,76 |
+| 120–140 mm         |    22 |         2,28 |  3,49 |     3,37 |     2,93 |
+| 140–160 mm         |     4 |         2,66 |  3,85 |     3,71 |     3,46 |
+
+Medianas de anchura lateral a media amplitud, en mm, con el foco DTU a 42,24 mm.
+En las bandas más profundas el modelo sigue por encima de la mediana Hann.
+DTU mide un solo transductor en fundamental. La aplicación en armónica utiliza
+la misma geometría y sus propias frecuencias. El contrafactual visual es un
+barrido hepatorrenal de s0028 a 140 mm y foco a 90 mm, con diez pares por modo de
+frecuencia, un ciclo tranquilo y dos abanicos de ±5°.
+
 ## Ejecución y evidencia
 
 El entorno Python es opcional y separado de la aplicación. Sus versiones y

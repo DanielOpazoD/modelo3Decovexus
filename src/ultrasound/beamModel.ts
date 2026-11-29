@@ -11,13 +11,12 @@
  * En fundamental λ_tx = λ y s = 1. En armónica (decisión 77, `harmonic.ts`) la emisión va a f1 = f/2 y la
  * fuente del armónico es ∝ p1²: λ_tx = 2λ y s = 1/√2.
  *
- * Aperturas (decisión 38, contrastadas en la 84): D_rx,max 26 mm y F#_rx,min 2,5 son la cuerda útil de un convexo
+ * Aperturas de `CONVEX_BEAM` (decisión 38): D_rx,max 26 mm y F#_rx,min 2,5 son la cuerda útil de un convexo
  * con la directividad del elemento a −3 dB (criterio de Perrot et al. 2021, Ultrasonics 111:106309; para un C5-2
  * de R 49,6 mm da 18 / 27 / 29 mm a 4 / 10 / 14 cm, F# 2,3 / 3,8 / 4,9) [DERIVADO]. Recepción k = 1,3 (−6 dB de
- * una vía entre la apertura uniforme, 1,21·λF#, y una apodización suave). La PSF resultante da 1,5–2,2 mm a 6–10 cm
- * y 3,4–3,8 mm a 15 cm con la bajada de la frecuencia (abajo), dentro de la resolución característica de 78
- * convexos abdominales (1,6–3,0 mm; Pye y Ellis 2011, J Phys Conf Ser 279:012009) y del peor lateral de 23
- * convexos en maniquí (2,71 mm; Cilia y Camilleri 2023, Med Phys Int 11:304).
+ * una vía entre la apertura uniforme, 1,21·λF#, y una apodización suave). `bmodeBeam` toma del perfil las aperturas
+ * de la imagen B (decisión 461). Con el foco a 9 cm, su PSF lateral da 1,9–2,1 mm a 6–10 cm y 3,3–3,7 mm
+ * a 15 cm en los dos modos, junto con la bajada de frecuencia descrita abajo.
  *
  * Emisión de la imagen B (decisión 84): la apertura de 26 mm con apodización de Hann, `kTx` 2,0 (el ancho a −6 dB
  * de una ventana de Hann, 2,0 bins: Harris 1978, Proc IEEE 66:51; ~50 % más que la uniforme) y cono de fracción

@@ -12933,3 +12933,18 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** `dtuWirePhantom.py` reconstruye la RF SARUS de 129 emisiones. `dtuWireModel.ts` compara las anchuras con el haz B nominal.
 **Consecuencias.** El banco localiza diferencias por profundidad y ángulo; la sonda de DTU es referencia de desarrollo para el convexo genérico.
 **Verificación.** En M5 Max, con la velocidad del fantoma, el error axial mediano baja de 0,36 a 0,06 mm en 73 pares fuera de los hitos de registro.
+
+## 461. El haz B ajusta la apertura de recepción según la profundidad
+
+**Contexto.** En DTU el haz nominal era lateralmente estrecho en las bandas someras y ancho en las profundas.
+**Opciones.** Un factor global de resolución empeoraría una de las dos regiones. Se ajusta la apertura dinámica.
+**Decisión.** `bmodeBeam` usa `min(27 mm, r/3,3)` en la PSF, la penumbra y la refracción de B. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Se ensancha la respuesta somera y se estrecha la profunda. El perfil de banda estrecha sigue a cargo del Doppler.
+**Verificación.** DTU 40 → 66 de 99 anchos entre las dos reconstrucciones físicas. Barrido pareado y bucle real de s0028 en Metal.
+
+## 462. El banco local de rendimiento usa el M5 Max con Metal
+
+**Contexto.** El responsable dispone del M5 Max para medir el simulador.
+**Decisión.** `docs/REGLAS.md` fija el M5 Max como referencia local para medir los 60 fps con sonda quieta.
+**Consecuencias.** Los comparativos se hacen entre versiones en el mismo equipo. Las observaciones en M4 quedan en el historial.
+**Verificación.** El banco pareado de la decisión 461 usa Chromium y Metal en el M5 Max.
