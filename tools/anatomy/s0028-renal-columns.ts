@@ -15,7 +15,11 @@ import { encodeS0028RenalRuns, writeS0028RenalRuns } from './s0028RenalRuns';
 
 const reference = process.argv[2];
 const { dimensions } = S0028_RENAL_INTERIOR.boxes[0];
-const right = reference ? (await import(pathToFileURL(resolve(reference)).href)).S0028_RENAL_INTERIOR_RUNS[0] : installed[0];
+const source = reference
+  ? ((await import(pathToFileURL(resolve(reference)).href)) as { S0028_RENAL_INTERIOR_RUNS?: readonly string[] })
+  : { S0028_RENAL_INTERIOR_RUNS: installed };
+const right = source.S0028_RENAL_INTERIOR_RUNS?.[0];
+if (typeof right !== 'string') throw new Error('Falta el rótulo renal derecho de partida');
 const codes = s0028RenalRunCodes(right, dimensions[0] * dimensions[1] * dimensions[2]);
 const before = createHash('sha256').update(codes).digest('hex');
 if (before !== 'f36f59dfbf83c5a866785393a85b3e2ae32e059f5b847c2cf45cdf2628ceeec2')
@@ -24,7 +28,7 @@ if (before !== 'f36f59dfbf83c5a866785393a85b3e2ae32e059f5b847c2cf45cdf2628ceeec2
 const script = fileURLToPath(new URL('./s0028-renal-columns.py', import.meta.url));
 const job = spawnSync(process.env.PYTHON_S0028 ?? 'python3', [script, ...dimensions.map(String)], { input: codes });
 if (job.error) throw job.error;
-if (job.status !== 0 || job.stdout.length !== codes.length) throw new Error('Falló la estimación de columnas: ' + job.stderr);
+if (job.status !== 0 || job.stdout.length !== codes.length) throw new Error('Falló la estimación de columnas: ' + job.stderr.toString());
 const count = job.stdout.reduce((sum, value, i) => {
   if (value === codes[i]) return sum;
   if (!((codes[i] === 9 && value === 10) || (codes[i] === 10 && value === 9))) throw new Error('Se modificó tejido ajeno al parénquima');

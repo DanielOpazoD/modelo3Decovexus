@@ -106,7 +106,7 @@ test('el pulmón corta ambos Doppler y la ventana se recupera al espirar en s002
           sample,
         );
       let lung = 0;
-      for (let d = 1.25; d < r; d += 2.5) lung += Number(at(d).tissue === 10);
+      for (let d = 1.25; d < r; d += 2.5) lung += Number(Number(at(d).tissue) === 10);
       hooks.placeGateAt(theta, r);
       const { color, pw } = hooks.gateTransmissionDb();
       return { lung, vessel: at(r).vessel, color, pw };
