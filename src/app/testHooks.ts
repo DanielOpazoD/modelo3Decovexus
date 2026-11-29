@@ -627,7 +627,7 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
         // de A0/A1 de la GPU, como en las miradas dirigidas
         // @twin apertura-refraccion
         const grid = sim.renderer.readSegments(depth);
-        const beam = sim.profile.beam;
+        const beam = bmodeBeam(sim.profile, sim.bmode);
         const ap: ApertureGeometry = {
           lines: gpu.lines,
           halfSector: tr.halfSector,
@@ -635,7 +635,7 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
           apertureTxMm: bmodeTxApertureMm(sim.profile, sim.bmode),
           apertureRxMaxMm: beam.apertureRxMaxMm,
           fNumberRxMin: beam.fNumberRxMin,
-          refraction: refractionBeam(bmodeBeam(sim.profile, sim.bmode), sim.bmode.focusMm),
+          refraction: refractionBeam(beam, sim.bmode.focusMm),
         };
         const imaging = compareSteeredTransmission(
           grid,
@@ -1028,7 +1028,7 @@ function steeredParity(sim: Simulator, look: number, every: number): ReturnType<
   const depth = sim.bmode.depthMm;
   const grid = sim.renderer.readSegments(depth);
   const tr = sim.transducer;
-  const beam = sim.profile.beam;
+  const beam = bmodeBeam(sim.profile, sim.bmode);
   const ap: ApertureGeometry = {
     lines: gpu.lines,
     halfSector: tr.halfSector,
@@ -1036,7 +1036,7 @@ function steeredParity(sim: Simulator, look: number, every: number): ReturnType<
     apertureTxMm: bmodeTxApertureMm(sim.profile, sim.bmode),
     apertureRxMaxMm: beam.apertureRxMaxMm,
     fNumberRxMin: beam.fNumberRxMin,
-    refraction: refractionBeam(bmodeBeam(sim.profile, sim.bmode), sim.bmode.focusMm),
+    refraction: refractionBeam(beam, sim.bmode.focusMm),
   };
   const parity = compareSteeredTransmission(
     grid,
