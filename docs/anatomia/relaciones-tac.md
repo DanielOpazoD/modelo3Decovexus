@@ -115,6 +115,9 @@ Lo que hay que saber al leerla:
 - **Reconstrucción posterior a la tabla (478).** El atlas de s0028 ocupa 492,1 ml en su máscara gástrica tras acercar las paredes
   del tramo antral que cruza la portal subcostal. Los 568,8 ml de la tabla corresponden al campo anterior, distendido como en el TAC.
 
+La revisión 480 recupera parte del área de la luz registrada alrededor de la bifurcación. Se compararon cinco cortes
+perpendiculares sobre los ejes del TAC. Los radios aumentan 0,5–0,8 mm en el final del tronco portal y el inicio de la derecha.
+
 ### Estimado a propósito: tríada portal y vesícula (412, 413 y 479)
 
 El TAC registra la porta y la fosa vesicular. La imagen de la vesícula en ayunas, el colédoco y el trayecto arterial son

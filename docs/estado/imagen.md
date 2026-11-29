@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-29 sobre main `5401d32`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-29 sobre main `ea0b8fb`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -18,18 +18,18 @@ Ver decisión339 y evidencia original; aceptación completa/CI se acreditan por 
 La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara qué lee y escribe cada pasada, y
 `passGraph.test.ts` la valida. Orden actual:
 
-| Pasada  | Qué hace                                                                                                           | Decisiones       |
-| ------- | ------------------------------------------------------------------------------------------------------------------ | ---------------- |
-| A0      | marcha de cada línea: primer impacto, espejo y cruce de la pleura                                                  | 54, 61           |
-| A1      | segmentos de tejido de cada línea (camino de más en las luces)                                                     | 54, 86           |
-| A2      | prefijo de atenuación por línea, mirada 0 y dirigida, y Ψ̃ de la refracción                                         | 54, 58, 86       |
-| A       | transmisión con apertura (conos de emisión y recepción), refracción y especulares                                  | 54, 88, 91       |
-| B       | campo complejo: clasificación, moteado anclado por tejido, ecos de interfaz, pleura y texturas                     | 55–57, 61, 62    |
-| C, D    | PSF axial con el ruido del receptor y lateral con lóbulos y reverberación, por mirada                              | 38, 76, 84, 89   |
-| K       | composición de las miradas válidas                                                                                 | 58               |
-| F, F1   | color: emulación del estimador de autocorrelación y su filtro                                                      | 39, 70           |
-| R       | reducción de moteado de la presentación                                                                            | 313              |
-| G, P, S | conversión de barrido con la TGC (`TGC_BANDS` = 8) y los grises, persistencia de la misma geometría y presentación | 10, 80, 432, 438 |
+| Pasada  | Qué hace                                                                                                        | Decisiones            |
+| ------- | --------------------------------------------------------------------------------------------------------------- | --------------------- |
+| A0      | marcha de cada línea: primer impacto, espejo y cruce de la pleura                                               | 54, 61                |
+| A1      | segmentos de tejido de cada línea (camino de más en las luces)                                                  | 54, 86                |
+| A2      | prefijo de atenuación por línea, mirada 0 y dirigida, y Ψ̃ de la refracción                                      | 54, 58, 86            |
+| A       | transmisión con apertura (conos de emisión y recepción), refracción y especulares                               | 54, 88, 91            |
+| B       | campo complejo: clasificación, moteado anclado por tejido, ecos de interfaz, pleura y texturas                  | 55–57, 61, 62         |
+| C, D    | PSF axial con el ruido del receptor y lateral con lóbulos y reverberación, por mirada                           | 38, 76, 84, 89        |
+| K       | composición de las miradas válidas                                                                              | 58                    |
+| F, F1   | color: emulación del estimador de autocorrelación y su filtro                                                   | 39, 70                |
+| R       | reducción de moteado de la presentación                                                                         | 313                   |
+| G, P, S | conversión de barrido con la TGC (`TGC_BANDS` = 8) y los grises, persistencia de la misma rodaja y presentación | 10, 80, 432, 438, 481 |
 
 Fuera del grafo: el cine y la línea M guardan y devuelven cuadros sin lecturas GPU → CPU (decisión 80); el cine guarda la
 envolvente en R16F y el color en RG32F (decisión 254). A0 y A1 se reutilizan mientras sus entradas no cambien
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `5401d32` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `ea0b8fb` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -89,7 +89,7 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 
 En s0028, la hepatorrenal despeja ambos polos (466–467), recompone el contacto pared–hígado (473–474) y conserva el arco renal al abanicar (477). La esplenorrenal reduce la sombra sobre el riñón izquierdo (468).
 Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470).
-En la portal subcostal, el antro se ve poco distendido (478) y la arteria propia se diferencia del colédoco por calibre y trayecto al abanicar (479). Las otras poses se documentan en 335 y 336. [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
+En la portal subcostal, el antro se ve poco distendido (478), la arteria propia se diferencia del colédoco al abanicar (479) y la luz de la porta se ve continua al recuperar su plano (480–481). Las otras poses se documentan en 335 y 336. [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
 
 ## Rejilla vascular nativa (decisión338)
 

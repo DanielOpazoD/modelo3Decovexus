@@ -747,6 +747,8 @@ fondo, cuerpo, infundíbulo, bolsa de Hartmann y cuello. Dentro de ella ceden el
 el fondo); no hay compresión ni desplazamiento del colon fuera de la pera. El tamaño es el habitual en ayunas, no una medida de esta
 persona. La tríada del hilio idealiza el eje largo en la subcostal portal: los tres ejes se ven apilados en un
 tramo de 2–3 cm, con la arteria más fina que el colédoco y oblicua fuera de ese tramo. **[EXTRAPOLACIÓN PROPIA]**.
+En la bifurcación portal, cinco radios circulares ajustados a los cortes del TAC recuperan parte de la sección no circular
+de la luz (480). El radio de referencia del flujo se conserva.
 
 ### s0028: excursión renal derecha (467)
 

@@ -10,7 +10,8 @@ const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value
 
 it('troncos, ramas propias y red interlobar de s0028 en base 62: los mismos nodos que las tablas decimales, y los que escribe la herramienta', () => {
   // SHA-256 del JSON de las tablas decimales anteriores (main 70e3691): compactarlas no cambió ningún nodo ni su orden.
-  expect(sha(S0028_TRUNKS)).toBe('e328ea94f563d3f415a2637797bc3d5d3e14291da63b309fd35707677ead1933');
+  // Para los troncos se parte de esa tabla y se sustituyen solo los cinco radios de la decisión 480.
+  expect(sha(S0028_TRUNKS)).toBe('55d6d6f13b49e99331530e517c856147db67ec5a420006e9593199661cc65f29');
   expect(sha(S0028_PORTAL_BRANCHES)).toBe('64e892f3a2c1a539d2fa2644f238cd61779d5e4aedb316286acbb7171a600f86');
   expect(sha(S0028_HEPATIC_BRANCHES)).toBe('cac8847434f0dc0ac0d1a5667b710058248a5fdc9755eb44f9fcf134325fba7b');
   expect(sha(S0028_RENAL_NETWORK)).toBe('1895ecfbb036bd4da18b4bc1183681b8697dd1fa017541364726c3356f3d88bf');

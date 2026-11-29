@@ -9,13 +9,13 @@ import { recordingGl } from './support/recordingGl';
 /**
  * Renderizador real sobre el WebGL falso: el peso de la historia (`uPersist`) que recibe la pasada P en cada
  * cuadro. La historia está en píxeles del lienzo con el abanico de su profundidad: si es de otra geometría (otra
- * profundidad u otro lienzo) o se acaba de crear o limpiar (negro), mezclarla duplicaría el abanico u oscurecería
+ * profundidad, otro lienzo u otra rodaja) o se acaba de limpiar, mezclarla duplicaría el abanico u oscurecería
  * el cuadro, así que ese cuadro no la pesa.
  */
-function rig() {
+function rig(compound = false) {
   const rec = recordingGl({ width: 320, height: 240 });
   const sim = new Simulator(clonePatient(NORMAL_ADULT), rec.canvas, undefined, undefined, fixtureInstalled());
-  sim.equipment = { ...sim.equipment, bmode: { ...sim.equipment.bmode, compound: false, persistence: 0.8 } };
+  sim.equipment = { ...sim.equipment, bmode: { ...sim.equipment.bmode, compound, persistence: 0.8 } };
   const frame = (): number => {
     rec.draws.length = 0;
     sim.advance(0.06);
@@ -40,6 +40,55 @@ describe('persistencia: la historia solo se mezcla con su misma geometría', () 
     frame();
     frame();
     sim.equipment = { ...sim.equipment, bmode: { ...sim.bmode, depthMm: sim.bmode.depthMm - 30 } };
+    expect(frame()).toBe(0);
+    expect(frame()).toBeCloseTo(0.8, 6);
+  });
+
+  it('al abanicar se corta la historia de otro plano también con el compuesto apagado', () => {
+    const { sim, frame } = rig();
+    frame();
+    expect(frame()).toBeCloseTo(0.8, 6);
+    const before = sim.renderer.cineFrame(sim.renderer.cineCount - 1).persistenceEpoch;
+    // 0,13° cambia la rodaja más de dos muestras al fondo del sector.
+    sim.setPose({ ...sim.pose, tilt: sim.pose.tilt + 0.0023 });
+    expect(frame()).toBe(0);
+    const current = sim.renderer.cineFrame(sim.renderer.cineCount - 1).persistenceEpoch;
+    expect(current).toBe(before + 1);
+    expect(frame()).toBeCloseTo(0.8, 6);
+    expect(sim.renderer.cineFrame(sim.renderer.cineCount - 1).persistenceEpoch).toBe(current);
+  });
+
+  it('un abanico gradual descarta las miradas de la rodaja anterior al acumular dos muestras', () => {
+    const { sim, frame } = rig(true);
+    frame();
+    frame();
+    frame();
+    expect(sim.renderer.compoundState().validCount).toBe(3);
+    const base = sim.pose;
+    for (const tilt of [0.0008, 0.0016]) {
+      sim.setPose({ ...base, tilt: base.tilt + tilt });
+      expect(frame()).toBeCloseTo(0.8, 6);
+      expect(sim.renderer.compoundState().validCount).toBe(3);
+    }
+    sim.setPose({ ...base, tilt: base.tilt + 0.0025 });
+    expect(frame()).toBe(0);
+    expect(sim.renderer.compoundState()).toMatchObject({ look: 0, valid: [true, false, false] });
+    expect(frame()).toBeCloseTo(0.8, 6);
+    expect(sim.renderer.compoundState().validCount).toBe(2);
+  });
+
+  it('tras redimensionar el cine, un cuadro de otra rodaja tampoco pesa al volver a vivo', () => {
+    const { sim, canvas, frame } = rig();
+    frame();
+    frame();
+    sim.setPose({ ...sim.pose, tilt: sim.pose.tilt + 0.003 });
+    frame();
+    sim.frozen = true;
+    sim.renderer.cineSeal();
+    canvas.width -= 16;
+    sim.renderer.showCine(0);
+    sim.renderer.cineExit();
+    sim.frozen = false;
     expect(frame()).toBe(0);
     expect(frame()).toBeCloseTo(0.8, 6);
   });

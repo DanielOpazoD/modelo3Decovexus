@@ -21,7 +21,7 @@ import { bestGateOnVessel } from '../app/gatePlacement';
 import { startPointsFor, type StartPoint } from '../app/startPoints';
 import { windowPreset } from '../app/windowPreset';
 import { NORMAL_ADULT } from '../cases';
-import type { Vec3 } from '../core/vec3';
+import { add, dot, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, probeFrame, type ProbePose } from '../probe/probe';
@@ -96,6 +96,28 @@ it('la subcostal portal enseña la porta principal en eje largo sobre la cava (d
     { phi: 1.6, z: -50, lift: 0, yaw: -1.602, rock: 0.295, tilt: 0.255 },
   ])
     expect(portalDarkLumen(person.anatomy, person.sample, before, roi, 2).lengthMm).toBeLessThan(40);
+});
+
+it('la unión de la porta con la rama derecha contiene el haz en la subcostal', () => {
+  const { anatomy, scene, sample } = person;
+  const contact = probeContact(poseOf('portalSubcostal', 's0028'), CONVEX_C35, scene.torso);
+  anatomy.setProbeCompression(contact);
+  const { face, elevation } = contact.frame;
+  const trunk = scene.vesselById.get('pvTrunk')!.tube.nodes;
+  const right = scene.vesselById.get('pvRight')!.tube.nodes;
+  // El TAC muestra luz a ambos lados del plano en el cuello. A 10 cm, un centro que solo contiene el rayo medio
+  // se ve gris por los ecos fuera de plano. Debe haber sangre en el eje proyectado y a 2,5 mm a cada lado.
+  const beginningOfRight = scale(add(right[0].p, right[1].p), 0.5);
+  for (const [index, anchor] of [...trunk.slice(-2).map((node) => node.p), beginningOfRight].entries()) {
+    const world = anatomy.deformation.toWorld(anchor, sample.resp);
+    const offset = dot(sub(world, face), elevation);
+    for (const side of [-2.5, 0, 2.5]) {
+      const point = add(world, scale(elevation, side - offset));
+      const { tissue, vessel } = anatomy.classifyWorld(point, sample);
+      expect(tissue, `tramo ${index + 1}, elevación ${side} mm`).toBe(Tissue.Blood);
+      expect(vessel).toMatch(/^pv(?:Trunk|Right|Left)$/);
+    }
+  }
 });
 
 it('la hepatorrenal muestra el riñón a lo largo, sin costillas cruzando el campo ni el duodeno al lado (decisión 383)', () => {
