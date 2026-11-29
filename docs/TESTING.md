@@ -337,4 +337,12 @@ no crea vallas para hacer pasar esa comprobación. Conserva muestras, paridad,
 capturas y plazo de dos vistas. Los tests del regulador retienen un contexto
 lento aunque el otro complete o se pierda (238).
 
+`navigatorStartup.spec.ts` retiene las mallas y provoca HTTP 503. El modo B
+debe adquirir el gesto en ambos casos. `startupContexts.spec.ts` comprueba
+en el WebGL real que el primer montaje del 3D entra tras drenar la ecografía (458).
+`s0028Load.spec.ts` comprueba el rechazo por integridad de las mallas con
+adquisición activa en B, y el rechazo de toda la persona si su manifiesto
+está corrupto. Los barridos que observan el 3D esperan su primera valla o
+controles listos antes de tomar la referencia.
+
 El job `triplex-early` ejecuta el caso móvil existente de `colorLegend.spec.ts` con un trabajador, cero reintentos y sus plazos/aserciones originales. Es una repetición intencional adicional y conserva un artefacto propio, separado de los doce informes `e2e-tiempos-N`. El caso permanece en la colección completa; el veredicto exige también este gate temprano. No cambian sus inventarios, física ni resolución. Los informes de un job cancelado se suben como evidencia incompleta y no autorizan fusión.

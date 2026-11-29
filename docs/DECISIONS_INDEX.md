@@ -461,3 +461,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [455](DECISIONS.md#L12888) | La traza y la calidad comparten el espectro de la captura PW | vigente |
 | [456](DECISIONS.md#L12897) | Medir guía la recaptura cuando las fases renales quedan sin resolver | vigente |
 | [457](DECISIONS.md#L12905) | La ventana de análisis PW se acorta al bajar la PRF | vigente |
+| [458](DECISIONS.md#L12913) | El modo B arranca antes de cargar el visor 3D | vigente |

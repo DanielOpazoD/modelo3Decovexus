@@ -114,7 +114,7 @@ con tres copias del clasificador (12 ms; por etapas, 3,6, decisión 406), y el r
 llegaba justo después del refresco (decisión 405). La ecografía cuesta 5–7 ms de GPU por cuadro (antes 15–19). Al mover la sonda,
 26–37 fps: el límite pasa a ser el contacto en la CPU (10 ms por pose, PR 63) y la carga ajena de la máquina.
 
-Con la sonda quieta, la rejilla de tubos se rehace 4–6 veces por respiración tranquila y 8–10 en profunda (421 y 445).
-El banco `fidelity --loop-fps` (450) registró 60 fps en las 288 lecturas del HUD sobre `3d460e8`: ocho escenas y tres
-maniobras en el M5 Max con Metal. Queda la medición de profunda y apnea inspiratoria en el M4 de referencia.
+La rejilla de tubos se rehace 4–6 veces por respiración tranquila y 8–10 en profunda (421 y 445).
+El banco `fidelity --loop-fps` (450) registró 60 fps en las 288 lecturas del HUD sobre `3d460e8`, en el M5 Max con Metal.
 El análisis PW de s0028 pasó de 112 a 42 ms en la renal grave a ±80 cm/s (455, comparación pareada en Node y M5 Max).
+Con la descarga 3D retrasada 2 s, la primera imagen B pasó de 3,18–3,20 s a 0,84–0,85 s en M5 Max (458).

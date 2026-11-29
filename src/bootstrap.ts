@@ -41,13 +41,6 @@ import { drawVelocityRuler } from './ui/velocityRuler';
 export async function start(person: InstalledPerson, signal: AbortSignal): Promise<void> {
   markStartup('bootstrap:begin');
   try {
-    let surfaces: PersonSurfaces | undefined;
-    if (person.identity.person === 's0028') {
-      markStartup('surfaces:begin');
-      surfaces = await person.loadSurfaces();
-      signal.throwIfAborted();
-      markStartup('surfaces:ready');
-    }
     await gpuTurns.prepare();
     signal.throwIfAborted();
     /**
@@ -72,6 +65,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const mCanvas = $<HTMLCanvasElement>('mmode');
     const cutCanvas = $<HTMLCanvasElement>('cutmap');
     const navHost = $<HTMLElement>('nav3d');
+    const navStatus = $('nav-status');
     const hud = { tl: $<HTMLElement>('hud-tl'), tr: $<HTMLElement>('hud-tr'), br: $<HTMLElement>('hud-br') };
     const status = $<HTMLElement>('status');
     const ctxChip = $<HTMLElement>('ctx-chip');
@@ -265,52 +259,73 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       () => !store.get().frozen,
       (p, phi, z) => translateProbe(p, phi, z, sim().scene.torso, sim().transducer),
     );
-    // Preparar ambos contextos antes de encolar adquisiciones: crear el contexto 3D
-    // con ecografías ya en vuelo puede forzar una espera síncrona en SwiftShader. La carga
-    // sigue en su chunk; si falla, se informa y el bucle ecográfico continúa.
     let nav: Navigator3D | null = null;
-    markStartup('navigator:import');
-    const navigatorReady = import('./ui/navigator3d')
-      .then(async ({ Navigator3D }) => {
-        if (sim().scene.hasAbdominalAtlas) {
-          markStartup('navigator:surface:begin');
-          surfaces ??= await person.loadSurfaces();
+    let mountNavigator: (() => WebGL2RenderingContext | undefined) | undefined;
+    let navigatorTurnRequested = false;
+
+    function navigatorFailed(error: unknown): void {
+      if (signal.aborted) return;
+      errorLog.report('navegador3d', error);
+      const failed = nav;
+      nav = null;
+      try {
+        failed?.dispose();
+      } catch (cleanupError) {
+        errorLog.report('navegador3d', cleanupError);
+      }
+      navStatus.className = 'banner';
+      navStatus.setAttribute('role', 'alert');
+      navStatus.textContent = 'Vista 3D no disponible';
+      navHost.replaceChildren(navStatus);
+    }
+
+    function loadNavigator(): void {
+      markStartup('navigator:import');
+      void import('./ui/navigator3d')
+        .then(async ({ Navigator3D }) => {
+          let surfaces: PersonSurfaces | undefined;
+          if (sim().scene.hasAbdominalAtlas) {
+            markStartup('navigator:surface:begin');
+            surfaces = await person.loadSurfaces();
+            markStartup('navigator:surface:ready');
+          }
           signal.throwIfAborted();
-          markStartup('navigator:surface:ready');
-        }
-        markStartup('navigator:construct');
-        nav = new Navigator3D(
-          navHost,
-          sim().scene,
-          sim().transducer,
-          {
-            getPose: () => sim().pose,
-            setPose: setPoseManual,
-            getFrame: () => sim().renderer.displayedFrame?.anatomy.frame ?? sim().frame,
-            getDepthMm: () => sim().renderer.displayedFrame?.bmode.depthMm ?? sim().bmode.depthMm,
-            getRespCaudalMm: () => (sim().renderer.displayedFrame?.anatomy.sample ?? sim().sample).resp.diaphragmCaudalMm,
-            getCaliber: () => sim().anatomy.caliberFor(sim().renderer.displayedFrame?.anatomy.sample ?? sim().sample),
-          },
-          surfaces,
-        );
-        nav.setStudentMode(!store.get().debug);
-        // El primer dibujo prepara programas y buffers de Three. Hacerlo tras
-        // s.render() intercala sus consultas síncronas con la adquisición en vuelo.
-        markStartup('navigator:draw');
-        nav.draw();
-        markStartup('navigator:drawn');
-        markStartup('navigator:ready');
-      })
-      .catch((e: unknown) => {
-        errorLog.report('navegador3d', e);
-        const failed = nav;
-        nav = null;
-        try {
-          failed?.dispose();
-        } catch (cleanupError) {
-          errorLog.report('navegador3d', cleanupError);
-        }
-      });
+          mountNavigator = () => {
+            if (signal.aborted) return;
+            let context: WebGL2RenderingContext | undefined;
+            try {
+              markStartup('navigator:construct');
+              nav = new Navigator3D(
+                navHost,
+                sim().scene,
+                sim().transducer,
+                {
+                  getPose: () => sim().pose,
+                  setPose: setPoseManual,
+                  getFrame: () => sim().renderer.displayedFrame?.anatomy.frame ?? sim().frame,
+                  getDepthMm: () => sim().renderer.displayedFrame?.bmode.depthMm ?? sim().bmode.depthMm,
+                  getRespCaudalMm: () => (sim().renderer.displayedFrame?.anatomy.sample ?? sim().sample).resp.diaphragmCaudalMm,
+                  getCaliber: () => sim().anatomy.caliberFor(sim().renderer.displayedFrame?.anatomy.sample ?? sim().sample),
+                },
+                surfaces,
+              );
+              context = nav.gpuContext;
+              nav.setStudentMode(!store.get().debug);
+              markStartup('navigator:draw');
+              nav.draw();
+              markStartup('navigator:drawn');
+              navStatus.remove();
+              for (const button of navControls) button.disabled = false;
+              markStartup('navigator:ready');
+            } catch (error) {
+              navigatorFailed(error);
+            }
+            // Incluso un primer dibujo que lanza pudo haber encolado comandos.
+            return context;
+          };
+        })
+        .catch(navigatorFailed);
+    }
     registerDevtools(
       sim,
       () => ({ nav, cutMap, spectrogram }),
@@ -392,10 +407,15 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     caseSelect.addEventListener('change', () => {
       if (isCaseId(caseSelect.value)) store.set({ caseId: caseSelect.value });
     });
-    $<HTMLButtonElement>('nav-zoom-in').addEventListener('click', () => nav?.zoomBy(0.85));
-    $<HTMLButtonElement>('nav-zoom-out').addEventListener('click', () => nav?.zoomBy(1 / 0.85));
-    $<HTMLButtonElement>('nav-center').addEventListener('click', () => nav?.centerOnProbe());
-    const layerMenu = buildLayerMenu($<HTMLElement>('layer-menu'), $<HTMLButtonElement>('nav-layers'), (patch) => nav?.setLayers(patch));
+    const navZoomIn = $<HTMLButtonElement>('nav-zoom-in');
+    const navZoomOut = $<HTMLButtonElement>('nav-zoom-out');
+    const navCenter = $<HTMLButtonElement>('nav-center');
+    const navLayers = $<HTMLButtonElement>('nav-layers');
+    const navControls = [navZoomIn, navZoomOut, navCenter, navLayers];
+    navZoomIn.addEventListener('click', () => nav?.zoomBy(0.85));
+    navZoomOut.addEventListener('click', () => nav?.zoomBy(1 / 0.85));
+    navCenter.addEventListener('click', () => nav?.centerOnProbe());
+    const layerMenu = buildLayerMenu($('layer-menu'), navLayers, (patch) => nav?.setLayers(patch));
     /** Modo alumno: sin nombre del caso, sin rótulos en el corte y sin vasos en el 3D. */
     function applyTeacherMode(teacher: boolean): void {
       labelCases(teacher);
@@ -513,7 +533,6 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     let presentedCpuState: unknown[] = [];
     let presentedCutMap: unknown;
     let submittedGpuState: unknown[] = [];
-    // Incluye el dibujo inicial que navigatorReady envía antes del primer cuadro.
     let submittedNavRevision = 0;
     // An unchanged 2D canvas must not keep submitting compositor work while the
     // software GPU is busy. Cut interaction invalidates its annotation in that turn.
@@ -597,11 +616,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       }
       if (!comparisonOpen) {
         // El 3D muestra la misma pose que la imagen de este cuadro y también entra ya en la GPU.
-        if (loopFrames === 0 && nav) markStartup('navigator:draw');
         const drawn = nav?.renderRevision;
         nav?.draw();
         if (nav && nav.renderRevision !== drawn) nav.gpuContext.flush();
-        if (loopFrames === 0 && nav) markStartup('navigator:drawn');
       }
       // Con la ecografía y el 3D ya en la GPU: teclas mantenidas, animación hacia una ventana y el contacto de la pose
       // pedida. La pose nueva se ve en el cuadro siguiente.
@@ -664,19 +681,30 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
      * llaman el RAF y la comprobación temprana de la valla (decisión 405).
      */
     function acquire(now: number): void {
+      // Solo se llega aquí con las vallas drenadas. La carga de red del 3D ocurre fuera del turno.
+      if (mountNavigator && !navigatorTurnRequested) {
+        navigatorTurnRequested = true;
+        void gpuTurns.prepare(1);
+        if (!gpuTurns.ready) return;
+      }
       // Acumular el tiempo entre cuadros adquiridos, con el mismo techo de 0,25 s.
       const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
       // undefined conserva el drenaje conservador si frame lanza tras enviar trabajo parcial.
       let gpuWork: boolean | undefined;
+      let preparedContext: WebGL2RenderingContext | undefined;
       try {
+        const mount = mountNavigator;
+        mountNavigator = undefined;
+        preparedContext = mount?.();
         gpuWork = frame(now, dt);
       } finally {
         // Drain even a partially submitted frame before another page prepares
         // contexts. No lease is released merely because JS returned or threw.
         try {
-          if (gpuWork !== false) {
+          if (gpuWork !== false || preparedContext) {
             const contexts = [sim().renderer.gl];
+            if (preparedContext) contexts.push(preparedContext);
             if (nav && (gpuWork === undefined || nav.renderRevision !== submittedNavRevision)) contexts.push(nav.gpuContext);
             gpuFramePacer.submit(...contexts);
             submittedNavRevision = nav?.renderRevision ?? 0;
@@ -685,12 +713,15 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
           // submit puede lanzar después de crear una valla válida: el turno
           // debe registrarse también para poder liberarlo cuando termine.
           gpuTurns.submitted();
-          if (gpuWork === false) gpuTurns.completed();
+          if (gpuWork === false && !preparedContext) gpuTurns.completed();
         }
       }
       loopFrames++;
       if (loopFrames === 1) markStartup('frame:first');
-      if (loopFrames === 2) markStartup('frame:second');
+      if (loopFrames === 2) {
+        markStartup('frame:second');
+        loadNavigator();
+      }
       if (loopDegraded) {
         loopDegraded = false; // se recuperó: el aviso de error persistente ya no aplica
         if (!gpu.lost) banner.hide();
@@ -757,11 +788,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       }
       requestAnimationFrame(loop);
     }
-    void navigatorReady.then(() => {
-      fitCanvases();
-      markStartup('loop:scheduled');
-      requestAnimationFrame(loop);
-    });
+    fitCanvases();
+    markStartup('loop:scheduled');
+    requestAnimationFrame(loop);
   } catch (error) {
     gpuTurns.dispose();
     throw error;

@@ -121,6 +121,43 @@ describe('Preparar otra vista sin competir con sus adquisiciones', () => {
     expect(locks.held).toEqual([]);
   });
 
+  it('una preparación posterior suelta las reservas compartidas propias y conserva su turno hasta drenar el montaje', async () => {
+    const locks = new Locks(),
+      report = vi.fn(),
+      page = new GpuPageTurns(locks.api, report);
+    await page.prepare();
+    await warm(page);
+    let completeOtherFrame!: () => void;
+    const otherFrame = new Promise<void>((resolve) => (completeOtherFrame = resolve));
+    const other = locks.api.request('vexus-gpu-preparation', { mode: 'shared' }, () => otherFrame);
+    await settle();
+    page.submitted();
+    page.completed();
+    const mounting = page.prepare(1);
+    await settle();
+    expect(page.ready).toBe(false);
+    expect(locks.held.map((entry) => entry.mode)).toEqual(['shared']);
+    completeOtherFrame();
+    await other;
+    await mounting;
+    expect(page.ready).toBe(true);
+    expect(locks.held.map((entry) => entry.mode)).toEqual(['exclusive']);
+    const next = new GpuPageTurns(locks.api, report);
+    const anotherPreparation = next.prepare();
+    page.submitted();
+    await settle();
+    expect(next.ready).toBe(false);
+    page.completed();
+    await anotherPreparation;
+    expect(next.ready).toBe(true);
+    expect(page.ready).toBe(false);
+    page.dispose();
+    next.dispose();
+    await settle();
+    expect(locks.held).toEqual([]);
+    expect(report).not.toHaveBeenCalled();
+  });
+
   it('un arranque fallido o una página cancelada libera reservas y peticiones pendientes', async () => {
     const locks = new Locks(),
       report = vi.fn();

@@ -102,19 +102,19 @@
         <section class="rail-block nav-block" aria-labelledby="nav-title">
           <div class="rail-head">
             <h2 class="rail-title" id="nav-title">Sonda y abdomen</h2>
-            <button id="nav-zoom-in" class="icon-btn" title="Acercar" aria-label="Acercar">
+            <button id="nav-zoom-in" disabled class="icon-btn" title="Acercar" aria-label="Acercar">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
-            <button id="nav-zoom-out" class="icon-btn" title="Alejar" aria-label="Alejar">
+            <button id="nav-zoom-out" disabled class="icon-btn" title="Alejar" aria-label="Alejar">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
             </button>
-            <button id="nav-center" class="icon-btn" title="Centrar en la sonda" aria-label="Centrar en la sonda">
+            <button id="nav-center" disabled class="icon-btn" title="Centrar en la sonda" aria-label="Centrar en la sonda">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
               </svg>
             </button>
-            <button id="nav-layers" class="icon-btn" title="Capas" aria-label="Capas">
+            <button id="nav-layers" disabled class="icon-btn" title="Capas" aria-label="Capas">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m12 4 9 5-9 5-9-5 9-5Z" />
                 <path d="m3 14 9 5 9-5" />
@@ -175,7 +175,9 @@
               <li><kbd>Esc</kbd> cancelar</li>
             </ul>
           </div>
-          <div class="torso-3d" id="nav3d"></div>
+          <div class="torso-3d" id="nav3d">
+            <small id="nav-status" role="status">Cargando vista 3D…</small>
+          </div>
         </section>
         <section class="rail-block cut-block" id="cut-block">
           <div class="rail-head">

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { PersonBuffers } from '../src/anatomy/personAssets';
-import { bootWithoutErrors, budget, withinSimSeconds } from './support';
+import { BOOT_MS, bootWithoutErrors, budget, withinSimSeconds } from './support';
 
 interface WorkerEvidence {
   initializations: Array<{ person: unknown; abdominalBytes: number; thoracicBytes: number; wallBytes: number; skinBytes: number }>;
@@ -77,9 +77,16 @@ test('s0028 carga una sola persona, dibuja y rechaza procedencia corrupta', asyn
     body[20] ^= 1;
     await route.fulfill({ response: r, body });
   });
-  await page.goto('/?e2e=1&abdomen=s0028');
-  await expect(page.locator('body')).toContainText('comprimido alterado');
-  expect(await page.evaluate(() => window.__vexusTest)).toBeUndefined();
+  const surfaceErrors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
+  await expect(page.locator('#nav3d').getByRole('alert')).toHaveText('Vista 3D no disponible', { timeout: BOOT_MS });
+  await expect(page.locator('#nav3d canvas')).toHaveCount(0);
+  await expect(page.locator('#nav-layers')).toBeDisabled();
+  expect(await page.evaluate(() => window.__vexusTest!.loggedErrors())).toEqual(['navegador3d: Atlas abdominal comprimido alterado']);
+  expect(surfaceErrors).toEqual([]);
+  const frame = await page.evaluate(() => window.__vexusTest!.sim().renderer.displayedFrame!.n);
+  await withinSimSeconds(page, 3, 'se adquieren nuevas ecografías tras rechazar las mallas corruptas', () =>
+    page.evaluate((n) => (window.__vexusTest!.sim().renderer.displayedFrame?.n ?? 0) > n || 'cuadro pendiente', frame),
+  );
   await page.unroute('**/surfaces.gzip-*.bin');
   await page.route('**/candidate-manifest-*.bin', async (route) => {
     const r = await route.fetch();

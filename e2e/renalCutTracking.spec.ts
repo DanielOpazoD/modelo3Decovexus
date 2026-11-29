@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../src/ui/cutMapWorker';
-import { bootWithoutErrors, budget, windowAcquired, withinFrames } from './support';
+import { BOOT_MS, bootWithoutErrors, budget, windowAcquired, withinFrames } from './support';
 
 // Evitar copias continuas de los dos lienzos durante la medición en SwiftShader.
 // Se conservan DOM/fuentes y las cuatro capturas explícitas del test.
@@ -65,7 +65,10 @@ test('renal and hepatorenal sweeps retain acquisition geometry with two views an
       await observe(p);
       errors.push(await bootWithoutErrors(p, '?e2e=app&abdomen=s0028'));
       // A fence in the ultrasound context cannot drain the separate 3D context.
-      // Observe the production wiring without adding work or waiting for the GPU.
+      // Its first draw follows the independent 3D startup. Observe the production fence.
+      await expect
+        .poll(() => p.evaluate(() => window.gpuProgress?.find((row) => row.canvas === 'nav3d')?.fences ?? 0), { timeout: BOOT_MS })
+        .toBeGreaterThan(0);
       const fences = await p.evaluate(() => window.gpuProgress ?? []);
       await info.attach(`gpu-fences-view-${pages.indexOf(p)}`, { body: JSON.stringify(fences), contentType: 'application/json' });
       expect(fences.find((row) => row.canvas === 'gl')?.fences ?? 0).toBeGreaterThan(0);

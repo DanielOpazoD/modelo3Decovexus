@@ -5,7 +5,7 @@ import type { PhysiologySample } from '../src/physiology/engine';
 import type { ProbePose } from '../src/probe/probe';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../src/ui/cutMapWorker';
 import type { AnatomyScene } from '../src/validation/support/legacyPerson/scene';
-import { bootWithoutErrors, budget, windowAcquired, withinFrames, withinSimSeconds } from './support';
+import { BOOT_MS, bootWithoutErrors, budget, windowAcquired, withinFrames, withinSimSeconds } from './support';
 
 interface CutModelSnapshot extends Pick<CutMapInit, 'patient' | 'referenceProfile'> {
   hasAbdominalAtlas: boolean;
@@ -70,6 +70,8 @@ async function observe(page: Page) {
 }
 
 async function observeNavigator(page: Page) {
+  // Instrumentar el dibujo después del montaje evita observar una adquisición aún inexistente.
+  await expect(page.locator('#nav-layers')).toBeEnabled({ timeout: BOOT_MS });
   await page.evaluate(async () => {
     const url = performance
       .getEntriesByType('resource')
@@ -86,7 +88,8 @@ async function observeNavigator(page: Page) {
         camera: Camera;
         fan: { geometry: { getAttribute(name: string): { getX(i: number): number; getY(i: number): number; getZ(i: number): number } } };
       };
-      const shown = window.__vexusTest!.sim().renderer.displayedFrame!;
+      const shown = window.__vexusTest!.sim().renderer.displayedFrame;
+      if (!shown) return;
       const { frame: f, transducer: tr } = shown.anatomy;
       const face = nav.probe.position.toArray().map((v) => v * 10);
       const axes = [f.lateral, f.elevation, f.axial];

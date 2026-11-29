@@ -7,7 +7,8 @@ export class GpuPageTurns {
   #current: Release | null = null;
   #next: Release | null = null;
   #submittedFrame = false;
-  #preparingFrames = 2;
+  #preparingFrames = 0;
+  #preparation = 0;
   #disabled = false;
   readonly #abort = new AbortController();
   readonly #held = new Set<Release>();
@@ -20,8 +21,17 @@ export class GpuPageTurns {
     this.#report = report;
   }
 
-  async prepare(): Promise<void> {
-    this.#current = await this.#lease('exclusive');
+  /** Tras drenar la GPU, reserva una nueva preparación exclusiva y sus primeros cuadros. */
+  async prepare(frames = 2): Promise<void> {
+    if (this.#submittedFrame) throw new Error('La GPU todavía tiene una adquisición en vuelo');
+    const preparation = ++this.#preparation;
+    this.#preparingFrames = frames;
+    this.#current?.();
+    this.#next?.();
+    this.#current = this.#next = null;
+    const release = await this.#lease('exclusive');
+    if (preparation === this.#preparation && !this.#disabled) this.#current = release;
+    else release?.();
   }
 
   get ready(): boolean {
@@ -32,11 +42,16 @@ export class GpuPageTurns {
   submitted(): void {
     if (!this.#locks || this.#disabled) return;
     this.#submittedFrame = true;
-    // The first two ordinary acquisitions exercise the central and steered
-    // programs. Keep their lazy software-pipeline compilation exclusive too.
+    // Compilación diferida bajo la misma reserva: dos miradas al arrancar y
+    // el primer cuadro que incorpora el navegador cuando sus mallas llegan.
     if (this.#preparingFrames > 1) return;
+    const preparation = this.#preparation;
     void this.#lease('shared').then((release) => {
       if (!release) return;
+      if (preparation !== this.#preparation || this.#disabled) {
+        release();
+        return;
+      }
       if (!this.#current && !this.#submittedFrame) this.#current = release;
       else this.#next = release;
     });
