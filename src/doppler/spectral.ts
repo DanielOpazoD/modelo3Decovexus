@@ -1,5 +1,12 @@
 import { FFT, hannWindow } from '../core/fft';
 
+export const DEFAULT_SPECTRAL_FFT_SIZE = 128;
+
+/** Presenta el ruido de Hann en la misma escala visual aunque cambie su número de muestras. */
+export function spectralDisplayOffsetDb(fftSize: number): number {
+  return 10 * Math.log10(DEFAULT_SPECTRAL_FFT_SIZE / fftSize);
+}
+
 /** Ventana temporal que debe poder consultar una captura PW. */
 export const SPECTRAL_CAPTURE_SECONDS = 7;
 /** Margen existente de captura tras una frontera del receptor; no calibra todos los filtros. */
@@ -44,7 +51,7 @@ export class SpectralProcessor {
   #synced = false;
 
   constructor(opts: { fftSize?: number; hop?: number; maxColumns?: number } = {}) {
-    this.fftSize = opts.fftSize ?? 128;
+    this.fftSize = opts.fftSize ?? DEFAULT_SPECTRAL_FFT_SIZE;
     this.hop = opts.hop ?? 16;
     this.#maxColumns = opts.maxColumns;
     this.#fft = new FFT(this.fftSize);

@@ -1,6 +1,6 @@
 import { presentationPower, spectralGrey, type SpectralPresentation } from './spectralPresentation';
 import { spectralAxis, spectralBinAt, spectralTicks } from './spectralAxis';
-import type { SpectralColumn } from '../doppler/spectral';
+import { spectralDisplayOffsetDb, type SpectralColumn } from '../doppler/spectral';
 import type { CaptureMark } from '../doppler/spectralMeasure';
 
 /** Paint measured STFT power, without filling under an envelope or adding image noise. */
@@ -16,6 +16,7 @@ export function drawVenousSpectrum(
   baselineShift = 0,
   presentation: SpectralPresentation = { gainDb: 0, dynamicRangeDb: 45 },
   invert = false,
+  hopSamples = 16,
 ): void {
   const axis = spectralAxis(scaleCms, baselineShift);
   const ctx = canvas.getContext('2d');
@@ -31,19 +32,21 @@ export function drawVenousSpectrum(
   // Fila → bin una vez por tamaño FFT y gris por bin una vez por columna: los mismos bytes que calcularlos en cada píxel.
   let rowBin = new Int32Array(0),
     grey = new Uint8Array(0);
+  let offsetDb = 0;
   for (let c = 0; c < columns.length; c++) {
     const col = columns[c];
     if (col.t < start || col.t > end) continue;
-    const hopS = 16 / col.prfHz;
+    const hopS = hopSamples / col.prfHz;
     const x0 = Math.max(0, Math.floor(xOf(col.t - hopS / 2)));
     const x1 = Math.min(plotW, Math.ceil(xOf(col.t + hopS / 2)));
-    const power = presentationPower(columns, c);
+    const power = presentationPower(columns, c, hopSamples);
     const n = power.length;
     if (grey.length !== n) {
       grey = new Uint8Array(n);
+      offsetDb = spectralDisplayOffsetDb(n);
       rowBin = Int32Array.from({ length: plotH }, (_, y) => spectralBinAt((y + 0.5) / plotH, n, baselineShift, invert));
     }
-    for (let k = 0; k < n; k++) grey[k] = spectralGrey(power[k], presentation);
+    for (let k = 0; k < n; k++) grey[k] = spectralGrey(power[k] + offsetDb, presentation);
     for (let y = 0; y < plotH; y++) {
       const value = grey[rowBin[y]];
       for (let x = x0; x < x1; x++) {

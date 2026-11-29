@@ -12902,10 +12902,18 @@ la ventana del mínimo renal con dos índices temporales.
 **Consecuencias.** El alumno decide el ajuste con la onda D completa y oye el aviso a través de la región viva del resultado.
 **Verificación.** `renalTerritory`: a ±60 cm/s, pasa de fases sin resolver con 95 Hz a monofásico con 20 Hz en la misma puerta.
 
-## 457. El modo B arranca antes de cargar el visor 3D
+## 457. La ventana de análisis PW se acorta al bajar la PRF
+
+**Contexto.** A ±8 cm/s y 2,5 MHz, 128 pulsos cubren 246 ms y mezclan las laderas con un valle portal breve.
+**Opciones.** Subir el umbral de calidad o retocar la traza dejaría la misma mezcla en el espectro.
+**Decisión.** `PwDopplerChain` elige la mayor FFT entre 32, 64 y 128 que cabe en 110 ms, con mínimo de 32.
+**Consecuencias.** A ±8 cm/s cubre 62 ms y cada bin pasa de 0,125 a 0,5 cm/s. El brillo conserva la referencia de ruido.
+**Verificación.** `pwLowPrfPortal` detecta tres falsas medidas exactas con 128. En 108 IQ de valle cero quedan tres, todas graves.
+
+## 458. El modo B arranca antes de cargar el visor 3D
 
 **Contexto.** En s0028 el primer B esperaba las mallas del 3D. El HTTP 503 de ese archivo cerraba todo el arranque.
 **Opciones.** Preparar un contexto 3D vacío de entrada o montar el visor después de las primeras adquisiciones.
 **Decisión.** `bootstrap` inicia B y difiere el módulo y las mallas. `GpuPageTurns` reserva el primer dibujo 3D al drenar el cuadro.
 **Consecuencias.** El alumno puede mover la sonda durante la descarga. Los fallos del visor se ven en su panel y en el registro.
-**Verificación.** E2E de espera, 503 y vallas. Con 2 s añadidos a las mallas, primer B 3,26–3,29 → 0,97–1,04 s en M5 Max.
+**Verificación.** E2E de espera, 503, integridad y vallas. Con 2 s añadidos, primer B 3,18–3,20 → 0,84–0,85 s en M5 Max.

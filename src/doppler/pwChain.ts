@@ -2,7 +2,7 @@ import type { AnatomyQuery } from '../anatomy/query';
 import type { Vec3 } from '../core/vec3';
 import type { PhysiologySample } from '../physiology/engine';
 import { SampleVolumeIQ, type GateGeometry } from './sampleVolume';
-import { SpectralProcessor, WALL_SETTLE_S, type SpectralColumn } from './spectral';
+import { DEFAULT_SPECTRAL_FFT_SIZE, SpectralProcessor, WALL_SETTLE_S, type SpectralColumn } from './spectral';
 import type { MeasureOptions } from './spectralMeasure';
 import { effectiveWallFilterCutoff, WallFilter } from './wallFilter';
 
@@ -27,12 +27,21 @@ export type PwCaptureSource =
 
 type CaptureCut = { kind: 'none' } | { kind: 'pending' } | { kind: 'after'; t: number };
 
+/** A PRF baja, 128 pulsos pueden integrar más de 200 ms y mezclar las dos laderas de un valle. */
+const MAX_PW_WINDOW_S = 0.11;
+function pwFftSize(prfHz: number): number {
+  const pulses = prfHz * MAX_PW_WINDOW_S;
+  if (pulses >= DEFAULT_SPECTRAL_FFT_SIZE) return DEFAULT_SPECTRAL_FFT_SIZE;
+  return pulses >= 64 ? 64 : 32;
+}
+
 /** Volumen de muestra → IQ → filtro de pared → espectrograma y audio. */
 export class PwDopplerChain {
   readonly sampleVolume: SampleVolumeIQ;
   readonly wallFilter: WallFilter;
-  readonly spectral: SpectralProcessor;
   readonly audio: AudioSink;
+  readonly #maxColumns: number | undefined;
+  #spectral: SpectralProcessor;
   #iqRe = new Float32Array(4096);
   #iqIm = new Float32Array(4096);
   #cursor = 0;
@@ -46,8 +55,13 @@ export class PwDopplerChain {
   constructor(anatomy: AnatomyQuery, seed: number, audio: AudioSink = SILENT_AUDIO, history: { maxColumns?: number } = {}) {
     this.sampleVolume = new SampleVolumeIQ(anatomy, seed);
     this.wallFilter = new WallFilter(25, this.#prfHz);
-    this.spectral = new SpectralProcessor({ fftSize: 128, hop: 16, ...history });
+    this.#maxColumns = history.maxColumns;
+    this.#spectral = new SpectralProcessor(history);
     this.audio = audio;
+  }
+
+  get spectral(): SpectralProcessor {
+    return this.#spectral;
   }
 
   get revision(): number {
@@ -65,6 +79,9 @@ export class PwDopplerChain {
       if (previous.prfHz === prfHz && previous.f0Hz === f0Hz && previous.gainDb === gainDb && previous.wallFilterHz === cutoffHz) return;
       this.#discard();
     }
+    const fftSize = pwFftSize(prfHz);
+    if (fftSize !== this.#spectral.fftSize)
+      this.#spectral = new SpectralProcessor({ fftSize, hop: fftSize / 8, maxColumns: this.#maxColumns });
     this.#processing = Object.freeze({ prfHz, f0Hz, gainDb, wallFilterHz: cutoffHz });
     this.#prfHz = prfHz;
     this.wallFilter.design(cutoffHz, prfHz);
@@ -74,9 +91,9 @@ export class PwDopplerChain {
   /** Configura equipo y prepara un lote de generación desde `tStart`. */
   begin(prfHz: number, f0Hz: number, gainDb: number, wallFilterHz: number, tStart: number): void {
     this.configure({ prfHz, f0Hz, gainDb, wallFilterHz });
-    if (this.spectral.sync(tStart, prfHz)) {
+    if (this.#spectral.sync(tStart, prfHz)) {
       this.#discard();
-      this.spectral.sync(tStart, prfHz);
+      this.#spectral.sync(tStart, prfHz);
     }
     this.#cursor = 0;
   }
@@ -108,7 +125,7 @@ export class PwDopplerChain {
   flush(): void {
     if (this.#cursor === 0) return;
     this.wallFilter.process(this.#iqRe, this.#iqIm, this.#cursor);
-    const firstCenter = this.spectral.push(this.#iqRe, this.#iqIm, this.#cursor);
+    const firstCenter = this.#spectral.push(this.#iqRe, this.#iqIm, this.#cursor);
     if (this.#captureCut.kind === 'pending' && firstCenter !== null) this.#captureCut = { kind: 'after', t: firstCenter + WALL_SETTLE_S };
     this.audio.pushIQ(this.#iqRe, this.#iqIm, this.#cursor, this.#prfHz);
     this.#cursor = 0;
@@ -116,15 +133,15 @@ export class PwDopplerChain {
 
   /** Fuente síncrona del clic: señal elegible y sus ajustes adquiridos, nunca mandos ajenos. */
   readCapture(): PwCaptureSource {
-    if (!this.#processing || !this.spectral.columns.length) return { kind: 'waiting', revision: this.revision, reason: 'samples' };
+    if (!this.#processing || !this.#spectral.columns.length) return { kind: 'waiting', revision: this.revision, reason: 'samples' };
     const cut = this.#captureCut;
-    const columns = cut.kind === 'after' ? this.spectral.columns.filter((c) => c.t > cut.t) : this.spectral.columns.slice();
+    const columns = cut.kind === 'after' ? this.#spectral.columns.filter((c) => c.t > cut.t) : this.#spectral.columns.slice();
     if (cut.kind === 'pending' || !columns.length) return { kind: 'waiting', revision: this.revision, reason: 'settling' };
-    return { kind: 'ready', revision: this.revision, acquiredEquipment: { ...this.#processing, fftSize: this.spectral.fftSize }, columns };
+    return { kind: 'ready', revision: this.revision, acquiredEquipment: { ...this.#processing, fftSize: this.#spectral.fftSize }, columns };
   }
 
   #discard(settle = this.#hadIq || this.#captureCut.kind !== 'none'): void {
-    this.spectral.reset();
+    this.#spectral.reset();
     this.wallFilter.reset();
     this.audio.reset();
     this.#cursor = 0;

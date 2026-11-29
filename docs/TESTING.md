@@ -339,7 +339,7 @@ lento aunque el otro complete o se pierda (238).
 
 `navigatorStartup.spec.ts` retiene las mallas y provoca HTTP 503. El modo B
 debe adquirir el gesto en ambos casos. `startupContexts.spec.ts` comprueba
-en el WebGL real que el primer montaje del 3D entra tras drenar la ecografía (457).
+en el WebGL real que el primer montaje del 3D entra tras drenar la ecografía (458).
 `s0028Load.spec.ts` comprueba el rechazo por integridad de las mallas con
 adquisición activa en B, y el rechazo de toda la persona si su manifiesto
 está corrupto. Los barridos que observan el 3D esperan su primera valla o

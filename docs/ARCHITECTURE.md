@@ -227,7 +227,7 @@ par CPU→GPU sistemático es una divergencia real.
   el campo de velocidades (base de flujo × u_ref(t)); tejido movido por la deformación; pesos del haz
   (axial erf de la puerta, gaussianas lateral/elevacional); v_rel = sangre + tejido − sonda; ruido.
 - `doppler/wallFilter.ts`: 4.º orden IIR sobre IQ.
-- `doppler/spectral.ts`: STFT y utilidades de envolvente.
+- `doppler/spectral.ts`: STFT y utilidades de envolvente. En PW, la PRF adquirida determina cuántos pulsos integra la ventana.
 - `audio/directional.ts`: Hilbert → z⁺/z⁻; `public/doppler-worklet.js`: remuestreo.
 - Color (`ultrasound/shaders/passes.glsl.ts`, pasada F): emulación analítica del estimador de
   autocorrelación sobre la mezcla sangre/clutter/ruido. Comparte con el PW el campo de
