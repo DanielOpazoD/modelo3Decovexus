@@ -220,6 +220,29 @@ it('el polo craneal derecho acompaña al riñón en apnea inspiratoria (decisió
   expect(1 + 30 * dot(gradient, DIR)).toBeGreaterThan(0.25);
 });
 
+it('el arco cortical visible en el abanico hepatorrenal acompaña al riñón al inspirar', () => {
+  const query = new AnatomyQuery(scene);
+  const resp = { ...sample.resp, diaphragmCaudalMm: 30 };
+  const source = scene.person.cpu.regional!;
+  // Puntos materiales de la corteza craneal, central y caudal en el mismo cuadro (+2,5°) de la hepatorrenal.
+  const arc: Vec3[] = [
+    [-40.05, -28.52, -96.2],
+    [-69.32, -13.9, -118.53],
+    [-61.51, 0.06, -149.71],
+  ];
+  const excursions = arc.map((point) => {
+    expect(source.s0028SourceValue(point, 'kidneyRight').d, String(point)).toBeLessThan(-1);
+    const moved = query.deformation.toWorld(point, resp);
+    expect(length(sub(query.deformation.toMaterial(moved, resp), point)), String(point)).toBeLessThan(0.005);
+    return dot(sub(moved, point), DIR);
+  });
+  // En el campo anterior los tramos del arco se separaban hasta 6 mm: el cambio superaba el paso del atlas varias veces.
+  expect(Math.max(...excursions) - Math.min(...excursions)).toBeLessThan(B.fields.find((f) => f.name === 'kidneyRight')!.pitchMm);
+  const vertebra: Vec3 = [-20, -51.7, -139.5];
+  expect(source.s0028SourceValue(vertebra, 'lumbarSacralBone').d).toBeLessThan(0);
+  expect(length(query.deformation.displacement(vertebra, resp))).toBeLessThan(0.01);
+});
+
 it('compresión rígida por dueño (r3): el riñón se traslada entero y la columna no se mueve; el mapa sigue monótono', () => {
   const sd = (m: Vec3, name: string) => s0028SourceValue(m, name);
   for (const id of ['renal', 'hepatorenal', 'subcostal', 'flank', 'epigastric']) {

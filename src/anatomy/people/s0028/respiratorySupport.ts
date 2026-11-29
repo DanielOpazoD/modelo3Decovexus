@@ -2,14 +2,14 @@ import { smoothstep, type Vec3 } from '../../../core/vec3';
 import { RESPIRATORY_DIRECTION as DIR } from '../../respiratoryDirection';
 
 /**
- * Espacio retroperitoneal derecho del TAC de s0028, por fuera de la proyección de sus vértebras (decisión 467).
- * h es perpendicular al desplazamiento respiratorio, s va con él. La salida caudal de 100 mm limita la pendiente
- * del peso en la dirección del movimiento. Dentro de la pared, su peso sigue mandando.
+ * Lecho renal derecho de s0028, por fuera de la proyección de sus vértebras. La meseta cubre el arco cortical
+ * de ambos polos y del cuerpo que cruza el abanico hepatorrenal. h es transversal al movimiento, s va con él.
+ * La salida caudal gradual limita la pendiente del peso. Dentro de la pared, su peso sigue mandando.
  */
 export const S0028_RENAL_SUPPORT = {
-  lateral: [-62, -56, -16, -13.5],
-  transverse: [-65, -61, -42, -36],
-  axial: [48, 73, 128, 228],
+  lateral: [-92, -80, -16, -13.5],
+  transverse: [-65, -61, -19, -11],
+  axial: [48, 73, 175, 245],
   follow: 0.8,
 } as const;
 
