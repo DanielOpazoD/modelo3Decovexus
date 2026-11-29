@@ -12965,3 +12965,14 @@ Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de r
 **Decisión.** Se conserva el radio de referencia en z −48 a −36 y −6 a 5 mm. Fuera de esos tramos vuelve el perfil del TAC con transición suave de 8 mm. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** La luz recupera su estrechamiento y apertura en el segmento retrohepático. TS, GLSL y el visor reciben los mismos nodos y el calibre de la fisiología.
 **Verificación.** Un ciclo de respiración profunda en la misma pose de s0028 y prueba de los ocho casos en los sitios de medida.
+
+## 465. Metal interpola los mismos nodos de pared que TypeScript
+
+**Contexto.** El filtrado de la EDT en Metal redondeaba los pesos. El gradiente proyectaba algunos puntos sobre otra celda de pared.
+**Opciones.** Consultar los ocho vértices por muestra corrigió la paridad y excedió el techo de lecturas.
+**Decisión.** Empaquetar cuartetos XY en la unidad del perfil e interpolar profundidad y diferencia central en el shader.
+**Consecuencias.** Textura adicional de 10.502.144 B. Se mantienen 17 lecturas (18 en la rampa U) y 2.434 B de margen JS de s0028 tras el #110.
+**Verificación.** En Metal, tres equivalencias y pared D/E pasan. Error máximo volumétrico del sano de 6,61 a 0,008 mm.
+En SwiftShader, las pruebas de estrías usan su propia tabla procedural y recuperan 125 y 128 muestras de las cero originales.
+**Coste.** Con la sonda quieta en 24 estados pareados, el M5 Max dio +0,24 ms de GPU (+5,2 %) y 287/288 lecturas a 60 fps.
+La caída inicial en apnea espiratoria no se reprodujo en dos cruces. Falta medir en el M4 de referencia.
