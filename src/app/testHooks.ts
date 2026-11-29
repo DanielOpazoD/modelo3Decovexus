@@ -17,7 +17,7 @@ import { FRAME_PASSES, type PassId } from '../ultrasound/passGraph';
 import { portalTriadGain, triadOfCell } from '../ultrasound/portalTriads';
 import { COARSE_DEPTH, COLOR_DISPLAY_THRESHOLD, type CompoundState } from '../ultrasound/renderer';
 import { bmodeBeam, bmodeTxApertureMm } from '../ultrasound/transducerProfile';
-import { rayAttenuationDb } from '../ultrasound/transmission';
+import { LUNG_DOPPLER_ENTRY_DB, rayAttenuationDb } from '../ultrasound/transmission';
 import { gateInColorBox, type EquipmentCommand } from './equipment';
 import {
   equivalenceSweep,
@@ -780,7 +780,7 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
       const path: Tissue[] = [];
       const walk = (k: number): void => {
         if (k === options.length) {
-          const v = -rayAttenuationDb(path, step, fD) + db(coupling);
+          const v = -rayAttenuationDb(path, step, fD, LUNG_DOPPLER_ENTRY_DB) + db(coupling);
           lo = Math.min(lo, v);
           hi = Math.max(hi, v);
           return;

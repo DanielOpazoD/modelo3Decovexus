@@ -108,7 +108,6 @@ export const KNOWN_LIMITATIONS: ReadonlySet<string> = new Set([
   'pleura-series-same-line',
   'no-lung-comet-tails',
   'curtain-edge-central-ray',
-  'curtain-doppler-through-lung',
   'curtain-footprint-seam',
   'compound-off-under-curtain',
   'wall-generic-layers',

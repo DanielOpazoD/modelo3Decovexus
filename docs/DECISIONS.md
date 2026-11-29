@@ -13116,3 +13116,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Reconstruir ocho pirámides desde los núcleos del rótulo, estrechas hacia el seno, con corteza entre ellas. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Cambian 4.958 vóxeles del parénquima derecho en el mismo recurso TS/GLSL; seno, colector y cápsula conservan sus códigos.
 **Verificación.** Dos columnas fallan con el rótulo anterior. Barrido hepatorrenal de 25 pares en Metal y contraste con la [ecografía longitudinal de Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
+
+## 483. El pulmón aireado corta el Doppler directo
+
+**Contexto.** Al inspirar, la misma suprahepática podía seguir mostrando flujo. La puerta solo pagaba el espesor del gas y Color podía heredar el camino reflejado de B.
+**Decisión.** Sumar 60 dB ida y vuelta una sola vez al entrar en pulmón aireado, por la diferencia de impedancia tejido–aire. PW usa el rayo directo; Color reconoce el primer pulmón en A2. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El modo B puede mostrar sombra y espejo. El ruido electrónico permanece y los bordes dependen de las muestras del haz.
+**Verificación.** Rayo fino en CPU y espiración–inspiración–espiración sobre la misma suprahepática derecha (s0028), contrastadas con el [signo de la cortina en vídeo](https://pmc.ncbi.nlm.nih.gov/articles/PMC11994715/).

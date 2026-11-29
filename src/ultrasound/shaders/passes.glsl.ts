@@ -9,6 +9,7 @@ import { COMPOUND, COMPOUND_GLSL } from '../compound';
 import { IFACE_REACH_MM, interfaceEchoGlsl } from '../interfaceEcho';
 import {
   BONE_ENTRY_DB,
+  LUNG_DOPPLER_ENTRY_DB,
   GAS_DB_PER_CM,
   MIRROR_BISECTION_STEPS,
   MIRROR_DIRECTION_GLSL,
@@ -594,6 +595,7 @@ ${steeredOnly(look, STEERED_PREFIX_DECL_GLSL)}void main() {
   float step = uDepth / uCoarseN;
   float attenDb = 0.0, psi = 0.0, pa = 0.0, boneDb = 0.0, dopplerDb = 0.0;
   vec4 h0 = texelFetch(uHits0, ivec2(line, 0), 0);
+  bool throughLung = h0.x >= 0.0 && h0.x <= float(k);
   bool entered = false;
   bool boneEntered = false;
   for (int s = 0; s < 512; s++) {
@@ -604,6 +606,7 @@ ${steeredOnly(look, STEERED_PREFIX_DECL_GLSL)}void main() {
     if (g.z > 0.5 && !boneEntered) { attenDb += ${glslFloat(BONE_ENTRY_DB)}; boneDb += ${glslFloat(BONE_ENTRY_DB)}; dopplerDb += ${glslFloat(BONE_ENTRY_DB)}; boneEntered = true; }
     attenDb += abs(g.x);
     float gas = mod(g.w, ${SEGMENT_TAG_STRIDE}.0);
+    throughLung = throughLung || gas == 1.0 || gas > 2.5; // pulmón de paso o de la cortina
     int tissue = int(floor(g.w / ${SEGMENT_TAG_STRIDE}.0));
     bool fixedLoss = gas > 0.5 || float(s) == h0.x;
     dopplerDb += abs(g.x) * (fixedLoss ? 1.0 : tissueDopplerRatio(tissue));
@@ -624,7 +627,7 @@ ${steeredOnly(look, STEERED_PREFIX_DECL_GLSL)}void main() {
   float boneHit = h0.z >= 0.0 && h0.z <= kf ? (h0.z + 0.5) * step : -1.0;
   o0 = vec4(attenDb, gasHit, boneHit, mirrorHit);
   // la dirección (la reflejada tras el espejo) y el tipo de gas los pone la pasada A desde A0 (decisión 86)
-  o1 = vec4(step * psi, pa, boneDb, dopplerDb);
+  o1 = vec4(step * psi, pa, boneDb, dopplerDb + (throughLung ? ${glslFloat(LUNG_DOPPLER_ENTRY_DB)} : 0.0));
 ${steeredOnly(look, STEERED_PREFIX_MAIN_GLSL)}}
 `;
 }

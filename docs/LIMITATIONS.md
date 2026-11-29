@@ -485,10 +485,6 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   ve como el espejo del diafragma de la decisión 57 (en la CPU, 5–7 líneas en la intercostal y 24–36 en la
   subxifoidea, de refilón): allí no hay línea pleural ni neblina, sino lo de antes. Quitar la huella de
   `lungCurtainEdgeMm` lo resolvería cambiando esas ventanas; queda para el dueño.
-- **El Doppler atraviesa la cortina** (`curtain-doppler-through-lung`, decisión 61): el color y el PW
-  cruzan la lámina de pulmón en línea recta con la atenuación del gas de la CPU (60 dB/cm: ~18 dB en sus
-  3 mm), como el modelo de la puerta; un pulmón aireado real no deja pasar nada. Antes el color de detrás
-  de la cortina usaba la transmisión del camino reflejado, sin pérdida.
 - **Sin composición espacial bajo la cortina** (`compound-off-under-curtain`, decisión 61): bajo la pleura
   de la cortina la pasada K da a las miradas dirigidas el peso 1 − fAir de la mirada 0 (0 en la cortina
   entera, sin costura en el borde blando): cada mirada reverbera a múltiplos de su propio camino y la media
