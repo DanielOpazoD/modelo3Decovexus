@@ -12917,3 +12917,11 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** `bootstrap` inicia B y difiere el módulo y las mallas. `GpuPageTurns` reserva el primer dibujo 3D al drenar el cuadro.
 **Consecuencias.** El alumno puede mover la sonda durante la descarga. Los fallos del visor se ven en su panel y en el registro.
 **Verificación.** E2E de espera, 503, integridad y vallas. Con 2 s añadidos, primer B 3,18–3,20 → 0,84–0,85 s en M5 Max.
+
+## 459. La porta lenta recupera cotas cuando se observa la banda del valle
+
+**Contexto.** Con la ventana PW corta se rechazaban 87 de 108 señales IQ con valle en cero a ±8 cm/s.
+**Opciones.** Aceptar cualquier banda lenta dio cotas falsas al salir la sangre de la puerta y quedar un reflector tisular.
+**Decisión.** `spectralMeasure` exige banda lenta direccional sobre su fondo, con paso por la banda intermedia a ambos lados del valle.
+**Consecuencias.** Se informa una cota inferior por latido sin medir Vmín. Los demás resultados conservan sus criterios de calidad.
+**Verificación.** `pwLowPrfPortal` protege la recuperación y dos reflectores. En el M5 Max, 1.380 pares sin nuevas lecturas falsas.

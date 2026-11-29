@@ -36,6 +36,8 @@ la S invertida se mide a ±80 cm/s (decisión 451). `examChain.test.ts` comprueb
 
 `pwLowPrfPortal.test.ts` verifica cotas o rechazo en tres señales IQ lentas con valle conocido en cero, un control
 de flujo continuo y el descarte del espectro previo al cambiar la escala (decisión 457).
+También verifica la recuperación de una cota con banda observable y el rechazo de reflectores lentos con pérdida
+de la puerta (decisión 459). El [banco pareado portal](../fidelity/PORTAL_ACQUISITION_AUDIT.md) resume 1.380 comparaciones.
 La e2e de recuperación renal del visor comparado congela el historial a 29,4 s y comprueba aliasing a ±20 y
 recuperación a ±80 cm/s en los mismos latidos.
 

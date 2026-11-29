@@ -99,3 +99,32 @@ aportan una referencia física para el modo B.
 Los clips ya consultados se usan en desarrollo; el lote independiente para
 [evaluación ciega](human-validation.md), los participantes y la calibración de
 velocidades absolutas siguen pendientes.
+
+## Recuperación de cotas en la porta lenta
+
+En el M5 Max se pasaron las mismas columnas PW a ambos estimadores. Se repitieron
+las 324 señales IQ del ensayo de resolución con escala ±8 cm/s y ventana de 62 ms
+en los dos candidatos. La cota está por debajo de la PF de referencia de cada
+latido y no asigna una Vmín. La calidad previa, el signo y el filtro adquirido
+siguen condicionando la lectura.
+
+| 108 capturas con valle en cero | Ventana adaptativa | Con recuperación |
+| ------------------------------ | -----------------: | ---------------: |
+| Cota inferior                  |                 18 |               31 |
+| Sin medida                     |                 87 |               74 |
+| Exacta con error >15 puntos    |                  3 |                3 |
+
+Los tres errores corresponden a las mismas capturas. Los 216 controles retienen
+205 lecturas dentro de 15 puntos y 11 sin medida. Una variante que aceptaba
+la banda lenta por sí sola confundía un reflector con sangre al perder la puerta.
+Por eso `spectralMeasure` exige una banda direccional que supere su fondo del
+mismo latido y observe flujo intermedio al entrar y salir del valle.
+En los 1.380 pares totales se incluyeron cambios de frecuencia, ruido, anchura
+del valle, pérdidas de puerta y movimiento tisular. No aparecieron nuevas
+lecturas exactas fuera de 15 puntos ni cotas que excedieran la PF de referencia.
+
+Un segundo recorrido aplicó la ruta de Capturar con los cuatro últimos
+latidos y el mismo espectro, sin usar el registro geométrico de la puerta.
+En las 108 señales con valle en cero también recuperó 13 respecto a su base
+(19 a 32 cotas, 82 a 69 sin medida y las mismas siete lecturas erróneas).
+Tampoco aparecieron nuevos errores en el resto de ese recorrido.
