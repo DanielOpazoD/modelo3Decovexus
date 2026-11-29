@@ -463,3 +463,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [457](DECISIONS.md#L12905) | La ventana de análisis PW se acorta al bajar la PRF | vigente |
 | [458](DECISIONS.md#L12913) | El modo B arranca antes de cargar el visor 3D | vigente |
 | [459](DECISIONS.md#L12921) | La porta lenta recupera cotas cuando se observa la banda del valle | vigente |
+| [460](DECISIONS.md#L12929) | El fantoma físico compara resolución y geometría por sector y profundidad | vigente |
