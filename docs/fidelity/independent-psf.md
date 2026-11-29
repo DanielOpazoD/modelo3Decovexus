@@ -139,7 +139,7 @@ del haz B fundamental del checkout, para comparar candidatos contra la misma RF.
 
 ### Ajuste de la apertura de recepción en B
 
-El convexo genérico abre la recepción B hasta `min(27 mm, r/3,3)`. La ley anterior
+La decisión 461 abrió la recepción B hasta `min(27 mm, r/3,3)`. La ley anterior
 usaba `min(26 mm, r/2,5)`. El número F mínimo mayor limita el cono somero y
 ensancha su respuesta lateral. La cuerda máxima de 27 mm recupera algo de
 resolución a partir de unos 90 mm. Es la misma apertura en la PSF, la penumbra y
@@ -173,6 +173,50 @@ DTU mide un solo transductor en fundamental. La aplicación en armónica utiliza
 la misma geometría y sus propias frecuencias. El contrafactual visual es un
 barrido hepatorrenal de s0028 a 140 mm y foco a 90 mm, con diez pares por modo de
 frecuencia, un ciclo tranquilo y dos abanicos de ±5°.
+
+### Recepción profunda en fundamental con un segundo foco
+
+El ZIP de [DTU](https://courses.healthtech.dtu.dk/22485/ultrasound_data/convex_matrix_meas.html)
+incluye 129 RF distintas en el bloque `duplex/duplex_flow/seq_0001`, con la misma sonda
+convexa BK 8820e y el mismo fantoma. Los metadatos registran una transmisión fija sobre
+el eje a 105,60 mm, con excitación a 3 MHz. El barrido B completo tiene un foco a 42,24 mm.
+
+Se usan las posiciones de los hilos registradas con el barrido B. Para cada hilo, el tiempo
+de transmisión se mantiene fijo y se desplaza la recepción con los retardos de los
+192 canales registrados. Se mide la anchura a media amplitud con Hann y peso uniforme
+sobre la misma apertura de recepción dinámica F/2 del banco anterior. Las dos mitades
+intercaladas del bloque concuerdan dentro de 0,001 mm en estos hilos de un fantoma estático.
+El bloque de foco fijo caracteriza la recepción en una dirección. La PSF de ida y vuelta
+se contrasta con el barrido de 42,24 mm.
+
+| Hilo radial | Rx Hann 105,60 | Rx modelo antes → después | B Hann 42,24 | B modelo antes → después |
+| ----------: | -------------: | ------------------------: | -----------: | -----------------------: |
+|   124,78 mm |           2,35 |               3,23 → 2,90 |         2,81 |              3,17 → 2,86 |
+|   134,78 mm |           2,41 |               3,54 → 3,18 |         2,93 |              3,48 → 3,14 |
+
+La decisión 463 abre la recepción fundamental hasta `min(30 mm, r/3,3)`. Ambas leyes
+coinciden hasta 89,1 mm. En el barrido completo, la mediana de 120–140 mm pasa de
+3,37 a 3,04 mm, con Hann a 2,93 mm. Las anchuras comprendidas entre las dos reconstrucciones
+pasan de 3 a 9 de 22 en esa banda y de 66 a 84 de 99 en todo el conjunto. En armónica
+se usan 27 mm, la cuerda de la decisión 461. La adquisición física se hizo en fundamental.
+
+La antigua comparación espectral usaba la apertura de recepción Doppler como referencia.
+La prueba exige el margen del 5 % a 90, 120 y 150 mm con la misma apertura de recepción
+en los dos términos, para aislar la bajada espectral y la apodización de emisión.
+Las cotas absolutas y el crecimiento de la anchura se verifican por separado.
+
+El barrido pareado hepatorrenal de s0028 usa B fundamental compuesto, 160 mm de profundidad,
+foco 120 mm, un ciclo tranquilo y dos abanicos de ±5°. En el bucle real del M5 Max con Metal
+se alternó el orden de versiones. Los 12 estados quietos dieron 144 de 144 lecturas a 60 fps
+por versión y una mediana GPU de 4,38 → 4,62 ms por cuadro. La mediana de los cambios por
+estado fue +0,30 %. En cuatro abanicos en vivo se registraron 72 de 72 lecturas a 60 fps
+por versión y medianas GPU de 5,47 → 5,50 ms.
+
+Para reproducir la medida de recepción con el informe B del banco anterior:
+
+```sh
+python tools/fidelity/dtuWireSecondFocus.py /ruta/phantom_matrix_files.zip /ruta/report.json /ruta/foco105.json
+```
 
 ## Ejecución y evidencia
 

@@ -12949,3 +12949,11 @@ Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de r
 **Decisión.** `docs/REGLAS.md` fija el M5 Max como referencia local para medir los 60 fps con sonda quieta.
 **Consecuencias.** Los comparativos se hacen entre versiones en el mismo equipo. Las observaciones en M4 quedan en el historial.
 **Verificación.** El banco pareado de la decisión 461 usa Chromium y Metal en el M5 Max.
+
+## 463. El segundo foco DTU amplía la recepción profunda de B fundamental
+
+**Contexto.** El mismo fantoma y convexo ofrecen RF de un segundo foco de transmisión a 105,60 mm. Los hilos centrales a 124,8 y 134,8 mm dan 2,35 y 2,41 mm de anchura de recepción Hann.
+**Opciones.** Se ajusta la cuerda efectiva de recepción con el foco fijo y se contrasta con la PSF completa de 42,24 mm.
+**Decisión.** En B fundamental se usa `min(30 mm, r/3,3)`; en armónica se usa `min(27 mm, r/3,3)`. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** La PSF, la penumbra y la refracción reciben el mismo perfil. La prueba de ensanchamiento espectral compara a igual apertura de recepción.
+**Verificación.** A 120–140 mm la mediana de PSF B pasa de 3,37 a 3,04 mm, con Hann a 2,93 mm. Barrido pareado y bucle real de s0028 en Metal.
