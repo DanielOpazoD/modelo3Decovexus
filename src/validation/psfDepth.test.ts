@@ -110,6 +110,21 @@ describe('PSF lateral de la imagen B (decisión 84)', () => {
     expect(distanceFromHann(FUND)).toBeLessThan(distanceFromHann(previous));
   });
 
+  it('acerca los hilos de 120–140 mm a la recepción y al haz completo medidos con dos focos DTU', () => {
+    const previous = { ...FUND, apertureRxMaxMm: 27 };
+    // Hilos centrales del mismo fantoma. Recepción con Hann/F2 en RF de foco fijo a 105,60 mm
+    // y PSF de ida y vuelta con Hann en el barrido B de 42,24 mm (decisión 463).
+    for (const [depth, rxHann, pulseEchoHann] of [
+      [124.78, 2.35, 2.81],
+      [134.78, 2.41, 2.93],
+    ]) {
+      const rxError = (beam: typeof FUND) => Math.abs(beamFwhmMm(depth, 105.6, beam).rx - rxHann);
+      const pulseEchoError = (beam: typeof FUND) => Math.abs(lateralFwhmMm(depth, 42.24, beam) - pulseEchoHann);
+      expect(rxError(FUND), `recepción a ${depth} mm`).toBeLessThan(rxError(previous) - 0.25);
+      expect(pulseEchoError(FUND), `ida y vuelta a ${depth} mm`).toBeLessThan(pulseEchoError(previous) - 0.25);
+    }
+  });
+
   it('1,5–3 mm a 6–10 cm y crece más allá, dentro de la resolución de 78 convexos (Pye y Ellis 2011)', () => {
     for (const b of [FUND, THI]) {
       for (const r of [60, 80, 100]) {
@@ -125,8 +140,13 @@ describe('PSF lateral de la imagen B (decisión 84)', () => {
       expect(lateralFwhmMm(150, 90, b)).toBeGreaterThan(3.3);
       expect(lateralFwhmMm(180, 90, b)).toBeLessThan(5.5);
     }
-    // más ancha que la de antes (sin bajada ni apodización) a partir del foco
-    for (const r of [90, 120, 150]) expect(lateralFwhmMm(r, 90, FUND)).toBeGreaterThan(lateralFwhmMm(r, 90, CONVEX_BEAM) * 1.05);
+  });
+
+  it('la bajada espectral y la apodización de la emisión ensanchan la PSF a igual geometría de recepción', () => {
+    // La comparación a los tres alcances conserva el margen del 5 % con la geometría de recepción
+    // emparejada, para aislar la bajada espectral y la apodización de emisión (decisión 463).
+    const narrowBand = { ...CONVEX_BEAM, apertureRxMaxMm: FUND.apertureRxMaxMm, fNumberRxMin: FUND.fNumberRxMin };
+    for (const r of [90, 120, 150]) expect(lateralFwhmMm(r, 90, FUND)).toBeGreaterThan(lateralFwhmMm(r, 90, narrowBand) * 1.05);
   });
 
   it('la emisión apodizada tiene su número F mínimo: la apertura baja con el foco somero; el Doppler, siempre 26 mm', () => {

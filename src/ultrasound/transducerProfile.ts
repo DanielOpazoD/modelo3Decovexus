@@ -21,7 +21,8 @@ export interface TransducerProfile {
    * fundamental y el del segundo armónico en armónica), que fija cuánto baja la frecuencia central con la
    * profundidad, y las aperturas de emisión y recepción propias del modo B.
    */
-  bmode: Pick<BeamParams, 'kTx' | 'txConeFraction' | 'fNumberTxMin' | 'apertureRxMaxMm' | 'fNumberRxMin'> & {
+  bmode: Pick<BeamParams, 'kTx' | 'txConeFraction' | 'fNumberTxMin' | 'fNumberRxMin'> & {
+    apertureRxMaxMm: { fundamental: number; harmonic: number };
     echoBandwidth: { fundamental: number; harmonic: number };
   };
   /** Frecuencia efectiva a la que se atenúa la imagen B (la banda baja por atenuación), MHz. */
@@ -49,9 +50,9 @@ export const CONVEX_C35_PROFILE: TransducerProfile = {
     kTx: 2.0,
     txConeFraction: 0.5,
     fNumberTxMin: 2.5,
-    // Cuerda efectiva de recepción en B: más restringida en campo cercano y algo mayor en el profundo.
-    // Ajuste lateral frente al fantoma DTU. [EXTRAPOLACIÓN PROPIA]
-    apertureRxMaxMm: 27,
+    // Cuerda efectiva de recepción en B. El segundo foco del fantoma DTU midió la recepción profunda
+    // en fundamental (decisión 463). [EXTRAPOLACIÓN PROPIA]
+    apertureRxMaxMm: { fundamental: 30, harmonic: 27 },
     fNumberRxMin: 3.3,
   },
   // Frecuencia efectiva de penetración de un convexo «3,5 MHz» (banda 2–5 MHz, desplazamiento
@@ -70,17 +71,17 @@ export const CONVEX_C35_PROFILE: TransducerProfile = {
  * bajada: es de banda estrecha.
  */
 export function bmodeBeam(profile: TransducerProfile, bmode: { harmonic: boolean }): BeamParams {
-  // Las aperturas geométricas son las mismas en fundamental y armónica.
-  const { echoBandwidth: bw, ...apertures } = profile.bmode;
+  const { echoBandwidth: bw, apertureRxMaxMm, ...apertures } = profile.bmode;
   const alpha = TISSUES[Tissue.Liver].alpha1;
   if (!bmode.harmonic) {
     const k = downshiftPerMm(bw.fundamental, profile.geometry.f0B / 1e6, alpha);
-    return { ...profile.beam, ...apertures, downshiftRxPerMm: k, downshiftTxPerMm: k };
+    return { ...profile.beam, ...apertures, apertureRxMaxMm: apertureRxMaxMm.fundamental, downshiftRxPerMm: k, downshiftTxPerMm: k };
   }
   const k = downshiftPerMm(bw.harmonic, HARMONIC.rxMHz, alpha);
   return {
     ...harmonicBeam(profile.beam),
     ...apertures,
+    apertureRxMaxMm: apertureRxMaxMm.harmonic,
     axialSigma0Mm: pulseSigmaMm(bw.harmonic, bw.fundamental, HARMONIC.rxMHz),
     downshiftRxPerMm: k,
     downshiftTxPerMm: k / 2,

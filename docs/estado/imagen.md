@@ -113,7 +113,8 @@ B por etapas y el nuevo ritmo del bucle redujeron el coste de GPU a 5–7 ms por
 La rejilla de tubos se rehace 4–6 veces por respiración tranquila y 8–10 en profunda (421 y 445). El banco de 450 dio 60 fps en 288 lecturas en el M5 Max.
 En el M5 Max, el PW renal grave a ±80 cm/s pasó de 112 a 42 ms (455) y el primer B con descarga 3D retrasada 2 s pasó de 3,18–3,20 a 0,84–0,85 s (458).
 
-El [ajuste DTU](../fidelity/independent-psf.md#ajuste-de-la-apertura-de-recepción-en-b) usa F# mínimo 3,3 y 27 mm de cuerda máxima en PSF lateral, penumbra y refracción (decisión 461).
+El [ajuste DTU](../fidelity/independent-psf.md#recepción-profunda-en-fundamental-con-un-segundo-foco) usa F# mínimo 3,3, cuerda máxima de 30 mm en fundamental y 27 mm en armónica (decisiones 461 y 463).
 En el M5 Max con Metal, el bucle B armónico y compuesto dio 60 fps en las 360 lecturas de cada versión con sonda quieta en 30 estados.
 El temporizador de GPU dio una mediana de 4,43 → 4,35 ms por cuadro y p95 de 5,53 → 5,31 ms.
 Cuatro repeticiones por versión del abanico hepatorrenal dieron 59,86–60,02 → 59,85–59,92 fps y 72 lecturas del HUD a 60 por versión.
+En fundamental (463), hubo 60 fps en 288 lecturas quietas y 144 en movimiento por versión. Las medianas GPU fueron 4,40 → 4,20 y 4,97 → 5,02 ms.

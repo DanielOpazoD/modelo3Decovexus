@@ -466,3 +466,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [460](DECISIONS.md#L12929) | El fantoma físico compara resolución y geometría por sector y profundidad | vigente |
 | [461](DECISIONS.md#L12937) | El haz B ajusta la apertura de recepción según la profundidad | vigente |
 | [462](DECISIONS.md#L12946) | El banco local de rendimiento usa el M5 Max con Metal | vigente |
+| [463](DECISIONS.md#L12953) | El segundo foco DTU amplía la recepción profunda de B fundamental | vigente |
