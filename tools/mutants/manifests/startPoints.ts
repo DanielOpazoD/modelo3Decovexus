@@ -40,7 +40,7 @@ export const startPoints: MutantManifest = {
       name: 'subxifoidea-sin-auricula',
       origin: 'decisión 391',
       breaks: 'La subxifoidea vuelve a la pose en que la entrada de la cava queda en el borde del sector y la aurícula fuera.',
-      from: '  subxiphoid: { phi: 1.562, z: -47.8, yaw: -0.097, rock: 0.452, tilt: -0.056 },',
+      from: '  subxiphoid: { phi: 1.538, z: -47.8, yaw: -0.097, rock: 0.452, tilt: -0.078 },',
       to: '  subxiphoid: { phi: 1.65, z: -65, yaw: -0.037, rock: 0.063, tilt: -0.115 },',
       tests: ['src/validation/s0028Windows.test.ts'],
     },
