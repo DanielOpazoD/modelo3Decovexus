@@ -171,6 +171,8 @@ const VESSEL_LABEL: Record<VesselId, string> = {
   interlobarVein1: 'v. interlobar',
   interlobarVein2: 'v. interlobar',
   interlobarVein3: 'v. interlobar',
+  interlobarArteryLeft: 'art. interlobar izda.',
+  interlobarVeinLeft: 'v. interlobar izda.',
   celiacTrunk: 'tronco celíaco',
   splenicArtery: 'art. esplénica',
   sma: 'AMS',

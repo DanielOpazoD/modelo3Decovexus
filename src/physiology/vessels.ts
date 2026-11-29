@@ -28,8 +28,7 @@ export const VESSEL_IDS = [
   'pvLeftMedial',
   'hepaticArtery',
   'aorta',
-  // Riñones: arteria y vena renal de cada lado; interlobares solo en el derecho
-  // (sitio de medición del VExUS)
+  // Riñones: arteria y vena renal de cada lado, con las interlobares derechas del protocolo.
   'renalArteryRight',
   'renalVeinRight',
   'renalArteryLeft',
@@ -62,6 +61,8 @@ export const VESSEL_IDS = [
   'externalIliacVeinLeft',
   'portalSmv',
   'portalSplenic',
+  'interlobarArteryLeft',
+  'interlobarVeinLeft',
 ] as const;
 
 export type VesselId = (typeof VESSEL_IDS)[number];
@@ -142,6 +143,8 @@ export const VESSEL_META: Readonly<Record<VesselId, VesselMeta>> = {
   interlobarVein1: meta('interlobarVein'),
   interlobarVein2: meta('interlobarVein'),
   interlobarVein3: meta('interlobarVein'),
+  interlobarArteryLeft: meta('interlobarArtery'),
+  interlobarVeinLeft: meta('interlobarVein'),
   celiacTrunk: meta('visceralArtery'),
   splenicArtery: meta('visceralArtery'),
   sma: meta('visceralArtery'),

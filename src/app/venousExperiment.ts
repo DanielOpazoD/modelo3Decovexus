@@ -71,7 +71,7 @@ export class VenousExperiment {
     this.patient = venousExperimentPatient(parameters);
     const scene = new AnatomyScene(this.patient, undefined, person);
     this.anatomy = new AnatomyQuery(scene);
-    this.engine = new PhysiologyEngine(this.patient, scene.vesselAreas());
+    this.engine = new PhysiologyEngine(this.patient, scene.vesselAreas(), { hepaticEjection: person.identity.person === 's0028' });
   }
   get ready(): boolean {
     return this.remaining === 0;

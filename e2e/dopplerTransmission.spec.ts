@@ -26,6 +26,7 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
           let entered = false,
             bone = false,
             gas = false,
+            lung = false,
             doppler = 0,
             ambiguous = false;
           for (let row = 0; row < tr.samples; row++) {
@@ -48,6 +49,10 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
               doppler += 100;
               bone = true;
             }
+            if (Number(q.tissue) === 10 && !lung) {
+              doppler += 60; // pérdida de transmisión ida y vuelta al entrar en el pulmón aireado
+              lung = true;
+            }
             if (ambiguous || row % 4) continue;
             checked++;
             boneChecks += Number(bone);
@@ -69,5 +74,57 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
   expect(report.gasChecks, tag).toBeGreaterThan(30);
   expect(report.maxErrorDb, tag).toBeLessThan(0.01);
   expect(report.maxBError, tag).toBeLessThan(1e-6);
+  expect(errors).toEqual([]);
+});
+
+test('el pulmón corta ambos Doppler y la ventana se recupera al espirar en s0028', async ({ page }) => {
+  budget(240_000);
+  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
+  const phases = await page.evaluate(() => {
+    const hooks = window.__vexusTest!;
+    const sim = hooks.sim();
+    const vesselPoint: [number, number, number] = [-19.1166, -5.3655, -25.7314];
+    hooks.setCompound(false);
+    hooks.setPose({ phi: 3.584, z: -60.2, lift: 0, yaw: -0.164, rock: -0.078, tilt: -0.223 });
+    return ['Apnea esp', 'Apnea insp', 'Apnea esp'].map((phase) => {
+      const button = Array.from(document.querySelectorAll('button')).find((node) => node.textContent?.trim().startsWith(phase));
+      if (!button) throw new Error(`Mando ausente: ${phase}`);
+      button.click();
+      hooks.advance(4);
+      const { frame, transducer, sample } = sim;
+      const p = sim.anatomy.deformation.toWorld(vesselPoint, sample.resp).map((x, i) => x - frame.curvatureCenter[i]);
+      const along = (axis: readonly number[]) => axis.reduce((sum, x, i) => sum + x * p[i], 0);
+      const ax = along(frame.axial);
+      const lat = along(frame.lateral);
+      const theta = Math.atan2(lat, ax);
+      const r = Math.hypot(ax, lat) - transducer.curvatureRadius;
+      const at = (d: number) =>
+        sim.anatomy.classifyWorld(
+          frame.curvatureCenter.map(
+            (c, i) => c + (d + transducer.curvatureRadius) * (frame.axial[i] * Math.cos(theta) + frame.lateral[i] * Math.sin(theta)),
+          ) as [number, number, number],
+          sample,
+        );
+      let lung = 0;
+      for (let d = 1.25; d < r; d += 2.5) lung += Number(Number(at(d).tissue) === 10);
+      hooks.placeGateAt(theta, r);
+      const { color, pw } = hooks.gateTransmissionDb();
+      return { lung, vessel: at(r).vessel, color, pw };
+    });
+  });
+  const tag = JSON.stringify(phases);
+  expect(
+    phases.map((p) => p.vessel),
+    tag,
+  ).toEqual(['hvRight', 'hvRight', 'hvRight']);
+  expect(
+    phases.map((p) => p.lung > 0),
+    tag,
+  ).toEqual([false, true, false]);
+  // La pérdida debe afectar a la señal adquirida, aunque la posición de la puerta siga dentro de la luz.
+  for (const key of ['color', 'pw'] as const) {
+    expect(Math.min(phases[0][key], phases[2][key]), tag).toBeGreaterThan(-45);
+    expect(phases[1][key], tag).toBeLessThan(-85);
+  }
   expect(errors).toEqual([]);
 });

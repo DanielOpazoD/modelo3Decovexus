@@ -217,7 +217,8 @@ describe('registered abdomen: actual shipped acoustic data', () => {
     expect(wall).toBeGreaterThan(20);
     expect(bone).toBe(0);
     const ids = new Set(scene.vessels.map((v) => v.id));
-    for (const id of VESSEL_IDS) expect(ids.has(id), id).toBe(true);
+    // Las dos interlobares izquierdas pertenecen a s0028. El atlas histórico conserva su inventario completo.
+    expect([...ids].sort()).toEqual(VESSEL_IDS.filter((id) => id !== 'interlobarArteryLeft' && id !== 'interlobarVeinLeft').sort());
     expect(scene.vessels.length + scene.ducts.length).toBeLessThanOrEqual(128);
   });
   it('keeps all digestive regions, the pancreas behind the stomach and the bladder in the midline pelvis', () => {

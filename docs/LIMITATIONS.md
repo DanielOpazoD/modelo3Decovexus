@@ -8,12 +8,9 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 
 ## Anatomía y fisiología
 
-- **Solo el riñón derecho tiene vasos interlobares** (`no-left-interlobar-vessels`): el izquierdo
-  tiene arteria y vena renal pero no vasos intrarrenales; las 14 pirámides, el seno (con doce dedos entre las papilas) y
-  la pelvis son procedurales (decisiones 37, 43, 68 y 87), sin cálices diferenciados. La vena renal es un solo tubo que
-  nace en el borde medial del seno y resume las segmentarias que la forman en el hilio; dentro del seno solo hay las
-  interlobares derechas y el extremo de la arteria renal. Sin pirámides en la cara medial (el seno está desplazado hacia
-  el hilio y allí el parénquima no deja sitio).
+- **Red interlobar izquierda parcial** (`limited-left-interlobar-network`): s0028 incorpora un par adquirible
+  por la esplenorrenal (decisión 486). Las demás ramas izquierdas y los cálices diferenciados quedan fuera del
+  modelo. En las personas anteriores se conservan solo las interlobares derechas.
 - **La pared abdominal queda en la mitad baja de lo real** (`near-field-partial-compensation`, decisiones 308 y 310): con +8 dB nominales y su textura, la franja de 3–25 mm queda en 0,92–1,03 veces el hígado, frente a 0,80–1,65 en seis ecografías reales. Dos metas de la decisión 62 quedan relajadas: `lineSaturated` ≤ 3,5 % (308, por el propietario) y `fatToLiver` ≤ 0,92 (0,72 en la 308, por el propietario; 0,92 en la 310, declarado para que pueda revertirlo). Las líneas siguen siendo más regulares que en una pared real, sobre todo cerca de la piel.
 - **La frontera de clasificación del riñón no descuenta los tubos ni la compresión** (`kidney-boundary-ignores-tubes`, decisión 305): una interlobar o su pared pueden estar dentro de la distancia declarada a la frontera, y la guarda de la elevación puede reutilizar el tejido del centro junto a ellas; es anterior y vale para todos los órganos. Esa distancia se mide en material: con la compresión de la sonda, fuera del plano central, hay un testigo de seno a corteza a 0,90 × la frontera, que no activa la guarda. En material, entre las regiones del riñón, 0 cruces en 1,6 millones de ensayos; solo la pelvis tiene una cota demostrada, y el 0,75 sale de una medida. Dentro de la pelvis la frontera no pasa de 0,9 mm, así que las comprobaciones CPU/GPU que exigen ≥ 1 mm ya no miran ese tejido.
 - **La médula es menor que la real** (`renal-medulla-atlas-thin`, decisiones 305 y 309): con el atlas, el 8–9 % del parénquima en volumen y el 12–13 % en el plano de la ventana, sin él el 8,6 %, frente al 28–35 % (Liefke 2022, Radiology 1983). En 45 mm de grosor, con 7 de corteza y un seno de 13, solo quedan unos 7 mm de médula: no se adelgaza más la corteza ni se engorda más el riñón para acercar el número.
@@ -138,15 +135,16 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **Columna segmentada con arco posterior provisional** (`vertebra-continuous-geometry`, identificador histórico; decisiones 103 y 108): los cuerpos tienen sección elíptica y segmentación craneocaudal con discos intervertebrales. La cortical de cuerpos y platillos depende de la incidencia y su normal deriva del mismo campo CPU/GLSL. El arco posterior sigue siendo una caja continua sin canal, pedículos ni apófisis anatómicas individualizadas; aporta oclusión pero no eco cortical propio. La separación retrohepática usa una envolvente continua para no transmitir los surcos discales al hígado. Dimensiones, rugosidad y respuesta acústica siguen estimadas; no están calibradas contra clips vertebrales. La sombra conserva el modelo óseo opaco previo (100 dB de entrada), sin corteza/esponjosa ni señales RF intravertebrales. No permite entrenamiento de punción neuraxial ni evaluación de densidad ósea.
 
 - **La velocidad radial de pared aórtica no entra en Doppler** (`aorta-wall-velocity-not-in-doppler`, decisión 314): la luz pulsa en B/M y su área corrige la velocidad axial por Q/A, pero `tissueVelocity` conserva solo la respiración. No hay Doppler tisular radial ni clutter por esa expansión. Las ramas arteriales mantienen calibre fijo. La amplitud nominal de 1,6 mm sobre 20 mm es una extrapolación propia, no una calibración clínica. El navegador 3D tampoco late: es un mapa espacial.
-- **El índice de resistencia arterial es fijo** (`fixed-arterial-resistive-index`): el pulso arterial
-  es multiplicativo y el mismo en todos los casos, así que el IR renal (0,60 en el Doppler, 0,53 en la red; decisión 297) y el hepático
-  (0,63) no cambian entre casos; además el pulso sube 130–170 ms antes de la R: la última muestra antes de la R no es el mínimo del ciclo y da un IR menor. Medir el IR hoy no
-  enseñaría nada.
+- **La resistencia arterial regional es simplificada** (`fixed-arterial-resistive-index`): el IR renal
+  sigue determinado por el pulso común (≈0,60 en Doppler y ≈0,53 en la red, decisión 297), que empieza a subir antes
+  de la R. En s0028 la hepática acelera tras la apertura aórtica (decisión 485) y varía con el llenado previo,
+  pero su lecho vascular y sus constantes de pulso no se ajustan individualmente. El IR simulado no representa
+  un diagnóstico vascular.
 - **En FA la amplitud de las ondas no depende del ciclo previo** (`af-waves-ignore-preceding-cycle`, decisiones 420 y 442): la
   sístole sigue al RR previo, la R siguiente recorta la D y apaga el descenso y, y el ventrículo expulsa menos tras un ciclo
-  corto, pero las amplitudes de la AD y del pulso arterial son las mismas tras una pausa que tras un ciclo corto (sin
-  Frank-Starling latido a latido). En apnea ningún grupo de cuatro latidos da S > D; la medición se compara con la verdad de
-  sus propios latidos.
+  corto, pero las amplitudes de la AD y del pulso arterial común son las mismas tras una pausa que tras un ciclo corto. La
+  excepción en s0028 es la entrada hepática, cuya amplitud escala con el RR previo (485). En apnea ningún grupo de cuatro latidos
+  da S > D; la medición se compara con la verdad de sus propios latidos.
 - **Presión perivascular hepática uniforme** (`hepatic-perivascular-pressure-proxy`, decisión 451): la PIA aproxima la presión
   exterior de todas las suprahepáticas. El área residual y la distensibilidad son extrapolaciones. Queda por medir la presión
   local y la forma de la sección bajo compresión en distintos tramos.
@@ -485,10 +483,6 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   ve como el espejo del diafragma de la decisión 57 (en la CPU, 5–7 líneas en la intercostal y 24–36 en la
   subxifoidea, de refilón): allí no hay línea pleural ni neblina, sino lo de antes. Quitar la huella de
   `lungCurtainEdgeMm` lo resolvería cambiando esas ventanas; queda para el dueño.
-- **El Doppler atraviesa la cortina** (`curtain-doppler-through-lung`, decisión 61): el color y el PW
-  cruzan la lámina de pulmón en línea recta con la atenuación del gas de la CPU (60 dB/cm: ~18 dB en sus
-  3 mm), como el modelo de la puerta; un pulmón aireado real no deja pasar nada. Antes el color de detrás
-  de la cortina usaba la transmisión del camino reflejado, sin pérdida.
 - **Sin composición espacial bajo la cortina** (`compound-off-under-curtain`, decisión 61): bajo la pleura
   de la cortina la pasada K da a las miradas dirigidas el peso 1 − fAir de la mirada 0 (0 en la cortina
   entera, sin costura en el borde blando): cada mirada reverbera a múltiplos de su propio camino y la media
@@ -508,10 +502,11 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   y no una línea dedicada a ~1 kHz como un equipo. Basta para la VCI y la respiración; no resuelve el movimiento de
   una válvula ni el latido fino de una pared.
 - **De frente, el eco de la pared de enfrente estrecha la luz de la VCI en el modo M** (`m-mode-lumen-blooming`,
-  decisión 80): con la línea M casi perpendicular a la VCI (≥ 84°) el eco especular de la pared posterior, máximo de
-  frente, se come 1–1,5 mm de la luz en la presentación logarítmica y la colapsabilidad medida de borde interno a
-  borde interno sale ~6 puntos por encima de la verdad del motor en el sano (37 frente a 31 %); con la línea
-  2 cm por debajo de la desembocadura de las suprahepáticas (~80°), no se sostiene una garantía de ±2 puntos.
+  decisiones 80 y 484): con la línea M casi perpendicular a la VCI (≥ 84°) el eco especular de la pared posterior,
+  máximo de frente, se come alrededor de 1 mm de la luz en la presentación logarítmica. En s0028, el eco basado
+  en la impedancia redujo el brillo intraluminal. El sesgo residual en la colapsabilidad depende de cómo se
+  identifiquen los bordes y los extremos. En el modelo previo, con la línea 2 cm por debajo de la
+  desembocadura de las suprahepáticas (~80°), tampoco se sostiene una garantía de ±2 puntos.
   En la CI de `a3a5b1a` la envolvente dio 27,90 % frente a 30,42 % del motor; redondear por separado los cuatro
   clics a píxeles CSS enteros redujo la medida a 25 %. La prueba separa ahora transformación de coordenadas,
   redondeo de presentación y error físico de la envolvente (límite de software ±5 puntos, no precisión clínica

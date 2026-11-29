@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { Tissue, attenuationDbPerCm } from '../anatomy/tissues';
 import { dopplerTransmission } from '../ultrasound/dopplerTransmission';
-import { BONE_ENTRY_DB, GAS_DB_PER_CM, rayAttenuationDb, rayFixedAttenuationDb } from '../ultrasound/transmission';
+import { BONE_ENTRY_DB, GAS_DB_PER_CM, rayAttenuationDb, rayFixedAttenuationDb, rayTransmission } from '../ultrasound/transmission';
 
 describe('Doppler frequency conversion preserves fixed acoustic barriers', () => {
+  it('charges pleural transmission once along the direct PW ray, even at the thin edge of the lung', () => {
+    const stepMm = 0.5;
+    const fMHz = 2.5;
+    const path = [Tissue.Muscle, Tissue.Lung, Tissue.Liver, Tissue.Lung, Tissue.Blood];
+    const beforeLung = path.slice(0, 1);
+    expect(rayTransmission(beforeLung, stepMm, fMHz)).toBeCloseTo(10 ** (-rayAttenuationDb(beforeLung, stepMm, fMHz) / 20), 12);
+    expect(-20 * Math.log10(rayTransmission(path, stepMm, fMHz)) - rayAttenuationDb(path, stepMm, fMHz)).toBeCloseTo(60, 10);
+    expect(rayTransmission(path, stepMm, fMHz)).toBeLessThan(0.001);
+  });
   it('agrees with a direct PW integration at Doppler frequency through layered tissues', () => {
     const soft = [Tissue.Air, Tissue.Air, Tissue.VesselWallPortal, Tissue.VesselWallThin, Tissue.Liver, Tissue.Liver];
     for (const tissues of [

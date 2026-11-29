@@ -1,9 +1,36 @@
-import { S0028_RENAL_CODES, S0028_RENAL_NEXT } from '../../src/anatomy/people/s0028/solids';
+import { writeFileSync } from 'node:fs';
+import { S0028_RENAL_CODES, S0028_RENAL_NEXT, S0028_RENAL_PAIR_TOKENS } from '../../src/anatomy/people/s0028/solids';
 import { base62 } from './s0028Base62';
 
-/** El formato, para la cabecera del módulo generado `src/anatomy/s0028RenalInteriorRuns.ts`. */
-export const S0028_RENAL_RUNS_FORMAT =
-  'Tramos de cada caja (xyz, z rápida) en base 62 (0-9, A-Z, a-z): la primera cifra da la etiqueta (U, corteza, médula, seno graso, colector, seno sin subclasificar) por su orden tras la del tramo anterior y la longitud, y una o tres cifras más los tramos largos (s0028RenalRunCodes).';
+/** El diccionario sustituye pares repetidos después de la RLE, sin cambiar sus tramos. */
+function compactPairs(runs: string): string {
+  const original = runs;
+  let dictionary = '';
+  for (const token of S0028_RENAL_PAIR_TOKENS) {
+    const counts = new Map<string, number>();
+    for (let i = 1; i < runs.length; i++) {
+      const pair = runs.slice(i - 1, i + 1);
+      counts.set(pair, (counts.get(pair) ?? 0) + 1);
+    }
+    let best = '';
+    let maximum = 2;
+    for (const [pair, count] of counts) {
+      if (count <= maximum) continue;
+      best = pair;
+      maximum = count;
+    }
+    if (!best) break;
+    const next = runs.replaceAll(best, token);
+    if (runs.length - next.length <= 2) break;
+    dictionary += best;
+    runs = next;
+  }
+  return runs.length + dictionary.length + 2 < original.length ? '~' + dictionary + '~' + runs : original;
+}
+
+export function writeS0028RenalRuns(boxes: readonly string[]): void {
+  writeFileSync('src/anatomy/s0028RenalInteriorRuns.json', JSON.stringify(boxes, null, 2) + '\n');
+}
 
 /**
  * Tramos de una caja del interior renal de s0028 a partir de su código por vóxel (xyz, z rápida), en el formato que lee
@@ -27,5 +54,5 @@ export function encodeS0028RenalRuns(codes: ArrayLike<number>): string {
     else runs += base62(57 + rank, 1) + base62(n - short - 63, 3);
     previous = label;
   }
-  return runs;
+  return compactPairs(runs);
 }

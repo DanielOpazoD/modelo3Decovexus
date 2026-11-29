@@ -13109,3 +13109,38 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Descartar composición y persistencia cuando la separación estimada al fondo supere dos muestras axiales B. Se mide desde el primer plano de la historia, incluso con movimientos graduales. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Se abre una época nueva para el cine. Si se reconstruye la historia al redimensionar un cine congelado, se toma el plano de su cuadro.
 **Verificación.** Tres regresiones fallan con la historia anterior. El regreso a 0° se reabre desde el primer cuadro del barrido original en Metal.
+
+## 482. Las columnas corticales separan las pirámides derechas al abanicar
+
+**Contexto.** 6.557 de los 6.560 vóxeles medulares del rótulo derecho formaban un solo bloque. Una primera separación produjo un cambio visual tenue.
+**Decisión.** Reconstruir ocho pirámides desde los núcleos del rótulo, estrechas hacia el seno, con corteza entre ellas. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Cambian 4.958 vóxeles del parénquima derecho en el mismo recurso TS/GLSL; seno, colector y cápsula conservan sus códigos.
+**Verificación.** Dos columnas fallan con el rótulo anterior. Barrido hepatorrenal de 25 pares en Metal y contraste con la [ecografía longitudinal de Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
+
+## 483. El pulmón aireado corta el Doppler directo
+
+**Contexto.** Al inspirar, la misma suprahepática podía seguir mostrando flujo. La puerta solo pagaba el espesor del gas y Color podía heredar el camino reflejado de B.
+**Decisión.** Sumar 60 dB ida y vuelta una sola vez al entrar en pulmón aireado, por la diferencia de impedancia tejido–aire. PW usa el rayo directo; Color reconoce el primer pulmón en A2. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El modo B puede mostrar sombra y espejo. El ruido electrónico permanece y los bordes dependen de las muestras del haz.
+**Verificación.** Rayo fino en CPU y espiración–inspiración–espiración sobre la misma suprahepática derecha (s0028), contrastadas con el [signo de la cortina en vídeo](https://pmc.ncbi.nlm.nih.gov/articles/PMC11994715/).
+
+## 484. El eco de la luz de la cava sigue al salto de impedancia
+
+**Contexto.** Con la M a 87,7° en s0028, el halo de las paredes estrecha la luz. Aumentar la rugosidad llegaba a borrar la pared anterior.
+**Decisión.** Usar el salto pared–sangre en la luz de la cava y retirar el suelo de colágeno. Una rugosidad de 0,01 mm conserva el eco de la pared lateral curva. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** B y M reciben el mismo eco. En la pared lisa se conserva la componente coherente y cae la dispersión fina.
+**Verificación.** A igual ganancia y línea, el gris mediano a 0,4–1,5 mm dentro de la pared posterior baja de 66 a 58/255. Pasa el contraste lateral original. Queda sesgo de colapsabilidad.
+
+## 485. La arteria hepática acelera tras la eyección ventricular
+
+**Contexto.** El pulso gaussiano ya aceleraba antes de la R. En el PW sano, la subida precedía a la R unos 20 ms en la toma de la tríada.
+**Decisión.** En s0028, alimentar la rama hepática de la red con dos constantes (26 y 175 ms) desde la apertura aórtica más 17 ms de tránsito. Centrarla con su media causal. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El mismo caudal entra al hígado y se adquiere en Color, PW y audio. La diástole lleva flujo anterógrado y la amplitud sigue al RR previo. El atlas anterior conserva su calibración renal.
+**Verificación.** En la toma pareada el inicio espectral sano pasa de −20 a +75 ms de la R; el pico queda en 91 cm/s. Caudales medios y reparto conservados en pruebas. [Doppler hepático en voluntarios](https://pubmed.ncbi.nlm.nih.gov/8935372/).
+
+## 486. La esplenorrenal de s0028 permite adquirir un par interlobar izquierdo
+
+**Contexto.** El seno izquierdo se veía en B, pero al poner la puerta sobre el par esperado no se adquiría flujo intrarrenal.
+**Decisión.** Añadir una arteria y una vena en una columna cortical del TAC, con raíces en sus vasos izquierdos y caudales del lecho renal. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Las madres nuevas preceden a los alias en el corte. El par agrega 2 tubos y 10 nodos. La RLE de ambos rótulos usa sustitución de pares sin pérdida y recupera 1.647 bytes de datos.
+**Verificación.** En la pose habitual se adquieren direcciones opuestas en Color y PW; los rótulos reconstruidos conservan sus dos huellas independientes. [Adquisición clínica del par interlobar](https://doi.org/10.1186/s13054-023-04557-9).

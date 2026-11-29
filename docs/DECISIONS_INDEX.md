@@ -485,3 +485,8 @@ Generado por `npm run docs:index` — no editar a mano.
 | [479](DECISIONS.md#L13089) | La arteria hepática se distingue del colédoco al abanicar | vigente |
 | [480](DECISIONS.md#L13097) | La luz portal atraviesa la bifurcación en la ventana subcostal | vigente |
 | [481](DECISIONS.md#L13105) | El primer cuadro al recuperar el plano se forma con ecos de ese plano | vigente |
+| [482](DECISIONS.md#L13113) | Las columnas corticales separan las pirámides derechas al abanicar | vigente |
+| [483](DECISIONS.md#L13120) | El pulmón aireado corta el Doppler directo | vigente |
+| [484](DECISIONS.md#L13127) | El eco de la luz de la cava sigue al salto de impedancia | vigente |
+| [485](DECISIONS.md#L13134) | La arteria hepática acelera tras la eyección ventricular | vigente |
+| [486](DECISIONS.md#L13141) | La esplenorrenal de s0028 permite adquirir un par interlobar izquierdo | vigente |

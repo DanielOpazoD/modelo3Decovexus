@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-11-29 sobre main `ea0b8fb`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-11-29 sobre main `7596997`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -71,8 +71,8 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
   El contacto hepático reconstruido conserva su rampa respiratoria y el apoyo de la toma renal oblicua (473–474, 476).
 - Dos dueños independientes en un punto son conflicto: U, conservados en `solids`, sin precedencia (decisión 321). El
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
-- El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341) y 16 pares de interlobares (402);
-  seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
+- El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341), 16 pares interlobares (402) y ocho pirámides estimadas (482). Un par izquierdo conecta una columna cortical con el hilio (486).
+  Seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
 - El perfil retrohepático reaparece entre los sitios de medida (464). La subxifoidea incluye más aurícula junto a la cava (471).
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).
   Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto.
@@ -84,7 +84,7 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `ea0b8fb` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `7596997` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |

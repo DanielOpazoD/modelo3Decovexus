@@ -63,6 +63,8 @@ float transLerp(sampler2D t, int ch, int line, float r) {
 }
 `;
 export const GAS_DB_PER_CM = 60;
+/** Paso tejido–aire–tejido en la ida y vuelta directa (≈60 dB para Z de 1,5 y 0,0004 MRayl). */
+export const LUNG_DOPPLER_ENTRY_DB = 60;
 /** Pérdida del espejo diafragmático (dB ida y vuelta): la del segmento del espejo en A1. */
 export const MIRROR_DB = 0.5;
 
@@ -71,13 +73,10 @@ export const MIRROR_DB = 0.5;
  * pasada A en GLSL (`FRAG_TRANSMISSION`): el gel previo a la piel no atenúa; el gas
  * atenúa 60 dB/cm y no suma absorción; el hueso cobra `BONE_ENTRY_DB` una sola vez al entrar
  * más su absorción por paso; el resto, 2·α(f)·paso.
- * La usan la puerta PW (transmisión hasta la muestra) y sus pruebas; el shader la
- * reproduce. Única diferencia deliberada: la pasada A refleja el rayo en el primer
- * pulmón del tórax (espejo diafragmático, en el cruce exacto: `mirrorCrossing`) y sigue; la puerta
- * PW no sigue rayos reflejados. El pulmón de la cortina (decisión 61) no refleja: el rayo sigue recto
- * y paga su gas, como aquí.
+ * B refleja el rayo en el primer pulmón del tórax (decisión 57). La puerta PW
+ * sigue recta y añade la pérdida de entrada en pulmón aireado.
  */
-export function rayAttenuationDb(tissues: Iterable<Tissue>, stepMm: number, fMHz: number): number {
+export function rayAttenuationDb(tissues: Iterable<Tissue>, stepMm: number, fMHz: number, lungDb = 0): number {
   let db = 0;
   let entered = false;
   let boneEntered = false;
@@ -87,6 +86,10 @@ export function rayAttenuationDb(tissues: Iterable<Tissue>, stepMm: number, fMHz
     const props = TISSUES[t];
     if (props.gas) {
       db += GAS_DB_PER_CM * (stepMm / 10);
+      if (t === Tissue.Lung) {
+        db += lungDb;
+        lungDb = 0;
+      }
       continue;
     }
     if (props.bone && !boneEntered) {
@@ -340,9 +343,9 @@ export function lumenExcessPerMm(t: Tissue): number {
  */
 export const lumenExcessGlsl = (t: string): string =>
   `(${t} == T_BLOOD ? ${glslFloat(lumenExcessPerMm(Tissue.Blood))} : (${t} == T_FLUID || ${t} == T_COLONIC_CONTENTS || ${t} == T_GASTRIC_CONTENTS) ? ${glslFloat(lumenExcessPerMm(Tissue.Fluid))} : 0.0)`;
-/** Transmisión de amplitud ida y vuelta (0–1) correspondiente a `rayAttenuationDb`. */
+/** Transmisión de amplitud ida y vuelta (0–1) por el camino directo Doppler. */
 export function rayTransmission(tissues: Iterable<Tissue>, stepMm: number, fMHz: number): number {
-  return Math.pow(10, -rayAttenuationDb(tissues, stepMm, fMHz) / 20);
+  return Math.pow(10, -rayAttenuationDb(tissues, stepMm, fMHz, LUNG_DOPPLER_ENTRY_DB) / 20);
 }
 
 // ——— Gemelos de A2 sobre la rejilla de segmentos (decisión 54) y su versión dirigida (decisión 58) ———

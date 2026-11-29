@@ -536,6 +536,8 @@ export class AnatomyScene {
       const r = v.refRadius;
       out[v.id] = Math.PI * r * r * v.tube.apScale;
     }
+    out.interlobarArteryLeft ??= out.interlobarArtery1;
+    out.interlobarVeinLeft ??= out.interlobarVein1;
     return out;
   }
 

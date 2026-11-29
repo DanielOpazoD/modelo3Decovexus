@@ -546,6 +546,14 @@ en el marco de cada máscara renal (centroide, eje principal, muesca hiliar): qu
 pirámides ni las columnas del rótulo del TAC. La arteria esplénica, sin máscara, acompaña a la vena esplénica de la persona a 5 mm.
 Todo ello es [EXTRAPOLACIÓN PROPIA]. No es validación clínica.
 
+Desde la decisión 482, los núcleos del rótulo derecho sirven de base a ocho pirámides estimadas,
+talladas con el vértice hacia el seno. Se idealiza la distinción entre médula y columnas corticales
+dentro del parénquima de s0028. El TAC de partida no individualiza las pirámides.
+
+La decisión 486 coloca un par izquierdo en una columna de corteza y lo conecta a los extremos de la
+arteria y la vena del hilio. Diámetros y caudales se escalan con las interlobares derechas y el modelo
+reparte el lecho renal por igual entre ambos lados. Se conserva el plano de la ventana esplenorrenal.
+
 ### s0028: aspecto de la grasa del TAC (351)
 
 El TAC dice dónde hay grasa, no cómo se ve. En s0028 la grasa de dentro de la cavidad lleva el material ecogénico de la grasa

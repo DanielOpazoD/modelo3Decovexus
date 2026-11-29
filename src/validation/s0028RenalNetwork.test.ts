@@ -9,6 +9,7 @@ import { HEPATIC_TUBE_CEILING, SCENE_TUBE_CAPACITY } from '../anatomy/tubeCapaci
 import { VenousSpectralAcquisition } from '../app/venousSpectral';
 import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
+import { dot, length, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
 import { VESSEL_META } from '../physiology/vessels';
 import { probeContact } from '../probe/contact';
@@ -26,6 +27,34 @@ beforeAll(() => {
 }, 60_000);
 
 const dist = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+it('la esplenorrenal adquiere sangre en un par propio que une seno y corteza con flujos opuestos', () => {
+  const { scene, anatomy, sample } = person;
+  const sp = startPointsFor(scene.torso, scene.identity).find((s) => s.id === 'splenorenal')!;
+  const contact = probeContact({ ...sp, lift: 0, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 }, CONVEX_C35, scene.torso);
+  anatomy.setProbeCompression(contact);
+  const velocities: Vec3[] = [];
+  for (const [id, root, theta, r] of [
+    ['interlobarArteryLeft', 'renalArteryLeft', -0.1933, 75.7],
+    ['interlobarVeinLeft', 'renalVeinLeft', -0.2135, 76.2],
+  ] as const) {
+    const parent = scene.vesselById.get(root)!;
+    const branch = scene.vesselById.get(id);
+    expect(branch, id).toBeDefined();
+    const isVein = root === 'renalVeinLeft';
+    expect((isVein ? branch!.tube.nodes.at(-1)! : branch!.tube.nodes[0]).p).toEqual(
+      (isVein ? parent.tube.nodes[0] : parent.tube.nodes.at(-1)!).p,
+    );
+    const p = pointOnLine(contact.frame, CONVEX_C35, theta, r);
+    const observed = anatomy.classifyWorld(p, sample);
+    expect(observed.tissue, id).toBe(Tissue.Blood);
+    expect(observed.vessel).toBe(id);
+    expect(observed.boundaryDistance).toBeGreaterThan(0.5);
+    expect(observed.bloodVelocity).toBeDefined();
+    velocities.push(observed.bloodVelocity!);
+  }
+  expect(dot(velocities[0], velocities[1]) / (length(velocities[0]) * length(velocities[1]))).toBeLessThan(-0.8);
+});
 
 it('cada arteria va pegada a su vena (una pared en común) y las dos en el sentido de su flujo', () => {
   const k = person.scene.kidneyRight;

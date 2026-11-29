@@ -69,6 +69,7 @@ export const S0028_RENAL_CODES: readonly number[] = [0, 9, 10, 3, 4, 13];
  * menos frecuente en este TAC; las cinco últimas, al empezar una caja.
  */
 export const S0028_RENAL_NEXT = '13542025431543054120352103124001234';
+export const S0028_RENAL_PAIR_TOKENS = '!#$%&()*+,-./:;<=>?@[]^_{}|';
 /**
  * Código por vóxel (xyz, z rápida) de los tramos de una caja del interior renal. La primera cifra en base 62 de un tramo da su
  * etiqueta, por su orden en `S0028_RENAL_NEXT` tras la del tramo anterior, y su longitud: 0–40, la primera etiqueta de 1 a 41
@@ -76,6 +77,15 @@ export const S0028_RENAL_NEXT = '13542025431543054120352103124001234';
  * 57–61, con 63 o más (las tres siguientes). Las escribe `tools/anatomy/s0028RenalRuns.ts`.
  */
 export function s0028RenalRunCodes(runs: string, voxels: number): Uint8Array {
+  if (runs.startsWith('~')) {
+    const end = runs.indexOf('~', 1);
+    const count = (end - 1) / 2;
+    if (!Number.isInteger(count) || count < 1 || count > S0028_RENAL_PAIR_TOKENS.length)
+      throw new Error('Diccionario de tramos renales s0028 inválido');
+    const pairs = runs.slice(1, end);
+    runs = runs.slice(end + 1);
+    for (let i = count - 1; i >= 0; i--) runs = runs.replaceAll(S0028_RENAL_PAIR_TOKENS[i], pairs.slice(2 * i, 2 * i + 2));
+  }
   const codes = new Uint8Array(voxels);
   let at = 0,
     i = 0,

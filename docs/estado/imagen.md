@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-29 sobre main `ea0b8fb`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-29 sobre main `7596997`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `ea0b8fb` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `7596997` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -87,9 +87,9 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 
 ## Ventanas
 
-En s0028, la hepatorrenal despeja ambos polos (466–467), recompone el contacto pared–hígado (473–474) y conserva el arco renal al abanicar (477). La esplenorrenal reduce la sombra sobre el riñón izquierdo (468).
-Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470).
-En la portal subcostal, el antro se ve poco distendido (478), la arteria propia se diferencia del colédoco al abanicar (479) y la luz de la porta se ve continua al recuperar su plano (480–481). Las otras poses se documentan en 335 y 336. [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
+La hepatorrenal de s0028 despeja ambos polos (466–467) y conserva el contacto pared–hígado y el arco renal al abanicar (473–474, 477). Las columnas separan las pirámides derechas (482). La esplenorrenal reduce la sombra (468) y permite adquirir el par izquierdo en Color y PW (486).
+Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484).
+En la portal subcostal se ve un antro poco distendido (478), la porta continua al recuperar su plano (480–481) y una arteria propia distinta del colédoco (479) que acelera tras la eyección (485). [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
 
 ## Rejilla vascular nativa (decisión338)
 

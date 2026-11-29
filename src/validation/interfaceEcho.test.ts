@@ -12,7 +12,7 @@ import { personShader } from '../anatomy/gpu/personShader';
 import { RETRO_FAT, quadratusSdf, retroFatSdf } from '../anatomy/organs/retroperitoneum';
 import { S0028_BUNDLE } from '../anatomy/people/s0028/descriptor';
 import { sdDiaphragm } from '../anatomy/primitives';
-import { DIAPHRAGM_THICKNESS_MM, TISSUES, Tissue } from '../anatomy/tissues';
+import { DIAPHRAGM_THICKNESS_MM, TISSUES, Tissue, reflectionCoefficient } from '../anatomy/tissues';
 import { NORMAL_ADULT } from '../cases';
 import { ABDOMINAL_VESSEL_RADII, VESSEL_IDS, VESSEL_META } from '../physiology/vessels';
 import { CONVEX_C35 } from '../probe/probe';
@@ -82,7 +82,7 @@ describe('Tabla de caras de interfaz', () => {
     expect(interfaceReflectivity(Interface.Pleura)).toBeCloseTo(0.9995, 4);
     // el salto de impedancia de pared/sangre (0,016) y cápsula/músculo (0,006) queda bajo el suelo
     expect(interfaceReflectivity(Interface.VeinLumen)).toBe(0.025);
-    expect(interfaceReflectivity(Interface.IvcLumen)).toBe(0.025);
+    expect(interfaceReflectivity(Interface.IvcLumen)).toBe(Math.abs(reflectionCoefficient(Tissue.VesselWallThin, Tissue.Blood)));
     expect(interfaceReflectivity(Interface.PortalLumen)).toBe(0.15);
     expect(interfaceReflectivity(Interface.ArteryLumen)).toBe(0.04);
     expect(interfaceReflectivity(Interface.LiverCapsule)).toBe(0.03);
@@ -118,7 +118,9 @@ describe('Tabla de caras de interfaz', () => {
       seen.add(v.id);
     }
     // todos los vasos del modelo tienen tubo en la escena (y por tanto cara)
-    for (const id of VESSEL_IDS) if (!(id in ABDOMINAL_VESSEL_RADII)) expect(seen.has(id), id).toBe(true);
+    for (const id of VESSEL_IDS)
+      if (!(id in ABDOMINAL_VESSEL_RADII) && id !== 'interlobarArteryLeft' && id !== 'interlobarVeinLeft')
+        expect(seen.has(id), id).toBe(true); // las interlobares izquierdas viven en la escena s0028
     expect(interfaceOfVessel('ivcSupra', Tissue.VesselWallThin)).toBe(Interface.IvcLumen);
     expect(interfaceOfVessel('aorta', Tissue.ArteryWall)).toBe(Interface.ArteryLumen);
   });

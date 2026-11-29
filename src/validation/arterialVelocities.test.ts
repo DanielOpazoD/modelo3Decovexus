@@ -103,6 +103,26 @@ describe('arterias del adulto sano frente a valores publicados', () => {
     }
   });
 
+  it('la hepática acelera después de la apertura aórtica y conserva flujo diastólico anterógrado', () => {
+    const e = new PhysiologyEngine({ ...patient, rrVariability: 0 }, areas, { hepaticEjection: true });
+    while (e.clock.t < 8) e.step();
+    const beat = e.rhythm.beatsBetween(6, 8)[0];
+    const cycle = e.samples.filter((s) => s.t >= beat.tR && s.t < beat.tR + beat.rr);
+    const speeds = cycle.map((s) => s.velocities.hepaticArtery);
+    const peak = Math.max(...speeds);
+    const endDiastolic = speeds.at(-1)!;
+    const beforeEjection = cycle.filter((s) => s.t < beat.tR + 0.05).map((s) => s.velocities.hepaticArtery);
+    expect(Math.max(...beforeEjection) - beforeEjection[0]).toBeLessThan(0.01 * (peak - endDiastolic));
+    const onset = cycle[speeds.findIndex((v) => v >= endDiastolic + 0.1 * (peak - endDiastolic))].t - beat.tR;
+    const timeToPeak = cycle[speeds.indexOf(peak)].t - beat.tR;
+    expect(onset).toBeGreaterThan(0.05);
+    expect(onset).toBeLessThan(0.095);
+    expect(timeToPeak - onset).toBeGreaterThan(0.035);
+    expect(timeToPeak - onset).toBeLessThan(0.08);
+    expect(endDiastolic / peak).toBeGreaterThan(0.25);
+    expect(endDiastolic / peak).toBeLessThan(0.55);
+  });
+
   // con el pulso centrado en su media; antes, sin centrar, se separaba hasta un 1,5 % y la cota era ±2 %
   it.each([50, 120])('el Doppler renal conserva el caudal medio de la red a %i lpm, a ±0,5 %%', (heartRateBpm) => {
     const e = new PhysiologyEngine({ ...patient, heartRateBpm }, areas);
