@@ -4,7 +4,8 @@ import { wallArc, wallDepths } from '../src/anatomy/organs/wall';
 import type { Vec3 } from '../src/core/vec3';
 import { FIRST_WALL_INTERFACE, LAST_WALL_INTERFACE } from '../src/anatomy/interfaces';
 import { SCENE_UNIFORMS } from '../src/anatomy/gpu/sceneUniforms';
-import { ANATOMY_GLSL } from '../src/anatomy/gpu/anatomy.glsl';
+import { ANATOMY_GLSL, SCENE_TEX_W } from '../src/anatomy/gpu/anatomy.glsl';
+import { bodyCoefficients } from '../src/anatomy/referenceBody';
 import { SPECKLE_TISSUE_GLSL } from '../src/ultrasound/speckleField';
 import { WALL_TEXTURE_GLSL } from '../src/ultrasound/wallTexture';
 import { bootWithoutErrors, budget, checkAfterEach, withinFrames } from './support';
@@ -62,9 +63,16 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     await page.locator('#freeze').click();
     const torso = await page.evaluate(() => {
       const t = window.__vexusTest!.sim().scene.torso;
-      return { ...t, profile: Array.from(t.profile!) };
+      if (!t.profile) throw new Error('Falta el perfil corporal para el oráculo de pared');
+      return { ...t, profile: Array.from(t.profile) };
     });
-    const t: Torso = { ...torso, profile: Float32Array.from(torso.profile) };
+    const profile = Float32Array.from(torso.profile);
+    const t: Torso = { ...torso, profile };
+    // El oráculo usa la pared procedural. Genera su propia tabla del perfil, ya que s0028 usa esa unidad para la EDT.
+    const coefficients = bodyCoefficients(profile);
+    const bodyHeight = Math.ceil(coefficients.length / (SCENE_TEX_W * 4));
+    const bodyData = new Float32Array(SCENE_TEX_W * bodyHeight * 4);
+    bodyData.set(coefficients);
     const points: number[] = [];
     for (const z of [-150, -100, -25, 25])
       for (let angle = 0; angle < 32; angle++) {
@@ -86,12 +94,10 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
         faceArcs.push(wallArc([t.a * Math.sin(angle), t.b * Math.cos(angle) + (t.y0 ?? 0), z], t));
       }
     const result = await page.evaluate(
-      ({ source, points, schema, muscleCount, faceArcs }) => {
+      ({ source, points, schema, muscleCount, faceArcs, bodyData, bodyWidth, bodyHeight }) => {
         const sim = window.__vexusTest!.sim(),
           r = sim.renderer,
           gl = r.gl;
-        const body: unknown = Reflect.get(r, 'bodyTex');
-        if (!(body instanceof WebGLTexture)) throw new Error('Acquired body coefficient texture unavailable');
         const values = Reflect.get(r, 'sceneValues') as Array<{ spec: { name: string; type: string }; data: Float32Array }>;
         if (values?.length !== schema.length) throw new Error('Acquired anatomy uniform schema differs');
         const previous = {
@@ -143,12 +149,12 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
             packed.set(points.slice(3 * i, 3 * i + 3), 4 * i);
             if (i >= muscleCount) packed[4 * i + 3] = faceArcs[i - muscleCount];
           }
-          const texture = (unit: number, data: Float32Array | null) => {
+          const texture = (unit: number, data: Float32Array | null, width = count, height = 1) => {
             const tex = gl.createTexture();
             textures.push(tex);
             gl.activeTexture(gl.TEXTURE0 + unit);
             gl.bindTexture(gl.TEXTURE_2D, tex);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, count, 1, 0, gl.RGBA, gl.FLOAT, data);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, width, height, 0, gl.RGBA, gl.FLOAT, data);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
             return tex;
@@ -156,8 +162,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
           texture(0, packed);
           gl.uniform1i(gl.getUniformLocation(program, 'uPoints'), 0);
           gl.uniform1i(gl.getUniformLocation(program, 'uMuscleCount'), muscleCount);
-          gl.activeTexture(gl.TEXTURE5);
-          gl.bindTexture(gl.TEXTURE_2D, body);
+          texture(5, bodyData, bodyWidth, bodyHeight);
           gl.uniform1i(gl.getUniformLocation(program, 'uBodyCoefficients'), 5);
           gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
           gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture(6, null), 0);
@@ -199,7 +204,16 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
           gl.deleteProgram(program);
         }
       },
-      { source, points, muscleCount, faceArcs, schema: SCENE_UNIFORMS.map(({ name, type }) => ({ name, type })) },
+      {
+        source,
+        points,
+        muscleCount,
+        faceArcs,
+        bodyData,
+        bodyWidth: SCENE_TEX_W,
+        bodyHeight,
+        schema: SCENE_UNIFORMS.map(({ name, type }) => ({ name, type })),
+      },
     );
     await info.attach('muscle-normal-gradient-and-wall-continuity', { body: JSON.stringify(result), contentType: 'application/json' });
     expect(result.caseId).toBe(caseId);

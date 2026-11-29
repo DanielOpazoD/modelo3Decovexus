@@ -340,8 +340,11 @@ it('sólo piel bajo presión: la piel y el tejido de debajo se trasladan juntos,
   }
 });
 
-it('celda U: el peso respiratorio es la rampa por profundidad de su fila; celda D/E, como siempre', () => {
-  let ramps = 0;
+it('la respiración compone la rampa U de su fila con el apoyo interno y conserva la rampa D/E', () => {
+  const wall = scene.person.cpu.regional!;
+  const support = scene.person.cpu.respiratorySupport!;
+  let ramps = 0,
+    withRenalSupport = 0;
   for (const [phi, z] of [
     [0, -200],
     [3.926991, -200],
@@ -356,8 +359,15 @@ it('celda U: el peso respiratorio es la rampa por profundidad de su fila; celda 
       if (s0028InsideWall(p) !== null) continue;
       const r = rampFor(p);
       expect(r.d1 - r.d0).toBeGreaterThan(1);
-      expect(scene.respiratoryWeight(p)).toBe(smoothstep(r.d0, r.d1, -r.tau) * spineWeight(p));
-      // Gradiente: la rampa con ∇(−τ) y el factor de columna.
+      const wallWeight = smoothstep(r.d0, r.d1, -r.tau);
+      const spine = spineWeight(p);
+      const renal = support.weight(p);
+      const change = support.follow - spine;
+      const internalWeight = spine + renal * change;
+      expect(wall.s0028RespiratoryWall(p)).toBe(wallWeight);
+      expect(scene.respiratoryWeight(p)).toBe(wallWeight * internalWeight);
+      if (renal > 0) withRenalSupport++;
+      // Gradiente de la rampa con ∇(−τ), de la columna y de la transición renal (decisión 467).
       const u = (-r.tau - r.d0) / (r.d1 - r.d0),
         slope = u > 0 && u < 1 ? (6 * u * (1 - u)) / (r.d1 - r.d0) : 0;
       const gt = torsoDepthGradient(p, scene.torso),
@@ -368,18 +378,22 @@ it('celda U: el peso respiratorio es la rampa por profundidad de su fila; celda 
           const v = (x - a) / (b - a);
           return v > 0 && v < 1 ? (6 * v * (1 - v)) / (b - a) : 0;
         };
-      const ka = -spineWeight(p) * slope,
-        kb = (smoothstep(r.d0, r.d1, -r.tau) * sl(scene.spine.r + 5, scene.spine.r + 35, rr)) / rr;
+      const ka = -internalWeight * slope,
+        kb = (wallWeight * (1 - renal) * sl(scene.spine.r + 5, scene.spine.r + 35, rr)) / rr;
+      const [rx, ry, rz] = support.gradient(p);
+      const kr = wallWeight * change;
       const w = respiratoryWeightGradient(scene, p);
-      expect(w[0]).toBeCloseTo(ka * gt[0] + kb * dx, 12);
-      expect(w[1]).toBeCloseTo(ka * gt[1] + kb * dy, 12);
-      expect(w[2]).toBeCloseTo(ka * gt[2], 12);
+      expect(w[0]).toBeCloseTo(ka * gt[0] + kb * dx + kr * rx, 12);
+      expect(w[1]).toBeCloseTo(ka * gt[1] + kb * dy + kr * ry, 12);
+      expect(w[2]).toBeCloseTo(ka * gt[2] + kr * rz, 12);
       ramps++;
     }
   expect(ramps).toBeGreaterThan(15);
+  expect(withRenalSupport).toBeGreaterThan(0);
   // Una celda D/E conserva smoothstep(0, 25, profundidad bajo su cara interna), bit a bit.
   for (const p of [[-115, 44, -108] as Vec3, [-115, 44, -140] as Vec3]) {
     const inside = s0028InsideWall(p)!;
+    expect(support.weight(p)).toBe(0);
     expect(scene.respiratoryWeight(p)).toBe(smoothstep(0, 25, inside) * spineWeight(p));
   }
 });

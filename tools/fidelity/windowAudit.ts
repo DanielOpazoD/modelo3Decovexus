@@ -1,16 +1,18 @@
 import { acquisitionJson } from './acquisitionJson';
-/** Reproducible nine-window evidence; captures actual UI/framebuffer, never generated illustrations. */
+/** Evidencia reproducible de las ventanas, capturada del framebuffer de la aplicación. */
 import { deepStrictEqual } from 'node:assert';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { chromium, type Browser } from '@playwright/test';
-import { START_POINTS, startPointsFor, type StartPoint } from '../../src/app/startPoints';
+import { START_POINTS, type StartPoint } from '../../src/app/startPoints';
+import { WINDOW_GROUPS } from '../../src/app/windowGroups';
 import { isCaseId } from '../../src/cases';
 import { acquisitionSnapshot, validateAcquisition } from './acquisitionSnapshot';
 import { comparisonHistoryStart, comparisonState } from './comparisonState';
 import { captureBMode } from './captureBMode';
+import { selectWindow } from './windowSession';
 import { buildSource } from '../build/provenance';
 import { verifyPreviewBuild, verifyPreviewEntry } from '../workspace/previewBuild';
 import { feedbackGitEnvironment } from '../workspace/feedbackPlan';
@@ -24,15 +26,16 @@ for (let i = 2; i < process.argv.length; i += 2) {
 const out = resolve(args.get('out') ?? '/tmp/vexus-fidelity-audit');
 const anatomy = args.get('anatomy');
 const protocol = args.get('protocol') ?? 'ui';
-if (!['atlas', 'legacy'].includes(anatomy ?? '') || !['ui', 'static'].includes(protocol))
-  throw new Error('Declare --anatomy atlas|legacy and --protocol ui|static');
+if (!['atlas', 'legacy', 's0028'].includes(anatomy ?? '') || !['ui', 'static'].includes(protocol))
+  throw new Error('Declare --anatomy s0028|atlas|legacy and --protocol ui|static');
 const historyStartFrame = comparisonHistoryStart(protocol, args.get('history-start-frame'));
 if (out === process.cwd() || out.startsWith(process.cwd() + '/')) throw new Error('Evidence must be outside the checkout');
 const baseUrl = new URL(args.get('url') ?? 'http://127.0.0.1:6600');
 if (!['localhost', '127.0.0.1', '[::1]'].includes(baseUrl.hostname)) throw new Error('Audit requires a local server');
 baseUrl.searchParams.set('e2e', 'app');
 baseUrl.searchParams.set('abdomen', anatomy!);
-const views = (args.get('views')?.split(',') ?? START_POINTS.map((p) => p.id)) as StartPoint['id'][];
+const menu = WINDOW_GROUPS.flatMap(({ windows }) => windows.map<StartPoint['id']>(([id]) => id));
+const views = (args.get('views')?.split(',') ?? menu) as StartPoint['id'][];
 if (!views.length || new Set(views).size !== views.length || views.some((v) => !START_POINTS.some((p) => p.id === v)))
   throw new Error('Unknown/repeated window');
 const cases = args.get('cases')?.split(',') ?? ['normal-adult', 'severe-congestion'];
@@ -42,12 +45,22 @@ if (!Number.isFinite(time) || time < 1) throw new Error('Comparison time must al
 const hash = (data: Buffer | string) => createHash('sha256').update(data).digest('hex');
 const git = (...argv: string[]) => execFileSync('git', argv, { encoding: 'utf8', env: feedbackGitEnvironment() }).trim();
 const sha = git('rev-parse', 'HEAD');
-const files = [
-  'src/anatomy/abdominal-atlas.gzip.bin',
-  'src/anatomy/abdominal-body.bin',
-  'src/anatomy/thoracic-atlas.gzip.bin',
-  'src/anatomy/reference-body.bin',
-];
+const files =
+  anatomy === 's0028'
+    ? [
+        'src/anatomy/abdominal-body.bin',
+        'src/anatomy/s0028/candidate-manifest.bin',
+        'src/anatomy/s0028/abdominal-direct.gzip.bin',
+        'src/anatomy/s0028/thoracic-direct.gzip.bin',
+        'src/anatomy/s0028/annotation-capacity.gzip.bin',
+        'src/anatomy/s0028/skin-polar.gzip.bin',
+      ]
+    : [
+        'src/anatomy/abdominal-atlas.gzip.bin',
+        'src/anatomy/abdominal-body.bin',
+        'src/anatomy/thoracic-atlas.gzip.bin',
+        'src/anatomy/reference-body.bin',
+      ];
 const sourceHashes = () => Object.fromEntries(files.filter(existsSync).map((f) => [f, hash(readFileSync(f))]));
 const geometry = sourceHashes();
 const dirty = git('status', '--porcelain');
@@ -120,27 +133,7 @@ try {
             historyStartFrame,
           });
         } else {
-          const torso = await page.evaluate(() => {
-            const t = window.__vexusTest!.sim().scene.torso;
-            return { a: t.a, b: t.b, profile: t.profile };
-          });
-          const target = startPointsFor(torso, { person: 'current' }).find((p) => p.id === view)!;
-          await page
-            .locator('.win-card')
-            .nth(START_POINTS.findIndex((p) => p.id === view))
-            .click();
-          await page.waitForFunction(
-            (p) => {
-              const actual = window.__vexusTest!.sim().pose;
-              return ['phi', 'z', 'yaw', 'rock', 'tilt'].every(
-                (k) => Math.abs(actual[k as keyof typeof actual] - (p[k as keyof typeof p] ?? 0)) < 1e-8,
-              );
-            },
-            { phi: target.phi, z: target.z, yaw: target.yaw, rock: target.rock ?? 0, tilt: target.tilt ?? 0 },
-            { timeout: 180_000 },
-          );
-          const frame = await page.evaluate(() => window.__vexusTest!.framesRendered());
-          await page.waitForFunction((f) => window.__vexusTest!.framesRendered() >= f + 12, frame, { timeout: 180_000 });
+          await selectWindow({ page, windows: menu }, view);
           await page.locator('#freeze').click();
         }
         const snapshot = await page.evaluate(acquisitionSnapshot, view);

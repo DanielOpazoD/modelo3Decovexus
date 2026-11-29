@@ -12965,3 +12965,75 @@ Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de r
 **Decisión.** Se conserva el radio de referencia en z −48 a −36 y −6 a 5 mm. Fuera de esos tramos vuelve el perfil del TAC con transición suave de 8 mm. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** La luz recupera su estrechamiento y apertura en el segmento retrohepático. TS, GLSL y el visor reciben los mismos nodos y el calibre de la fisiología.
 **Verificación.** Un ciclo de respiración profunda en la misma pose de s0028 y prueba de los ocho casos en los sitios de medida.
+
+## 465. Metal interpola los mismos nodos de pared que TypeScript
+
+**Contexto.** El filtrado de la EDT en Metal redondeaba los pesos. El gradiente proyectaba algunos puntos sobre otra celda de pared.
+**Opciones.** Consultar los ocho vértices por muestra corrigió la paridad y excedió el techo de lecturas.
+**Decisión.** Empaquetar cuartetos XY en la unidad del perfil e interpolar profundidad y diferencia central en el shader.
+**Consecuencias.** Textura adicional de 10.502.144 B. Se mantienen 17 lecturas (18 en la rampa U) y 2.434 B de margen JS de s0028 tras el #110.
+**Verificación.** En Metal, tres equivalencias y pared D/E pasan. Error máximo volumétrico del sano de 6,61 a 0,008 mm.
+En SwiftShader, las pruebas de estrías usan su propia tabla procedural y recuperan 125 y 128 muestras de las cero originales.
+**Coste.** Con la sonda quieta en 24 estados pareados, el M5 Max dio +0,24 ms de GPU (+5,2 %) y 287/288 lecturas a 60 fps.
+La caída inicial en apnea espiratoria no se reprodujo en dos cruces. Falta medir en el M4 de referencia.
+
+## 466. La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal
+
+**Contexto.** En el TAC registrado al haz, la banda caudal cruza el ángulo hepático del colon. La transmisión cae detrás.
+**Opciones.** Algunas poses despejan el polo caudal en espiración y lo pierden al inspirar. Se compararon ambas apneas.
+**Decisión.** Apoyo más posterior de la tarjeta, con rotación e inclinación para conservar el hígado sobre el riñón.
+**Consecuencias.** A 14 cm, el eje renal visible pasa de 88 a 108 mm en espiración y de 77 a 101 mm en inspiración.
+El primer haz caudal con 12 mm de contenido colónico pasa de 11,8° a 17,6° en espiración. Se ve hueso en el margen profundo.
+**Verificación.** Pares modo B–TAC y referencia [Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
+La e2e de contraste toma el plano, los tejidos y la profundidad del cuadro presentado en s0028.
+
+## 467. El polo superior derecho acompaña al riñón al inspirar
+
+**Contexto.** El responsable señaló la punta en apnea inspiratoria. El peso paravertebral dejaba parte del polo casi quieta.
+**Opciones.** El giro de la sonda conservó la punta. Liberar toda la zona lumbar desplazaba hueso al auditarla.
+**Decisión.** Región retroperitoneal derecha por fuera de la proyección ósea, con rampas suaves hacia el 80 % de la excursión diafragmática.
+**Consecuencias.** En el mismo plano inspiratorio, el cociente de grosores polares sube de 0,53 a 0,76. El contorno se redondea.
+**Verificación.** Lámina pareada, gradiente e inversa, prueba de contorno en ambas apneas y paridad de sólidos a 30 mm.
+
+## 468. La revisión visual abre la ventana esplenorrenal entre costillas
+
+**Contexto.** En modo B, dos sombras costales segmentaban el riñón izquierdo y el bazo.
+**Opciones.** La primera pose candidata perdió visibilidad al abanicar en inspiración.
+**Decisión.** Elegir otro apoyo y giro intercostales en s0028. El ciclo visual contrasta cine clínico, TAC registrado y modo B.
+**Consecuencias.** En espiración queda visible el 95,5 % del corte renal frente al 73,6 % anterior. Queda una sombra sobre el bazo.
+**Verificación.** `s0028Windows`, dos apneas y ±2° de abanico. `fidelity:audit` registra el cuadro presentado de s0028.
+
+## 469. La ventana subcostal sigue la suprahepática media hasta la cava
+
+**Contexto.** El barrido de s0028 cortaba la media de refilón y su unión con la VCI se perdía incluso al final de la espiración.
+**Opciones.** Se probó centrar la pose para la inspiración. Se perdía la unión al abrir la ventana o la puerta quedaba fuera del recuadro.
+**Decisión.** Reorientar la tarjeta subcostal desde el mismo reborde costal derecho y guiar la adquisición de la media en espiración final.
+**Consecuencias.** El alumno puede seguir la luz hasta la cava antes de colocar el PW. En inspiración la vena puede salir del plano.
+**Verificación.** Barrido pareado en Metal y TAC s0028 reproyectado en ambos planos. Referencias [Koratala, fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/#fig1)
+y [Lee, fig. 8](https://www.clinicalultrasound.org/upload/pdf/cu-4-2-44.pdf). La prueba de unión en `s0028Windows` falla con la pose anterior.
+
+## 470. La intercostal sigue la suprahepática derecha durante la respiración tranquila
+
+**Contexto.** Al inspirar, el barrido de s0028 mostraba la cava separada de la vena derecha por un corte tangencial de su desembocadura.
+**Opciones.** Llevar el foco a 13 cm dejó el hueco en modo B. Reorientar la sonda mejoró la continuidad de la luz.
+**Decisión.** Deslizar y girar ligeramente la pose intercostal de s0028 para centrar el tramo terminal de la vena.
+**Consecuencias.** La derecha sigue legible hasta la cava al inspirar tranquilo. La cortina pulmonar puede ocultar el acceso en inspiración profunda.
+**Verificación.** Barrido pareado en Metal, TAC s0028 reproyectado y referencia clínica [Koratala, fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/#fig1).
+La prueba de unión en inspiración tranquila de `s0028Windows` falla con la pose anterior.
+
+## 471. La subxifoidea abre la aurícula derecha en el plano de la cava
+
+**Contexto.** La cava ya llegaba a la aurícula en modo B. Al abanicar durante la inspiración tranquila, la cavidad se cortaba de refilón.
+**Opciones.** Deslizar más hacia el reborde costal abrió la aurícula y metió más sombra vertebral. Se eligió ajustar el giro cerca del xifoides.
+**Decisión.** Reorientar la pose subxifoidea de s0028 para incluir más aurícula. La primera toma dejaba un hígado demasiado uniforme en SwiftShader. Un ajuste corto de la huella y la inclinación recupera el contraste.
+**Consecuencias.** La cava y su entrada siguen en el sector al abanicar en el pico tranquilo. La inspiración profunda todavía puede recortarlas.
+**Verificación.** Barrido pareado, TAC en el mismo sector y [ecografía y TAC de referencia, fig. 14](https://pmc.ncbi.nlm.nih.gov/articles/PMC8493765/#fig14).
+
+## 472. Las repeticiones cortas de GLSL caben en cuatro caracteres
+
+**Contexto.** Pasar las ventanas y la corrección de pared a la base del haz B profundo superó el techo JS de s0028.
+**Opciones.** Reagrupar los shaders o acortar las referencias del transporte existente. Se conserva la ABI de las dos personas.
+**Decisión.** Una letra mayúscula y dos dígitos del alfabeto existente codifican repeticiones de 6 a 64 caracteres cercanas.
+**Consecuencias.** El navegador reconstruye los mismos programas al inicializarlos. La ruta larga sigue disponible y se valida al decodificar.
+**Verificación.** Huellas de las dos personas, pruebas de transporte y build. JS de s0028 de 1.147.871 a 1.141.627 B, con 3.205 B de margen.
+La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la pose anterior.

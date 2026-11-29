@@ -10,7 +10,7 @@ import { S0028_HEART } from '../../src/anatomy/people/s0028/cpu';
 import { AnatomyQuery } from '../../src/anatomy/query';
 import { Tissue } from '../../src/anatomy/tissues';
 import { NORMAL_ADULT } from '../../src/cases';
-import { dot, length, normalize, sub, type Vec3 } from '../../src/core/vec3';
+import { add, cross, dot, length, normalize, scale, sub, type Vec3 } from '../../src/core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../../src/physiology/engine';
 import type { VesselId } from '../../src/physiology/vessels';
 import { contactCoupling, probeContact } from '../../src/probe/contact';
@@ -241,6 +241,96 @@ export function renalSection(
   let lengthMm = 0;
   for (const a of points) for (const b of points) lengthMm = Math.max(lengthMm, Math.hypot(a[0] - b[0], a[1] - b[1]));
   return { lengthMm, boneNear: bone / lines, bowelLumen: lumen / samples };
+}
+
+/** Primer ángulo caudal con al menos 12 mm de contenido colónico antes de 115 mm, donde pasa el haz hacia el riñón. */
+export function hepatorenalColonAngle(anatomy: AnatomyQuery, sample: PhysiologySample, pose: ProbePose): number {
+  const contact = probeContact(pose, TR, anatomy.scene.torso);
+  anatomy.setProbeCompression(contact);
+  const angleStep = (2 * TR.halfSector) / 81;
+  const stepMm = 1.5;
+  for (let line = 0; line <= 40; line++) {
+    const angle = line * angleStep;
+    const theta = -angle; // El marcador es craneal y θ negativo queda a la derecha de la imagen.
+    if (contactCoupling(contact, theta) < 0.5) continue;
+    let colonMm = 0;
+    for (let r = stepMm; r <= 115; r += stepMm) {
+      const tissue = anatomy.classifyWorld(pointOnLine(contact.frame, TR, theta, r), sample).tissue;
+      if (SHADOWING.has(tissue)) break;
+      if (tissue === Tissue.ColonicContents) colonMm += stepMm;
+      if (colonMm >= 12) return angle;
+    }
+  }
+  return TR.halfSector;
+}
+
+/** Cociente entre el grosor medio del polo más fino y del más grueso del riñón derecho en el plano adquirido. */
+export function hepatorenalPoleBalance(anatomy: AnatomyQuery, sample: PhysiologySample, pose: ProbePose): number {
+  const contact = probeContact(pose, TR, anatomy.scene.torso);
+  anatomy.setProbeCompression(contact);
+  const { face, elevation } = contact.frame;
+  const kidney = anatomy.scene.kidneyRight;
+  const source = anatomy.scene.person.cpu.regional!;
+  const center = anatomy.deformation.toWorld(kidney.center, sample.resp);
+  const centerInPlane = sub(center, scale(elevation, dot(sub(center, face), elevation)));
+  const projected = sub(kidney.u, scale(elevation, dot(kidney.u, elevation)));
+  if (length(projected) < 0.85) return 0;
+  const axis = normalize(projected);
+  const across = cross(elevation, axis);
+  const pitch = 2;
+  const chords: number[] = [];
+  for (let u = -62; u <= 62; u += pitch) {
+    const mid = add(centerInPlane, scale(axis, u));
+    let first = Infinity;
+    let last = -Infinity;
+    for (let v = -34; v <= 34; v += pitch) {
+      const material = anatomy.deformation.toMaterial(add(mid, scale(across, v)), sample.resp);
+      if (source.s0028SourceValue(material, 'kidneyRight').d > 0) continue;
+      first = Math.min(first, v);
+      last = Math.max(last, v);
+    }
+    chords.push(last >= first ? last - first + pitch : 0);
+  }
+  const first = chords.findIndex((width) => width > 0);
+  let last = chords.length - 1;
+  while (last > first && chords[last] === 0) last--;
+  if (last <= first) return 0;
+  // Hombros de ambos polos, entre el 14 % y el 35 % de cada extremo. El hilio queda entre ellos.
+  const shoulder = (from: number, to: number) => {
+    const span = last - first;
+    const slice = chords.slice(first + Math.ceil(from * span), first + Math.floor(to * span) + 1);
+    return slice.length ? slice.reduce((sum, width) => sum + width, 0) / slice.length : 0;
+  };
+  const a = shoulder(0.14, 0.35);
+  const b = shoulder(0.65, 0.86);
+  return a && b ? Math.min(a, b) / Math.max(a, b) : 0;
+}
+
+/** Área esplenorrenal del corte antes de una barrera, ponderada por el tamaño de cada celda polar del sector. */
+export function splenorenalCoverage(anatomy: AnatomyQuery, sample: PhysiologySample, pose: ProbePose, depthMm: number) {
+  const contact = probeContact(pose, TR, anatomy.scene.torso);
+  anatomy.setProbeCompression(contact);
+  const rays = 81;
+  const angleStep = (2 * TR.halfSector) / rays;
+  const depthStep = 1.5;
+  let renalArea = 0;
+  let visibleRenalMm2 = 0;
+  let visibleSpleenMm2 = 0;
+  for (let i = 0; i < rays; i++) {
+    const theta = -TR.halfSector + (i + 0.5) * angleStep;
+    let clear = contactCoupling(contact, theta) >= 0.5;
+    for (let r = depthStep; r <= depthMm; r += depthStep) {
+      const hit = anatomy.classifyWorld(pointOnLine(contact.frame, TR, theta, r), sample);
+      if (SHADOWING.has(hit.tissue)) clear = false;
+      const area = (TR.curvatureRadius + r) * angleStep * depthStep;
+      if (KIDNEY_TISSUES.has(hit.tissue) && hit.material[0] > 0) {
+        renalArea += area;
+        if (clear) visibleRenalMm2 += area;
+      }
+      if (clear && hit.tissue === Tissue.Spleen) visibleSpleenMm2 += area;
+    }
+  }
+  return { visibleRenalMm2, visibleSpleenMm2, renalVisibleFraction: renalArea > 0 ? visibleRenalMm2 / renalArea : 0 };
 }
 
 /**

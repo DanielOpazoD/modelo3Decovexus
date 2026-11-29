@@ -468,3 +468,11 @@ Generado por `npm run docs:index` — no editar a mano.
 | [462](DECISIONS.md#L12946) | El banco local de rendimiento usa el M5 Max con Metal | vigente |
 | [463](DECISIONS.md#L12953) | El segundo foco DTU amplía la recepción profunda de B fundamental | vigente |
 | [464](DECISIONS.md#L12961) | La cava de s0028 recupera su perfil entre los sitios de medida | vigente |
+| [465](DECISIONS.md#L12969) | Metal interpola los mismos nodos de pared que TypeScript | vigente |
+| [466](DECISIONS.md#L12980) | La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal | vigente |
+| [467](DECISIONS.md#L12990) | El polo superior derecho acompaña al riñón al inspirar | vigente |
+| [468](DECISIONS.md#L12998) | La revisión visual abre la ventana esplenorrenal entre costillas | vigente |
+| [469](DECISIONS.md#L13006) | La ventana subcostal sigue la suprahepática media hasta la cava | vigente |
+| [470](DECISIONS.md#L13015) | La intercostal sigue la suprahepática derecha durante la respiración tranquila | vigente |
+| [471](DECISIONS.md#L13024) | La subxifoidea abre la aurícula derecha en el plano de la cava | vigente |
+| [472](DECISIONS.md#L13032) | Las repeticiones cortas de GLSL caben en cuatro caracteres | vigente |

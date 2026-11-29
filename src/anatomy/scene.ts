@@ -593,7 +593,8 @@ export class AnatomyScene {
       this.identity.person === 's0028' ? this.person.cpu.regional!.s0028RespiratoryWall(m) : smoothstep(0, 25, this.insideWallMm(m));
     const dSpine = Math.hypot(m[0] - this.spine.x0, m[1] - this.spine.y0);
     const wSpine = smoothstep(this.spine.r + 5, this.spine.r + 35, dSpine);
-    return wWall * wSpine;
+    const support = this.person.cpu.respiratorySupport;
+    return wWall * (support ? wSpine + (support.follow - wSpine) * support.weight(m) : wSpine);
   }
 
   /**

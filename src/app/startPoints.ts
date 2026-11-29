@@ -193,7 +193,7 @@ export const START_POINTS: readonly StartPoint[] = [
     yaw: 0.123,
     rock: -0.219,
     tilt: 0.275,
-    hint: 'Bazo y riñón izquierdo en coronal desde la línea axilar posterior izquierda, entre costillas. Compara el bazo con la corteza renal y busca la interfase esplenorrenal; la espiración profunda baja el riñón.',
+    hint: 'Bazo y riñón izquierdo en coronal desde la línea axilar posterior izquierda, entre costillas. Compara el bazo con la corteza renal y busca la interfase esplenorrenal. La inspiración profunda puede bajar el riñón.',
   },
   {
     // Decisión 411: sagital paramediano izquierdo en el epigastrio, por debajo de la subxifoidea; búsqueda sobre la anatomía fija de s0028.
@@ -364,16 +364,18 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // Decisión 383 (valoración del responsable): el plano contiene el tramo final de la suprahepática derecha y su unión con la
   // cava; antes solo el 38 % de ese tramo quedaba en el plano y una sombra ocupaba un tercio del sector. Decisión 388: la huella
   // gira hacia el espacio intercostal y la costilla central deja de caer sobre la vena (del 20 % de su luz en sombra a 0).
-  intercostal: { phi: 3.435, z: -68, yaw: 0.07, rock: 0, tilt: 0.112 },
-  subcostal: { phi: 2.35, z: -88.5, yaw: 1.114, rock: 0.325, tilt: -0.345 },
+  // Decisión 470. El plano se centra en el tramo terminal de la vena durante la inspiración tranquila.
+  intercostal: { phi: 3.474, z: -60.2, yaw: 0.006, rock: -0.078, tilt: 0.077 },
+  // Decisión 469: la oblicua incluye el trayecto de la VSH media hasta la cava al final de la espiración.
+  subcostal: { phi: 2.187, z: -84.5, yaw: 1.303, rock: 0.298, tilt: -0.375 },
   // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13
   // rayos claros y 31 mm de aurícula); antes la entrada quedaba en el borde y la aurícula, fuera.
-  subxiphoid: { phi: 1.53, z: -46, yaw: -0.019, rock: 0.399, tilt: -0.132 },
-  // Decisión 383 (valoración del responsable): el riñón pasa de 66 a 82 mm en el plano, sale el duodeno y queda una costilla
-  // en el borde en vez de dos cruzando el campo. El colon sigue a un lado: con hígado como ventana no hay pose que lo evite.
-  hepatorenal: { phi: 3.2, z: -95, yaw: -0.8, rock: -0.188, tilt: -0.281 },
-  // Decisión 408: bazo craneal en el campo cercano y riñón izquierdo debajo, con la interfase; búsqueda con su hito en s0028Windows.
-  splenorenal: { phi: -0.2, z: -70, yaw: 0.123, rock: -0.219, tilt: 0.275 },
+  // Decisión 471. Este giro abre el corte de la aurícula junto a la cava durante la inspiración tranquila.
+  subxiphoid: { phi: 1.538, z: -47.8, yaw: -0.097, rock: 0.452, tilt: -0.078 },
+  // Decisión 466: desde más posterior, la sombra del colon queda en el borde caudal y se ven los dos polos en ambas apneas.
+  hepatorenal: { phi: 3.308, z: -105.2, yaw: -0.455, rock: -0.277, tilt: -0.075 },
+  // Decisiones 408 y 468: bazo craneal y riñón izquierdo debajo. Apoyo más caudal y giro entre costillas para despejar el riñón.
+  splenorenal: { phi: -0.082, z: -81.5, yaw: 0.301, rock: 0.211, tilt: 0.243 },
   // Decisión 411: aorta en eje largo con el origen del tronco celíaco y la mesentérica superior en el plano, y la renal izquierda
   // entre las dos (a ≤ 3 mm del plano); búsqueda con su hito en s0028Windows.
   aortaSagittal: { phi: 1.7, z: -125, yaw: -0.016, rock: 0.098, tilt: 0.084 },
@@ -387,10 +389,8 @@ const S0028_HINTS: Partial<Record<StartPoint['id'], string>> = {
     'Oblicua subcostal: porta principal y rama derecha en eje largo sobre la cava. PW en el tronco, lejos de la bifurcación. 15 cm; foco 10 cm.',
   intercostal:
     'Intercostal derecha, coronal con el marcador craneal. Afina entre costillas hasta la unión de la suprahepática derecha con la cava.',
-  // Decisión 349, medido: plano oblicuo (normal ≈ (−0,60; 0,05; 0,80)) con la media y la derecha hasta la cava; la media, a 19° del
-  // haz a 1–2 cm de la unión.
   subcostal:
-    'Oblicua subcostal derecha: la media y la derecha confluyen en la cava. Marcador hacia la izquierda del paciente, al xifoides; puerta en la media a 1–2 cm de la unión.',
+    'Oblicua subcostal derecha. Marcador hacia la izquierda del paciente, al xifoides. Al final de la espiración, sigue la suprahepática media hasta la cava y coloca la puerta 1–2 cm antes de la unión.',
   renal:
     'Riñón derecho en eje largo, coronal desde la línea axilar media. Distingue vena y arteria interlobares. Color ±15 cm/s; PW ±40 cm/s. Ajusta a la señal.',
 };

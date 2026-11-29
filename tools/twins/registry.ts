@@ -357,6 +357,10 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/deformation.ts', symbols: ['toMaterial', 'tissueVelocity'] },
       { file: 'src/anatomy/respiratoryNormals.ts', symbols: ['respiratoryWeightGradient'] },
       { file: 'src/anatomy/scene.ts', symbols: ['respiratoryWeight'] },
+      {
+        file: 'src/anatomy/people/s0028/renalRespiratorySupport.ts',
+        symbols: ['rightRenalSupport', 'rightRenalSupportGradient'],
+      },
     ],
     gpu: [
       {
@@ -364,7 +368,11 @@ export const TWINS: readonly TwinPair[] = [
         symbols: ['toMaterial', 'tissueVelocity', 'respWeight', 'respWeightGradient', 'anatomyWarpAt'],
         templates: ['anatomyGlsl', 'ANATOMY_GLSL'],
       },
-      { file: 'src/anatomy/gpu/s0028Wall.glsl.ts', symbols: ['respWeight', 'respWeightGradient'], templates: ['s0028WallShader'] },
+      {
+        file: 'src/anatomy/gpu/s0028Wall.glsl.ts',
+        symbols: ['respWeight', 'respWeightGradient', 's28RenalCoordinates', 's28RenalSupport', 's28RenalSupportGradient'],
+        templates: ['s0028WallShader'],
+      },
     ],
     evidence: [
       { ...E.equivalence, scope: 'mundo → material con respiración y compresión, en la clasificación' },
@@ -952,7 +960,7 @@ export const TWINS: readonly TwinPair[] = [
       {
         kind: 'texto',
         file: 'src/validation/s0028WallGpu.test.ts',
-        title: 'la GPU s0028 pesa la celda U con la rampa por profundidad de su fila y la celda D/E como antes (gemelo de la CPU)',
+        title: 'la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno (gemelo de la CPU)',
       },
     ],
   },
@@ -965,7 +973,11 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/people/s0028/atlas.ts', symbols: ['s0028Depth', 's0028DepthGradient'] },
     ],
     gpu: [
-      { file: 'src/anatomy/gpu/personShader.ts', symbols: ['s28Gas', 's28DepthGradient'], templates: ['personShader'] },
+      {
+        file: 'src/anatomy/gpu/personShader.ts',
+        symbols: ['s28Gas', 's28DepthGradient', 's28DepthAndGradient', 's28DepthQuad'],
+        templates: ['personShader'],
+      },
       {
         file: 'src/anatomy/gpu/s0028Solids.glsl.ts',
         symbols: ['s28P', 's28PA', 's28PT', 's28PLA', 's28PLT'],

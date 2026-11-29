@@ -3,8 +3,8 @@
 Mide, con números reproducibles, cuánto se parece la imagen del simulador a la física y a una
 ecografía real (decisión 52). Nació de la evaluación ciega de la tanda 1.5: un juez de contexto
 limpio distinguió las 21 imágenes simuladas de las reales, casi siempre en menos de un segundo
-(nota global 2/7). La lámina de la ventana guía la aceptación visual. Las métricas ayudan a identificar
-la causa y detectar retrocesos.
+(nota global 2/7). La lámina y el cine de la ventana guían la aceptación visual. Las métricas ayudan a identificar
+la causa y detectar retrocesos en el [ciclo de revisión visual](ITERATIVE_REVIEW.md).
 
 ## Cómo se corre
 

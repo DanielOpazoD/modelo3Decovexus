@@ -1,5 +1,7 @@
 import { beforeAll, expect, it } from 'vitest';
 import {
+  hepatorenalColonAngle,
+  hepatorenalPoleBalance,
   loadS0028,
   portalDarkLumen,
   renalSection,
@@ -8,6 +10,7 @@ import {
   shadowedLumen,
   s0028WindowTargets,
   scoreWindow,
+  splenorenalCoverage,
   type WindowScore,
 } from '../../tools/anatomy/s0028Windows';
 import { S0028_KIDNEY_FRAMES } from '../anatomy/people/s0028/cpu';
@@ -17,7 +20,9 @@ import { Tissue } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { startPointsFor, type StartPoint } from '../app/startPoints';
 import { windowPreset } from '../app/windowPreset';
+import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
+import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, probeFrame, type ProbePose } from '../probe/probe';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
@@ -59,6 +64,24 @@ it('las poses de la otra persona no sirven en s0028: la porta intrahepática y l
   expect(foreign.hepatorenal.score).toBeLessThan(scores('s0028').hepatorenal.score - 2);
 });
 
+it('la esplenorrenal deja libres el riñón izquierdo y el bazo en las dos apneas y al abanicar', () => {
+  const { anatomy, scene, sample } = person;
+  const pose = poseOf('splenorenal', 's0028');
+  const inspiration = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, scene.vesselAreas());
+  while (inspiration.clock.step < 500) inspiration.step();
+  for (const [phase, state] of [
+    ['espiración', sample],
+    ['inspiración', inspiration.sample],
+  ] as const)
+    for (const delta of [-0.035, 0, 0.035]) {
+      const coverage = splenorenalCoverage(anatomy, state, { ...pose, tilt: pose.tilt + delta }, 140);
+      const description = `${phase}, abanico ${delta}: ${JSON.stringify(coverage)}`;
+      expect(coverage.renalVisibleFraction, description).toBeGreaterThan(0.85);
+      expect(coverage.visibleRenalMm2, description).toBeGreaterThan(1800);
+      expect(coverage.visibleSpleenMm2, description).toBeGreaterThan(900);
+    }
+});
+
 it('la subcostal portal enseña la porta principal en eje largo sobre la cava (decisiones 381 y 386)', () => {
   // Valoración del responsable del 14-11-2026: la reconocía «con dudas» (3 de 5). La pose de la decisión 381 solo enseñaba el
   // codo de la bifurcación (32 mm de luz continua); la oblicua subcostal clásica pone la porta principal y su rama derecha en
@@ -90,6 +113,23 @@ it('la hepatorrenal muestra el riñón a lo largo, sin costillas cruzando el cam
   expect(before.bowelLumen).toBeGreaterThan(0.015);
 });
 
+it('la hepatorrenal de s0028 conserva dos polos redondeados y deja el colon hacia el borde caudal en ambas apneas', () => {
+  const engine = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, person.scene.vesselAreas());
+  for (let step = 0; step < Math.round(2 / engine.clock.dt); step++) engine.step();
+  const pose = poseOf('hepatorenal', 's0028');
+  const before: ProbePose = { phi: 3.2, z: -95, yaw: -0.8, rock: -0.188, tilt: -0.281, lift: 0 };
+  const central = CONVEX_C35.halfSector / 2;
+  // En el corte anterior, una columna de contenido atenúa el haz junto al riñón. El centro debe quedar libre en las dos apneas.
+  for (const sample of [person.sample, engine.sample]) {
+    const phase = `diafragma a ${sample.resp.diaphragmCaudalMm} mm`;
+    expect(hepatorenalColonAngle(person.anatomy, sample, pose), phase).toBeGreaterThan(central);
+    // Salir del riñón también despejaría el colon. Se exige el corte largo que se ve en la lámina de la decisión 466.
+    expect(renalSection(person.anatomy, sample, pose, 140).lengthMm, phase).toBeGreaterThan(95);
+    expect(hepatorenalPoleBalance(person.anatomy, sample, pose), phase).toBeGreaterThan(0.72);
+  }
+  expect(hepatorenalColonAngle(person.anatomy, person.sample, before)).toBeLessThan(central);
+});
+
 it('la intercostal muestra la suprahepática derecha entrando en la cava: una sola luz negra (decisión 383)', () => {
   // Valoración del responsable del 14-11-2026: «que quede más claro la unión de las venas hepáticas con la vena cava inferior».
   // La misma medida de luz negra de la decisión 381, sobre la vena, sobre la cava y sobre las dos juntas.
@@ -105,6 +145,37 @@ it('la intercostal muestra la suprahepática derecha entrando en la cava: una so
   // Control: en la pose anterior la vena (32,9 mm) y la cava no llegaban a unirse en el plano.
   const old: ProbePose = { phi: 3.55, z: -100, lift: 0, yaw: -0.838, rock: 0.488, tilt: 0.456 };
   expect(lumen(old, /^(hvRight|ivc)/).areaMm2).toBeLessThan(lumen(old, /^ivc/).areaMm2 + 0.5 * lumen(old, /^hvRight/).areaMm2);
+});
+
+it('la subcostal deja seguir la suprahepática media y su tronco común hasta la cava en apnea espiratoria', () => {
+  const pose = poseOf('subcostal', 's0028');
+  const roi = { theta: [-0.5, 0.5] as [number, number], r: [38, 176] as [number, number] };
+  const lumen = (vessels: RegExp) => portalDarkLumen(person.anatomy, person.sample, pose, roi, 1.5, vessels);
+  const cava = lumen(/^ivc/);
+  const middle = lumen(/^(hvMiddle|hvCommonTrunk)$/);
+  const joined = lumen(/^(hvMiddle$|hvCommonTrunk$|ivc)/);
+
+  expect(joined.lengthMm).toBeGreaterThan(40);
+  expect(joined.areaMm2).toBeGreaterThan(cava.areaMm2 + 0.75 * middle.areaMm2);
+});
+
+it('la intercostal conserva la unión de la suprahepática derecha con la cava en inspiración tranquila', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  // Pico de la segunda inspiración. El ascenso ocupa el 40 % de cada ciclo.
+  const peak = Math.round((1.4 * 60) / (patient.respiratoryRateMin * engine.clock.dt));
+  while (engine.clock.step < peak) engine.step();
+
+  const pose = poseOf('intercostal', 's0028');
+  const roi = { theta: [-0.45, 0.39] as [number, number], r: [70, 169] as [number, number] };
+  const lumen = (vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 1.5, vessels);
+  const right = lumen(/^hvRight$/);
+  const cava = lumen(/^ivc/);
+  const joined = lumen(/^(hvRight$|ivc)/);
+
+  expect(right.lengthMm).toBeGreaterThan(40);
+  expect(joined.areaMm2).toBeGreaterThan(cava.areaMm2 + 0.75 * right.areaMm2);
+  expect(shadowedLumen(person.anatomy, engine.sample, pose, roi, /^hvRight$/).shadowed).toBeLessThan(0.1);
 });
 
 it('en la intercostal ninguna costilla cae sobre la suprahepática derecha (decisión 388)', () => {
@@ -155,6 +226,20 @@ it('la subxifoidea enseña la cava entrando en la aurícula derecha, en el centr
   // Control: la pose anterior (decisión 351) dejaba la entrada a 30° de un sector de ±34° y la aurícula fuera.
   const before = { phi: 1.65, z: -65, lift: 0, yaw: -0.037, rock: 0.063, tilt: -0.115 };
   expect(s0028AtriumWindow(person.anatomy, person.sample, before).longestRun).toBe(0);
+});
+
+it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiración tranquila', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  // Pico de la segunda inspiración. El ascenso ocupa el 40 % de cada ciclo.
+  const peak = Math.round((1.4 * 60) / (patient.respiratoryRateMin * engine.clock.dt));
+  while (engine.clock.step < peak) engine.step();
+
+  const pose = poseOf('subxiphoid', 's0028');
+  for (const degrees of [-5, 5]) {
+    const view = s0028AtriumWindow(person.anatomy, engine.sample, { ...pose, rock: pose.rock + (degrees * Math.PI) / 180 });
+    expect(view.accepted, JSON.stringify({ degrees, ...view })).toBe(true);
+  }
 });
 
 it('la ventana renal ofrece una vena interlobar a lo largo del haz, y sus interlobares van hacia el borde convexo (decisión 395)', () => {
