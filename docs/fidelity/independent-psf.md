@@ -199,6 +199,9 @@ coinciden hasta 89,1 mm. En el barrido completo, la mediana de 120–140 mm pasa
 3,37 a 3,04 mm, con Hann a 2,93 mm. Las anchuras comprendidas entre las dos reconstrucciones
 pasan de 3 a 9 de 22 en esa banda y de 66 a 84 de 99 en todo el conjunto. En armónica
 se usan 27 mm, la cuerda de la decisión 461. La adquisición física se hizo en fundamental.
+La integral de penumbra y la búsqueda de obstáculos comparten un alcance de 43 líneas
+en TypeScript y GLSL. La mirada a 8° requiere 41 con la apertura nueva y la prueba
+conserva dos líneas de margen.
 
 La antigua comparación espectral usaba la apertura de recepción Doppler como referencia.
 La prueba exige el margen del 5 % a 90, 120 y 150 mm con la misma apertura de recepción

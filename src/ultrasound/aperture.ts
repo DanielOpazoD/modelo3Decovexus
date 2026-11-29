@@ -50,7 +50,7 @@ import { glslFloat } from './receiver';
  * la mayor de las aperturas de emisión y de recepción, D/2 en la cara (`aperture.test.ts` exige el margen, también con la
  * mirada más dirigida).
  */
-export const APERTURE_SEARCH_LINES = 40;
+export const APERTURE_SEARCH_LINES = 43;
 
 /**
  * Pendiente rms de la cara más lisa de `INTERFACES` (sin `Interface.None`): la que mantiene los pares especulares hasta

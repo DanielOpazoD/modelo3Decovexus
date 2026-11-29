@@ -12955,5 +12955,5 @@ Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de r
 **Contexto.** El mismo fantoma y convexo ofrecen RF de un segundo foco de transmisión a 105,60 mm. Los hilos centrales a 124,8 y 134,8 mm dan 2,35 y 2,41 mm de anchura de recepción Hann.
 **Opciones.** Se ajusta la cuerda efectiva de recepción con el foco fijo y se contrasta con la PSF completa de 42,24 mm.
 **Decisión.** En B fundamental se usa `min(30 mm, r/3,3)`; en armónica se usa `min(27 mm, r/3,3)`. [EXTRAPOLACIÓN PROPIA]
-**Consecuencias.** La PSF, la penumbra y la refracción reciben el mismo perfil. La prueba de ensanchamiento espectral compara a igual apertura de recepción.
+**Consecuencias.** PSF, penumbra y refracción comparten el perfil. TS y GLSL buscan hasta 43 líneas para cubrir el cono de 41 más su margen. La prueba espectral compara a igual recepción.
 **Verificación.** A 120–140 mm la mediana de PSF B pasa de 3,37 a 3,04 mm, con Hann a 2,93 mm. Barrido pareado y bucle real de s0028 en Metal.

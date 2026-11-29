@@ -294,7 +294,7 @@ describe('penumbra de la apertura', () => {
         widest = Math.max(widest, (0.5 * Math.max(b.apertureTxMm, b.apertureRxMaxMm)) / (rc * dTheta));
       }
     }
-    // 35,4 líneas con 8°: el bucle llega a la línea 40, cuyo intervalo empieza en 39,5
+    // La apertura fundamental de 30 mm a 8° requiere 41 líneas. La búsqueda deja dos de margen.
     expect(widest).toBeGreaterThan(35);
     expect(Math.ceil(widest)).toBeLessThanOrEqual(APERTURE_SEARCH_LINES - 2);
   });
