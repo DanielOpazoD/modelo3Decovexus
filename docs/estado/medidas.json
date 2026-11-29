@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-11-29",
- "main": "d31769e",
+ "main": "5401d32",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -225,7 +225,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1631
+   "actual": 29352
   },
   {
    "what": "`runtime.js`",
@@ -233,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 29352
+   "actual": 1631
   },
   {
    "what": "`series.js`",

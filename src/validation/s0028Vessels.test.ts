@@ -341,7 +341,7 @@ it('la vía biliar de s0028 no atraviesa la luz del duodeno y su cístico nace e
   for (const id of ['rightHepaticDuct', 'leftHepaticDuct']) expect(duct(scene, id)[0].p).toEqual(cbd.at(-1)!.p);
 });
 
-it('tríada portal de s0028: colédoco, arteria y porta paralelos y apilados en la subcostal portal (decisiones 409 y 412)', () => {
+it('tríada portal de s0028: eje largo del colédoco y trayecto arterial más breve entre él y la porta', () => {
   // Oráculo propio: distancias de pared calculadas aquí sobre los ejes (muestras cada 0,5 mm), sin el lector de la aplicación.
   const tubes = [...mothers(scene), ...scene.ducts];
   const tube = (id: string) => tubes.find((t) => t.id === id)!;
@@ -386,14 +386,14 @@ it('tríada portal de s0028: colédoco, arteria y porta paralelos y apilados en 
   };
   expect(close('hepaticArtery', ['pvTrunk', 'pvRight'])).toBeGreaterThanOrEqual(40);
   expect(close('cbd', ['hepaticArtery'])).toBeGreaterThanOrEqual(40);
-  // En el plano de la subcostal portal, la imagen clásica: tres tubos paralelos, el colédoco delante, la arteria en medio y la
-  // porta detrás. Coordenadas del plano (lateral, profundidad, elevación) de cada eje, muestreado cada 0,5 mm.
+  // En la subcostal portal, el tramo longitudinal común conserva el colédoco delante, la arteria en medio y la porta detrás.
   const sp = startPointsFor(scene.torso, B).find((p) => p.id === 'portalSubcostal')!;
   const f = probeContact({ ...sp, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso).frame;
+  const axes = [f.lateral, f.axial, f.elevation];
   const inPlane = (ids: string[]) =>
     ids
       .flatMap((id) => samples(id))
-      .map(({ p }) => [f.lateral, f.axial, f.elevation].map((u) => p.reduce((s, v, k) => s + (v - f.face[k]) * u[k], 0)))
+      .map(({ p, r }) => [...axes.map((u) => p.reduce((s, v, k) => s + (v - f.face[k]) * u[k], 0)), r])
       .sort((a, b) => a[0] - b[0]);
   const at = (line: number[][], lat: number) => {
     const i = line.findIndex((q) => q[0] >= lat);
@@ -403,18 +403,20 @@ it('tríada portal de s0028: colédoco, arteria y porta paralelos y apilados en 
     return a.map((v, k) => v + (b[k] - v) * t);
   };
   const [pv, artery, duct] = [inPlane(['pvTrunk', 'pvRight']), inPlane(['hepaticArtery']), inPlane(['cbd', 'rightHepaticDuct'])];
-  const stacked: { lat: number; upper: number; lower: number }[] = [];
+  const stacked: { lat: number; upper: number; lower: number; arteryRadius: number }[] = [];
   for (let lat = -40; lat <= 80; lat += 1) {
     const [p, a, d] = [at(pv, lat), at(artery, lat), at(duct, lat)];
-    // Colédoco y arteria a ≤ 1 mm del plano (enteros dentro del haz), y por orden de profundidad sobre el eje portal.
+    // Ejes del colédoco y de la arteria a ≤ 1 mm del plano, en orden de profundidad sobre la porta.
     if (!p || !a || !d || Math.abs(a[2]) > 1 || Math.abs(d[2]) > 1 || !(d[1] < a[1] && a[1] < p[1])) continue;
-    stacked.push({ lat, upper: a[1] - d[1], lower: p[1] - a[1] });
+    stacked.push({ lat, upper: a[1] - d[1], lower: p[1] - a[1], arteryRadius: a[3] });
   }
-  // Medido el 16-11-2026: 44 mm seguidos (lateral 10 a 53); antes la arteria cruzaba entre conducto y porta y los dos entraban y
-  // salían del plano (unos 5 mm del colédoco dentro).
-  expect(stacked.length).toBeGreaterThanOrEqual(38);
+  // La tríada conserva un tramo continuo en eje largo. La arteria se separa del plano en ambos extremos del recorrido visible.
+  expect(stacked.length).toBeGreaterThanOrEqual(20);
+  expect(stacked.length).toBeLessThanOrEqual(30);
   expect(stacked.at(-1)!.lat - stacked[0].lat).toBe(stacked.length - 1);
-  // Paralelos: la separación conducto–arteria no varía más de 1,5 mm (medido 0,6) y la arteria–porta, solo lo que adelgaza la porta.
+  expect(Math.max(...stacked.map((s) => s.arteryRadius))).toBeLessThanOrEqual(2);
+  for (const lat of [13, 56]) expect(Math.abs(at(artery, lat)![2]), `lateral ${lat} mm`).toBeGreaterThan(2);
+  // En el tramo común los ejes siguen siendo casi paralelos, con más margen en la porta por su conicidad.
   const spread = (v: number[]) => Math.max(...v) - Math.min(...v);
   expect(spread(stacked.map((s) => s.upper))).toBeLessThan(1.5);
   expect(spread(stacked.map((s) => s.lower))).toBeLessThan(4);
