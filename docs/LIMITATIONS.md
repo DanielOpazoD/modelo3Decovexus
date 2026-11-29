@@ -504,10 +504,11 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   y no una línea dedicada a ~1 kHz como un equipo. Basta para la VCI y la respiración; no resuelve el movimiento de
   una válvula ni el latido fino de una pared.
 - **De frente, el eco de la pared de enfrente estrecha la luz de la VCI en el modo M** (`m-mode-lumen-blooming`,
-  decisión 80): con la línea M casi perpendicular a la VCI (≥ 84°) el eco especular de la pared posterior, máximo de
-  frente, se come 1–1,5 mm de la luz en la presentación logarítmica y la colapsabilidad medida de borde interno a
-  borde interno sale ~6 puntos por encima de la verdad del motor en el sano (37 frente a 31 %); con la línea
-  2 cm por debajo de la desembocadura de las suprahepáticas (~80°), no se sostiene una garantía de ±2 puntos.
+  decisiones 80 y 484): con la línea M casi perpendicular a la VCI (≥ 84°) el eco especular de la pared posterior,
+  máximo de frente, se come alrededor de 1 mm de la luz en la presentación logarítmica. En s0028, el eco basado
+  en la impedancia redujo el brillo intraluminal, con un sesgo residual en la colapsabilidad (5–8 puntos, según
+  cómo se identifiquen los bordes y los extremos). En el modelo previo, con la línea 2 cm por debajo de la
+  desembocadura de las suprahepáticas (~80°), tampoco se sostiene una garantía de ±2 puntos.
   En la CI de `a3a5b1a` la envolvente dio 27,90 % frente a 30,42 % del motor; redondear por separado los cuatro
   clics a píxeles CSS enteros redujo la medida a 25 %. La prueba separa ahora transformación de coordenadas,
   redondeo de presentación y error físico de la envolvente (límite de software ±5 puntos, no precisión clínica

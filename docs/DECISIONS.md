@@ -13123,3 +13123,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Sumar 60 dB ida y vuelta una sola vez al entrar en pulmón aireado, por la diferencia de impedancia tejido–aire. PW usa el rayo directo; Color reconoce el primer pulmón en A2. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** El modo B puede mostrar sombra y espejo. El ruido electrónico permanece y los bordes dependen de las muestras del haz.
 **Verificación.** Rayo fino en CPU y espiración–inspiración–espiración sobre la misma suprahepática derecha (s0028), contrastadas con el [signo de la cortina en vídeo](https://pmc.ncbi.nlm.nih.gov/articles/PMC11994715/).
+
+## 484. El eco de la luz de la cava sigue al salto de impedancia
+
+**Contexto.** Con la M a 87,7° en s0028, el halo de las paredes estrecha la luz. Aumentar la rugosidad llegaba a borrar la pared anterior.
+**Decisión.** Usar el coeficiente de reflexión pared–sangre en la luz de la cava y retirar su suelo de colágeno. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** B y M reciben el mismo eco de menor amplitud, sin alterar la geometría, el pulso, la ganancia ni los calibres.
+**Verificación.** A igual ganancia y línea, el gris mediano dentro del halo posterior baja de 70 a 61/255. El sesgo residual de la colapsabilidad sigue declarado.
