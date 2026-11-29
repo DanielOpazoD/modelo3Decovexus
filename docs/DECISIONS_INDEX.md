@@ -484,3 +484,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [478](DECISIONS.md#L13081) | El antro de s0028 se aplana en la ventana portal | vigente |
 | [479](DECISIONS.md#L13089) | La arteria hepática se distingue del colédoco al abanicar | vigente |
 | [480](DECISIONS.md#L13097) | La luz portal atraviesa la bifurcación en la ventana subcostal | vigente |
+| [481](DECISIONS.md#L13105) | El primer cuadro al recuperar el plano se forma con ecos de ese plano | vigente |

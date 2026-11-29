@@ -13101,3 +13101,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Reconstruir cinco radios de luz alrededor de la unión con un aumento de 0,5–0,8 mm bajo el control de las secciones del TAC. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** La unión conserva sus ejes, la pared ecogénica y los radios de referencia del flujo. Al abanicar, el vaso entra y sale del plano con el haz de espesor finito.
 **Verificación.** En la toma de partida hay sangre central y a ±2,5 mm de elevación. La base devuelve pared. Barridos B y Color, ventana intrahepática y misma puerta PW. [Ecografía de la bifurcación](https://pmc.ncbi.nlm.nih.gov/articles/PMC11127201/#Fig16)
+
+## 481. El primer cuadro al recuperar el plano se forma con ecos de ese plano
+
+**Contexto.** Tras abrir el cuello portal, el cuadro 24 del barrido aún arrastraba un velo. Con el reloj y la pose quietos, el velo se disipaba en cuatro cuadros.
+**Opciones.** Aumentar más el calibre o descartar las adquisiciones que quedan fuera de registro al cambiar de rodaja. La lectura previa a la persistencia y la pausa confirmaron la segunda causa.
+**Decisión.** Descartar composición y persistencia cuando la separación estimada al fondo supere dos muestras axiales B. Se mide desde el primer plano de la historia, incluso con movimientos graduales. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Se abre una época nueva para el cine. Si se reconstruye la historia al redimensionar un cine congelado, se toma el plano de su cuadro.
+**Verificación.** Tres regresiones fallan con la historia anterior. El regreso a 0° se reabre desde el primer cuadro del barrido original en Metal.

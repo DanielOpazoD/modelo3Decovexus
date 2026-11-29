@@ -32,7 +32,7 @@ import { bodyCoefficients } from '../anatomy/referenceBody';
 import { CARTILAGE_ROWS } from '../anatomy/referenceCartilageData';
 import { vesselApScale, type AnatomyScene, type VesselCaliber } from '../anatomy/scene';
 import { TISSUES, TISSUE_COUNT, Tissue, attenuationDbPerCm } from '../anatomy/tissues';
-import type { Vec3 } from '../core/vec3';
+import { dot, length, sub, type Vec3 } from '../core/vec3';
 import type { PhysiologySample } from '../physiology/engine';
 import { contactCoupling } from '../probe/contact';
 import { lineAngle, type ProbeFrame, type ProbePose, type Transducer } from '../probe/probe';
@@ -467,6 +467,8 @@ export class UltrasoundRenderer {
   private persistDepth = Number.NaN;
   private persistValid = false;
   private persistenceEpoch = 0;
+  /** Plano de la primera adquisición que sigue pesando. */
+  private historyPlane: ProbeFrame | null = null;
   /**
    * Destinos de prueba de `PassRepeat`, dos por pasada. Solo existen si se ha pedido medir con
    * repeticiones (`frameCostMs`); `dispose` los libera.
@@ -756,6 +758,7 @@ export class UltrasoundRenderer {
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
     this.persistValid = false;
+    this.historyPlane = null;
     this.presented = this.tPersist?.[this.persistIndex] ?? null;
   }
 
@@ -1178,6 +1181,18 @@ export class UltrasoundRenderer {
     // cambiar escena/reconstruir los invalida. Las pasadas posteriores conservan su cadencia original.
     const reuseTransmission = repeat === undefined && this.transmissionReuse.matches(transmissionInputs);
     if (!reuseTransmission) this.transmissionReuse.clear();
+    // Dos muestras axiales al fondo del sector (decisión 481). En una rodaja nueva,
+    // los ecos anteriores ocuparían píxeles de otro tejido aunque se mueva poco entre cuadros.
+    const history = this.historyPlane,
+      depth = inputs.bmode.depthMm;
+    if (history) {
+      const slide = Math.abs(dot(sub(fr.face, history.face), history.elevation));
+      const swing = depth * length(sub(fr.elevation, history.elevation));
+      if (slide + swing > (2 * depth) / FINE_DEPTH) {
+        this.ring.invalidate();
+        this.persistValid = false;
+      }
+    }
     // mirada de este cuadro (decisión 58): con el compuesto inactivo, siempre la 0
     this.lookActive = compoundActive(inputs.bmode, inputs.color);
     this.look = this.ring.next({
@@ -1373,7 +1388,9 @@ export class UltrasoundRenderer {
       if (!this.liveValid) {
         this.blit(this.tScan!.fbo, this.tPersist![this.persistIndex].fbo, W, H);
         this.persistValid = true;
-        this.persistDepth = this.cine.at(i).bmode.depthMm;
+        const restored = this.cine.at(i);
+        this.persistDepth = restored.bmode.depthMm;
+        this.historyPlane = restored.anatomy.frame;
       }
     }
     this.cineShown = { index: i, w: W, h: H };
@@ -1986,7 +2003,10 @@ export class UltrasoundRenderer {
     // la historia se pesa solo si es de esta geometría (profundidad y lienzo) y de este nivel efectivo
     const level = inputs.color.enabled ? 0 : inputs.bmode.speckleReduction;
     const keep = this.persistValid && level === this.persistSpeckle && inputs.bmode.depthMm === this.persistDepth;
-    if (!keep) this.persistenceEpoch++;
+    if (!keep) {
+      this.historyPlane = inputs.frame;
+      this.persistenceEpoch++;
+    }
     this.persistSpeckle = level;
     this.persistDepth = inputs.bmode.depthMm;
     this.persistValid = true;
