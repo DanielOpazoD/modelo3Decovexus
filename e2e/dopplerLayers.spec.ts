@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { FRAG_TRANS_PREFIX, TISSUE_VEC4 } from '../src/ultrasound/shaders/passes.glsl';
-import { TISSUES } from '../src/anatomy/tissues';
+import { TISSUES, Tissue } from '../src/anatomy/tissues';
 import { bootWithoutErrors, budget } from './support';
 
 test('production GPU prefix integrates every tissue exponent, fixed barriers and mirror at distinct frequencies', async ({
@@ -9,7 +9,7 @@ test('production GPU prefix integrates every tissue exponent, fixed barriers and
   budget(120000);
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
   const results = await page.evaluate(
-    ({ source, tissues, vec4s }) => {
+    ({ source, tissues, vec4s, lungId }) => {
       const gl = document.createElement('canvas').getContext('webgl2')!;
       if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('Float render target required');
       const compile = (type: number, src: string) => {
@@ -40,7 +40,9 @@ test('production GPU prefix integrates every tissue exponent, fixed barriers and
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
         return t;
       };
-      const count = tissues.length + 2,
+      // Tras dos celdas de aire, aparecen todos los tejidos y una segunda celda de pulmón.
+      const order = [0, 0, ...tissues.map((_, i) => i).slice(1), lungId, 0];
+      const count = order.length,
         step = 1.25;
       const fb = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
@@ -60,11 +62,9 @@ test('production GPU prefix integrates every tissue exponent, fixed barriers and
         mirrorChecks = 0;
       for (const fB of [2.5, 3.5, 5])
         for (const fD of [1.5, 2.5, 4])
-          for (const mirror of [-1, 12]) {
+          for (const mirror of [-1, 9]) {
             const ratios = new Float32Array(vec4s * 4),
               segments = new Float32Array(count * 4);
-            // Two initial air cells must remain ignored; every tissue then appears once after skin entry.
-            const order = [0, 0, ...tissues.map((_, i) => i).slice(1), 0];
             for (let i = 0; i < tissues.length; i++) {
               const p = tissues[i];
               ratios[i] = p.alpha1 > 0 ? (fD / fB) ** p.b : 1;
@@ -72,7 +72,7 @@ test('production GPU prefix integrates every tissue exponent, fixed barriers and
             for (let row = 0; row < count; row++) {
               const id = order[row],
                 p = tissues[id],
-                gas = p.gas ? (id === 10 ? 1 : 2) : 0;
+                gas = p.gas ? (id === lungId ? (mirror < 0 ? 3 : 1) : 2) : 0;
               const loss = row === mirror ? 0.5 : p.gas ? (60 * step) / 10 : (2 * p.alpha1 * fB ** p.b * step) / 10;
               segments[row * 4] = id === 0 ? -loss : loss;
               segments[row * 4 + 2] = p.bone ? 1 : 0;
@@ -92,7 +92,8 @@ test('production GPU prefix integrates every tissue exponent, fixed barriers and
             let b = 0,
               d = 0,
               entered = false,
-              bone = false;
+              bone = false,
+              lung = false;
             for (let row = 0; row < count; row++) {
               const id = order[row],
                 p = tissues[id];
@@ -102,6 +103,11 @@ test('production GPU prefix integrates every tissue exponent, fixed barriers and
                   bone = true;
                   b += 100;
                   d += 100;
+                }
+                // Entrada tejido–aire en Doppler. El espejo o la primera celda pulmonar la cobra una sola vez.
+                if (!lung && (row === mirror || id === lungId)) {
+                  lung = true;
+                  d += 60;
                 }
                 if (row === mirror) {
                   b += 0.5;
@@ -130,6 +136,7 @@ test('production GPU prefix integrates every tissue exponent, fixed barriers and
       source: FRAG_TRANS_PREFIX,
       tissues: TISSUES.map(({ alpha1, b, gas, bone }) => ({ alpha1, b, gas: !!gas, bone: !!bone })),
       vec4s: TISSUE_VEC4,
+      lungId: Tissue.Lung,
     },
   );
   await info.attach('all-tissue-prefix-oracle.json', { body: JSON.stringify(results, null, 2), contentType: 'application/json' });
