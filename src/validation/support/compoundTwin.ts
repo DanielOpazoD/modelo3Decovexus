@@ -21,7 +21,7 @@
 import { add, scale, type Vec3 } from '../../core/vec3';
 import { axialSigmaMm, lateralSigmaMm, type BeamParams } from '../../ultrasound/beamModel';
 import { frequencyRatio } from '../../ultrasound/beamEcho';
-import { bmodeBeam, CONVEX_C35_PROFILE } from '../../ultrasound/transducerProfile';
+import { REFERENCE_BMODE_BEAM } from './referenceBmodeBeam';
 import { Tissue } from '../../anatomy/tissues';
 import { densityGain, NO_STRONG, speckleSliceFieldPh, type SpeckleAnchorState, type StrongScatter } from '../../ultrasound/speckleField';
 import { lookPhase, lookPhaseGrad } from '../../ultrasound/steering';
@@ -50,7 +50,7 @@ export const TWIN_GEOMETRY: TwinGeometry = {
   elevFocusMm: 80,
   elevSigma0Mm: 1.6,
   latticeMm: 0.42,
-  beam: bmodeBeam(CONVEX_C35_PROFILE, { harmonic: false }),
+  beam: REFERENCE_BMODE_BEAM,
 };
 
 /** Marco de la sonda en el mundo: centro de curvatura, ejes y cara (pivote del ancla). */

@@ -12941,6 +12941,7 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** `bmodeBeam` usa `min(27 mm, r/3,3)` en la PSF, la penumbra y la refracción de B. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Se ensancha la respuesta somera y se estrecha la profunda. El perfil de banda estrecha sigue a cargo del Doppler.
 **Verificación.** DTU 40 → 66 de 99 anchos entre las dos reconstrucciones físicas. Barrido pareado y bucle real de s0028 en Metal.
+Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de referencia en 26 mm y F/2,5; las guardas DTU y de uniforms miden el perfil activo.
 
 ## 462. El banco local de rendimiento usa el M5 Max con Metal
 

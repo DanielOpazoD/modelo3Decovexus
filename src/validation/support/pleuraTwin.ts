@@ -28,7 +28,7 @@ import { TISSUES, Tissue, attenuationDbPerCm } from '../../anatomy/tissues';
 import type { Vec3 } from '../../core/vec3';
 import { axialSigmaMm, lateralFwhmMm } from '../../ultrasound/beamModel';
 import { focalGain } from '../../ultrasound/beamEcho';
-import { bmodeBeam, CONVEX_C35_PROFILE } from '../../ultrasound/transducerProfile';
+import { REFERENCE_BMODE_BEAM } from './referenceBmodeBeam';
 import { greyOfLevel, levelOfGrey } from '../../ultrasound/greyMap';
 import {
   addInterfaceEcho,
@@ -111,8 +111,8 @@ function flatWallFace(y: number): [Interface, number] | null {
 
 export const thetaOf = (u: number): number => -HALF + (2 * HALF * (u + 0.5)) / LINES;
 const linePitch = (r: number): number => (RC + r) * ((2 * HALF) / (LINES - 1));
-/** Haz de la imagen B en fundamental (decisión 84), el de la pasada B y la D con el foco por defecto. */
-const BEAM = bmodeBeam(CONVEX_C35_PROFILE, { harmonic: false });
+/** Haz fundamental de la adquisición de referencia del banco de deslizamiento. */
+const BEAM = REFERENCE_BMODE_BEAM;
 const latSigmaMm = (r: number): number => lateralFwhmMm(r, FOCUS, BEAM) / 2.3548;
 /** Distancia de la línea θ a la pleura (plano y = 28 mm bajo la cara). */
 export const pleuraDepth = (th: number): number => (RC + WALL[2]) / Math.cos(th) - RC;
