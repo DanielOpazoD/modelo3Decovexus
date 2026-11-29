@@ -736,9 +736,6 @@ Lo que se midió buscando deuda de imagen y se dejó como está, con la cifra qu
   del bazo. En la pose inicial, al final de la espiración, el área renal bajo barrera pasó del 26 % al 4,5 %.
   En las dos apneas, el centro y sus dos abanicos de ±2° dejan libre al menos el 92 % de la sección renal dentro del sector.
   En el pico de la inspiración profunda, el polo caudal llega al borde del campo y se puede seguir abanicando.
-- **Corte gris de la porta en su bifurcación, en la subcostal portal** (`s0028-portal-bifurcation-out-of-plane`): el tronco y la
-  rama derecha no caben en un mismo plano y la bifurcación queda 3 mm fuera. Girar la sonda 2,3° la cierra pero baja la luz
-  portal continua de 79 a 59 mm (la decisión 386 exige más de 70). El reparto de la decisión 415 lo oscurece, no lo cierra.
 - **Calibre pedagógico del colédoco** (`s0028-triad-calibres-enlarged`): el colédoco conserva los 5 mm de la decisión 412
   para que su eco de pared no llene la luz. Con la arteria más fina y oblicua (479), su luz en modo B es tenue cerca de
   los extremos del tramo y el Doppler color ayuda a seguirla.

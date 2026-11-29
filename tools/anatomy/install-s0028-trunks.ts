@@ -26,7 +26,7 @@ const source = JSON.parse(readFileSync(path, 'utf8')) as {
 };
 if (source.format !== 's0028-trunks-v1' || source.person !== 's0028') throw new Error('Troncos de otro formato o persona');
 const ids = Object.keys(source.vessels);
-const same = (a: number[], b: number[]) => a.slice(0, 3).every((x, k) => Math.abs(x - b[k]) < 1e-9);
+const same = (a: readonly number[], b: readonly number[]) => a.slice(0, 3).every((x, k) => Math.abs(x - b[k]) < 1e-9);
 for (const id of ids) {
   const nodes = source.vessels[id];
   if (!(VESSEL_IDS as readonly string[]).includes(id)) throw new Error('Vaso desconocido: ' + id);
@@ -41,6 +41,20 @@ for (const id of ['hvMiddle', 'hvLeft'])
 const v = source.vessels;
 if (!same(v.portalSplenic.at(-1)!, v.pvTrunk[0]) || !same(v.pvTrunk.at(-1)!, v.pvRight[0]) || !same(v.pvTrunk.at(-1)!, v.pvLeft[0]))
   throw new Error('Los tramos portales no comparten sus extremos');
+// Radios de luz (mm) revisados en cinco secciones transversales de la máscara original (decisión 480).
+// El área de referencia del flujo sigue saliendo del informe de la extracción.
+const hilarSections = [
+  ['pvTrunk', [-25.3, 11.1, -68.8], 6.2],
+  ['pvTrunk', [-29.8, 11, -66.6], 6],
+  ['pvTrunk', [-38, 10.1, -63.3], 5.6],
+  ['pvRight', [-38, 10.1, -63.3], 5.4],
+  ['pvRight', [-45.3, 9.3, -62], 5],
+] as const;
+for (const [id, center, radius] of hilarSections) {
+  const node = v[id].find((row) => same(row, center));
+  if (!node) throw new Error(`Falta el centro del corte hiliar de ${id} en [${center.join(', ')}]`);
+  node[3] = radius;
+}
 const branches = source.portalBranches ?? [];
 for (const [mother, nodes] of branches) {
   if (!['pvRightAnterior', 'pvRightPosterior', 'pvLeftLateral', 'pvLeftMedial'].includes(mother))
@@ -61,7 +75,7 @@ writeFileSync(
   '/** Generado por tools/anatomy/install-s0028-trunks.ts. Nodos x, y, z, r (mm LAS) en el sentido del flujo, en décimas de mm. */\n' +
     "import { s0028Nodes } from './people/s0028/base62';\n\n" +
     'const tenths = (s: string) => s0028Nodes(s, 10);\n' +
-    '/** Troncos de s0028 desde sus máscaras: radio de referencia y nodos. */\n' +
+    '/** Troncos de s0028 desde sus máscaras, con los cinco radios hiliares revisados (480). */\n' +
     'export const S0028_TRUNKS = {\n' +
     ids.map((id) => `  ${id}: [${Math.round(source.report[id].radiusMedianMm! * 10) / 10}, ${tenths(v[id])}],\n`).join('') +
     '} as const;\n' +

@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-29 sobre main `5401d32`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-29 sobre main `ea0b8fb`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `5401d32` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `ea0b8fb` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -89,7 +89,7 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 
 En s0028, la hepatorrenal despeja ambos polos (466–467), recompone el contacto pared–hígado (473–474) y conserva el arco renal al abanicar (477). La esplenorrenal reduce la sombra sobre el riñón izquierdo (468).
 Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470).
-En la portal subcostal, el antro se ve poco distendido (478) y la arteria propia se diferencia del colédoco por calibre y trayecto al abanicar (479). Las otras poses se documentan en 335 y 336. [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
+En la portal subcostal, el antro se ve poco distendido (478), la arteria propia se diferencia del colédoco al abanicar (479) y la luz de la porta se ve continua en la unión inicial (480). Las otras poses se documentan en 335 y 336. [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
 
 ## Rejilla vascular nativa (decisión338)
 

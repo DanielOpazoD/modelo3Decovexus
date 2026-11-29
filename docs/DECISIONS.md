@@ -13093,3 +13093,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** La arteria propia conserva el eje largo común durante 2–3 cm, con un diámetro cercano a 4 mm y una curva suave fuera del plano. [EXTRAPOLACIÓN PROPIA], guiada por el [calibre ecográfico de referencia](https://www.mdpi.com/2075-4418/16/12/1840#sec2dot5-diagnostics-16-01840).
 **Consecuencias.** La porta registrada en el TAC y el colédoco de 5 mm conservan sus trayectos. Se mantienen los extremos arteriales, el reparto de caudal y el orden longitudinal de la tríada.
 **Verificación.** Geometría y separación entre paredes, Doppler de los tres ejes, barridos pareados B y Color, PW del tronco portal y ventana intrahepática vecina.
+
+## 480. La luz portal atraviesa la bifurcación en la ventana subcostal
+
+**Contexto.** En la captura del responsable, la unión del tronco con la rama derecha parecía ocupada. La luz llega al plano central y el espesor del haz incluye pared y grasa junto a ella.
+**Opciones.** Cambiar el ángulo para abrir el cuello acortaba la porta visible. Las secciones del TAC muestran una unión más ancha que los círculos inscritos de la extracción anterior.
+**Decisión.** Reconstruir cinco radios de luz alrededor de la unión con un aumento de 0,5–0,8 mm bajo el control de las secciones del TAC. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** La unión conserva sus ejes, la pared ecogénica y los radios de referencia del flujo. Al abanicar, el vaso entra y sale del plano con el haz de espesor finito.
+**Verificación.** En la toma de partida hay sangre central y a ±2,5 mm de elevación. La base devuelve pared. Barridos B y Color, ventana intrahepática y misma puerta PW. [Ecografía de la bifurcación](https://pmc.ncbi.nlm.nih.gov/articles/PMC11127201/#Fig16)

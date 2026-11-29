@@ -2,11 +2,11 @@
 import { s0028Nodes } from './people/s0028/base62';
 
 const tenths = (s: string) => s0028Nodes(s, 10);
-/** Troncos de s0028 desde sus máscaras: radio de referencia y nodos. */
+/** Troncos de s0028 desde sus máscaras, con los cinco radios hiliares revisados (480). */
 export const S0028_TRUNKS = {
   portalSplenic: [3.3, tenths('VE0UyvUnHV0XTJVAV8V1SpV5V5UyTCVAVAUzTrVMUyUzU3VVUoV2RoX7TPV6U8VFUmUyTjUuUuUz')],
-  pvTrunk: [5.9, tenths('V0tV2RUlVV0sTsURVcVBUoUwV9V0UYUtVMUzTwUyVvUwTyV5VkV0TuV3VdUwUHUzVMUwTgUrVXUw')],
-  pvRight: [3.9, tenths('UtsV1dUpnV0kTpUsVDUzUVUxV6UxUnUzV3UzUsUzV1UzUtV0V2UzUnUzV4UzURUyV9UwTkUyVNUw')],
+  pvTrunk: [5.9, tenths('V0tV2RUlVV0sTsURVcVBUoUwV9V0UYUtVMUzTwUyVvUwTyV5VkV0TuV3VdV2UHUzVMUyTgUrVXUw')],
+  pvRight: [3.9, tenths('UtsV1dUpnV0sTpUsVDUwUVUxV6UsUnUzV3UzUsUzV1UzUtV0V2UzUnUzV4UzURUyV9UwTkUyVNUw')],
   pvLeft: [4, tenths('UtsV1dUpnV0fWOWRVkV1V6V8V4V0VDVLVEV0VEVVVJUzV7VQVFUzV8VqVPUxV3VhVHV1V7XQVbV2')],
   aorta: [9.7, tenths('V3OUvEVGAV20UkTnR9UmVGVCPUUoUwVwQ1V5TsWLNZUyVJVoPIUsV3VwQqUiVHXjKkUqUbV4PMV2')],
   ivcInfra: [10.8, tenths('UzOUzmUTdV1dU9VHXEV4VDUkZ8V1VCUHaIV1UIUdaZVDVHV3bMUrUsVEXmUZVCWRZ7VbUNVZZKVG')],
