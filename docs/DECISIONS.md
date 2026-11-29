@@ -13028,4 +13028,12 @@ La prueba de unión en inspiración tranquila de `s0028Windows` falla con la pos
 **Decisión.** Mover ligeramente la huella y reorientar la pose subxifoidea de s0028 para incluir más aurícula en el eje largo de la VCI.
 **Consecuencias.** En el pico tranquilo del barrido se leen 32,5 mm de aurícula frente a 17,6. La inspiración profunda todavía puede recortarla.
 **Verificación.** Barrido pareado, TAC en el mismo sector y [ecografía y TAC de referencia, fig. 14](https://pmc.ncbi.nlm.nih.gov/articles/PMC8493765/#fig14).
+
+## 472. Las repeticiones cortas de GLSL caben en cuatro caracteres
+
+**Contexto.** Pasar las ventanas y la corrección de pared a la base del haz B profundo superó el techo JS de s0028.
+**Opciones.** Reagrupar los shaders o acortar las referencias del transporte existente. Se conserva la ABI de las dos personas.
+**Decisión.** Una letra mayúscula y dos dígitos del alfabeto existente codifican repeticiones de 6 a 64 caracteres cercanas.
+**Consecuencias.** El navegador reconstruye los mismos programas al inicializarlos. La ruta larga sigue disponible y se valida al decodificar.
+**Verificación.** Huellas de las dos personas, pruebas de transporte y build. JS de s0028 de 1.147.871 a 1.141.627 B, con 3.205 B de margen.
 La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la pose anterior.

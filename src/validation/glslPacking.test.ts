@@ -22,6 +22,13 @@ describe('transporte GLSL sin pérdida', () => {
     expect(() => packBackrefs('`literal')).toThrow('Reserved');
     for (const s of ['abcdefgh`0,8;', 'abcdefgh`9,8;', 'abcdefgh`8,9;']) expect(() => unpackGlsl(s)).toThrow('Invalid');
   });
+  it('codifica una repetición corta en cuatro caracteres y acota sus dos campos', () => {
+    expect(packBackrefs('abcdefabcdef')).toBe('abcdef`AFF');
+    expect(unpackGlsl('abcdef`AFF')).toBe('abcdefabcdef');
+    expect(packBackrefs('abcdefghabcdefgh')).toBe('abcdefgh`AHH');
+    expect(unpackGlsl('abcdefgh`AHH')).toBe('abcdefghabcdefgh');
+    for (const s of ['abcdefgh`AII', 'abcdefgh`AHI', 'abcdefgh`AHE']) expect(() => unpackGlsl(s)).toThrow('Invalid');
+  });
   it('decodifica el diccionario completo sin tocar texto normal', () => {
     // Identidad anterior a la serialización compacta: un marcador no puede cambiar de palabra.
     expect(createHash('sha256').update(JSON.stringify(GLSL_WORDS)).digest('hex')).toBe(

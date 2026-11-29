@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-11-28 sobre main `5e80869`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-11-29 sobre main `2dc4e5b`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -67,13 +67,13 @@ y en el hash de los programas GLSL; cada PR del programa estructural lo vuelve a
 
 U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
 
-- Celdas de la carta de pared sin anotación: la anotación v2 cubre el 90,98 % con D o E (decisión 320); el resto es U y
-  el contacto acopla por la piel.
+- La carta de pared v2 cubre el 90,98 % con D o E (320). En U el contacto acopla por la piel. Metal interpola los mismos
+  nodos de profundidad que la CPU (465).
 - Dos dueños independientes en un punto son conflicto: U, conservados en `solids`, sin precedencia (decisión 321). El
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
-- Riñón: borde D; el derecho, estirado a 110 mm (decisión 387); su vena nace en el hilio (389) y sus interlobares van hacia el borde convexo (395); desde la 402, 16 pares de arteria y vena juntas por las columnas de corteza, alrededor del seno y con arcuata, que se ven al abanicar o deslizar. Su interior lleva el rótulo offline del propio TAC (r5, decisión 341): corteza y médula E dentro de la máscara;
-  en el hueco del hilio, seno graso y colector D y vasos e interfaces del seno E. La boca hiliar y lo no rotulado siguen U.
-- Cava retrohepática: el perfil del TAC reaparece entre dos tramos de calibre de referencia (464); las secciones se siguen leyendo durante la respiración.
+- El polo superior derecho acompaña la inspiración (467). El riñón lleva borde D, interior del TAC (341) y 16 pares de interlobares (402);
+  seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
+- El perfil retrohepático reaparece entre los sitios de medida (464). La subxifoidea incluye más aurícula junto a la cava (471).
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).
   Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto.
 - La zona respaldada por pulmón (portal e intercostal altas) es pared torácica: se difiere a P7–P8.
@@ -84,7 +84,7 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `5e80869` el 2026-11-28 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `2dc4e5b` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |

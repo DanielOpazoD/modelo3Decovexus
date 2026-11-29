@@ -475,3 +475,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [469](DECISIONS.md#L13006) | La ventana subcostal sigue la suprahepática media hasta la cava | vigente |
 | [470](DECISIONS.md#L13015) | La intercostal sigue la suprahepática derecha durante la respiración tranquila | vigente |
 | [471](DECISIONS.md#L13024) | La subxifoidea abre la aurícula derecha en el plano de la cava | vigente |
+| [472](DECISIONS.md#L13032) | Las repeticiones cortas de GLSL caben en cuatro caracteres | vigente |

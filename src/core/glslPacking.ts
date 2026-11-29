@@ -383,11 +383,14 @@ function expandGlsl(s: string, dictionary: readonly string[]): string {
 export function unpackGlsl(s: string): string {
   let out = '';
   let end = 0;
-  for (const m of s.matchAll(/`([0-9a-z]+),([0-9a-z]+);/g)) {
+  // Uppercase starts a short reference. Its first two digits encode the distance minus one, the third the length minus one.
+  for (const m of s.matchAll(/`(?:([A-Z][A-Za-z0-9_$]{2})|([0-9a-z]+),([0-9a-z]+);)/g)) {
     out += s.slice(end, m.index);
-    const distance = parseInt(m[1], 36);
-    const length = parseInt(m[2], 36);
-    if (!(distance > 0 && distance <= out.length && length >= 8 && length <= distance)) throw new Error('Invalid GLSL back reference');
+    const short = m[1];
+    const distance = short ? GLSL_MARKERS.indexOf(short[0]) * GLSL_MARKERS.length + GLSL_MARKERS.indexOf(short[1]) + 1 : parseInt(m[2], 36);
+    const length = short ? GLSL_MARKERS.indexOf(short[2]) + 1 : parseInt(m[3], 36);
+    if (!(distance > 0 && distance <= out.length && length >= (short ? 6 : 8) && length <= distance))
+      throw new Error('Invalid GLSL back reference');
     out += out.slice(out.length - distance, out.length - distance + length);
     end = m.index + m[0].length;
   }
