@@ -115,7 +115,7 @@ import {
 import { ANCHOR_SALT_STEP, ElevationAnchor } from './speckleField';
 import { lookWavenumber } from './steering';
 import type { TransducerProfile } from './transducerProfile';
-import { bmodeBeam, bmodeTxApertureMm } from './transducerProfile';
+import { bmodeBeam } from './transducerProfile';
 import { MIRROR_BISECTION_STEPS, type SegmentGrid } from './transmission';
 import { TransmissionReuse } from './transmissionReuse';
 import { tubeInSlab, tubeSlabDiaphragmMm } from './tubeSlab';
@@ -1633,7 +1633,7 @@ export class UltrasoundRenderer {
   // dirigida, también la de su camino (o3)
   private passTransmission(inputs: FrameInputs): void {
     const gl = this.gl;
-    const beam = this.profile.beam;
+    const beam = bmodeBeam(this.profile, inputs.bmode);
     const steered = this.steeredLook();
     const p = this.lookProgram(this.pTrans);
     // la mirada 0 escribe 3 de sus 4 adjuntos (ver A2)
@@ -1646,10 +1646,9 @@ export class UltrasoundRenderer {
     p.tex('uHits0', 2, this.tHits.textures[0]);
     // la dirección reflejada del espejo, que A pone en su o1 (decisión 86: A2 o1 lleva la refracción)
     p.tex('uHits1', 5, this.tHits.textures[1]);
-    // la emisión de la imagen B a su foco (decisión 84: F/2,5 con el foco somero) y su haz en la refracción de las luces
-    // (decisión 86)
-    const refr = refractionBeam(bmodeBeam(this.profile, inputs.bmode), inputs.bmode.focusMm);
-    p.v4('uAperture', bmodeTxApertureMm(this.profile, inputs.bmode), beam.apertureRxMaxMm, beam.fNumberRxMin, refr.cRxMm);
+    // La penumbra y la refracción de las luces usan las mismas aperturas que la PSF lateral de B.
+    const refr = refractionBeam(beam, inputs.bmode.focusMm);
+    p.v4('uAperture', txApertureMm(inputs.bmode.focusMm, beam), beam.apertureRxMaxMm, beam.fNumberRxMin, refr.cRxMm);
     p.v4('uRefr', refr.focusMm, refr.txScale, refr.cTxMm, refr.diffractionMm);
     p.v2('uRefrK', refr.kappaTx, refr.kappaRx);
     if (steered) {

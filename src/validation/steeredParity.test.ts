@@ -87,7 +87,7 @@ function viewGrid(view: StartPoint['id']): { grid: SegmentGrid; ap: ApertureGeom
       grid.gas[i] = t === Tissue.Lung ? 1 : p.gas ? 2 : 0;
     }
   }
-  const b = sim.profile.beam;
+  const b = bmodeBeam(sim.profile, sim.bmode);
   const ap = {
     lines: grid.lines,
     halfSector: tr.halfSector,
@@ -96,7 +96,7 @@ function viewGrid(view: StartPoint['id']): { grid: SegmentGrid; ap: ApertureGeom
     apertureTxMm: bmodeTxApertureMm(sim.profile, sim.bmode),
     apertureRxMaxMm: b.apertureRxMaxMm,
     fNumberRxMin: b.fNumberRxMin,
-    refraction: refractionBeam(bmodeBeam(sim.profile, sim.bmode), sim.bmode.focusMm),
+    refraction: refractionBeam(b, sim.bmode.focusMm),
   };
   return { grid, ap };
 }

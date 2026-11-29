@@ -98,6 +98,18 @@ describe('bajada de la frecuencia central con la profundidad (decisión 84)', ()
 });
 
 describe('PSF lateral de la imagen B (decisión 84)', () => {
+  it('recupera anchura somera y acerca el haz profundo a las reconstrucciones físicas de DTU', () => {
+    const focus = 42.24;
+    // Hilo central a 44,49 mm. La misma RF da 1,49 mm uniforme y 2,39 mm con Hann.
+    const near = lateralFwhmMm(44.49, focus, FUND);
+    expect(near).toBeGreaterThanOrEqual(1.49);
+    expect(near).toBeLessThanOrEqual(2.39);
+    // Banda 120–140 mm: el modelo excedía incluso los 2,93 mm con Hann.
+    const previous = { ...FUND, apertureRxMaxMm: 26, fNumberRxMin: 2.5 };
+    const distanceFromHann = (beam: typeof FUND) => Math.abs(lateralFwhmMm(131.35, focus, beam) - 2.93);
+    expect(distanceFromHann(FUND)).toBeLessThan(distanceFromHann(previous));
+  });
+
   it('1,5–3 mm a 6–10 cm y crece más allá, dentro de la resolución de 78 convexos (Pye y Ellis 2011)', () => {
     for (const b of [FUND, THI]) {
       for (const r of [60, 80, 100]) {
@@ -257,6 +269,7 @@ describe('cableado en el renderizador (WebGL falso, decisión 84)', () => {
           expect(u.uFocus[2]).toBe(harmonic ? 0.5 : 0);
           expect(u.uFocus[3]).toBeCloseTo(Math.hypot(ref.tx, ref.rx), 12);
           expect(u.uBeam[1]).toBeCloseTo(b.txConeFraction * txApertureMm(F, b), 12);
+          expect(u.uBeam.slice(2, 4)).toEqual([b.apertureRxMaxMm, b.fNumberRxMin]);
           expect(u.uBeamTx[0]).toBeCloseTo(b.kTx * b.lambdaTxMm * b.txConeFraction, 12);
           expect(u.uBeamTx[3]).toBeCloseTo(b.downshiftRxPerMm, 15);
         }

@@ -19,9 +19,11 @@ export interface TransducerProfile {
   /**
    * Imagen B (decisión 84): ancho de banda fraccional a −6 dB del eco de ida y vuelta (el del transductor en
    * fundamental y el del segundo armónico en armónica), que fija cuánto baja la frecuencia central con la
-   * profundidad, y la apodización de la emisión (`kTx`, `txConeFraction` de `BeamParams`).
+   * profundidad, y las aperturas de emisión y recepción propias del modo B.
    */
-  bmode: { echoBandwidth: { fundamental: number; harmonic: number }; kTx: number; txConeFraction: number; fNumberTxMin: number };
+  bmode: Pick<BeamParams, 'kTx' | 'txConeFraction' | 'fNumberTxMin' | 'apertureRxMaxMm' | 'fNumberRxMin'> & {
+    echoBandwidth: { fundamental: number; harmonic: number };
+  };
   /** Frecuencia efectiva a la que se atenúa la imagen B (la banda baja por atenuación), MHz. */
   bEffectiveMHz: number;
   /** Frecuencia efectiva a la que se atenúa la puerta PW, MHz. */
@@ -43,11 +45,14 @@ export const CONVEX_C35_PROFILE: TransducerProfile = {
     // recibe en su borde alto, más estrecho (el modo armónico pierde resolución axial en maniquí: van Wijk y Thijssen
     // 2002, Ultrasonics 40:585) [EXTRAPOLACIÓN PROPIA]
     echoBandwidth: { fundamental: 0.45, harmonic: 0.35 },
-    // apodización de Hann de la emisión (beamModel.ts) [EXTRAPOLACIÓN PROPIA] y el número F mínimo de la recepción,
-    // que sale de la directividad del elemento y vale igual para emitir
+    // Emisión Hann (beamModel.ts) [EXTRAPOLACIÓN PROPIA], con apertura limitada por la directividad.
     kTx: 2.0,
     txConeFraction: 0.5,
     fNumberTxMin: 2.5,
+    // Cuerda efectiva de recepción en B: más restringida en campo cercano y algo mayor en el profundo.
+    // Ajuste lateral frente al fantoma DTU. [EXTRAPOLACIÓN PROPIA]
+    apertureRxMaxMm: 27,
+    fNumberRxMin: 3.3,
   },
   // Frecuencia efectiva de penetración de un convexo «3,5 MHz» (banda 2–5 MHz, desplazamiento
   // a bajas por atenuación) [EXTRAPOLACIÓN PROPIA]
@@ -65,17 +70,17 @@ export const CONVEX_C35_PROFILE: TransducerProfile = {
  * bajada: es de banda estrecha.
  */
 export function bmodeBeam(profile: TransducerProfile, bmode: { harmonic: boolean }): BeamParams {
-  // la emisión apodizada (kTx, txConeFraction, fNumberTxMin), la misma en los dos modos
-  const { echoBandwidth: bw, ...tx } = profile.bmode;
+  // Las aperturas geométricas son las mismas en fundamental y armónica.
+  const { echoBandwidth: bw, ...apertures } = profile.bmode;
   const alpha = TISSUES[Tissue.Liver].alpha1;
   if (!bmode.harmonic) {
     const k = downshiftPerMm(bw.fundamental, profile.geometry.f0B / 1e6, alpha);
-    return { ...profile.beam, ...tx, downshiftRxPerMm: k, downshiftTxPerMm: k };
+    return { ...profile.beam, ...apertures, downshiftRxPerMm: k, downshiftTxPerMm: k };
   }
   const k = downshiftPerMm(bw.harmonic, HARMONIC.rxMHz, alpha);
   return {
     ...harmonicBeam(profile.beam),
-    ...tx,
+    ...apertures,
     axialSigma0Mm: pulseSigmaMm(bw.harmonic, bw.fundamental, HARMONIC.rxMHz),
     downshiftRxPerMm: k,
     downshiftTxPerMm: k / 2,

@@ -29,7 +29,7 @@ import { CLUTTER, applyComplexKernel, clutterParams, lateralKernel } from '../..
 import { TISSUES, Tissue } from '../../anatomy/tissues';
 import { axialSigmaMm, lateralFwhmMm } from '../../ultrasound/beamModel';
 import { frequencyRatio } from '../../ultrasound/beamEcho';
-import { bmodeBeam, CONVEX_C35_PROFILE } from '../../ultrasound/transducerProfile';
+import { REFERENCE_BMODE_BEAM } from './referenceBmodeBeam';
 import { greyOfLevel, levelOfGrey } from '../../ultrasound/greyMap';
 import {
   IFACE_K_DB,
@@ -67,8 +67,8 @@ export const thetaOf = (u: number, lines = LINES): number => -HALF + (2 * HALF *
 export const lineDir = (th: number): V2 => [Math.sin(th), Math.cos(th)];
 export const posOn = (th: number, r: number): V2 => [(RC + r) * Math.sin(th), (RC + r) * Math.cos(th) - RC];
 export const linePitch = (r: number, lines = LINES): number => (RC + r) * ((2 * HALF) / (lines - 1));
-/** Haz de la imagen B en fundamental (con la bajada de la frecuencia central, decisión 84). */
-export const TWIN_BEAM = bmodeBeam(CONVEX_C35_PROFILE, { harmonic: false });
+/** Haz fundamental de la adquisición de referencia del banco de caras. */
+export const TWIN_BEAM = REFERENCE_BMODE_BEAM;
 export const latSigmaMm = (r: number, focus = FOCUS): number => lateralFwhmMm(r, focus, TWIN_BEAM) / 2.3548;
 
 /**
