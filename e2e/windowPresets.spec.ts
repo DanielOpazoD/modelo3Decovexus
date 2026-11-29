@@ -3,7 +3,7 @@ import { bootWithoutErrors, budget, checkAfterEach, windowAcquired } from './sup
 
 checkAfterEach();
 
-test('preajustes por ventana: Color renal independiente, PW visible y línea de base habitual', async ({ page }, info) => {
+test('preajustes por ventana: Color renal independiente, PW visible y línea de base automática', async ({ page }, info) => {
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -17,6 +17,7 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
     });
     expect((settings.color.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(15);
     expect((settings.pw.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(40);
+    expect(settings.pw.baselineAuto).toBe(true);
     await page
       .locator('button', { hasText: /Apnea\s*esp/ })
       .first()
@@ -48,9 +49,14 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
   await windowAcquired(page, 'intercostal');
   const hepatic = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
-    return { scale: (s.equipment.pw.prfHz * 1540000) / (4 * s.transducer.f0Doppler * 10), baseline: s.pw.baselineShift };
+    return {
+      scale: (s.equipment.pw.prfHz * 1540000) / (4 * s.transducer.f0Doppler * 10),
+      baseline: s.pwDisplayBaseline,
+      auto: s.pw.baselineAuto,
+    };
   });
   expect(hepatic.scale).toBeCloseTo(40);
-  expect(hepatic.baseline).toBe(-0.2);
+  expect(hepatic.baseline).toBe(0);
+  expect(hepatic.auto).toBe(true);
   expect(errors).toEqual([]);
 });

@@ -135,6 +135,7 @@ export function normalizeEquipment(e: EquipmentSettings, ctx: EquipmentContext):
     depthMm: gateDepth,
     prfHz: pwPrf,
     baselineShift: clamp(p.baselineShift, -0.5, 0.5),
+    baselineAuto: p.baselineAuto ?? p.baselineShift === 0,
     wallFilterHz: effectiveWallFilterCutoff(p.wallFilterHz, pwPrf),
   };
   return { bmode, color, pw, mmode: { ...e.mmode, theta: clamp(e.mmode.theta, -hs, hs) } };
@@ -158,7 +159,7 @@ export function reduceEquipment(e: EquipmentSettings, cmd: EquipmentCommand, ctx
       next = { ...e, color: { ...e.color, ...cmd.patch } };
       break;
     case 'pw':
-      next = { ...e, pw: { ...e.pw, ...cmd.patch } };
+      next = { ...e, pw: { ...e.pw, ...(cmd.patch.baselineShift === undefined ? {} : { baselineAuto: false }), ...cmd.patch } };
       break;
     case 'mode': {
       next = {

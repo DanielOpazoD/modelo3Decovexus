@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 265197
+   "actual": 266535
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -137,7 +137,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 27203
+   "actual": 27307
   },
   {
    "what": "`index.css`",
@@ -193,7 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 19596
+   "actual": 19601
   },
   {
    "what": "`query.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47456
+   "actual": 47908
   },
   {
    "what": "`testHooks.js`",
@@ -313,7 +313,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68447
+   "actual": 68449
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -377,15 +377,15 @@
    "unit": "B",
    "decision": 322,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1061113
+   "actual": 1063014
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1144832,
+   "limit": 1146880,
    "unit": "B",
-   "decision": 322,
+   "decision": 487,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1144697
+   "actual": 1146598
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -624,10 +624,10 @@
  ],
  "s0028DescriptorSha256": "0c0dd3902bd61323d489230eac931e3c79c4e209caba30e6827bc48c013319e0",
  "tests": {
-  "vitestFiles": 371,
+  "vitestFiles": 372,
   "slowFiles": 40,
   "e2eSpecs": 93,
-  "e2eTestCalls": 156,
+  "e2eTestCalls": 157,
   "e2eShards": 12,
   "pythonContracts": 20
  }

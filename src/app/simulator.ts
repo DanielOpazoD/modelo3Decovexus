@@ -5,6 +5,7 @@ import { AnatomyScene } from '../anatomy/scene';
 import { DopplerAudio } from '../audio/dopplerAudio';
 import { C_RECONSTRUCTION_MM_S, dopplerShiftHz, nyquistVelocityCms } from '../core/units';
 import type { Vec3 } from '../core/vec3';
+import { AutoPwBaseline } from '../doppler/autoBaseline';
 import { PwDopplerChain } from '../doppler/pwChain';
 import type { GateGeometry } from '../doppler/sampleVolume';
 import type { GateVesselSample } from '../doppler/vesselIdentity';
@@ -48,6 +49,8 @@ export interface PwSettings {
   wallFilterHz: number;
   /** Desplazamiento de la línea de base como fracción de PRF (−0,5…0,5). */
   baselineShift: number;
+  /** En ausencia de ajuste guardado, encuadra las bandas de PW en la pantalla. */
+  baselineAuto?: boolean;
   invert: boolean;
   /** Corrección angular del usuario (rad). */
   angleCorrection: number;
@@ -64,6 +67,7 @@ export const DEFAULT_PW: PwSettings = {
   prfHz: 2600,
   wallFilterHz: 25,
   baselineShift: 0,
+  baselineAuto: true,
   invert: false,
   angleCorrection: 0,
   gainDb: 0,
@@ -143,6 +147,7 @@ export class Simulator {
   #probeVel: Vec3 = [0, 0, 0];
   #lastColorUpdate = -Infinity;
   readonly #acquisition = new AcquisitionEquipment();
+  readonly #autoBaseline = new AutoPwBaseline();
   #lastGate: GateGeometry | null = null;
   /** Información de la puerta para la UI/depuración. */
   gateInfo: PwGateInfo | null = null;
@@ -198,6 +203,11 @@ export class Simulator {
   }
   get pw(): Readonly<PwSettings> {
     return this.#acquiredEquipment.pw;
+  }
+  get pwDisplayBaseline(): number {
+    const pw = this.pw;
+    if (!pw.enabled || pw.baselineAuto === false) return pw.baselineShift;
+    return this.#autoBaseline.update(this.spectral.columns, pw.prfHz, pw.wallFilterHz, this.pwChain.revision);
   }
   get mmode(): Readonly<MModeSettings> {
     return this.equipment.mmode;

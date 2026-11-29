@@ -549,8 +549,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const cursorT = cine.cursorT();
       const tRight = traceRight(t, cursorT, secondsVisible);
       drawEcg(ecgCanvas, s, secondsVisible, tRight, cursorT);
-      spectrogram.draw(s, s.spectral.columns, tRight, secondsVisible, cursorT, panel.captureOverlay);
-      if (s.pw.enabled) drawVelocityRuler(pwScaleCanvas, s.pwNyquistCms(), s.pw.baselineShift, s.pw.invert);
+      const baseline = s.pwDisplayBaseline;
+      spectrogram.draw(s, s.spectral.columns, tRight, secondsVisible, cursorT, panel.captureOverlay, baseline);
+      if (s.pw.enabled) drawVelocityRuler(pwScaleCanvas, s.pwNyquistCms(), baseline, s.pw.invert);
       if (allowGpu && s.mmode.enabled && !gpu.lost) mview.draw(s.renderer, tRight, secondsVisible, cursorT, panel.mMarks);
     }
 

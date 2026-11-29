@@ -20,6 +20,7 @@ it.each([true, false])('cada ventana reemplaza los ajustes heredados sin elegir 
       wallFilterHz: 300,
       gainDb: 20,
       baselineShift: 0.45,
+      baselineAuto: false,
       angleCorrection: 1,
       invert: true,
       gateMm: 10,
@@ -39,10 +40,13 @@ it.each([true, false])('cada ventana reemplaza los ajustes heredados sin elegir 
     expect(changed.color.r1).toBeLessThanOrEqual(changed.bmode.depthMm);
     expect(changed.pw.enabled).toBe(false);
     expect(changed.pw.theta).toBe(0);
+    expect(changed.pw.baselineAuto).toBe(true);
+    expect(changed.pw.baselineShift).toBe(0);
     // Switching panels must preserve the operator's independent scales and baseline.
     changed = reduceEquipment(changed, { type: 'pw', patch: { baselineShift: 0.3, prfHz: 2000 } }, ctx);
     const manual = changed.pw;
     changed = reduceEquipment(changed, { type: 'mode', mode: 'pw' }, ctx);
+    expect(changed.pw.baselineAuto).toBe(false);
     expect(changed.pw.baselineShift).toBe(manual.baselineShift);
     expect(changed.pw.prfHz).toBe(manual.prfHz);
     if (sp.id === 'renal' || sp.id === 'hepatorenal') {

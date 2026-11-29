@@ -490,3 +490,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [484](DECISIONS.md#L13127) | El eco de la luz de la cava sigue al salto de impedancia | vigente |
 | [485](DECISIONS.md#L13134) | La arteria hepática acelera tras la eyección ventricular | vigente |
 | [486](DECISIONS.md#L13141) | La esplenorrenal de s0028 permite adquirir un par interlobar izquierdo | vigente |
+| [487](DECISIONS.md#L13148) | La línea de base PW se encuadra según la señal adquirida | vigente |

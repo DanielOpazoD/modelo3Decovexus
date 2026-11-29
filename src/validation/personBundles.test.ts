@@ -67,10 +67,10 @@ describe('clausuras completas por persona', () => {
     expect(result.s0028.bytes).toBe(86);
     expect(result.totalJsBytes).toBe(106);
   });
-  it('conserva default y limita la ampliación de s0028 a 73 KiB (1 del Worker, 28 del rótulo renal, 4 de margen, 8 de sus vasos, 4 de su árbol portal, 16 de su GLSL, 8 de su red interlobar y 4 de su tríada portal; decisiones 341, 342, 350, 357, 364, 402 y 409)', () => {
+  it('conserva default y limita la ampliación de s0028 a 75 KiB (73 previos, 2 de presentación PW según la decisión 487)', () => {
     expect(DEFAULT_JS_BUDGET).toBe(1_070_080);
-    expect(S0028_JS_BUDGET).toBe(1_144_832);
-    expect(PERSON_JS_CEILING).toBe(1_144_832);
+    expect(S0028_JS_BUDGET).toBe(1_146_880);
+    expect(PERSON_JS_CEILING).toBe(1_146_880);
   });
   it.each(['default', 's0028'] as const)('acepta su techo y rechaza +1 B en %s', (person) => {
     const g = fixture();

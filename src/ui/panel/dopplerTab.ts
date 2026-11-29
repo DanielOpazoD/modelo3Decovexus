@@ -143,10 +143,22 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       min: -0.45,
       max: 0.45,
       step: 0.05,
-      get: () => s().pw.baselineShift,
+      get: () => s().pwDisplayBaseline,
       set: (v) => ctx.dispatch({ type: 'pw', patch: { baselineShift: v } }),
       format: (v) => `${(v * 100).toFixed(0)} %`,
     }),
+  );
+  ctx.track(
+    button(
+      w,
+      'Base automática',
+      () =>
+        ctx.dispatch({
+          type: 'pw',
+          patch: s().pw.baselineAuto === false ? { baselineAuto: true } : { baselineAuto: false, baselineShift: s().pwDisplayBaseline },
+        }),
+      () => s().pw.baselineAuto !== false,
+    ),
   );
   ctx.track(
     slider(w, {

@@ -13144,3 +13144,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Añadir una arteria y una vena en una columna cortical del TAC, con raíces en sus vasos izquierdos y caudales del lecho renal. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Las madres nuevas preceden a los alias en el corte. El par agrega 2 tubos y 10 nodos. La RLE de ambos rótulos usa sustitución de pares sin pérdida y recupera 1.647 bytes de datos.
 **Verificación.** En la pose habitual se adquieren direcciones opuestas en Color y PW; los rótulos reconstruidos conservan sus dos huellas independientes. [Adquisición clínica del par interlobar](https://doi.org/10.1186/s13054-023-04557-9).
+
+## 487. La línea de base PW se encuadra según la señal adquirida
+
+**Contexto.** La base central dejaba media pantalla vacía con flujo unilateral. Cada ajuste manual interrumpía la exploración.
+**Decisión.** Desplazar por defecto la base en la consola y en la comparación venosa según bandas persistentes sobre el suelo del espectro. Si llegan a Nyquist o falta señal, usar el centro.
+**Consecuencias.** Las tarjetas reactivan el encuadre al elegir ventana. El deslizador pasa a manual y «Base automática» lo reactiva. La IQ, la escala, la PRF, el audio y la medida usan la adquisición original.
+**Coste.** Revisión acotada a 20 columnas cada 0,45 s adquiridos. Se amplía en 2 KiB el techo JS de s0028 (1.146.880 B).
+**Verificación.** Flujos positivo, negativo y bidireccional, silencio, aliasing y mando manual con el espectro congelado.
