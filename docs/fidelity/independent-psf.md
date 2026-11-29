@@ -84,6 +84,59 @@ dos reconstrucciones físicas muestra la sensibilidad a la apertura. Antes de
 ajustar el modelo conviene igualar recepción y medir más hilos y planos. Quedan
 pendientes la caracterización elevacional y un fantoma de flujo pulsátil lento.
 
+### Banco por sector y profundidad
+
+La comparación espacial de la respuesta del haz viene de la figura 1 de
+[Haidour et al., Nature Communications, 2025](https://doi.org/10.1038/s41467-025-64911-z).
+Del [estudio de angiografía 4D, Nature Methods, 2026](https://doi.org/10.1038/s41592-026-03314-4)
+se toma la comparación del tiempo de vuelo según el medio y el cálculo de energía en una
+ventana de eco. El banco usa el medio homogéneo que documenta DTU y su cuadrícula
+de hilos a 10 mm. El resultado se usa para desarrollar el convexo genérico.
+
+En las 129 emisiones de `duplex/B_mode/seq_0001`, los mismos canales de RF y
+retardos programados producen dos reconstrucciones con Hann a F/2. Una usa
+1540 m/s y la otra los 1490,9536 m/s registrados para el fantoma. Una tercera
+usa 1490,9536 m/s con recepción uniforme a F/2, para separar el efecto de la
+apodización. Para cada línea se usa el tiempo de emisión de su eje y se hace
+retardo y suma compleja sobre todos los canales incluidos en recepción.
+
+El registro usa siete hilos para fijar traslación y giro, con la escala fija.
+El cálculo de separaciones excluye esos hilos y compara los mismos vecinos
+consecutivos en las dos reconstrucciones Hann. Los picos se localizan en
+ventanas con centro geométrico y se dejan sin medida si caen en el borde de
+la ventana o su amplitud no duplica la mediana local. Las anchuras se miden a
+media amplitud de la envolvente. La energía relativa integra su cuadrado en
+±1,1 mm respecto al pico y utiliza el mismo hilo central como referencia.
+
+| Separación de referencia de 10 mm | Pares | Error absoluto mediano a 1540 m/s | Error absoluto mediano a 1491 m/s |
+| --------------------------------- | ----: | --------------------------------: | --------------------------------: |
+| Axial                             |    73 |                           0,36 mm |                           0,06 mm |
+| Lateral                           |    67 |                           0,47 mm |                           0,22 mm |
+
+En M5 Max, la reconstrucción a 1491 m/s con Hann localizó 104 de 111 posiciones
+evaluadas. Reducir el paso radial de 0,05 a 0,025 mm cambió los cuatro errores
+medianos en menos de 0,004 mm. En los 99 hilos con anchuras completas en las dos
+aperturas, la anchura lateral mediana fue de 2,60 mm con Hann y de 1,84 mm con
+recepción uniforme. El modelo nominal del simulador da 2,44 mm para esas
+profundidades, con una curva distinta por profundidad. Su mediana axial es
+0,72 mm, frente a 0,43 mm en ambas aperturas del fantoma. El contraste utiliza
+un único equipo, foco y sector de ±20,17°, con un pulso de excitación de 3 MHz.
+Las diferencias incluyen procesamiento y equipo. La energía es relativa
+al eco de referencia y recoge también la ganancia de la adquisición.
+
+Con el ZIP original de DTU y Python con NumPy y SciPy, desde el checkout:
+
+```sh
+python tools/fidelity/dtuWirePhantom.py --archive /ruta/phantom_matrix_files.zip --out /ruta/banco-nuevo
+node --import tsx tools/fidelity/dtuWireModel.ts /ruta/banco-nuevo/report.json > /ruta/banco-nuevo/model.json
+python tools/fidelity/dtuWirePhantom_test.py
+```
+
+`report.json` incluye la cobertura, coordenadas y mediciones por hilo.
+`envelopes.npz` conserva las tres envolventes lineales sobre la misma rejilla.
+`model.json` agrupa las mediciones por profundidad y ángulo con las leyes
+del haz B fundamental del checkout, para comparar candidatos contra la misma RF.
+
 ## Ejecución y evidencia
 
 El entorno Python es opcional y separado de la aplicación. Sus versiones y

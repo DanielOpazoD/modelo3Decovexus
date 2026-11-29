@@ -38,6 +38,8 @@ la S invertida se mide a ±80 cm/s (decisión 451). `examChain.test.ts` comprueb
 de flujo continuo y el descarte del espectro previo al cambiar la escala (decisión 457).
 También verifica la recuperación de una cota con banda observable y el rechazo de reflectores lentos con pérdida
 de la puerta (decisión 459). El [banco pareado portal](../fidelity/PORTAL_ACQUISITION_AUDIT.md) resume 1.380 comparaciones.
+El [banco de hilos DTU](../fidelity/independent-psf.md#banco-por-sector-y-profundidad) compara 129 emisiones de RF de un
+fantoma físico con la ley del haz B por profundidad y ángulo (decisión 460).
 La e2e de recuperación renal del visor comparado congela el historial a 29,4 s y comprueba aliasing a ±20 y
 recuperación a ±80 cm/s en los mismos latidos.
 

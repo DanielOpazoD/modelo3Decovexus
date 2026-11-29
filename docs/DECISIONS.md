@@ -12925,3 +12925,11 @@ la ventana del mínimo renal con dos índices temporales.
 **Decisión.** `spectralMeasure` exige banda lenta direccional sobre su fondo, con paso por la banda intermedia a ambos lados del valle.
 **Consecuencias.** Se informa una cota inferior por latido sin medir Vmín. Los demás resultados conservan sus criterios de calidad.
 **Verificación.** `pwLowPrfPortal` protege la recuperación y dos reflectores. En el M5 Max, 1.380 pares sin nuevas lecturas falsas.
+
+## 460. El fantoma físico compara resolución y geometría por sector y profundidad
+
+**Contexto.** El piloto DTU solo documentaba un hilo. La anchura variaba según la apertura de recepción.
+**Opciones.** Ajustar el haz a ese hilo o medir el campo con las mismas emisiones y separar propagación y apertura.
+**Decisión.** `dtuWirePhantom.py` reconstruye la RF SARUS de 129 emisiones. `dtuWireModel.ts` compara las anchuras con el haz B nominal.
+**Consecuencias.** El banco localiza diferencias por profundidad y ángulo; la sonda de DTU es referencia de desarrollo para el convexo genérico.
+**Verificación.** En M5 Max, con la velocidad del fantoma, el error axial mediano baja de 0,36 a 0,06 mm en 73 pares fuera de los hitos de registro.
