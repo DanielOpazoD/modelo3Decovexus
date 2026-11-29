@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-11-29 sobre main `85d342a`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-11-29 sobre main `d31769e`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -41,7 +41,7 @@ que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
 | —        | grasa compatible D en todo el abdomen superior, a 3 mm                                                 | 343                     | fusionada                                  |
 | P5       | aorta, porta y esplénica (345); cava y suprahepáticas (349); vasos renales en el marco del riñón (350) | 345, 349, 350           | fusionada                                  |
 | P8 (1)   | seis ventanas de inicio propias, por búsqueda sobre su anatomía                                        | 346                     | fusionada                                  |
-| P4       | digestivo y gas: estómago, colon e intestino delgado de sus máscaras; gas limitado                     | 321, 363                | fusionada                                  |
+| P4       | digestivo y gas: máscaras fuente y reconstrucción local del antro poco distendido                      | 321, 363, 478           | fusionada                                  |
 | P6       | árbol portal y tributarias suprahepáticas del mismo hígado                                             | 357, 358, 365           | fusionada                                  |
 | P7       | tórax del caso: diafragma, corazón con la cava en la aurícula, pulmón apartado de la cava              | 348, 356, 369, 375, 380 | fusionada                                  |
 | P8 (2)   | ocho ventanas con pose propia; lista de relaciones medida sobre s0028 (21 de 21 filas)                 | 359, 381                | medida; falta la revisión del responsable  |
@@ -84,19 +84,19 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `85d342a` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `d31769e` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  20.741.607 |  4.258.393 | 318      |
-| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.586.990 | 10.923.012 | 317      |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  20.740.624 |  4.259.376 | 318      |
+| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.564.654 | 10.945.348 | 317      |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.029 |       3981 | 317      |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | 317      |
-| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.586.990 |    461.971 | 317      |
+| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.564.654 |    484.307 | 317      |
 | `annotation-capacity.gzip.bin`                      |     856.999 |     334.410 |    522.589 | 320      |
 | `candidate-manifest.bin`                            |      38.617 |      38.309 |        308 | 321      |
 | `skin-polar.gzip.bin`                               |     947.509 |     947.509 |          0 | 317      |
-| `surfaces.gzip.bin`                                 |   9.672.026 |   5.543.129 |  4.128.897 | 318      |
+| `surfaces.gzip.bin`                                 |   9.672.026 |   5.564.482 |  4.107.544 | 318      |
 | `thoracic-direct.gzip.bin`                          |   5.287.620 |   5.287.620 |          0 | 317      |
 
 <!-- fin de presupuestos s0028 -->

@@ -10,8 +10,8 @@ it('libera al menos 4 MB de descarga sin cambiar el formato residente Float32/Ui
   expect(M.format).toBe('indexed-delta32-v1');
   const raw = new Uint8Array(gunzipSync(readFileSync('src/anatomy/s0028/surfaces.gzip.bin'))).buffer;
   const surfaces = indexedSurfaces(raw);
-  // Sin otra copia residente: la descodificación reutiliza el buffer descomprimido.
-  expect(M.rawBytes).toBe(31_948_608);
+  // La reconstrucción del antro (478) suma 42.696 bytes a la malla. La descodificación reutiliza el mismo buffer.
+  expect(M.rawBytes).toBe(31_991_304);
   for (const f of surfaces) {
     expect(f.positions).toBeInstanceOf(Float32Array);
     expect(f.indices).toBeInstanceOf(Uint32Array);
@@ -50,9 +50,8 @@ it('fija hashes, procedencia, marco, inventario y cada triángulo expandido', as
   const raw = new Uint8Array(bytes).buffer;
   const surfaces = indexedSurfaces(raw);
   expect(hash(new Uint8Array(raw))).toBe(M.sha256DecodedRaw);
-  // Huella de la malla descodificada. Hasta la decisión 361 era la de P1 (a9b8…5642); desde ella el hígado lleva la fisura
-  // anterior cerrada, la superficie alisada (372) y el contacto con el flanco rehecho (474); solo su malla cambia.
-  expect(M.sha256DecodedRaw).toBe('7142fa5b8b4aa8ad43c6aa1d02cacd5e4ebc513159844ddfa0ddc04e5629b460');
+  // Huella de la malla descodificada con los cambios hepáticos (361, 372 y 474) y el tramo antral reconstruido (478).
+  expect(M.sha256DecodedRaw).toBe('c3f8cd2c3ee6b147c64d21a51df2b4330af5f08f1e1868c7f45007879c925af9');
   expect(surfaces.map((f) => f.name)).toEqual(B.fields.map((f) => f.name));
   for (const [i, f] of surfaces.entries()) {
     const bits = new Uint32Array(f.positions.buffer, f.positions.byteOffset, f.positions.length);

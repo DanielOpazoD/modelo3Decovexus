@@ -112,6 +112,8 @@ Lo que hay que saber al leerla:
 - El intestino delgado, el duodeno, el corazón y los cartílagos costales del TAC quedan cubiertos por tejido propio del modelo
   en más del 97 % de sus vóxeles. La vesícula del TAC (contraída) queda en un 94 % dentro de la luz de la vesícula en ayunas
   del modelo (decisión 413, tabla siguiente).
+- **Reconstrucción posterior a la tabla (478).** El atlas de s0028 ocupa 492,1 ml en su máscara gástrica tras acercar las paredes
+  del tramo antral que cruza la portal subcostal. Los 568,8 ml de la tabla corresponden al campo anterior, distendido como en el TAC.
 
 ### Estimado a propósito: tríada portal y vesícula (decisiones 412 y 413), medido el 16-11-2026
 

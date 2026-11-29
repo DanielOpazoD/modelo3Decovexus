@@ -481,3 +481,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [475](DECISIONS.md#L13058) | Las ramas hepáticas de s0028 respetan la fosa vesicular | vigente |
 | [476](DECISIONS.md#L13065) | La fascia reconstruida conserva el apoyo de la ventana renal | vigente |
 | [477](DECISIONS.md#L13073) | El arco cortical derecho acompaña al riñón durante el abanico | vigente |
+| [478](DECISIONS.md#L13081) | El antro de s0028 se aplana en la ventana portal | vigente |

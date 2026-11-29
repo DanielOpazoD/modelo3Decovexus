@@ -909,6 +909,25 @@ it('el duodeno y el intestino delgado de s0028 llevan contenido, no líquido ane
   expect(seen['colon ColonicContents']).toBeGreaterThan(1300);
 });
 
+it('el antro de s0028 presenta una sola sección estrecha a lo largo del barrido portal subcostal', () => {
+  // Tres cortes materiales del segmento visto antes, durante y después de inclinar la sonda.
+  for (const [x, z] of [
+    [7, -106],
+    [20, -97],
+    [34, -89],
+  ]) {
+    const stomach: number[] = [];
+    for (let y = 28; y <= 90; y += 0.5) {
+      const q = s0028SourceValue([x, y, z], 'digestiveTract');
+      if (q.d < 0 && q.label % 128 === 1) stomach.push(y);
+    }
+    const span = stomach[stomach.length - 1] - stomach[0] + 0.5;
+    expect(stomach.length * 0.5, `x=${x}, z=${z}`).toBe(span);
+    expect(span, `x=${x}, z=${z}`).toBeGreaterThan(10);
+    expect(span, `x=${x}, z=${z}`).toBeLessThan(20);
+  }
+});
+
 it('el corte rotula el tubo digestivo de s0028 con los rótulos de su TAC, sin los segmentos de la otra persona', () => {
   // Oráculo propio: la etiqueta de la fuente (1 estómago, 2 duodeno, 3 intestino delgado y 4 colon). Yeyuno, íleon y los
   // segmentos del colon son la subclase U de s0028: ninguna muestra los lleva.
