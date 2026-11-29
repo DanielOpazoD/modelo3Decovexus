@@ -13002,3 +13002,12 @@ La e2e de contraste toma el plano, los tejidos y la profundidad del cuadro prese
 **Decisión.** Elegir otro apoyo y giro intercostales en s0028. El ciclo visual contrasta cine clínico, TAC registrado y modo B.
 **Consecuencias.** En espiración queda visible el 95,5 % del corte renal frente al 73,6 % anterior. Queda una sombra sobre el bazo.
 **Verificación.** `s0028Windows`, dos apneas y ±2° de abanico. `fidelity:audit` registra el cuadro presentado de s0028.
+
+## 469. La ventana subcostal sigue la suprahepática media hasta la cava
+
+**Contexto.** El barrido de s0028 cortaba la media de refilón y su unión con la VCI se perdía incluso al final de la espiración.
+**Opciones.** Se probó centrar la pose para la inspiración. Se perdía la unión al abrir la ventana o la puerta quedaba fuera del recuadro.
+**Decisión.** Reorientar la tarjeta subcostal desde el mismo reborde costal derecho y guiar la adquisición de la media en espiración final.
+**Consecuencias.** El alumno puede seguir la luz hasta la cava antes de colocar el PW. En inspiración la vena puede salir del plano.
+**Verificación.** Barrido pareado en Metal y TAC s0028 reproyectado en ambos planos. Referencias [Koratala, fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/#fig1)
+y [Lee, fig. 8](https://www.clinicalultrasound.org/upload/pdf/cu-4-2-44.pdf). La prueba de unión en `s0028Windows` falla con la pose anterior.

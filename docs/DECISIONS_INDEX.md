@@ -472,3 +472,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [466](DECISIONS.md#L12980) | La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal | vigente |
 | [467](DECISIONS.md#L12990) | El polo superior derecho acompaña al riñón al inspirar | vigente |
 | [468](DECISIONS.md#L12998) | La revisión visual abre la ventana esplenorrenal entre costillas | vigente |
+| [469](DECISIONS.md#L13006) | La ventana subcostal sigue la suprahepática media hasta la cava | vigente |
