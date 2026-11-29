@@ -50,7 +50,7 @@ export const CONVEX_C35_PROFILE: TransducerProfile = {
     txConeFraction: 0.5,
     fNumberTxMin: 2.5,
     // Cuerda efectiva de recepción en B: más restringida en campo cercano y algo mayor en el profundo.
-    // Ajuste lateral frente al fantoma DTU, no especificación del fabricante. [EXTRAPOLACIÓN PROPIA]
+    // Ajuste lateral frente al fantoma DTU. [EXTRAPOLACIÓN PROPIA]
     apertureRxMaxMm: 27,
     fNumberRxMin: 3.3,
   },

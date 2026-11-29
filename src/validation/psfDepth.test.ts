@@ -105,7 +105,7 @@ describe('PSF lateral de la imagen B (decisión 84)', () => {
     expect(near).toBeGreaterThanOrEqual(1.49);
     expect(near).toBeLessThanOrEqual(2.39);
     // Banda 120–140 mm: el modelo excedía incluso los 2,93 mm con Hann.
-    const previous = { ...FUND, apertureRxMaxMm: CONVEX_BEAM.apertureRxMaxMm, fNumberRxMin: CONVEX_BEAM.fNumberRxMin };
+    const previous = { ...FUND, apertureRxMaxMm: 26, fNumberRxMin: 2.5 };
     const distanceFromHann = (beam: typeof FUND) => Math.abs(lateralFwhmMm(131.35, focus, beam) - 2.93);
     expect(distanceFromHann(FUND)).toBeLessThan(distanceFromHann(previous));
   });
