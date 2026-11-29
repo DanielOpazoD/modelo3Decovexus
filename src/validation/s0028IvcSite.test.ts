@@ -1,5 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
+import { S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
 import { AnatomyQuery } from '../anatomy/query';
 import { Tissue } from '../anatomy/tissues';
 import { CASES } from '../cases';
@@ -79,6 +80,7 @@ it('s0028: la VCI conserva dos tramos de medida y recupera el perfil entre ellos
   const scene = new AnatomyScene(CASES[0]);
   const reference = scene.vesselById.get('ivcSupra')!.refRadius;
   const nodes = scene.vesselById.get('ivcInfra')!.tube.nodes;
+  expect(nodes.length - 1).toBeLessThanOrEqual(S0028_TUBE_SEGMENTS);
   const between = nodes.filter((n) => n.p[2] > -36 && n.p[2] < -6);
   // El perfil medido se estrecha caudal al confluente y vuelve a abrirse hacia él.
   expect(Math.min(...between.map((n) => n.r))).toBeLessThan(reference - 0.25);
