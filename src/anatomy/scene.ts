@@ -451,13 +451,17 @@ export class AnatomyScene {
     const tree = buildVesselTree(this.kidneyRight, this.kidneyLeft, this.hasAbdominalAtlas);
     this.vessels = tree.vessels;
     person.cpu.curveVessels?.(this.vessels);
-    // Ramas de 3.º–4.º orden confinadas al hígado (el SDF ya conoce riñón y vesícula); las madres sin hijas en su extremo,
-    // afiladas (decisión 87)
+    // La máscara hepática de s0028 precede a la vesícula en ayunas. La rama usa el hueco de la fosa y 1 mm de holgura.
+    const hepaticBranchMargin = (m: Vec3) => {
+      const margin = this.liverInteriorMargin(m);
+      return ownGallbladder && margin > 0 ? Math.min(margin, gallbladderSdf(m, this.gallbladder) - this.gallbladderWallMm - 1) : margin;
+    };
+    // Ramas de 3.º–4.º orden confinadas al hígado. Las madres sin hijas en su extremo se afilan (decisión 87).
     const { branches, parents } = buildHepaticBranches(
       this.vessels,
-      (m) => -this.liverInteriorMargin(m),
+      (m) => -hepaticBranchMargin(m),
       7,
-      (m) => Math.min(this.liverInteriorMargin(m), this.ligamentumVenosumSdf(m)),
+      (m) => Math.min(hepaticBranchMargin(m), this.ligamentumVenosumSdf(m)),
       this.hasAbdominalAtlas ? HEPATIC_TUBE_CEILING - this.vessels.length - tree.ducts.length : Infinity,
       person.cpu.hepaticBranchesPerParent,
     );

@@ -259,12 +259,12 @@ vec3 respWeightGradient(vec3 m){
  vec3 renal=release>0.0&&release<1.0?s28RenalSupportGradient(m):vec3(0.0);
  vec3 baseGrad=a*gi+vec3(w*delta,0.0)+wall*(${renalFollow}-spine)*renal;
  if(flank<=0.0)return baseGrad;
- vec2 across=vec2(-uResp.w,uResp.z);
- float t=dot(m.yz,across);
+ vec2 flankAxis=vec2(-uResp.w,uResp.z);
+ float t=dot(m.yz,flankAxis);
  float bx=1.0-smoothstep(${flankX[0]},${flankX[1]},m.x);
  float bt=smoothstep(${flankT[0]},${flankT[1]},t)-smoothstep(${flankT[2]},${flankT[3]},t);
  float slope=bx*(smoothstepSlope(${flankT[0]},${flankT[1]},t)-smoothstepSlope(${flankT[2]},${flankT[3]},t));
- vec3 blendGrad=vec3(-smoothstepSlope(${flankX[0]},${flankX[1]},m.x)*bt,across*slope);
+ vec3 blendGrad=vec3(-smoothstepSlope(${flankX[0]},${flankX[1]},m.x)*bt,flankAxis*slope);
  return mix(baseGrad,-g*smoothstepSlope(${flankDepth},-depth),flank)+(smoothstep(${flankDepth},-depth)-wall)*blendGrad;
 }`,
   );

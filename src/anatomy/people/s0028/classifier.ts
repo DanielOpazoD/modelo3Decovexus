@@ -244,8 +244,7 @@ export function classifyInside(
       // La grasa preperitoneal queda por fuera del peritoneo: su línea va sobre el hígado, también del lado de la grasa (decisión
       // 379). Sin esto la línea sólo se dibujaba donde no hay grasa entre la pared y el hígado.
       const liverMm = preperitoneal && !SINUS_TISSUE[interior] ? regional.s0028SourceValue(m, 'liver').d : Infinity;
-      const peritoneum = liverMm < S0028_LIVER_SEAM_MM ? { interface: Interface.Peritoneum, interfaceDistance: Math.max(liverMm, 0) } : {};
-      return renalFace({ ...NONE, tissue: SINUS_TISSUE[interior] ?? fat, boundaryDistance: 0, ...peritoneum }, solids!);
+      return renalFace({ ...NONE, tissue: SINUS_TISSUE[interior] ?? fat, boundaryDistance: 0, ...peritonealFace(liverMm) }, solids!);
     }
     // Diafragma de esta persona (decisión 348): la máscara de cada órgano ya ganó antes; no corta el hígado.
     const dome = s0028Diaphragm(regional, m, -depth);
@@ -260,14 +259,13 @@ export function classifyInside(
       // La franja estimada sigue el tejido de la grasa preperitoneal y su contacto con el hígado.
       const preperitoneal = inside !== null && inside < S0028_PREPERITONEAL_MM;
       const liverMm = preperitoneal ? regional.s0028SourceValue(m, 'liver').d : Infinity;
-      const peritoneum = liverMm < S0028_LIVER_SEAM_MM ? { interface: Interface.Peritoneum, interfaceDistance: Math.max(liverMm, 0) } : {};
       return renalFace(
         {
           ...NONE,
           tissue: preperitoneal || nearHeart(scene, m) ? Tissue.Fat : Tissue.MesentericFat,
           boundaryDistance: 0,
           approximation: 'grasa-estimada',
-          ...peritoneum,
+          ...peritonealFace(liverMm),
         },
         solids!,
       );
@@ -279,6 +277,10 @@ export function classifyInside(
     return renalFace({ ...NONE, tissue: SINUS_TISSUE[interior] ?? Tissue.UnsegmentedSoftTissue, boundaryDistance: 0, wall: 'U' }, solids!);
   }
 }
+function peritonealFace(liverMm: number) {
+  return liverMm < S0028_LIVER_SEAM_MM ? { interface: Interface.Peritoneum, interfaceDistance: Math.max(liverMm, 0) } : {};
+}
+
 function renalFace(c: Classification, solids: S0028Ownership): Classification {
   const d = Math.abs(solids.kidneyMm);
   return d < S0028_RENAL_FACE_MM && d < c.interfaceDistance ? { ...c, interface: Interface.RenalCapsule, interfaceDistance: d } : c;

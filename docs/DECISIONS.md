@@ -13054,3 +13054,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** Ambos motores leen los mismos campos. La malla se genera de la misma cápsula. El relleno se filtra contra la pared, huesos, órganos y vasos.
 **Verificación.** Dos barridos de 25 pares con sonda fija y con inclinación de ±2,5°. El TAC sitúa el contacto. Nueve pruebas de navegador en Metal.
 **Coste.** El atlas abdominal recompreso baja de 9.048.961 a 8.586.990 B. La malla se regenera a partir del mismo campo.
+
+## 475. Las ramas hepáticas de s0028 respetan la fosa vesicular
+
+**Contexto.** Al reconstruir la cápsula, una rama estimada de la suprahepática media llegó a menos de 1 mm de la pared vesicular.
+**Decisión.** La generación de ramas descuenta la vesícula en ayunas más 1 mm de su espacio disponible. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El generador vuelve a adaptar las ramas cuando cambia el hígado. TS y GLSL usan el mismo árbol resultante.
+**Verificación.** Rejilla de la decisión 413 con holgura de 1 mm alrededor de la pared. El caso falla con el campo anterior.
