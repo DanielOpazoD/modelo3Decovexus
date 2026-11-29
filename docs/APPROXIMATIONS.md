@@ -612,6 +612,10 @@ de 0,5. No modela la curvatura real de la pleura ni las líneas A.
 El gas del estómago que muestra su TAC no se dibuja: ese volumen es contenido gástrico. Es una idealización docente, no un dato
 de la persona. El gas del colon y del intestino sí se conserva.
 
+La decisión 478 aproxima las paredes del tramo antral que se ve en la ventana portal subcostal, con una transición suave al
+contorno del TAC. El espesor y la extensión de esa banda reconstruida son estimados. El atlas y su malla comparten el mismo
+campo de distancia. La geometría representa un estado fijo.
+
 ### s0028: grasa visceral donde el TAC no rotula (364)
 
 Dentro de la cavidad, un punto sin máscara ni grasa por densidad se dibuja como grasa visceral (rotulado `grasa-estimada`). El TAC no

@@ -13077,3 +13077,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Ampliar la meseta del 80 % del lecho derecho al cuerpo y polo caudal visibles. Mantener el límite posterior paravertebral y la salida caudal gradual. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** TypeScript y GLSL comparten el campo. Se conserva la anatomía en reposo. El hilio cambia con el plano de corte.
 **Verificación.** El ensayo cortical detecta el diferencial de 6 mm y comprueba la vuelta al material y la fijación vertebral. Barrido de 25 pares a ±2,5° y cotejo con el [corte longitudinal de Turk et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2)
+
+## 478. El antro de s0028 se aplana en la ventana portal
+
+**Contexto.** El TAC registrado muestra un tramo distal distendido con contenido y gas. En la subcostal portal aparecía como un círculo oscuro que dominaba el campo al abanicar.
+**Opciones.** Mantener el volumen del TAC o representar el antro con sus paredes próximas. Se probó una contracción más extensa y falló el control del contenido del cuerpo gástrico.
+**Decisión.** Acercar las paredes del tramo distal en una banda oblicua y redondear su espesor desde la sección central hacia los extremos. [EXTRAPOLACIÓN PROPIA], inspirada en las [ecografías de Cubillos et al.](https://doi.org/10.1007/s12630-011-9661-9)
+**Consecuencias.** El campo digestivo de 1,5 mm y su malla se regeneran fuera del bucle. El píloro y el cuerpo proximal conservan el contorno registrado.
+**Verificación.** Tres secciones materiales, barrido pareado a ±5°, adquisición portal y vista subxifoidea vecina.
