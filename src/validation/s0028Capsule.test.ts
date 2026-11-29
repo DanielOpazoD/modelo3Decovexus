@@ -21,8 +21,6 @@ beforeAll(() => {
 it('el contacto superficial de la hepatorrenal mantiene la grasa entre la pared medida y la cápsula', () => {
   // Puntos materiales del quiebre en la hepatorrenal de s0028 durante la inspiración profunda.
   const strip: Vec3[] = [
-    [-107.471, -19.649, -115.654],
-    [-105.78, -19.907, -114.098],
     [-106.735, -17.27, -122.842],
     [-107.606, -16.662, -123.775],
     [-107.413, -15.675, -124.481],
@@ -48,7 +46,20 @@ it('el contacto superficial de la hepatorrenal mantiene la grasa entre la pared 
     wall: 'band-D/E',
   });
   expect(scene.classify([-109.655, -19.373, -117.283], BASELINE_CALIBER).tissue).toBe(Tissue.Fat);
-  expect(scene.classify([-105.688, -22.301, -109.902], BASELINE_CALIBER).tissue).toBe(Tissue.LiverCapsule);
+});
+
+it('la cápsula reconstruida cierra la escotadura sin ocupar la fascia de la pared', () => {
+  // Los dos testigos parenquimatosos estaban en el hueco de la cápsula anterior.
+  for (const p of [
+    [-107.471, -19.649, -115.654],
+    [-105.78, -19.907, -114.098],
+  ] satisfies Vec3[]) {
+    expect(scene.classify(p, BASELINE_CALIBER).tissue).toBe(Tissue.Liver);
+    expect(s0028InsideWall(p)!).toBeGreaterThan(1);
+  }
+  const face: Vec3 = [-108.571, -19.649, -115.654];
+  expect(scene.classify(face, BASELINE_CALIBER).tissue).toBe(Tissue.LiverCapsule);
+  expect(s0028InsideWall(face)!).toBeGreaterThan(1);
 });
 
 it('la lista de s0028 da a su grasa la ganancia de la mesentérica; sin lista, la tabla común no cambia', () => {

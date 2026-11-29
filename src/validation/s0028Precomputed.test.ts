@@ -11,7 +11,7 @@ it('libera al menos 4 MB de descarga sin cambiar el formato residente Float32/Ui
   const raw = new Uint8Array(gunzipSync(readFileSync('src/anatomy/s0028/surfaces.gzip.bin'))).buffer;
   const surfaces = indexedSurfaces(raw);
   // Sin otra copia residente: la descodificación reutiliza el buffer descomprimido.
-  expect(M.rawBytes).toBe(31_944_504);
+  expect(M.rawBytes).toBe(31_948_608);
   for (const f of surfaces) {
     expect(f.positions).toBeInstanceOf(Float32Array);
     expect(f.indices).toBeInstanceOf(Uint32Array);
@@ -51,8 +51,8 @@ it('fija hashes, procedencia, marco, inventario y cada triángulo expandido', as
   const surfaces = indexedSurfaces(raw);
   expect(hash(new Uint8Array(raw))).toBe(M.sha256DecodedRaw);
   // Huella de la malla descodificada. Hasta la decisión 361 era la de P1 (a9b8…5642); desde ella el hígado lleva la fisura
-  // anterior cerrada y, desde la 372, toda su superficie alisada; solo su malla cambia.
-  expect(M.sha256DecodedRaw).toBe('bd3ec82d53f779e8957500c29b59c4941e1405f065799ecda3a891b29a1de58c');
+  // anterior cerrada, la superficie alisada (372) y el contacto con el flanco rehecho (474); solo su malla cambia.
+  expect(M.sha256DecodedRaw).toBe('7142fa5b8b4aa8ad43c6aa1d02cacd5e4ebc513159844ddfa0ddc04e5629b460');
   expect(surfaces.map((f) => f.name)).toEqual(B.fields.map((f) => f.name));
   for (const [i, f] of surfaces.entries()) {
     const bits = new Uint32Array(f.positions.buffer, f.positions.byteOffset, f.positions.length);

@@ -597,7 +597,7 @@ superficie, alisada a 3 mm. Dentro queda la grasa de la fisura como un foco aisl
 superficial sin dueño prolonga la grasa preperitoneal estimada (473). El borde inferior y
 las caras hacia el riñón, la vesícula, la cava y el hilio seguían siendo las del TAC hasta la decisión 372, que alisa a 3 mm toda
 la superficie: desde ella ninguna cara del hígado es exactamente la de su máscara.
-En el flanco derecho (473), el peso respiratorio sigue una rampa entre 42 y 94 mm bajo la piel. Su extensión lateral es
+En el flanco derecho (473), el peso respiratorio sigue una rampa entre 40 y 92 mm bajo la piel. Su extensión lateral es
 una idealización local para que las trayectorias sigan siendo invertibles a inspiración profunda.
 En el contacto lateral se ajusta una superficie cuadrática al campo hepático y una transición suave a los tejidos vecinos (474).
 Las capas de pared de ese tramo se estiman a partir de la misma carta con un suavizado local que admite puentes entre nodos de distinta profundidad.

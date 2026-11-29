@@ -17,7 +17,7 @@ export const S0028_RENAL_SUPPORT = {
 export const S0028_FLANK_SUPPORT = {
   lateral: [-98, -87],
   transverse: [-58, -51, -24, -16],
-  depth: [42, 94],
+  depth: [40, 92],
 } as const;
 
 function slope(lo: number, hi: number, x: number): number {

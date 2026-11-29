@@ -13042,7 +13042,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 
 **Contexto.** En la hepatorrenal, una cuña muscular estimada oscurecía el contacto. En inspiración profunda también se plegaba el campo respiratorio.
 **Opciones.** Prolongar solo la grasa redujo la cuña y dejó un quiebre. Se corrigió el desplazamiento en la zona donde saltaba el borde.
-**Decisión.** La zona superficial sin dueño prolonga la grasa preperitoneal. El flanco hepático transita entre pared y víscera con una rampa de profundidad de 42–94 mm. [EXTRAPOLACIÓN PROPIA]
+**Decisión.** La zona superficial sin dueño prolonga la grasa preperitoneal. El flanco hepático transita entre pared y víscera con una rampa de profundidad de 40–92 mm. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Las máscaras fuente conservan su prioridad. El peso y su gradiente usan los mismos parámetros en TS y GLSL.
 **Verificación.** Prueba de ida y vuelta de la deformación y orden en GPU a 30 mm. Barrido de s0028 con pose, foco y ciclo fijos.
 
