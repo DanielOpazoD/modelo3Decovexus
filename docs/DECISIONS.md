@@ -13237,3 +13237,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Guardar la posición y longitud de la puerta PW y el ángulo M con cada cuadro. En pausa el sector lee esas guías y el HUD muestra la profundidad de la puerta. Pulsar en el ECG lleva al cuadro guardado más cercano y enfoca el deslizador nativo.
 **Consecuencias.** La línea de base, la corrección angular PW y la escala de velocidad pertenecen a la presentación del espectro. El salto temporal usa el eje visible del ECG.
 **Verificación.** En modo alumno, cambiar la puerta y la línea M, retroceder y volver al final. Comprobar los trazos de ambas guías, los rótulos, la ausencia de guías antes de activar cada modo y la selección del cuadro desde el ECG.
+
+## 500. Caso y Ventana tienen su propia fila en pantallas estrechas
+
+**Contexto.** A 390 px, la cuadrícula asignaba la misma fila a los dos selectores. Ventana tapaba Caso, aunque ambos podían recibir foco por teclado.
+**Decisión.** Con hasta 600 px de ancho, la cuadrícula asigna en orden una fila de ancho completo a cada selector, con 44 px de altura táctil. La marca y el indicador de pausa comparten la primera fila.
+**Consecuencias.** Los selectores nativos conservan sus etiquetas, su orden y el ancho para mostrar el valor elegido.
+**Verificación.** El ensayo de 320 a 1600 px detecta intersecciones y mide la altura de los dos selectores; se conserva el recorrido con teclado.

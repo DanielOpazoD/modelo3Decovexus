@@ -1615,26 +1615,23 @@ button.mode.active {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .topbar .brand {
-    grid-area: 1 / 1;
-  }
   .topbar .chip {
-    grid-area: 1 / 2;
     justify-self: end;
   }
   .topbar .field {
-    grid-area: 2 / 1 / auto / -1;
+    grid-column: 1 / -1;
     margin: 0;
   }
   .topbar .field select {
     flex: 1;
     max-width: none;
+    min-height: 44px;
   }
   .topbar .toggle {
-    grid-area: 3 / 1;
+    grid-column: 1;
   }
   .build-info {
-    grid-area: 3 / 2;
+    grid-column: 2;
     justify-self: end;
   }
   .modebar button.secondary {
