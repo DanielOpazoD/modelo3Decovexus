@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-30 sobre main `7dbe6bf`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-30 sobre main `0870342`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `7dbe6bf` el 2026-11-30 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `0870342` el 2026-11-30 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -88,7 +88,7 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 ## Ventanas
 
 La hepatorrenal de s0028 despeja ambos polos (466–467) y conserva el contacto pared–hígado y el arco renal al abanicar (473–474, 477). Las columnas separan las pirámides derechas (482). En vivo, el aviso de apoyo indica el lado de la pantalla según las líneas adquiridas (501). La esplenorrenal reduce la sombra (468) y permite adquirir el par izquierdo en Color y PW (486).
-Las tarjetas ajustan profundidad y foco en s0028 (488). Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484). El pulso corto de M reduce el halo y «Congelar y medir VCI» abre los calibres (494).
+Las tarjetas ajustan profundidad y foco en s0028 (488). Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El ensayo intercostal conserva la sombra costal al apoyar y reapoyar, y verifica el aviso al perder contacto (503). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484). El pulso corto de M reduce el halo y «Congelar y medir VCI» abre los calibres (494).
 En la portal subcostal se ve un antro poco distendido (478), la porta continua al recuperar su plano (480–481) y una arteria propia distinta del colédoco (479) que acelera tras la eyección (485). [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired) El selector permite restaurar la pose y tiene su propia fila en móvil (500). La toma PW distingue latidos adquiridos de utilizables. En modo alumno la interpretación se abre al revisar el intento (492). El cine recupera la puerta PW y la línea M del cuadro. Pulsar el ECG congelado selecciona el cuadro más cercano (499).
 
 ## Rejilla vascular nativa (decisión338)

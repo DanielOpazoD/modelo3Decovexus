@@ -106,3 +106,68 @@ test('la hepatorrenal avisa en el lado con poco apoyo y retira el aviso al recup
   await pressure(0, '');
   expect(errors).toEqual([]);
 });
+
+test('la intercostal distingue la pérdida de apoyo de la sombra costal', async ({ page }) => {
+  budget(120_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  await page.locator('[data-window="intercostal"]').click();
+  await windowAcquired(page, 'intercostal');
+  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  const pose = await page.evaluate(() => window.__vexusTest!.sim().pose);
+  const rock = pose.rock - (8 * Math.PI) / 180;
+  const warning = page.locator('#contact-warning');
+
+  async function acquire(lift: number) {
+    await page.evaluate((p) => window.__vexusTest!.sim().requestPose(p), { ...pose, lift, rock });
+    await withinSimSeconds(page, 0.75, 'pose intercostal adquirida', () =>
+      page.evaluate(
+        ({ lift, rock }) => {
+          const acquired = window.__vexusTest!.sim().renderer.displayedAnatomy?.pose;
+          return (acquired?.lift === lift && acquired.rock === rock) || 'sonda en transición';
+        },
+        { lift, rock },
+      ),
+    );
+  }
+
+  async function shadowWithContact() {
+    const sample = await page.evaluate(() => {
+      const sim = window.__vexusTest!.sim();
+      const r = sim.renderer;
+      const grid = r.readSegments(sim.displayed.bmode.depthMm);
+      const tx = r.readTransmission();
+      const third = Math.floor(grid.lines / 3);
+      let ribShadow = 0;
+      // Las primeras líneas del haz quedan a la derecha de la pantalla. Exigir hueso antes que gas
+      // y una caída detrás de la cortical en rayos que sí entraron por la piel.
+      for (let line = 0; line < third; line++) {
+        const hit = grid.hitBoneSeg![line];
+        const gas = grid.hitGasSeg![line];
+        if (hit < 3 || hit + 5 >= grid.rows || hit * grid.stepMm > 40 || (gas >= 0 && gas <= hit)) continue;
+        const loss = tx.prefixDb![(hit + 5) * tx.lines + line] - tx.prefixDb![(hit - 3) * tx.lines + line];
+        if (loss >= 60 && r.meanCoupling(line, line + 1) >= 0.95) ribShadow++;
+      }
+      return { ribShadow, right: r.meanCoupling(0, third), left: r.meanCoupling(grid.lines - third) };
+    });
+    expect(sample.ribShadow).toBeGreaterThanOrEqual(10);
+    expect(sample.right).toBeGreaterThan(0.95);
+    expect(sample.left).toBeGreaterThan(0.95);
+    await expect(warning).toBeEmpty();
+  }
+
+  await acquire(0);
+  await shadowWithContact();
+  await acquire(2);
+  const contact = await page.evaluate(() => {
+    const s = window.__vexusTest!.sim();
+    const lines = s.transducer.lines;
+    const third = Math.floor(lines / 3);
+    return { right: s.renderer.meanCoupling(0, third), left: s.renderer.meanCoupling(lines - third) };
+  });
+  expect(contact.right).toBeLessThan(0.25);
+  expect(contact.left).toBeGreaterThan(0.75);
+  await expect(warning).toHaveText('Poco apoyo a la derecha');
+  await acquire(0);
+  await shadowWithContact();
+  expect(errors).toEqual([]);
+});

@@ -13258,3 +13258,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** La prueba observa el diagnóstico de arranque desde la página y congela al terminar el segundo cuadro de cada sesión. La comprobación del anuncio docente queda dentro de su panel.
 **Consecuencias.** El comparador conserva la fase 25 y sus siete cuadros de historia. Los dos avisos de estado siguen accesibles.
 **Verificación.** Comparar los hashes en la fase registrada y comprobar que difieren sin registrar. Verificar el vaciado del aviso docente al cambiar de caso.
+
+## 503. El ensayo intercostal distingue apoyo y sombra costal
+
+**Contexto.** En s0028, la sombra derecha es visible con el tercio derecho completamente acoplado. Al bascular 8° y elevar la sonda 2 mm, ese tercio baja a 0,18 de acoplamiento.
+**Decisión.** Cubrir con una e2e la intercostal a la misma angulación en apoyo, elevación y reapoyo. Para acreditar la sombra, exigir rayos acoplados con una caída de transmisión detrás de una costilla.
+**Consecuencias.** La maniobra verifica que el aviso responda al acoplamiento de entrada mientras la imagen conserva las sombras de la anatomía.
+**Verificación.** Barrido pareado de modo B con el mismo reloj y pose. La sombra está presente con el aviso vacío al apoyar y reapoyar. Al elevar, el aviso señala el lado derecho.
