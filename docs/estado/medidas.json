@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 278061
+   "actual": 276359
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -105,7 +105,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17062
+   "actual": 17061
   },
   {
    "what": "`cutMapWorker.js`",
@@ -169,7 +169,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3057
+   "actual": 2946
   },
   {
    "what": "`loadPinnedAsset.js`",
@@ -185,7 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 32526
+   "actual": 32525
   },
   {
    "what": "`personAssets.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 19658
+   "actual": 19662
   },
   {
    "what": "`query.js`",
@@ -234,14 +234,6 @@
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
    "actual": 5248
-  },
-  {
-   "what": "`rolldown-runtime.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 158
   },
   {
    "what": "`runtime.js`",
@@ -289,7 +281,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 7759
+   "actual": 7801
   },
   {
    "what": "`startPoints.js`",
@@ -337,7 +329,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47962
+   "actual": 47955
   },
   {
    "what": "`testHooks.js`",
@@ -345,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68451
+   "actual": 68448
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -396,6 +388,14 @@
    "actual": 400
   },
   {
+   "what": "`vesselIdentity.js`",
+   "limit": 122880,
+   "unit": "B",
+   "decision": null,
+   "source": "tools/ci/bundleBudgets.ts",
+   "actual": 1992
+  },
+  {
    "what": "`vesselTree.js`",
    "limit": 122880,
    "unit": "B",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1082086
+   "actual": 1082141
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1163340
+   "actual": 1163395
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

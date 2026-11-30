@@ -1,7 +1,6 @@
 import type { MeasurementQuality } from './measureQuality';
 import { wrongVesselText } from './vesselIdentity';
 
-export const CAPTURE_BEATS = 4;
 const RENAL_IDENTITY_REASON = 'domina la arteria y no se identifica la vena con seguridad (ajuste la puerta)';
 const ALIASING_REASON = 'aliasing (suba la escala y vuelva a capturar)';
 

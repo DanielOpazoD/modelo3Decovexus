@@ -2,7 +2,7 @@ import { errorLog } from '../../app/errorLog';
 import type { Simulator } from '../../app/simulator';
 import type { StartPoint } from '../../app/startPoints';
 import type { Store } from '../../app/store';
-import { CAPTURE_BEATS } from '../../doppler/qualityMessages';
+import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { SpectralInterval } from '../../doppler/renalStasis';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
 import { portalPulsatilityText, velocityText } from './vexusText';

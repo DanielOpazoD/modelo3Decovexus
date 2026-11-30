@@ -5,7 +5,7 @@ import { M_MAX_GAP_S } from '../../ultrasound/mmode';
 import { ivcFromCalipers, ivcPixelInterval, ivcTruth, hasRespiratoryCycle, type IvcCollapse } from '../../vexus/ivcCollapse';
 import type { MMark } from '../mModeView';
 import type { AppState, MeasureTool } from '../../app/store';
-import { CAPTURE_BEATS, qualityText } from '../../doppler/qualityMessages';
+import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { MeasurementQuality } from '../../doppler/measureQuality';
 import type { ObservedHepatic, ObservedPortal, ObservedRenal } from '../../doppler/spectralMeasure';
 import type * as CaptureMeasurements from '../../doppler/capture';
@@ -561,7 +561,7 @@ export class MeasureTab {
       (quality.issue === 'wrong-vessel' || quality.issue === 'renal-identity' || quality.renalArterialDominance)
     )
       return 'La muestra no es adecuada. Recoloca la puerta y repite.';
-    return qualityText(quality);
+    return this.#observations?.qualityText(quality) ?? 'No se pudo verificar la calidad de la toma.';
   }
 
   preparePw(kind: ProtocolVessel, after = -Infinity, end = this.#ctx.sim().physiology.clock.t): PreparedPw | string {
@@ -668,7 +668,7 @@ export class MeasureTab {
       : '';
     this.#badge.textContent = String(n);
     this.#badge.hidden = n === 0;
-    this.#reviewButton.hidden = !this.awaitingReview || n === 0;
+    this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#history.length || Object.keys(this.#context).length);
     const lines = [
       `<div class="small">Cálculo literal: VExUS ${gradeValueText(literal)} · ${resultStatusText(literal)}</div>`,
       '<div class="small">Interpretación contextual · adaptación local</div>',

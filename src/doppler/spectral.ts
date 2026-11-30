@@ -9,6 +9,7 @@ export function spectralDisplayOffsetDb(fftSize: number): number {
 
 /** Ventana temporal que debe poder consultar una captura PW. */
 export const SPECTRAL_CAPTURE_SECONDS = 7;
+export const CAPTURE_BEATS = 4;
 /** Margen existente de captura tras una frontera del receptor; no calibra todos los filtros. */
 export const WALL_SETTLE_S = 0.1;
 

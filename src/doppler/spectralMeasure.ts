@@ -1,5 +1,6 @@
 import { median, robustExtremeInWindow, type TimeWindow } from '../core/series';
-export { CAPTURE_BEATS, qualityText } from './qualityMessages';
+export { qualityText } from './qualityMessages';
+export { CAPTURE_BEATS } from './spectral';
 import { PW_WALL_FILTER_MIN_HZ } from '../core/highPass';
 import { velocityFromShiftMmS } from '../core/units';
 import type { Beat } from '../physiology/rhythm';
