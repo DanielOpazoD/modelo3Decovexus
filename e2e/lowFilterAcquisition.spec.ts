@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { Interface } from '../src/anatomy/interfaces';
+import { Tissue } from '../src/anatomy/tissues';
 import { bootWithoutErrors, budget, windowAcquired } from './support';
 
 test.use({ trace: { mode: 'retain-on-failure', screenshots: false, snapshots: true, sources: true } });
@@ -118,6 +120,84 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
         const high = observations.find((r) => r.phase === low.phase && r.cutoff === 200)!;
         expect(high.tissuePower - still.tissuePower).toBeLessThan((low.tissuePower - still.tissuePower) / 2);
       }
+    }
+    if (caseId === 'normal-adult') {
+      const motion = await page.evaluate(
+        ({ liver, fluid, ductLumen }) => {
+          const h = window.__vexusTest!,
+            s = h.sim();
+          s.frozen = false;
+          h.goToStartPoint('portalSubcostal');
+          s.patient.respiratoryPattern = 'apnea-expiratory';
+          for (let i = 0; i < 35; i++) s.advance(0.2);
+          if (s.sample.resp.cycling) throw new Error('No se asentó la apnea espiratoria');
+          s.equipment = {
+            ...s.equipment,
+            color: { ...s.color, enabled: true, wallFilterHz: 60, gainDb: 0, theta0: -0.48, theta1: 0.48, r0: 22, r1: 120 },
+          };
+          s.setPose({ ...s.pose, lift: -1 });
+          s.advance(0.02);
+          s.advance(0.02);
+          s.setPose({ ...s.pose, lift: -1.14 });
+          s.advance(0.02);
+          s.render({ forceColor: true });
+          const f = s.frame,
+            c = s.color,
+            { width, height, data } = s.renderer.readColorField('raw'),
+            filtered = s.renderer.readColorField().data;
+          const pressure = Math.hypot(...s.probeVelocity);
+          const bile: number[] = [],
+            displayedBile: number[] = [];
+          let flash = 0,
+            artery = 0;
+          for (let x = 0; x < width; x++) {
+            const theta = c.theta0 + ((c.theta1 - c.theta0) * (x + 0.5)) / width;
+            const axis = f.axial.map((v, k) => v * Math.cos(theta) + f.lateral[k] * Math.sin(theta));
+            for (let y = 0; y < height; y++) {
+              const r = c.r0 + ((c.r1 - c.r0) * (y + 0.5)) / height;
+              const point = f.curvatureCenter.map((v, k) => v + axis[k] * (s.transducer.curvatureRadius + r)) as [number, number, number];
+              const tissue = s.anatomy.classifyWorld(point, s.sample);
+              const channel = 4 * (x + y * width) + 1;
+              const power = data[channel];
+              if (tissue.tissue === liver && power > 0.0035) flash++;
+              if (tissue.vessel === 'hepaticArtery' && filtered[channel] > 0.0035) artery++;
+              // The centre leaves >1.5 mm to the wall, the largest of the five spatial offsets.
+              if (
+                theta > 0.16 &&
+                theta < 0.26 &&
+                r > 67 &&
+                r < 88 &&
+                tissue.tissue === fluid &&
+                tissue.interface === ductLumen &&
+                tissue.boundaryDistance > 1.7
+              ) {
+                bile.push(power);
+                displayedBile.push(filtered[channel]);
+              }
+            }
+          }
+          s.frozen = true;
+          bile.sort((a, b) => a - b);
+          displayedBile.sort((a, b) => a - b);
+          const middle = Math.floor(bile.length / 2);
+          return {
+            pressure,
+            flash,
+            artery,
+            liquidCells: bile.length,
+            medianLiquidPower: bile[middle],
+            medianDisplayedPower: displayedBile[middle],
+          };
+        },
+        { liver: Tissue.Liver, fluid: Tissue.Fluid, ductLumen: Interface.DuctLumen },
+      );
+      expect(motion.pressure).toBeGreaterThan(5);
+      expect(motion.flash).toBeGreaterThan(100);
+      expect(motion.artery).toBeGreaterThan(10);
+      expect(motion.liquidCells).toBeGreaterThan(15);
+      // The receiver floor is below the presentation threshold in the central volume of clear bile.
+      expect(motion.medianLiquidPower).toBeLessThan(0.0035);
+      expect(motion.medianDisplayedPower).toBeLessThan(0.0035);
     }
     expect(errors).toEqual([]);
   });

@@ -43,8 +43,10 @@ void main() {
     float w = (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0) / 16.0;
     r1 += w * sampleR1(vUv + vec2(float(x), float(y)) * uCellStep);
   }
-  // Blood fraction is metadata of this cell, not a filtered correlation sample.
-  // Fetch its integer texel so interpolation cannot alter it at cell boundaries.
-  oColor = vec4(r1, texelFetch(uRawColor, ivec2(gl_FragCoord.xy), 0).z, 0.0);
+  // Bound the smoothed lag-one correlation by the local estimate of R0.
+  // Preserve phase where a neighbouring wall sends a stronger echo than the cell can support.
+  vec4 center = texelFetch(uRawColor, ivec2(gl_FragCoord.xy), 0);
+  r1 *= min(1.0, center.w / max(1e-12, length(r1)));
+  oColor = vec4(r1, center.z, 0.0);
 }
 `;

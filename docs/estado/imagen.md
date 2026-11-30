@@ -27,7 +27,7 @@ La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara q
 | B       | campo complejo: clasificación, moteado anclado por tejido, ecos de interfaz, pleura y texturas                  | 55–57, 61, 62         |
 | C, D    | PSF axial con el ruido del receptor y lateral con lóbulos y reverberación, por mirada                           | 38, 76, 84, 89        |
 | K       | composición de las miradas válidas                                                                              | 58                    |
-| F, F1   | color: autocorrelación emulada, filtro y destello según el movimiento del origen radial                         | 39, 70, 496           |
+| F, F1   | Color: autocorrelación emulada, movimiento radial, retrodispersión por material y soporte local de potencia     | 39, 70, 496–497       |
 | R       | reducción de moteado de la presentación                                                                         | 313                   |
 | G, P, S | conversión de barrido con la TGC (`TGC_BANDS` = 8) y los grises, persistencia de la misma rodaja y presentación | 10, 80, 432, 438, 481 |
 

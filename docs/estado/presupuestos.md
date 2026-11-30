@@ -33,7 +33,7 @@ Medido en el candidato basado en main `09df26f` el 2026-11-30 con `tools/docs/es
 | `anatomy.glsl.js`                                   |     122.880 |      22.493 |    100.387 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `anatomyScene.js`                                   |     122.880 |      17.093 |    105.787 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `annotation-capacity.gzip.bin`                      |     856.999 |     329.402 |    527.597 | B        | 320      | `tools/ci/bundleBudgets.ts`            |
-| `bootstrap.js`                                      |     343.040 |     276.986 |     66.054 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `bootstrap.js`                                      |     343.040 |     277.144 |     65.896 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | B        | 321      | `tools/ci/bundleBudgets.ts`            |
 | `canvasText.js`                                     |     122.880 |         348 |    122.532 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cpu.js`                                            |     122.880 |      62.583 |     60.297 | B        | —        | `tools/ci/bundleBudgets.ts`            |
@@ -76,8 +76,8 @@ Medido en el candidato basado en main `09df26f` el 2026-11-30 con `tools/docs/es
 | `units.js`                                          |     122.880 |         400 |    122.480 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `vesselIdentity.js`                                 |     122.880 |        1992 |    120.888 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `vesselTree.js`                                     |     122.880 |     110.535 |     12.345 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| JS clausura default (Workers y ganchos incluidos)   |   1.088.512 |   1.082.856 |       5656 | B        | 493      | `tools/ci/personBundles.ts`            |
-| JS clausura s0028 (Workers y ganchos incluidos)     |   1.165.312 |   1.164.110 |       1202 | B        | 493      | `tools/ci/personBundles.ts`            |
+| JS clausura default (Workers y ganchos incluidos)   |   1.088.512 |   1.083.014 |       5498 | B        | 493      | `tools/ci/personBundles.ts`            |
+| JS clausura s0028 (Workers y ganchos incluidos)     |   1.165.312 |   1.164.268 |       1044 | B        | 493      | `tools/ci/personBundles.ts`            |
 | Descarga del paquete s0028 (gzip)                   |  25.000.000 |  21.051.941 |  3.948.059 | B        | 318      | `src/anatomy/people/s0028/surfaces.ts` |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.965.476 | 10.544.526 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
@@ -100,7 +100,7 @@ Programas especializados (`shaderLimits.test.ts`, decisiones 309 y 320): tokens 
 | `FRAG_RAWFIELD_GRADIENT`  |     321.839 / 112.159 / 351.000 | 91,7 % |             2510 / 689 / 2760 | 90,9 % |     138 |       15 |
 | `FRAG_TRANS_HITS`         |     470.815 / 190.478 / 513.000 | 91,8 % |            4132 / 1472 / 4470 | 92,4 % |     101 |        6 |
 | `FRAG_TRANS_HITS_GRID`    |      231.423 / 88.864 / 252.000 | 91,8 % |             2044 / 717 / 2210 | 92,5 % |     102 |       11 |
-| `FRAG_COLOR`              |      227.909 / 81.038 / 248.000 | 91,9 % |             2001 / 650 / 2160 | 92,6 % |     110 |        7 |
+| `FRAG_COLOR`              |      227.975 / 81.104 / 248.000 | 91,9 % |             2001 / 650 / 2160 | 92,6 % |     110 |        7 |
 
 <!-- fin de la tabla generada -->
 

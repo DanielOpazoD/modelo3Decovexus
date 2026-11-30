@@ -10,6 +10,7 @@ interface Sample {
   blood: boolean[];
   bloodPower: number;
   tissuePower: number;
+  backscatter: number[];
   width: number;
   cutoff: number;
   prf: number;
@@ -23,6 +24,7 @@ const base: Sample = {
   blood,
   bloodPower: 1,
   tissuePower: 100,
+  backscatter: [1, 1, 1, 1, 1],
   width: 0.3,
   cutoff: 60,
   prf: 1000,
@@ -40,6 +42,13 @@ const samples: Sample[] = [
   { ...base, name: 'alias positivo', frequency: [1490, -490, 0, 0, 0], blood: [true, true, false, false, false], width: 0 },
   { ...base, name: 'filtro apagado', frequency: [0, 0, 0, 0, 0], cutoff: 0 },
   { ...base, name: 'sin señal', bloodPower: 0, tissuePower: 0 },
+  {
+    ...base,
+    name: 'líquido y pared a distinta velocidad junto a sangre',
+    frequency: [180, -100, -100, 90, -60],
+    blood: [true, false, false, false, false],
+    backscatter: [0.008, 0.002, 0.002, 2.4, 0],
+  },
   ...[-6, 6, 12].map((gainDb) => ({ ...base, name: `ganancia ${gainDb} dB`, gainDb })),
 ];
 
@@ -77,7 +86,8 @@ function expected(s: Sample): number[] {
   const filter = new WallFilter(s.cutoff, s.prf);
   for (let i = 0; i < 5; i++) {
     const f = s.frequency[i];
-    const p = ((s.blood[i] ? s.bloodPower : s.tissuePower) * filter.magnitude(f) ** 2) / 5;
+    const echo = s.blood[i] ? s.bloodPower : s.tissuePower * s.backscatter[i] ** 2;
+    const p = (echo * filter.magnitude(f) ** 2) / 5;
     if (s.blood[i]) pb += p;
     else pt += p;
     const sigma = s.blood[i] ? Math.abs(f) * s.width : 0;
@@ -130,10 +140,11 @@ precision highp float;
 ${shader}
 uniform float frequencies[5];
 uniform bool blood[5];
+uniform float backscatter[5];
 uniform vec4 parameters;
 uniform vec3 equipment;
 out vec4 value;
-void main(){vec2 tissue;vec4 mixed=colorMixture(frequencies,blood,parameters.x,parameters.y,parameters.z,parameters.w,equipment.x,tissue);value=equipment.y*vec4(mixed.xy+tissue,mixed.zw);}`,
+void main(){vec2 tissue;vec4 mixed=colorMixture(frequencies,blood,backscatter,parameters.x,parameters.y,parameters.z,parameters.w,equipment.x,tissue);value=equipment.y*vec4(mixed.xy+tissue,mixed.zw);}`,
       );
       const program = gl.createProgram();
       gl.attachShader(program, vertex);
@@ -152,6 +163,7 @@ void main(){vec2 tissue;vec4 mixed=colorMixture(frequencies,blood,parameters.x,p
       const result = samples.map((s) => {
         gl.uniform1fv(gl.getUniformLocation(program, 'frequencies'), s.frequency);
         gl.uniform1iv(gl.getUniformLocation(program, 'blood'), s.blood.map(Number));
+        gl.uniform1fv(gl.getUniformLocation(program, 'backscatter'), s.backscatter);
         gl.uniform4f(gl.getUniformLocation(program, 'parameters'), s.bloodPower, s.tissuePower, s.width, s.cutoff);
         gl.uniform3f(gl.getUniformLocation(program, 'equipment'), s.prf, s.gain, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);

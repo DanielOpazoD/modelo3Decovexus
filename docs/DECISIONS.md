@@ -13216,3 +13216,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** En `Simulator.render`, proyectar en Color el movimiento del centro de curvatura del último lote. La distancia radial es `|p − C| − R`. PW sigue usando la huella.
 **Consecuencias.** El destello aprovecha la misma fase, filtro, contacto y geometría que la sangre. El vector se calcula por adquisición Color. La aproximación del movimiento durante el paquete sigue documentada.
 **Verificación.** Oráculo de distancia a un reflector fijo y de integración con pasos variables. Barrido pareado en Metal con giro inverso, filtro alto, presión y reposo. Referencia visual [Long et al., figura 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC9881236/#F6).
+
+## 497. La luz biliar conserva su baja retrodispersión en Color
+
+**Contexto.** Durante la basculación en la subcostal de s0028, 79 de 79 celdas centrales del colédoco se teñían. F daba a la bilis la amplitud del tejido sólido y F1 extendía el eco de la pared.
+**Decisión.** F pondera cada contribución por la retrodispersión acústica de su material. F1 conserva la fase compleja y limita su magnitud al soporte local de potencia del eco y el ruido.
+**Consecuencias.** Para el soporte local se incluye la potencia esperada de la sangre tras el filtro cuando cae el moteado. El destello de pared sigue siendo visible. [EXTRAPOLACIÓN PROPIA]
+**Verificación.** En el giro pareado a 60 Hz, el centro biliar se tiñe en 2 de 79 celdas y la arteria en 67 de 68. Dos aserciones separan eco directo y color mostrado. [Tríada real, figura 28](https://pmc.ncbi.nlm.nih.gov/articles/PMC11127201/#f0140).
