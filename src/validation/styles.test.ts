@@ -5,8 +5,8 @@ import { WINDOW_GROUPS } from '../app/windowGroups';
 
 /**
  * Invariantes de la disposición (rejilla de tres columnas) que un e2e con
- * SwiftShader no puede medir con fiabilidad: al ocultar el torso, el carril
- * debe seguir ocupando su columna (0 px) o el centro y la consola se corren.
+ * SwiftShader no puede medir con fiabilidad: el carril de ventanas conserva su
+ * columna incluso cuando se oculta el visor del torso.
  */
 const css = readFileSync(new URL('../app/styles.css', import.meta.url), 'utf8');
 const rule = (selector: string): string => {
@@ -22,11 +22,12 @@ describe('Disposición: rejilla de tres columnas', () => {
     expect(rule('.right')).toMatch(/grid-column:\s*3;/);
   });
 
-  it('ocultar el torso no saca el carril de la rejilla (display:none corría el centro y la consola)', () => {
-    const hidden = rule('.app.no-torso .left');
-    expect(hidden).not.toMatch(/display:\s*none/);
-    expect(hidden).toMatch(/visibility:\s*hidden/);
-    expect(rule('.app.no-torso')).toMatch(/grid-template-columns:\s*0 /);
+  it('el selector se mantiene accesible al ocultar el torso y tiene una entrada compacta en pantallas estrechas', () => {
+    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    expect(html).toContain('aria-controls="nav-block"');
+    expect(html).toContain('id="window-select"');
+    expect(rule('.app')).toMatch(/grid-template-columns:\s*var\(--rail-w\) minmax\(0, 1fr\) var\(--panel-w\)/);
+    expect(mediaRule('(max-width: 1000px)', '.topbar .window-select')).toMatch(/display:\s*flex/);
   });
 });
 

@@ -2,7 +2,14 @@ import type { AnatomyQuery } from '../anatomy/query';
 import type { Vec3 } from '../core/vec3';
 import type { PhysiologySample } from '../physiology/engine';
 import { SampleVolumeIQ, type GateGeometry } from './sampleVolume';
-import { DEFAULT_SPECTRAL_FFT_SIZE, SpectralProcessor, WALL_SETTLE_S, type SpectralColumn } from './spectral';
+import {
+  contiguousSpectralColumns,
+  DEFAULT_SPECTRAL_FFT_SIZE,
+  SPECTRAL_CAPTURE_SECONDS,
+  SpectralProcessor,
+  WALL_SETTLE_S,
+  type SpectralColumn,
+} from './spectral';
 import type { MeasureOptions } from './spectralMeasure';
 import { effectiveWallFilterCutoff, WallFilter } from './wallFilter';
 
@@ -132,12 +139,34 @@ export class PwDopplerChain {
   }
 
   /** Fuente síncrona del clic: señal elegible y sus ajustes adquiridos, nunca mandos ajenos. */
-  readCapture(): PwCaptureSource {
+  readCapture(after = -Infinity): PwCaptureSource {
     if (!this.#processing || !this.#spectral.columns.length) return { kind: 'waiting', revision: this.revision, reason: 'samples' };
     const cut = this.#captureCut;
-    const columns = cut.kind === 'after' ? this.#spectral.columns.filter((c) => c.t > cut.t) : this.#spectral.columns.slice();
+    const start = cut.kind === 'after' ? Math.max(after, cut.t) : after;
+    const columns = start === -Infinity ? this.#spectral.columns.slice() : this.#spectral.columns.filter((c) => c.t > start);
     if (cut.kind === 'pending' || !columns.length) return { kind: 'waiting', revision: this.revision, reason: 'settling' };
     return { kind: 'ready', revision: this.revision, acquiredEquipment: { ...this.#processing, fftSize: this.#spectral.fftSize }, columns };
+  }
+
+  /** Tramo continuo disponible para el contador. No lee potencia ni copia el historial. */
+  captureSpan(after: number, now: number): [number, number] | null {
+    const columns = this.#spectral.columns;
+    const cut = this.#captureCut;
+    if (!this.#processing || !columns.length || cut.kind === 'pending') return null;
+    let i = columns.length - 1;
+    while (i >= 0 && columns[i].t > now) i--;
+    if (i < 0) return null;
+    const last = columns[i].t;
+    let start = Math.max(after, now - SPECTRAL_CAPTURE_SECONDS, cut.kind === 'after' ? cut.t : -Infinity);
+    while (i > 0 && columns[i - 1].t >= start) {
+      if (!contiguousSpectralColumns(columns[i - 1], columns[i])) {
+        start = Math.max(start, columns[i].t + WALL_SETTLE_S);
+        break;
+      }
+      i--;
+    }
+    start = Math.max(start, columns[i].t);
+    return start < last ? [start, last] : null;
   }
 
   #discard(settle = this.#hadIq || this.#captureCut.kind !== 'none'): void {

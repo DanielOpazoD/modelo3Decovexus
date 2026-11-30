@@ -166,7 +166,8 @@ function wrapsAcrossNyquist(present: readonly boolean[], edges: readonly { own: 
 }
 
 /** Latidos de una captura: los últimos completos de sus 7 s de espectro (4 caben a 45 lpm). */
-export { CAPTURE_BEATS, qualityText } from './qualityMessages';
+export { qualityText } from './qualityMessages';
+export { CAPTURE_BEATS } from './spectral';
 /** Fracción del latido que deben cubrir las columnas del espectro para juzgarlo. */
 const BEAT_COVERAGE = 0.9;
 /**

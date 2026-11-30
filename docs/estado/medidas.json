@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "date": "2026-11-29",
- "main": "2270d31",
+ "date": "2026-11-30",
+ "main": "0d7cddc",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 266781
+   "actual": 276359
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -74,6 +74,14 @@
    "decision": 321,
    "source": "tools/ci/bundleBudgets.ts",
    "actual": 38381
+  },
+  {
+   "what": "`canvasText.js`",
+   "limit": 122880,
+   "unit": "B",
+   "decision": null,
+   "source": "tools/ci/bundleBudgets.ts",
+   "actual": 348
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +105,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17028
+   "actual": 17061
   },
   {
    "what": "`cutMapWorker.js`",
@@ -137,15 +145,23 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 27836
+   "actual": 27841
   },
   {
-   "what": "`index.css`",
-   "limit": 20480,
+   "what": "`highPass.js`",
+   "limit": 122880,
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 20475
+   "actual": 229
+  },
+  {
+   "what": "`index.css`",
+   "limit": 21504,
+   "unit": "B",
+   "decision": 493,
+   "source": "tools/ci/bundleBudgets.ts",
+   "actual": 21430
   },
   {
    "what": "`index.js`",
@@ -153,7 +169,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2878
+   "actual": 2946
   },
   {
    "what": "`loadPinnedAsset.js`",
@@ -193,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 19588
+   "actual": 19662
   },
   {
    "what": "`query.js`",
@@ -241,7 +257,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2204
+   "actual": 532
   },
   {
    "what": "`skin-polar.gzip.bin`",
@@ -258,6 +274,14 @@
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
    "actual": 2152
+  },
+  {
+   "what": "`spectralEditor.js`",
+   "limit": 122880,
+   "unit": "B",
+   "decision": null,
+   "source": "tools/ci/bundleBudgets.ts",
+   "actual": 7801
   },
   {
    "what": "`startPoints.js`",
@@ -305,7 +329,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47954
+   "actual": 47955
   },
   {
    "what": "`testHooks.js`",
@@ -313,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68449
+   "actual": 68448
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -361,7 +385,15 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 575
+   "actual": 400
+  },
+  {
+   "what": "`vesselIdentity.js`",
+   "limit": 122880,
+   "unit": "B",
+   "decision": null,
+   "source": "tools/ci/bundleBudgets.ts",
+   "actual": 1992
   },
   {
    "what": "`vesselTree.js`",
@@ -373,19 +405,19 @@
   },
   {
    "what": "JS clausura default (Workers y ganchos incluidos)",
-   "limit": 1070080,
+   "limit": 1088512,
    "unit": "B",
-   "decision": 322,
+   "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1063860
+   "actual": 1082141
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1146880,
+   "limit": 1165312,
    "unit": "B",
-   "decision": 487,
+   "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1145114
+   "actual": 1163395
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -624,10 +656,10 @@
  ],
  "s0028DescriptorSha256": "670621ebdc0cb437f1143864b4f61418fc71008ab86224a9e825b65b4b6ee7cf",
  "tests": {
-  "vitestFiles": 372,
+  "vitestFiles": 373,
   "slowFiles": 40,
-  "e2eSpecs": 93,
-  "e2eTestCalls": 157,
+  "e2eSpecs": 94,
+  "e2eTestCalls": 159,
   "e2eShards": 12,
   "pythonContracts": 20
  }

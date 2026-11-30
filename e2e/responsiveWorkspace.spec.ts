@@ -140,6 +140,11 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
         // El DOM sigue el flujo móvil: cabecera → imagen → cine → modos → consola → anatomía.
         // Tab real detecta saltos al carril del fondo que focus() directo no ve.
         await cases.press('Tab');
+        const quickWindow = page.getByRole('combobox', { name: 'Ventana', exact: true });
+        if (viewport.width <= 1000) {
+          await expect(quickWindow).toBeFocused();
+          await quickWindow.press('Tab');
+        } else await expect(quickWindow).toBeHidden();
         await expect(page.locator('#overlay')).toBeFocused();
         await page.locator('#overlay').press('Tab');
         await expect(page.locator('#cine')).toBeFocused();
@@ -185,11 +190,14 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
     await expect(page.locator('#cut-body')).toBeVisible();
     await page.locator('#torso-toggle').click();
     await expect(page.locator('#torso-toggle')).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('#left-rail')).toBeHidden();
+    await expect(page.locator('#nav-block')).toBeHidden();
+    await expect(page.locator('#start-points')).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Ventana', exact: true })).toBeVisible();
+    await expect(page.locator('#cut-body')).toBeVisible();
     await expect(page.locator('#gl')).toBeVisible();
     await page.locator('#torso-toggle').click();
     await expect(page.locator('#torso-toggle')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#left-rail')).toBeVisible();
+    await expect(page.locator('#nav-block')).toBeVisible();
     await layoutSettles(page, 'torso y corte restaurados sin desborde');
     expect(await acquired(page), 'los modos y la disposición no adquieren ni alteran la captura congelada').toEqual(frozen);
     expect(errors).toEqual([]);

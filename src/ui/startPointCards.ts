@@ -79,14 +79,25 @@ export interface StartPointCardsDeps {
  */
 export class StartPointCards {
   private readonly cards = new Map<StartPointId, HTMLButtonElement>();
-  private target: StartPointId | null = null;
+  private target: StartPoint | null = null;
+  private readonly initial: StartPoint;
 
   constructor(
     host: HTMLElement,
+    quickSelect: HTMLSelectElement,
     private readonly deps: StartPointCardsDeps,
   ) {
     const points = startPointsFor(deps.getTorso(), deps.getTorso().person?.assets.identity ?? CURRENT_BUNDLE);
+    this.initial = points[0];
+    const pick = (sp: StartPoint) => {
+      this.target = sp;
+      quickSelect.value = sp.id;
+      deps.onPick(sp);
+      this.sync();
+    };
     for (const { label, windows } of WINDOW_GROUPS) {
+      const choices = document.createElement('optgroup');
+      choices.label = label;
       const group = document.createElement('div');
       group.className = 'win-group';
       group.setAttribute('role', 'group');
@@ -98,6 +109,7 @@ export class StartPointCards {
       options.className = 'win-options';
       for (const [id, name] of windows) {
         const sp = points.find((point) => point.id === id)!;
+        choices.append(new Option(name, id));
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'win-card';
@@ -112,21 +124,27 @@ export class StartPointCards {
         text.className = 'win-name';
         text.textContent = name;
         card.append(ring, text);
-        card.addEventListener('click', () => {
-          this.target = sp.id;
-          deps.onPick(sp);
-          this.sync();
-        });
+        card.addEventListener('click', () => pick(sp));
         options.append(card);
         this.cards.set(sp.id, card);
       }
       group.append(title, options);
       host.append(group);
+      quickSelect.append(choices);
     }
+    quickSelect.value = this.initial.id;
+    quickSelect.addEventListener('change', () => {
+      const sp = points.find(({ id }) => id === quickSelect.value);
+      if (sp) pick(sp);
+    });
+  }
+
+  get home(): StartPoint {
+    return this.target ?? this.initial;
   }
 
   sync(): void {
-    const current = this.target && this.deps.animating() ? this.target : currentStartPoint(this.deps.getPose(), this.deps.getTorso());
+    const current = this.deps.animating() ? this.home.id : currentStartPoint(this.deps.getPose(), this.deps.getTorso());
     for (const [id, card] of this.cards) {
       card.classList.toggle('current', id === current);
       if (id === current) card.setAttribute('aria-current', 'true');

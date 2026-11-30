@@ -495,3 +495,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [489](DECISIONS.md#L13163) | s0028 tiene un panículo subcutáneo idealizado | vigente |
 | [490](DECISIONS.md#L13172) | El ensayo del filtro Color estima su piso con tejido quieto | vigente |
 | [491](DECISIONS.md#L13178) | La lámina diafragmática de s0028 usa la trilineal del TAC en Metal | vigente |
+| [492](DECISIONS.md#L13185) | La captura PW se revisa junto al espectro | vigente |
+| [493](DECISIONS.md#L13192) | Los calibradores PW permiten medir pausas venosas en el riñón | vigente |

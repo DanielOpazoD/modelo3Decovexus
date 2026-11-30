@@ -61,11 +61,12 @@ export function hudImage(
 }
 
 export function hudText(v: HudInput): HudText {
-  const colorScale = `±${Math.round(nyquistVelocityCms(v.color.prfHz, v.f0DopplerHz))} cm/s`;
+  const colorScale = `Color ±${Math.round(nyquistVelocityCms(v.color.prfHz, v.f0DopplerHz))} cm/s`;
+  const pwScale = `PW ±${Math.round(v.pw.nyquistCms)} cm/s`;
   // en tríplex (decisión 66) las dos líneas: la del color y la del PW; sin Doppler, la respiración y, en modo M (decisión 80), su barrido
   const doppler = [
-    ...(v.color.enabled ? [`Color ${colorScale} · WF ${v.color.wallFilterHz.toFixed(0)} Hz · ${v.color.frameHz.toFixed(0)} Hz`] : []),
-    ...(modeHasPw(v.mode) ? [`PW ±${Math.round(v.pw.nyquistCms)} cm/s · puerta ${v.pw.gateMm.toFixed(1)} mm`] : []),
+    ...(v.color.enabled ? [`${colorScale} · WF ${v.color.wallFilterHz.toFixed(0)} Hz · ${v.color.frameHz.toFixed(0)} Hz`] : []),
+    ...(modeHasPw(v.mode) ? [`${pwScale} · puerta ${v.pw.gateMm.toFixed(1)} mm`] : []),
   ];
   return {
     topLeft: [v.patientLabel + (v.frozen ? ' · congelada' : '')],
@@ -79,7 +80,7 @@ export function hudText(v: HudInput): HudText {
     chip: [
       ...(v.mode === 'M' ? [`Modo M · ${v.pw.sweepMmS} mm/s`] : []),
       ...(v.color.enabled ? [colorScale] : []),
-      ...(modeHasPw(v.mode) ? [`Puerta ${(v.pw.depthMm / 10).toFixed(1)} cm · ${v.pw.sweepMmS} mm/s`] : []),
+      ...(modeHasPw(v.mode) ? [`${pwScale} · Puerta ${(v.pw.depthMm / 10).toFixed(1)} cm · ${v.pw.sweepMmS} mm/s`] : []),
     ].join(' · '),
   };
 }

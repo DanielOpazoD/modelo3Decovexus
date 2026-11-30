@@ -1167,7 +1167,11 @@ test('casos trampa (decisión 82): el alumno lee la viñeta, marca el contexto y
       expect(js, `${src}: ${leak}`).not.toContain(leak);
   }
   await iap.check({ force: true });
-  await expect(page.locator('.result')).toContainText('presión intraabdominal alta: la VCI puede ser pequeña con la PAD alta');
+  const result = page.locator('.result');
+  await expect(result).toHaveText('La interpretación está disponible al revisar el intento.');
+  await expect(result).not.toContainText('presión intraabdominal alta: la VCI puede ser pequeña con la PAD alta');
+  await page.getByRole('button', { name: 'Revisar intento', exact: true }).click({ force: true });
+  await expect(result).toContainText('presión intraabdominal alta: la VCI puede ser pequeña con la PAD alta');
   await expect(page.locator('.result')).toContainText('mVExUS (sin riñón)');
   // otro caso: la casilla se desmarca, el aviso se va y la viñeta es la suya
   await page.selectOption('#case-select', 'normal-adult');

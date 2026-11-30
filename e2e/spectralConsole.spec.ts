@@ -1,0 +1,101 @@
+import { expect, test, type Page } from '@playwright/test';
+import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinSimSeconds } from './support';
+
+checkAfterEach();
+
+async function acquired(page: Page) {
+  await withinSimSeconds(page, 8, 'cuatro latidos después de colocar la puerta', async () => {
+    const status = await page.locator('#pw-progress').innerText();
+    return status === '4 de 4 latidos adquiridos' || status;
+  });
+}
+
+test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alumno', async ({ page }, info) => {
+  budget(120_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  await page.getByRole('button', { name: 'Subcostal · Porta', exact: true }).click();
+  await windowAcquired(page, 'portalSubcostal');
+  await page.locator('#torso-toggle').click();
+  await expect(page.locator('#nav-block')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Volver al inicio de esta ventana' })).toBeVisible();
+  await page.locator('#mode-color').click();
+  await expect(page.locator('#ctx-chip')).toHaveText('Color ±35 cm/s');
+  await page.locator('#mode-pw').click();
+  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático al cambiar de modo · Color ±20 cm/s');
+  await expect(page.locator('#ctx-chip')).toContainText('Color ±20 cm/s · PW ±40 cm/s · Puerta');
+  await expect(page.locator('#pw-placement')).toBeVisible();
+  await acquired(page);
+  const tools = page.locator('#pw-capture');
+  await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+  await expect(tools.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
+  const edit = tools.getByRole('button', { name: 'Calibradores PW', exact: true });
+  await edit.click();
+  await expect(edit).toHaveAttribute('aria-expanded', 'true');
+  const trace = page.locator('#spectrum');
+  await trace.press('ArrowDown');
+  await trace.press('Enter');
+  await trace.press('ArrowRight');
+  await trace.press('ArrowDown');
+  await expect(tools.locator('#pw-manual-value')).toHaveText(/Vmáx -?[\d.]+ cm\/s · Vmín -?[\d.]+ cm\/s · Δt \d+ ms/);
+  await page.screenshot({ path: info.outputPath('captura-portal-calibradores.png') });
+  await tools.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(tools.locator('#pw-review-status')).toContainText(/Medida guardada.*Manual PW/);
+  await expect(page.locator('.result').first()).toHaveText('La interpretación está disponible al revisar el intento.');
+  await tools.getByRole('button', { name: 'Revisar intento', exact: true }).click();
+  await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
+  await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
+  await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
+  await expect(tools.getByRole('button', { name: 'Congelar y medir', exact: true })).toBeDisabled();
+  await page.getByRole('tab', { name: 'Adquirir', exact: true }).click();
+  const depth = page.getByRole('slider', { name: 'Profundidad', exact: true });
+  await depth.press('ArrowRight');
+  await expect(depth).toHaveValue('195');
+  await page.evaluate(() => window.__vexusTest!.goToStartPoint('renal'));
+  await windowAcquired(page, 'renal');
+  await page.getByRole('button', { name: 'Volver al inicio de esta ventana', exact: true }).click();
+  await windowAcquired(page, 'portalSubcostal');
+  await expect(page.locator('#mode-pw')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'true');
+  await expect(depth).toHaveValue('195');
+  expect(errors).toEqual([]);
+});
+
+test('consola PW renal: índice manual, cambio de latido y rechazo técnico', async ({ page }, info) => {
+  budget(150_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  await page.getByRole('button', { name: 'Focalizada · Renal', exact: true }).click();
+  await windowAcquired(page, 'renal');
+  await page
+    .locator('button', { hasText: /Apnea\s*esp/ })
+    .first()
+    .click();
+  await page.locator('#mode-pw').click();
+  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['interlobarVein1', 'interlobarVein2', 'interlobarVein3']))).toBe(true);
+  await acquired(page);
+  const tools = page.locator('#pw-capture');
+  await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
+  await expect(
+    tools.getByRole('button', { name: 'Guardar', exact: true }),
+    await tools.locator('#pw-review-status').innerText(),
+  ).toBeVisible();
+  await tools.getByRole('button', { name: 'Calibradores PW', exact: true }).click();
+  await tools.getByRole('button', { name: 'Índice renal (RVSI)', exact: true }).click();
+  await tools.getByRole('button', { name: 'Flujo continuo', exact: true }).click();
+  await expect(tools.locator('#pw-manual-value')).toHaveText('RVSI 0.0 %');
+  await page.screenshot({ path: info.outputPath('captura-renal-rvsi.png') });
+  const beat = tools.getByRole('combobox', { name: 'Latido', exact: true });
+  const previous = await beat.inputValue();
+  await beat.selectOption(previous === '2' ? '1' : '2');
+  await expect(tools.locator('#pw-manual-value')).not.toHaveText('RVSI 0.0 %');
+  // La misma serie se mide como porta a propósito: el modo alumno no revela la identidad anatómica de la puerta.
+  await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
+  await tools.getByRole('combobox', { name: 'Vaso PW', exact: true }).selectOption('portal');
+  await acquired(page);
+  await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
+  await expect(tools.locator('#pw-review-status')).toHaveText(/La muestra no es adecuada\. Recoloca la puerta y repite/);
+  await expect(tools.getByRole('button', { name: 'Guardar', exact: true })).toBeHidden();
+  await expect(tools.getByRole('button', { name: 'Repetir toma', exact: true })).toBeFocused();
+  expect(errors).toEqual([]);
+});

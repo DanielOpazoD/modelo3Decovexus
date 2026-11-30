@@ -1,15 +1,17 @@
-import { caseVignette } from '../../app/blindMode';
+import { blindCaseNames, caseVignette } from '../../app/blindMode';
 import { errorLog } from '../../app/errorLog';
-import { toggleMode } from '../../app/equipment';
+import { modeHasPw, toggleMode } from '../../app/equipment';
 import { M_MAX_GAP_S } from '../../ultrasound/mmode';
 import { ivcFromCalipers, ivcPixelInterval, ivcTruth, hasRespiratoryCycle, type IvcCollapse } from '../../vexus/ivcCollapse';
 import type { MMark } from '../mModeView';
 import type { AppState, MeasureTool } from '../../app/store';
+import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { MeasurementQuality } from '../../doppler/measureQuality';
 import type { ObservedHepatic, ObservedPortal, ObservedRenal } from '../../doppler/spectralMeasure';
 import type * as CaptureMeasurements from '../../doppler/capture';
 import type { PwAcquiredEquipment, PwPresentation } from '../../doppler/pwChain';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
+import type { SpectralInterval } from '../../doppler/renalStasis';
 import { captureOverlay, type CaptureOverlay } from '../captureOverlay';
 import { portalBeatSummary } from '../portalBeatSummary';
 import { classifyModifiedVexus, classifyVexusC, type Territory, type VexusContext, type VexusResult } from '../../vexus/classification';
@@ -45,6 +47,14 @@ interface AcquisitionContext {
 type AcquisitionStamp = AcquisitionContext &
   ({ kind: 'image' } | { kind: 'pw'; revision: number; acquiredEquipment: PwAcquiredEquipment; presentation: PwPresentation });
 type Stamps = Partial<Record<'ivc' | 'mmode' | 'hepatic' | 'portal' | 'renal', AcquisitionStamp>>;
+
+export interface PreparedPw {
+  readonly sim: Simulator;
+  readonly observation: CaptureMeasurements.CaptureResult[ProtocolVessel];
+  readonly overlay: CaptureOverlay;
+  readonly stamp: Extract<AcquisitionStamp, { kind: 'pw' }>;
+  readonly beats: readonly SpectralInterval[];
+}
 
 /** Aviso del calibrador que volvió a empezar: da por primero el punto pendiente, así que se retira cuando se suelta. */
 const CALIPER_RESTARTED = 'La imagen cambió entre los dos puntos: este pasa a ser el primero. Marca las dos paredes en el mismo cuadro.';
@@ -108,6 +118,10 @@ export class MeasureTab {
     context: VexusContext;
   }> = [];
   #seriesNote = '';
+  #reviewed = false;
+  readonly #blind = blindCaseNames(globalThis.location?.search ?? '');
+  #reviewButton!: HTMLButtonElement;
+  #manualNotes: Partial<Record<ProtocolVessel, string>> = {};
   /**
    * La verdad del motor (decisión 80) solo con el modo docente, también en el DOM (decisión 82): el HTML del resultado y de
    * cada serie se guarda con ella y se pinta sin ella fuera de ese modo; `#shownDebug`, el modo con que se pintó.
@@ -129,6 +143,7 @@ export class MeasureTab {
 
   /** Con una medición armada solo se ve su tarjeta de captura; sin ella, el protocolo y el resultado. */
   applyStore(st: AppState): void {
+    if (modeHasPw(st.mode)) this.#loadObservations();
     this.#captureCard.hidden = st.tool === 'none';
     this.#measureBody.hidden = st.tool !== 'none';
     // desarmada: el foco que sigue donde se medía, o que se perdió al ocultarse la tarjeta, vuelve a su fila
@@ -168,6 +183,8 @@ export class MeasureTab {
     this.#ivcM = null;
     this.#mPoints = [];
     this.#stamps = {};
+    this.#manualNotes = {};
+    this.#closeReview();
     this.#ctx.sync();
     this.renderResult();
     return had;
@@ -241,6 +258,7 @@ export class MeasureTab {
     if (mm !== null) {
       this.#ivcCaliperMm = mm;
       this.#stamps.ivc = acquisitionStamp(sim, true);
+      this.#closeReview();
       this.#seriesNote = '';
     }
     if (frameChanged) {
@@ -303,6 +321,7 @@ export class MeasureTab {
         pixels: ivcPixelInterval(measured.maxMm, measured.minMm, Math.max(...pts.map((p) => p.pixelMm ?? 0))),
       };
       this.#stamps.mmode = acquisitionStamp(sim);
+      this.#closeReview();
       this.#seriesNote = '';
       this.#ctx.store.set({ tool: 'none' });
       this.renderResult();
@@ -354,7 +373,7 @@ export class MeasureTab {
     const NOT_MEASURABLE = 'no medible';
     protoRow('Suprahepática', 'hepatic', () => {
       const h = this.lastHepatic;
-      return h ? (h.quality.issue ? NOT_MEASURABLE : patternText(h.pattern)) : '—';
+      return h ? (h.quality.issue ? NOT_MEASURABLE : this.awaitingReview ? 'Guardada' : patternText(h.pattern)) : '—';
     });
     protoRow('Porta PF', 'portal', () => {
       const p = this.lastPortal;
@@ -364,12 +383,14 @@ export class MeasureTab {
     });
     protoRow('Renal', 'renal', () => {
       const k = this.lastRenal;
-      return k ? (k.quality.issue ? NOT_MEASURABLE : renalText(k.pattern)) : '—';
+      return k ? (k.quality.issue ? NOT_MEASURABLE : this.awaitingReview ? 'Guardada' : renalText(k.pattern)) : '—';
     });
 
     const res = this.#ctx.section(this.#measureBody, 'Resultado');
+    this.#reviewButton = button(row(res), 'Revisar intento', () => this.review()).el;
     this.#resultEl = document.createElement('div');
     this.#resultEl.className = 'result';
+    this.#resultEl.tabIndex = -1;
     res.appendChild(this.#resultEl);
     // el calibrador libre era la misma herramienta que «VCI diámetro»: queda solo borrar
     button(row(res), 'Borrar mediciones', () => {
@@ -509,47 +530,100 @@ export class MeasureTab {
 
   /** Captura la medición armada sobre el espectro adquirido. */
   capture(kind: MeasureTool): void {
-    if (!this.#observations || (kind !== 'hepatic' && kind !== 'portal' && kind !== 'renal')) return;
-    const { captureProtocolVessel } = this.#observations;
+    if (kind !== 'hepatic' && kind !== 'portal' && kind !== 'renal') return;
+    const draft = this.preparePw(kind);
+    if (typeof draft === 'string') this.#captureWait.textContent = draft;
+    else this.savePw(draft);
+  }
+
+  get awaitingReview(): boolean {
+    return this.#blind && !this.#ctx.store.get().debug && !this.#reviewed;
+  }
+
+  #closeReview(): void {
+    if (!this.#reviewed) return;
+    this.#reviewed = false;
+    for (const [body, painted] of this.#historyViews) this.#paint(body, painted);
+  }
+
+  review(): void {
+    this.#reviewed = true;
+    this.#ctx.store.set({ tab: 'medir', tool: 'none' });
+    this.renderResult();
+    for (const [body, painted] of this.#historyViews) this.#paint(body, painted);
+    this.#resultEl.focus();
+  }
+
+  pwQuality(quality: MeasurementQuality): string {
+    if (
+      this.#blind &&
+      !this.#ctx.store.get().debug &&
+      (quality.issue === 'wrong-vessel' || quality.issue === 'renal-identity' || quality.renalArterialDominance)
+    )
+      return 'La muestra no es adecuada. Recoloca la puerta y repite.';
+    return this.#observations?.qualityText(quality) ?? 'No se pudo verificar la calidad de la toma.';
+  }
+
+  preparePw(kind: ProtocolVessel, after = -Infinity, end = this.#ctx.sim().physiology.clock.t): PreparedPw | string {
+    if (!this.#observations) return this.#loadFailed ? 'Medición no disponible. Recarga la aplicación.' : 'Preparando medición…';
     const sim = this.#ctx.sim();
-    const tNow = sim.physiology.clock.t;
-    const source = sim.pwChain.readCapture();
+    const source = sim.pwChain.readCapture(after);
     if (source.kind === 'waiting') {
-      this.#captureWait.textContent =
-        source.reason === 'samples'
-          ? 'Adquiere señal nueva antes de capturar. Si está congelada, reanuda el PW.'
-          : 'Estabilizando señal nueva. Espera antes de capturar.';
-      return;
+      return source.reason === 'samples'
+        ? 'Adquiere señal nueva antes de capturar. Si está congelada, reanuda el PW.'
+        : 'Estabilizando señal nueva. Espera antes de capturar.';
     }
     const display = { angleCorrectionRad: sim.pw.angleCorrection, invert: sim.pw.invert };
     const opts = { ...source.acquiredEquipment, ...display };
-    const cap = <K extends ProtocolVessel>(k: K) => captureProtocolVessel(k, source, sim.physiology.rhythm, tNow, display, sim.gateTrack);
-    const m = kind === 'hepatic' ? cap('hepatic') : kind === 'portal' ? cap('portal') : cap('renal');
+    const acquired = end < sim.physiology.clock.t ? { ...source, columns: source.columns.filter(({ t }) => t <= end) } : source;
+    const observation = this.#observations.captureProtocolVessel(kind, acquired, sim.physiology.rhythm, end, display, sim.gateTrack);
     // sin un latido completo de señal nueva no hay captura: como la espera, conserva la medición guardada (decisión 292)
-    if (!m) {
-      this.#captureWait.textContent =
-        'Adquiere señal nueva: aún no hay un latido completo. Espera 4 latidos con la puerta quieta; si está congelada, reanuda el PW.';
-      return;
-    }
+    if (!observation)
+      return 'Adquiere señal nueva: aún no hay un latido completo. Espera 4 latidos con la puerta quieta; si está congelada, reanuda el PW.';
+    const span = sim.pwChain.captureSpan(after, end);
+    const beats = span
+      ? sim.physiology.rhythm
+          .beatsBetween(...span)
+          .slice(-CAPTURE_BEATS)
+          .map(({ tR, rr }) => [tR, tR + rr] as const)
+      : [];
+    return {
+      sim,
+      observation,
+      beats,
+      stamp: {
+        ...acquisitionStamp(sim),
+        time: end,
+        kind: 'pw',
+        revision: source.revision,
+        acquiredEquipment: source.acquiredEquipment,
+        presentation: display,
+      },
+      overlay: captureOverlay(observation, opts, source.acquiredEquipment.prfHz, source.revision),
+    };
+  }
+
+  savePw(draft: PreparedPw, manual?: string): boolean {
+    const { sim, observation: m, stamp, overlay } = draft;
+    if (sim !== this.#ctx.sim() || sim.acquisitionEpoch !== stamp.epoch || sim.pwChain.revision !== stamp.revision) return false;
     if (m.kind === 'hepatic') this.lastHepatic = m;
     else if (m.kind === 'portal') this.lastPortal = m;
     else this.lastRenal = m;
-    this.#stamps[kind] = structuredClone({
-      ...acquisitionStamp(sim),
-      kind: 'pw',
-      revision: source.revision,
-      acquiredEquipment: source.acquiredEquipment,
-      presentation: display,
-    });
+    this.#stamps[m.kind] = stamp;
+    if (manual) this.#manualNotes[m.kind] = manual;
+    else delete this.#manualNotes[m.kind];
     this.#seriesNote = '';
-    this.#lastOverlay = captureOverlay(m, opts, source.acquiredEquipment.prfHz, source.revision);
+    this.#closeReview();
+    this.#lastOverlay = overlay;
     this.#ctx.store.set({ tool: 'none' });
     this.renderResult();
     this.#ctx.onCapture?.();
+    return true;
   }
 
   #paint(el: HTMLElement, [html, truth]: readonly [string, string]): void {
-    el.innerHTML = this.#shownDebug ? html : html.replace(truth, '');
+    if (this.awaitingReview) el.textContent = 'La interpretación está disponible al revisar el intento.';
+    else el.innerHTML = this.#shownDebug ? html : html.replace(truth, '');
   }
 
   renderResult(): void {
@@ -582,7 +656,7 @@ export class MeasureTab {
       return `<div>${inner}${excluded.has(t) ? ' <span class="small unreliable">· no fiable</span>' : ''}${previous ? ' <span class="small">· captura previa</span>' : ''}</div>`;
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
-      m && m.quality.issue ? `${name}: <b>${this.#observations!.qualityText(m.quality)}</b>` : null;
+      m && m.quality.issue ? `${name}: <b>${this.pwQuality(m.quality)}</b>` : null;
     const n = (h ? 1 : 0) + (p ? 1 : 0) + (k ? 1 : 0) + (this.#ivcCaliperMm !== null ? 1 : 0) + (this.#ivcM ? 1 : 0);
     const mM = this.#ivcM;
     const mm = (v: number) => ivcDiameterText(v, ',');
@@ -594,6 +668,7 @@ export class MeasureTab {
       : '';
     this.#badge.textContent = String(n);
     this.#badge.hidden = n === 0;
+    this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#history.length || Object.keys(this.#context).length);
     const lines = [
       `<div class="small">Cálculo literal: VExUS ${gradeValueText(literal)} · ${resultStatusText(literal)}</div>`,
       '<div class="small">Interpretación contextual · adaptación local</div>',
@@ -627,13 +702,16 @@ export class MeasureTab {
             : '<span class="small">Renal: no evaluado; el clasificador devuelve el intervalo compatible.</span>'),
       ),
       renalHint ? `<div class="small">${renalHint}</div>` : '',
+      ...Object.values(this.#manualNotes).map((text) => `<div class="small">${text}</div>`),
       ...contextResultLines(res, modified),
     ];
     this.#shownDebug = this.#ctx.store.get().debug;
     this.#painted = [lines.join(''), mTruth]; // texto generado por el programa a partir de números
     this.#paint(this.#resultEl, this.#painted);
     // el lector de pantalla oye el grado nuevo al medir o al marcar un confusor, no cada repintado
-    const summary = `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
+    const summary = this.awaitingReview
+      ? `${n} medidas guardadas. La interpretación está disponible al revisar el intento.`
+      : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
     if (this.#liveEl.textContent !== summary) this.#liveEl.textContent = summary;
     this.#ctx.sync();
   }

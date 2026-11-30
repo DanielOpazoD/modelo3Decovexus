@@ -47,7 +47,7 @@ describe('HUD', () => {
     const p = hudText({ ...base, mode: 'pw', frozen: true, atrialFibrillation: true });
     expect(p.topLeft[0]).toBe('Adulto sano · congelada');
     expect(p.topRight[0]).toContain('FA');
-    expect(p.chip).toBe('Puerta 9.5 cm · 50 mm/s');
+    expect(p.chip).toBe('PW ±40 cm/s · Puerta 9.5 cm · 50 mm/s');
   });
   it('reducción de moteado (decisión 313): «RM n» en la línea de la imagen solo si actúa', () => {
     expect(hudText(base).topRight[1]).not.toContain('RM');
@@ -59,7 +59,7 @@ describe('HUD', () => {
     expect(t.bottomRight).toHaveLength(2);
     expect(t.bottomRight[0]).toMatch(/^Color ±\d+ cm\/s · WF 60 Hz · 8 Hz$/);
     expect(t.bottomRight[1]).toMatch(/^PW ±\d+ cm\/s · puerta 4\.0 mm$/);
-    expect(t.chip).toMatch(/^±\d+ cm\/s · Puerta 9\.5 cm · 50 mm\/s$/);
+    expect(t.chip).toBe('Color ±31 cm/s · PW ±40 cm/s · Puerta 9.5 cm · 50 mm/s');
   });
   it('PW con corrección angular: la cifra rotulada del pie y de la regla (`pwNyquistCms`), no la axial', () => {
     const angled = { ...base.pw, nyquistCms: nyquistVelocityCms(2597, 2.5e6, Math.PI / 3) };
@@ -74,7 +74,7 @@ describe('HUD', () => {
     const shown = { ...base.color, enabled: true };
     const bWithColor = hudText({ ...base, frozen: true, color: shown });
     expect(bWithColor.bottomRight).toEqual(['Color ±31 cm/s · WF 60 Hz · 8 Hz']);
-    expect(bWithColor.chip).toBe('±31 cm/s');
+    expect(bWithColor.chip).toBe('Color ±31 cm/s');
     const colorWithout = hudText({ ...base, frozen: true, mode: 'color' });
     expect(colorWithout.bottomRight).toEqual(['resp 0.42']);
     expect(colorWithout.chip).toBe('');

@@ -17,6 +17,7 @@ import { markStartup, startupTraceEnabled } from './app/startupTrace';
 import { Store, type ImagingMode } from './app/store';
 import { windowPreset } from './app/windowPreset';
 import { CASES, CASE_IDS, isCaseId } from './cases';
+import { nyquistVelocityCms } from './core/units';
 import { NonFiniteStateError } from './physiology/engine';
 import { translateProbe } from './probe/translation';
 import { Banner } from './ui/controllers/banner';
@@ -33,6 +34,7 @@ import { bindKeyboardShortcuts } from './ui/keyboardShortcuts';
 import { MModeView } from './ui/mModeView';
 import type { Navigator3D } from './ui/navigator3d';
 import { ControlPanel, tabAfterMode } from './ui/panel';
+import { SpectralConsole } from './ui/panel/spectralConsole';
 import { ProbeInput } from './ui/probeInput';
 import { StartPointCards } from './ui/startPointCards';
 import { traceRight } from './ui/sweep';
@@ -65,6 +67,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const mCanvas = $<HTMLCanvasElement>('mmode');
     const cutCanvas = $<HTMLCanvasElement>('cutmap');
     const navHost = $<HTMLElement>('nav3d');
+    const navBlock = $('nav-block');
     const navStatus = $('nav-status');
     const hud = { tl: $<HTMLElement>('hud-tl'), tr: $<HTMLElement>('hud-tr'), br: $<HTMLElement>('hud-br') };
     const status = $<HTMLElement>('status');
@@ -167,7 +170,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     void import('./ui/cutMapView')
       .then(({ CutMapView }) => {
         const drawCutMap = (advanceWatchdog = true): void => {
-          if (store.get().torso && !gpu.lost && !panel.venousComparisonOpen) {
+          if (!gpu.lost && !panel.venousComparisonOpen) {
             try {
               cutMap?.draw(sim(), performance.now(), 8, advanceWatchdog);
             } catch (error) {
@@ -209,10 +212,11 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       sim().requestPose(p);
     }
     // Carril izquierdo: accesos por territorio (la sonda se desliza hasta su punto de partida), ayuda y corte plegable
-    const windows = new StartPointCards($('start-points'), {
+    const windows = new StartPointCards($('start-points'), $<HTMLSelectElement>('window-select'), {
       onPick: (sp) => {
         // La tarjeta pide una adquisición 2D nueva: sale de cine y cancela la medición pendiente.
         // Los gestos libres no pasan por esta ruta y conservan el modo.
+        spectralConsole.selectWindow(sp.id);
         store.set({ mode: 'B', tab: tabAfterMode('B', store.get().tab), frozen: false, tool: 'none' });
         imageClick.cancelCaliper();
         applyWindowPreset(sp.id);
@@ -221,6 +225,12 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       getPose: () => sim().pose,
       getTorso: () => sim().scene.torso,
       animating: () => probeAnimator.active,
+    });
+    $('window-home').addEventListener('click', () => {
+      store.set({ frozen: false, tool: 'none' });
+      imageClick.cancelCaliper();
+      probeAnimator.goTo(windows.home);
+      windows.sync();
     });
     bindPopover($<HTMLButtonElement>('nav-help'), $('nav-help-pop'));
     bindCollapsible($<HTMLButtonElement>('cut-toggle'), $('cut-block'));
@@ -355,11 +365,27 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       color: $<HTMLButtonElement>('mode-color'),
       pw: $<HTMLButtonElement>('mode-pw'),
     };
+    const pwActions = $('pw-actions');
+    const pwPlacement = $('pw-placement');
+    const dopplerChange = $('doppler-change');
+    const pwCapture = $('pw-capture');
+    function showDopplerChange(message: string): void {
+      const on = modeHasPw(store.get().mode);
+      if (dopplerChange.textContent !== message) dopplerChange.textContent = message;
+      pwActions.hidden = !on && !message;
+      pwCapture.hidden = !on;
+      pwPlacement.hidden = !on || store.get().frozen;
+    }
     function applyMode(mode: ImagingMode): void {
-      const wasPw = sim().pw.enabled;
+      const s = sim();
+      const wasColor = s.color.enabled;
+      const wasPw = s.pw.enabled;
+      const f0 = s.transducer.f0Doppler;
+      const oldColor = Math.round(nyquistVelocityCms(s.color.prfHz, f0));
+      const oldPw = Math.round(s.pwNyquistCms());
       dispatch({ type: 'mode', mode });
-      if (sim().pw.enabled && !wasPw) {
-        sim().pwChain.reset();
+      if (s.pw.enabled && !wasPw) {
+        s.pwChain.reset();
         spectrogram.reset();
       }
       const on = { B: mode === 'B', M: mode === 'M', color: modeHasColor(mode), pw: modeHasPw(mode) };
@@ -370,6 +396,12 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       // la imagen manda: el espectro solo ocupa su franja con el PW encendido, y la del modo M con el modo M
       app.classList.toggle('pw-on', modeHasPw(mode));
       app.classList.toggle('m-on', mode === 'M');
+      const color = Math.round(nyquistVelocityCms(s.color.prfHz, f0));
+      const pw = Math.round(s.pwNyquistCms());
+      const changed = [];
+      if (wasColor && on.color && color !== oldColor) changed.push(`Color ±${color} cm/s`);
+      if (wasPw && on.pw && pw !== oldPw) changed.push(`PW ±${pw} cm/s`);
+      showDopplerChange(changed.length ? `Ajuste automático al cambiar de modo · ${changed.join(' · ')}` : '');
     }
     // 2D apaga todo; Color y PW alternan su función y conservan la otra (tríplex, decisión 66); M, el modo M (80)
     modeButtons.B.addEventListener('click', () => store.set({ mode: 'B', tab: tabAfterMode('B', store.get().tab) }));
@@ -399,7 +431,6 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     }
     const torsoBtn = $<HTMLButtonElement>('torso-toggle');
     torsoBtn.addEventListener('click', () => store.set({ torso: !store.get().torso }));
-    $<HTMLButtonElement>('rail-collapse').addEventListener('click', () => store.set({ torso: false }));
     const debugToggle = $<HTMLInputElement>('debug-toggle');
     // en producción la casilla «Docente» solo aparece con ?docente (el alumno no la ve)
     debugToggle.parentElement!.hidden = !teacherToggleAllowed(import.meta.env.DEV, location.search);
@@ -448,14 +479,45 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       cine.sync();
       mview.reset();
     });
+    const cineSlider = $<HTMLInputElement>('cine');
     const cine = bindCine({
       bar: $('cine-bar'),
-      slider: $<HTMLInputElement>('cine'),
+      slider: cineSlider,
       label: $('cine-time'),
       freezeButton: freezeBtn,
       host: sectorWrap,
       getSim: sim,
       store,
+    });
+    const spectralConsole = new SpectralConsole(
+      $('pw-capture'),
+      sim,
+      store,
+      panel.measurements,
+      () => (cineSlider.value !== cineSlider.max ? cine.cursorT() : null) ?? sim().physiology.clock.t,
+      () => drawTraces(sim()),
+      async () => {
+        const { SpectralEditor } = await import('./ui/panel/spectralEditor');
+        return new SpectralEditor(
+          $('pw-manual'),
+          spectrumCanvas,
+          () => spectrogram.axes,
+          () => drawTraces(sim()),
+        );
+      },
+    );
+    cineSlider.addEventListener('input', () => spectralConsole.sync());
+    session.equipment.subscribe((next, prev, cmd) => {
+      spectralConsole.sync();
+      if (cmd.type === 'mode') return;
+      const f0 = sim().transducer.f0Doppler;
+      const changed: string[] = [];
+      if (next.color.enabled && next.color.prfHz !== prev.color.prfHz && !(cmd.type === 'color' && cmd.patch.prfHz !== undefined))
+        changed.push(`Color ±${Math.round(nyquistVelocityCms(next.color.prfHz, f0))} cm/s`);
+      if (next.pw.enabled && next.pw.prfHz !== prev.pw.prfHz && !(cmd.type === 'pw' && cmd.patch.prfHz !== undefined))
+        changed.push(`PW ±${Math.round(sim().pwNyquistCms())} cm/s`);
+      if (changed.length) showDopplerChange(`Escala limitada por la profundidad · ${changed.join(' · ')}`);
+      else if (next.color.prfHz !== prev.color.prfHz || next.pw.prfHz !== prev.pw.prfHz) showDopplerChange('');
     });
     // calibres de la VCI en modo M sobre la franja (decisión 80)
     mCanvas.addEventListener('click', (e) => {
@@ -470,12 +532,15 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         sim().frozen = st.frozen;
         app.classList.toggle('frozen', st.frozen);
         setPressed(freezeBtn, st.frozen);
+        freezeBtn.querySelector('span')!.textContent = st.frozen ? 'Reanudar' : 'Congelar';
+        freezeBtn.title = st.frozen ? 'Reanudar la exploración (Espacio)' : 'Congelar la imagen (Espacio)';
+        showDopplerChange('');
         liveChip.textContent = st.frozen ? 'FREEZE' : 'LIVE';
         liveChip.className = `chip ${st.frozen ? 'freeze' : 'live'}`;
       }
       if (st.audio !== prev.audio) setPressed(audioBtn, st.audio);
       if (st.torso !== prev.torso) {
-        app.classList.toggle('no-torso', !st.torso);
+        navBlock.hidden = !st.torso;
         setPressed(torsoBtn, st.torso);
       }
       if (st.caseId !== prev.caseId) {
@@ -489,6 +554,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         }
       }
       if (st.debug !== prev.debug) applyTeacherMode(st.debug);
+      spectralConsole.sync();
     });
 
     // --- Tamaño de lienzos -------------------------------------------------------
@@ -555,8 +621,20 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const tRight = traceRight(t, cursorT, secondsVisible);
       drawEcg(ecgCanvas, s, secondsVisible, tRight, cursorT);
       const baseline = s.pwDisplayBaseline;
-      spectrogram.draw(s, s.spectral.columns, tRight, secondsVisible, cursorT, panel.captureOverlay, baseline);
-      if (s.pw.enabled) drawVelocityRuler(pwScaleCanvas, s.pwNyquistCms(), baseline, s.pw.invert);
+      spectrogram.draw(
+        s,
+        s.spectral.columns,
+        tRight,
+        secondsVisible,
+        cursorT,
+        spectralConsole.overlay ?? panel.captureOverlay,
+        baseline,
+        spectralConsole.calipers,
+      );
+      if (s.pw.enabled) {
+        drawVelocityRuler(pwScaleCanvas, s.pwNyquistCms(), baseline, s.pw.invert);
+        spectralConsole.refreshPresentation();
+      }
       if (allowGpu && s.mmode.enabled && !gpu.lost) mview.draw(s.renderer, tRight, secondsVisible, cursorT, panel.mMarks);
     }
 
@@ -564,7 +642,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     function drawAcquiredViews(s: Simulator, now: number, allowGpu: boolean): void {
       fitTraceCanvases();
       // Always service the Worker, including progress, cancellation and new maps.
-      if (store.get().torso && !gpu.lost) cutMap?.draw(s, now, 8, allowGpu);
+      if (!gpu.lost) cutMap?.draw(s, now, 8, allowGpu);
       const map = cutMap?.lastMap?.map;
       const state = [
         s,
@@ -574,6 +652,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         store.get(),
         s.physiology.clock.t,
         panel.captureOverlay,
+        spectralConsole.overlay,
+        spectralConsole.calipers,
         panel.mMarks,
         panel.mMarks.length,
         imageClick.marks,
@@ -596,7 +676,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       if (tracesChanged) drawTraces(s, allowGpu);
       drawOverlay(overlay, s);
       imageClick.drawMarks(overlay);
-      cutMap?.drawHighlight(overlay, s, store.get().torso && !gpu.lost);
+      cutMap?.drawHighlight(overlay, s, !gpu.lost);
     }
 
     function frame(now: number, dt: number): boolean {
@@ -620,7 +700,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         firstGpuFrame.submit(s.renderer.gl);
         cine.tick();
       }
-      if (!comparisonOpen) {
+      if (!comparisonOpen && store.get().torso) {
         // El 3D muestra la misma pose que la imagen de este cuadro y también entra ya en la GPU.
         const drawn = nav?.renderRevision;
         nav?.draw();
@@ -663,7 +743,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         if (comparisonOpen) {
           eqPrevCpu = null;
           panel.setEquivalence(null);
-        } else if (store.get().debug && store.get().torso && !gpu.lost) {
+        } else if (store.get().debug && !gpu.lost) {
           const cpu = cutMap?.lastMap ?? null;
           const gpuMap = cpu ? s.gpuTissueMap(cpu) : null;
           panel.setEquivalence(gpuMap && eqPrevCpu ? compareTissueGrids(eqPrevCpu.map, gpuMap) : null);
@@ -671,6 +751,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         }
         panel.renderDebug();
         panel.sync(); // la pose y el acoplamiento cambian con el ratón; el equipo avisa por su cuenta
+        if (s.pw.enabled) spectralConsole.sync();
         windows.sync();
       }
       const state = [s.renderer, s.renderer.cineShownFrame, nav?.renderRevision, presentedCpuState, gpu.lost];
@@ -688,7 +769,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
      */
     function acquire(now: number): void {
       // Solo se llega aquí con las vallas drenadas. La carga de red del 3D ocurre fuera del turno.
-      if (mountNavigator && !navigatorTurnRequested) {
+      const mount = store.get().torso ? mountNavigator : undefined;
+      if (mount && !navigatorTurnRequested) {
         navigatorTurnRequested = true;
         void gpuTurns.prepare(1);
         if (!gpuTurns.ready) return;
@@ -700,8 +782,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       let gpuWork: boolean | undefined;
       let preparedContext: WebGL2RenderingContext | undefined;
       try {
-        const mount = mountNavigator;
-        mountNavigator = undefined;
+        if (mount) mountNavigator = undefined;
         preparedContext = mount?.();
         gpuWork = frame(now, dt);
       } finally {

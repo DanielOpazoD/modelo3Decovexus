@@ -1,5 +1,6 @@
 import { median, robustExtremeInWindow, type TimeWindow } from '../core/series';
-export { CAPTURE_BEATS, qualityText } from './qualityMessages';
+export { qualityText } from './qualityMessages';
+export { CAPTURE_BEATS } from './spectral';
 import { PW_WALL_FILTER_MIN_HZ } from '../core/highPass';
 import { velocityFromShiftMmS } from '../core/units';
 import type { Beat } from '../physiology/rhythm';
@@ -136,6 +137,9 @@ export interface ObservedRenal {
   marks: CaptureMark[];
   anterogradeSign: number;
   trace: ObservedTracePoint[];
+  /** Presencia de señal venosa por columna, del mismo lado y detector que la calidad. */
+  flowDetected: readonly boolean[];
+  resolution: RenalSResolution | undefined;
 }
 
 export interface MeasureOptions {
@@ -974,7 +978,8 @@ export function measureObservedRenal(columns: readonly SpectralColumn[], beats: 
   }
   const vMin = minList.length ? median(minList) : Number.NaN;
   // la S junto al suelo de su banda no decide el patrón por debajo de lo que resuelve el espectro (decisión 447)
-  const pattern = renalPatternFromPeaks(sPeak, dPeak, vMin, floorCms, renalSResolution(columns, opts));
+  const resolution = renalSResolution(columns, opts);
+  const pattern = renalPatternFromPeaks(sPeak, dPeak, vMin, floorCms, resolution);
   return {
     kind: 'renal',
     // la arteria vecina siempre da señal: la calidad se juzga en el lado de la vena
@@ -999,5 +1004,7 @@ export function measureObservedRenal(columns: readonly SpectralColumn[], beats: 
     marks: pattern === 'monophasic' ? marks.filter((m) => m.label !== 'S') : marks,
     anterogradeSign,
     trace,
+    flowDetected: veinFlow,
+    resolution,
   };
 }

@@ -20,6 +20,10 @@
           >Caso
           <select id="case-select"></select
         ></label>
+        <label class="field window-select"
+          >Ventana
+          <select id="window-select"></select
+        ></label>
         <label class="toggle"><input type="checkbox" id="debug-toggle" class="switch" /> Docente</label>
         <span id="build-info" class="build-info" title="Versión y commit"></span>
       </header>
@@ -47,8 +51,54 @@
           </div>
         </div>
         <div class="traces">
+          <div id="pw-actions" class="pw-actions" hidden>
+            <div class="pw-instructions">
+              <span id="pw-placement">Coloca la puerta con un clic en la imagen.</span>
+              <span id="doppler-change" role="status"></span>
+            </div>
+            <div id="pw-capture">
+              <div class="pw-controls">
+                <label class="field"
+                  >Vaso PW
+                  <select id="pw-target">
+                    <option value="">Elige el vaso</option>
+                    <option value="hepatic">Suprahepática</option>
+                    <option value="portal">Porta</option>
+                    <option value="renal">Vena interlobar</option>
+                  </select>
+                </label>
+                <span id="pw-progress"></span>
+                <button id="pw-freeze-measure" type="button" class="primary">Congelar y medir</button>
+                <button id="pw-manual-toggle" type="button" class="secondary" aria-controls="pw-manual" aria-expanded="false" hidden>
+                  Calibradores PW
+                </button>
+                <button id="pw-save" type="button" class="primary" hidden>Guardar</button>
+                <button id="pw-repeat" type="button" class="secondary" hidden>Repetir toma</button>
+                <button id="pw-review" type="button" class="secondary" hidden>Revisar intento</button>
+              </div>
+              <output id="pw-review-status" role="status"></output>
+              <div id="pw-manual" hidden>
+                <div class="pw-controls">
+                  <label class="field"
+                    >Latido
+                    <select id="pw-beat"></select
+                  ></label>
+                  <button id="pw-mark-a" type="button" class="secondary" aria-pressed="true">A</button>
+                  <button id="pw-mark-b" type="button" class="secondary" aria-pressed="false">B</button>
+                  <button id="pw-rvsi" type="button" class="secondary" aria-pressed="false">Índice renal (RVSI)</button>
+                  <button id="pw-add-gap" type="button" class="secondary" hidden>Añadir pausa</button>
+                  <button id="pw-continuous" type="button" class="secondary" hidden>Flujo continuo</button>
+                  <button id="pw-clear-marks" type="button" class="secondary">Borrar marcas</button>
+                </div>
+                <div id="pw-editor-help" class="small">
+                  Coloca o arrastra las marcas en el espectro. Con teclado, usa las flechas e Intro.
+                </div>
+                <output id="pw-manual-value" role="status"></output>
+              </div>
+            </div>
+          </div>
           <canvas id="ecg" class="ecg"></canvas>
-          <canvas id="spectrum" class="spectrum"></canvas>
+          <canvas id="spectrum" class="spectrum" aria-label="Espectro Doppler pulsado"></canvas>
           <canvas id="pw-scale" class="pw-scale" role="img" aria-label="Escala PW en cm/s"></canvas>
           <canvas id="mmode" class="mmode" role="img" aria-label="Modo M: profundidad frente a tiempo"></canvas>
         </div>
@@ -68,7 +118,7 @@
             <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
             <path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2" />
           </svg>
-          Congelar
+          <span>Congelar</span>
         </button>
         <button id="audio-toggle" class="secondary" title="Audio Doppler" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -77,7 +127,13 @@
           </svg>
           Audio
         </button>
-        <button id="torso-toggle" class="secondary on" title="Carril izquierdo: ventanas, 3D y corte (H)" aria-pressed="true">
+        <button
+          id="torso-toggle"
+          class="secondary on"
+          title="Mostrar u ocultar el torso 3D (H)"
+          aria-controls="nav-block"
+          aria-pressed="true"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z" />
             <path d="M12 12 20 7.5M12 12v9M12 12 4 7.5" />
@@ -93,13 +149,11 @@
         <section class="rail-block windows-block" aria-labelledby="windows-title">
           <div class="rail-head">
             <h2 class="rail-title" id="windows-title">Ventanas</h2>
-            <button id="rail-collapse" class="icon-btn" title="Ocultar el carril (H)" aria-label="Ocultar el carril">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5" /></svg>
-            </button>
           </div>
           <div id="start-points" class="windows" role="group" aria-labelledby="windows-title"></div>
+          <button id="window-home" class="secondary window-home">Volver al inicio de esta ventana</button>
         </section>
-        <section class="rail-block nav-block" aria-labelledby="nav-title">
+        <section id="nav-block" class="rail-block nav-block" aria-labelledby="nav-title">
           <div class="rail-head">
             <h2 class="rail-title" id="nav-title">Sonda y abdomen</h2>
             <button id="nav-zoom-in" disabled class="icon-btn" title="Acercar" aria-label="Acercar">
@@ -171,7 +225,7 @@
               <li><kbd>2</kbd><kbd>M</kbd><kbd>C</kbd><kbd>P</kbd> modos</li>
               <li><kbd>Espacio</kbd> congelar</li>
               <li><kbd>←</kbd><kbd>→</kbd> cine (congelada)</li>
-              <li><kbd>H</kbd> carril</li>
+              <li><kbd>H</kbd> torso 3D</li>
               <li><kbd>Esc</kbd> cancelar</li>
             </ul>
           </div>
