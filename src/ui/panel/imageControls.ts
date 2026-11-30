@@ -13,7 +13,7 @@ export function buildImageBasics(ctx: PanelContext, sec: HTMLElement): void {
       ...EQUIPMENT_LIMITS.depthMm,
       get: () => s().bmode.depthMm,
       set: (v) => ctx.dispatch({ type: 'bmode', patch: { depthMm: v } }),
-      format: (v) => `${(v / 10).toFixed(0)} cm`,
+      format: (v) => `${v / 10} cm`,
     }),
   );
   ctx.track(

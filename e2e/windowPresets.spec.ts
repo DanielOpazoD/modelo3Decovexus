@@ -7,14 +7,16 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('200');
   for (const caseId of ['normal-adult', 'severe-congestion']) {
     await page.selectOption('#case-select', caseId);
     await page.locator('[data-window="renal"]').click();
     await windowAcquired(page, 'renal');
     const settings = await page.evaluate(() => {
       const s = window.__vexusTest!.sim();
-      return { color: s.equipment.color, pw: s.equipment.pw, f0: s.transducer.f0Doppler };
+      return { bmode: s.bmode, color: s.equipment.color, pw: s.equipment.pw, f0: s.transducer.f0Doppler };
     });
+    expect(settings.bmode).toMatchObject({ depthMm: 170, focusMm: 90 });
     expect((settings.color.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(15);
     expect((settings.pw.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(40);
     expect(settings.pw.baselineAuto).toBe(true);

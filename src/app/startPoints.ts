@@ -386,7 +386,7 @@ const S0028_POSES: typeof DEFAULT_POSES = {
 // Indicaciones propias de s0028 donde la heredada describía la pose de la otra persona.
 const S0028_HINTS: Partial<Record<StartPoint['id'], string>> = {
   portalSubcostal:
-    'Oblicua subcostal: porta principal y rama derecha en eje largo sobre la cava. PW en el tronco, lejos de la bifurcación. 15 cm; foco 10 cm.',
+    'Oblicua subcostal: porta principal y rama derecha en eje largo sobre la cava. PW en el tronco, lejos de la bifurcación.',
   intercostal:
     'Intercostal derecha, coronal con el marcador craneal. Afina entre costillas hasta la unión de la suprahepática derecha con la cava.',
   subcostal:
