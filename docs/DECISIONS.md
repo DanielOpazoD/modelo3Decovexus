@@ -13202,3 +13202,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Al usar M, acortar el pulso del convexo que comparte con su imagen guía. Adoptar σ fundamental de 0,23 mm y derivar la armónica por su ancho de banda. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** El cambio de pulso reinicia la composición y persistencia. «Congelar y medir VCI» abre los dos calibres de la franja en un gesto.
 **Verificación.** S0028 pareado en Metal. Gris mediano junto a la pared posterior 63→56,5 al respirar y 51,5→45 al abanicar. Las 96 lecturas del bucle por versión dan 60 fps.
+
+## 495. La segunda toma renal del ensayo PW integra la IQ entre cuadros
+
+**Contexto.** Con SwiftShader, esperar a los cuatro latidos de la segunda toma consumió 115 s de pared. Las aserciones de rechazo pasaron después del límite total de 330 s.
+**Decisión.** Tras «Repetir toma», comprobar que el contador vuelve a cero y avanzar cinco segundos con el gancho del reloj. La IQ de la puerta renal se vuelve a adquirir por la cadena real.
+**Consecuencias.** La primera toma sigue acreditando la adquisición en vivo. La segunda comprueba cuatro latidos nuevos y el rechazo técnico sin renderizar un sector para cada paso del reloj.
+**Verificación.** Se conservan los plazos y las comprobaciones de calidad, guardado y foco del botón Repetir.

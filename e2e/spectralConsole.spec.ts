@@ -89,9 +89,13 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   const previous = await beat.inputValue();
   await beat.selectOption(previous === '2' ? '1' : '2');
   await expect(tools.locator('#pw-manual-value')).not.toHaveText('RVSI 0.0 %');
-  // La misma serie se mide como porta a propósito: el modo alumno no revela la identidad anatómica de la puerta.
+  // Se vuelve a adquirir en la misma puerta y se elige porta a propósito. El modo alumno permite equivocarse de vaso.
   await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
   await tools.getByRole('combobox', { name: 'Vaso PW', exact: true }).selectOption('portal');
+  await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
+  // La primera toma espera la adquisición del bucle en vivo. Para la segunda se integra la misma cadena IQ
+  // de la sesión, con la sonda quieta. Cinco segundos cubren cuatro latidos de 70 lpm con margen de fase.
+  await page.evaluate(() => window.__vexusTest!.advance(5));
   await acquired(page);
   await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
   await expect(tools.locator('#pw-review-status')).toHaveText(/La muestra no es adecuada\. Recoloca la puerta y repite/);

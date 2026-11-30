@@ -498,3 +498,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [492](DECISIONS.md#L13185) | La captura PW se revisa junto al espectro | vigente |
 | [493](DECISIONS.md#L13192) | Los calibradores PW permiten medir pausas venosas en el riñón | vigente |
 | [494](DECISIONS.md#L13199) | El modo M separa mejor las paredes y acerca la medición a la franja | vigente |
+| [495](DECISIONS.md#L13206) | La segunda toma renal del ensayo PW integra la IQ entre cuadros | vigente |
