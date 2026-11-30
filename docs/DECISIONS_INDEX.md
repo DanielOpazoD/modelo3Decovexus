@@ -505,3 +505,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [499](DECISIONS.md#L13234) | El cine recupera la puerta PW y la línea M del cuadro adquirido | vigente |
 | [500](DECISIONS.md#L13241) | Caso y Ventana tienen su propia fila en pantallas estrechas | vigente |
 | [501](DECISIONS.md#L13248) | El sector indica el lado que pierde apoyo | vigente |
+| [502](DECISIONS.md#L13255) | El comparador congela en el segundo cuadro de arranque | vigente |

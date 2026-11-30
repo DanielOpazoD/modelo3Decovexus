@@ -1214,10 +1214,11 @@ test('intervenciones docentes (decisión 79): bolo y PEEP mueven el lazo del sim
   // `force`: con render por software el hilo principal no deja a los elementos «estables»
   await page.locator('#debug-toggle').check({ force: true });
   await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
+  const interventionStatus = page.getByRole('tabpanel', { name: 'Docente' }).getByRole('status');
   const loop = () => page.evaluate(() => window.__vexusTest!.circulation());
   expect(await loop()).toMatchObject({ caseId: 'normal-adult', rapMeanMmHg: 5, fluidTargetMl: 0, peepTargetCmH2O: 0, interventions: 0 });
   await page.getByRole('button', { name: 'Añadir 500 mL', exact: true }).click({ force: true });
-  await expect(page.getByRole('status').filter({ hasText: 'Adición de 500 mL al modelo en curso' })).toBeVisible();
+  await expect(interventionStatus.filter({ hasText: 'Adición de 500 mL al modelo en curso' })).toBeVisible();
   expect(await loop()).toMatchObject({ fluidTargetMl: 500, interventions: 1 });
   // 30 s de simulación sin renderizar (tiempo docente acelerado: el bolo llega en ~30 s): la PAD sube ~3 mmHg
   await page.evaluate(() => window.__vexusTest!.advance(30));
@@ -1236,7 +1237,7 @@ test('intervenciones docentes (decisión 79): bolo y PEEP mueven el lazo del sim
   await expect
     .poll(loop, { timeout: 30_000 })
     .toMatchObject({ caseId: 'normal-adult', rapMeanMmHg: 5, fluidTargetMl: 0, peepTargetCmH2O: 0, interventions: 0 });
-  await expect(page.getByRole('status').filter({ hasText: 'Paciente reiniciado' })).toBeVisible();
+  await expect(interventionStatus.filter({ hasText: 'Paciente reiniciado' })).toBeVisible();
   await withinFrames(page, 20, 'PEEP 0 pulsado', async () => {
     const v = await peep.getByRole('button', { name: '0', exact: true }).getAttribute('aria-pressed');
     return v === 'true' || `aria-pressed=${v}`;
@@ -1250,15 +1251,15 @@ test('intervenciones docentes (decisión 79): bolo y PEEP mueven el lazo del sim
   await diuretic.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('status').filter({ hasText: 'recortado al límite del paciente' })).toBeVisible();
+  await expect(interventionStatus.filter({ hasText: 'recortado al límite del paciente' })).toBeVisible();
   await expect(diuretic).toHaveAttribute('aria-disabled', 'true');
   expect(await diuretic.evaluate((el) => el === document.activeElement)).toBe(true);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('status').filter({ hasText: 'Sin efecto' })).toBeVisible();
+  await expect(interventionStatus.filter({ hasText: 'Sin efecto' })).toBeVisible();
   // otro caso: el aviso de la intervención anterior desaparece
   await page.selectOption('#case-select', 'severe-congestion');
   await expect.poll(loop, { timeout: 30_000 }).toMatchObject({ caseId: 'severe-congestion', interventions: 0 });
-  await expect(page.getByRole('status')).toHaveText('');
+  await expect(interventionStatus).toHaveText('');
   expect(errors).toEqual([]);
 });
 

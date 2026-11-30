@@ -13251,3 +13251,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Leer los tercios extremos de las líneas del cuadro en vivo. El aviso aparece bajo 0,30 de acoplamiento y desaparece al recuperar 0,55. Con ambos lados afectados, el aviso queda al centro.
 **Consecuencias.** Los umbrales orientan al alumno. El rótulo se vacía en pausa y comunica cada cambio en una región de estado. La ayuda de sonda usa una frase breve para los gestos y conserva sus atajos.
 **Verificación.** Barrido pareado en s0028 con apoyo, 2 mm de separación y reapoyo. El ensayo del navegador comprueba ambos lados, pérdida bilateral, pausa y retirada del aviso.
+
+## 502. El comparador congela en el segundo cuadro de arranque
+
+**Contexto.** En Metal, el registro podía alcanzar los cuadros 25–27 antes de solicitar la fase 25. La espera y el comando de pausa eran viajes separados desde Playwright.
+**Decisión.** La prueba observa el diagnóstico de arranque desde la página y congela al terminar el segundo cuadro de cada sesión. La comprobación del anuncio docente queda dentro de su panel.
+**Consecuencias.** El comparador conserva la fase 25 y sus siete cuadros de historia. Los dos avisos de estado siguen accesibles.
+**Verificación.** Comparar los hashes en la fase registrada y comprobar que difieren sin registrar. Verificar el vaciado del aviso docente al cambiar de caso.
