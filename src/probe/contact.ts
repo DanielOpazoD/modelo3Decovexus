@@ -82,6 +82,8 @@ const WALL_SEARCH_FACTOR = 3;
  * tejido de debajo no (cota de deformación 32 entre dos nodos de piel y uno D/E; revisión de la PR #330).
  */
 const SKIN_ONLY_DEPTH_MM = 1.5;
+/** Separación lateral máxima entre dos apoyos que comparten carga sobre una discontinuidad de la carta. */
+const WALL_SUPPORT_SPAN_MM = 12;
 /** Con la pared doblada (r_W > D*) el empuje se apaga dentro de la pared, a lo sumo a D* + esto (acota el alcance). */
 const WALL_FADE_MAX_MM = 20;
 /** Iteraciones de la búsqueda de δ (falsa posición de Illinois). */
@@ -256,7 +258,10 @@ function measureFace(frame: ProbeFrame, tr: Transducer, t: Torso, W: number): Fa
       // La piel (EDT) se conoce en todo el dominio: el nodo acopla donde toca piel, sea cual sea la celda de la carta. Su
       // cara interna es la de la carta (D/E) o, en celda U, la E del nodo conocido más cercano a ≤12 mm (rotulada); el
       // cruce la sigue a través de los huecos U con E. Sin cara: sólo piel, sin resistencia de pared.
-      const at = (r: number): Vec3 => [E[0] + dir[0] * r, E[1] + dir[1] * r, E[2] + dir[2] * r];
+      const at = (r: number): Vec3 => {
+        const radius = R + r;
+        return [C[0] + dir[0] * radius, C[1] + dir[1] * radius, C[2] + dir[2] * radius];
+      };
       const face = rs === null ? null : t.person.regional.s0028ContactFace(at(rs));
       const crossing =
         rs === null || face === null
@@ -417,6 +422,25 @@ export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeCo
     hover.push(1 - smoothstep(CONTACT.gelMm, CONTACT.gelMm + CONTACT.gelRampMm, Math.max(g.rs, g.gapElevation)));
     // la pared, respecto de la piel (un hueco de gel la baja entera, sin doblarla)
     parallel.push(1 - smoothstep(localTarget, localTarget + CONTACT.wallRampMm, g.rW - Math.max(0, g.rs)));
+  }
+  // Un hueco estrecho entre dos apoyos de pared comparte su desplazamiento mecánico. Los rayos del hueco siguen
+  // acoplados sólo por la piel y la clasificación conserva U. Sin dos apoyos vecinos se mantiene la caída bajo la piel.
+  if (t.person?.regional) {
+    const spacingMm = (2 * tr.curvatureRadius * Math.sin(tr.halfSector)) / (nodes.length - 1);
+    for (let i = 1; i < nodes.length - 1; i++) {
+      if (face.nodes[i].wallSource !== 'skin' || typeof face.nodes[i - 1].regionalTarget !== 'number') continue;
+      let end = i + 1;
+      while (face.nodes[end]?.wallSource === 'skin') end++;
+      if ((end - i + 1) * spacingMm > WALL_SUPPORT_SPAN_MM || typeof face.nodes[end]?.regionalTarget !== 'number') continue;
+      const left = nodes[i - 1];
+      const right = nodes[end];
+      for (let j = i; j < end; j++) {
+        const blend = (j - i + 1) / (end - i + 1);
+        const skin = nodes[j][0];
+        nodes[j] = [skin, Math.max(skin, left[1] + blend * (right[1] - left[1])), left[2] + blend * (right[2] - left[2])];
+      }
+      i = end - 1;
+    }
   }
   // La pared paralela, erosionada un nodo: entre un nodo que apoya y otro cuya pared se dobla, la tabla interpolada
   // ya dobla la pared (la cara interna sube 10 mm en 1°); esas líneas no acoplan. Después, un filtro [1 2 1]/4: la

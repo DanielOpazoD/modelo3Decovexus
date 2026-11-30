@@ -1,3 +1,4 @@
+import { smoothChart } from '../../tools/anatomy/s0028-wall-smooth';
 import { beforeAll, expect, it } from 'vitest';
 import { nodeSin } from '../anatomy/compression';
 import { HALF } from '../anatomy/halfFloat';
@@ -61,7 +62,7 @@ it('la cara profunda del flanco hepático sigue un perfil gradual a través del 
   }
 });
 
-/** Lectura bilineal independiente de la carta cargada, que es la del recurso alisada (decisión 373): fila y columna fraccionarias. */
+/** Lectura bilineal independiente de la carta idealizada del recurso (decisión 489): fila y columna fraccionarias. */
 function chartBounds(row: number, col: number): [number, number] {
   const band = row < 90 ? 0 : 1,
     y = row - 90 * band,
@@ -77,8 +78,8 @@ function chartBounds(row: number, col: number): [number, number] {
 }
 
 it('proyecta por EDT y lee la carta bilineal v2 con fixtures directos', () => {
-  // Valores regenerados con proyección directa; row/col/depth/bounds originales conservan la inversa offline S−dN. Los límites se
-  // leen de la carta alisada al cargar: exactos frente a ella y a menos de 1,5 mm de los del recurso (el fixture).
+  // Los fixtures calculan la proyección directa con el bloque de profundidad y la carta publicados. El oráculo de
+  // interpolación vuelve a leer la tesela activa.
   for (const f of chartFixtures) {
     const p: Vec3 = [f.point[0], f.point[1], f.point[2]],
       q = s0028WallAt(p);
@@ -96,7 +97,7 @@ it('proyecta por EDT y lee la carta bilineal v2 con fixtures directos', () => {
 });
 
 it('la banda propia y sus caras sustituyen W global: se dibuja como músculo de pared y conserva su procedencia D/E', () => {
-  // Perfil propio v2: límites y profundidad directos; la inversa offline se conserva en el fixture.
+  // Perfil propio v2 desde las tres caras del mismo atlas que dibuja el modo B.
   const f = chartFixtures[0];
   const fat: Vec3 = [f.skin[0] - 20 * f.normal[0], f.skin[1] - 20 * f.normal[1], f.skin[2] - 20 * f.normal[2]];
   const band: Vec3 = [f.point[0], f.point[1], f.point[2]];
@@ -159,7 +160,7 @@ it('una celda D/E vale a cualquier profundidad y una celda U no vale a ninguna',
   // respiratorio es la rampa por profundidad de su fila (r2b-U, s0028UContact.test.ts), nulo cerca de la piel.
   for (const phi of [0, 3.926991])
     for (const d of [0, 20, 60]) {
-      const skin = torsoSkinPoint(phi, -200, scene.torso),
+      const skin = torsoSkinPoint(phi, -194, scene.torso),
         g = torsoDepthGradient(skin, scene.torso),
         n = Math.hypot(...g);
       const p: Vec3 = [skin[0] - (d * g[0]) / n, skin[1] - (d * g[1]) / n, skin[2] - (d * g[2]) / n];
@@ -386,35 +387,30 @@ it('el cruce informado coincide con la cara interna regional física de cada nod
   expect(checked).toBeGreaterThan(0);
 });
 
-it('rechaza NaN convertido a cero y halos corruptos; un hueco cerrado válido se rellena como estimación y el U abierto sigue U', () => {
+it('prepara el hueco cerrado como E y el runtime conserva U y rechaza datos corruptos', () => {
   const capacity = s0028Raw('annotation-capacity'),
     skin = s0028Raw('skin-polar');
   const words = new Uint16Array(capacity, 4096);
   const stride = 65 * 91 * 2 * 2;
+  const page = stride / 2;
   const k = 2 * stride + (80 * 65 + 1) * 2;
-  // Una celda interior vecina al perfil propio, sin cambiar ningún halo.
+  // Nodo interior sin cambiar ningún halo. Se prepara una copia para el generador.
   const unknown = capacity.slice(0),
     u = new Uint16Array(unknown, 4096);
-  u[k] = u[k + 1] = u[k + 65 * 91 * 2] = 0x7e00;
-  u[k + 65 * 91 * 2 + 1] = 0;
-  // El mismo nodo (fila 80, columna 129) en el mapa E: un U sin E, sin fuente inventada.
+  u[k] = u[k + 1] = u[k + page] = 0x7e00;
+  u[k + page + 1] = 0;
   new Uint16Array(unknown, 4096 + B.wall.payloadBytes, 512 * 181 * 2).fill(0x7e00, (80 * 512 + 129) * 2, (80 * 512 + 129) * 2 + 2);
+  const prepared = smoothChart(u.subarray(0, B.wall.payloadBytes / 2));
+  expect(HALF[prepared[k + page + 1]]).toBe(504);
+  for (const channel of [0, 1, page]) {
+    const left = HALF[prepared[k + channel - 2]],
+      right = HALF[prepared[k + channel + 2]];
+    expect(HALF[prepared[k + channel]]).toBeGreaterThan(Math.min(left, right) - 1);
+    expect(HALF[prepared[k + channel]]).toBeLessThan(Math.max(left, right) + 1);
+  }
   try {
     setS0028Wall(unknown, skin);
-    // Decisión 376: un hueco cerrado (aquí, de un nodo) se interpola desde su borde y queda rotulado E, E, E; no es una medida.
-    const filled = s0028WallSurface((129 * 2 * Math.PI) / 512, -90),
-      beside = [128, 130].map((col) => s0028WallSurface((col * 2 * Math.PI) / 512, -90));
-    if (filled.kind !== 'known' || beside[0].kind !== 'known' || beside[1].kind !== 'known') throw new Error('Hueco sin rellenar');
-    expect(filled.provenance.slice(0, 3)).toEqual(['E', 'E', 'E']);
-    expect(filled.estimated).toBe(true);
-    expect(beside[0].provenance[0]).toBe('D');
-    for (const key of ['outerMm', 'innerMm', 'interfaceMm'] as const) {
-      expect(filled[key]).toBeGreaterThan(Math.min(beside[0][key], beside[1][key]) - 1);
-      expect(filled[key]).toBeLessThan(Math.max(beside[0][key], beside[1][key]) + 1);
-    }
-    // La celda vecina tiene una esquina estimada: la pared ahí no disputa un órgano.
-    expect(s0028WallSurface((128.5 * 2 * Math.PI) / 512, -90)).toMatchObject({ kind: 'known', estimated: true });
-    // El U abierto del dorso no es un hueco cerrado: sigue sin carta.
+    expect(s0028WallSurface((129 * 2 * Math.PI) / 512, -90)).toMatchObject({ kind: 'unknown', reason: 'coverage' });
     expect(s0028WallSurface((384 * 2 * Math.PI) / 512, -90)).toMatchObject({ kind: 'unknown', reason: 'coverage' });
     u[k] = 0;
     expect(() => setS0028Wall(unknown, skin)).toThrow(/U.*cero/);
@@ -431,8 +427,8 @@ it('el signo renal histórico es interior: −25,5 mm no significa una cara exte
   // Misma cara vieja de main, guardada por la auditoría de la persona; EDT negativa = dentro.
   const oldFace: Vec3 = [-121.00717820618311, 52.83236439756767, -142.6];
   expect(torsoDepth(oldFace, scene.torso)).toBeLessThan(0);
-  // main 8ee9fbd: −17,1296 mm EDT. Los −25,5 históricos eran otra base/métrica radial.
-  expect(torsoDepth(oldFace, scene.torso)).toBeCloseTo(-17.12959867970365, 6);
+  // La cara fija queda unos 6,5 mm más cerca del cero de la piel idealizada.
+  expect(torsoDepth(oldFace, scene.torso)).toBeCloseTo(-10.642588851660156, 6);
 });
 
 it('el hígado fuente no se recorta con la W ni la cúpula procedurales de otra anatomía', () => {

@@ -15,6 +15,8 @@ describe('selección anterior a escena y carga de una persona', () => {
   it('rechaza bytes de manifiesto cambiados aunque tengan JSON válido', async () => {
     const bytes = new Uint8Array(readFileSync('src/anatomy/s0028/candidate-manifest.bin'));
     await expect(verifyS0028Manifest(bytes)).resolves.toBeUndefined();
+    const manifest = JSON.parse(new TextDecoder().decode(bytes)) as { p3Solids: { p2DerivedSha256: string } };
+    expect(manifest.p3Solids.p2DerivedSha256).toBe(S0028_BUNDLE.wallDerived.sha256);
     const corrupt = bytes.slice();
     const at = corrupt.findIndex((v) => v === 49);
     corrupt[at] = 50;
@@ -39,8 +41,8 @@ describe('selección anterior a escena y carga de una persona', () => {
       expect(fetched).toHaveLength(6);
       expect(fetched.filter((p) => p.endsWith('annotation-capacity.gzip.bin'))).toHaveLength(1);
       expect(person.assets.buffers.capacity?.byteLength).toBe(5_671_296);
-      // El nodo (fila 80, columna 128) de la carta alisada al cargar (decisiones 373 y 377); en el recurso mide 34,0625 y 39,9375.
-      expect(s0028WallSurface(Math.PI / 2, -90)).toMatchObject({ kind: 'known', outerMm: 34.1875, innerMm: 39.9375 });
+      // El mismo nodo (fila 80, columna 128) medía 34,0625 y 39,9375 mm antes del retiro cutáneo.
+      expect(s0028WallSurface(Math.PI / 2, -90)).toMatchObject({ kind: 'known', outerMm: 26.015625, innerMm: 32.09375 });
       expect(Math.abs(s0028Depth(s0028SkinPoint(Math.PI / 2, -90)!)!)).toBeLessThan(0.00001);
     } finally {
       vi.unstubAllGlobals();

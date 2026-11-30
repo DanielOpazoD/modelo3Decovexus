@@ -492,3 +492,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [486](DECISIONS.md#L13141) | La esplenorrenal de s0028 permite adquirir un par interlobar izquierdo | vigente |
 | [487](DECISIONS.md#L13148) | La línea de base PW se encuadra según la señal adquirida | vigente |
 | [488](DECISIONS.md#L13156) | Cada ventana de s0028 tiene su propia profundidad inicial | vigente |
+| [489](DECISIONS.md#L13163) | s0028 tiene un panículo subcutáneo idealizado | vigente |

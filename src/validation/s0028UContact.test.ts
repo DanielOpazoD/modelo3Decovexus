@@ -91,12 +91,14 @@ it('el bloque derivado sale del payload fijado: cada nodo conocido lleva su cara
     e = new Uint16Array(capacity, E_OFFSET, 512 * 181 * 2);
   let withE = 0,
     without = 0,
+    filled = 0,
     farthest = 0;
   for (let row = 0; row < 181; row++)
     for (let col = 0; col < 512; col++) {
       const value = e[(row * 512 + col) * 2],
         code = HALF[e[(row * 512 + col) * 2 + 1]];
       if (knownCode(HALF[nodeWord(tiles, row, col, 1)])) {
+        if (HALF[nodeWord(tiles, row, col, 1)] === 504) filled++;
         expect(value).toBe(nodeWord(tiles, row, col, 0));
         expect(code).toBe(272);
         continue;
@@ -117,7 +119,9 @@ it('el bloque derivado sale del payload fijado: cada nodo conocido lleva su cara
       withE++;
     }
   expect(withE).toBe(B.wallDerived.eMap.nodesWithE);
-  expect(withE + without).toBe(57664);
+  // La carta ya trae los 2.147 huecos de la decisión 376, además de los 562 nodos E originales.
+  expect(filled).toBe(2709);
+  expect(withE + without).toBe(57664 - 2147);
   expect(farthest).toBeLessThan(12.5);
   expect(farthest).toBeGreaterThan(11);
 });
