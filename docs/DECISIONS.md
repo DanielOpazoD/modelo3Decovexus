@@ -13230,3 +13230,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Esas dos suites pasan a `EXHAUSTIVE_MATRIX_FILES` y se ejecutan en la fase IQ sin instrumentación. Core aporta la cobertura con las capturas representativas.
 **Consecuencias.** La aceptación exige los informes completos de ambas fases y verifica cada archivo una vez. Se aplican los umbrales de cobertura vigentes.
 **Verificación.** En el M5 Max, 364 archivos en Core y 9 en matrices, verificados por el mismo gate. La cobertura de líneas de Core queda en 93,18 % sobre 89 % exigido.
+
+## 499. El cine recupera la puerta PW y la línea M del cuadro adquirido
+
+**Contexto.** Al revisar una toma, el cine conservaba la anatomía y el instante. La puerta PW y la línea M se dibujaban con las posiciones del último ajuste.
+**Decisión.** Guardar la posición y longitud de la puerta PW y el ángulo M con cada cuadro. En pausa el sector lee esas guías y el HUD muestra la profundidad de la puerta. Pulsar en el ECG lleva al cuadro guardado más cercano y enfoca el deslizador nativo.
+**Consecuencias.** La línea de base, la corrección angular PW y la escala de velocidad pertenecen a la presentación del espectro. El salto temporal usa el eje visible del ECG.
+**Verificación.** En modo alumno, cambiar la puerta y la línea M, retroceder y volver al final. Comprobar los trazos de ambas guías, los rótulos, la ausencia de guías antes de activar cada modo y la selección del cuadro desde el ECG.

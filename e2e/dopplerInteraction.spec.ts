@@ -388,3 +388,124 @@ test('elegir ventanas reinicia Doppler y M en 2D, sale del cine y adquiere el nu
   }
   expect(errors).toEqual([]);
 });
+
+test('al revisar el cine, la puerta PW y la línea M pertenecen al cuadro que se adquirió', async ({ page }) => {
+  budget(90_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  await observeOverlay(page);
+  await page.locator('[data-window="portalSubcostal"]').click();
+  await windowAcquired(page, 'portalSubcostal');
+
+  // Conserva una referencia a un cuadro nuevo sin forzar ni la GPU ni el reloj.
+  const remember = async () => {
+    const t = await page.evaluate(() => window.__vexusTest!.sim().physiology.clock.t);
+    await withinAcquisition(page, 'cuadro guardado tras el gesto', () =>
+      page.evaluate((t) => {
+        const r = window.__vexusTest!.sim().renderer;
+        return (r.cineCount > 0 && r.cineFrame(r.cineCount - 1).t > t) || 'pendiente';
+      }, t),
+    );
+    return page.evaluate(() => {
+      const r = window.__vexusTest!.sim().renderer;
+      return r.cineFrame(r.cineCount - 1).n;
+    });
+  };
+  const cine = page.locator('#cine');
+  const rewind = async (serial: number) => {
+    const i = await page.evaluate((serial) => {
+      const r = window.__vexusTest!.sim().renderer;
+      return Array.from({ length: r.cineCount }, (_, i) => r.cineFrame(i).n).indexOf(serial);
+    }, serial);
+    expect(i, 'el cuadro sigue en el anillo').toBeGreaterThanOrEqual(0);
+    await cine.fill(String(i));
+    await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().renderer.cineShownFrame?.n)).toBe(serial);
+  };
+  const gate = async ({ theta, depthMm, gateMm }: Awaited<ReturnType<typeof state>>['pw']) => {
+    await expect
+      .poll(() =>
+        page.evaluate(
+          ({ theta, depthMm, gateMm }) => {
+            const { renderer, transducer } = window.__vexusTest!.sim();
+            const p = window.dopplerPaths.gate;
+            if (p.length !== 4) return 'sin puerta';
+            return [0, 2].map((i) => {
+              const e = renderer.beamToPixel(theta, depthMm + (i - 1) * (gateMm / 2), transducer);
+              return Math.hypot((p[i][0] + p[i + 1][0]) / 2 - e.x, (p[i][1] + p[i + 1][1]) / 2 - e.y) < 1e-6;
+            });
+          },
+          { theta, depthMm, gateMm },
+        ),
+      )
+      .toEqual([true, true]);
+    await expect(page.locator('#ctx-chip')).toContainText(`Puerta ${(depthMm / 10).toFixed(1)} cm`);
+    await expect(page.locator('#hud-br')).toContainText(`puerta ${gateMm.toFixed(1)} mm`);
+  };
+  const line = async (theta: number) => {
+    await expect
+      .poll(() =>
+        page.evaluate((theta) => {
+          const s = window.__vexusTest!.sim();
+          const expected = s.renderer.beamToPixel(theta, s.displayed.bmode.depthMm, s.transducer);
+          const p = window.dopplerPaths.line[1];
+          return !!p && Math.hypot(p[0] - expected.x, p[1] - expected.y) < 1e-6;
+        }, theta),
+      )
+      .toBe(true);
+  };
+
+  const withoutPw = await remember();
+  await page.locator('#mode-pw').click();
+  await readyLayout(page);
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(0.1566, 93));
+  const portal = (await state(page)).pw;
+  const firstPw = await remember();
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(-0.12, 72));
+  await page.getByRole('slider', { name: 'Puerta', exact: true }).press('ArrowLeft');
+  await remember();
+  const currentPw = (await state(page)).pw;
+  await page.locator('#freeze').click();
+  await rewind(firstPw);
+  await gate(portal);
+  await rewind(withoutPw);
+  await expect.poll(() => page.evaluate(() => window.dopplerPaths.gate.length)).toBe(0);
+  await expect(page.locator('#ctx-chip')).not.toContainText('Puerta');
+  await cine.press('End');
+  await gate(currentPw);
+  const ecgPoint = await page.evaluate((serial) => {
+    const s = window.__vexusTest!.sim();
+    const r = s.renderer;
+    const frame = Array.from({ length: r.cineCount }, (_, i) => r.cineFrame(i)).find((f) => f.n === serial)!;
+    const rect = document.querySelector('#ecg')!.getBoundingClientRect();
+    const x = rect.right - (s.physiology.clock.t - frame.t) * s.pw.sweepMmS * 3.2;
+    return { x, y: rect.top + rect.height / 2 };
+  }, firstPw);
+  await page.mouse.click(ecgPoint.x, ecgPoint.y);
+  await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().renderer.cineShownFrame?.n)).toBe(firstPw);
+  await expect(cine).toBeFocused();
+  await gate(portal);
+  expect((await state(page)).pw).toEqual(currentPw);
+
+  await page.locator('#freeze').click();
+  const withoutM = await remember();
+  await page.locator('#mode-m').click();
+  await readyLayout(page);
+  const clickOn = async (theta: number) => {
+    const p = await point(page, theta, 75);
+    await page.mouse.click(p.x, p.y);
+    return (await state(page)).mmode.theta;
+  };
+  const theta = await clickOn(-0.2);
+  const firstM = await remember();
+  const latestTheta = await clickOn(0.25);
+  await remember();
+  expect(Math.abs(theta - latestTheta)).toBeGreaterThan(0.4);
+  await page.locator('#freeze').click();
+  await rewind(firstM);
+  await line(theta);
+  await rewind(withoutM);
+  await expect.poll(() => page.evaluate(() => window.dopplerPaths.line.length)).toBe(0);
+  await cine.press('End');
+  await line(latestTheta);
+  expect((await state(page)).mmode.theta).toBe(latestTheta);
+  expect(errors).toEqual([]);
+});

@@ -37,7 +37,7 @@ import { ControlPanel, tabAfterMode } from './ui/panel';
 import { SpectralConsole } from './ui/panel/spectralConsole';
 import { ProbeInput } from './ui/probeInput';
 import { StartPointCards } from './ui/startPointCards';
-import { traceRight } from './ui/sweep';
+import { ecgT, traceRight } from './ui/sweep';
 import { drawVelocityRuler } from './ui/velocityRuler';
 
 export async function start(person: InstalledPerson, signal: AbortSignal): Promise<void> {
@@ -512,6 +512,14 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       },
     );
     cineSlider.addEventListener('input', () => spectralConsole.sync());
+    let ecgRight = 0;
+    let ecgSpan = 0;
+    ecgCanvas.addEventListener('click', (e) => {
+      if (!store.get().frozen || !ecgSpan) return;
+      const rect = ecgCanvas.getBoundingClientRect();
+      cine.seek(ecgT(e.clientX - rect.left, ecgRight, ecgSpan, rect.width));
+      spectralConsole.sync();
+    });
     session.equipment.subscribe((next, prev, cmd) => {
       spectralConsole.sync();
       if (cmd.type === 'mode') return;
@@ -624,6 +632,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const secondsVisible = ecgCanvas.clientWidth / (s.pw.sweepMmS * 3.2);
       const cursorT = cine.cursorT();
       const tRight = traceRight(t, cursorT, secondsVisible);
+      ecgRight = tRight;
+      ecgSpan = secondsVisible;
       drawEcg(ecgCanvas, s, secondsVisible, tRight, cursorT);
       const baseline = s.pwDisplayBaseline;
       spectrogram.draw(
@@ -721,6 +731,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       s.settleContact();
       if (!comparisonOpen) drawAcquiredViews(s, now, true);
       const t = s.physiology.clock.t;
+      const pwCursor = s.displayedPwCursor;
       const h = hudText({
         patientLabel: shownCaseLabel(s.patient.id, store.get().debug, location.search),
         frozen: s.frozen,
@@ -729,9 +740,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         transducerMHz: s.transducer.f0B / 1e6,
         f0DopplerHz: s.transducer.f0Doppler,
         ...hudImage(s),
-        mode: store.get().mode,
-        pw: { nyquistCms: s.pwNyquistCms(), gateMm: s.pw.gateMm, depthMm: s.pw.depthMm, sweepMmS: s.pw.sweepMmS },
-        respVolume: s.sample.resp.volume,
+        mode: pwCursor ? 'pw' : s.displayedMLine !== undefined ? 'M' : 'B',
+        pw: { nyquistCms: s.pwNyquistCms(), gateMm: pwCursor?.gateMm ?? 0, depthMm: pwCursor?.depthMm ?? 0, sweepMmS: s.pw.sweepMmS },
+        respVolume: (s.renderer.displayedAnatomy?.sample ?? s.sample).resp.volume,
       });
       renderLines(hud.tl, h.topLeft);
       renderLines(hud.tr, h.topRight);
