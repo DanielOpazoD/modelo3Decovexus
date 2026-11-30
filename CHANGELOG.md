@@ -5,6 +5,8 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Modo M. Un pulso axial más corto reduce el halo de las paredes. «Congelar y medir VCI» abre los calibres en la franja (494).
+
 - Medición renal: una interlobar plegada entera por el Nyquist se informa como aliasing y no como medible con la D recortada (448)
 
 - Medición renal: una S en el suelo de la banda ya no hace «bifásica» una interlobar monofásica (el grave bajaba de VExUS 3 a 2 de ±40 a ±80 cm/s); si la lectura no resuelve la fase, lo dice (447)

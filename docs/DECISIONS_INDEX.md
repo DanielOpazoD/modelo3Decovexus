@@ -497,3 +497,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [491](DECISIONS.md#L13178) | La lámina diafragmática de s0028 usa la trilineal del TAC en Metal | vigente |
 | [492](DECISIONS.md#L13185) | La captura PW se revisa junto al espectro | vigente |
 | [493](DECISIONS.md#L13192) | Los calibradores PW permiten medir pausas venosas en el riñón | vigente |
+| [494](DECISIONS.md#L13199) | El modo M separa mejor las paredes y acerca la medición a la franja | vigente |

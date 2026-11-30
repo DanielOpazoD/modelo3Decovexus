@@ -502,9 +502,10 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   y no una línea dedicada a ~1 kHz como un equipo. Basta para la VCI y la respiración; no resuelve el movimiento de
   una válvula ni el latido fino de una pared.
 - **De frente, el eco de la pared de enfrente estrecha la luz de la VCI en el modo M** (`m-mode-lumen-blooming`,
-  decisiones 80 y 484): con la línea M casi perpendicular a la VCI (≥ 84°) el eco especular de la pared posterior,
-  máximo de frente, se come alrededor de 1 mm de la luz en la presentación logarítmica. En s0028, el eco basado
-  en la impedancia redujo el brillo intraluminal. El sesgo residual en la colapsabilidad depende de cómo se
+  decisiones 80, 484 y 494): con la línea M casi perpendicular a la VCI (≥ 84°) el eco especular de la pared posterior
+  alcanza la luz en la presentación logarítmica. En s0028, la impedancia y el pulso axial más corto reducen el halo.
+  Al respirar, la lectura del borde posterior todavía entra 0,72 mm en la luz (mediana frente a la cuerda del rayo).
+  El sesgo residual en la colapsabilidad depende de cómo se
   identifiquen los bordes y los extremos. En el modelo previo, con la línea 2 cm por debajo de la
   desembocadura de las suprahepáticas (~80°), tampoco se sostiene una garantía de ±2 puntos.
   En la CI de `a3a5b1a` la envolvente dio 27,90 % frente a 30,42 % del motor; redondear por separado los cuatro

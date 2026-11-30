@@ -112,12 +112,12 @@ const C_MM_US = 1.54;
  * σ axial en la cara (mm) de un eco de ancho de banda fraccional `bandwidth` a través del filtro de recepción de la
  * imagen (decisión 84): el pulso de dos vías es el espectro del eco por el del filtro, 1/σ² = 1/σ_eco² + 1/σ_filtro²
  * (gaussianas), y σ_z = c/(4π·σ), con σ_eco = bandwidth·f0/2,355. El filtro sale de calibrar el fundamental: su eco
- * de `fundamentalBandwidth` da `AXIAL_SIGMA_MM`, así que σ_z² = AXIAL_SIGMA_MM² + (c/4π)²·(1/σ_eco² − 1/σ_eco,fund²).
+ * de `fundamentalBandwidth` da `fundamentalSigmaMm`, así que σ_z² = σ_fund² + (c/4π)²·(1/σ_eco² − 1/σ_eco,fund²).
  * En armónica el eco es más estrecho y el pulso, más largo (van Wijk y Thijssen 2002).
  */
-export function pulseSigmaMm(bandwidth: number, fundamentalBandwidth: number, f0MHz: number): number {
+export function pulseSigmaMm(bandwidth: number, fundamentalBandwidth: number, f0MHz: number, fundamentalSigmaMm = AXIAL_SIGMA_MM): number {
   const k = (C_MM_US * 2.3548) / (4 * Math.PI * f0MHz);
-  return Math.sqrt(AXIAL_SIGMA_MM ** 2 + k * k * (1 / bandwidth ** 2 - 1 / fundamentalBandwidth ** 2));
+  return Math.sqrt(fundamentalSigmaMm ** 2 + k * k * (1 / bandwidth ** 2 - 1 / fundamentalBandwidth ** 2));
 }
 
 /** Np por dB de amplitud (1 Np = 20/ln 10 dB). */

@@ -13195,3 +13195,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Marcar dos puntos en el raster y ofrecer RVSI manual en un R–R renal. Dividir la duración de las pausas marcadas por el R–R. Señal débil, escala insuficiente o salida de la vena de la puerta dejan el índice indeterminado. [Husain-Syed et al., figura 2](https://repub.eur.nl/pub/120371/Repub_120371_O-A.pdf)
 **Consecuencias.** Es una medida educativa adicional al grado. El código del editor se carga al abrir los calibradores. Los techos compartidos suben 18 KiB de JS y 1 KiB de CSS.
 **Verificación.** Coordenadas con base desplazada e inversión, marca falsa sobre flujo continuo, pausa observada, pérdida de puerta y flujo continuo de s0028 en navegador.
+
+## 494. El modo M separa mejor las paredes y acerca la medición a la franja
+
+**Contexto.** A 87° en s0028, el eco crudo nace en la pared de la cava. El halo intraluminal aparece en la respuesta axial y persiste con una sola mirada.
+**Decisión.** Al usar M, acortar el pulso del convexo que comparte con su imagen guía. Adoptar σ fundamental de 0,23 mm y derivar la armónica por su ancho de banda. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El cambio de pulso reinicia la composición y persistencia. «Congelar y medir VCI» abre los dos calibres de la franja en un gesto.
+**Verificación.** S0028 pareado en Metal. Gris mediano junto a la pared posterior 63→56,5 al respirar y 51,5→45 al abanicar. Las 96 lecturas del bucle por versión dan 60 fps.

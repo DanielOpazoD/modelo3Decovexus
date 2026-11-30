@@ -115,7 +115,9 @@ Cine y modo M (decisión 80): tras la presentación, `render` guarda en un anill
 conversión de barrido, con sus ajustes; `showCine` los devuelve a `tEnv`/`tColor`, dibuja G con esos ajustes y funde
 la persistencia en el mismo destino con la mezcla de la GPU (el último cuadro es la propia historia de la
 persistencia). Con el modo M, cada cuadro copia su línea de `tEnv` con los grises de G a una columna de un anillo R8
-(`MColumnRing`, `src/ultrasound/mmode.ts`); la vista de la franja (`src/ui/mModeView.ts`) la hace dibujar en una esquina
+(`MColumnRing`, `src/ultrasound/mmode.ts`). La guía B y la franja comparten un pulso de recepción axial más corto
+(decisión 494). Al cambiar de pulso se reinician las historias de K y de persistencia.
+La vista de la franja (`src/ui/mModeView.ts`) la hace dibujar en una esquina
 del lienzo de la imagen, la copia a su lienzo con `drawImage` y devuelve la imagen a la pantalla (`represent`): nada
 vuelve a la CPU (un `getBufferSubData` de Chrome es síncrono aunque la valla esté cumplida).
 

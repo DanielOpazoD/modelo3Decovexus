@@ -482,6 +482,7 @@ export class UltrasoundRenderer {
   /** Mirada del último cuadro (null antes del primero) y la regla de actividad con que se formó. */
   private look: CompoundLook | null = null;
   private lookActive = false;
+  private shortPulse = false;
   /** Número de onda de ida y vuelta de la fase de mirada (4π/λ, rad/mm). */
   private readonly k2: number;
   /** Ancla del medio de dispersores (decisión 55): fija con la sonda, se renueva con giros grandes. */
@@ -1185,7 +1186,13 @@ export class UltrasoundRenderer {
     // los ecos anteriores ocuparían píxeles de otro tejido aunque se mueva poco entre cuadros.
     const history = this.historyPlane,
       depth = inputs.bmode.depthMm;
-    if (history) {
+    const shortPulse = inputs.mline !== undefined;
+    // Una historia adquirida con otro pulso reintroduce su halo al mezclar envolventes.
+    if (shortPulse !== this.shortPulse) {
+      this.shortPulse = shortPulse;
+      this.ring.invalidate();
+      this.persistValid = false;
+    } else if (history) {
       const slide = Math.abs(dot(sub(fr.face, history.face), history.elevation));
       const swing = depth * length(sub(fr.elevation, history.elevation));
       if (slide + swing > (2 * depth) / FINE_DEPTH) {
@@ -1805,7 +1812,7 @@ export class UltrasoundRenderer {
     this.pAxial.use();
     this.pAxial.tex('uField', 0, this.tRaw.textures[0]);
     const dz = depth / FINE_DEPTH;
-    const beam = bmodeBeam(this.profile, inputs.bmode);
+    const beam = bmodeBeam(this.profile, inputs.bmode, this.shortPulse);
     const s0 = axialSigmaMm(0.5 * dz, beam) / dz;
     this.pAxial.v2('uSigmaTexels', s0, axialSigmaMm(1.5 * dz, beam) / dz - s0);
     this.pAxial.v2('uTexel', 1 / this.lines, 1 / FINE_DEPTH);
