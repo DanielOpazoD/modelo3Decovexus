@@ -13209,3 +13209,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Tras «Repetir toma», comprobar que el contador vuelve a cero y avanzar cinco segundos con el gancho del reloj. La IQ de la puerta renal se vuelve a adquirir por la cadena real.
 **Consecuencias.** La primera toma sigue acreditando la adquisición en vivo. La segunda comprueba cuatro latidos nuevos y el rechazo técnico sin renderizar un sector para cada paso del reloj.
 **Verificación.** Se conservan los plazos y las comprobaciones de calidad, guardado y foco del botón Repetir.
+
+## 496. El destello de Color sigue el origen radial del convexo
+
+**Contexto.** En la porta subcostal de s0028, bascular invertía parte del destello respecto al cambio de distancia de los ecos. El código usaba la velocidad del centro de la huella para todas las líneas.
+**Decisión.** En `Simulator.render`, proyectar en Color el movimiento del centro de curvatura del último lote. La distancia radial es `|p − C| − R`. PW sigue usando la huella.
+**Consecuencias.** El destello aprovecha la misma fase, filtro, contacto y geometría que la sangre. El vector se calcula por adquisición Color. La aproximación del movimiento durante el paquete sigue documentada.
+**Verificación.** Oráculo de distancia a un reflector fijo y de integración con pasos variables. Barrido pareado en Metal con giro inverso, filtro alto, presión y reposo. Referencia visual [Long et al., figura 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC9881236/#F6).

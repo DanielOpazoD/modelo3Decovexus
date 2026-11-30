@@ -168,9 +168,9 @@ export function skinSoftness(pose: ProbePose): number {
 }
 
 /** Vector de velocidad de la sonda estimado a partir de dos poses (mm/s). */
-export function probeVelocity(prev: ProbeFrame, next: ProbeFrame, dtSeconds: number): Vec3 {
+export function probeVelocity(prev: Vec3, next: Vec3, dtSeconds: number): Vec3 {
   if (dtSeconds <= 0) return [0, 0, 0];
-  return scale(sub(next.face, prev.face), 1 / dtSeconds);
+  return scale(sub(next, prev), 1 / dtSeconds);
 }
 
 export function clampPose(p: ProbePose, torso?: Torso): ProbePose {

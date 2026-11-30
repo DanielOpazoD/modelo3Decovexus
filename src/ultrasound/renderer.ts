@@ -265,6 +265,7 @@ export interface FrameInputs {
   compression: ProbeCompression;
   transducer: Transducer;
   caliber: VesselCaliber;
+  /** Velocidad del origen de las líneas radiales (mm/s). Sólo se lee al adquirir Color. */
   probeVelocity: Vec3;
   bmode: BModeSettings;
   color: ColorSettings;

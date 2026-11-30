@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-30 sobre main `88a3b95`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-30 sobre main `09df26f`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -27,7 +27,7 @@ La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara q
 | B       | campo complejo: clasificación, moteado anclado por tejido, ecos de interfaz, pleura y texturas                  | 55–57, 61, 62         |
 | C, D    | PSF axial con el ruido del receptor y lateral con lóbulos y reverberación, por mirada                           | 38, 76, 84, 89        |
 | K       | composición de las miradas válidas                                                                              | 58                    |
-| F, F1   | color: emulación del estimador de autocorrelación y su filtro                                                   | 39, 70                |
+| F, F1   | color: autocorrelación emulada, filtro y destello según el movimiento del origen radial                         | 39, 70, 496           |
 | R       | reducción de moteado de la presentación                                                                         | 313                   |
 | G, P, S | conversión de barrido con la TGC (`TGC_BANDS` = 8) y los grises, persistencia de la misma rodaja y presentación | 10, 80, 432, 438, 481 |
 
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `88a3b95` el 2026-11-30 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `09df26f` el 2026-11-30 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |

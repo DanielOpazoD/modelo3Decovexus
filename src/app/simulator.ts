@@ -141,6 +141,9 @@ export class Simulator {
   acquisitionFrameAfter: number | null = null;
   /** Marco del último avance físico, conservado para estimar la velocidad aunque se dibuje entre pasos. */
   #lastFrame: ProbeFrame;
+  /** Origen del haz al comienzo del último lote físico (para Color). */
+  #previousCurvatureCenter: Vec3;
+  #motionSeconds = 0;
   /** Contacto de la sonda del cuadro (decisión 63): el marco efectivo (hundido), la compresión y el acoplamiento. */
   #lastContact: ProbeContact;
   #contactPose: ProbePose;
@@ -178,6 +181,7 @@ export class Simulator {
     this.equipment = this.#requestedEquipment;
     this.#lastContact = probeContact(this.pose, this.transducer, this.scene.torso);
     this.#lastFrame = this.#lastContact.frame;
+    this.#previousCurvatureCenter = this.#lastFrame.curvatureCenter;
     this.#contactPose = this.pose;
     this.anatomy.setProbeCompression(this.#lastContact);
     if (renderer) renderer.setScene(this.scene);
@@ -308,11 +312,11 @@ export class Simulator {
     // mismo marco, el efectivo (la sonda hundida). Con la sonda quieta el contacto no cambia (sale solo de la
     // pose): se reutiliza
     if (!opts.keepContact) this.syncProbeContact();
-    // Sonda: velocidad estimada entre cuadros (clutter y destello por movimiento)
     const newFrame = this.#lastContact.frame;
-    // Las dos poses delimitan este lote, no el lote previo más el actual.
-    // Color y PW reciben la velocidad cinemática sin atenuación arbitraria.
-    this.#probeVel = probeVelocity(this.#lastFrame, newFrame, steps * clock.dt);
+    // Las dos poses delimitan este lote. PW usa la huella, Color el origen de sus líneas radiales.
+    this.#motionSeconds = steps * clock.dt;
+    this.#previousCurvatureCenter = this.#lastFrame.curvatureCenter;
+    this.#probeVel = probeVelocity(this.#lastFrame.face, newFrame.face, this.#motionSeconds);
     this.#lastFrame = newFrame;
 
     const pw = this.pw;
@@ -355,11 +359,12 @@ export class Simulator {
     const t = this.physiology.clock.t;
     // Con Doppler, cada imagen reserva todas las recepciones B/Color/PW.
     // La UI puede responder entre adquisiciones sin inventar un cuadro nuevo.
-    const colorPeriod = this.color.enabled || this.pw.enabled ? this.#acquiredEquipment.schedule.frameS : 0;
+    const { color, pw, schedule, timing } = this.#acquiredEquipment;
+    const colorPeriod = color.enabled || pw.enabled ? schedule.frameS : 0;
     const forceColor = measure?.forceColor === true;
-    if (forceColor && !this.color.enabled) throw new Error('render({ forceColor }) exige la caja de color encendida');
+    if (forceColor && !color.enabled) throw new Error('render({ forceColor }) exige la caja de color encendida');
     const updateColor = forceColor || t - this.#lastColorUpdate >= colorPeriod;
-    if ((this.color.enabled || this.pw.enabled) && !updateColor) return;
+    if ((color.enabled || pw.enabled) && !updateColor) return;
     if (updateColor) this.#lastColorUpdate = t;
     this.renderer.render(
       {
@@ -370,11 +375,14 @@ export class Simulator {
         compression: this.#lastContact,
         transducer: this.transducer,
         caliber: this.anatomy.caliberFor(s),
-        probeVelocity: this.#probeVel,
+        // d(|p − C| − R)/dt = (v_p − v_C) · dir. Al bascular, C se mueve aunque la huella se quede en su sitio.
+        probeVelocity: color.enabled
+          ? probeVelocity(this.#previousCurvatureCenter, this.#lastFrame.curvatureCenter, this.#motionSeconds)
+          : this.#probeVel,
         bmode: this.bmode,
-        color: this.color,
+        color,
         updateColor,
-        frameHz: this.colorTiming.frameHz,
+        frameHz: timing.frameHz,
         seed: this.patient.seed,
         mline: this.mmode.enabled ? this.mmode.theta : undefined,
       },
