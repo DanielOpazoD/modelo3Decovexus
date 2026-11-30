@@ -354,7 +354,7 @@ const DEFAULT_POINTS: readonly StartPoint[] = ABDOMINAL_POINTS.map((sp) => ({ ..
 // muestra la confluencia de la derecha y la media, y la subxifoidea vuelve al eje de la cava. La epigástrica ya mostraba su hito.
 const S0028_POSES: typeof DEFAULT_POSES = {
   flank: { phi: 3.10064, z: -73.1148, yaw: 0.14194, rock: 0.41677, tilt: 0.04343 },
-  epigastric: { phi: 1.54968, z: -36.3716, yaw: -1.54573, rock: -0.07517, tilt: 0.06332 },
+  epigastric: { phi: 1.54968, z: -37.1716, yaw: -1.54573, rock: -0.07517, tilt: 0.06332 },
   // Decisión 385 (valoración del responsable): el plano sigue la porta derecha hasta su rama anterior (luz continua de 54 a 81 mm)
   // y sale de la grasa junto a la vesícula que dibujaba una concavidad en el borde del hígado.
   portal: { phi: 2.7352, z: -58.7366, yaw: -0.98861, rock: 0.19425, tilt: 0.06128 },
@@ -368,7 +368,7 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // cava; antes solo el 38 % de ese tramo quedaba en el plano y una sombra ocupaba un tercio del sector. Decisión 388: la huella
   // gira hacia el espacio intercostal y la costilla central deja de caer sobre la vena (del 20 % de su luz en sombra a 0).
   // Decisión 470. El plano se centra en el tramo terminal de la vena durante la inspiración tranquila.
-  intercostal: { phi: 3.47555, z: -59.179, yaw: 0.00844, rock: -0.05614, tilt: 0.06379 },
+  intercostal: { phi: 3.47571, z: -59.679, yaw: 0.00861, rock: -0.0541, tilt: 0.06286 },
   // Decisión 469: la oblicua incluye el trayecto de la VSH media hasta la cava al final de la espiración.
   subcostal: { phi: 2.18829, z: -80.6185, yaw: 1.28966, rock: 0.35968, tilt: -0.3463 },
   // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13

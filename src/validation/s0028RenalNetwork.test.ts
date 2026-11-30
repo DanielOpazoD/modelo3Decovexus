@@ -9,7 +9,7 @@ import { HEPATIC_TUBE_CEILING, SCENE_TUBE_CAPACITY } from '../anatomy/tubeCapaci
 import { VenousSpectralAcquisition } from '../app/venousSpectral';
 import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
-import { dot, length, type Vec3 } from '../core/vec3';
+import { dot, length, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
 import { VESSEL_META } from '../physiology/vessels';
 import { probeContact } from '../probe/contact';
@@ -34,9 +34,10 @@ it('la esplenorrenal adquiere sangre en un par propio que une seno y corteza con
   const contact = probeContact({ ...sp, lift: 0, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 }, CONVEX_C35, scene.torso);
   anatomy.setProbeCompression(contact);
   const velocities: Vec3[] = [];
-  for (const [id, root, theta, r] of [
-    ['interlobarArteryLeft', 'renalArteryLeft', -0.1933, 75.7],
-    ['interlobarVeinLeft', 'renalVeinLeft', -0.2135, 76.2],
+  // Anclas del mismo par material auditado. La compresión desplaza su profundidad en la imagen.
+  for (const [id, root, material] of [
+    ['interlobarArteryLeft', 'renalArteryLeft', [73.2837, -26.6992, -107.9191]],
+    ['interlobarVeinLeft', 'renalVeinLeft', [71.5816, -26.2371, -110.8969]],
   ] as const) {
     const parent = scene.vesselById.get(root)!;
     const branch = scene.vesselById.get(id);
@@ -45,7 +46,12 @@ it('la esplenorrenal adquiere sangre en un par propio que une seno y corteza con
     expect((isVein ? branch!.tube.nodes.at(-1)! : branch!.tube.nodes[0]).p).toEqual(
       (isVein ? parent.tube.nodes[0] : parent.tube.nodes.at(-1)!).p,
     );
-    const p = pointOnLine(contact.frame, CONVEX_C35, theta, r);
+    const frame = contact.frame;
+    const direction = sub(anatomy.deformation.toWorld([...material], sample.resp), frame.curvatureCenter);
+    const axial = dot(direction, frame.axial);
+    const lateral = dot(direction, frame.lateral);
+    expect(Math.abs(dot(direction, frame.elevation)), id).toBeLessThan(0.5);
+    const p = pointOnLine(frame, CONVEX_C35, Math.atan2(lateral, axial), Math.hypot(lateral, axial) - CONVEX_C35.curvatureRadius);
     const observed = anatomy.classifyWorld(p, sample);
     expect(observed.tissue, id).toBe(Tissue.Blood);
     expect(observed.vessel).toBe(id);

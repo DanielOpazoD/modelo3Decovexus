@@ -480,9 +480,9 @@ export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeCo
 }
 
 /**
- * s0028 (r3): el nodo rígido de cada línea en el marco efectivo (`rigidNode`). Cada línea usa también los huesos de sus
- * dos vecinas: entre dos líneas la tabla se interpola y el borde oblicuo de una vértebra que sólo corta una de ellas
- * quedaba a medio fijar (hepatorrenal: 12 píxeles hasta 4,3 mm). Un nodo sin riñón toma la d₁ del vecino más cercano que
+ * s0028 (r3): el nodo rígido de cada línea en el marco efectivo (`rigidNode`). Cada línea comparte el soporte de sus
+ * vecinas inmediatas. Una segunda línea a cada lado cubre la entrada oblicua de vértebras y sacro al respirar.
+ * Un nodo sin riñón toma la d₁ del vecino más cercano que
  * lo tiene: entre ellos la interpolación lineal sólo adelgaza el tramo, sin moverlo.
  */
 function s0028RigidNodes(frame: ProbeFrame, tr: Transducer, nodes: readonly CompressionNode[], person: AnatomyPerson): RigidNode[] {
@@ -498,7 +498,10 @@ function s0028RigidNodes(frame: ProbeFrame, tr: Transducer, nodes: readonly Comp
   const out = smooth.map((v, k) =>
     rigidNode(
       v,
-      [k - 1, k, k + 1].flatMap((j) => spans[j]?.[0] ?? []).sort((x, y) => x - y),
+      [k - 1, k, k + 1]
+        .flatMap((j) => spans[j]?.[0] ?? [])
+        .concat(spans[k - 2]?.[2] ?? [], spans[k + 2]?.[2] ?? [])
+        .sort((x, y) => x - y),
       spans[k][1],
     ),
   );

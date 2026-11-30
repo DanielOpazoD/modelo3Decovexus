@@ -342,11 +342,16 @@ export function createSolidsQueries(assets: PersonAssets) {
 
   /**
    * Zonas rígidas por dueño en la compresión (r3), a lo largo de la línea E + dir·t del tronco rígido (en apnea, material =
-   * rígido): la entrada de cada hueso o cartílago (hasta ocho) y los tramos renales [entrada, salida] (el quiste y el seno
+   * rígido): la entrada de cada hueso o cartílago (hasta ocho), el subconjunto vertebral y sacro y los tramos renales [entrada, salida] (el quiste y el seno
    * no son máscara renal: quedan entre dos tramos). Pasos de 0,75 mm afinados por bisección. Un campo que el mapa de ocupación
    * deja lejos del punto vale 16, no es interior, y no se lee (decisión 417); `near` distinto solo en la prueba de igualdad.
    */
-  function s0028RigidSpan(E: Vec3, dir: Vec3, tMax: number, near: S0028FieldsNear = fieldsNear): [number[], number[]] {
+  function s0028RigidSpan(
+    E: Vec3,
+    dir: Vec3,
+    tMax: number,
+    near: S0028FieldsNear = fieldsNear,
+  ): [bones: number[], renal: number[], axialBones: number[]] {
     const read = fieldReaders();
     // el mismo punto para cada campo y el mismo orden de `some`: los riñones (3, 4) y los huesos y cartílagos (9–12)
     const inside = (t: number, kidney: boolean): boolean => {
@@ -368,16 +373,32 @@ export function createSolidsQueries(assets: PersonAssets) {
       return (a + b) / 2;
     };
     const bones: number[] = [],
-      renal: number[] = [];
+      renal: number[] = [],
+      axialBones: number[] = [];
+    const axialAt = (t: number): boolean => {
+      const p: Vec3 = [E[0] + dir[0] * t, E[1] + dir[1] * t, E[2] + dir[2] * t];
+      const present = near(...p);
+      if ((present & NEAR[10]) !== 0 && read[10](...p) < 0) return true;
+      if ((present & NEAR[9]) !== 0 && read[9](...p) < 0) {
+        if (sourceLabel(abdominalAtlas!, p, FIELDS[9], B.abdominal.textureDimensions) % 128 <= 5) return true;
+      }
+      if ((present & NEAR[11]) === 0 || read[11](...p) >= 0) return false;
+      const label = sourceLabel(thoracicAtlas!, p, FIELDS[11], B.thoracic.textureDimensions) % 128;
+      return label >= 25 && label <= 36;
+    };
     let bone = false;
     for (let t = -2; t <= tMax; t += 0.75) {
       const b = inside(t, false);
-      if (b && !bone && bones.length < 8) bones.push(edge(t - 0.75, false));
+      if (b && !bone && bones.length < 8) {
+        const entry = edge(t - 0.75, false);
+        bones.push(entry);
+        if (axialAt(t)) axialBones.push(entry);
+      }
       if (inside(t, true) !== renal.length % 2 > 0) renal.push(edge(t - 0.75, true));
       bone = b;
     }
     if (renal.length % 2) renal.push(tMax);
-    return [bones, renal];
+    return [bones, renal, axialBones];
   }
 
   /**

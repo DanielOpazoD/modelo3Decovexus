@@ -493,3 +493,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [487](DECISIONS.md#L13148) | La línea de base PW se encuadra según la señal adquirida | vigente |
 | [488](DECISIONS.md#L13156) | Cada ventana de s0028 tiene su propia profundidad inicial | vigente |
 | [489](DECISIONS.md#L13163) | s0028 tiene un panículo subcutáneo idealizado | vigente |
+| [490](DECISIONS.md#L13172) | El ensayo del filtro Color estima su piso con tejido quieto | vigente |

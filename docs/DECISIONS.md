@@ -13165,6 +13165,12 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Contexto.** La pared del TAC domina el campo cercano y acerca el hígado, los vasos y el riñón al fondo de la pantalla.
 **Decisión.** Retirar el 25 % del espesor local hacia dentro. Registrar las fascias en sus puntos LAS, ajustar las poses sobre la piel nueva y publicar el mismo campo en TS, GLSL y el visor 3D. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** En 37.155 nodos de pared, la mediana del panículo pasa de 28,0 a 21,0 mm y el máximo de 67,9 a 52,0 mm. El retiro en U se estima por atenuación del TAC. [Rango adiposo medido en TAC](https://pmc.ncbi.nlm.nih.gov/articles/PMC7779906/)
-**Contacto.** Dos apoyos separados hasta 12 mm en la cara de la sonda comparten el desplazamiento a través de un hueco. Las celdas y las consultas de tejido conservan su procedencia.
+**Contacto.** Dos apoyos separados hasta 12 mm comparten el desplazamiento a través de un hueco. Para las vértebras y el sacro, el anclaje consulta dos rayos a cada lado y cubre su entrada oblicua al respirar.
 **Coste.** La carta se alisa al preparar los recursos. El cliente sube vistas de la reserva al mismo atlas.
 **Verificación.** Espesor, anclas fasciales, presión continua, referencias vasculares durante la respiración, PW portal y renal y paridad en el navegador.
+
+## 490. El ensayo del filtro Color estima su piso con tejido quieto
+
+**Contexto.** Al espirar en la renal, el eco residual con el filtro alto coincidía con el ruido de la fase sin movimiento, pero superaba la mitad de la lectura bruta a 20 Hz.
+**Decisión.** Usar el final de la inspiración como control del receptor en la misma ventana y con la misma ganancia. El filtro de 200 Hz debe dejar menos de la mitad del exceso sobre ese control.
+**Verificación.** Parear las fases exactas y el campo aleatorio. La prueba comprueba que el control esté quieto y que la porta tenga fases con señal tisular.
