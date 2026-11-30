@@ -7,6 +7,8 @@ export const EXHAUSTIVE_MATRIX_FILES = [
   'src/validation/pwPopulation.test.ts',
   'src/validation/portalTrunkWindow.test.ts',
   'src/validation/portalSubcostalWindow.test.ts',
+  'src/validation/s0028Scales.test.ts',
+  'src/validation/s0028ScalesTraps.test.ts',
 ] as const;
 
 export type CoveragePartition = 'all' | 'core' | 'matrix';
