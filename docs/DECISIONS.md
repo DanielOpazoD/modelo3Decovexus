@@ -13167,4 +13167,4 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** En 37.155 nodos de pared, la mediana del panículo pasa de 28,0 a 21,0 mm y el máximo de 67,9 a 52,0 mm. El retiro en U se estima por atenuación del TAC. [Rango adiposo medido en TAC](https://pmc.ncbi.nlm.nih.gov/articles/PMC7779906/)
 **Contacto.** Dos apoyos separados hasta 12 mm en la cara de la sonda comparten el desplazamiento a través de un hueco. Las celdas y las consultas de tejido conservan su procedencia.
 **Coste.** La carta se alisa al preparar los recursos. El cliente sube vistas de la reserva al mismo atlas.
-**Verificación.** Espesor, anclas fasciales, presión continua, referencias vasculares durante la respiración y paridad en el navegador.
+**Verificación.** Espesor, anclas fasciales, presión continua, referencias vasculares durante la respiración, PW portal y renal y paridad en el navegador.

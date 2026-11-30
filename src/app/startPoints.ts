@@ -358,7 +358,8 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // Decisión 385 (valoración del responsable): el plano sigue la porta derecha hasta su rama anterior (luz continua de 54 a 81 mm)
   // y sale de la grasa junto a la vesícula que dibujaba una concavidad en el borde del hígado.
   portal: { phi: 2.7352, z: -58.7366, yaw: -0.98861, rock: 0.19425, tilt: 0.06128 },
-  portalTrunk: { phi: 3.24846, z: -79.6437, yaw: 0.035, rock: 0.08409, tilt: 0.21857 },
+  // El protocolo adquiere el tronco en su tramo largo con señal incluso si el flujo se enlentece (decisiones 294 y 489).
+  portalTrunk: { phi: 3.25446, z: -79.6437, yaw: 0.035, rock: 0.08409, tilt: 0.22857 },
   // Decisión 386 (valoración del responsable: «con dudas», 3 de 5): oblicua subcostal clásica, con la porta principal y su rama
   // derecha en eje largo sobre la cava y la aorta. Sustituye a la de la decisión 381, que solo enseñaba el codo de la bifurcación.
   // Decisión 412: el colédoco y la hepática propia corren paralelos sobre la porta en este plano.
