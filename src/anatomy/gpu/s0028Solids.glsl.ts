@@ -59,23 +59,25 @@ int nearS28(vec3 p){
   vec2 t=texelFetch(uAbdominalAtlas,S28M_PAGE[i>>10]+ivec3(i&31,(i>>5)&31,0),0).rg;
   return int(t.x)|(int(t.y)<<11);
 }
-// Distancia del campo (gemela de sourceDistance: 16 fuera de su caja, y 16 donde el mapa no lo tiene cerca). El filtro del
-// hardware cuantiza los pesos y puede cambiar el signo junto a la frontera: a menos de un vóxel, los mismos ocho nodos que la CPU.
-float s28P(highp sampler3D t,vec3 p,vec3 lo,vec3 dim,vec3 off,int bit){
+// Distancia del campo (gemela de sourceDistance: 16 fuera de su caja, y 16 donde el mapa no lo tiene cerca).
+// El filtro del hardware cuantiza la trilineal. En la banda exacta se interpolan los mismos ocho nodos que la CPU.
+float s28P(highp sampler3D t,vec3 p,vec3 lo,vec3 dim,vec3 off,int bit,float exactUpTo){
   vec3 q=(p-lo)/1.5;
   if(((S28_NEAR>>bit)&1)==0||any(lessThan(q,vec3(0.0)))||any(greaterThan(q,dim-1.0)))return 16.0;
   float d=textureLod(t,(off+q+0.5)/vec3(textureSize(t,0)),0.0).r;
-  return abs(d)<1.5?sourceDistancePrecise(t,q,ivec3(dim),ivec3(off)):d;
+  return d>-1.5&&d<exactUpTo?sourceDistancePrecise(t,q,ivec3(dim),ivec3(off)):d;
 }
-float s28PA(vec3 p,int k){return s28P(uAbdominalAtlas,p,S28A_LO[k],S28A_DIM[k],S28A_OFF[k],k);}
-float s28PT(vec3 p,int k){return s28P(uThoracicAtlas,p,S28T_LO[k],S28T_DIM[k],S28T_OFF[k],${ABDOMINAL.length}+k);}
+float s28PA(vec3 p,int k){return s28P(uAbdominalAtlas,p,S28A_LO[k],S28A_DIM[k],S28A_OFF[k],k,1.5);}
+float s28PT(vec3 p,int k){return s28P(uThoracicAtlas,p,S28T_LO[k],S28T_DIM[k],S28T_OFF[k],${ABDOMINAL.length}+k,1.5);}
+// La lámina se mide en el lado positivo del campo torácico. Cubre todo su espesor y un vóxel de margen para la normal.
+float diaDist(vec3 p,int k){return s28P(uThoracicAtlas,p,S28T_LO[k],S28T_DIM[k],S28T_OFF[k],${ABDOMINAL.length}+k,DIAPHRAGM_MM+1.5);}
 // Diafragma de esta persona (decisión 348): lámina bajo la base de su pulmón y, lejos de la piel, por delante de él (375).
 // Lo que el diafragma envuelve: el pulmón o el corazón, el que quede más cerca (decisión 380). El nombre va antes de «p» en orden
 // alfabético: la extensión de la ABI GLSL numera los símbolos nuevos por orden.
-float chestSd(vec3 p){return min(s28PT(p,2),s28PT(p,3));}
+float chestSd(vec3 p){return min(diaDist(p,2),diaDist(p,3));}
 // La regla de la lámina sobre el campo torácico k (2 pulmón, 3 corazón): mm a él o −1.
-float diaOf(vec3 m,int k){float d=s28PT(m,k);if(!(d>=0.0&&d<DIAPHRAGM_MM))return -1.0;
-  return s28PT(m+vec3(0.0,0.0,3.0),k)<d-1.0||(-torsoDepth(m)>${S0028_DIAPHRAGM_DEEP_MM.toFixed(1)}&&s28PT(m+vec3(0.0,-3.0,0.0),k)<d-1.0)?d:-1.0;}
+float diaOf(vec3 m,int k){float d=diaDist(m,k);if(!(d>=0.0&&d<DIAPHRAGM_MM))return -1.0;
+  return diaDist(m+vec3(0.0,0.0,3.0),k)<d-1.0||(-torsoDepth(m)>${S0028_DIAPHRAGM_DEEP_MM.toFixed(1)}&&diaDist(m+vec3(0.0,-3.0,0.0),k)<d-1.0)?d:-1.0;}
 // El pulmón primero y, donde no cumple, el corazón (par de s0028Diaphragm).
 float s28Dia(vec3 m){float d=diaOf(m,2);return d>=0.0?d:diaOf(m,3);}
 // Etiqueta nearest (gemela de sourceLabel): floor(q + 0,5) es Math.round para q ≥ 0.

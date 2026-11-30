@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-11-29 sobre main `924e0cd`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-11-29 sobre main `2270d31`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -52,13 +52,13 @@ que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
 Tres implementaciones de la misma anatomía: TS en la página (medición, PW), TS en el Worker del corte y GLSL (imagen,
 color). La regla «anatomía TS = GLSL» (`CLAUDE.md`, invariante 1) se comprueba con e2e que comparan la GPU con la CPU.
 
-| Bloque                    | default                                                      | s0028                                                                          |
-| ------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Clasificación de un punto | página, Worker y GLSL                                        | página, Worker y GLSL con los dueños de P3 (decisión 321)                      |
-| Campos de los órganos     | atlas registrados en las tres                                | lector directo B en las tres; GLSL especializado por persona (decisión 318)    |
-| Pared                     | capas con relieve y costillas (decisiones 62 y 88)           | regla directa (320); músculo oscuro y estriado, Scarpa tenue (390)             |
-| Superficies 3D            | mallas del navegador sobre el mismo campo                    | mallas exactas precalculadas (decisiones 318 y 319)                            |
-| Paridad en la CI          | `equivalence.spec.ts`, `abdominalAtlas.spec.ts` y regionales | `s0028WallGpu.spec.ts`, `s0028SolidsGpu.spec.ts`; CPU = Worker bit a bit (321) |
+| Bloque                    | default                                                      | s0028                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Clasificación de un punto | página, Worker y GLSL                                        | página, Worker y GLSL con los dueños de P3 (decisión 321)                                                              |
+| Campos de los órganos     | atlas registrados en las tres                                | lector directo B en las tres; GLSL especializado por persona (decisión 318)                                            |
+| Pared                     | capas con relieve y costillas (decisiones 62 y 88)           | regla directa (320); músculo oscuro y estriado, Scarpa tenue (390)                                                     |
+| Superficies 3D            | mallas del navegador sobre el mismo campo                    | mallas exactas precalculadas (decisiones 318 y 319)                                                                    |
+| Paridad en la CI          | `equivalence.spec.ts`, `abdominalAtlas.spec.ts` y regionales | `s0028WallGpu.spec.ts`, `s0028SolidsGpu.spec.ts`, `diaphragmAxis.spec.ts` (decisión 491). CPU = Worker bit a bit (321) |
 
 El default no cambia con s0028: la decisión 321 lo comprueba en 82.251 puntos, 10 marcos y 30 contactos idénticos a main
 y en el hash de los programas GLSL; cada PR del programa estructural lo vuelve a demostrar (decisión 322).
@@ -84,7 +84,7 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `924e0cd` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `2270d31` el 2026-11-29 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-11-29",
- "main": "924e0cd",
+ "main": "2270d31",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -225,7 +225,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1631
+   "actual": 29466
   },
   {
    "what": "`runtime.js`",
@@ -233,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 29352
+   "actual": 1631
   },
   {
    "what": "`series.js`",
@@ -385,7 +385,7 @@
    "unit": "B",
    "decision": 487,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1145000
+   "actual": 1145114
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -481,11 +481,11 @@
     "sourceSha256": "df36962e6d338b0fc20e993b3f286f2c938a83bd2113fec5ecdd57db957835de"
    },
    "s0028": {
-    "tokens": 440649,
+    "tokens": 442029,
     "branches": 3211,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "32be76eb29db8fc3aff59224973c8af619d0d4dc08a84dace4c6cfb3ed1741fa"
+    "sourceSha256": "de784aa7e91e62fed12d8149013a3f432b10c969c3549fe4043d4c6ddd6dd7d3"
    }
   },
   {
@@ -500,11 +500,11 @@
     "sourceSha256": "08b1de32632eedb0c8f4b83c1ecf60b883317322a3875919eb86db76eb80f531"
    },
    "s0028": {
-    "tokens": 181379,
+    "tokens": 181801,
     "branches": 1285,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "fd401a7fe186ff86851dda7e0bb0ef5628ff640ad8f930ee90c0e8ecca8aec7b"
+    "sourceSha256": "2837d6b8a6552da8863a6652d855f041fa143bb9d2babba440104b08444b504c"
    }
   },
   {
@@ -519,11 +519,11 @@
     "sourceSha256": "42cc4272a2079d44f6439885bf0070a44e2cb0fde71c2068db89ab46522e9a07"
    },
    "s0028": {
-    "tokens": 141579,
+    "tokens": 141983,
     "branches": 992,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "8c8b943e85a0693f683cba625ea1105e245eb8ac587923d74681d2e19b79d714"
+    "sourceSha256": "3a8064a06b882cdb0321d4230d70453a68a8c098185203f9e2086d964c785b36"
    }
   },
   {
@@ -538,11 +538,11 @@
     "sourceSha256": "eaf4b883b5f76a607ab6fc93c9b99194c98a768a21a1dd25192a026f512ebc51"
    },
    "s0028": {
-    "tokens": 140370,
+    "tokens": 140774,
     "branches": 977,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "f53eaede1b075cd17e5dcddd87db04e9ec2c20ddfb9ae388d6c7fcd3eae329e2"
+    "sourceSha256": "37db3b1e89251b19acb66944a4bf318629667516e5819c80271880ce682d9d9f"
    }
   },
   {
@@ -557,11 +557,11 @@
     "sourceSha256": "885332e4ba38b888b1b21ba410b1d2b1d0275fa6b05d9f4fd97b420b2d20d7ef"
    },
    "s0028": {
-    "tokens": 112039,
+    "tokens": 112159,
     "branches": 689,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "f084872326f3df981d5cbb2442236eccb0bd9e14678cc8a78aa54bf4c8661b64"
+    "sourceSha256": "f055bec87c18affe479d1b7bd737244b8a8a2f80f639359168d67d6ed3e461ad"
    }
   },
   {
@@ -576,11 +576,11 @@
     "sourceSha256": "07f84b47e173ab2c3327b133ceabade389d36f54fccd314a4c5ec2ae82a8fb28"
    },
    "s0028": {
-    "tokens": 189691,
+    "tokens": 190478,
     "branches": 1472,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "66fb1bce0789bd40c342a1d4d4a6813a80c1e1253205eaaff89352453f68d578"
+    "sourceSha256": "3bd4f96c297a4c7eebbba8bcde4bdf81bc2d4d72791cd0b6081aac5d5e59d064"
    }
   },
   {
@@ -595,11 +595,11 @@
     "sourceSha256": "cd066e23fe798854032cbc3d3969fa4d073742726b4bd8f313cbff4a558fe6da"
    },
    "s0028": {
-    "tokens": 88474,
+    "tokens": 88864,
     "branches": 717,
     "slots": 102,
     "samplers": 11,
-    "sourceSha256": "5532a9e32a54e39865c33640e8602ca18038f1ec267d160739cf68afb41469a4"
+    "sourceSha256": "7667b89014d0e95d5bfc4f7a89fcf8fbe53ad53bb1375e8e0d07a3269c27d6ea"
    }
   },
   {
@@ -614,11 +614,11 @@
     "sourceSha256": "8a415f676b184d7cf2b84accf1281e17ad77ee881e7bfb121b9d2f489fcf28cc"
    },
    "s0028": {
-    "tokens": 80648,
+    "tokens": 81038,
     "branches": 650,
     "slots": 110,
     "samplers": 7,
-    "sourceSha256": "42322a35064d05ad31397bf18c773a469754e147a3b7c7afa4b56aea33f0a9e8"
+    "sourceSha256": "d497fe1a4e71a48dec0e37d3621e58892d516b8e3c25b6e7bcb0c04ff4d8c5ac"
    }
   }
  ],

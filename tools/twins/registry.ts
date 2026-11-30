@@ -1034,11 +1034,19 @@ export const TWINS: readonly TwinPair[] = [
   },
   {
     id: 's0028-diafragma',
-    what: 'Diafragma de s0028: lámina bajo la base de su pulmón, donde ningún dueño reclama el punto (distancia al pulmón menor que el espesor y pulmón encima).',
+    what: 'Diafragma de s0028: lámina de distancia al pulmón o al corazón, donde ningún dueño reclama el punto. El espesor y la normal usan la trilineal de los mismos nodos.',
     kind: 'cpu-glsl',
     cpu: [{ file: 'src/anatomy/people/s0028/classifier.ts', symbols: ['s0028Diaphragm'] }],
-    gpu: [{ file: 'src/anatomy/gpu/s0028Solids.glsl.ts', symbols: ['s28Dia'], templates: ['S0028_READER_GLSL'] }],
-    evidence: [{ ...E.s0028Solids, scope: 'tejido en los puntos de la lámina bajo el pulmón y sus controles 3 mm más abajo' }],
+    gpu: [{ file: 'src/anatomy/gpu/s0028Solids.glsl.ts', symbols: ['diaDist', 's28Dia'], templates: ['S0028_READER_GLSL'] }],
+    evidence: [
+      { ...E.s0028Solids, scope: 'tejido en los puntos de la lámina bajo el pulmón y sus controles 3 mm más abajo' },
+      {
+        kind: 'gpu',
+        file: 'e2e/diaphragmAxis.spec.ts',
+        title: 'eje diafragmático sin singularidad CPU/GPU',
+        scope: 'tejido, cara, distancia, normal y norma del gradiente',
+      },
+    ],
   },
   {
     id: 's0028-gradiente-renal',
