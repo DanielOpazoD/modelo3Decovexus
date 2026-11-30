@@ -42,6 +42,7 @@ const ARGS = {
   wide: { o: B.wideFat.originMm, n: B.wideFat.dimensions },
   conflicts: conflicts.points.flatMap((p) => p.slice(0, 3)),
   fatBand: conflicts.fatBand.flat(),
+  clearedWall: conflicts.cleared.flatMap((p) => p.point),
   cysts: cysts.cyst.flat(),
   lattice: B.fields[0].originMm,
   analytic: ANALYTIC.map(Number),
@@ -252,6 +253,7 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
     out.push(compare('conflictos', 0, NO, a.conflicts));
     // La banda sola daría Fat en estos puntos; con grasa D superpuesta debe dar conflicto U.
     out.push(compare('conflictos grasa P2', 0, NO, a.fatBand));
+    out.push(compare('grasa y pulmón liberados de pared P2', 0, NO, a.clearedWall));
     // El quiste es pequeño: los planos y las cajas gruesas no garantizan una clase E con suficientes muestras.
     out.push(compare('quiste E', 0, NO, a.cysts));
     // Tres planos por riñón fuera de la rejilla del TAC. Se añade D = 30 mm en el derecho (decisión 467).
@@ -311,7 +313,7 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
   }, ARGS);
   await test.info().attach('paridad-solidos-s0028', { body: JSON.stringify(rows, null, 1), contentType: 'application/json' });
   const tag = (r: Row) => `${r.id}: ${JSON.stringify(r)}`;
-  // La sub-banda de grasa tiene 14 testigos desde la decisión 373 (eran 29): la carta alisada deja menos grasa D dentro.
+  // La sub-banda se vuelve a censar sobre la fascia idealizada. El panel anterior conserva su control de tejido liberado.
   for (const [id, cls, count, least] of [
     ['quiste E D=0', 'cystE', cysts.cyst.length, 20],
     ['conflictos grasa P2 D=0', 'conflictU', conflicts.fatBand.length, 12],
@@ -354,6 +356,9 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
   }
   const witnessed = rows.find((r) => r.id === 'conflictos D=0')!;
   expect(witnessed.classes.conflictU, tag(witnessed)).toEqual([conflicts.points.length, conflicts.points.length]);
+  const cleared = rows.find((r) => r.id === 'grasa y pulmón liberados de pared P2 D=0')!;
+  expect(cleared.same, tag(cleared)).toBe(conflicts.cleared.length);
+  expect(cleared.classes.conflictU, tag(cleared)).toBeUndefined();
   expect(rows.reduce((s, r) => s + r.renalCpu, 0)).toBeGreaterThan(2000);
   // El diafragma de la persona llega a la GPU: cientos de puntos de la lámina bajo el pulmón, con sus controles.
   expect(rows.find((r) => r.id === 'diafragma D=0')!.points).toBeGreaterThan(400);

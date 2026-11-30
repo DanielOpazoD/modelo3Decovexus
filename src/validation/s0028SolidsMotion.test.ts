@@ -55,8 +55,9 @@ it('contacto: P3 conserva la carta P2 y su U; los 30 contactos s0028 quedan fija
   // los nodos que apoyan sobre ellos tienen ahora pared; `s0028WallChart.test.ts` comprueba que lo medido no se mueve.
   // Hasta la 377 era 3d12…74da: el alisado de la carta pasa a 5 celdas respetando escalones de más de 7 mm y sus caras cambian
   // 0,87 mm de media. La decisión 474 cambia los contactos que pasan por el flanco hepático reconstruido.
+  // La decisión 489 adelgaza el panículo, registra la cara interna en la nueva carta y comprueba la continuidad en s0028UContact.
   expect(createHash('sha256').update(JSON.stringify(values)).digest('hex')).toBe(
-    '429eb7cb36d3779d2753de85ccae1e35dbaa9fc987338a495b427d9e661b9dd6',
+    'b10455b52000bbd16cbd6fa090393c2f6636598caa630e25abe7aa36d315a4eb',
   );
 });
 

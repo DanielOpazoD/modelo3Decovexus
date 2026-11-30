@@ -239,7 +239,7 @@ it('s0028RigidSpan da los mismos tramos con el mapa y leyendo todos los campos, 
       bones += every[0].length;
       renal += every[1].length / 2;
       if (every[1].length && !s0028RigidSpan(E, dir, 320, noKidneys)[1].length) renalLost++;
-      const equal = [0, 1].every((k) => masked[k].length === every[k].length && masked[k].every((v, i) => Object.is(v, every[k][i])));
+      const equal = masked.every((span, k) => span.length === every[k].length && span.every((v, i) => Object.is(v, every[k][i])));
       if (!equal) bad.push(`${pose.id} a=${a}: ${JSON.stringify(masked)} ≠ ${JSON.stringify(every)}`);
     }
   }

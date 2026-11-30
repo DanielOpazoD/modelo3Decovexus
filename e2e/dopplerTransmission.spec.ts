@@ -85,7 +85,8 @@ test('el pulmón corta ambos Doppler y la ventana se recupera al espirar en s002
     const sim = hooks.sim();
     const vesselPoint: [number, number, number] = [-19.1166, -5.3655, -25.7314];
     hooks.setCompound(false);
-    hooks.setPose({ phi: 3.584, z: -60.2, lift: 0, yaw: -0.164, rock: -0.078, tilt: -0.223 });
+    // Mismo plano y punto de la suprahepática, con la huella apoyada en el nuevo perfil cutáneo (489).
+    hooks.setPose({ phi: 3.58194, z: -60.0445, lift: 0, yaw: -0.15573, rock: -0.02762, tilt: -0.33021 });
     return ['Apnea esp', 'Apnea insp', 'Apnea esp'].map((phase) => {
       const button = Array.from(document.querySelectorAll('button')).find((node) => node.textContent?.trim().startsWith(phase));
       if (!button) throw new Error(`Mando ausente: ${phase}`);

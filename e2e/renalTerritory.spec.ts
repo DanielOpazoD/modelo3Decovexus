@@ -140,11 +140,11 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
     const t = window.__vexusTest!;
     t.advance(Math.max(0, 30 - t.sim().physiology.clock.t));
     t.goToStartPoint('renal');
-    const pose = t.sim().pose;
-    t.setPose({ ...pose, yaw: pose.yaw - 0.18 });
+    // Deslizar el apoyo 3 mm hacia craneal evita la costilla en el mismo corte oblicuo tras idealizar la piel.
+    t.setPose({ phi: 3.2661, z: -127.0311, yaw: -0.549, rock: 0.22655, tilt: -0.14592, lift: 0 });
     t.setFocus(90);
-    // El punto revisado del banco oblicuo, en la tercera vena interlobar de s0028.
-    t.placeGateAt(0.08158805432192831, 94.5);
+    // El mismo punto material de la tercera vena interlobar (489).
+    t.placeGateAt(0.06241, 86.1);
   });
   await page.getByRole('tab', { name: 'Adquirir', exact: true }).click();
   await setSlider('Profundidad', 100);

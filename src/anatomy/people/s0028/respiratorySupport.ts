@@ -13,11 +13,11 @@ export const S0028_RENAL_SUPPORT = {
   follow: 0.8,
 } as const;
 
-/** Flanco derecho junto al hígado. La transición cruza el movimiento, con profundidad bajo la piel en mm. */
+/** Flanco derecho junto al hígado. La transición sigue el anclaje profundo tras el retiro cutáneo de unos 6 mm. */
 export const S0028_FLANK_SUPPORT = {
   lateral: [-98, -87],
   transverse: [-58, -51, -24, -16],
-  depth: [40, 92],
+  depth: [34, 86],
 } as const;
 
 function slope(lo: number, hi: number, x: number): number {

@@ -40,6 +40,28 @@ const scores = (identity: 's0028' | 'current'): Record<string, WindowScore> =>
     s0028WindowTargets(person.scene).map((t) => [t.id, scoreWindow(person.anatomy, person.sample, poseOf(t.id, identity), t)]),
   );
 
+it('la piel se acerca a la fascia al reducir un cuarto del panículo de s0028', () => {
+  const { scene } = person;
+  const wall = scene.person.cpu.regional!;
+  // Espesores y puntos de la fascia profunda del modelo anterior, en mm LAS y sin compresión.
+  for (const [id, phi, z, originalFat, fascia] of [
+    ['subxiphoid', 1.538, -47.8, 26.79, [3.96, 95.52, -57.32]],
+    ['subcostal', 2.187, -84.5, 28.11, [-61, 85.97, -84.5]],
+    ['hepatorenal', 3.308, -105.2, 31.19, [-119.96, -18.88, -114.5]],
+    ['splenorenal', -0.082, -81.5, 25.41, [139.66, -7.63, -84.28]],
+  ] as const) {
+    const skin = torsoSkinPoint(phi, z, scene.torso);
+    const surface = wall.s0028WallAt(skin)!;
+    const deep = wall.s0028WallAt([...fascia])!;
+    expect(surface.kind, id).toBe('known');
+    expect(deep.kind, id).toBe('known');
+    if (surface.kind !== 'known' || deep.kind !== 'known') continue;
+    expect(Math.abs(surface.depthMm), id).toBeLessThan(0.1);
+    expect(Math.abs(surface.outerMm - 1.5 - 0.75 * originalFat), id).toBeLessThan(1.5);
+    expect(Math.abs(deep.depthMm - deep.outerMm), id).toBeLessThan(3);
+  }
+});
+
 it('cada ventana de s0028 muestra su hito: dentro del sector, sin hueso ni pulmón delante y con la sonda apoyada', () => {
   for (const [id, q] of Object.entries(scores('s0028'))) {
     const tag = `${id}: ${JSON.stringify(q)}`;
@@ -128,8 +150,9 @@ it('la hepatorrenal muestra el riñón a lo largo, sin costillas cruzando el cam
   expect(now.lengthMm).toBeGreaterThan(78);
   expect(now.boneNear).toBeLessThanOrEqual(0.05);
   expect(now.bowelLumen).toBeLessThan(0.012);
-  // Control: la pose anterior cortaba 65,9 mm de riñón, con tres líneas de hueso y 2 % de luz de duodeno.
-  const before = renalSection(person.anatomy, person.sample, { phi: 3.2, z: -90, lift: 0, yaw: -1.05, rock: 0.076, tilt: -0.236 }, 140);
+  // Control: el corte más anterior tras registrar el plano bajo la piel nueva y girar 3,4° hacia el duodeno.
+  const anterior: ProbePose = { phi: 3.21261, z: -91.3496, lift: 0, yaw: -1.10646, rock: 0.07464, tilt: -0.31037 };
+  const before = renalSection(person.anatomy, person.sample, anterior, 140);
   expect(before.lengthMm).toBeLessThan(70);
   expect(before.boneNear).toBeGreaterThan(0.05);
   expect(before.bowelLumen).toBeGreaterThan(0.015);

@@ -1,18 +1,23 @@
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { smoothChart } from '../../tools/anatomy/s0028-wall-smooth';
 import { beforeAll, expect, it } from 'vitest';
 import { HALF, toHalf } from '../anatomy/halfFloat';
 import { S0028_BUNDLE as B, installAnatomyBundle } from './support/legacyPerson/anatomyBundle';
 import { s0028Raw } from './support/legacyPerson/loadS0028Fixture';
 import { s0028WallUploads, setS0028Wall } from './support/legacyPerson/s0028Wall';
 
-// Carta de pared idealizada (decisión 373): la que se usa es la del recurso alisada al cargar.
+// Carta fuente de la decisión 376 extraída del paquete anterior a la idealización del panículo.
 const TILE = 65 * 91 * 2 * 2,
   PAGE = 65 * 91 * 2;
-let raw: Uint16Array, loaded: Uint16Array[];
+let raw: Uint16Array, prepared: Uint16Array[], loaded: Uint16Array[];
 beforeAll(() => {
   installAnatomyBundle(B);
   const capacity = s0028Raw('annotation-capacity');
   setS0028Wall(capacity, s0028Raw('skin-polar'));
-  raw = new Uint16Array(capacity, 4096, 16 * TILE);
+  raw = new Uint16Array(Uint8Array.from(gunzipSync(readFileSync('src/validation/fixtures/s0028-wall-source.gzip.bin'))).buffer);
+  const reference = smoothChart(raw);
+  prepared = Array.from({ length: 16 }, (_, tile) => reference.subarray(tile * TILE, (tile + 1) * TILE));
   loaded = s0028WallUploads()
     .slice(0, 16)
     .map((u) => u.data);
@@ -75,7 +80,7 @@ function closedHoles(): { hole: Int32Array; count: number } {
   return { hole, count };
 }
 
-it('la carta cargada rellena sólo los huecos cerrados y los rotula como estimación; el resto de U sigue U (decisión 376)', () => {
+it('la preparación de la carta rellena sólo los huecos cerrados y los rotula como estimación; el resto de U sigue U (decisión 376)', () => {
   const { hole, count } = closedHoles();
   // Medido el 13-11-2026 sobre el recurso: 267 huecos cerrados, 2.147 nodos, el mayor de 154.
   expect(count).toBe(267);
@@ -92,8 +97,8 @@ it('la carta cargada rellena sólo los huecos cerrados y los rotula como estimac
         col = ((tile & 7) * 64 + (cell % 65)) % 512,
         h = hole[row * 512 + col];
       const before = faces(raw, tile * TILE + cell * 2),
-        after = faces(loaded[tile], cell * 2),
-        code = loaded[tile][cell * 2 + PAGE + 1];
+        after = faces(prepared[tile], cell * 2),
+        code = prepared[tile][cell * 2 + PAGE + 1];
       if (h) {
         filled++;
         for (let k = 0; k < 3; k++) expect(Number.isFinite(after[k]), `hueco ${h} fila ${row} columna ${col}`).toBe(true);
@@ -145,7 +150,7 @@ it('la carta alisada conserva el orden de las capas y se aparta poco de la medid
   for (let tile = 0; tile < 16; tile++)
     for (let cell = 0; cell < 65 * 91; cell++) {
       const before = faces(raw, tile * TILE + cell * 2),
-        [a, b, c] = faces(loaded[tile], cell * 2);
+        [a, b, c] = faces(prepared[tile], cell * 2);
       if (Number.isNaN(a)) continue;
       expect(a).toBeGreaterThan(1.5);
       expect(a).toBeLessThan(b);
@@ -187,7 +192,22 @@ it('las fascias pierden el ruido de nodo a nodo: la segunda diferencia a lo larg
   const before = roughness((tile) => ({ words: raw, base: tile * TILE })),
     after = roughness((tile) => ({ words: loaded[tile], base: 0 }));
   expect(before).toBeGreaterThan(0.2);
+  expect(roughness((tile) => ({ words: prepared[tile], base: 0 }))).toBeLessThan(0.25 * before);
   expect(after).toBeLessThan(0.25 * before);
+});
+
+it('la carta idealizada conserva la cobertura y la procedencia de la carta preparada', () => {
+  for (let tile = 0; tile < 16; tile++)
+    for (let cell = 0; cell < 65 * 91; cell++) {
+      const at = cell * 2;
+      expect(loaded[tile][at + PAGE + 1]).toBe(prepared[tile][at + PAGE + 1]);
+      const [a, b, c] = faces(loaded[tile], at);
+      expect(Number.isNaN(a)).toBe(Number.isNaN(faces(prepared[tile], at)[0]));
+      if (Number.isNaN(a)) continue;
+      expect(a).toBeGreaterThan(1.5);
+      expect(a).toBeLessThan(b);
+      expect(b).toBeLessThanOrEqual(c);
+    }
 });
 
 it('los halos de la carta alisada repiten a su vecina, también al cerrar la vuelta', () => {

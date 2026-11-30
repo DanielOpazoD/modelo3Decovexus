@@ -289,9 +289,7 @@ it('hígado s0028: dueño O sin el ligamento venoso analítico de la otra person
   }
 });
 
-it('conflicto: un órgano dentro de la banda P2 medida conserva los dos dueños y no elige material', () => {
-  // Desde la decisión 377 el hígado y el bazo se recortan contra la pared y ya no la pisan; el caso se ejercita con el pulmón,
-  // que aún entra en la banda junto al borde de la carta.
+it('la pared idealizada deja al pulmón una sola identidad en su borde de contacto', () => {
   for (const [p, organ] of [
     [[-120.38, -21.21, 13.16], 'lung'],
     [[-118.88, -20.46, 13.91], 'lung'],
@@ -299,10 +297,9 @@ it('conflicto: un órgano dentro de la banda P2 medida conserva los dos dueños 
     [[-122.63, -18.21, 17.66], 'lung'],
   ] as const) {
     const c = at([...p]);
-    expect(c.solids?.state, p.join(',')).toBe('conflict');
-    expect(ids(c).sort()).toEqual([organ, 'wall']);
-    expect(c.tissue).toBe(Tissue.UnsegmentedSoftTissue);
-    expect(c.interface).toBe(Interface.None);
+    expect(c.solids?.state, p.join(',')).toBe('known');
+    expect(ids(c)).toEqual([organ]);
+    expect(c.tissue).toBe(Tissue.Lung);
     expect(c.wall).toBeUndefined();
   }
 });
@@ -337,11 +334,11 @@ it('una pared estimada no disputa un órgano medido (decisión 376): en las celd
   expect(estimatedWall).toBeGreaterThan(15000);
 });
 
-it('testigos de conflicto de la e2e GPU (r3): la CPU da U con los dos dueños del par, en los cuatro pares del censo', () => {
+it('testigos del censo de pared: dos dueños conservan U y el tejido liberado recupera su dueño', () => {
   // Eran nueve hasta la decisión 373 (el intestino deja de pisar la banda alisada), ocho hasta la 377, que recorta el hígado y el
   // bazo contra la pared, seis hasta la 387 (el riñón derecho alargado se aplana contra el intestino y deja de pisarlo) y cinco
   // hasta la 413: la vesícula en ayunas es su pera, dentro de ella el intestino cede, y fuera ya no hay máscara contraída.
-  expect(conflicts.pairs).toHaveLength(4);
+  expect(conflicts.pairs).toHaveLength(3);
   for (const gone of ['bowel+wall', 'liver+wall', 'spleen+wall', 'bowel+kidney_right', 'bowel+gallbladder'])
     expect(conflicts.pairs).not.toContain(gone);
   for (const [x, y, z, k] of conflicts.points) {
@@ -349,6 +346,13 @@ it('testigos de conflicto de la e2e GPU (r3): la CPU da U con los dos dueños de
     expect(c.solids?.state, `${x},${y},${z}`).toBe('conflict');
     expect(ids(c).sort().join('+')).toBe(conflicts.pairs[k]);
     expect(c.tissue).toBe(Tissue.UnsegmentedSoftTissue);
+  }
+  expect(conflicts.cleared.length).toBeGreaterThanOrEqual(34);
+  for (const { point, owner, tissue } of conflicts.cleared) {
+    const c = at(point as Vec3);
+    expect(c.solids?.state, point.join(',')).toBe('known');
+    expect(ids(c)).toEqual([owner]);
+    expect(Tissue[c.tissue]).toBe(tissue);
   }
   // Revisión de #336 (I1): grasa D + banda en la sub-banda de grasa de la pared, donde la banda sola daría Fat.
   // Eran 29 hasta la decisión 373: con la carta alisada sólo 14 vóxeles de grasa D cumplen los márgenes en la sub-banda.
@@ -375,11 +379,12 @@ it('testigos del quiste de la e2e GPU (revisión de #336): dueño kidney_cyst_le
 });
 
 it('hueso dentro de la banda P2: contenido del complejo de pared (O), no choque', () => {
+  // Mismos segmentos costales, con los testigos dentro de la fascia registrada sobre la piel idealizada.
   for (const p of [
-    [125.51472568724884, -21.714784500197737, -115.48879268882285],
+    [125.51472568724884, -22.214784500197737, -115.48879268882285],
     [116.51472568724884, 59.28521549980226, -52.488792688822855],
     [85.01472568724884, 68.28521549980226, -7.488792688822855],
-    [-109.98527431275116, 54.78521549980226, 12.011207311177145],
+    [-110.98527431275116, 55.78521549980226, 13.511207311177145],
   ] as Vec3[]) {
     const q = s0028WallAt(p);
     expect(q?.kind === 'known' && q.depthMm > q.outerMm && q.depthMm < q.interfaceMm, p.join(',')).toBe(true);

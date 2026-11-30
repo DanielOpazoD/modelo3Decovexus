@@ -353,35 +353,38 @@ const DEFAULT_POINTS: readonly StartPoint[] = ABDOMINAL_POINTS.map((sp) => ({ ..
 // su riñón. Decisión 349: con la cava y las suprahepáticas de su TAC, la intercostal sigue la derecha en eje largo, la subcostal
 // muestra la confluencia de la derecha y la media, y la subxifoidea vuelve al eje de la cava. La epigástrica ya mostraba su hito.
 const S0028_POSES: typeof DEFAULT_POSES = {
+  flank: { phi: 3.10064, z: -73.1148, yaw: 0.14194, rock: 0.41677, tilt: 0.04343 },
+  epigastric: { phi: 1.54968, z: -37.1716, yaw: -1.54573, rock: -0.07517, tilt: 0.06332 },
   // Decisión 385 (valoración del responsable): el plano sigue la porta derecha hasta su rama anterior (luz continua de 54 a 81 mm)
   // y sale de la grasa junto a la vesícula que dibujaba una concavidad en el borde del hígado.
-  portal: { phi: 2.725, z: -59.014, yaw: -0.994, rock: 0.214, tilt: 0.086 },
-  portalTrunk: { phi: 3.25, z: -80, yaw: 0.032, rock: 0.122, tilt: 0.26 },
+  portal: { phi: 2.7352, z: -58.7366, yaw: -0.98861, rock: 0.19425, tilt: 0.06128 },
+  // El protocolo adquiere el tronco en su tramo largo con señal incluso si el flujo se enlentece (decisiones 294 y 489).
+  portalTrunk: { phi: 3.25446, z: -79.6437, yaw: 0.035, rock: 0.08409, tilt: 0.22857 },
   // Decisión 386 (valoración del responsable: «con dudas», 3 de 5): oblicua subcostal clásica, con la porta principal y su rama
   // derecha en eje largo sobre la cava y la aorta. Sustituye a la de la decisión 381, que solo enseñaba el codo de la bifurcación.
   // Decisión 412: el colédoco y la hepática propia corren paralelos sobre la porta en este plano.
-  portalSubcostal: { phi: 1.6, z: -100, yaw: -1.2, rock: 0.131, tilt: 0.15 },
+  portalSubcostal: { phi: 1.60843, z: -98.4429, yaw: -1.1975, rock: 0.10139, tilt: 0.1257 },
   // Decisión 383 (valoración del responsable): el plano contiene el tramo final de la suprahepática derecha y su unión con la
   // cava; antes solo el 38 % de ese tramo quedaba en el plano y una sombra ocupaba un tercio del sector. Decisión 388: la huella
   // gira hacia el espacio intercostal y la costilla central deja de caer sobre la vena (del 20 % de su luz en sombra a 0).
   // Decisión 470. El plano se centra en el tramo terminal de la vena durante la inspiración tranquila.
-  intercostal: { phi: 3.474, z: -60.2, yaw: 0.006, rock: -0.078, tilt: 0.077 },
+  intercostal: { phi: 3.47571, z: -59.679, yaw: 0.00861, rock: -0.0541, tilt: 0.06286 },
   // Decisión 469: la oblicua incluye el trayecto de la VSH media hasta la cava al final de la espiración.
-  subcostal: { phi: 2.187, z: -84.5, yaw: 1.303, rock: 0.298, tilt: -0.375 },
+  subcostal: { phi: 2.18829, z: -80.6185, yaw: 1.28966, rock: 0.35968, tilt: -0.3463 },
   // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13
   // rayos claros y 31 mm de aurícula); antes la entrada quedaba en el borde y la aurícula, fuera.
   // Decisión 471. Este giro abre el corte de la aurícula junto a la cava durante la inspiración tranquila.
-  subxiphoid: { phi: 1.538, z: -47.8, yaw: -0.097, rock: 0.452, tilt: -0.078 },
+  subxiphoid: { phi: 1.48239, z: -53.3991, yaw: -0.05599, rock: 0.45221, tilt: -0.16346 },
   // Decisión 466: desde más posterior, la sombra del colon queda en el borde caudal y se ven los dos polos en ambas apneas.
-  hepatorenal: { phi: 3.308, z: -105.2, yaw: -0.455, rock: -0.277, tilt: -0.075 },
+  hepatorenal: { phi: 3.31368, z: -107.547, yaw: -0.48515, rock: -0.31897, tilt: -0.16215 },
   // Decisiones 408 y 468: bazo craneal y riñón izquierdo debajo. Apoyo más caudal y giro entre costillas para despejar el riñón.
-  splenorenal: { phi: -0.082, z: -81.5, yaw: 0.301, rock: 0.211, tilt: 0.243 },
+  splenorenal: { phi: -0.09704, z: -81.5336, yaw: 0.30149, rock: 0.19476, tilt: 0.28842 },
   // Decisión 411: aorta en eje largo con el origen del tronco celíaco y la mesentérica superior en el plano, y la renal izquierda
   // entre las dos (a ≤ 3 mm del plano); búsqueda con su hito en s0028Windows.
-  aortaSagittal: { phi: 1.7, z: -125, yaw: -0.016, rock: 0.098, tilt: 0.084 },
+  aortaSagittal: { phi: 1.69357, z: -123.1817, yaw: -0.01684, rock: 0.11072, tilt: 0.08861 },
   // Decisión 395: con sus interlobares hacia el borde convexo, la media recorre el plano a lo largo del haz (coseno 0,93; antes
   // la cruzaba a 57°) y el riñón se ve 107 mm.
-  renal: { phi: 3.25, z: -130, yaw: -0.378, rock: 0.199, tilt: 0.011 },
+  renal: { phi: 3.27173, z: -129.9244, yaw: -0.39732, rock: 0.19686, tilt: -0.13178 },
 };
 // Indicaciones propias de s0028 donde la heredada describía la pose de la otra persona.
 const S0028_HINTS: Partial<Record<StartPoint['id'], string>> = {

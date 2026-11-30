@@ -173,9 +173,9 @@ export const S0028_BUNDLE = freeze({
   abdominal: {
     textureDimensions: [189, 256, 685],
     rawBytes: 132572160,
-    gzipBytes: 8564654,
-    sha256Gzip: '0459fdc6f63b7afc10f4da670dda3b2549e71dfd4fa0c69b81f1eaf143f6d0b3',
-    sha256Raw: '0eb8595b36c7b4482dc16c204409556c3e57eb497041b3e19222e3485a0256e3',
+    gzipBytes: 8965476,
+    sha256Gzip: '15d2a5a28db0f9b706a84a0f30d9940ea1d72666228503d5e766d4bf7b37b6af',
+    sha256Raw: '51f096e5039fda93251f81e5a58113fbc2e948963405e8270b2b8ca51e2864bb',
   },
   thoracic: {
     textureDimensions: [193, 139, 552],
@@ -187,9 +187,9 @@ export const S0028_BUNDLE = freeze({
   capacity: S0028_WALL_PACKAGE.capacity,
   skin: {
     rawBytes: 2813952,
-    gzipBytes: 947509,
-    sha256Gzip: '12fb2f290b66349b54bc4aaa9e6285c237c3a09aaabfc7792b60dc02955fe69e',
-    sha256Raw: '04cb11ada156128218499798e92cdf74c7234cb400574c151b4cf8c3f61b1456',
+    gzipBytes: 862940,
+    sha256Gzip: 'e1c0cf6a3f9b6c85646b8cf3cb0f4460847c0bd9fd79e784acfcb6979431813a',
+    sha256Raw: '8768f227cf499f89ffa65442dd458deca1c809c7a58b5c09fb0ad4f65c898337',
   },
   manifest: S0028_WALL_PACKAGE.manifest,
   wall: S0028_WALL_PACKAGE.descriptor,

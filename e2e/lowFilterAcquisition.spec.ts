@@ -107,14 +107,16 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
         body: JSON.stringify(observations.map(({ image: _image, ...r }) => r)),
         contentType: 'application/json',
       });
-      // Contrato causal: misma pose/fase, sólo cambia el corte. El campo aleatorio
-      // está fijado por fase; las medias no pretenden calibración clínica.
-      const moving = observations.filter((r) => r.cutoff === 20 && Math.abs(r.velocity) > 1 && r.tissuePower > 1e-3);
+      // Al final de la inspiración el tejido está quieto y el receptor sigue aportando ruido.
+      // La comparación del filtro mide el exceso de señal sobre ese control, en la misma ventana y con la misma ganancia.
+      const still = observations.find((r) => r.phase === 1 && r.cutoff === 20)!;
+      expect(Math.abs(still.velocity)).toBeLessThan(0.1);
+      const moving = observations.filter((r) => r.cutoff === 20 && Math.abs(r.velocity) > 1 && r.tissuePower > still.tissuePower);
       // Desde la ventana renal de la decisión 309 el riñón se mueve casi perpendicular al haz: apenas hay destello de tejido que comparar
       if (id === 'portal') expect(moving.length).toBeGreaterThan(0);
       for (const low of moving) {
         const high = observations.find((r) => r.phase === low.phase && r.cutoff === 200)!;
-        expect(high.tissuePower).toBeLessThan(low.tissuePower / 2);
+        expect(high.tissuePower - still.tissuePower).toBeLessThan((low.tissuePower - still.tissuePower) / 2);
       }
     }
     expect(errors).toEqual([]);
