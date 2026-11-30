@@ -88,7 +88,7 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 ## Ventanas
 
 La hepatorrenal de s0028 despeja ambos polos (466–467) y conserva el contacto pared–hígado y el arco renal al abanicar (473–474, 477). Las columnas separan las pirámides derechas (482). La esplenorrenal reduce la sombra (468) y permite adquirir el par izquierdo en Color y PW (486).
-Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484).
+Las tarjetas ajustan profundidad y foco en s0028 (488). Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484).
 En la portal subcostal se ve un antro poco distendido (478), la porta continua al recuperar su plano (480–481) y una arteria propia distinta del colédoco (479) que acelera tras la eyección (485). [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired)
 
 ## Rejilla vascular nativa (decisión338)

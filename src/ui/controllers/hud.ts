@@ -71,7 +71,7 @@ export function hudText(v: HudInput): HudText {
     topLeft: [v.patientLabel + (v.frozen ? ' · congelada' : '')],
     topRight: [
       `FC ${Math.round(v.heartRateBpm)} lpm · ${v.atrialFibrillation ? 'FA' : 'Sinusal'}`,
-      `${(v.depthMm / 10).toFixed(0)} cm · ${v.harmonic ? 'THI ' : ''}${mhz(v.transducerMHz)} MHz · G ${v.gainDb} dB · RD ${v.dynamicRangeDb}` +
+      `${v.depthMm / 10} cm · ${v.harmonic ? 'THI ' : ''}${mhz(v.transducerMHz)} MHz · G ${v.gainDb} dB · RD ${v.dynamicRangeDb}` +
         (v.compound ? ' · CX' : '') +
         (v.speckleReduction ? ` · RM ${v.speckleReduction}` : ''),
     ],

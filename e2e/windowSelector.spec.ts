@@ -45,7 +45,7 @@ test('el selector ofrece diez accesos en cuatro territorios y Enter abre la port
   for (const mode of ['m', 'color', 'pw']) await expect(page.locator(`#mode-${mode}`)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#cine-bar')).toBeHidden();
-  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('150');
+  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('190');
   await expect(page.getByLabel('Foco', { exact: true })).toHaveValue('100');
   await page.locator('#freeze').click();
   await withinFrames(page, 90, 'corte de la adquisición portal subcostal congelada', async () =>

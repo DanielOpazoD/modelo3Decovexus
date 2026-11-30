@@ -5,28 +5,35 @@ import { portalPreset } from './portalPreset';
 import { renalPreset } from './renalPreset';
 import type { StartPoint } from './startPoints';
 
-const TERRITORY = {
-  subxiphoid: 'caval',
-  epigastric: 'caval',
-  flank: 'caval',
-  intercostal: 'hepatic',
-  subcostal: 'hepatic',
-  portal: 'portal',
-  portalTrunk: 'portal',
-  portalSubcostal: 'portal',
-  renal: 'renal',
-  hepatorenal: 'renal',
-  splenorenal: 'renal',
-  aortaSagittal: 'caval',
-} as const satisfies Record<StartPoint['id'], string>;
+// El objetivo y su contexto posterior deben caber al respirar y abanicar la sonda.
+const S0028_FRAMING: Record<StartPoint['id'], readonly [depthMm: number, focusMm: number, territory?: 'portal' | 'renal']> = {
+  subxiphoid: [190, 85],
+  epigastric: [205, 115],
+  flank: [205, 120],
+  intercostal: [200, 125],
+  subcostal: [190, 110],
+  portal: [160, 100, 'portal'],
+  portalTrunk: [180, 130, 'portal'],
+  portalSubcostal: [190, 100, 'portal'],
+  renal: [170, 90, 'renal'],
+  hepatorenal: [165, 90, 'renal'],
+  splenorenal: [160, 90, 'renal'],
+  aortaSagittal: [240, 120],
+};
 
 /** Explicit starting equipment per window, independent of case/diagnosis and prior window.
- * Applied only on card selection. Mode switches and free probe motion preserve manual settings.
+ * Applied at startup and on card selection. Mode switches and free probe motion preserve manual settings.
  * Cursor starts at a neutral point; no vessel is selected. Harmonic preference is retained.
  * Requested scales remain subject to the physical B/Color/PW acquisition schedule.
  */
-export function windowPreset(id: StartPoint['id'], f0Hz: number, reference: boolean, atlas: boolean): readonly EquipmentCommand[] {
-  const territory = TERRITORY[id];
+export function windowPreset(
+  id: StartPoint['id'],
+  f0Hz: number,
+  reference: boolean,
+  atlas: boolean,
+  s0028 = false,
+): readonly EquipmentCommand[] {
+  const [depthMm, focusMm, territory] = S0028_FRAMING[id];
   const commands: EquipmentCommand[] = [
     {
       type: 'bmode',
@@ -73,5 +80,6 @@ export function windowPreset(id: StartPoint['id'], f0Hz: number, reference: bool
   ];
   if (territory === 'portal') commands.push(...portalPreset(reference, f0Hz, atlas, id === 'portalTrunk', id === 'portalSubcostal'));
   if (territory === 'renal') commands.push(...renalPreset(f0Hz, atlas));
+  if (s0028) commands.push({ type: 'bmode', patch: { depthMm, focusMm } });
   return commands;
 }

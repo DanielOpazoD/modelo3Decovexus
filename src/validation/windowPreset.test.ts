@@ -8,7 +8,11 @@ import { CONVEX_C35 } from '../probe/probe';
 import { TGC_BANDS } from '../ultrasound/tgcBands';
 
 const ctx = { halfSectorRad: CONVEX_C35.halfSector, cMmS: C_RECONSTRUCTION_MM_S };
-it.each([true, false])('cada ventana reemplaza los ajustes heredados sin elegir vaso ni cambiar modo (atlas=%s)', (atlas) => {
+it.each([
+  [true, true],
+  [true, false],
+  [false, false],
+])('cada ventana reemplaza los ajustes heredados sin elegir vaso ni cambiar modo (atlas=%s, s0028=%s)', (atlas, s0028) => {
   for (const sp of START_POINTS) {
     let changed = defaultEquipment();
     changed.bmode.gainDb = 20;
@@ -29,7 +33,7 @@ it.each([true, false])('cada ventana reemplaza los ajustes heredados sin elegir 
       depthMm: 150,
     };
     let fresh = defaultEquipment();
-    for (const cmd of windowPreset(sp.id, CONVEX_C35.f0Doppler, atlas, atlas)) {
+    for (const cmd of windowPreset(sp.id, CONVEX_C35.f0Doppler, atlas, atlas, s0028)) {
       changed = reduceEquipment(changed, cmd, ctx);
       fresh = reduceEquipment(fresh, cmd, ctx);
     }
@@ -54,4 +58,18 @@ it.each([true, false])('cada ventana reemplaza los ajustes heredados sin elegir 
       expect(nyquistVelocityCms(fresh.pw.prfHz, CONVEX_C35.f0Doppler)).toBeCloseTo(40);
     }
   }
+});
+
+it.each([
+  ['portal', 160, 100],
+  ['portalSubcostal', 190, 100],
+  ['subxiphoid', 190, 85],
+  ['hepatorenal', 165, 90],
+  ['aortaSagittal', 240, 120],
+] as const)('encuadra %s con espacio posterior al objetivo', (id, depthMm, focusMm) => {
+  const equipment = windowPreset(id, CONVEX_C35.f0Doppler, true, true, true).reduce(
+    (current, command) => reduceEquipment(current, command, ctx),
+    defaultEquipment(),
+  );
+  expect(equipment.bmode).toMatchObject({ depthMm, focusMm });
 });

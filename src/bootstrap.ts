@@ -12,7 +12,7 @@ import { gpuPageTurns as gpuTurns } from './app/gpuPageTurns';
 import { ProbeAnimator } from './app/probeAnimation';
 import { SimulationSession } from './app/session';
 import type { Simulator } from './app/simulator';
-import { startPointsFor } from './app/startPoints';
+import { startPointsFor, type StartPoint } from './app/startPoints';
 import { markStartup, startupTraceEnabled } from './app/startupTrace';
 import { Store, type ImagingMode } from './app/store';
 import { windowPreset } from './app/windowPreset';
@@ -117,6 +117,11 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     }
     const sim = (): Simulator => session.sim;
     const dispatch = session.equipment.dispatch.bind(session.equipment);
+    const s0028 = person.identity.person === 's0028';
+    function applyWindowPreset(id: StartPoint['id']): void {
+      const { transducer, scene } = sim();
+      for (const cmd of windowPreset(id, transducer.f0Doppler, !!scene.torso.profile, scene.hasAbdominalAtlas, s0028)) dispatch(cmd);
+    }
     // La app arranca en la ventana subxifoidea, la primera del protocolo VExUS, y no en la pose por defecto del
     // simulador (sobre las costillas del flanco). La e2e conserva la pose por defecto: sus pruebas la suponen.
     // También arranca en armónica tisular (decisión 77), el modo B de un equipo abdominal moderno; la e2e sigue en
@@ -126,6 +131,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     if (e2eMode === null || e2eMode === 'app') {
       const first = startPointsFor(sim().scene.torso, sim().scene.identity)[0];
       sim().setPose({ ...sim().pose, phi: first.phi, z: first.z, yaw: first.yaw, rock: first.rock ?? 0, tilt: first.tilt ?? 0 });
+      if (s0028) applyWindowPreset(first.id);
       dispatch({ type: 'harmonic', enabled: true });
       // Como un equipo abdominal moderno; la e2e física sigue en 0 y prueba el filtro aparte (decisión 313)
       dispatch({ type: 'bmode', patch: { speckleReduction: 1 } });
@@ -209,8 +215,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         // Los gestos libres no pasan por esta ruta y conservan el modo.
         store.set({ mode: 'B', tab: tabAfterMode('B', store.get().tab), frozen: false, tool: 'none' });
         imageClick.cancelCaliper();
-        for (const cmd of windowPreset(sp.id, sim().transducer.f0Doppler, !!sim().scene.torso.profile, sim().scene.hasAbdominalAtlas))
-          dispatch(cmd);
+        applyWindowPreset(sp.id);
         probeAnimator.goTo(sp);
       },
       getPose: () => sim().pose,

@@ -13152,3 +13152,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** Las tarjetas reactivan el encuadre al elegir ventana. El deslizador pasa a manual y «Base automática» lo reactiva. La IQ, la escala, la PRF, el audio y la medida usan la adquisición original.
 **Coste.** Revisión acotada a 20 columnas cada 0,45 s adquiridos. Se amplía en 2 KiB el techo JS de s0028 (1.146.880 B).
 **Verificación.** Flujos positivo, negativo y bidireccional, silencio, aliasing y mando manual con el espectro congelado.
+
+## 488. Cada ventana de s0028 tiene su propia profundidad inicial
+
+**Contexto.** En un barrido de ocho casos, dos fases respiratorias y tres inclinaciones, la porta subcostal alcanzaba 167 mm con un sector de 150 mm. La aorta sagital llegaba a 225 mm con un sector de 180 mm.
+**Decisión.** Elegir profundidad y foco por ventana de s0028. La aorta arranca a 24 cm, la porta intrahepática a 16 cm, la subcostal a 19 cm y los riñones a 16–17 cm. Las demás vistas usan 18–20,5 cm.
+**Consecuencias.** El encuadre depende de la maniobra. La tarjeta y el arranque subxifoideo cargan el preajuste, que el operador puede ajustar en pasos de 5 mm.
+**Verificación.** Se revisan la anatomía distal, el barrido durante la respiración y la adquisición renal en Color y PW desde la tarjeta.
