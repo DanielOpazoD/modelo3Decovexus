@@ -13244,3 +13244,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Con hasta 600 px de ancho, la cuadrícula asigna en orden una fila de ancho completo a cada selector, con 44 px de altura táctil. La marca y el indicador de pausa comparten la primera fila.
 **Consecuencias.** Los selectores nativos conservan sus etiquetas, su orden y el ancho para mostrar el valor elegido.
 **Verificación.** El ensayo de 320 a 1600 px detecta intersecciones y mide la altura de los dos selectores; se conserva el recorrido con teclado.
+
+## 501. El sector indica el lado que pierde apoyo
+
+**Contexto.** Al separar 2 mm la sonda en la hepatorrenal de s0028, el tercio derecho conserva un acoplamiento medio del 10 % y el izquierdo del 100 %. El promedio de toda la cara oculta la asimetría.
+**Decisión.** Leer los tercios extremos de las líneas del cuadro en vivo. El aviso aparece bajo 0,30 de acoplamiento y desaparece al recuperar 0,55. Con ambos lados afectados, el aviso queda al centro.
+**Consecuencias.** Los umbrales orientan al alumno. El rótulo se vacía en pausa y comunica cada cambio en una región de estado. La ayuda de sonda usa una frase breve para los gestos y conserva sus atajos.
+**Verificación.** Barrido pareado en s0028 con apoyo, 2 mm de separación y reapoyo. El ensayo del navegador comprueba ambos lados, pérdida bilateral, pausa y retirada del aviso.

@@ -75,6 +75,14 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const liveChip = $<HTMLElement>('live-chip');
     const caseSelect = $<HTMLSelectElement>('case-select');
     const sectorWrap = $<HTMLElement>('sector-wrap');
+    const contactWarning = $('contact-warning');
+    let contactSide = 0;
+    function showContactWarning(side: number): void {
+      if (side === contactSide) return;
+      contactSide = side;
+      contactWarning.style.marginInline = ['', '0 auto', 'auto 0', 'auto'][side];
+      contactWarning.textContent = side ? `Poco apoyo ${['', 'a la izquierda', 'a la derecha', 'de la sonda'][side]}` : '';
+    }
     $<HTMLElement>('build-info').textContent = buildLabel(__APP_VERSION__, __GIT_COMMIT__);
 
     for (const c of CASES) {
@@ -349,6 +357,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     );
     const heartRate = new HeartRateDisplay();
     session.onSimulatorChanged((next) => {
+      showContactWarning(0);
       heartRate.resetRrHistory();
       cutMap?.onSimulatorChanged(next);
       nav?.setAnatomy(next.scene);
@@ -661,6 +670,17 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       fitTraceCanvases();
       // Always service the Worker, including progress, cancellation and new maps.
       if (!gpu.lost) cutMap?.draw(s, now, 8, allowGpu);
+      const r = s.renderer;
+      let side = 0;
+      if (!s.frozen && !gpu.lost && r.displayedFrame) {
+        const count = s.transducer.lines;
+        const third = Math.floor(count / 3);
+        // θ positivo queda a la izquierda. Una banda de recuperación evita avisos repetidos en el límite.
+        const left = r.meanCoupling(count - third) < (contactSide & 1 ? 0.55 : 0.3);
+        const right = r.meanCoupling(0, third) < (contactSide & 2 ? 0.55 : 0.3);
+        side = (left ? 1 : 0) + (right ? 2 : 0);
+      }
+      showContactWarning(side);
       const map = cutMap?.lastMap?.map;
       const state = [
         s,

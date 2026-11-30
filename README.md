@@ -80,7 +80,8 @@ Torso 3D.
   calibrador (`Intro` fija cada punto) o, en vivo, la puerta PW, la caja de color o (`← →`) la línea M. La chuleta de
   gestos y teclado está detrás del «?» del navegador. El arrastre iniciado en la piel continúa fuera de la silueta
   para rodear el tronco. Las tres rotaciones permiten vueltas completas; al deslizar se conserva la orientación del
-  haz y puede hacer falta reorientar la cara para recuperar contacto.
+  haz y puede hacer falta reorientar la cara para recuperar contacto. En vivo, «Poco apoyo» aparece junto al lado
+  afectado del sector y se retira al recuperar el contacto.
 - **Consola**: _Adquirir_ (imagen: profundidad, ganancia y foco; sonda; respiración; y, plegado,
   lo avanzado: rango dinámico, persistencia, composición espacial y TGC de 8 bandas), _Doppler_
   (contextual: color o PW, con lo avanzado plegado), _Medir_ (protocolo VExUS: VCI con calibrador,
