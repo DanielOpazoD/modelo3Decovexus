@@ -22,6 +22,7 @@ import {
   type ColorSettings,
   type GpuPointQuery,
   type PassRepeat,
+  type PwCursor,
 } from '../ultrasound/renderer';
 import { CONVEX_C35_PROFILE, type TransducerProfile } from '../ultrasound/transducerProfile';
 import { AcquisitionEquipment } from './acquisitionEquipment';
@@ -39,12 +40,8 @@ function samePose(a: ProbePose, b: ProbePose): boolean {
 }
 
 /** Ajustes del Doppler pulsado (guía §9, §16). */
-export interface PwSettings {
+export interface PwSettings extends PwCursor {
   enabled: boolean;
-  /** Cursor: ángulo de línea (rad) y profundidad (mm) del centro de la puerta. */
-  theta: number;
-  depthMm: number;
-  gateMm: number;
   prfHz: number;
   wallFilterHz: number;
   /** Desplazamiento de la línea de base como fracción de PRF (−0,5…0,5). */
@@ -216,6 +213,16 @@ export class Simulator {
   get mmode(): Readonly<MModeSettings> {
     return this.equipment.mmode;
   }
+  /** Los mandos se mueven en vivo; en pausa las guías pertenecen al cuadro mostrado. */
+  get displayedPwCursor(): Readonly<PwCursor> | undefined {
+    if (this.frozen) return this.renderer.displayedFrame?.pwCursor;
+    const pw = this.pw;
+    return pw.enabled ? pw : undefined;
+  }
+  get displayedMLine(): number | undefined {
+    if (this.frozen) return this.renderer.displayedFrame?.mline;
+    return this.mmode.enabled ? this.mmode.theta : undefined;
+  }
   /**
    * Ajustes y cadencia del cuadro adquirido en pantalla, también entre adquisiciones y en cine.
    * Antes del primer cuadro se usan los del equipo, sin cadencia.
@@ -384,6 +391,7 @@ export class Simulator {
         updateColor,
         frameHz: timing.frameHz,
         seed: this.patient.seed,
+        pwCursor: pw.enabled ? pw : undefined,
         mline: this.mmode.enabled ? this.mmode.theta : undefined,
       },
       measure?.repeat,

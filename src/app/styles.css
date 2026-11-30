@@ -762,6 +762,9 @@ button.secondary {
 .app.frozen .hud-br {
   bottom: 52px;
 }
+.app.frozen .ecg {
+  cursor: pointer;
+}
 .traces canvas {
   width: 100%;
   height: 100%;

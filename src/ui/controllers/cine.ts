@@ -16,7 +16,7 @@ export function bindCine(opts: {
   host: HTMLElement;
   getSim: () => Simulator;
   store: Store;
-}): { tick(): void; cursorT(): number | null; sync(): void } {
+}): { tick(): void; cursorT(): number | null; seek(t: number): void; sync(): void } {
   const { bar, slider, label, freezeButton, host, getSim, store } = opts;
   let pos = 0;
   const count = () => getSim().renderer.cineCount;
@@ -82,5 +82,15 @@ export function bindCine(opts: {
     sync,
     tick: () => present(),
     cursorT: () => (store.get().frozen ? (getSim().renderer.displayedFrame?.t ?? null) : null),
+    seek: (t) => {
+      const r = getSim().renderer;
+      const n = count();
+      if (!store.get().frozen || !n) return;
+      // La cadencia de guardado no es constante en Doppler: buscar por instantes reales.
+      let i = 0;
+      while (i + 1 < n && 2 * t > r.cineFrame(i).t + r.cineFrame(i + 1).t) i++;
+      go(i);
+      slider.focus({ preventScroll: true });
+    },
   };
 }

@@ -254,6 +254,13 @@ const COLOR_H = 160;
 const MAP_W = 96;
 const MAP_H = 128;
 
+/** Posición y longitud de la puerta PW, en coordenadas del haz adquirido. */
+export interface PwCursor {
+  theta: number;
+  depthMm: number;
+  gateMm: number;
+}
+
 export interface FrameInputs {
   sample: PhysiologySample;
   frame: ProbeFrame;
@@ -274,6 +281,7 @@ export interface FrameInputs {
   /** Cadencia con que se adquiere el cuadro (Hz, `Simulator.colorTiming`), que guarda su `CineFrame`; solo la da `Simulator.render`. */
   frameHz?: number;
   seed: number;
+  pwCursor?: Readonly<PwCursor>;
   /** Modo M (decisión 80): ángulo de la línea M, que el cuadro copia a la franja; sin él, nada. */
   mline?: number;
 }
@@ -282,7 +290,7 @@ export interface FrameInputs {
  * Cuadro del cine (decisión 80): su instante, los ajustes con que se formó y se mostró (instantáneas inmutables
  * del equipo) y el cuadro de color que pintó G (con él, su capa de color está en el anillo).
  */
-export interface CineFrame {
+export interface CineFrame extends Pick<FrameInputs, 'bmode' | 'color' | 'frameHz' | 'pwCursor' | 'mline'> {
   /** Geometría y estado adquiridos; los controles en vivo pueden cambiar después de congelar. */
   anatomy: Pick<FrameInputs, 'sample' | 'frame' | 'compression' | 'pose' | 'transducer' | 'seed'>;
   t: number;
@@ -290,10 +298,6 @@ export interface CineFrame {
   n: number;
   /** Frontera de historia adquirida: conserva reinicios que la cadencia del anillo puede saltarse. */
   persistenceEpoch: number;
-  bmode: BModeSettings;
-  color: ColorSettings;
-  /** Cadencia de su adquisición: el HUD la rotula con el cuadro, también congelado o en cine. */
-  frameHz?: number;
   colorFrame: { box: [number, number, number, number]; prf: number } | null;
 }
 
@@ -1256,6 +1260,8 @@ export class UltrasoundRenderer {
       bmode: inputs.bmode,
       color: c,
       frameHz: inputs.frameHz,
+      pwCursor: inputs.pwCursor,
+      mline: inputs.mline,
       colorFrame: c.enabled ? this.lastColorFrame : null,
     };
     this.lastFrame = frame;

@@ -502,3 +502,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [496](DECISIONS.md#L13213) | El destello de Color sigue el origen radial del convexo | vigente |
 | [497](DECISIONS.md#L13220) | La luz biliar conserva su baja retrodispersión en Color | vigente |
 | [498](DECISIONS.md#L13227) | Las escalas de s0028 se ejecutan con las matrices exhaustivas | vigente |
+| [499](DECISIONS.md#L13234) | El cine recupera la puerta PW y la línea M del cuadro adquirido | vigente |

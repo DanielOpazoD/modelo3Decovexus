@@ -10,8 +10,8 @@ import { drawCalipers, type CaliperLayer, type SpectrumAxes } from './spectralCa
 import { cssScale, labelFont, wrapParts } from './canvasText';
 
 /**
- * Gráficos vectoriales sobre el sector. Regla y foco corresponden al cuadro adquirido; la caja es un control
- * vivo, igual que la puerta PW. Congelada o en cine conserva la caja del cuadro mostrado (decisión 80).
+ * Gráficos vectoriales sobre el sector. Regla y foco corresponden al cuadro adquirido. La caja de color,
+ * la puerta PW y la línea M responden en vivo y conservan su posición adquirida en cine.
  */
 export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator): void {
   // Keep the cached annotation bitmap on the same readback path when inspected/exported.
@@ -82,9 +82,10 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator): void {
   }
   if (shown.color.enabled) drawColorScale(ctx, k, sim);
   // Línea M (decisión 80): de la cara al fondo, con un asa arriba para arrastrarla
-  if (sim.mmode.enabled) {
-    const a = sim.renderer.beamToPixel(sim.mmode.theta, 0, tr);
-    const b = sim.renderer.beamToPixel(sim.mmode.theta, depth, tr);
+  const mLine = sim.displayedMLine;
+  if (mLine !== undefined) {
+    const a = sim.renderer.beamToPixel(mLine, 0, tr);
+    const b = sim.renderer.beamToPixel(mLine, depth, tr);
     ctx.strokeStyle = ctx.fillStyle = '#ffc857';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6 * k, 4 * k]);
@@ -98,8 +99,8 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator): void {
     ctx.fill();
   }
   // Cursor PW: línea Doppler, puerta y cursor angular
-  if (sim.pw.enabled) {
-    const pw = sim.pw;
+  const pw = sim.displayedPwCursor;
+  if (pw) {
     const a = sim.renderer.beamToPixel(pw.theta, 0, tr);
     const b = sim.renderer.beamToPixel(pw.theta, depth, tr);
     ctx.strokeStyle = 'rgba(120, 220, 200, 0.8)';
@@ -125,10 +126,10 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator): void {
     ctx.moveTo(g1.x - ux, g1.y - uy);
     ctx.lineTo(g1.x + ux, g1.y + uy);
     ctx.stroke();
-    // Cursor de corrección angular
+    // La corrección angular es un ajuste de presentación y acompaña a la escala del espectro.
     const gc = sim.renderer.beamToPixel(pw.theta, pw.depthMm, tr);
     const beamAng = Math.atan2(b.y - a.y, b.x - a.x);
-    const ang = beamAng + pw.angleCorrection;
+    const ang = beamAng + sim.pw.angleCorrection;
     ctx.strokeStyle = '#7ff0d8';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -189,7 +190,10 @@ export function drawEcg(
   ctx.fillStyle = '#6b7a88';
   ctx.font = labelFont(k);
   ctx.fillText('ECG · resp', 6 * k, 12 * k);
-  if (cursorT !== null) drawCursor(ctx, ecgX(cursorT, tRight, secondsVisible, W), H, k);
+  if (cursorT !== null) {
+    ctx.fillText('Pulsa para ir al cuadro', 90 * k, 12 * k);
+    drawCursor(ctx, ecgX(cursorT, tRight, secondsVisible, W), H, k);
+  }
 }
 
 /** Estado de dibujo del espectrograma (bitmap desplazable). */

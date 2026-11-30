@@ -141,6 +141,7 @@ describe('texto de los lienzos en píxeles CSS (misión, objetivo 6)', () => {
       expect(all.map((t) => t.text)).toEqual(
         expect.arrayContaining(['5', '10', 'cm/s', 'ECG · resp', 'S', 'D', 'A', 'Sin adquisición nueva', '5 cm —', '0 cm/s']),
       );
+      expect(all.map((t) => t.text)).toContain('Pulsa para ir al cuadro');
       for (const t of all) {
         expect(t.css, t.text).toBeGreaterThanOrEqual(12);
         expect(t.right, t.text).toBeLessThanOrEqual(t.W);
