@@ -265,6 +265,7 @@ export interface FrameInputs {
   compression: ProbeCompression;
   transducer: Transducer;
   caliber: VesselCaliber;
+  /** Velocidad del origen de las líneas radiales (mm/s). Sólo se lee al adquirir Color. */
   probeVelocity: Vec3;
   bmode: BModeSettings;
   color: ColorSettings;
@@ -2251,7 +2252,7 @@ export class UltrasoundRenderer {
     return COLOR_W * COLOR_H;
   }
 
-  /** Campo del último cuadro de color (RGBA: frecuencia, potencia, fracción de sangre). Solo pruebas: lectura bloqueante. */
+  /** Campo del último Color (Hz, magnitud de R1, fracción de sangre, soporte local en crudo). Solo pruebas: lectura bloqueante. */
   readColorField(source: 'filtered' | 'raw' = 'filtered'): { width: number; height: number; data: Float32Array } {
     const px = this.readRgba(source === 'raw' ? this.tColorRaw : this.tColor, 0);
     for (let i = 0; i < px.length; i += 4) {

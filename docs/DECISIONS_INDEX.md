@@ -499,3 +499,6 @@ Generado por `npm run docs:index` — no editar a mano.
 | [493](DECISIONS.md#L13192) | Los calibradores PW permiten medir pausas venosas en el riñón | vigente |
 | [494](DECISIONS.md#L13199) | El modo M separa mejor las paredes y acerca la medición a la franja | vigente |
 | [495](DECISIONS.md#L13206) | La segunda toma renal del ensayo PW integra la IQ entre cuadros | vigente |
+| [496](DECISIONS.md#L13213) | El destello de Color sigue el origen radial del convexo | vigente |
+| [497](DECISIONS.md#L13220) | La luz biliar conserva su baja retrodispersión en Color | vigente |
+| [498](DECISIONS.md#L13227) | Las escalas de s0028 se ejecutan con las matrices exhaustivas | vigente |

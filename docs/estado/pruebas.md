@@ -1,13 +1,13 @@
 # Estado vigente: pruebas
 
-Actualizado: 2026-11-30 sobre main `88a3b95`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
+Actualizado: 2026-11-30 sobre main `09df26f`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
 estrategia está en `docs/TESTING.md`; el procedimiento de aceptación y fusión, en `CONTRIBUTING.md`.
 
 ## Capas
 
 <!-- capas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `88a3b95` el 2026-11-30 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `09df26f` el 2026-11-30 con `tools/docs/estado.ts`.
 
 | Capa                                    |  Cuántas | Dónde                                   |
 | --------------------------------------- | -------: | --------------------------------------- |
@@ -22,7 +22,7 @@ Medido en el candidato basado en main `88a3b95` el 2026-11-30 con `tools/docs/es
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | Unitarias rápidas  | DSP, unidades, clasificador VExUS, anatomía por puntos, sonda, contratos estáticos (GLSL, docs, capas)                      | `npm test`, gancho de push, `check` |
 | Lentas             | fisiología emergente por caso, cadena Doppler y cadena completa del alumno (decisión 94)                                    | `npm run test:slow`, `check`, CI    |
-| Cobertura          | umbrales globales que solo suben, en dos fases (core y matrices IQ) con sello por commit                                    | `check`, CI                         |
+| Cobertura          | umbrales globales que solo suben y dos fases con sello por commit. Las escalas de s0028 van en matrices IQ (498)            | `check`, CI                         |
 | e2e                | arranque, casos, medición, contexto WebGL y equivalencia TS ↔ GLSL de legacy y de s0028 con SwiftShader (decisiones 30, 57) | CI en doce fragmentos               |
 | Contratos Python   | fuente y exportadores del TAC de la migración s0028                                                                         | local, al tocar `tools/anatomy`     |
 | Banco de fidelidad | textura e interfaces en GPU real                                                                                            | a mano en cada PR de imagen         |

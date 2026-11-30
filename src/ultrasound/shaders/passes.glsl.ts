@@ -1522,7 +1522,7 @@ void main() {
 /**
  * Pasada F: Doppler color — emulación del estimador de autocorrelación sobre la
  * mezcla sangre/clutter/ruido en cada celda del cuadro de color.
- * Salida: (Re R1, Im R1, fracción de sangre, 0). La fase se decodifica tras filtrar e interpolar.
+ * Salida: (Re R1, Im R1, fracción de sangre, soporte local de potencia). La fase se decodifica tras filtrar e interpolar.
  */
 export const FRAG_COLOR = /* glsl */ `${INTEGER_SHADER_HEADER_GLSL}
 ${ANATOMY_GLSL}
@@ -1581,6 +1581,7 @@ void main() {
   T *= texture(uCoupling, vec2(u, 0.5)).r;
   float bf = 0.0;
   float frequency[5];
+  float backscatter[5];
   bool blood[5];
   vec3 lat = normalize(cross(uElev, dir));
   const int NS = 5;
@@ -1589,6 +1590,7 @@ void main() {
   for (int i = 0; i < NS; i++) {
     vec3 m = toMaterial(p + offs[i]);
     Cls c = classify(m);
+    backscatter[i] = tissueBack(c.tissue);
     vec3 vtis = tissueVelocity(m) - uProbeVel;
     blood[i] = c.tissue == T_BLOOD && c.vessel >= 0;
     if (blood[i]) {
@@ -1605,22 +1607,24 @@ void main() {
   float apSig = dRx / (4.0 * max(10.0, r));
   float width = 2.0 * apSig + 0.12 + (bf < 1.0 ? 0.25 : 0.0);
   // Potencias en unidades de sangre (amplitud de sangre = 1 a transmisión 1).
-  float Ac = 0.9 / 0.008; // clutter tisular ≈ +41 dB respecto a sangre
+  float Ac = 0.9 / 0.008; // clutter de referencia en hígado ≈ +41 dB respecto a sangre
   // Moteado de la sangre (decisión 70): potencia exponencial de media 1 (dispersores de Rayleigh), correlada a la celda
   // de resolución y renovada en cada cuadro (la sangre avanza); da el relleno moteado y los huecos del color real
   vec2 sp = colorGauss(grid, uFrame + 17.0);
   float speckle = 0.5 * dot(sp, sp);
   vec2 tissueR1;
-  vec4 mixture = colorMixture(frequency, blood, T * T * speckle, Ac * Ac * T * T, width, uWallHz, uPrf, tissueR1);
-  float Pb = mixture.z;
+  vec4 mixture = colorMixture(frequency, blood, backscatter, T * T, Ac * Ac * T * T, width, uWallHz, uPrf, tissueR1);
+  vec2 bloodR1 = speckle * mixture.xy;
+  float Pb = speckle * mixture.z;
   float Pc = mixture.w;
   // Coherence of the mixed blood correlation; opposing phases may cancel, not average to zero velocity.
-  float coherentBlood = length(mixture.xy);
+  float coherentBlood = length(bloodR1);
   float rho = clamp(coherentBlood / max(1e-9, Pb), 0.0, 1.0);
   float Pn = 3.2e-4; // suelo de ruido Doppler ≈ −35 dB re sangre a T=1 ([EXTRAPOLACIÓN PROPIA])
-  vec2 R1 = mixture.xy + tissueR1;
+  vec2 R1 = bloodR1 + tissueR1;
+  float P0 = Pb + Pc + Pn;
   // Ruido del estimador: ∝ sqrt(P_total·P_n / ensemble), complejo gaussiano correlado a la celda de resolución
-  float sigma = sqrt((Pb + Pc + Pn) * Pn / uEnsemble);
+  float sigma = sqrt(P0 * Pn / uEnsemble);
   R1 += sigma * colorGauss(grid, uFrame * 1.0 + 3.0);
   // Varianza de fase de Kasai con N pares: σφ² ≈ (1 − ρ²) / (2·N·ρ²), ponderada por
   // la fracción de sangre (el clutter residual es coherente). Es el moteado de
@@ -1631,7 +1635,8 @@ void main() {
   float ph = atan(R1.y, R1.x) + sigPh * g;
   ph = mod(ph + 3.14159265, 6.2831853) - 3.14159265;
   float power = length(R1) * uColorGain;
-  oColor = vec4(power * vec2(cos(ph), sin(ph)), bf, 0.0);
+  // A low speckle draw can borrow support up to the cell's mean filtered blood power.
+  oColor = vec4(power * vec2(cos(ph), sin(ph)), bf, (max(Pb, mixture.z) + Pc + Pn) * uColorGain);
 }
 `;
 

@@ -333,6 +333,11 @@ calibración física. La ganancia
 aplica decibelios de potencia a R1; las cifras históricas del control con
 exponente /20 no calibran este control corregido.
 
+La potencia de los ecos difusos de Color toma el cuadrado de la amplitud de
+retrodispersión estimada para cada material (497). El suavizado de fase conserva
+el soporte local de potencia, con el suelo del receptor y la potencia esperada
+de sangre tras el filtro si una realización del moteado queda por debajo de ella.
+
 El cine Color conserva R1 en RG32F (254), con la precisión del campo vivo y
 sin saturar el rango por almacenamiento. Esto añade 7,37 MB decimales al
 anillo de 120 cuadros; no modifica la aproximación analítica del estimador,
@@ -353,9 +358,12 @@ perfil radial y dilatación siguen actuando sobre Color y PW. Las ramas portales
 orden siguen la misma regla con 0,84 a la derecha y 0,64 a la izquierda (296): razones de
 máximos de un estudio piloto, aplicadas a velocidades medias, también **NEEDS_CALIBRATION**.
 
-### Movimiento de la sonda (283)
+### Movimiento de la sonda (283, 496)
 
-Color y PW reciben la traslación media de la cara de la sonda en el tiempo de simulación integrado de cada lote. Se elimina el factor histórico 0,6 y el doble intervalo temporal. No se mide una trayectoria por disparo: la pose del lote es única, el tiempo pendiente se cuantiza a pasos de 4 ms y no se modela un campo completo de velocidad angular o deformación tisular por deslizamiento. La corrección garantiza coherencia cinemática interna; no acredita amplitudes de clutter calibradas con un ecógrafo.
+PW recibe la traslación media de la cara y Color la del centro de curvatura del convexo.
+Ambas velocidades se estiman con el tiempo integrado de cada lote, cuantizado en pasos
+de 4 ms. Para Color, una sola velocidad aproxima el movimiento de todos los pulsos del
+paquete y la velocidad tisular conserva la aproximación de la decisión 295.
 
 ### Pared lateral y Color con filtro bajo (284)
 

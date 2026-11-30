@@ -1,19 +1,20 @@
 import { COLOR_WALL_FILTER_GLSL } from './colorWallFilter';
 
 /** Expected lag-one correlations of the five spatial samples, not acquired IQ ensembles.
- * Each component retains its own sampled phase and wall-filter response before mixing.
+ * Each component retains its own sampled phase, diffuse echo and wall-filter response before mixing.
  * The estimated width and stationary filter model are unchanged.
  * @twin mezcla-color
  */
 export const COLOR_MIXTURE_GLSL = /* glsl */ `
 ${COLOR_WALL_FILTER_GLSL}
-vec4 colorMixture(float frequency[5], bool blood[5], float bloodPower, float tissuePower,
+vec4 colorMixture(float frequency[5], bool blood[5], float backscatter[5], float bloodPower, float tissuePower,
                   float width, float cutoff, float prf, out vec2 tissueR1) {
   vec4 result = vec4(0.0);
   tissueR1 = vec2(0.0);
   for (int i = 0; i < 5; i++) {
     float f = frequency[i];
-    float power = colorWallResponseHz(f, cutoff, prf) * (blood[i] ? bloodPower : tissuePower) / 5.0;
+    float a = backscatter[i];
+    float power = colorWallResponseHz(f, cutoff, prf) * (blood[i] ? bloodPower : tissuePower * a * a) / 5.0;
     float folded = f - prf * floor(f / prf + 0.5);
     vec2 r1 = power * colorPhase(folded / prf);
     if (blood[i]) {
