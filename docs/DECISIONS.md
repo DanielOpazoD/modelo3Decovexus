@@ -13221,12 +13221,12 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 
 **Contexto.** Durante la basculación en la subcostal de s0028, 79 de 79 celdas centrales del colédoco se teñían. F daba a la bilis la amplitud del tejido sólido y F1 extendía el eco de la pared.
 **Decisión.** F pondera cada contribución por la retrodispersión acústica de su material. F1 conserva la fase compleja y limita su magnitud al soporte local de potencia del eco y el ruido.
-**Consecuencias.** Para el soporte local se incluye la potencia esperada de la sangre tras el filtro cuando cae el moteado. El destello de pared sigue siendo visible. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Para el soporte local se incluye la potencia esperada de la sangre tras el filtro cuando cae el moteado. El destello de pared sigue siendo visible. En congestión grave, la presión con corte de 20 Hz redujo el relleno portal hasta estabilizar la sonda. [EXTRAPOLACIÓN PROPIA]
 **Verificación.** En el giro pareado a 60 Hz, el centro biliar se tiñe en 2 de 79 celdas y la arteria en 67 de 68. Dos aserciones separan eco directo y color mostrado. [Tríada real, figura 28](https://pmc.ncbi.nlm.nih.gov/articles/PMC11127201/#f0140).
 
 ## 498. Las escalas de s0028 se ejecutan con las matrices exhaustivas
 
-**Contexto.** El job de cobertura del #140 alcanzó 40 minutos con `s0028Scales` y `s0028ScalesTraps` como únicos archivos pendientes del informe.
+**Contexto.** En dos intentos del #140, la cobertura alcanzó 40 minutos con `s0028Scales` y `s0028ScalesTraps` como únicos archivos pendientes del informe.
 **Decisión.** Esas dos suites pasan a `EXHAUSTIVE_MATRIX_FILES` y se ejecutan en la fase IQ sin instrumentación. Core aporta la cobertura con las capturas representativas.
 **Consecuencias.** La aceptación exige los informes completos de ambas fases y verifica cada archivo una vez. Se aplican los umbrales de cobertura vigentes.
 **Verificación.** En el M5 Max, 364 archivos en Core y 9 en matrices, verificados por el mismo gate. La cobertura de líneas de Core queda en 93,18 % sobre 89 % exigido.

@@ -27,8 +27,7 @@ for (const reference of [false, true]) {
         H = raw.height,
         prf = s.color.prfHz;
       const nLines = Math.max(4, Math.ceil((s.color.theta1 - s.color.theta0) / s.profile.colorLineSpacingRad));
-      // Oráculo numérico independiente: reconstruye fasores y calcula interpolación bilineal + kernel,
-      // sin importar el shader ni su función CPU de producción.
+      // Oráculo independiente: reconstruye los fasores, evalúa el kernel y aplica el soporte local en coordenadas polares.
       function phasor(x: number, y: number): [number, number] {
         const k = 4 * (Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x)));
         const phase = (raw.data[k] * 2 * Math.PI) / prf;
@@ -51,6 +50,7 @@ for (const reference of [false, true]) {
       }
       let errorMax = 0,
         fractionErrorMax = 0,
+        capped = 0,
         sampled = 0;
       for (let y = 0; y < H; y += 3)
         for (let x = 0; x < W; x += 3) {
@@ -65,9 +65,17 @@ for (const reference of [false, true]) {
             }
           const k = 4 * (y * W + x),
             angle = (filtered.data[k] * 2 * Math.PI) / prf;
+          const phase = Math.atan2(im, re),
+            power = Math.hypot(re, im),
+            local = raw.data[k + 3],
+            expectedPower = Math.min(power, local);
+          if (power > local + 1e-5) capped++;
           errorMax = Math.max(
             errorMax,
-            Math.hypot(re - filtered.data[k + 1] * Math.cos(angle), im - filtered.data[k + 1] * Math.sin(angle)),
+            Math.hypot(
+              expectedPower * Math.cos(phase) - filtered.data[k + 1] * Math.cos(angle),
+              expectedPower * Math.sin(phase) - filtered.data[k + 1] * Math.sin(angle),
+            ),
           );
           fractionErrorMax = Math.max(fractionErrorMax, Math.abs(raw.data[k + 2] - filtered.data[k + 2]));
           sampled++;
@@ -150,6 +158,7 @@ for (const reference of [false, true]) {
         t: s.sample.t,
         errorMax,
         fractionErrorMax,
+        capped,
         sampled,
         signal,
         displayed,
@@ -164,6 +173,7 @@ for (const reference of [false, true]) {
     const tag = JSON.stringify(report);
     expect(report.found, tag).not.toBeNull();
     expect(report.sampled).toBeGreaterThan(1000);
+    expect(report.capped, tag).toBeGreaterThan(0);
     expect(report.errorMax, tag).toBeLessThan(0.00001);
     expect(report.fractionErrorMax, tag).toBe(0);
     expect(report.signal.filtered.blood, tag).toBeGreaterThan(100);
