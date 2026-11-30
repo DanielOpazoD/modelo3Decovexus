@@ -13174,3 +13174,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Contexto.** Al espirar en la renal, el eco residual con el filtro alto coincidía con el ruido de la fase sin movimiento, pero superaba la mitad de la lectura bruta a 20 Hz.
 **Decisión.** Usar el final de la inspiración como control del receptor en la misma ventana y con la misma ganancia. El filtro de 200 Hz debe dejar menos de la mitad del exceso sobre ese control.
 **Verificación.** Parear las fases exactas y el campo aleatorio. La prueba comprueba que el control esté quieto y que la porta tenga fases con señal tisular.
+
+## 491. La lámina diafragmática de s0028 usa la trilineal del TAC en Metal
+
+**Contexto.** El filtro de textura cuantizaba la distancia al pulmón fuera de la franja de 1,5 mm. La resta a ±0,02 mm amplificaba ese error en el gradiente del eco.
+**Decisión.** Interpolar los ocho nodos del pulmón y el corazón para la clasificación diafragmática y su normal hasta el espesor de 2,5 mm más un vóxel de margen.
+**Consecuencias.** El eco B usa la distancia y la normal del mismo campo que TypeScript. Se conservan los recursos del TAC y la banda de precisión de las demás consultas.
+**Verificación.** En Metal, el error máximo de norma pasa de 0,04859 a 0,00017 en la e2e original y a 0,00042 en el ciclo pareado intercostal y subxifoideo.

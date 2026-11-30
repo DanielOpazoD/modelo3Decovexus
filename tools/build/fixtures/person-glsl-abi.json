@@ -1,6 +1,8 @@
 {
   "base": "8ed26cf7fd4ed339873418cb5b5f6faf168ff46f",
   "names": [
+    ["diaDist", "_dT"],
+    ["exactUpTo", "_dU"],
     ["throughLung", "_qL"],
     ["salt", "N"],
     ["hash13", "ad"],
