@@ -12,6 +12,17 @@ async function layoutProblems(page: Page): Promise<string[]> {
     // Un píxel admite el redondeo de rejillas fraccionarias, no un control recortado.
     if (document.documentElement.scrollWidth > width + 1) problems.push(`documento: ${document.documentElement.scrollWidth} > ${width}`);
     if (document.body.scrollWidth > width + 1) problems.push(`body: ${document.body.scrollWidth} > ${width}`);
+    const caseField = document.querySelector('#case-select')!.closest('.field')!.getBoundingClientRect();
+    const windowField = document.querySelector('.topbar .window-select')!.getBoundingClientRect();
+    if (
+      windowField.width > 0 &&
+      caseField.left < windowField.right &&
+      windowField.left < caseField.right &&
+      caseField.top < windowField.bottom &&
+      windowField.top < caseField.bottom
+    ) {
+      problems.push('los campos Caso y Ventana se pisan');
+    }
     for (const element of document.querySelectorAll<HTMLElement>(
       'button, input, select, .console-tabs, .windows, .modebar, .img-hud > div > span, .disclaimer, .cine-bar, .modebar-status, .field, .build-info',
     )) {
@@ -22,6 +33,8 @@ async function layoutProblems(page: Page): Promise<string[]> {
         problems.push(`${name}: caja ${box.left}, ${box.right}, ${box.width} × ${box.height}; viewport ${width}`);
       if (element.scrollWidth > element.clientWidth + 1)
         problems.push(`${name}: contenido ${element.scrollWidth} > ${element.clientWidth}`);
+      if (width <= 600 && (element.id === 'case-select' || element.id === 'window-select') && box.height < 44)
+        problems.push(`${name}: área táctil de ${box.height} px, se requieren 44`);
       for (let parent = element.parentElement; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
         if (!['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowX)) continue;
