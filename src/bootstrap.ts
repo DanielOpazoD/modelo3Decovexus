@@ -415,6 +415,11 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         store.set({ mode, tab: tabAfterMode(mode, store.get().tab) });
       });
     }
+    const mMeasure = $<HTMLButtonElement>('m-measure');
+    mMeasure.addEventListener('click', () => panel.measurements.armM(true));
+    mMeasure.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') e.stopPropagation();
+    });
     const freezeBtn = $<HTMLButtonElement>('freeze');
     freezeBtn.addEventListener('click', () => store.set({ frozen: !store.get().frozen }));
     const audioBtn = $<HTMLButtonElement>('audio-toggle');
@@ -635,7 +640,10 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         drawVelocityRuler(pwScaleCanvas, s.pwNyquistCms(), baseline, s.pw.invert);
         spectralConsole.refreshPresentation();
       }
-      if (allowGpu && s.mmode.enabled && !gpu.lost) mview.draw(s.renderer, tRight, secondsVisible, cursorT, panel.mMarks);
+      if (s.mmode.enabled) {
+        mMeasure.disabled = gpu.lost || s.renderer.mStrip.count < 2;
+        if (allowGpu && !gpu.lost) mview.draw(s.renderer, tRight, secondsVisible, cursorT, panel.mMarks);
+      }
     }
 
     /** Presentar el estado adquirido en CPU no necesita otra adquisición ni otro dibujo 3D. */

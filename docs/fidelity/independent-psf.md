@@ -223,6 +223,27 @@ Para reproducir la medida de recepción con el informe B del banco anterior:
 python tools/fidelity/dtuWireSecondFocus.py /ruta/phantom_matrix_files.zip /ruta/report.json /ruta/foco105.json
 ```
 
+### Pulso axial para M
+
+El ensayo previo de un pulso de σ 0,23 mm para B fundamental acercó la anchura del impulso a la de los hilos.
+En SwiftShader, el banco de textura hepática dio desviación 12,4926 frente a su cota de 12,5. Esa propuesta no
+entró en el B ordinario. La decisión 494 usa el pulso corto solo en modo M, tanto en la franja como en su imagen guía.
+La banda del eco de la armónica se transporta con la misma fórmula del filtro de recepción.
+[Fantoma DTU](https://courses.healthtech.dtu.dk/22485/ultrasound_data/convex_matrix_meas.html)
+
+A 114 mm y 87° en la cava de s0028, el eco de la pared posterior aparece en su sitio en B antes de convolucionar.
+A 0,9 mm dentro de la luz, el campo crudo es de alrededor de 0,0003 y crece a cerca de 0,004 tras el pulso.
+También se ensayaron una sola mirada, fundamental y varios focos. El eco persiste con una sola mirada en apnea.
+
+Con la misma línea, semilla, fase y pose a 190 mm y foco a 85 mm, se adquirieron dos franjas armónicas compuestas
+de 572 columnas por versión. Las cuerdas geométricas coincidieron en cada instante analizado. Entre 0,4 y 1,5 mm
+dentro de la pared posterior, el gris mediano pasó de 63 a 56,5 con respiración profunda, y de 51,5 a 45 con un
+abanico de ±2,5° en apnea. En el primero, la discrepancia mediana del diámetro leído en la franja pasó de 1,59
+a 1,50 mm. Sigue habiendo resolución finita. En tres pares por maniobra en el bucle real con Metal, las
+96 lecturas de cada versión dieron 60 fps. Las medianas GPU fueron 6,47 → 6,23 ms y 3,65 → 3,48 ms.
+La figura 1 de Finnerty et al. sirvió como referencia visual del mismo par de modos de adquisición.
+[Ecografías de participantes sanos](https://escholarship.org/content/qt1638r0nf/qt1638r0nf_noSplash_fbfaa1480d9ae92af701be22d131114e.pdf)
+
 ## Ejecución y evidencia
 
 El entorno Python es opcional y separado de la aplicación. Sus versiones y

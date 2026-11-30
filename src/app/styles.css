@@ -734,7 +734,8 @@ button.secondary {
 }
 .app:not(.pw-on) .pw-scale,
 .app:not(.pw-on) .spectrum,
-.app:not(.m-on) .mmode {
+.app:not(.m-on) .mmode,
+.app:not(.m-on) #m-measure {
   display: none;
 }
 /* cine (decisión 80): deslizador bajo la imagen con la imagen congelada; el aviso y el HUD de abajo le dejan sitio */

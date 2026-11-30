@@ -259,10 +259,14 @@ describe('ganancia focal de la emisión (decisión 84)', () => {
 });
 
 describe('cableado en el renderizador (WebGL falso, decisión 84)', () => {
-  function frameAt(focusMm: number, harmonic: boolean) {
+  function frameAt(focusMm: number, harmonic: boolean, mmode = false) {
     const rec = recordingGl({ width: 320, height: 240 });
     const sim = new Simulator(clonePatient(NORMAL_ADULT), rec.canvas, undefined, undefined, fixtureInstalled());
-    sim.equipment = { ...sim.equipment, bmode: { ...sim.equipment.bmode, compound: false, harmonic, focusMm } };
+    sim.equipment = {
+      ...sim.equipment,
+      bmode: { ...sim.equipment.bmode, compound: false, harmonic, focusMm },
+      mmode: { ...sim.equipment.mmode, enabled: mmode },
+    };
     rec.draws.length = 0;
     sim.render();
     const by = (frag: string) => rec.draws.find((x) => x.frag === frag)!.uniforms;
@@ -275,6 +279,23 @@ describe('cableado en el renderizador (WebGL falso, decisión 84)', () => {
       depth: sim.bmode.depthMm,
     };
   }
+
+  it('modo M: separa mejor dos ecos axiales sin cambiar la apertura', () => {
+    for (const harmonic of [false, true]) {
+      const b = frameAt(85, harmonic);
+      const m = frameAt(85, harmonic, true);
+      const fwhm110 = (f: typeof b) => {
+        const dz = f.depth / 1024;
+        const [zero, slope] = f.axial.uSigmaTexels;
+        return 2.3548 * (zero + slope * (110 / dz - 0.5)) * dz;
+      };
+      // Corta el pulso hacia el fantoma de hilos en fundamental. En THI conserva la penalización de banda.
+      expect(fwhm110(m)).toBeLessThan(fwhm110(b) - 0.06);
+      expect(fwhm110(m)).toBeGreaterThan(0.6);
+      expect(m.lateral.uBeam).toEqual(b.lateral.uBeam);
+      expect(m.trans.uAperture).toEqual(b.trans.uAperture);
+    }
+  });
 
   it('el cono y la penumbra de la emisión siguen a la apertura del foco y el pulso a la profundidad de cada fila', () => {
     for (const harmonic of [false, true]) {

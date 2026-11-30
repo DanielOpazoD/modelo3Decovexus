@@ -1604,7 +1604,12 @@ for (const abdomen of ['legacy', 'atlas'] as const)
       const x = await span();
       return x > 7 || `${x.toFixed(2)} s en la franja`;
     });
-    await page.keyboard.press(' ');
+    if (abdomen === 'atlas') {
+      const measure = page.getByRole('button', { name: 'Congelar y medir VCI', exact: true });
+      await measure.focus();
+      await page.keyboard.press('Space');
+      await expect(page.getByRole('tab', { name: 'Medir' })).toHaveAttribute('aria-selected', 'true');
+    } else await page.keyboard.press(' ');
     await withinFrames(
       page,
       2,
@@ -1752,8 +1757,10 @@ for (const abdomen of ['legacy', 'atlas'] as const)
     expect(Math.abs(ciBand - band.truth.ci), tag).toBeLessThanOrEqual(5);
     // los calibres de la pestaña Medir sobre la franja congelada: de borde a borde de la envolvente en la columna más ancha
     // y en la más estrecha, con clics enteros accesibles al alumno. Su incertidumbre de resolución es visible.
-    await page.getByRole('tab', { name: 'Medir' }).click();
-    await page.getByRole('button', { name: 'VCI modo M', exact: true }).click();
+    if (abdomen === 'legacy') {
+      await page.getByRole('tab', { name: 'Medir' }).click();
+      await page.getByRole('button', { name: 'VCI modo M', exact: true }).click();
+    }
     const box = (await page.locator('#mmode').boundingBox())!;
     const clicked: number[] = [];
     const pixels: number[] = [];

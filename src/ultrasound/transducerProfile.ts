@@ -24,6 +24,8 @@ export interface TransducerProfile {
   bmode: Pick<BeamParams, 'kTx' | 'txConeFraction' | 'fNumberTxMin' | 'fNumberRxMin'> & {
     apertureRxMaxMm: { fundamental: number; harmonic: number };
     echoBandwidth: { fundamental: number; harmonic: number };
+    /** σ fundamental del pulso axial corto que comparten M y su imagen de guía. */
+    mPulseSigma0Mm?: number;
   };
   /** Frecuencia efectiva a la que se atenúa la imagen B (la banda baja por atenuación), MHz. */
   bEffectiveMHz: number;
@@ -46,6 +48,8 @@ export const CONVEX_C35_PROFILE: TransducerProfile = {
     // recibe en su borde alto, más estrecho (el modo armónico pierde resolución axial en maniquí: van Wijk y Thijssen
     // 2002, Ultrasonics 40:585) [EXTRAPOLACIÓN PROPIA]
     echoBandwidth: { fundamental: 0.45, harmonic: 0.35 },
+    // Pulso corto en M. Aproximación conservadora a los hilos DTU de 120–140 mm en B fundamental. [EXTRAPOLACIÓN PROPIA]
+    mPulseSigma0Mm: 0.23,
     // Emisión Hann (beamModel.ts) [EXTRAPOLACIÓN PROPIA], con apertura limitada por la directividad.
     kTx: 2.0,
     txConeFraction: 0.5,
@@ -70,19 +74,27 @@ export const CONVEX_C35_PROFILE: TransducerProfile = {
  * de banda más estrecha, es más largo (`pulseSigmaMm`). El Doppler (color y PW) usa siempre `profile.beam`, sin
  * bajada: es de banda estrecha.
  */
-export function bmodeBeam(profile: TransducerProfile, bmode: { harmonic: boolean }): BeamParams {
-  const { echoBandwidth: bw, apertureRxMaxMm, ...apertures } = profile.bmode;
+export function bmodeBeam(profile: TransducerProfile, bmode: { harmonic: boolean }, shortPulse = false): BeamParams {
+  const { echoBandwidth: bw, apertureRxMaxMm, mPulseSigma0Mm, ...apertures } = profile.bmode;
+  const shortSigma = shortPulse ? mPulseSigma0Mm : undefined;
   const alpha = TISSUES[Tissue.Liver].alpha1;
   if (!bmode.harmonic) {
     const k = downshiftPerMm(bw.fundamental, profile.geometry.f0B / 1e6, alpha);
-    return { ...profile.beam, ...apertures, apertureRxMaxMm: apertureRxMaxMm.fundamental, downshiftRxPerMm: k, downshiftTxPerMm: k };
+    return {
+      ...profile.beam,
+      ...apertures,
+      axialSigma0Mm: shortSigma ?? profile.beam.axialSigma0Mm,
+      apertureRxMaxMm: apertureRxMaxMm.fundamental,
+      downshiftRxPerMm: k,
+      downshiftTxPerMm: k,
+    };
   }
   const k = downshiftPerMm(bw.harmonic, HARMONIC.rxMHz, alpha);
   return {
     ...harmonicBeam(profile.beam),
     ...apertures,
     apertureRxMaxMm: apertureRxMaxMm.harmonic,
-    axialSigma0Mm: pulseSigmaMm(bw.harmonic, bw.fundamental, HARMONIC.rxMHz),
+    axialSigma0Mm: pulseSigmaMm(bw.harmonic, bw.fundamental, HARMONIC.rxMHz, shortSigma),
     downshiftRxPerMm: k,
     downshiftTxPerMm: k / 2,
     // el armónico nace como p1²: fuera del foco su amplitud va como la intensidad de la emisión, no como su raíz

@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-30 sobre main `0d7cddc`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-11-30 sobre main `88a3b95`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `0d7cddc` el 2026-11-30 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `88a3b95` el 2026-11-30 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -88,7 +88,7 @@ no se repite rendimiento ni se presenta como una mejora visible del aspecto gene
 ## Ventanas
 
 La hepatorrenal de s0028 despeja ambos polos (466–467) y conserva el contacto pared–hígado y el arco renal al abanicar (473–474, 477). Las columnas separan las pirámides derechas (482). La esplenorrenal reduce la sombra (468) y permite adquirir el par izquierdo en Color y PW (486).
-Las tarjetas ajustan profundidad y foco en s0028 (488). Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484).
+Las tarjetas ajustan profundidad y foco en s0028 (488). Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484). El pulso corto de M reduce el halo y «Congelar y medir VCI» abre los calibres (494).
 En la portal subcostal se ve un antro poco distendido (478), la porta continua al recuperar su plano (480–481) y una arteria propia distinta del colédoco (479) que acelera tras la eyección (485). [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired) El selector sigue disponible con el torso 3D oculto. «Volver al inicio de esta ventana» restaura la pose del último acceso con los ajustes del operador. Color y PW rotulan sus escalas junto a la señal. La toma PW distingue latidos adquiridos de latidos utilizables y permite revisar, guardar o repetir desde la traza. En modo alumno la interpretación se abre al revisar el intento (492).
 
 ## Rejilla vascular nativa (decisión338)
@@ -115,6 +115,6 @@ En el M5 Max, el PW renal grave a ±80 cm/s pasó de 112 a 42 ms (455) y el prim
 
 El [ajuste DTU](../fidelity/independent-psf.md#recepción-profunda-en-fundamental-con-un-segundo-foco) usa F# mínimo 3,3, cuerda máxima de 30 mm en fundamental y 27 mm en armónica (decisiones 461 y 463).
 En el M5 Max con Metal, el bucle B armónico y compuesto dio 60 fps en las 360 lecturas de cada versión con sonda quieta en 30 estados.
-El temporizador de GPU dio una mediana de 4,43 → 4,35 ms por cuadro y p95 de 5,53 → 5,31 ms.
-Cuatro repeticiones por versión del abanico hepatorrenal dieron 59,86–60,02 → 59,85–59,92 fps y 72 lecturas del HUD a 60 por versión.
+El temporizador de GPU dio una mediana de 4,43 → 4,35 ms por cuadro y p95 de 5,53 → 5,31 ms. Cuatro repeticiones por versión del abanico hepatorrenal dieron 59,86–60,02 → 59,85–59,92 fps y 72 lecturas del HUD a 60 por versión.
 En fundamental (463), hubo 60 fps en 288 lecturas quietas y 144 en movimiento por versión. Las medianas GPU fueron 4,40 → 4,20 y 4,97 → 5,02 ms.
+En modo M, 96 lecturas a 60 fps por versión en respiración profunda y abanico. Medianas GPU de 6,47 → 6,23 y 3,65 → 3,48 ms (494).

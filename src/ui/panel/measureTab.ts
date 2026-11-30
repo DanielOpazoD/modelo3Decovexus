@@ -286,6 +286,13 @@ export class MeasureTab {
     return this.#mPoints;
   }
 
+  /** Arma los calibres sobre la franja y, desde la barra, la congela en el mismo gesto. */
+  armM(freeze = false): void {
+    this.#mPoints = [];
+    this.#ctx.store.set(freeze ? { mode: 'M', tool: 'mmode', tab: 'medir', frozen: true } : { mode: 'M', tool: 'mmode' });
+    this.#renderCapture();
+  }
+
   /**
    * Un punto sobre la franja M con la herramienta «VCI modo M» (decisión 80). Cada calibre son dos puntos en el
    * mismo instante (una vertical: pared anterior y posterior); un calibre de menos de 1 mm (dos clics en el mismo
@@ -457,10 +464,7 @@ export class MeasureTab {
       this.#renderCapture();
       return;
     }
-    if (tool === 'mmode') {
-      this.#mPoints = [];
-      this.#ctx.store.set({ mode: 'M' });
-    }
+    if (tool === 'mmode') return this.armM();
     this.#ctx.store.set({ tool });
     this.#renderCapture();
   }
@@ -486,7 +490,7 @@ export class MeasureTab {
       tool === 'caliper'
         ? 'VCI: marca ambas paredes en el mismo cuadro, perpendicular al eje (o flechas e Intro en la imagen); el primer punto congela. Esc cancela.'
         : tool === 'mmode'
-          ? `Espacio congela. VCI M: paredes máx./mín. Calibre ${(this.#mPoints.length >> 1) + 1}/2, punto ${(this.#mPoints.length % 2) + 1}/2.`
+          ? `${this.#ctx.sim().frozen ? '' : 'Espacio congela. '}Marca ambas paredes en el tramo más ancho y el más estrecho del ciclo. Calibre ${(this.#mPoints.length >> 1) + 1}/2, punto ${(this.#mPoints.length % 2) + 1}/2.`
           : 'Puerta en el vaso: espera 4 latidos estables y pulsa «Capturar». Se mide el espectro adquirido.',
     );
     const r = row(this.#captureCard);
