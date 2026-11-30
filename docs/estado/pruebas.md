@@ -1,19 +1,19 @@
 # Estado vigente: pruebas
 
-Actualizado: 2026-11-29 sobre main `2270d31`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
+Actualizado: 2026-11-30 sobre main `0d7cddc`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
 estrategia está en `docs/TESTING.md`; el procedimiento de aceptación y fusión, en `CONTRIBUTING.md`.
 
 ## Capas
 
 <!-- capas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `2270d31` el 2026-11-29 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `0d7cddc` el 2026-11-30 con `tools/docs/estado.ts`.
 
 | Capa                                    |  Cuántas | Dónde                                   |
 | --------------------------------------- | -------: | --------------------------------------- |
-| Archivos vitest (rápidos + lentos)      |      372 | `src/**/*.test.ts`                      |
+| Archivos vitest (rápidos + lentos)      |      373 | `src/**/*.test.ts`                      |
 | De ellos, lentos (`// @tier slow`)      |       40 | `npm run test:slow`, `check`, CI        |
-| Especificaciones e2e / llamadas `test(` | 93 / 157 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
+| Especificaciones e2e / llamadas `test(` | 94 / 159 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
 | Contratos Python                        |       20 | `tools/anatomy/*_test.py` (local)       |
 
 <!-- fin de capas -->
@@ -41,7 +41,8 @@ de la puerta (decisión 459). El [banco pareado portal](../fidelity/PORTAL_ACQUI
 El [banco de hilos DTU](../fidelity/independent-psf.md#banco-por-sector-y-profundidad) compara 129 emisiones de RF de un
 fantoma físico con la ley del haz B por profundidad y ángulo (decisión 460).
 La e2e de recuperación renal del visor comparado congela el historial a 29,4 s y comprueba aliasing a ±20 y
-recuperación a ±80 cm/s en los mismos latidos.
+recuperación a ±80 cm/s en los mismos latidos. La e2e de la consola verifica captura, calibradores y revisión ciega en s0028.
+`renalStasis.test.ts` contrasta las pausas manuales con el espectro, la resolución y la presencia de vena en la puerta (493).
 
 ## Tiempos
 

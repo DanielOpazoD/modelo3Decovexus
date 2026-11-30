@@ -46,10 +46,6 @@ body {
   grid-template-rows: 40px minmax(0, 1fr) 48px;
   grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--panel-w);
   height: 100%;
-  transition: grid-template-columns 0.25s ease;
-}
-.app.no-torso {
-  grid-template-columns: 0 minmax(0, 1fr) var(--panel-w);
 }
 @media (max-width: 1200px) {
   .app {
@@ -270,11 +266,12 @@ button.secondary {
   overflow: hidden;
   position: relative;
 }
-/* Al ocultar el torso la columna mide 0: el carril sigue en la rejilla (no `display:none`,
-   que sacaría al centro y la consola de sus columnas) y solo deja de pintarse. */
-.app.no-torso .left {
-  visibility: hidden;
-  border-right: none;
+.window-select {
+  display: none;
+}
+.window-home {
+  margin: 4px 8px 8px;
+  text-align: center;
 }
 .rail-block {
   display: flex;
@@ -659,7 +656,78 @@ button.secondary {
 }
 .app.pw-on .traces {
   grid-template-columns: minmax(0, 1fr) 52px;
-  grid-template-rows: 40px var(--spectrum-h);
+  grid-template-rows: auto 40px var(--spectrum-h);
+}
+.pw-actions {
+  grid-column: 1 / -1;
+  --panel: #14212a;
+  --panel-2: #1e303c;
+  --panel-3: #284252;
+  --faint: #a4b4c4;
+  --accent: #84d8f3;
+  --accent-ink: #092833;
+  --accent-soft: #244555;
+  padding: 5px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.pw-instructions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pw-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding-top: 3px;
+}
+.pw-controls button {
+  min-height: 32px;
+}
+#pw-progress,
+#pw-review-status {
+  font-size: 12px;
+}
+#pw-progress {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#pw-review-status {
+  font-weight: 600;
+}
+#pw-review-status[data-rejected] {
+  color: #ffd29a;
+}
+#pw-manual {
+  margin-top: 4px;
+  padding-top: 3px;
+  border-top: 1px solid var(--border);
+}
+#pw-manual .small,
+#pw-manual-value {
+  font-size: 12px;
+}
+#pw-manual-value {
+  display: block;
+  color: var(--accent);
+}
+.spectrum[tabindex] {
+  cursor: crosshair;
+  touch-action: none;
+}
+#pw-review-status {
+  display: block;
+  margin-top: 3px;
+}
+#doppler-change:empty {
+  display: none;
+}
+.app:not(.pw-on) .traces:has(.pw-actions:not([hidden])) {
+  grid-template-rows: auto 40px;
 }
 .app.m-on .traces {
   grid-template-rows: 40px var(--mmode-h);
@@ -1259,7 +1327,7 @@ button.mode.active {
 }
 .pw-scale {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 3;
 }
 
 .venous-spectrum {
@@ -1340,8 +1408,7 @@ button.mode.active {
 /* En pantallas estrechas el examen fluye verticalmente: imagen, modos, mandos y anatomía.
    Cada región conserva sus nodos y lienzos; no se reduce la resolución de adquisición. */
 @media (max-width: 1000px) {
-  .app,
-  .app.no-torso {
+  .app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(5, auto);
     height: auto;
@@ -1369,6 +1436,9 @@ button.mode.active {
   }
   .topbar .field select {
     min-width: 0;
+  }
+  .topbar .window-select {
+    display: flex;
   }
   .topbar .spacer,
   .modebar .spacer {
@@ -1498,9 +1568,6 @@ button.mode.active {
     grid-row: 5;
     border-right: 0;
     overflow: visible;
-  }
-  .app.no-torso .left {
-    display: none;
   }
   .windows {
     max-height: none;

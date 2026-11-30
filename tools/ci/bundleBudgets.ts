@@ -74,7 +74,7 @@ export const BUDGETS: Array<[RegExp, number]> = [
   // bloquea el ahorro de 74,8 KiB para que no vuelva en silencio con una actualización o un consumidor nuevo.
   [/three.*\.js$/, 376 * KB],
   [/^(index|bootstrap)-.*\.js$/, 335 * KB],
-  [/\.css$/, 20 * KB],
+  [/\.css$/, 21 * KB],
   [/\.js$/, 120 * KB], // cualquier otro chunk
 ];
 // 30-09-2026: +4 KiB aprobados para corregir captura/presentación PW y añadir controles respiratorios.
@@ -98,6 +98,8 @@ export const BUDGETS: Array<[RegExp, number]> = [
 // 21,5 kB minificado (corrientes, uniones, casquetes, reentradas y conversiones de identidad). Medido 1044,0 KiB frente a
 // 1032,9 KiB de main d798952; límites por chunk conservados. Tras las revisiones (identidad del instante, perfil de la sección
 // actual, reentrada exacta, reglas de calidad de la PF portal), ≈ 22 kB y 1044,9 KiB.
-export const TOTAL_JS_BUDGET = 1045 * KB;
+// 30-11-2026: +18 KiB de JS compartido y +1 KiB de CSS para la captura junto al espectro y los
+// calibradores PW bajo demanda (decisión 493). Se conserva la diferencia de 75 KiB entre personas.
+export const TOTAL_JS_BUDGET = 1063 * KB;
 /** Identifica los ganchos para el informe; todos los chunks y Workers cuentan en el total. */
 export const TEST_ONLY = /^testHooks-.*\.js$/;

@@ -196,6 +196,10 @@ export class ControlPanel implements PanelContext {
     return this.#measure.captureOverlay;
   }
 
+  get measurements(): MeasureTab {
+    return this.#measure;
+  }
+
   /** Modo M (decisión 80): calibres a la vista en la franja y un punto nuevo sobre ella. */
   get mMarks(): readonly MMark[] {
     return this.#measure.mMarks;

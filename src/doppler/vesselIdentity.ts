@@ -95,6 +95,26 @@ export function portalGateDropout(track: readonly GateVesselSample[], t0: number
   return gateDropout(track, 'portal', t0, t1, windowSeconds, 0.5 * peak);
 }
 
+/** La pausa sólo es interpretable si la vena siguió en el volumen de muestra durante el latido. */
+export function renalGatePresent(track: readonly GateVesselSample[], t0: number, t1: number, windowSeconds: number): boolean {
+  let first = Infinity;
+  let last = -Infinity;
+  let peak = 0;
+  for (const s of track) {
+    if (s.t < t0 || s.t > t1) continue;
+    if (last !== -Infinity && s.t - last > windowSeconds) return false;
+    first = Math.min(first, s.t);
+    last = Math.max(last, s.t);
+    peak = Math.max(peak, systemBlood(s, 'interlobarVein'));
+  }
+  return (
+    first - t0 <= windowSeconds &&
+    t1 - last <= windowSeconds &&
+    peak >= MIN_MEAN_BLOOD &&
+    !gateDropout(track, 'interlobarVein', t0, t1, windowSeconds, Math.max(MIN_MEAN_BLOOD, 0.5 * peak))
+  );
+}
+
 /**
  * El reparto de la sangre portal entre el tronco y sus ramas cambia durante la captura (decisión 294): la puerta sobre la bifurcación que
  * se mueve con la respiración pasa de un vaso a otro, y la envolvente salta entre sus velocidades sin que cambie el flujo. Rango entre

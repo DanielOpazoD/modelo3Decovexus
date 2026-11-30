@@ -241,7 +241,7 @@ function centerBox(e: EquipmentSettings, theta: number, r: number): EquipmentSet
   return { ...e, color: { ...e.color, theta0: theta - hw, theta1: theta + hw, r0: r - hr, r1: r + hr } };
 }
 
-type Listener = (next: EquipmentSettings, prev: EquipmentSettings) => void;
+type Listener = (next: EquipmentSettings, prev: EquipmentSettings, cmd: EquipmentCommand) => void;
 
 /**
  * Dueño del estado del equipo: sobrevive a los cambios de caso (el simulador nuevo recibe el
@@ -264,7 +264,7 @@ export class EquipmentController {
   dispatch(cmd: EquipmentCommand): void {
     const prev = this.current;
     this.current = reduceEquipment(prev, cmd, this.ctx);
-    for (const l of this.listeners) l(this.current, prev);
+    for (const l of this.listeners) l(this.current, prev, cmd);
   }
 
   subscribe(l: Listener): () => void {

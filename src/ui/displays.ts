@@ -6,6 +6,7 @@ import { colorMapRgb } from '../ultrasound/colorMap';
 import type { Simulator } from '../app/simulator';
 import { spectralDisplayOffsetDb, type SpectralColumn } from '../doppler/spectral';
 import { overlayOnSpectrum, spectrumRowOf, type CaptureOverlay } from './captureOverlay';
+import { drawCalipers, type CaliperLayer, type SpectrumAxes } from './spectralCalipers';
 import { cssScale, labelFont, wrapParts } from './canvasText';
 
 /**
@@ -200,6 +201,7 @@ export class SpectrogramView {
   #offCtx: CanvasRenderingContext2D;
   readonly #canvas: HTMLCanvasElement;
   #presentation = '';
+  axes: SpectrumAxes | null = null;
   constructor(canvas: HTMLCanvasElement) {
     this.#canvas = canvas;
     this.#off = document.createElement('canvas');
@@ -224,6 +226,7 @@ export class SpectrogramView {
     cursorT: number | null = null,
     capture: CaptureOverlay | null = null,
     baselineShift = sim.pw.baselineShift,
+    calipers: CaliperLayer | null = null,
   ): void {
     const ctx = this.#canvas.getContext('2d');
     if (!ctx) return;
@@ -243,6 +246,7 @@ export class SpectrogramView {
     const pxPerSec = W / secondsVisible;
     const k = cssScale(this.#canvas);
     if (!pw.enabled) {
+      this.axes = null;
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#6b7a88';
@@ -319,8 +323,15 @@ export class SpectrogramView {
     ctx.fillStyle = '#9aa7b4';
     ctx.font = labelFont(k);
     const nyq = sim.pwNyquistCms();
+    const axes = (this.axes ??= { start: 0, end: 0, prfHz: 0, nyquistCms: 0, baselineShift: 0, invert: false });
+    axes.end = this.#timeline.rightT;
+    axes.start = axes.end - secondsVisible;
+    axes.prfHz = pw.prfHz;
+    axes.nyquistCms = nyq;
+    axes.baselineShift = baselineShift;
+    axes.invert = pw.invert;
     const footer = [
-      `Nyquist ±${nyq.toFixed(0)} cm/s`,
+      `PW ±${nyq.toFixed(0)} cm/s`,
       `PRF ${pw.prfHz.toFixed(0)} Hz`,
       `WF ${pw.wallFilterHz.toFixed(0)} Hz`,
       `${pw.sweepMmS} mm/s`,
@@ -347,6 +358,7 @@ export class SpectrogramView {
         { baselineShift, invert: pw.invert },
         k,
       );
+    if (calipers) drawCalipers(ctx, axes, calipers, k);
     if (cursorT !== null) drawCursor(ctx, ecgX(cursorT, this.#timeline.rightT, secondsVisible, W), H, k);
   }
 }

@@ -13181,3 +13181,17 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Interpolar los ocho nodos del pulmón y el corazón para la clasificación diafragmática y su normal hasta el espesor de 2,5 mm más un vóxel de margen.
 **Consecuencias.** El eco B usa la distancia y la normal del mismo campo que TypeScript. Se conservan los recursos del TAC y la banda de precisión de las demás consultas.
 **Verificación.** En Metal, el error máximo de norma pasa de 0,04859 a 0,00017 en la e2e original y a 0,00042 en el ciclo pareado intercostal y subxifoideo.
+
+## 492. La captura PW se revisa junto al espectro
+
+**Contexto.** Al ocultar el torso se perdían las ventanas. En tríplex, una sola escala se confundía con la de la otra señal. Capturar exigía cambiar de pestaña.
+**Decisión.** Separar el torso y las ventanas, recuperar la pose de la última ventana elegida y rotular escalas y ajustes automáticos. Congelar, medir y revisar sobre la misma adquisición.
+**Consecuencias.** El contador muestra latidos adquiridos en vivo y utilizables tras medir. Repetir inicia un tramo nuevo. Un intento rechazado conserva las medidas previas. En modo alumno, la interpretación se abre al revisar.
+**Verificación.** Porta s0028 en tríplex con manos y teclado, ajuste Color ±35 → ±20 cm/s con PW ±40 cm/s, guardado y rechazo durante el examen.
+
+## 493. Los calibradores PW permiten medir pausas venosas en el riñón
+
+**Contexto.** La traza adquirida permitía ver los picos y pausas, pero el usuario carecía de calibradores de velocidad y tiempo encima del espectro PW.
+**Decisión.** Marcar dos puntos en el raster y ofrecer RVSI manual en un R–R renal. Dividir la duración de las pausas marcadas por el R–R. Señal débil, escala insuficiente o salida de la vena de la puerta dejan el índice indeterminado. [Husain-Syed et al., figura 2](https://repub.eur.nl/pub/120371/Repub_120371_O-A.pdf)
+**Consecuencias.** Es una medida educativa adicional al grado. El código del editor se carga al abrir los calibradores. Los techos compartidos suben 18 KiB de JS y 1 KiB de CSS.
+**Verificación.** Coordenadas con base desplazada e inversión, marca falsa sobre flujo continuo, pausa observada, pérdida de puerta y flujo continuo de s0028 en navegador.

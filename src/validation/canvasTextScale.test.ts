@@ -148,11 +148,11 @@ describe('texto de los lienzos en píxeles CSS (misión, objetivo 6)', () => {
     });
 
   it('el pie del espectro cabe en una línea en escritorio y se parte en un móvil sin perder θ ni INV', () => {
-    const wide = drawAll(2).spectrum.filter((t) => t.text.startsWith('Nyquist'));
-    expect(wide.map((t) => t.text)).toEqual(['Nyquist ±31 cm/s · PRF 2000 Hz · WF 25 Hz · 50 mm/s · θ 60° · INV']);
+    const wide = drawAll(2).spectrum.filter((t) => t.text.startsWith('PW ±'));
+    expect(wide.map((t) => t.text)).toEqual(['PW ±31 cm/s · PRF 2000 Hz · WF 25 Hz · 50 mm/s · θ 60° · INV']);
     for (const width of [320, 260]) {
       const { all, spectrum } = drawAll(2, width);
-      const lines = spectrum.filter((t) => /Nyquist|PRF|WF|mm\/s|θ/.test(t.text));
+      const lines = spectrum.filter((t) => /PW ±|PRF|WF|mm\/s|θ/.test(t.text));
       expect(lines.length, `${width} px`).toBeGreaterThan(1);
       // las partes no se reordenan ni se pierden: de arriba abajo, apoyadas en el borde inferior
       expect(lines.map((t) => t.text).join(' · ')).toBe(wide[0].text);
