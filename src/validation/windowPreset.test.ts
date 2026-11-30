@@ -63,6 +63,7 @@ it.each([
 it.each([
   ['portal', 160, 100],
   ['portalSubcostal', 190, 100],
+  ['subxiphoid', 190, 85],
   ['hepatorenal', 165, 90],
   ['aortaSagittal', 240, 120],
 ] as const)('encuadra %s con espacio posterior al objetivo', (id, depthMm, focusMm) => {

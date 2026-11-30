@@ -7,7 +7,7 @@ import type { StartPoint } from './startPoints';
 
 // El objetivo y su contexto posterior deben caber al respirar y abanicar la sonda.
 const S0028_FRAMING: Record<StartPoint['id'], readonly [depthMm: number, focusMm: number, territory?: 'portal' | 'renal']> = {
-  subxiphoid: [200, 105],
+  subxiphoid: [190, 85],
   epigastric: [205, 115],
   flank: [205, 120],
   intercostal: [200, 125],

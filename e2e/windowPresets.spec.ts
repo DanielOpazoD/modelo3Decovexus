@@ -7,7 +7,7 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('200');
+  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('190');
   for (const caseId of ['normal-adult', 'severe-congestion']) {
     await page.selectOption('#case-select', caseId);
     await page.locator('[data-window="renal"]').click();
