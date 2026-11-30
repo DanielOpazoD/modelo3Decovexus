@@ -637,6 +637,9 @@ button.secondary {
 }
 .banner {
   top: 12px;
+}
+.banner,
+.contact-cue:not(:empty) {
   background: rgba(255, 200, 87, 0.9);
   color: #221;
   padding: 6px 12px;

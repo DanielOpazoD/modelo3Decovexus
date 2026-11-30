@@ -1,14 +1,26 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { STARTUP_PREFIX, type StartupEntry } from '../src/app/startupTrace';
 import { BOOT_MS, budget } from './support';
 import { comparisonState } from '../tools/fidelity/comparisonState';
 import { captureBMode } from '../tools/fidelity/captureBMode';
 
 test('compara imágenes registradas pese a distinto trabajo del receptor antes de adquirir', async ({ page }, info) => {
-  // Dos arranques y hasta 62 cuadros: misma historia de siete cuadros, sin trabajo de relleno innecesario. En SwiftShader
-  // el serial llega a 21 antes de registrar en el segundo arranque; 25 deja holgura sin rellenar de más (decisión 302).
+  // Congelar al terminar el segundo cuadro, desde la página, fija el arranque incluso si Playwright tarda en responder.
   budget(360_000, 2);
+  await page.addInitScript((prefix) => {
+    const debug = console.debug.bind(console);
+    console.debug = (...args: unknown[]) => {
+      debug(...args);
+      const [message] = args;
+      if (typeof message !== 'string' || !message.startsWith(prefix)) return;
+      const entry = JSON.parse(message.slice(prefix.length)) as StartupEntry;
+      if (entry.stage !== 'frame:second') return;
+      console.debug = debug;
+      queueMicrotask(() => document.querySelector<HTMLButtonElement>('#freeze')!.click());
+    };
+  }, STARTUP_PREFIX);
   const results: {
     raw: ReturnType<typeof comparisonState>;
     registered: ReturnType<typeof comparisonState>;
@@ -23,8 +35,7 @@ test('compara imágenes registradas pese a distinto trabajo del receptor antes d
     });
     // La otra persona con su torso de referencia: desde el corte (decisión 340) la aplicación carga s0028 sin ?abdomen=.
     await page.goto('/?e2e=app&abdomen=atlas&reference=1');
-    await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) >= 2, undefined, { timeout: BOOT_MS });
-    // Congelar inmediatamente: esperar el HUD o clicar antes deja una fase dependiente de la velocidad de la GPU.
+    await page.waitForFunction(() => window.__vexusTest?.sim().frozen, undefined, { timeout: BOOT_MS });
     await page.evaluate(comparisonState, { phase: 'prepare' as const, targetSeconds: 5 });
     await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
     await page.evaluate((extra) => {

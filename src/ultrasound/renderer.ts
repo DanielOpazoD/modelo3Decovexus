@@ -1109,11 +1109,11 @@ export class UltrasoundRenderer {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.lines, 1, gl.RED, gl.FLOAT, this.couplingData);
   }
 
-  /** Acoplamiento medio del último cuadro (0–1), para la UI. */
-  meanCoupling(): number {
+  /** Acoplamiento medio del último cuadro (0–1), en el intervalo de líneas indicado. */
+  meanCoupling(start = 0, end = this.lines): number {
     let s = 0;
-    for (let i = 0; i < this.lines; i++) s += this.couplingData[i];
-    return s / this.lines;
+    for (let i = start; i < end; i++) s += this.couplingData[i];
+    return s / (end - start);
   }
 
   private ensureDisplayTargets(): void {
