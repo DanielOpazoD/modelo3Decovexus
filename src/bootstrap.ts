@@ -443,7 +443,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const changed = [];
       if (wasColor && on.color && color !== oldColor) changed.push(`Color ±${color} cm/s`);
       if (wasPw && on.pw && pw !== oldPw) changed.push(`PW ±${pw} cm/s`);
-      showDopplerChange(changed.length ? `Ajuste automático al cambiar de modo · ${changed.join(' · ')}` : '');
+      showDopplerChange(changed.length ? `Ajuste automático · ${changed.join(' · ')}` : '');
     }
     // 2D apaga todo; Color y PW alternan su función y conservan la otra (tríplex, decisión 66); M, el modo M (80)
     modeButtons.B.addEventListener('click', () => store.set({ mode: 'B', tab: tabAfterMode('B', store.get().tab) }));

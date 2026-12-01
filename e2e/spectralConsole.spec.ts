@@ -5,8 +5,8 @@ checkAfterEach();
 
 async function acquired(page: Page) {
   await withinSimSeconds(page, 8, 'cuatro latidos después de colocar la puerta', async () => {
-    const status = await page.locator('#pw-progress').innerText();
-    return status === '4 de 4 latidos adquiridos' || status;
+    const status = await page.locator('#pw-progress').textContent();
+    return status === '4 de 4 latidos adquiridos' || (status ?? 'sin adquisición');
   });
 }
 
@@ -23,7 +23,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   const sector = page.locator('#gl');
   const colorHeight = (await sector.boundingBox())!.height;
   await page.locator('#mode-pw').click();
-  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático al cambiar de modo · Color ±20 cm/s');
+  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±20 cm/s');
   await expect(page.locator('#ctx-chip')).toContainText('Color ±20 cm/s · PW ±40 cm/s · Puerta');
   await expect(page.locator('#pw-placement')).toBeVisible();
   expect((await sector.boundingBox())!.height).toBeGreaterThanOrEqual(0.75 * colorHeight);
@@ -120,6 +120,7 @@ test.describe('PW en pantalla táctil', () => {
       const value = await quality.innerText();
       return value === '4 de 4 latidos utilizables' || value;
     });
+    await expect(page.locator('#pw-progress')).toBeHidden();
     await page.getByRole('button', { name: 'Congelar y medir', exact: true }).tap();
     await expect(page.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
     await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeVisible();

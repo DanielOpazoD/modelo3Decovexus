@@ -61,7 +61,7 @@ const BUDGET_DECISION: ReadonlyArray<[RegExp, number | null]> = [
   [/^annotation-capacity/, 320],
   [/^candidate-manifest/, 321],
   [/^three/, 307],
-  [/\.css$/, 504],
+  [/\.css$/, 505],
 ];
 
 export interface Ceiling {
