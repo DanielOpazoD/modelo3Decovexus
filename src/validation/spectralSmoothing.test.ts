@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { captureColumns, WALL_SETTLE_S } from '../doppler/capture';
-import { smoothSpectrum } from '../doppler/spectralMeasure';
-import type { SpectralColumn } from '../doppler/spectral';
+import { smoothSpectrum, type SpectrumAnalysisCache } from '../doppler/spectralMeasure';
+import { captureNoiseFloorsDb, type SpectralColumn } from '../doppler/spectral';
 
 const column = (t: number, db: number, prfHz = 2000, n = 128): SpectralColumn => ({
   t,
@@ -53,6 +53,25 @@ describe('promedio espectral en coordenadas físicas compatibles', () => {
     const fresh = column(1, -60);
     expect(smoothSpectrum([old, fresh])[1].powerDb[90]).toBe(-60);
     expect(smoothSpectrum([])).toEqual([]);
+  });
+
+  it('reutiliza solo vecinos idénticos y da el mismo suavizado y ruido en ventanas desplazadas', () => {
+    const columns = Array.from({ length: 10 }, (_, i) => column(i * 0.008, -40 + i, i < 7 ? 2000 : 4000));
+    for (const [i, col] of columns.entries()) col.powerDb[69 + i] = 10;
+    const cache: SpectrumAnalysisCache = { smooth: new WeakMap(), noise: new WeakMap() };
+    const compare = (window: SpectralColumn[]) => {
+      const output = smoothSpectrum(window, cache.smooth);
+      const fresh = smoothSpectrum(window);
+      expect(output).toEqual(fresh);
+      expect(captureNoiseFloorsDb(output, cache.noise)).toEqual(captureNoiseFloorsDb(fresh));
+      return output;
+    };
+    const initial = compare(columns);
+    const shorter = compare(columns.slice(2, 8));
+    expect(shorter[0]).not.toBe(initial[2]); // perdió el vecino izquierdo
+    expect(shorter[1]).toBe(initial[3]);
+    expect(shorter[5]).not.toBe(initial[7]); // perdió el vecino derecho con su PRF
+    expect(compare(columns)[0]).toBe(initial[0]);
   });
 });
 

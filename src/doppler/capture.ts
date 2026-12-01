@@ -12,6 +12,7 @@ import {
   type ObservedHepatic,
   type ObservedPortal,
   type ObservedRenal,
+  type SpectrumAnalysisCache,
 } from './spectralMeasure';
 import {
   dominantGateSystem,
@@ -63,9 +64,10 @@ export function captureProtocolVessel<K extends ProtocolVessel>(
   tNow: number,
   display: PwPresentation,
   gateTrack: readonly GateVesselSample[],
+  spectrumCache?: SpectrumAnalysisCache,
 ): CaptureResult[K] | null {
   if (source.kind === 'waiting') return null;
-  const opts = { ...source.acquiredEquipment, ...display };
+  const opts = { ...source.acquiredEquipment, ...display, spectrumCache };
   const t0 = tNow - CAPTURE_SECONDS;
   const beats = rhythm.beatsBetween(t0, tNow).slice(-CAPTURE_BEATS);
   const columns = captureColumns(source.columns, t0);

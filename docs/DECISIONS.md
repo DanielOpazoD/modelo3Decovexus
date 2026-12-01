@@ -13270,6 +13270,6 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 
 **Contexto.** A 1280 × 720, pasar de Color a PW reducía el sector de 591 a 355 px. Una puerta en tejido podía completar cuatro latidos adquiridos y descubrir al congelar que ninguno era utilizable.
 **Opciones.** La franja compacta conserva espacio para apuntar. La calidad reutiliza el análisis de la captura, con actualización al completar cada latido.
-**Decisión.** `SpectralConsole` amplía la franja a petición o en pausa. Los botones de plano guardan la pose visible por caso y ventana durante la sesión. El acceso al preajuste es independiente.
-**Consecuencias.** Los techos autoimpuestos quedan en 1.167.360 B de JS para s0028 (+2 KiB) y 22.016 B de CSS (+512 B) para los controles y la retroalimentación.
-**Verificación.** En la porta, mismo punto en tejido y en la luz a 1280 × 720 y 390 × 844. Pruebas de Espacio e Intro, puerta estable al ampliar y retorno a la pose marcada en intercostal, incluida la presión.
+**Decisión.** `SpectralConsole` amplía la franja a petición o en pausa. El análisis reutiliza el suavizado cuando coinciden los vecinos y vuelve a estimar el piso de ruido por captura. Los botones guardan la pose visible por caso y ventana durante la sesión, con acceso propio al preajuste.
+**Consecuencias.** Los techos autoimpuestos quedan en 1.167.872 B de JS para s0028 (+2,5 KiB) y 22.016 B de CSS (+512 B).
+**Verificación.** En la porta, mismo punto en tejido y en la luz a 1280 × 720 y 390 × 844. Suavizado y ruido iguales al recálculo, prueba de teclado y retorno a la pose intercostal con presión.

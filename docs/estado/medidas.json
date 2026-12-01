@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 280136
+   "actual": 280249
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 19662
+   "actual": 19976
   },
   {
    "what": "`query.js`",
@@ -409,15 +409,15 @@
    "unit": "B",
    "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1086006
+   "actual": 1086433
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1167360,
+   "limit": 1167872,
    "unit": "B",
    "decision": 504,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1167260
+   "actual": 1167687
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

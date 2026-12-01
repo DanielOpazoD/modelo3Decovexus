@@ -7,7 +7,7 @@ import type { MMark } from '../mModeView';
 import type { AppState, MeasureTool } from '../../app/store';
 import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { MeasurementQuality } from '../../doppler/measureQuality';
-import type { ObservedHepatic, ObservedPortal, ObservedRenal } from '../../doppler/spectralMeasure';
+import type { ObservedHepatic, ObservedPortal, ObservedRenal, SpectrumAnalysisCache } from '../../doppler/spectralMeasure';
 import type * as CaptureMeasurements from '../../doppler/capture';
 import type { PwAcquiredEquipment, PwPresentation } from '../../doppler/pwChain';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
@@ -79,6 +79,7 @@ function acquisitionStamp(sim: Simulator, image = false): AcquisitionStamp {
  */
 export class MeasureTab {
   #observations: typeof CaptureMeasurements | null = null;
+  #spectrumCache?: SpectrumAnalysisCache;
   #observationLoad: Promise<void> | null = null;
   #loadFailed = false;
   #captureCard!: HTMLElement;
@@ -579,7 +580,16 @@ export class MeasureTab {
     }
     const display = { angleCorrectionRad: sim.pw.angleCorrection, invert: sim.pw.invert };
     const acquired = end < sim.physiology.clock.t ? { ...source, columns: source.columns.filter(({ t }) => t <= end) } : source;
-    const observation = this.#observations.captureProtocolVessel(kind, acquired, sim.physiology.rhythm, end, display, sim.gateTrack);
+    this.#spectrumCache ??= { smooth: new WeakMap(), noise: new WeakMap() };
+    const observation = this.#observations.captureProtocolVessel(
+      kind,
+      acquired,
+      sim.physiology.rhythm,
+      end,
+      display,
+      sim.gateTrack,
+      this.#spectrumCache,
+    );
     // sin un latido completo de señal nueva no hay captura: como la espera, conserva la medición guardada (decisión 292)
     if (!observation)
       return 'Adquiere señal nueva: aún no hay un latido completo. Espera 4 latidos con la puerta quieta; si está congelada, reanuda el PW.';
