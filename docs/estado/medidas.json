@@ -41,7 +41,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 26428
+   "actual": 22529
   },
   {
    "what": "`anatomyScene.js`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 277150
+   "actual": 280307
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -145,7 +145,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 27976
+   "actual": 27939
   },
   {
    "what": "`highPass.js`",
@@ -241,7 +241,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1631
+   "actual": 29518
   },
   {
    "what": "`runtime.js`",
@@ -249,7 +249,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 29518
+   "actual": 1631
   },
   {
    "what": "`series.js`",
@@ -289,7 +289,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 11656
+   "actual": 12205
   },
   {
    "what": "`structureIdentity.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68667
+   "actual": 68629
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1086976
+   "actual": 1086708
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 504,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1168282
+   "actual": 1168014
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

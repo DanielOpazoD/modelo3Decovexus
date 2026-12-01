@@ -1,3 +1,4 @@
+import { APERTURE_PATH_POLICY_GLSL } from '../anatomy/gpu/sceneUniforms';
 import { INTERFACES, Interface } from '../anatomy/interfaces';
 import { type BeamParams } from './beamModel';
 import { glslFloat } from './receiver';
@@ -230,9 +231,6 @@ export interface ApertureGeometry {
   /** El haz de la imagen en la refracción de las luces (decisión 86). */
   refraction: RefractionBeam;
 }
-
-/** La pleura reconstruida de s0028 distingue los trayectos de su apertura. */
-export const APERTURE_PATH_POLICY_GLSL = /* glsl */ `const bool AP_SEPARATE_PATHS=false;`;
 
 /**
  * La misma fórmula en GLSL para la pasada A (`FRAG_TRANSMISSION`): lee la atenuación ida y vuelta
