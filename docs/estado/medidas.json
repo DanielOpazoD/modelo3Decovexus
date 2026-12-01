@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "date": "2026-11-30",
- "main": "0870342",
+ "date": "2026-12-01",
+ "main": "26b8c8a",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 278181
+   "actual": 280320
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -157,11 +157,11 @@
   },
   {
    "what": "`index.css`",
-   "limit": 21504,
+   "limit": 21760,
    "unit": "B",
-   "decision": 493,
+   "decision": 505,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 21490
+   "actual": 21660
   },
   {
    "what": "`index.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 19662
+   "actual": 19976
   },
   {
    "what": "`query.js`",
@@ -409,15 +409,15 @@
    "unit": "B",
    "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1084051
+   "actual": 1086504
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1165312,
+   "limit": 1167872,
    "unit": "B",
-   "decision": 493,
+   "decision": 504,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1165305
+   "actual": 1167758
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -659,7 +659,7 @@
   "vitestFiles": 373,
   "slowFiles": 40,
   "e2eSpecs": 94,
-  "e2eTestCalls": 162,
+  "e2eTestCalls": 164,
   "e2eShards": 12,
   "pythonContracts": 20
  }

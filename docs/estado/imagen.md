@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-11-30 sobre main `0870342`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-12-01 sobre main `26b8c8a`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `0870342` el 2026-11-30 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `26b8c8a` el 2026-12-01 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -78,18 +78,18 @@ Valores exactos y márgenes de todos los techos: `docs/estado/presupuestos.md`.
 
 ## Corrección manual de interpolación axial (334)
 
-En la rama de trabajo, G conserva la interpolación lateral de RM y mezcla amplitudes en profundidad.
-Corrige el oscurecimiento axial espurio; no cambia la recepción ni resuelve la textura alargada del tejido.
-Las siete E2E Metal de RM pasan. La no-regresión estricta por estado no pasa en seis de ocho estados
-(mayor mediana +0,4325 %, p95 +0,5577 %). El usuario acepta ese coste conocido para integrar
-la corrección, condicionado a check y CI del commit final. La puerta original sigue fallida;
-no se repite rendimiento ni se presenta como una mejora visible del aspecto general.
+G conserva la recepción y la interpolación lateral de RM. Mezcla amplitudes en profundidad para corregir el oscurecimiento axial espurio. La textura sigue alargada.
+Pasaron siete E2E de RM en Metal. La no regresión estricta falló en seis de ocho estados (máximos de +0,4325 % de mediana y +0,5577 % de p95).
+El usuario aceptó ese coste condicionado a check y CI del commit final. La decisión 334 conserva la evidencia de la puerta original.
 
 ## Ventanas
 
 La hepatorrenal de s0028 despeja ambos polos (466–467) y conserva el contacto pared–hígado y el arco renal al abanicar (473–474, 477). Las columnas separan las pirámides derechas (482). En vivo, el aviso de apoyo indica el lado de la pantalla según las líneas adquiridas (501). La esplenorrenal reduce la sombra (468) y permite adquirir el par izquierdo en Color y PW (486).
 Las tarjetas ajustan profundidad y foco en s0028 (488). Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El ensayo intercostal conserva la sombra costal al apoyar y reapoyar, y verifica el aviso al perder contacto (503). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484). El pulso corto de M reduce el halo y «Congelar y medir VCI» abre los calibres (494).
 En la portal subcostal se ve un antro poco distendido (478), la porta continua al recuperar su plano (480–481) y una arteria propia distinta del colédoco (479) que acelera tras la eyección (485). [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired) El selector permite restaurar la pose y tiene su propia fila en móvil (500). La toma PW distingue latidos adquiridos de utilizables. En modo alumno la interpretación se abre al revisar el intento (492). El cine recupera la puerta PW y la línea M del cuadro. Pulsar el ECG congelado selecciona el cuadro más cercano (499).
+
+PW abre con una franja espectral compacta y muestra la calidad técnica al completar cada latido. Reutiliza el suavizado de las columnas que conservan sus vecinos. El espectro se amplía con el teclado o al congelar, en el mismo cuadro que los lienzos. «Marcar mi plano» guarda la pose visible durante la sesión por caso y ventana, junto al acceso al preajuste (504).
+El sector reserva el espacio para la imagen, los rótulos del equipo y los avisos técnicos. PW muestra un recuento a la vez (505).
 
 ## Rejilla vascular nativa (decisión338)
 

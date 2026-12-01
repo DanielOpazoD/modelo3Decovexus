@@ -74,7 +74,7 @@ export const BUDGETS: Array<[RegExp, number]> = [
   // bloquea el ahorro de 74,8 KiB para que no vuelva en silencio con una actualización o un consumidor nuevo.
   [/three.*\.js$/, 376 * KB],
   [/^(index|bootstrap)-.*\.js$/, 335 * KB],
-  [/\.css$/, 21 * KB],
+  [/\.css$/, 21.25 * KB], // decisión 505: margen para los controles PW después de simplificar el sector
   [/\.js$/, 120 * KB], // cualquier otro chunk
 ];
 // 30-09-2026: +4 KiB aprobados para corregir captura/presentación PW y añadir controles respiratorios.

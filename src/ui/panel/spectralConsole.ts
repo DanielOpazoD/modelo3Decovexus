@@ -16,6 +16,8 @@ export class SpectralConsole {
   #scope: unknown[] = [];
   #after = -Infinity;
   #span: SpectralInterval | null = null;
+  #liveBeat = -Infinity;
+  #liveMessage: [text: string, includesCount: boolean] | null = null;
   #message = '';
   #editor: SpectralEditor | null = null;
   #editorFailure = '';
@@ -23,7 +25,9 @@ export class SpectralConsole {
   #savedMarks: CaliperLayer | null = null;
   #target: HTMLSelectElement;
   #progress: HTMLElement;
+  #placement: HTMLOutputElement;
   #capture: HTMLButtonElement;
+  #expand: HTMLButtonElement;
   #save: HTMLButtonElement;
   #repeat: HTMLButtonElement;
   #review: HTMLButtonElement;
@@ -41,7 +45,9 @@ export class SpectralConsole {
   ) {
     this.#target = host.querySelector('#pw-target')!;
     this.#progress = host.querySelector('#pw-progress')!;
+    this.#placement = host.querySelector('#pw-placement')!;
     this.#capture = host.querySelector('#pw-freeze-measure')!;
+    this.#expand = host.querySelector('#pw-spectrum-size')!;
     this.#save = host.querySelector('#pw-save')!;
     this.#repeat = host.querySelector('#pw-repeat')!;
     this.#review = host.querySelector('#pw-review')!;
@@ -52,11 +58,16 @@ export class SpectralConsole {
       this.sync();
     };
     this.#capture.onclick = () => this.#inspect();
+    this.#expand.onclick = () => {
+      this.#expand.setAttribute('aria-pressed', String(this.#expand.getAttribute('aria-pressed') !== 'true'));
+      this.redraw();
+    };
     this.#manual.onclick = () => void this.#toggleEditor();
     this.#save.onclick = () => this.#storeCapture();
     this.#repeat.onclick = () => {
       this.#clear();
       this.#after = this.sim().physiology.clock.t;
+      this.#expand.setAttribute('aria-pressed', 'false');
       this.store.set({ frozen: false });
       this.redraw();
       this.#target.focus();
@@ -97,6 +108,32 @@ export class SpectralConsole {
     this.#editorFailure = '';
     this.#saved = false;
     this.#savedMarks = null;
+    this.#liveBeat = -Infinity;
+    this.#liveMessage = null;
+  }
+
+  #liveQuality(beat: number, end: number): void {
+    const kind = this.#target.value as ProtocolVessel | '';
+    if (!kind || beat === this.#liveBeat) return;
+    this.#liveBeat = beat;
+    const observed = this.measurements.observePw(kind, this.#after, end);
+    if (typeof observed === 'string') return;
+    const { quality } = observed.observation;
+    if (quality.issue === 'wrong-vessel' || quality.issue === 'renal-identity' || quality.renalArterialDominance) {
+      this.#liveMessage = ['Revisa la puerta y la señal', false];
+      return;
+    }
+    const hint =
+      quality.issue === 'no-signal'
+        ? 'Buscando señal en la puerta · '
+        : quality.issue === 'aliasing'
+          ? 'Revisa la escala PW · '
+          : quality.issue === 'wall-filter'
+            ? 'Revisa el filtro de pared · '
+            : quality.issue === 'intermittent' || quality.issue === 'inconsistent'
+              ? 'Señal variable · '
+              : '';
+    this.#liveMessage = [`${hint}${quality.validBeats} de ${quality.beats} latidos utilizables`, true];
   }
 
   sync(): void {
@@ -125,10 +162,17 @@ export class SpectralConsole {
     }
     const end = this.displayedTime();
     this.#span = pw.enabled && !this.#draft && !this.#saved ? s.pwChain.captureSpan(this.#after, end) : null;
-    const n = this.#span ? Math.min(CAPTURE_BEATS, s.physiology.rhythm.beatsBetween(...this.#span).length) : 0;
+    const beats = this.#span && s.physiology.rhythm.beatsBetween(...this.#span);
+    const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
+    if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end);
+    const live = !st.frozen && n ? this.#liveMessage : null;
+    const placement = live?.[0] ?? 'Coloca la puerta en la imagen.';
+    if (this.#placement.textContent !== placement) this.#placement.textContent = placement;
+    if (!pw.enabled && this.#expand.getAttribute('aria-pressed') === 'true') this.#expand.setAttribute('aria-pressed', 'false');
+    this.#placement.hidden = this.#expand.hidden = st.frozen;
     const progress = `${n} de ${CAPTURE_BEATS} latidos adquiridos`;
     if (this.#progress.textContent !== progress) this.#progress.textContent = progress;
-    this.#progress.hidden = !!this.#draft || this.#saved;
+    this.#progress.hidden = !!(this.#draft || this.#saved || live?.[1]);
     this.#capture.hidden = !!this.#draft || this.#saved;
     this.#capture.disabled = !pw.enabled || !this.#target.value || n === 0;
     this.#capture.textContent = st.frozen ? 'Medir espectro' : 'Congelar y medir';

@@ -269,9 +269,17 @@ button.secondary {
 .window-select {
   display: none;
 }
-.window-home {
+.window-bookmarks {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
   margin: 4px 8px 8px;
-  text-align: center;
+}
+.window-bookmarks button {
+  justify-content: center;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.2;
 }
 .rail-block {
   display: flex;
@@ -616,19 +624,6 @@ button.secondary {
   bottom: 8px;
   justify-items: end;
 }
-.disclaimer {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--muted);
-  background: rgba(0, 0, 0, 0.85);
-  padding: 0 8px;
-  border-radius: 4px;
-  pointer-events: none;
-  max-width: 55%;
-}
 .banner,
 .cine-bar {
   position: absolute;
@@ -661,6 +656,9 @@ button.secondary {
   grid-template-columns: minmax(0, 1fr) 52px;
   grid-template-rows: auto 40px var(--spectrum-h);
 }
+.app.pw-on:not(.frozen):not(:has(#pw-spectrum-size[aria-pressed='true'])) .traces {
+  --spectrum-h: clamp(56px, 8dvh, 72px);
+}
 .pw-actions {
   grid-column: 1 / -1;
   --panel: #14212a;
@@ -690,6 +688,10 @@ button.secondary {
 }
 .pw-controls button {
   min-height: 32px;
+}
+#pw-spectrum-size[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 #pw-progress,
 #pw-review-status {
@@ -741,7 +743,7 @@ button.secondary {
 .app:not(.m-on) #m-measure {
   display: none;
 }
-/* cine (decisión 80): deslizador bajo la imagen con la imagen congelada; el aviso y el HUD de abajo le dejan sitio */
+/* Cine (decisión 80): el HUD inferior deja sitio al deslizador con la imagen congelada. */
 .cine-bar {
   bottom: 8px;
   width: min(420px, 60%);
@@ -761,7 +763,6 @@ button.secondary {
   min-width: 56px;
   text-align: right;
 }
-.app.frozen .disclaimer,
 .app.frozen .hud-br {
   bottom: 52px;
 }
@@ -1447,6 +1448,15 @@ button.mode.active {
   .topbar .window-select {
     display: flex;
   }
+  .topbar .window-bookmarks {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .window-bookmarks button {
+    height: auto;
+    min-height: 44px;
+    padding: 4px;
+  }
   .topbar .spacer,
   .modebar .spacer {
     display: none;
@@ -1458,7 +1468,7 @@ button.mode.active {
   .display-wrap {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     gap: 4px;
     height: clamp(400px, 70vw, 560px);
     padding: 8px;
@@ -1490,20 +1500,13 @@ button.mode.active {
     grid-row: 4;
     text-align: right;
   }
-  .disclaimer,
-  .app.frozen .disclaimer {
-    position: relative;
-    inset: auto;
-    grid-row: 5;
-    max-width: none;
-  }
   .app.frozen .hud-br {
     bottom: auto;
   }
   .cine-bar {
     position: relative;
     inset: auto;
-    grid-row: 6;
+    grid-row: 5;
     justify-self: center;
     transform: none;
     width: 100%;
@@ -1621,7 +1624,7 @@ button.mode.active {
   .topbar .chip {
     justify-self: end;
   }
-  .topbar .field {
+  .topbar :is(.field, .window-bookmarks) {
     grid-column: 1 / -1;
     margin: 0;
   }

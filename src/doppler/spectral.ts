@@ -383,6 +383,8 @@ export function noiseFloorDb(col: SpectralColumn): number {
   return arr[arr.length >> 1];
 }
 
+export type NoiseQuartiles = { median: number; p25: number };
+
 /**
  * Suelo de ruido de cada columna de una captura, robusto a un flujo ancho. La mediana de la columna
  * deja de ser ruido cuando la sangre ocupa más de la mitad de los bins: en el pico S de una vena
@@ -396,10 +398,14 @@ export function noiseFloorDb(col: SpectralColumn): number {
  * cambia con la ganancia. Antes el suelo se acotaba por el decil de la captura y un cambio de
  * ganancia a mitad de la captura dejaba pasar ruido puro como flujo (grado 3 con el visto bueno).
  */
-export function captureNoiseFloorsDb(columns: readonly SpectralColumn[]): number[] {
+export function captureNoiseFloorsDb(columns: readonly SpectralColumn[], cache?: WeakMap<SpectralColumn, NoiseQuartiles>): number[] {
   const stats = columns.map((c) => {
+    const saved = cache?.get(c);
+    if (saved) return saved;
     const arr = c.powerDb.slice().sort();
-    return { median: arr[arr.length >> 1], p25: arr[Math.floor((arr.length - 1) / 4)] };
+    const quartiles = { median: arr[arr.length >> 1], p25: arr[Math.floor((arr.length - 1) / 4)] };
+    cache?.set(c, quartiles);
+    return quartiles;
   });
   if (stats.length === 0) return [];
   const spreads = stats.map((x) => x.median - x.p25).sort((a, b) => a - b);

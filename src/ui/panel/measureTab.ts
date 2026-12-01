@@ -7,7 +7,7 @@ import type { MMark } from '../mModeView';
 import type { AppState, MeasureTool } from '../../app/store';
 import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { MeasurementQuality } from '../../doppler/measureQuality';
-import type { ObservedHepatic, ObservedPortal, ObservedRenal } from '../../doppler/spectralMeasure';
+import type { ObservedHepatic, ObservedPortal, ObservedRenal, SpectrumAnalysisCache } from '../../doppler/spectralMeasure';
 import type * as CaptureMeasurements from '../../doppler/capture';
 import type { PwAcquiredEquipment, PwPresentation } from '../../doppler/pwChain';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
@@ -79,6 +79,7 @@ function acquisitionStamp(sim: Simulator, image = false): AcquisitionStamp {
  */
 export class MeasureTab {
   #observations: typeof CaptureMeasurements | null = null;
+  #spectrumCache?: SpectrumAnalysisCache;
   #observationLoad: Promise<void> | null = null;
   #loadFailed = false;
   #captureCard!: HTMLElement;
@@ -568,7 +569,7 @@ export class MeasureTab {
     return this.#observations?.qualityText(quality) ?? 'No se pudo verificar la calidad de la toma.';
   }
 
-  preparePw(kind: ProtocolVessel, after = -Infinity, end = this.#ctx.sim().physiology.clock.t): PreparedPw | string {
+  observePw(kind: ProtocolVessel, after: number, end: number) {
     if (!this.#observations) return this.#loadFailed ? 'Medición no disponible. Recarga la aplicación.' : 'Preparando medición…';
     const sim = this.#ctx.sim();
     const source = sim.pwChain.readCapture(after);
@@ -578,12 +579,28 @@ export class MeasureTab {
         : 'Estabilizando señal nueva. Espera antes de capturar.';
     }
     const display = { angleCorrectionRad: sim.pw.angleCorrection, invert: sim.pw.invert };
-    const opts = { ...source.acquiredEquipment, ...display };
     const acquired = end < sim.physiology.clock.t ? { ...source, columns: source.columns.filter(({ t }) => t <= end) } : source;
-    const observation = this.#observations.captureProtocolVessel(kind, acquired, sim.physiology.rhythm, end, display, sim.gateTrack);
+    this.#spectrumCache ??= { smooth: new WeakMap(), noise: new WeakMap() };
+    const observation = this.#observations.captureProtocolVessel(
+      kind,
+      acquired,
+      sim.physiology.rhythm,
+      end,
+      display,
+      sim.gateTrack,
+      this.#spectrumCache,
+    );
     // sin un latido completo de señal nueva no hay captura: como la espera, conserva la medición guardada (decisión 292)
     if (!observation)
       return 'Adquiere señal nueva: aún no hay un latido completo. Espera 4 latidos con la puerta quieta; si está congelada, reanuda el PW.';
+    return { observation, source, display };
+  }
+
+  preparePw(kind: ProtocolVessel, after = -Infinity, end = this.#ctx.sim().physiology.clock.t): PreparedPw | string {
+    const observed = this.observePw(kind, after, end);
+    if (typeof observed === 'string') return observed;
+    const { observation, source, display } = observed;
+    const sim = this.#ctx.sim();
     const span = sim.pwChain.captureSpan(after, end);
     const beats = span
       ? sim.physiology.rhythm
@@ -603,7 +620,7 @@ export class MeasureTab {
         acquiredEquipment: source.acquiredEquipment,
         presentation: display,
       },
-      overlay: captureOverlay(observation, opts, source.acquiredEquipment.prfHz, source.revision),
+      overlay: captureOverlay(observation, { ...source.acquiredEquipment, ...display }, source.acquiredEquipment.prfHz, source.revision),
     };
   }
 

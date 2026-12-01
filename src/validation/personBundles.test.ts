@@ -67,10 +67,10 @@ describe('clausuras completas por persona', () => {
     expect(result.s0028.bytes).toBe(86);
     expect(result.totalJsBytes).toBe(106);
   });
-  it('sube 18 KiB las dos clausuras para la consola y conserva sus 75 KiB de diferencia (decisión 493)', () => {
+  it('fija el techo default de la decisión 493 y el techo s0028 de la decisión 504', () => {
     expect(DEFAULT_JS_BUDGET).toBe(1_088_512);
-    expect(S0028_JS_BUDGET).toBe(1_165_312);
-    expect(PERSON_JS_CEILING).toBe(1_165_312);
+    expect(S0028_JS_BUDGET).toBe(1_167_872);
+    expect(PERSON_JS_CEILING).toBe(1_167_872);
   });
   it.each(['default', 's0028'] as const)('acepta su techo y rechaza +1 B en %s', (person) => {
     const g = fixture();

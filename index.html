@@ -47,9 +47,6 @@
             class="contact-cue"
             style="position: absolute; top: 88px; inset-inline: 8px; width: max-content; pointer-events: none"
           ></output>
-          <div class="disclaimer">
-            Simulador educativo con pacientes sintéticos. No utilizar para diagnóstico ni toma de decisiones clínicas.
-          </div>
           <div id="cine-bar" class="cine-bar" hidden>
             <input type="range" id="cine" min="0" max="0" step="1" value="0" aria-label="Cuadro del cine (← →)" />
             <span id="cine-time" aria-hidden="true">0,00 s</span>
@@ -58,7 +55,7 @@
         <div class="traces">
           <div id="pw-actions" class="pw-actions" hidden>
             <div class="pw-instructions">
-              <span id="pw-placement">Coloca la puerta con un clic en la imagen.</span>
+              <output id="pw-placement">Coloca la puerta en la imagen.</output>
               <span id="doppler-change" role="status"></span>
             </div>
             <div id="pw-capture">
@@ -74,6 +71,16 @@
                 </label>
                 <span id="pw-progress"></span>
                 <button id="pw-freeze-measure" type="button" class="primary">Congelar y medir</button>
+                <button
+                  id="pw-spectrum-size"
+                  type="button"
+                  class="secondary"
+                  aria-controls="spectrum"
+                  aria-pressed="false"
+                  data-native-space
+                >
+                  Ampliar espectro
+                </button>
                 <button id="pw-manual-toggle" type="button" class="secondary" aria-controls="pw-manual" aria-expanded="false" hidden>
                   Calibradores PW
                 </button>
@@ -118,7 +125,9 @@
         </div>
         <span id="ctx-chip" class="ctx-chip"></span>
         <span class="spacer"></span>
-        <button id="m-measure" type="button" class="secondary" aria-controls="mmode" disabled>Congelar y medir VCI</button>
+        <button id="m-measure" type="button" class="secondary" aria-controls="mmode" data-native-space disabled>
+          Congelar y medir VCI
+        </button>
         <button id="freeze" class="secondary" title="Congelar la imagen (Espacio)" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
@@ -157,7 +166,13 @@
             <h2 class="rail-title" id="windows-title">Ventanas</h2>
           </div>
           <div id="start-points" class="windows" role="group" aria-labelledby="windows-title"></div>
-          <button id="window-home" class="secondary window-home">Volver al inicio de esta ventana</button>
+          <div id="window-bookmarks" class="window-bookmarks">
+            <button id="window-mark" type="button" class="secondary" data-native-space disabled>Marcar mi plano</button>
+            <button id="window-restore" type="button" class="secondary" data-native-space disabled>Volver a mi plano</button>
+            <button id="window-home" type="button" class="secondary" aria-label="Volver al inicio de esta ventana" data-native-space>
+              Inicio de ventana
+            </button>
+          </div>
         </section>
         <section id="nav-block" class="rail-block nav-block" aria-labelledby="nav-title">
           <div class="rail-head">

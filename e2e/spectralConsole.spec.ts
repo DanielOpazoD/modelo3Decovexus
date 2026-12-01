@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinSimSeconds } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds } from './support';
 
 checkAfterEach();
 
 async function acquired(page: Page) {
   await withinSimSeconds(page, 8, 'cuatro latidos después de colocar la puerta', async () => {
-    const status = await page.locator('#pw-progress').innerText();
-    return status === '4 de 4 latidos adquiridos' || status;
+    const status = await page.locator('#pw-progress').textContent();
+    return status === '4 de 4 latidos adquiridos' || (status ?? 'sin adquisición');
   });
 }
 
@@ -20,19 +20,44 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.getByRole('button', { name: 'Volver al inicio de esta ventana' })).toBeVisible();
   await page.locator('#mode-color').click();
   await expect(page.locator('#ctx-chip')).toHaveText('Color ±35 cm/s');
+  const sector = page.locator('#gl');
+  const colorHeight = (await sector.boundingBox())!.height;
   await page.locator('#mode-pw').click();
-  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático al cambiar de modo · Color ±20 cm/s');
+  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±20 cm/s');
   await expect(page.locator('#ctx-chip')).toContainText('Color ±20 cm/s · PW ±40 cm/s · Puerta');
   await expect(page.locator('#pw-placement')).toBeVisible();
+  expect((await sector.boundingBox())!.height).toBeGreaterThanOrEqual(0.75 * colorHeight);
+  const trace = page.locator('#spectrum');
+  const compactHeight = (await trace.boundingBox())!.height;
+  const gate = () =>
+    page.evaluate(() => {
+      const { theta, depthMm, gateMm } = window.__vexusTest!.sim().pw;
+      return { theta, depthMm, gateMm };
+    });
+  const placed = await gate();
+  const expand = page.getByRole('button', { name: 'Ampliar espectro', exact: true });
+  await expand.press('Enter');
+  await expect(expand).toHaveAttribute('aria-pressed', 'true');
+  await expect(expand).toBeFocused();
+  expect((await trace.boundingBox())!.height).toBeGreaterThan(compactHeight);
+  expect(await gate()).toEqual(placed);
+  await expand.press('Space');
+  await expect(expand).toHaveAttribute('aria-pressed', 'false');
+  expect(await gate()).toEqual(placed);
   await acquired(page);
   const tools = page.locator('#pw-capture');
   await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+  await withinFrames(page, 1, 'la presentación congelada abre el espectro', async () => {
+    const height = (await trace.boundingBox())!.height;
+    return height > compactHeight || `espectro compacto (${height} px)`;
+  });
+  expect((await trace.boundingBox())!.height).toBeGreaterThan(compactHeight);
+  await expect(page.locator('#pw-placement')).toBeHidden();
   await expect(tools.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
   const edit = tools.getByRole('button', { name: 'Calibradores PW', exact: true });
   await edit.click();
   await expect(edit).toHaveAttribute('aria-expanded', 'true');
-  const trace = page.locator('#spectrum');
   await trace.press('ArrowDown');
   await trace.press('Enter');
   await trace.press('ArrowRight');
@@ -60,6 +85,51 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'true');
   await expect(depth).toHaveValue('195');
   expect(errors).toEqual([]);
+});
+
+test.describe('PW en pantalla táctil', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('la calidad avisa de una puerta en tejido y se recupera al apuntar a la porta', async ({ page }) => {
+    budget(120_000);
+    const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+    await page.locator('#window-select').selectOption('portalSubcostal');
+    await windowAcquired(page, 'portalSubcostal');
+    await page.locator('#mode-color').tap();
+    await page.locator('#mode-pw').tap();
+    const sector = page.locator('#gl');
+    const placeGate = async (theta: number, depth: number) => {
+      await sector.scrollIntoViewIfNeeded();
+      const position = await page.evaluate(
+        ([theta, depth]) => {
+          const s = window.__vexusTest!.sim();
+          const canvas = s.renderer.gl.canvas as HTMLCanvasElement;
+          const { width, height } = canvas.getBoundingClientRect();
+          const p = s.renderer.beamToPixel(theta, depth, s.transducer);
+          return { x: (p.x * width) / canvas.width, y: (p.y * height) / canvas.height };
+        },
+        [theta, depth] as const,
+      );
+      await sector.tap({ position });
+    };
+    const quality = page.locator('#pw-placement');
+    await placeGate(Math.PI / 6, 125);
+    await withinSimSeconds(page, 4, 'la puerta en tejido avisa durante la adquisición', async () => {
+      const value = await quality.innerText();
+      return /Buscando señal en la puerta · 0 de [1-4] latidos utilizables/.test(value) || value;
+    });
+    await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
+    await placeGate(0, 90);
+    await withinSimSeconds(page, 8, 'la nueva puerta acumula cuatro latidos utilizables', async () => {
+      const value = await quality.innerText();
+      return value === '4 de 4 latidos utilizables' || value;
+    });
+    await expect(page.locator('#pw-progress')).toBeHidden();
+    await page.getByRole('button', { name: 'Congelar y medir', exact: true }).tap();
+    await expect(page.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
+    await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });
 
 test('consola PW renal: índice manual, cambio de latido y rechazo técnico', async ({ page }, info) => {

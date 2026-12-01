@@ -25,6 +25,7 @@ import {
   firstFlowBin,
   halfPlaneEnvelopeHz,
   MIRROR_MARGIN_DB,
+  type NoiseQuartiles,
   type SpectralColumn,
 } from './spectral';
 
@@ -142,6 +143,12 @@ export interface ObservedRenal {
   resolution: RenalSResolution | undefined;
 }
 
+/** Reutiliza columnas de una adquisición. Las muestras de potencia ya publicadas se leen como inmutables. */
+export interface SpectrumAnalysisCache {
+  smooth: WeakMap<SpectralColumn, { before: Float32Array; after: Float32Array; output: SpectralColumn }>;
+  noise: WeakMap<SpectralColumn, NoiseQuartiles>;
+}
+
 export interface MeasureOptions {
   f0Hz: number;
   angleCorrectionRad: number;
@@ -153,11 +160,12 @@ export interface MeasureOptions {
   wallFilterHz?: number;
   /** Ganancia espectral del equipo (dB): fija el ruido del receptor con el que la calidad reconoce el aliasing fuerte. */
   gainDb?: number;
+  spectrumCache?: SpectrumAnalysisCache;
 }
 
-function smoothedSpectrum(columns: readonly SpectralColumn[]) {
-  const smoothed = smoothSpectrum(columns);
-  return { columns: smoothed, noiseFloorsDb: captureNoiseFloorsDb(smoothed) };
+function smoothedSpectrum(columns: readonly SpectralColumn[], cache?: SpectrumAnalysisCache) {
+  const smoothed = smoothSpectrum(columns, cache?.smooth);
+  return { columns: smoothed, noiseFloorsDb: captureNoiseFloorsDb(smoothed, cache?.noise) };
 }
 
 type SmoothedSpectrum = ReturnType<typeof smoothedSpectrum>;
@@ -193,7 +201,7 @@ const qualityOf = (
  * de esta traza por ventana, así que un pico de ruido ya no decide S, D ni la PF.
  */
 export function observedTrace(columns: readonly SpectralColumn[], opts: MeasureOptions): ObservedTracePoint[] {
-  return traceFromSmoothedSpectrum(smoothedSpectrum(columns), opts);
+  return traceFromSmoothedSpectrum(smoothedSpectrum(columns, opts.spectrumCache), opts);
 }
 
 function traceFromSmoothedSpectrum({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: MeasureOptions): ObservedTracePoint[] {
@@ -220,14 +228,25 @@ const TRACE_MEDIAN_HALF = 2;
  * envolvente, como el promediado de visualización de un equipo. Solo combina columnas con
  * la misma PRF/resolución y ventanas FFT temporalmente solapadas. No toca la señal mostrada.
  */
-export function smoothSpectrum(columns: readonly SpectralColumn[]): SpectralColumn[] {
+export function smoothSpectrum(columns: readonly SpectralColumn[], cache?: SpectrumAnalysisCache['smooth']): SpectralColumn[] {
   const n = columns.length;
-  if (n === 0) return [];
-  const lin = columns.map((c) => Float64Array.from(c.powerDb, (db) => Math.pow(10, db / 10)));
+  const linear: Float64Array[] = [];
   return columns.map((c, i) => {
     const N = c.powerDb.length;
     const lo = i > 0 && contiguousSpectralColumns(columns[i - 1], c) ? i - 1 : i;
     const hi = i + 1 < n && contiguousSpectralColumns(c, columns[i + 1]) ? i + 1 : i;
+    // Guardar los búferes vecinos evita retener una cadena de claves al caducar columnas del historial.
+    const before = columns[lo].powerDb;
+    const after = columns[hi].powerDb;
+    const saved = cache?.get(c);
+    if (saved?.before === before && saved.after === after) return saved.output;
+    for (let ii = lo; ii <= hi; ii++) {
+      if (linear[ii]) continue;
+      const db = columns[ii].powerDb;
+      const power = new Float64Array(N);
+      for (let k = 0; k < N; k++) power[k] = Math.pow(10, db[k] / 10);
+      linear[ii] = power;
+    }
     const out = new Float32Array(N);
     for (let k = 0; k < N; k++) {
       let acc = 0;
@@ -236,13 +255,15 @@ export function smoothSpectrum(columns: readonly SpectralColumn[]): SpectralColu
         for (let dk = -1; dk <= 1; dk++) {
           const kk = k + dk;
           if (kk < 0 || kk >= N) continue;
-          acc += lin[ii][kk];
+          acc += linear[ii][kk];
           cnt++;
         }
       }
       out[k] = 10 * Math.log10(acc / cnt);
     }
-    return { t: c.t, prfHz: c.prfHz, powerDb: out };
+    const output = { t: c.t, prfHz: c.prfHz, powerDb: out };
+    cache?.set(c, { before, after, output });
+    return output;
   });
 }
 
@@ -310,7 +331,7 @@ export function acquiredBeats(columns: readonly SpectralColumn[], beats: Beat[])
 
 export function measureObservedHepatic(columns: readonly SpectralColumn[], beats: Beat[], opts: MeasureOptions): ObservedHepatic | null {
   beats = acquiredBeats(columns, beats);
-  const spectrum = smoothedSpectrum(columns);
+  const spectrum = smoothedSpectrum(columns, opts.spectrumCache);
   const trace = traceFromSmoothedSpectrum(spectrum, opts);
   if (trace.length < 10) return null;
   // Sentido anterógrado: signo mediano de la onda D (diástole temprana).
@@ -624,7 +645,7 @@ export function portalTrace(
   directionWindow?: readonly [number, number],
 ): { trace: ObservedTracePoint[]; anterogradeSign: 1 | -1 } {
   const margin = opts.thresholdMarginDb ?? 12;
-  const { columns: smoothed, noiseFloorsDb: floors } = smoothedSpectrum(columns);
+  const { columns: smoothed, noiseFloorsDb: floors } = smoothedSpectrum(columns, opts.spectrumCache);
   const inWindow = directionWindow ? columns.filter((c) => c.t >= directionWindow[0] && c.t <= directionWindow[1]) : columns;
   const energy = sideEnergyDb(inWindow, opts);
   // Semiplano de mayor energía (+ = hacia la sonda); no identifica la dirección anatómica.
@@ -726,8 +747,14 @@ export function measureObservedPortal(columns: readonly SpectralColumn[], beats:
   const present = new Set(trace.filter((p) => Number.isFinite(p.vScreen)).map((p) => p.t));
   // la calidad juzga lo mismo que se trazó: una columna vale si tiene traza (el clutter simétrico no es flujo). Sin ningún
   // latido trazable la captura se devuelve igual, con su motivo (con aliasing fuerte, «suba la escala»), no en blanco
-  const quality = qualityOf(smoothedSpectrum(columns.filter(inEffective)), effective, opts, 'both', undefined, undefined, (c) =>
-    present.has(c.t),
+  const quality = qualityOf(
+    smoothedSpectrum(columns.filter(inEffective), opts.spectrumCache),
+    effective,
+    opts,
+    'both',
+    undefined,
+    undefined,
+    (c) => present.has(c.t),
   );
   const pf = median(pfs);
   let lowerBound = false;
@@ -833,7 +860,7 @@ export function sideEnergyDb(columns: readonly SpectralColumn[], opts: MeasureOp
   const mirrorRatio = Math.pow(10, MIRROR_MARGIN_DB / 10);
   let pos = 1e-12;
   let neg = 1e-12;
-  const { columns: smoothed, noiseFloorsDb: floors } = smoothedSpectrum(columns);
+  const { columns: smoothed, noiseFloorsDb: floors } = smoothedSpectrum(columns, opts.spectrumCache);
   for (const [i, col] of smoothed.entries()) {
     const N = col.powerDb.length;
     const floor = floors[i];
@@ -900,7 +927,7 @@ export function renalSResolution(columns: readonly SpectralColumn[], opts: Measu
 
 export function measureObservedRenal(columns: readonly SpectralColumn[], beats: Beat[], opts: MeasureOptions): ObservedRenal | null {
   beats = acquiredBeats(columns, beats);
-  const spectrum = smoothedSpectrum(columns);
+  const spectrum = smoothedSpectrum(columns, opts.spectrumCache);
   const tr = observedSideTraces(spectrum, opts);
   if (tr.t.length < 10) return null;
   const at = (side: number[]) => tr.t.map((t, i) => ({ t, vScreen: side[i] }));

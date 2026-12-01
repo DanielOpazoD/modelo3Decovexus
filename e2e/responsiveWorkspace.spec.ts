@@ -24,7 +24,7 @@ async function layoutProblems(page: Page): Promise<string[]> {
       problems.push('los campos Caso y Ventana se pisan');
     }
     for (const element of document.querySelectorAll<HTMLElement>(
-      'button, input, select, .console-tabs, .windows, .modebar, .img-hud > div > span, .disclaimer, .cine-bar, .modebar-status, .field, .build-info',
+      'button, input, select, .console-tabs, .windows, .modebar, .img-hud > div > span, .cine-bar, .modebar-status, .field, .build-info',
     )) {
       const box = element.getBoundingClientRect();
       if (!element.getClientRects().length || getComputedStyle(element).visibility === 'hidden') continue;
@@ -87,23 +87,21 @@ async function textContrast(page: Page) {
         .map((v) => v / 255)
         .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
         .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-    return ['.brand', '#case-select', '.tab.active', '#mode-b', '.disclaimer', '#cine-time', '#hud-tl span', '#hud-tr span'].map(
-      (selector) => {
-        const element = document.querySelector<HTMLElement>(selector)!;
-        const ancestors: HTMLElement[] = [];
-        for (let node: HTMLElement | null = element; node; node = node.parentElement) ancestors.unshift(node);
-        let background = [255, 255, 255];
-        for (const node of ancestors) {
-          // El lienzo es un hermano bajo los avisos: el peor eco posible es blanco,
-          // aunque el fondo CSS del centro sea negro. No fingir contraste con ese negro.
-          if (node.id === 'sector-wrap') background = [255, 255, 255];
-          background = over(rgba(getComputedStyle(node).backgroundColor), background);
-        }
-        const color = over(rgba(getComputedStyle(element).color), background);
-        const [hi, lo] = [luminance(color), luminance(background)].sort((a, b) => b - a);
-        return { selector, contrast: (hi + 0.05) / (lo + 0.05), backgroundLuminance: luminance(background) };
-      },
-    );
+    return ['.brand', '#case-select', '.tab.active', '#mode-b', '#cine-time', '#hud-tl span', '#hud-tr span'].map((selector) => {
+      const element = document.querySelector<HTMLElement>(selector)!;
+      const ancestors: HTMLElement[] = [];
+      for (let node: HTMLElement | null = element; node; node = node.parentElement) ancestors.unshift(node);
+      let background = [255, 255, 255];
+      for (const node of ancestors) {
+        // El lienzo es un hermano bajo los avisos: el peor eco posible es blanco,
+        // aunque el fondo CSS del centro sea negro. No fingir contraste con ese negro.
+        if (node.id === 'sector-wrap') background = [255, 255, 255];
+        background = over(rgba(getComputedStyle(node).backgroundColor), background);
+      }
+      const color = over(rgba(getComputedStyle(element).color), background);
+      const [hi, lo] = [luminance(color), luminance(background)].sort((a, b) => b - a);
+      return { selector, contrast: (hi + 0.05) / (lo + 0.05), backgroundLuminance: luminance(background) };
+    });
   });
 }
 
@@ -137,10 +135,11 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
         expect(await acquired(page), 'redimensionar no cambia el reloj ni el cuadro adquirido').toEqual(frozen);
         const contrasts = await textContrast(page);
         for (const sample of contrasts) expect(sample.contrast, `${sample.selector}: WCAG AA texto normal`).toBeGreaterThanOrEqual(4.5);
-        // Superficie clara y texto oscuro en la consola; los avisos de la imagen siguen sobre negro.
+        // Consola clara, con los rótulos de adquisición y del cine sobre negro.
         expect(contrasts.find((s) => s.selector === '.brand')!.backgroundLuminance).toBeGreaterThan(0.8);
-        for (const selector of ['.disclaimer', '#cine-time'])
+        for (const selector of ['#hud-tl span', '#hud-tr span', '#cine-time'])
           expect(contrasts.find((s) => s.selector === selector)!.backgroundLuminance, selector).toBeLessThan(0.1);
+        await expect(page.locator('#sector-wrap')).not.toContainText(/pacientes sintéticos|no utilizar para diagnóstico/i);
         await expect(page.locator('.win-card')).toHaveCount(WINDOW_GROUPS.reduce((n, group) => n + group.windows.length, 0));
         const lastWindow = page.locator('.win-card').last();
         await lastWindow.focus();
@@ -156,7 +155,14 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
         const quickWindow = page.getByRole('combobox', { name: 'Ventana', exact: true });
         if (viewport.width <= 1000) {
           await expect(quickWindow).toBeFocused();
+          const mark = page.getByRole('button', { name: 'Marcar mi plano', exact: true });
+          const preset = page.getByRole('button', { name: 'Volver al inicio de esta ventana', exact: true });
+          await expect(mark).toBeEnabled();
           await quickWindow.press('Tab');
+          await expect(mark).toBeFocused();
+          await mark.press('Tab');
+          await expect(preset).toBeFocused();
+          await preset.press('Tab');
         } else await expect(quickWindow).toBeHidden();
         await expect(page.locator('#overlay')).toBeFocused();
         await page.locator('#overlay').press('Tab');
