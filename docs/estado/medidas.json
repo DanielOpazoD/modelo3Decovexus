@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-01",
- "main": "9c09606",
+ "main": "ab3ab5f",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -41,7 +41,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 22493
+   "actual": 22529
   },
   {
    "what": "`anatomyScene.js`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 280082
+   "actual": 280306
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 62583
+   "actual": 14410
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 62583
   },
   {
    "what": "`cutMapView.js`",
@@ -241,7 +241,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 29466
+   "actual": 29518
   },
   {
    "what": "`runtime.js`",
@@ -313,7 +313,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 485
+   "actual": 5731
   },
   {
    "what": "`surfaces.js`",
@@ -321,7 +321,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5731
+   "actual": 485
   },
   {
    "what": "`teacherTab.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68448
+   "actual": 68629
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -409,15 +409,15 @@
    "unit": "B",
    "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1086266
+   "actual": 1086707
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1167872,
+   "limit": 1168384,
    "unit": "B",
    "decision": 504,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1167520
+   "actual": 1168013
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

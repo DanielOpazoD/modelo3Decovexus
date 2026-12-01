@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-12-01 sobre main `9c09606`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-12-01 sobre main `ab3ab5f`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -23,7 +23,7 @@ La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara q
 | A0      | marcha de cada línea: primer impacto, espejo y cruce de la pleura                                               | 54, 61                |
 | A1      | segmentos de tejido de cada línea (camino de más en las luces)                                                  | 54, 86                |
 | A2      | prefijo de atenuación por línea, mirada 0 y dirigida, y Ψ̃ de la refracción                                      | 54, 58, 86            |
-| A       | transmisión con apertura (conos de emisión y recepción), refracción y especulares                               | 54, 88, 91            |
+| A       | transmisión con apertura por trayecto directo o reflejado (s0028), refracción y especulares                     | 54, 88, 91, 508       |
 | B       | campo complejo: clasificación, moteado anclado por tejido, ecos de interfaz, pleura y texturas                  | 55–57, 61, 62         |
 | C, D    | PSF axial con el ruido del receptor y lateral con lóbulos y reverberación, por mirada                           | 38, 76, 84, 89        |
 | K       | composición de las miradas válidas                                                                              | 58                    |
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `9c09606` el 2026-12-01 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `ab3ab5f` el 2026-12-01 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |

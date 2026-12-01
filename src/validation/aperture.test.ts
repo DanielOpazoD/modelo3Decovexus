@@ -48,6 +48,21 @@ const T = (line: number, r: number): number => apertureTransmission(GEOM, line, 
 const db = (x: number): number => 20 * Math.log10(Math.max(x, 1e-6));
 
 describe('penumbra de la apertura', () => {
+  it('pondera solo los rayos que vuelven por el mismo trayecto a cada lado del espejo', () => {
+    const boundary = 96;
+    const echo = (l: number) => (l < boundary ? 0.85 : 0.6);
+    const mirrorDepth = (l: number) => (l < boundary ? -1 : 44);
+    const obstacle = () => 25;
+    for (const line of [boundary - 1, boundary]) {
+      const compatible = (l: number) => (l < boundary === line < boundary ? echo(l) : 0);
+      const expected = apertureEcho(GEOM, line, 115, compatible, obstacle);
+      const actual = apertureEcho(GEOM, line, 115, echo, obstacle, mirrorDepth);
+      expect(actual.diffuse).toBeCloseTo(expected.diffuse, 12);
+      expect(actual.specular).toBeCloseTo(expected.specular, 12);
+      expect(apertureEcho(GEOM, line, 40, echo, obstacle, mirrorDepth)).toEqual(apertureEcho(GEOM, line, 40, echo, obstacle));
+    }
+  });
+
   it('sin obstáculo por encima es un solo rayo', () => {
     expect(
       apertureTransmission(
@@ -141,7 +156,7 @@ describe('penumbra de la apertura', () => {
       'vec3 w = f * vec3(apW(lo, lo + 1.0, hTx, hTx, 1.0), apW(lo, lo + 1.0, hRx, hRx, 0.0), apW(lo, lo + 1.0, hTx, hP, 1.0));',
     );
     expect(APERTURE_GLSL).toContain('sum += w * vec3(a + b, a + b, 2.0 * a * b);');
-    expect(APERTURE_GLSL).toContain('return apEcho(apCones(uPre0, line, k, halfTx, halfRx), r, spec);');
+    expect(APERTURE_GLSL).toContain('return apEcho(apCones(uPre0, line, k, halfTx, halfRx, r), r, spec);');
     expect(APERTURE_GLSL).not.toMatch(/AP_TAPS/);
   });
 
@@ -589,8 +604,9 @@ describe('penumbra y refuerzo de las miradas dirigidas (decisión 58)', () => {
   it('el GLSL dirigido es el cono de la pasada A con el prefijo dirigido y el radio R·cos θ', () => {
     // los conos son los de la mirada 0 (`apCones`, con su ventana de emisión, y `apEcho`, con la especular) sobre el prefijo
     // dirigido, a la distancia del camino
-    expect(STEERED_APERTURE_GLSL).toContain('return apEcho(apCones(uPreSteer, line, k, halfTx, halfRx), s, spec);');
-    expect(APERTURE_GLSL).toContain('float a = pow(10.0, -texelFetch(pre, ivec2(clamp(line + d, 0, last), k), 0).x / 40.0);');
+    expect(STEERED_APERTURE_GLSL).toContain('return apEcho(apCones(uPreSteer, line, k, halfTx, halfRx, s), s, spec);');
+    expect(APERTURE_GLSL).toContain('float a = apLeg(texelFetch(pre, ivec2(clamp(line + d, 0, last), k), 0), r, reflected);');
+    expect(APERTURE_GLSL).toContain('(path.w >= 0.0 && path.w < r) == reflected ? pow(10.0, -path.x / 40.0) : 0.0');
     expect(STEERED_APERTURE_GLSL).toContain('float maxHalf = (0.5 * max(uAperture.x, uAperture.y)) / (rc * dTheta);');
     expect(APERTURE_GLSL).toContain('float maxHalf = (0.5 * max(uAperture.x, uAperture.y)) / (uCurvR * dTheta);');
     expect(STEERED_APERTURE_GLSL).toContain('float halfRx = 0.5 * min(uAperture.y, s / uAperture.z) * shrink / spacing;');

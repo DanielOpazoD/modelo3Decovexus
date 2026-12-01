@@ -49,6 +49,8 @@ import { MAX_RIBS, SCENE_UNIFORMS_GLSL } from './sceneUniforms';
 import { TUBE_GAP_REACH_MM, TUBE_GRID_NEAR_BASE } from './tubeGrid';
 
 export const MAX_TUBES = SCENE_TUBE_CAPACITY;
+/** Constante de compilación de la escena para la pleura reconstruida de s0028. */
+export const APERTURE_PATH_POLICY_GLSL = /* glsl */ `const bool AP_SEPARATE_PATHS=false;`;
 /** 800 desde la red interlobar de s0028 (decisión 402): s0028 usaba 603 de 640. */
 export const MAX_NODES = 800;
 /** Texels de la cabecera de cada tubo (H0–H4; H4, la forma orgánica, desde la decisión 90). */

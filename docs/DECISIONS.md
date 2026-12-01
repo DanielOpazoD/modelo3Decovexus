@@ -13294,3 +13294,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** G guarda el gris B en alfa de la textura existente. El directo y el cine acumulan ese canal y presentan el color del cuadro seleccionado.
 **Consecuencias.** La caja sigue mostrando flujo y destellos adquiridos por el haz. La señal PW conserva su ventana, puerta y procedencia.
 **Verificación.** Cines pareados de s0028 en cuatro casos y siete ventanas. En vivo y en cine, mover la caja conserva persistencia B y retira el color de la posición anterior.
+
+## 508. La apertura recoge cada eco por su propio trayecto
+
+**Contexto.** En la intercostal de s0028, el brillo reflejado del hígado hacía un borde gris sobre la cava. El haz llegaba a la base pulmonar antes del vaso.
+**Opciones.** Estrechar la cava apenas movía el borde. Las poses con más cava acortaban la suprahepática en espiración. Aplicar la separación a la pleura analítica introdujo cinco costuras a incidencia rasante con SwiftShader.
+**Decisión.** En la pleura reconstruida de s0028, A integra los rayos que comparten el trayecto directo o reflejado de la línea central en emisión y recepción. Los demás conservan su peso en el denominador. La pleura analítica conserva su integración.
+**Consecuencias.** B central y compuesto usan la misma regla en s0028. El techo JS de s0028 sube 512 B, de 1.167.872 a 1.168.384 B, para especializar las dos miradas. [Espejo hepático en ecografía](https://pmc.ncbi.nlm.nih.gov/articles/PMC11531003/) · [Ventana transhepática, figura 2](https://pocusjournal.com/article/18823/).
+**Verificación.** Cono sintético a ambos lados del espejo, paridad entre TypeScript y WebGL y cines pareados con el mismo haz durante la respiración.

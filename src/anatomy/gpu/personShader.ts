@@ -6,6 +6,7 @@ import { GASTRIC_312, S0028_HEART } from '../people/s0028/cpu';
 import { S0028_DEPTH_TEXTURE_WIDTH } from '../people/s0028/depthTexture';
 import { S0028_READER_GLSL } from './s0028Solids.glsl';
 import { s0028WallShader } from './s0028Wall.glsl';
+import { APERTURE_PATH_POLICY_GLSL } from './anatomy.glsl';
 
 /**
  * Una fuente por persona: la de la persona por defecto, intacta, o la de s0028 con sus lectores P1 (atlas abdominal y
@@ -18,7 +19,9 @@ import { s0028WallShader } from './s0028Wall.glsl';
  * @twin eco-interfaz
  */
 export function personShader(source: string, selection: { person: 'current' } | { person: 's0028'; bundle: PersonDescriptors }): string {
-  if (selection.person === 'current' || !/vec2\s+abdominalAtlasValue\s*\(/.test(source)) return source;
+  if (selection.person === 'current') return source;
+  source = source.replace(APERTURE_PATH_POLICY_GLSL, APERTURE_PATH_POLICY_GLSL.replace('false', 'true'));
+  if (!/vec2\s+abdominalAtlasValue\s*\(/.test(source)) return source;
   const { fields, depth } = selection.bundle;
   const field = (name: string, asset: 'abdominal' | 'thoracic') => {
     const found = fields.find((f) => f.name === name);

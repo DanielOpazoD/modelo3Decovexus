@@ -91,10 +91,13 @@ it('los 40 programas, default y s0028, fuente y transformados, son los de la fot
 
 it('la foto distingue a la persona: los programas que clasifican difieren entre default y s0028, y el resto no', () => {
   // Con dientes: si la especialización de s0028 dejara de aplicarse (o se aplicara a todo), la foto anterior seguiría «pasando»
-  // tras una actualización a ciegas. Medido el 16-11-2026: 25 de los 40 programas llevan la anatomía de la persona.
+  // tras una actualización a ciegas. 25 programas llevan la anatomía y las dos miradas A especializan la apertura.
   const source = pinned.source as Hashes;
   const specialized = Object.values(source).filter((p) => p.default !== p.s0028).length;
-  expect(specialized).toBe(25);
+  expect(specialized).toBe(27);
+  for (const name of ['FRAG_TRANSMISSION', 'FRAG_TRANSMISSION_STEERED']) {
+    expect(source[name].s0028, name).not.toBe(source[name].default);
+  }
   expect(source.VERT.default).toBe(source.VERT.s0028);
 });
 

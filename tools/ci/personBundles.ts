@@ -32,7 +32,8 @@ export interface PersonBundleGraph {
 // piden el latido (410) y la ventana de la aorta (411) encima: 2,3 KiB medidos con las tres.
 // Decisión 487: +2 KiB para el ajuste automático de línea de base en PW y en la comparación venosa.
 // Decisión 504: +2,5 KiB en s0028 para la consola PW, la reutilización espectral y las poses marcadas.
-export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 77.5 * KB;
+// Decisión 508: +0,5 KiB en s0028 para separar la apertura de la pleura reconstruida conservando la analítica.
+export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 78 * KB;
 export const DEFAULT_JS_BUDGET = TOTAL_JS_BUDGET;
 export const S0028_JS_BUDGET = PERSON_JS_CEILING;
 
