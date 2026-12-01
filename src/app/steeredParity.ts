@@ -82,7 +82,7 @@ export function steeredTransmissionTwin(grid: SegmentGrid, ap: ApertureGeometry,
           const o = first(pre(m, k).sGas, pre(m, k).sBone);
           return o >= 0 ? o : Infinity;
         },
-        (m) => pre(m, k).sMirror,
+        grid.separateMirrorPaths ? (m) => pre(m, k).sMirror : undefined,
       );
       echoes.set(key, e);
     }
@@ -138,7 +138,7 @@ export function look0TransmissionTwin(grid: SegmentGrid, ap: ApertureGeometry, r
         (k + 0.5) * grid.stepMm,
         (m) => Math.pow(10, -db(m, k) / 40),
         obstacle,
-        (m) => grid.mirrorR[m],
+        grid.separateMirrorPaths ? (m) => grid.mirrorR[m] : undefined,
       );
       echoes.set(key, e);
     }

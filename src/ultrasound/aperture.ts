@@ -231,6 +231,9 @@ export interface ApertureGeometry {
   refraction: RefractionBeam;
 }
 
+/** La pleura reconstruida de s0028 distingue los trayectos de su apertura. */
+export const APERTURE_PATH_POLICY_GLSL = /* glsl */ `const bool AP_SEPARATE_PATHS=false;`;
+
 /**
  * La misma fórmula en GLSL para la pasada A (`FRAG_TRANSMISSION`): lee la atenuación ida y vuelta
  * de un rayo (uPre0.x, dB) y los primeros impactos por línea (uHits0: gas en .y, hueso en .z, en
@@ -238,6 +241,7 @@ export interface ApertureGeometry {
  * y de la difusa (la de la apertura) y, en `spec`, la de los ecos especulares (decisión 91).
  */
 export const APERTURE_GLSL = /* glsl */ `
+${APERTURE_PATH_POLICY_GLSL}
 const int AP_SEARCH = ${APERTURE_SEARCH_LINES};
 // ∫ de sin²(π·t/(2h)) de 0 a y: la ventana de Hann medida desde su borde, sin la cancelación de su primitiva donde casi no
 // pesa (en float32, hasta un 12 % de error en la última loncha de un cono)
@@ -251,7 +255,7 @@ float apW(float lo, float hi, float h, float c, float hann) {
 }
 // Los rayos que alcanzan otro punto conservan su peso en la apertura, pero no aportan eco aquí.
 float apLeg(vec4 path, float r, bool reflected) {
-  return (path.w >= 0.0 && path.w < r) == reflected ? pow(10.0, -path.x / 40.0) : 0.0;
+  return !AP_SEPARATE_PATHS || (path.w >= 0.0 && path.w < r) == reflected ? pow(10.0, -path.x / 40.0) : 0.0;
 }
 // Medias de la transmisión de ida (pre: el prefijo de la mirada, dB ida y vuelta en .x) sobre el cono de emisión (x, con su
 // ventana de Hann), el de recepción (y, uniforme) y los pares especulares (z: el rayo de emisión por u vuelve por −u, la

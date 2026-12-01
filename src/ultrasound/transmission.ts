@@ -362,6 +362,8 @@ export interface SegmentGrid {
   lines: number;
   rows: number;
   stepMm: number;
+  /** La pasada A distingue caminos directos y reflejados en la pleura de s0028. */
+  separateMirrorPaths?: boolean;
   /** A1 |.x|: dB ida y vuelta del segmento (MIRROR_DB en el del espejo). */
   db: Float64Array;
   /** A1 .x < 0: aire (el gel previo a la piel no cuenta). Hasta la decisión 86, en .y. */

@@ -2417,6 +2417,7 @@ export class UltrasoundRenderer {
       lines: W,
       rows: H,
       stepMm: depthMm / H,
+      separateMirrorPaths: this.currentScene.identity.person === 's0028',
       db: new Float64Array(n),
       air: new Uint8Array(n),
       excess: new Float64Array(n),

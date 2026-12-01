@@ -13298,7 +13298,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 ## 508. La apertura recoge cada eco por su propio trayecto
 
 **Contexto.** En la intercostal de s0028, el brillo reflejado del hígado hacía un borde gris sobre la cava. El haz llegaba a la base pulmonar antes del vaso.
-**Opciones.** Se descartó estrechar la cava, que apenas movió el borde ecográfico. Las poses que despejaban el tramo acortaban la suprahepática en espiración.
-**Decisión.** A integra los conos de emisión y recepción con los rayos que comparten el trayecto directo o reflejado de la línea central. Los otros rayos conservan su peso en la normalización y aportan cero al eco de ese trayecto.
-**Consecuencias.** El espejo y la sombra reflejan la apertura disponible. B central y compuesto usan la misma regla. [Espejo hepático en ecografía](https://pmc.ncbi.nlm.nih.gov/articles/PMC11531003/) · [Ventana transhepática, figura 2](https://pocusjournal.com/article/18823/).
+**Opciones.** Estrechar la cava apenas movía el borde. Las poses con más cava acortaban la suprahepática en espiración. Aplicar la separación a la pleura analítica introdujo cinco costuras a incidencia rasante con SwiftShader.
+**Decisión.** En la pleura reconstruida de s0028, A integra los rayos que comparten el trayecto directo o reflejado de la línea central en emisión y recepción. Los demás conservan su peso en el denominador. La pleura analítica conserva su integración.
+**Consecuencias.** B central y compuesto usan la misma regla en s0028. El techo JS de s0028 sube 512 B, de 1.167.872 a 1.168.384 B, para especializar las dos miradas. [Espejo hepático en ecografía](https://pmc.ncbi.nlm.nih.gov/articles/PMC11531003/) · [Ventana transhepática, figura 2](https://pocusjournal.com/article/18823/).
 **Verificación.** Cono sintético a ambos lados del espejo, paridad entre TypeScript y WebGL y cines pareados con el mismo haz durante la respiración.

@@ -23,7 +23,7 @@ La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara q
 | A0      | marcha de cada línea: primer impacto, espejo y cruce de la pleura                                               | 54, 61                |
 | A1      | segmentos de tejido de cada línea (camino de más en las luces)                                                  | 54, 86                |
 | A2      | prefijo de atenuación por línea, mirada 0 y dirigida, y Ψ̃ de la refracción                                      | 54, 58, 86            |
-| A       | transmisión con apertura por trayecto directo o reflejado, refracción y especulares                             | 54, 88, 91, 508       |
+| A       | transmisión con apertura por trayecto directo o reflejado (s0028), refracción y especulares                     | 54, 88, 91, 508       |
 | B       | campo complejo: clasificación, moteado anclado por tejido, ecos de interfaz, pleura y texturas                  | 55–57, 61, 62         |
 | C, D    | PSF axial con el ruido del receptor y lateral con lóbulos y reverberación, por mirada                           | 38, 76, 84, 89        |
 | K       | composición de las miradas válidas                                                                              | 58                    |
