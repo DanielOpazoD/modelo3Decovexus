@@ -61,7 +61,7 @@ const BUDGET_DECISION: ReadonlyArray<[RegExp, number | null]> = [
   [/^annotation-capacity/, 320],
   [/^candidate-manifest/, 321],
   [/^three/, 307],
-  [/\.css$/, 493],
+  [/\.css$/, 504],
 ];
 
 export interface Ceiling {
@@ -173,7 +173,7 @@ const PERSON_CEILINGS: Ceiling[] = [
     what: 'JS clausura s0028 (Workers y ganchos incluidos)',
     limit: S0028_JS_BUDGET,
     unit: 'B',
-    decision: 493,
+    decision: 504,
     source: 'tools/ci/personBundles.ts',
   },
 ];

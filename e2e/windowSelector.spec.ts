@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, windowAcquired, withinFrames } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds } from './support';
+
+checkAfterEach();
 
 test('el selector ofrece diez accesos en cuatro territorios y Enter abre la porta subcostal en 2D', async ({ page }, info) => {
   budget(120_000);
@@ -73,4 +75,64 @@ test('el selector ofrece diez accesos en cuatro territorios y Enter abre la port
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath('selector-portal-subcostal.png') });
   await info.attach('selector.json', { body: JSON.stringify(result, null, 2), contentType: 'application/json' });
+});
+
+test.describe('Ventanas en pantalla táctil', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('un plano marcado recupera la pose visible y queda asociado a su caso y ventana', async ({ page }) => {
+    budget(120_000);
+    const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+    const windows = page.locator('#window-select');
+    const cases = page.locator('#case-select');
+    const initialCase = await cases.inputValue();
+    const mark = page.getByRole('button', { name: 'Marcar mi plano', exact: true });
+    const restore = page.getByRole('button', { name: 'Volver a mi plano', exact: true });
+    const home = page.getByRole('button', { name: 'Volver al inicio de esta ventana', exact: true });
+    for (const control of [mark, restore, home]) await expect(page.locator('header').locator(control)).toBeInViewport();
+    await windows.selectOption('intercostal');
+    await windowAcquired(page, 'intercostal');
+    const pose = () => page.evaluate(() => window.__vexusTest!.sim().renderer.displayedAnatomy!.pose);
+    const preset = await pose();
+    await expect(restore).toBeDisabled();
+    const rock = page.getByRole('slider', { name: 'Basculación', exact: true });
+    for (let step = 0; step < 8; step++) await rock.press('ArrowLeft');
+    await page.getByRole('slider', { name: 'Presión', exact: true }).press('ArrowRight');
+    await withinSimSeconds(page, 1, 'la imagen muestra el ángulo y la presión modificados', async () => {
+      const acquired = await pose();
+      return (acquired.rock < preset.rock && acquired.lift < preset.lift) || JSON.stringify(acquired);
+    });
+    const marked = await pose();
+    await mark.tap();
+    await expect(restore).toBeEnabled();
+    await restore.focus();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(page.locator('#left-rail').locator(restore)).toBeVisible();
+    await expect(restore).toBeFocused();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('header').locator(restore)).toBeInViewport();
+    await expect(restore).toBeFocused();
+
+    await windows.selectOption('portalSubcostal');
+    await windowAcquired(page, 'portalSubcostal');
+    await expect(restore).toBeDisabled();
+    await windows.selectOption('intercostal');
+    await windowAcquired(page, 'intercostal');
+    expect(await pose()).toEqual(preset);
+    await restore.tap();
+    await withinSimSeconds(page, 3, 'la adquisición recupera los seis parámetros marcados', async () => {
+      const recovered = JSON.stringify(await pose());
+      return recovered === JSON.stringify(marked) || recovered;
+    });
+    await home.tap();
+    await windowAcquired(page, 'intercostal');
+    expect(await pose()).toEqual(preset);
+    await expect(restore).toBeEnabled();
+
+    await cases.selectOption('severe-congestion');
+    await expect(restore).toBeDisabled();
+    await cases.selectOption(initialCase);
+    await expect(restore).toBeEnabled();
+    expect(errors).toEqual([]);
+  });
 });

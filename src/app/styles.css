@@ -269,9 +269,17 @@ button.secondary {
 .window-select {
   display: none;
 }
-.window-home {
+.window-bookmarks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
   margin: 4px 8px 8px;
-  text-align: center;
+}
+.window-bookmarks button {
+  justify-content: center;
+}
+.left .window-home {
+  grid-column: 1 / -1;
 }
 .rail-block {
   display: flex;
@@ -661,6 +669,9 @@ button.secondary {
   grid-template-columns: minmax(0, 1fr) 52px;
   grid-template-rows: auto 40px var(--spectrum-h);
 }
+.app.pw-on:not(.frozen):not(:has(#pw-spectrum-size[aria-pressed='true'])) .traces {
+  --spectrum-h: clamp(56px, 8dvh, 72px);
+}
 .pw-actions {
   grid-column: 1 / -1;
   --panel: #14212a;
@@ -690,6 +701,10 @@ button.secondary {
 }
 .pw-controls button {
   min-height: 32px;
+}
+#pw-spectrum-size[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 #pw-progress,
 #pw-review-status {
@@ -1447,6 +1462,16 @@ button.mode.active {
   .topbar .window-select {
     display: flex;
   }
+  .topbar .window-bookmarks {
+    flex-basis: 100%;
+    grid-template-columns: 1fr 1fr 1fr;
+    margin: 0;
+  }
+  .window-bookmarks button {
+    height: auto;
+    min-height: 44px;
+    padding: 4px;
+  }
   .topbar .spacer,
   .modebar .spacer {
     display: none;
@@ -1621,7 +1646,7 @@ button.mode.active {
   .topbar .chip {
     justify-self: end;
   }
-  .topbar .field {
+  .topbar :is(.field, .window-bookmarks) {
     grid-column: 1 / -1;
     margin: 0;
   }

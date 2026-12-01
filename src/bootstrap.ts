@@ -19,6 +19,7 @@ import { windowPreset } from './app/windowPreset';
 import { CASES, CASE_IDS, isCaseId } from './cases';
 import { nyquistVelocityCms } from './core/units';
 import { NonFiniteStateError } from './physiology/engine';
+import type { ProbePose } from './probe/probe';
 import { translateProbe } from './probe/translation';
 import { Banner } from './ui/controllers/banner';
 import { bindCine } from './ui/controllers/cine';
@@ -220,7 +221,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       sim().requestPose(p);
     }
     // Carril izquierdo: accesos por territorio (la sonda se desliza hasta su punto de partida), ayuda y corte plegable
-    const windows = new StartPointCards($('start-points'), $<HTMLSelectElement>('window-select'), {
+    const windowSelect = $<HTMLSelectElement>('window-select');
+    const startPoints = $('start-points');
+    const windows = new StartPointCards(startPoints, windowSelect, {
       onPick: (sp) => {
         // La tarjeta pide una adquisición 2D nueva: sale de cine y cancela la medición pendiente.
         // Los gestos libres no pasan por esta ruta y conservan el modo.
@@ -229,17 +232,45 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         imageClick.cancelCaliper();
         applyWindowPreset(sp.id);
         probeAnimator.goTo(sp);
+        syncBookmarks();
       },
       getPose: () => sim().pose,
       getTorso: () => sim().scene.torso,
       animating: () => probeAnimator.active,
     });
-    $('window-home').addEventListener('click', () => {
+    const bookmarks = $('window-bookmarks');
+    const markPlane = $<HTMLButtonElement>('window-mark');
+    const restorePlane = $<HTMLButtonElement>('window-restore');
+    const planes = new Map<string, ProbePose>();
+    const planeKey = () => `${sim().patient.id}/${windows.home.id}`;
+    function syncBookmarks(): void {
+      restorePlane.disabled = !planes.has(planeKey());
+    }
+    function goToPlane(pose: Parameters<ProbeAnimator['goTo']>[0]): void {
       store.set({ frozen: false, tool: 'none' });
       imageClick.cancelCaliper();
-      probeAnimator.goTo(windows.home);
+      probeAnimator.goTo(pose);
       windows.sync();
-    });
+    }
+    $('window-home').onclick = () => goToPlane(windows.home);
+    markPlane.onclick = () => {
+      const pose = sim().renderer.displayedAnatomy?.pose;
+      if (pose) planes.set(planeKey(), { ...pose });
+      syncBookmarks();
+    };
+    restorePlane.onclick = () => {
+      const pose = planes.get(planeKey());
+      if (pose) goToPlane(pose);
+    };
+    const windowLabel = windowSelect.parentElement!;
+    function placeBookmarks(): void {
+      const anchor = windowLabel.offsetWidth ? windowLabel : startPoints;
+      if (anchor.nextElementSibling === bookmarks) return;
+      const focus = document.activeElement as HTMLElement | null;
+      anchor.after(bookmarks);
+      if (bookmarks.contains(focus)) focus?.focus({ preventScroll: true });
+    }
+    placeBookmarks();
     bindPopover($<HTMLButtonElement>('nav-help'), $('nav-help-pop'));
     bindCollapsible($<HTMLButtonElement>('cut-toggle'), $('cut-block'));
     let lastFps = 0;
@@ -358,6 +389,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const heartRate = new HeartRateDisplay();
     session.onSimulatorChanged((next) => {
       showContactWarning(0);
+      markPlane.disabled = !next.renderer.displayedAnatomy;
+      syncBookmarks();
       heartRate.resetRrHistory();
       cutMap?.onSimulatorChanged(next);
       nav?.setAnatomy(next.scene);
@@ -426,9 +459,6 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     }
     const mMeasure = $<HTMLButtonElement>('m-measure');
     mMeasure.addEventListener('click', () => panel.measurements.armM(true));
-    mMeasure.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') e.stopPropagation();
-    });
     const freezeBtn = $<HTMLButtonElement>('freeze');
     freezeBtn.addEventListener('click', () => store.set({ frozen: !store.get().frozen }));
     const audioBtn = $<HTMLButtonElement>('audio-toggle');
@@ -504,7 +534,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       store,
     });
     const spectralConsole = new SpectralConsole(
-      $('pw-capture'),
+      pwActions,
       sim,
       store,
       panel.measurements,
@@ -608,7 +638,14 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         }
       }
     }
-    window.addEventListener('resize', fitCanvases);
+    window.addEventListener(
+      'resize',
+      () => {
+        placeBookmarks();
+        fitCanvases();
+      },
+      { signal },
+    );
 
     // --- Bucle principal ---------------------------------------------------------
     let last = performance.now();
@@ -791,6 +828,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         panel.renderDebug();
         panel.sync(); // la pose y el acoplamiento cambian con el ratón; el equipo avisa por su cuenta
         if (s.pw.enabled) spectralConsole.sync();
+        markPlane.disabled = !s.renderer.displayedAnatomy;
         windows.sync();
       }
       const state = [s.renderer, s.renderer.cineShownFrame, nav?.renderRevision, presentedCpuState, gpu.lost];

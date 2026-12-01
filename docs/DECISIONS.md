@@ -13265,3 +13265,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Cubrir con una e2e la intercostal a la misma angulación en apoyo, elevación y reapoyo. Para acreditar la sombra, exigir rayos acoplados con una caída de transmisión detrás de una costilla.
 **Consecuencias.** La maniobra verifica que el aviso responda al acoplamiento de entrada mientras la imagen conserva las sombras de la anatomía.
 **Verificación.** Barrido pareado de modo B con el mismo reloj y pose. La sombra está presente con el aviso vacío al apoyar y reapoyar. Al elevar, el aviso señala el lado derecho.
+
+## 504. PW conserva el sector y permite recuperar un plano marcado
+
+**Contexto.** A 1280 × 720, pasar de Color a PW reducía el sector de 591 a 355 px. Una puerta en tejido podía completar cuatro latidos adquiridos y descubrir al congelar que ninguno era utilizable.
+**Opciones.** La franja compacta conserva espacio para apuntar. La calidad reutiliza el análisis de la captura, con actualización al completar cada latido.
+**Decisión.** `SpectralConsole` amplía la franja a petición o en pausa. Los botones de plano guardan la pose visible por caso y ventana durante la sesión. El acceso al preajuste es independiente.
+**Consecuencias.** Los techos autoimpuestos quedan en 1.167.360 B de JS para s0028 (+2 KiB) y 22.016 B de CSS (+512 B) para los controles y la retroalimentación.
+**Verificación.** En la porta, mismo punto en tejido y en la luz a 1280 × 720 y 390 × 844. Pruebas de Espacio e Intro, puerta estable al ampliar y retorno a la pose marcada en intercostal, incluida la presión.

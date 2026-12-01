@@ -1,5 +1,4 @@
 import type { ProbePose } from '../probe/probe';
-import type { StartPoint } from './startPoints';
 
 /** Diferencia (rad, −π … π) de `from` a `to` por el arco corto. */
 const arc = (to: number, from: number): number => Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -15,7 +14,7 @@ const arc = (to: number, from: number): number => Math.atan2(Math.sin(to - from)
  * (decisiones 80 y 261): la sonda no se mueve congelada y la imagen no salta al descongelar.
  */
 export class ProbeAnimator {
-  private target: { phi: number; z: number; yaw: number; rock: number; tilt: number } | null = null;
+  private target: ProbePose | null = null;
 
   constructor(
     private readonly getPose: () => ProbePose,
@@ -27,8 +26,8 @@ export class ProbeAnimator {
     return this.target !== null;
   }
 
-  goTo(sp: StartPoint): void {
-    this.target = { phi: sp.phi, z: sp.z, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
+  goTo({ phi, z, yaw, rock = 0, tilt = 0, lift = 0 }: Pick<ProbePose, 'phi' | 'z' | 'yaw'> & Partial<ProbePose>): void {
+    this.target = { phi, z, yaw, rock, tilt, lift };
   }
 
   cancel(): void {
@@ -47,7 +46,7 @@ export class ProbeAnimator {
       yaw: p.yaw + arc(t.yaw, p.yaw) * k,
       rock: p.rock + arc(t.rock, p.rock) * k,
       tilt: p.tilt + arc(t.tilt, p.tilt) * k,
-      lift: p.lift * (1 - k),
+      lift: p.lift + (t.lift - p.lift) * k,
     };
     const arrived =
       Math.abs(arc(t.phi, next.phi)) < 0.003 &&
@@ -55,13 +54,13 @@ export class ProbeAnimator {
       Math.abs(arc(t.yaw, next.yaw)) < 0.005 &&
       Math.abs(arc(t.rock, next.rock)) < 0.005 &&
       Math.abs(arc(t.tilt, next.tilt)) < 0.005 &&
-      Math.abs(next.lift) < 0.5;
+      Math.abs(t.lift - next.lift) < 0.5;
     if (!arrived) {
       this.setPose(next);
       return;
     }
     // en el punto exacto: la pose de partida que miden las pruebas (`startPoints.test.ts`)
-    this.setPose({ ...next, ...t, lift: 0 });
+    this.setPose(t);
     this.target = null;
   }
 }
