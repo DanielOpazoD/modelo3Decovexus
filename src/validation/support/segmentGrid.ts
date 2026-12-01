@@ -107,6 +107,8 @@ export function lookTransmission(grid: SegmentGrid, ap: ApertureGeometry, theta:
   // camino (en la mirada 0, igual a la de las filas k y k − 1 de la GPU salvo el redondeo)
   return Float64Array.from(
     { length: grid.lines },
-    (_, l) => steeredApertureTransmission(ap, theta, l, r, oneWay, obstacle) * refractionGain(ap, grid.stepMm, l, k, (m) => pre[m]),
+    (_, l) =>
+      steeredApertureTransmission(ap, theta, l, r, oneWay, obstacle, (m) => pre[m].sMirror) *
+      refractionGain(ap, grid.stepMm, l, k, (m) => pre[m]),
   );
 }

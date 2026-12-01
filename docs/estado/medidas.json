@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-01",
- "main": "9c09606",
+ "main": "ab3ab5f",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 280082
+   "actual": 280223
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 62583
+   "actual": 14410
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 62583
   },
   {
    "what": "`cutMapView.js`",
@@ -313,7 +313,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 485
+   "actual": 5731
   },
   {
    "what": "`surfaces.js`",
@@ -321,7 +321,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5731
+   "actual": 485
   },
   {
    "what": "`teacherTab.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68448
+   "actual": 68571
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 493,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1086266
+   "actual": 1086530
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 504,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1167520
+   "actual": 1167784
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

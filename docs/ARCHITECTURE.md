@@ -173,6 +173,10 @@ las facetas reparten lo reflejado) y su fracción del haz que sobrevive a los hu
 único del color y del PW. B multiplica por o2.w los ecos especulares de las líneas sin cortina; en las de la cortina
 (decisión 61), por el rayo central de la línea, con su lámina.
 
+Al pasar el espejo, cada cono integra solamente los rayos del mismo tipo de trayecto que su línea central (508). El peso
+de los rayos que llegan a otro sitio sigue en el denominador. La misma regla se aplica a la mirada dirigida con la
+profundidad del espejo medida a lo largo de su rayo.
+
 ## Disposición y vistas (`src/ui`)
 
 Rejilla de tres columnas (decisión 16): `src/ui/navigator3d.ts` (three.js, procedural, malla del

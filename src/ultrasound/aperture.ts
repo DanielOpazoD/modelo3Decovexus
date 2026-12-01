@@ -249,23 +249,29 @@ float apW(float lo, float hi, float h, float c, float hann) {
   if (hann < 0.5) return b - a;
   return a >= 0.0 ? apG(h - a, h) - apG(h - b, h) : b <= 0.0 ? apG(h + b, h) - apG(h + a, h) : h - apG(h - b, h) - apG(h + a, h);
 }
+// Los rayos que alcanzan otro punto conservan su peso en la apertura, pero no aportan eco aquí.
+float apLeg(vec4 path, float r, bool reflected) {
+  return (path.w >= 0.0 && path.w < r) == reflected ? pow(10.0, -path.x / 40.0) : 0.0;
+}
 // Medias de la transmisión de ida (pre: el prefijo de la mirada, dB ida y vuelta en .x) sobre el cono de emisión (x, con su
 // ventana de Hann), el de recepción (y, uniforme) y los pares especulares (z: el rayo de emisión por u vuelve por −u, la
 // ventana de emisión dentro de la recepción): la integral exacta con la transmisión de cada línea constante en su anchura,
 // [l − ½, l + ½] (decisión 91). La línea d y su simétrica pesan lo mismo; la central, una vez
-vec3 apCones(sampler2D pre, int line, int k, float hTx, float hRx) {
+vec3 apCones(sampler2D pre, int line, int k, float hTx, float hRx, float r) {
   // un cono de anchura nula (1 − r₀/r redondeado a 0 junto al obstáculo) es el rayo de su línea
   hTx = max(hTx, 1e-4);
   hRx = max(hRx, 1e-4);
   float hP = min(hTx, hRx);
   float hM = max(hTx, hRx);
   int last = int(uLinesF) - 1;
+  float mirror = texelFetch(pre, ivec2(line, k), 0).w;
+  bool reflected = mirror >= 0.0 && mirror < r;
   vec3 sum = vec3(0.0), ws = vec3(0.0);
   for (int d = 0; d <= AP_SEARCH; d++) {
     float lo = float(d) - 0.5;
     if (lo >= hM) break;
-    float a = pow(10.0, -texelFetch(pre, ivec2(clamp(line + d, 0, last), k), 0).x / 40.0);
-    float b = d == 0 ? a : pow(10.0, -texelFetch(pre, ivec2(clamp(line - d, 0, last), k), 0).x / 40.0);
+    float a = apLeg(texelFetch(pre, ivec2(clamp(line + d, 0, last), k), 0), r, reflected);
+    float b = d == 0 ? a : apLeg(texelFetch(pre, ivec2(clamp(line - d, 0, last), k), 0), r, reflected);
     float f = d == 0 ? 0.5 : 1.0;
     vec3 w = f * vec3(apW(lo, lo + 1.0, hTx, hTx, 1.0), apW(lo, lo + 1.0, hRx, hRx, 0.0), apW(lo, lo + 1.0, hTx, hP, 1.0));
     sum += w * vec3(a + b, a + b, 2.0 * a * b);
@@ -302,14 +308,14 @@ float apertureTransmission(int line, int k, float r, float step, float single, o
   float shrink = 1.0 - ro / r;
   float halfTx = 0.5 * uAperture.x * shrink / spacing;
   float halfRx = 0.5 * min(uAperture.y, r / uAperture.z) * shrink / spacing;
-  return apEcho(apCones(uPre0, line, k, halfTx, halfRx), r, spec);
+  return apEcho(apCones(uPre0, line, k, halfTx, halfRx, r), r, spec);
 }
 `;
 
 /**
  * `steeredApertureTransmission` en GLSL para la pasada A (etapa 2 de la decisión 58). Va detrás de
  * `APERTURE_GLSL` (usa AP_SEARCH, `apCones` y `apEcho`). Lee el prefijo dirigido de A2 (`uPreSteer`: dB ida y vuelta,
- * y primer gas y primer hueso a lo largo del camino, −1 sin ellos) en la fila k de cada línea vecina y
+ * primer gas, primer hueso y espejo a lo largo del camino, −1 sin impacto) en la fila k de cada línea vecina y
  * necesita uLinesF, uHalfSector, uAperture y uSteer (θ, R·sin θ, R·cos θ, k2). `s` es la distancia a lo
  * largo del camino hasta el punto y `single`, la transmisión de su propio rayo dirigido; `spec`, la de sus especulares.
  */
@@ -334,6 +340,6 @@ float steeredApertureTransmission(int line, int k, float s, float single, out fl
   float shrink = 1.0 - so / s;
   float halfTx = 0.5 * uAperture.x * shrink / spacing;
   float halfRx = 0.5 * min(uAperture.y, s / uAperture.z) * shrink / spacing;
-  return apEcho(apCones(uPreSteer, line, k, halfTx, halfRx), s, spec);
+  return apEcho(apCones(uPreSteer, line, k, halfTx, halfRx, s), s, spec);
 }
 `;

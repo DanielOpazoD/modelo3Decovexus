@@ -315,6 +315,8 @@ export interface ApertureEcho {
  * mezclada con ella en ρ = `specularPairSpread` (decisión 91). Sin obstáculo por encima de r, las dos son la del rayo.
  * `oneWay(l)`: transmisión de ida de un rayo por la línea l hasta r (0–1).
  * `firstObstacleMm(l)`: profundidad del primer gas o hueso de la línea l (Infinity si no hay).
+ * `mirrorDepth(l)`: cruce del espejo a lo largo del camino (−1 sin cruce). Los rayos que llegan a otro punto pesan en
+ * la apertura pero no aportan al eco del rayo central.
  */
 export function apertureEcho(
   geom: ApertureGeometry,
@@ -322,6 +324,7 @@ export function apertureEcho(
   r: number,
   oneWay: (l: number) => number,
   firstObstacleMm: (l: number) => number,
+  mirrorDepth?: (l: number) => number,
 ): ApertureEcho {
   const single = oneWay(line) ** 2;
   const dTheta = (2 * geom.halfSector) / geom.lines;
@@ -340,7 +343,16 @@ export function apertureEcho(
   const shrink = 1 - ro / r;
   const halfTx = (0.5 * geom.apertureTxMm * shrink) / spacing;
   const halfRx = (0.5 * Math.min(geom.apertureRxMaxMm, r / geom.fNumberRxMin) * shrink) / spacing;
-  const c = apertureCones(geom.lines, line, halfTx, halfRx, oneWay);
+  let compatible = oneWay;
+  if (mirrorDepth) {
+    const reflected = (l: number) => {
+      const mirror = mirrorDepth(l);
+      return mirror >= 0 && mirror < r;
+    };
+    const central = reflected(line);
+    compatible = (l) => (reflected(l) === central ? oneWay(l) : 0);
+  }
+  const c = apertureCones(geom.lines, line, halfTx, halfRx, compatible);
   const diffuse = c.tx * c.rx;
   return { diffuse, specular: c.pair + (diffuse - c.pair) * specularPairSpread(r, geom.apertureTxMm) };
 }
@@ -352,8 +364,9 @@ export function apertureTransmission(
   r: number,
   oneWay: (l: number) => number,
   firstObstacleMm: (l: number) => number,
+  mirrorDepth?: (l: number) => number,
 ): number {
-  return apertureEcho(geom, line, r, oneWay, firstObstacleMm).diffuse;
+  return apertureEcho(geom, line, r, oneWay, firstObstacleMm, mirrorDepth).diffuse;
 }
 
 /**
@@ -374,11 +387,12 @@ export function steeredApertureEcho(
   r: number,
   oneWay: (l: number) => number,
   firstObstacleMm: (l: number) => number,
+  mirrorDepth?: (l: number) => number,
 ): ApertureEcho {
-  if (theta === 0) return apertureEcho(geom, line, r, oneWay, firstObstacleMm);
+  if (theta === 0) return apertureEcho(geom, line, r, oneWay, firstObstacleMm, mirrorDepth);
   const R = geom.curvatureRadius;
   const steered: ApertureGeometry = { ...geom, curvatureRadius: R * Math.cos(theta) };
-  return apertureEcho(steered, line, alongLineMm(R + r, theta, R), oneWay, firstObstacleMm);
+  return apertureEcho(steered, line, alongLineMm(R + r, theta, R), oneWay, firstObstacleMm, mirrorDepth);
 }
 
 /** La del moteado y de la difusa de `steeredApertureEcho`. */
@@ -389,8 +403,9 @@ export function steeredApertureTransmission(
   r: number,
   oneWay: (l: number) => number,
   firstObstacleMm: (l: number) => number,
+  mirrorDepth?: (l: number) => number,
 ): number {
-  return steeredApertureEcho(geom, theta, line, r, oneWay, firstObstacleMm).diffuse;
+  return steeredApertureEcho(geom, theta, line, r, oneWay, firstObstacleMm, mirrorDepth).diffuse;
 }
 
 /**

@@ -511,3 +511,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [505](DECISIONS.md#L13277) | La imagen tiene espacio para la adquisición | vigente |
 | [506](DECISIONS.md#L13284) | Cada escala Doppler se lee junto a su señal | vigente |
 | [507](DECISIONS.md#L13291) | La persistencia B conserva el color del cuadro seleccionado | vigente |
+| [508](DECISIONS.md#L13298) | La apertura recoge cada eco por su propio trayecto | vigente |
