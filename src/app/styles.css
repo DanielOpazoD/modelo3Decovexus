@@ -271,15 +271,15 @@ button.secondary {
 }
 .window-bookmarks {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 4px;
   margin: 4px 8px 8px;
 }
 .window-bookmarks button {
   justify-content: center;
-}
-.left .window-home {
-  grid-column: 1 / -1;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.2;
 }
 .rail-block {
   display: flex;
@@ -1450,7 +1450,6 @@ button.mode.active {
   }
   .topbar .window-bookmarks {
     flex-basis: 100%;
-    grid-template-columns: 1fr 1fr 1fr;
     margin: 0;
   }
   .window-bookmarks button {

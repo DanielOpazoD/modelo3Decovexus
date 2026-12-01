@@ -13270,13 +13270,13 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 
 **Contexto.** A 1280 × 720, pasar de Color a PW reducía el sector de 591 a 355 px. Una puerta en tejido podía completar cuatro latidos adquiridos y descubrir al congelar que ninguno era utilizable.
 **Opciones.** La franja compacta conserva espacio para apuntar. La calidad reutiliza el análisis de la captura, con actualización al completar cada latido.
-**Decisión.** `SpectralConsole` amplía la franja a petición o en pausa. El análisis reutiliza el suavizado cuando coinciden los vecinos y vuelve a estimar el piso de ruido por captura. Los botones guardan la pose visible por caso y ventana durante la sesión, con acceso propio al preajuste.
+**Decisión.** `SpectralConsole` amplía la franja a petición o al congelar, junto al redimensionado de los lienzos. El análisis reutiliza el suavizado cuando coinciden los vecinos y vuelve a estimar el piso de ruido por captura. Los botones guardan la pose visible por caso y ventana durante la sesión, con acceso propio al preajuste.
 **Consecuencias.** Los techos autoimpuestos quedan en 1.167.872 B de JS para s0028 (+2,5 KiB) y 22.016 B de CSS (+512 B).
 **Verificación.** En la porta, mismo punto en tejido y en la luz a 1280 × 720 y 390 × 844. Suavizado y ruido iguales al recálculo, prueba de teclado y retorno a la pose intercostal con presión.
 
 ## 505. La imagen tiene espacio para la adquisición
 
 **Contexto.** El aviso educativo ocupaba el pie del sector en cada ventana. La consola PW mostraba a la vez los latidos adquiridos y los utilizables cuando ambos recuentos ya estaban disponibles.
-**Decisión.** Retirar el aviso permanente del sector, mostrar un solo recuento según el estado de la adquisición y abreviar el aviso de escala automática.
+**Decisión.** Retirar el aviso permanente del sector, mostrar un solo recuento según el estado de la adquisición y abreviar el aviso de escala automática. Los tres mandos de plano comparten una fila.
 **Consecuencias.** El techo CSS de la decisión 504 pasa a 21.760 B. El HUD y el cine ocupan sus filas propias en móvil.
 **Verificación.** Probar el sector despejado de 320 a 1600 px, el orden de tabulación y el recuento único en la porta subcostal.

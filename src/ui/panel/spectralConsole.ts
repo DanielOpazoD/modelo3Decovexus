@@ -17,7 +17,7 @@ export class SpectralConsole {
   #after = -Infinity;
   #span: SpectralInterval | null = null;
   #liveBeat = -Infinity;
-  #liveMessage: { text: string; includesCount: boolean } | null = null;
+  #liveMessage: [text: string, includesCount: boolean] | null = null;
   #message = '';
   #editor: SpectralEditor | null = null;
   #editorFailure = '';
@@ -120,7 +120,7 @@ export class SpectralConsole {
     if (typeof observed === 'string') return;
     const { quality } = observed.observation;
     if (quality.issue === 'wrong-vessel' || quality.issue === 'renal-identity' || quality.renalArterialDominance) {
-      this.#liveMessage = { text: 'Revisa la puerta y la señal', includesCount: false };
+      this.#liveMessage = ['Revisa la puerta y la señal', false];
       return;
     }
     const hint =
@@ -133,7 +133,7 @@ export class SpectralConsole {
             : quality.issue === 'intermittent' || quality.issue === 'inconsistent'
               ? 'Señal variable · '
               : '';
-    this.#liveMessage = { text: `${hint}${quality.validBeats} de ${quality.beats} latidos utilizables`, includesCount: true };
+    this.#liveMessage = [`${hint}${quality.validBeats} de ${quality.beats} latidos utilizables`, true];
   }
 
   sync(): void {
@@ -166,13 +166,13 @@ export class SpectralConsole {
     const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
     if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end);
     const live = !st.frozen && n ? this.#liveMessage : null;
-    const placement = live?.text ?? 'Coloca la puerta en la imagen.';
+    const placement = live?.[0] ?? 'Coloca la puerta en la imagen.';
     if (this.#placement.textContent !== placement) this.#placement.textContent = placement;
     if (!pw.enabled && this.#expand.getAttribute('aria-pressed') === 'true') this.#expand.setAttribute('aria-pressed', 'false');
     this.#placement.hidden = this.#expand.hidden = st.frozen;
     const progress = `${n} de ${CAPTURE_BEATS} latidos adquiridos`;
     if (this.#progress.textContent !== progress) this.#progress.textContent = progress;
-    this.#progress.hidden = !!(this.#draft || this.#saved || live?.includesCount);
+    this.#progress.hidden = !!(this.#draft || this.#saved || live?.[1]);
     this.#capture.hidden = !!this.#draft || this.#saved;
     this.#capture.disabled = !pw.enabled || !this.#target.value || n === 0;
     this.#capture.textContent = st.frozen ? 'Medir espectro' : 'Congelar y medir';

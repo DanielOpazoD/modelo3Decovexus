@@ -578,15 +578,15 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     });
 
     // --- Estado de UI → sesión -------------------------------------------------------
+    let freezeLayoutPending = false;
     store.subscribe((st, prev) => {
       if (st.mode !== prev.mode) applyMode(st.mode);
       if (st.frozen !== prev.frozen) {
         sim().frozen = st.frozen;
-        app.classList.toggle('frozen', st.frozen);
         setPressed(freezeBtn, st.frozen);
         freezeBtn.querySelector('span')!.textContent = st.frozen ? 'Reanudar' : 'Congelar';
         freezeBtn.title = st.frozen ? 'Reanudar la exploración (Espacio)' : 'Congelar la imagen (Espacio)';
-        showDopplerChange('');
+        freezeLayoutPending = true;
         liveChip.textContent = st.frozen ? 'FREEZE' : 'LIVE';
         liveChip.className = `chip ${st.frozen ? 'freeze' : 'live'}`;
       }
@@ -606,7 +606,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         }
       }
       if (st.debug !== prev.debug) applyTeacherMode(st.debug);
-      spectralConsole.sync();
+      if (!freezeLayoutPending) spectralConsole.sync();
     });
 
     // --- Tamaño de lienzos -------------------------------------------------------
@@ -757,6 +757,13 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     function frame(now: number, dt: number): boolean {
       if (loopFrames === 0) markStartup('frame:begin');
       const s = sim();
+      // Redimensionar la consola y los lienzos en el mismo cuadro evita estirar la imagen y su leyenda al congelar.
+      if (freezeLayoutPending) {
+        freezeLayoutPending = false;
+        app.classList.toggle('frozen', s.frozen);
+        showDopplerChange('');
+        spectralConsole.sync();
+      }
       fitCanvases();
       if (loopFrames === 0) markStartup('advance:begin');
       s.advance(dt, { keepContact: true });
