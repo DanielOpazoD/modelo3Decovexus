@@ -758,9 +758,9 @@ export class UltrasoundRenderer {
     this.cineShown = null;
     this.mStrip.clear();
     // la persistencia y, al final, la pantalla
-    gl.clearColor(0, 0, 0, 1);
     for (const t of [...(this.tPersist ?? []), null]) {
       bindTarget(gl, t, this.canvas.width, this.canvas.height);
+      gl.clearColor(0, 0, 0, t ? 0 : 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
     this.persistValid = false;
@@ -1362,8 +1362,8 @@ export class UltrasoundRenderer {
   /**
    * Muestra el cuadro `index` del cine (0 = el más viejo; decisión 80). La envolvente y el color guardados vuelven
    * a la pasada G con los ajustes de su cuadro, y los anteriores que aún pesan en la persistencia
-   * (`persistenceReplay`) se funden en el mismo destino con la mezcla de la GPU, (1 − p^k)·G + p^k·destino: la de la
-   * pasada P tras los k cuadros dibujados desde el guardado anterior. El cuadro se ve como se vio. El último, mientras
+   * (`persistenceReplay`) se funden en el canal alfa del mismo destino, (1 − p^k)·G + p^k·destino: la persistencia B
+   * de la pasada P tras los k cuadros desde el guardado anterior. El RGB lo escribe el último cuadro. El último, mientras
    * la historia de la persistencia siga intacta, es ella misma: el cuadro exacto de la congelación; si el lienzo
    * cambió (la historia se perdió), la historia pasa a ser el cuadro mostrado, para que al descongelar la imagen siga
    * desde él. Con el mismo cuadro y el mismo lienzo no dibuja nada.
@@ -1393,7 +1393,7 @@ export class UltrasoundRenderer {
         if (j > first && f.persistenceEpoch === this.cine.at(j - 1).persistenceEpoch) {
           gl.enable(gl.BLEND);
           gl.blendColor(0, 0, 0, 1 - f.bmode.persistence ** Math.max(1, f.n - this.cine.at(j - 1).n));
-          gl.blendFuncSeparate(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA, gl.ONE, gl.ZERO);
+          gl.blendFuncSeparate(gl.ONE, gl.ZERO, gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
         }
         this.scanConvert(f.bmode, f.color, f.colorFrame, this.profile.geometry);
         gl.disable(gl.BLEND);
@@ -2005,7 +2005,7 @@ export class UltrasoundRenderer {
     p.fv('uTgc', b.tgcDb);
   }
 
-  // Persistencia (ping-pong): mezcla el cuadro con la historia
+  // Persistencia (ping-pong): mezcla el gris B almacenado en alfa y copia el RGB actual.
   private passPersistence(inputs: FrameInputs): void {
     const gl = this.gl;
     const prev = this.tPersist![this.persistIndex];
@@ -2034,7 +2034,7 @@ export class UltrasoundRenderer {
     this.present(this.tPersist![this.persistIndex]);
   }
 
-  /** Un destino a pantalla (volteado): el cuadro en vivo o uno del cine; `readDisplay` lee el último. */
+  /** Presenta el RGB actual si lleva color o el gris B acumulado (alfa) en el resto. */
   private present(t: RenderTarget): void {
     const gl = this.gl;
     bindTarget(gl, null, this.canvas.width, this.canvas.height);
@@ -2485,7 +2485,10 @@ export class UltrasoundRenderer {
     // la pasada de conversión escribe con y hacia abajo en la fila 0 del destino (la presentación
     // la invierte al volcarla a pantalla): la fila 0 leída es la parte de arriba de la imagen
     const gray = new Uint8Array(width * height);
-    for (let i = 0; i < width * height; i++) gray[i] = rgba[i * 4];
+    for (let i = 0; i < gray.length; i++) {
+      const j = i * 4;
+      gray[i] = rgba[j] === rgba[j + 2] ? rgba[j + 3] : rgba[j];
+    }
     return { width, height, gray };
   }
 }
