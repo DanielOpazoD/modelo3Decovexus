@@ -1712,7 +1712,7 @@ void main() {
 }
 `;
 
-/** Pasada G: conversión de barrido + mapeo de grises + superposición de color. */
+/** Pasada G: RGB del cuadro adquirido y gris B sin superposición en el canal alfa. */
 export const FRAG_SCANCONVERT = /* glsl */ `${SHADER_HEADER_GLSL}
 uniform sampler2D uEnv;
 uniform sampler2D uBLog;
@@ -1739,7 +1739,7 @@ void main() {
   float rho = length(d);
   float theta = -atan(d.x, d.y);   // marcador a la izquierda ↔ +θ
   float r = rho - uCurvR;
-  if (r < 0.0 || r > uDepth || abs(theta) > uHalfSector) { oColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  if (r < 0.0 || r > uDepth || abs(theta) > uHalfSector) { oColor = vec4(0.0); return; }
   vec2 uv = vec2((theta + uHalfSector) / (2.0 * uHalfSector), r / uDepth);
   // Con Color la rama R no se calcula: la prioridad del color sigue mirando el gris de la envolvente
   float env;
@@ -1766,11 +1766,11 @@ void main() {
       col = colorVelocityMap(f, mag);
     }
   }
-  oColor = vec4(col, 1.0);
+  oColor = vec4(col, g);
 }
 `;
 
-/** Persistencia: mezcla con el cuadro anterior y salida a pantalla. */
+/** Solo el gris B acumula historia. El RGB conserva la adquisición actual. */
 export const FRAG_PERSIST = /* glsl */ `${SHADER_HEADER_GLSL}
 uniform sampler2D uCur;
 uniform sampler2D uPrev;
@@ -1780,7 +1780,7 @@ out vec4 oColor;
 void main() {
   vec4 c = texture(uCur, vUv);
   vec4 p = texture(uPrev, vUv);
-  oColor = vec4(mix(c.rgb, p.rgb, uPersist), 1.0);
+  oColor = vec4(c.rgb, mix(c.a, p.a, uPersist));
 }
 `;
 
@@ -1788,7 +1788,10 @@ export const FRAG_BLIT = /* glsl */ `${SHADER_HEADER_GLSL}
 uniform sampler2D uTex;
 in vec2 vUv;
 out vec4 oColor;
-void main() { oColor = texture(uTex, vec2(vUv.x, 1.0 - vUv.y)); }
+void main() {
+  vec4 c = texture(uTex, vec2(vUv.x, 1.0 - vUv.y));
+  oColor = vec4(c.r == c.b ? vec3(c.a) : c.rgb, 1.0);
+}
 `;
 
 /**

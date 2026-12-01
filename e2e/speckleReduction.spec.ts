@@ -320,6 +320,86 @@ test('el cine conserva el reinicio 0→2→0 dentro de 20 ms al congelar y redim
   expect(result.glError).toBe(0);
 });
 
+test('el directo y el cine conservan la persistencia B sin arrastrar el Color entre cuadros', async ({ page }) => {
+  budget(90_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  await page.locator('#freeze').click();
+  const result = await page.evaluate(() => {
+    const h = window.__vexusTest!;
+    const s = h.sim();
+    const r = s.renderer;
+    const p = r as unknown as SpeckleInternals;
+    const { width, height } = r.canvas;
+    const gl = r.gl;
+    const pixels = () => {
+      const data = new Uint8Array(width * height * 4);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      return data;
+    };
+    const chroma = (a: Uint8Array, i: number) => Math.max(a[i], a[i + 1], a[i + 2]) - Math.min(a[i], a[i + 1], a[i + 2]);
+    const colored = (image: Uint8Array) => {
+      let count = 0;
+      for (let i = 0; i < image.length; i += 4) if (chroma(image, i) >= 8) count++;
+      return count;
+    };
+    const compare = (image: Uint8Array, current: Uint8Array) => {
+      let oldColor = 0;
+      let greyHistory = 0;
+      for (let i = 0; i < image.length; i += 4) {
+        if (chroma(current, i) !== 0) continue;
+        if (chroma(image, i) >= 8) oldColor++;
+        else if (image[i] !== current[i] && current[i] > 0) greyHistory++;
+      }
+      return { oldColor, greyHistory };
+    };
+
+    s.frozen = false;
+    h.goToStartPoint('portalSubcostal');
+    s.equipment = {
+      ...s.equipment,
+      bmode: { ...s.bmode, depthMm: 190, focusMm: 100, persistence: 0.35, speckleReduction: 0 },
+      color: { ...s.color, enabled: true, theta0: -0.3, theta1: 0.3, r0: 65, r1: 125 },
+    };
+    r.setScene(s.scene);
+    s.advance(0.25);
+    s.render({ forceColor: true });
+    const firstColor = colored(pixels());
+    // Desplaza la caja lejos de los vasos ya pintados, con el mismo haz y Color encendido.
+    s.equipment = { ...s.equipment, color: { ...s.equipment.color, theta0: -0.5, theta1: -0.35, r0: 25, r1: 50 } };
+    s.advance(0.3);
+    s.render({ forceColor: true });
+    const second = r.cineFrame(1);
+    const live = pixels();
+    p.present(p.tScan);
+    const livePair = compare(live, pixels());
+
+    s.equipment = { ...s.equipment, color: { ...s.equipment.color, enabled: false } };
+    s.advance(0.3);
+    s.render();
+    const firstB = colored(pixels());
+    r.cineSeal();
+    s.frozen = true;
+    r.showCine(0);
+    const replayFirst = colored(pixels());
+    r.showCine(1);
+    const replay = pixels();
+    p.scanConvert(second.bmode, second.color, second.colorFrame, s.transducer);
+    p.present(p.tScan);
+    const cinePair = compare(replay, pixels());
+    return { firstColor, firstB, replayFirst, livePair, cinePair, glError: gl.getError() };
+  });
+  expect(result.firstColor).toBeGreaterThan(1000);
+  expect(result.replayFirst).toBeGreaterThan(1000);
+  expect(result.livePair.oldColor).toBe(0);
+  expect(result.cinePair.oldColor).toBe(0);
+  expect(result.firstB).toBe(0);
+  expect(result.livePair.greyHistory).toBeGreaterThan(1000);
+  expect(result.cinePair.greyHistory).toBeGreaterThan(1000);
+  expect(result.glError).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('RM identifica la imagen adquirida en vivo, congelada y en cine con el control real', async ({ page }) => {
   budget(180000);
   await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');

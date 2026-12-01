@@ -13287,3 +13287,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Mostrar la escala de Color en su leyenda y la de PW junto al espectro. Reunir profundidad y longitud del volumen de muestra en el sector. Retirar de la barra inferior las lecturas Doppler y la repetición del barrido M.
 **Consecuencias.** La descripción accesible de Color usa los mismos límites que la leyenda del cuadro mostrado. El barrido M sigue en el sector.
 **Verificación.** Porta subcostal en escritorio y móvil, escala PW con corrección angular y leyenda Color y puerta PW al recorrer el cine.
+
+## 507. La persistencia B conserva el color del cuadro seleccionado
+
+**Contexto.** La persistencia mezclaba el RGB de adquisiciones anteriores. Al respirar, dejaba color sobre tejido y retenía el sentido previo de un flujo que se había invertido.
+**Decisión.** G guarda el gris B en alfa de la textura existente. El directo y el cine acumulan ese canal y presentan el color del cuadro seleccionado.
+**Consecuencias.** La caja sigue mostrando flujo y destellos adquiridos por el haz. La señal PW conserva su ventana, puerta y procedencia.
+**Verificación.** Cines pareados de s0028 en cuatro casos y siete ventanas. En vivo y en cine, mover la caja conserva persistencia B y retira el color de la posición anterior.
