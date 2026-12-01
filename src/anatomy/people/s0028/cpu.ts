@@ -30,6 +30,7 @@ import { rightRenalSupport, rightRenalSupportGradient, S0028_RENAL_SUPPORT } fro
 export const S0028_HEART: HeartShape = Object.freeze({
   origin: [50, 24 - HEART_ATLAS_SHIFT[1], 14 - HEART_ATLAS_SHIFT[2]] as Vec3,
   axes: HEART_AXES,
+  atrialReservoir: [0.75, 0.8, 0.5] as Vec3,
   cavities: {
     lv: { c: [0, 0, 0] as Vec3, r: [36, 20, 20] as Vec3 },
     rv: { c: [-2, 38, 0] as Vec3, r: [40, 20, 30] as Vec3 },

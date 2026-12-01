@@ -104,8 +104,17 @@ it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y den
       if (['hvRight', 'hvMiddle', 'hvLeft', 'hvCommonTrunk'].includes(id)) expect(drawn.at(-1)!.r, id).toBeGreaterThanOrEqual(4 - 1e-9);
     }
     if (!HEPATIC.includes(id) && !id.startsWith('pv')) {
-      for (const n of drawn) expect(n.r, id).toBeGreaterThanOrEqual(Math.min(...radii) - 1e-9);
-      expect([drawn[0].r, drawn.at(-1)!.r], id).toEqual([radii[0], radii.at(-1)]);
+      for (const n of drawn) {
+        const minRadius = id === 'ivcInfra' && n.p[2] > 5 ? 7.5 : Math.min(...radii);
+        expect(n.r, id).toBeGreaterThanOrEqual(minRadius - 1e-9);
+      }
+      expect(drawn[0].r, id).toBe(radii[0]);
+      if (id === 'ivcInfra') {
+        // Después del sitio de medida, la terminación estimada entra en la luz torácica sin una tapa mayor que el conducto.
+        expect(drawn.at(-1)!.p[2]).toBeGreaterThan(5);
+        expect(drawn.at(-1)!.r).toBe(7.5);
+        expect(drawn.at(-1)!.r).toBeLessThan(axis(scene, 'ivcSupra')[0].r);
+      } else expect(drawn.at(-1)!.r, id).toBe(radii.at(-1));
     }
     // El área de flujo es la medida, salvo en las suprahepáticas: la de referencia del adulto (decisión 392).
     expect(v.refRadius, id).toBe(

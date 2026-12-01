@@ -512,3 +512,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [506](DECISIONS.md#L13284) | Cada escala Doppler se lee junto a su señal | vigente |
 | [507](DECISIONS.md#L13291) | La persistencia B conserva el color del cuadro seleccionado | vigente |
 | [508](DECISIONS.md#L13298) | La apertura recoge cada eco por su propio trayecto | vigente |
+| [509](DECISIONS.md#L13306) | La cava desemboca en la aurícula derecha del mismo latido | vigente |

@@ -73,7 +73,7 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
 - El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341), 16 pares interlobares (402) y ocho pirámides estimadas (482). Un par izquierdo conecta una columna cortical con el hilio (486).
   Seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
-- El perfil retrohepático reaparece entre los sitios de medida (464). La subxifoidea incluye más aurícula junto a la cava (471).
+- El perfil retrohepático reaparece entre los sitios de medida (464). En subxifoidea, la entrada de la cava sigue la aurícula derecha del latido. La pared libre cambia de anchura y el techo sigue parte del descenso tricuspídeo (509, de EKO-neon). El tabique interauricular separa la cava de la aurícula izquierda.
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).
   Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto.
 - La zona respaldada por pulmón (portal e intercostal altas) es pared torácica: se difiere a P7–P8.

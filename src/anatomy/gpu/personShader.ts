@@ -166,12 +166,14 @@ vec2 thoracicValue(vec3 p){
   // s0028 está en pausa (decisión 327): su pared conserva la difusa de Lambert
   if (/float\s+wallDiffuseLobe\s*\(/.test(changed))
     changed = replaceFunction(changed, 'float', 'wallDiffuseLobe', 'float wallDiffuseLobe(float c){return 1.0;}');
-  // Corazón de s0028 (decisión 356): las mismas funciones con sus cavidades; sólo cambian las constantes de forma.
+  // Corazón s0028: registro del TAC y movimiento propio de la aurícula derecha.
   const schematic = heartShapeGlsl(HEART_SHAPE),
     own = heartShapeGlsl(S0028_HEART);
   if (changed.includes(schematic.vectors)) {
-    if (!changed.includes(schematic.approachTop)) throw new Error('Falta el labio de la AD en el shader');
-    changed = changed.replace(schematic.vectors, own.vectors).replace(schematic.approachTop, own.approachTop);
+    // El visor y los bancos reciben tanto la fuente como el texto ya compactado.
+    const atrium = new RegExp(schematic.atrium.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'));
+    if (!atrium.test(changed)) throw new Error('Falta la AD en el shader');
+    changed = changed.replace(schematic.vectors, own.vectors).replace(atrium, own.atrium);
   }
   return s0028WallShader(changed, replaceFunction);
 }

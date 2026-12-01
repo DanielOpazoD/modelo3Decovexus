@@ -62,3 +62,5 @@ export const S0028_CAPSULE_FAT_TISSUES = Object.freeze([Tissue.PerirenalFat]);
  * el esquema de cavidades lo alcance. Sin ella la sangre de una cavidad tocaba la grasa de fuera (decisión 369). [ESTIMADO]
  */
 export const S0028_HEART_WALL_MM = 4;
+/** Margen de unión de las dos luces junto al ostio cavoauricular [ESTIMADO]. */
+export const S0028_CAVOATRIAL_BLEND_MM = 4;

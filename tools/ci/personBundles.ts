@@ -33,7 +33,8 @@ export interface PersonBundleGraph {
 // Decisión 487: +2 KiB para el ajuste automático de línea de base en PW y en la comparación venosa.
 // Decisión 504: +2,5 KiB en s0028 para la consola PW, la reutilización espectral y las poses marcadas.
 // Decisión 508: +0,5 KiB en s0028 para separar la apertura de la pleura reconstruida conservando la analítica.
-export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 78 * KB;
+// Decisión 509: +768 B en s0028 para el movimiento del reservorio auricular y su unión con la cava.
+export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 78.75 * KB;
 export const DEFAULT_JS_BUDGET = TOTAL_JS_BUDGET;
 export const S0028_JS_BUDGET = PERSON_JS_CEILING;
 

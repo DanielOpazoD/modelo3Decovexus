@@ -4,10 +4,12 @@ import { EMPTY_ATLAS } from '../../emptyAtlas';
 import { Interface } from '../../interfaces';
 import { abdomenQuery } from '../../organs/abdomen';
 import { gallbladderSdf } from '../../organs/gallbladder';
-import { heartFloor, ivcAtrium, thorax } from '../../organs/heart';
+import { HEART_WALLS, heartChambers } from '../../organs/heart';
+import { smoothMin } from '../../primitives';
 import type { S0028Ownership } from '../../people/s0028/solids';
 import {
   S0028_HEART_WALL_MM,
+  S0028_CAVOATRIAL_BLEND_MM,
   S0028_LIVER_GAP_KIDNEY_MM,
   S0028_LIVER_SEAM_MM,
   S0028_PREPERITONEAL_MM,
@@ -154,42 +156,37 @@ export function classifyInside(
   }
   const tube = scene.classifyTubes(m, caliber);
   if (tube && tube.interface !== Interface.IvcLumen) return tube;
-  // Corazón (decisión 356): dentro de la máscara de esta persona no hay cúpula que recorte (suelo a −1000): la cava entra en su
-  // aurícula con la regla de la decisión 85, y fuera de ella gana el corazón. Sin cúpula analítica (a 1000 mm), tampoco hay tórax
-  // ni diafragma que salgan de ella: el diafragma de esta persona es `s0028Diaphragm`.
-  const heart = regional.s0028SourceValue(m, 'heart');
+  const heart = regional.s0028SourceValue(m, 'heart').d;
   const dDome = 1e3;
-  const floor = heartFloor(dDome, 1);
-  // la VCI que entra en la aurícula derecha (decisión 85): dentro de ella no hay pared que dibujar (antes daba un eco de
-  // pared brillante y seguía como un anillo dentro de la cavidad): su pared es sangre de la aurícula y su luz conserva el
-  // flujo sin cara; fuera de la aurícula, por encima de su suelo, no hay VCI (gana el corazón)
-  // Dentro de la máscara del corazón la cava es sangre hasta donde llega su eje, que acaba en la aurícula: sin pared ni cara.
-  const ivc =
-    tube?.interface !== Interface.IvcLumen
-      ? null
-      : heart.d < 0
-        ? { cavity: -1e3, outside: false, cut: 1e3 }
-        : ivcAtrium(m, floor, scene.person?.cpu);
-  if (tube && ivc && ivc.cavity < 0) {
-    if (tube.tissue === Tissue.Blood)
-      return {
-        ...tube,
-        boundaryDistance: Math.min(tube.boundaryDistance, -ivc.cavity),
-        interface: Interface.None,
-        interfaceDistance: NONE.interfaceDistance,
-      };
-    return { ...NONE, tissue: Tissue.Blood, boundaryDistance: -ivc.cavity };
+  if (heart < 0) {
+    const chambers = heartChambers(m, scene.person.cpu, caliber.heartBeat);
+    const wall = heart + S0028_HEART_WALL_MM;
+    if (tube) {
+      const atrium = Math.max(chambers[2], wall);
+      const septum = Math.min(HEART_WALLS.ias - chambers[3], -heart);
+      const blood = tube.tissue === Tissue.Blood;
+      const distance = blood ? -tube.interfaceDistance : tube.interfaceDistance;
+      const k = S0028_CAVOATRIAL_BLEND_MM;
+      // Las luces se unen en el ostio de este latido. El tabique sigue limitando el ensanchamiento del vaso.
+      const ostium = Math.max(atrium - k, smoothMin(atrium, distance, k), septum);
+      if (ostium < 0) {
+        return blood
+          ? {
+              ...tube,
+              boundaryDistance: Math.min(tube.boundaryDistance, -ostium),
+              interface: Interface.None,
+              interfaceDistance: NONE.interfaceDistance,
+            }
+          : { ...NONE, tissue: Tissue.Blood, boundaryDistance: -ostium };
+      }
+      if (septum <= 0 && blood) return { ...tube, boundaryDistance: Math.min(tube.boundaryDistance, -septum) };
+    }
+    const cavity = Math.max(Math.min(...chambers), wall);
+    return cavity < 0
+      ? { ...NONE, tissue: Tissue.Blood, boundaryDistance: -cavity }
+      : { ...NONE, tissue: Tissue.Myocardium, boundaryDistance: -heart };
   }
-  if (tube && !ivc?.outside) return ivc ? { ...tube, boundaryDistance: Math.min(tube.boundaryDistance, ivc.cut) } : tube;
-  if (heart.d < 0) {
-    // Sus cavidades (el esquema encajado a su TAC, `S0028_HEART`) son sangre y el resto de la máscara, miocardio. Con el recorte
-    // por la cúpula de la otra persona, más alta, casi toda la máscara quedaba como «mediastino», con textura de hígado.
-    const t = thorax(m, -1e3, -1e3, scene.person?.cpu, caliber.heartBeat);
-    // Toda cavidad lleva su pared libre: a menos de `S0028_HEART_WALL_MM` del contorno es miocardio (decisión 369).
-    return t.tissue === Tissue.Blood && -heart.d > S0028_HEART_WALL_MM
-      ? { ...NONE, tissue: Tissue.Blood, boundaryDistance: Math.min(t.bd, -heart.d - S0028_HEART_WALL_MM) }
-      : { ...NONE, tissue: Tissue.Myocardium, boundaryDistance: -heart.d };
-  }
+  if (tube) return tube;
   const dGb = gallbladderSdf(m, scene.gallbladder);
   if (dGb < 0)
     return { ...NONE, tissue: Tissue.Fluid, boundaryDistance: -dGb, interface: Interface.GallbladderLumen, interfaceDistance: -dGb };

@@ -13302,3 +13302,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** En la pleura reconstruida de s0028, A integra los rayos que comparten el trayecto directo o reflejado de la línea central en emisión y recepción. Los demás conservan su peso en el denominador. La pleura analítica conserva su integración.
 **Consecuencias.** B central y compuesto usan la misma regla en s0028. El techo JS de s0028 sube 512 B, de 1.167.872 a 1.168.384 B, para especializar las dos miradas. [Espejo hepático en ecografía](https://pmc.ncbi.nlm.nih.gov/articles/PMC11531003/) · [Ventana transhepática, figura 2](https://pocusjournal.com/article/18823/).
 **Verificación.** Cono sintético a ambos lados del espejo, paridad entre TypeScript y WebGL y cines pareados con el mismo haz durante la respiración.
+
+## 509. La cava desemboca en la aurícula derecha del mismo latido
+
+**Contexto.** En subxifoidea grave, la tapa de la cava abdominal convertía el tabique y parte de la aurícula izquierda en luz venosa. La pared libre de la aurícula derecha apenas cambiaba en el plano.
+**Opciones.** El recorte al tabique quitaba el puente, pero dejaba una punta junto a la transición de calibre.
+**Decisión.** Adaptar de EKO-neon el reservorio radial, el techo que sigue parte del descenso tricuspídeo y la pared posterior aplanada, registrados en s0028. La cava abdominal se afila dentro del tramo torácico. El ostio se redondea con la cavidad de este latido y respeta el tabique.
+**Consecuencias.** Excursión y ostio estimados. El techo JS s0028 pasa de 1.168.384 a 1.169.152 B. [EKO-neon](https://github.com/DanielOpazoD/EKO-neon/blob/04018e71afd9527600b50af52b2f14aa5f1c8c13/src/simulator/anatomy/classify/atria.ts) · [Ecografía subcostal, figura 1](https://pocusjournal.com/article/18823/).
+**Verificación.** Trayecto abierto y tabique íntegro a lo largo del latido, equivalencia TS–GLSL en el ostio y cines pareados en el M5 Max con contraste del TAC.

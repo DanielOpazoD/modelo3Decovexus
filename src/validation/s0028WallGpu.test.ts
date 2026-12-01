@@ -90,17 +90,21 @@ it('especializa los programas s0028 después de compactar GLSL para producción'
 it('el corazón s0028 no se recorta por la cúpula de la otra persona y lleva sus propias cavidades (decisión 356)', () => {
   // Antes: `thorax(m, sdDome(m, …))` dentro de la máscara; la cúpula ajena, más alta, dejaba casi todo como mediastino.
   const source = personShader(PASSES.FRAG_RAWFIELD_CLASS, { person: 's0028', bundle });
-  // Suelo a −1000 y sólo dos materiales dentro de la máscara: sangre de una cavidad o miocardio.
-  expect(source).toMatch(
-    /if\(k==15\)\{float ifd;c\.n=vec3\(0\.0,0\.0,-1\.0\);\s*if\(thorax\(m,-1000\.0,c\.bd,ifd,c\.n\)==T_BLOOD&&-od>4\.0\)/,
-  );
+  // El latido y la pared de 4 mm del TAC deciden la luz, sin recortarla por la cúpula de otra persona.
+  expect(source).toContain('if(k==15)s28H=heartChambersAt(m,vec4(1.0)-HEART_SHORTENING*uMotion.yyzz');
+  expect(source).toContain('float d=max(min(min(s28H.x,s28H.y),min(s28H.z,s28H.w)),od+4.0);');
+  expect(source).toContain('c.tissue=d<0.0?T_BLOOD:T_MYOCARDIUM;');
   expect(source).not.toMatch(/float dome=sdDome\(m,c\.n\)/);
-  // La cava, dentro de la máscara, es sangre hasta el final de su eje: la regla va tras la consulta de la aurícula.
-  expect(source).toMatch(/if\(k==15\)\w+=vec3\(-1000\.0,0\.0,1000\.0\);/);
+  // El ostio comparte esa cavidad y respeta el tabique interauricular, incluso si el tubo geométrico lo alcanza.
+  expect(source).toContain('float sep=min(4.0-s28H.w,-od),ra=max(s28H.z,od+4.0);');
+  expect(source).toContain('float ostium=max(max(ra-4.0,smoothMin(ra,bestD,4.0)),sep);');
+  expect(source).toContain('ivc=vec3(ostium,float(ostium>=0.0&&(sep>0.0||bestD>=0.0)),-sep);');
   // Las constantes de forma son las de esta persona; las de la esquemática quedan en el programa por defecto.
   const own = heartShapeGlsl(S0028_HEART).vectors,
     schematic = heartShapeGlsl(HEART_SHAPE).vectors;
   expect(source).toContain(own);
+  expect(source).toContain(heartShapeGlsl(S0028_HEART).atrium);
+  expect(source).not.toContain(heartShapeGlsl(HEART_SHAPE).atrium);
   expect(source).not.toContain(schematic);
   expect(PASSES.FRAG_RAWFIELD_CLASS).toContain(schematic);
 });

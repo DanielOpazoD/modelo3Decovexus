@@ -1,8 +1,10 @@
 import { GALLBLADDER_NODES, GALLBLADDER_WALL_MM } from '../organs/gallbladder';
+import { HEART_WALLS } from '../organs/heart';
 import { S0028_BUNDLE as B } from '../people/s0028/descriptor';
 import {
   S0028_RENAL_FACE_MM,
   S0028_HEART_WALL_MM,
+  S0028_CAVOATRIAL_BLEND_MM,
   S0028_LIVER_GAP_KIDNEY_MM,
   S0028_LIVER_SEAM_MM,
   S0028_LUMBAR_BODY_RADIUS_MM,
@@ -240,13 +242,14 @@ void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
   if(k==14){c.tissue=T_LUNG;c.bd=-od;vec2 t=vec2(4.5,-4.5);
     c.n=normalize(t.xyy*s28PT(m+t.xyy,2)+t.yyx*s28PT(m+t.yyx,2)+t.yxy*s28PT(m+t.yxy,2)+t.xxx*s28PT(m+t.xxx,2)+vec3(0.0,0.0,1e-4));return;}
   bool renal=k==3||k==4||k==13;
+  vec4 s28H;
+  if(k==15)s28H=heartChambersAt(m,vec4(1.0)-HEART_SHORTENING*uMotion.yyzz,1.0-RA_SHORTENING*(1.0-uMotion.y));
   vec3 gn;float dGb=e.x;
   ${tubes}
-  // Corazón (decisión 356): dentro de la máscara, las cavidades de esta persona son sangre y el resto, miocardio; sin el recorte
-  // por la cúpula de la otra (suelo a −1000).
-  // Toda cavidad lleva su pared libre: a menos de la pared mínima del contorno es miocardio (decisión 369).
-  if(k==15){float ifd;c.n=vec3(0.0,0.0,-1.0);
-    if(thorax(m,-1000.0,c.bd,ifd,c.n)==T_BLOOD&&-od>${S0028_HEART_WALL_MM.toFixed(1)}){c.tissue=T_BLOOD;c.bd=min(c.bd,-od-${S0028_HEART_WALL_MM.toFixed(1)});}else{c.tissue=T_MYOCARDIUM;c.bd=-od;}
+  // El TAC limita el miocardio. La misma cavidad que decide el ostio da el eco del corazón.
+  if(k==15){
+    float d=max(min(min(s28H.x,s28H.y),min(s28H.z,s28H.w)),od+${S0028_HEART_WALL_MM.toFixed(1)});
+    c.tissue=d<0.0?T_BLOOD:T_MYOCARDIUM;c.bd=d<0.0?-d:-od;
     c.n=vec3(0.0,1.0,0.0);return;}
   if(dGb<0.0||dGb<uGbExtra.y)s28GbPear(m,gn);
   if(dGb<0.0){c.tissue=T_FLUID;c.bd=-dGb;c.n=gn;c.iface=IF_GALLBLADDER;c.ifd=-dGb;return;}
@@ -367,19 +370,19 @@ type Replace = (source: string, type: string, name: string, replacement: string)
 export function s0028SolidsShader(source: string, replace: Replace): string {
   const start = source.search(/void\s+classifyInside\s*\(/);
   const body = source.slice(start);
-  // Los tubos (bucle preexistente de vasos y conductos, la VCI y su cara) se conservan letra a letra.
-  const from = body.search(/int\s+\w+\s*=\s*-1\s*;\s*float\s+\w+\s*=\s*1e9\s*;/),
-    to = body.search(/if\s*\(\s*dDome\s*<\s*0\.0\s*\)/);
-  if (start < 0 || from < 0 || to < from) throw new Error('Falta la clasificación interior que P3 sustituye');
+  // Se conserva la búsqueda de tubos y se cambia solo el encuentro de la cava con el corazón.
+  const best = body.match(/int\s+\w+\s*=\s*-1\s*;\s*float\s+(\w+)\s*=\s*1e9\s*;/),
+    to = body.search(/if\s*\(\s*dDome\s*<\s*0\.0\s*\)/),
+    k = S0028_CAVOATRIAL_BLEND_MM.toFixed(1);
+  if (start < 0 || !best || to < best.index!) throw new Error('Falta la clasificación interior que P3 sustituye');
   const tubes = body
-    .slice(from, to)
+    .slice(best.index, to)
     .replace(/float\s+dDome\s*=\s*sdDome\(m,\s*dn\);/, 'dn=vec3(0.0,0.0,-0.5);float dDome=1000.0;')
-    // La cava dentro de la máscara del corazón (dueño 15, decisión 356): sangre hasta donde llega su eje, que acaba en la aurícula,
-    // sin pared ni cara. La regla de la aurícula devuelve (cavidad, fuera, cota): aquí, dentro de la cavidad. Sin escribir el
-    // nombre de la función ni el de su variable, que el build acorta. Entre llaves: la asignación es la sentencia de un `if` de la
-    // cava sin llaves, y sin ellas la regla valía para todo tubo dentro del corazón (la aorta salía sangre sin pared; la CPU solo
-    // la aplica a la cava, decisión 398).
-    .replace(/(\w+)\s*=\s*\w+\(m,\s*dDome\s*\*\s*max\(1\.0,\s*-0\.5\s*\/\s*dn\.z\)\);/, '{$& if(k==15)$1=vec3(-1000.0,0.0,1000.0);}');
+    // Ostio y tabique en la misma fase que las cámaras. El nombre de la variable viene de la fuente, que el build acorta.
+    .replace(
+      /(\w+)\s*=\s*\w+\(m,\s*dDome\s*\*\s*max\(1\.0,\s*-0\.5\s*\/\s*dn\.z\)\);/,
+      /* glsl */ `{if(k==15){float sep=min(${HEART_WALLS.ias.toFixed(1)}-s28H.w,-od),ra=max(s28H.z,od+${S0028_HEART_WALL_MM.toFixed(1)});float ostium=max(max(ra-${k},smoothMin(ra,${best[1]},${k})),sep);$1=vec3(ostium,float(ostium>=0.0&&(sep>0.0||${best[1]}>=0.0)),-sep);}}`,
+    );
   // El tramo lleva también la lista de candidatos de la rejilla de tubos y el hueco con los vecinos (decisión 418).
   if (!tubes.includes('dDome=1000.0')) throw new Error('Tubos s0028 sin cúpula');
   if (!tubes.includes('if(k==15)')) throw new Error('Tubos s0028 sin la cava en el corazón');
