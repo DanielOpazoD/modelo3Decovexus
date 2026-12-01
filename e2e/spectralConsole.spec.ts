@@ -19,12 +19,17 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('#nav-block')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Volver al inicio de esta ventana' })).toBeVisible();
   await page.locator('#mode-color').click();
-  await expect(page.locator('#ctx-chip')).toHaveText('Color ±35 cm/s');
+  await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −35 a +35 cm/s');
+  const modebar = page.getByRole('toolbar', { name: 'Modo y equipo' });
+  await expect(modebar).not.toContainText(/cm\/s|mm\/s|Puerta/);
   const sector = page.locator('#gl');
   const colorHeight = (await sector.boundingBox())!.height;
   await page.locator('#mode-pw').click();
   await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±20 cm/s');
-  await expect(page.locator('#ctx-chip')).toContainText('Color ±20 cm/s · PW ±40 cm/s · Puerta');
+  await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
+  await expect(page.locator('#hud-br')).toContainText('Puerta PW 9.0 cm · 4.0 mm');
+  await expect(page.locator('#pw-scale')).toHaveAccessibleName(/^Escala PW en cm\/s: -\d+\.\d a \d+\.\d, cero en la línea de base$/);
+  await expect(modebar).not.toContainText(/cm\/s|mm\/s|Puerta/);
   await expect(page.locator('#pw-placement')).toBeVisible();
   expect((await sector.boundingBox())!.height).toBeGreaterThanOrEqual(0.75 * colorHeight);
   const trace = page.locator('#spectrum');
@@ -97,6 +102,9 @@ test.describe('PW en pantalla táctil', () => {
     await windowAcquired(page, 'portalSubcostal');
     await page.locator('#mode-color').tap();
     await page.locator('#mode-pw').tap();
+    await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
+    await expect(page.locator('#pw-scale')).toBeVisible();
+    await expect(page.getByRole('toolbar', { name: 'Modo y equipo' })).not.toContainText(/cm\/s|mm\/s|Puerta/);
     const sector = page.locator('#gl');
     const placeGate = async (theta: number, depth: number) => {
       await sector.scrollIntoViewIfNeeded();

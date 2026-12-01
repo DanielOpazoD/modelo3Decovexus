@@ -1,11 +1,9 @@
-import { modeHasPw, type ImagingMode } from '../../app/equipment';
 import type { Simulator } from '../../app/simulator';
-import { nyquistVelocityCms } from '../../core/units';
 import { compoundActive } from '../../ultrasound/compound';
+import type { PwCursor } from '../../ultrasound/renderer';
 
 /**
- * Textos del HUD de la imagen (esquinas y chip de contexto) como función pura de una vista
- * de solo lectura del simulador: se prueba sin DOM y `main.ts` solo los pinta.
+ * Textos de las esquinas del sector. Las escalas se rotulan en sus propias leyendas.
  */
 export interface HudInput {
   patientLabel: string;
@@ -13,7 +11,6 @@ export interface HudInput {
   heartRateBpm: number;
   atrialFibrillation: boolean;
   transducerMHz: number;
-  f0DopplerHz: number;
   depthMm: number;
   gainDb: number;
   dynamicRangeDb: number;
@@ -23,11 +20,10 @@ export interface HudInput {
   speckleReduction: number;
   /** Armónica tisular (decisión 77): «THI» delante de la frecuencia de la imagen. */
   harmonic: boolean;
-  mode: ImagingMode;
-  /** Color del cuadro en pantalla (`hudImage`), el de la barra: su línea, su escala y su cadencia si lo lleva. */
-  color: { enabled: boolean; prfHz: number; wallFilterHz: number; frameHz: number };
-  /** `nyquistCms`: la Nyquist rotulada con corrección angular (`Simulator.pwNyquistCms`), la del pie y la regla. */
-  pw: { nyquistCms: number; gateMm: number; depthMm: number; sweepMmS: number };
+  /** Filtro y cadencia del Color del cuadro en pantalla. */
+  color: { enabled: boolean; wallFilterHz: number; frameHz: number };
+  gate?: Pick<PwCursor, 'depthMm' | 'gateMm'>;
+  mSweepMmS?: number;
   respVolume: number;
 }
 
@@ -35,7 +31,6 @@ export interface HudText {
   topLeft: string[];
   topRight: string[];
   bottomRight: string[];
-  chip: string;
 }
 
 const mhz = (v: number) => v.toFixed(1).replace('.', ',');
@@ -56,18 +51,18 @@ export function hudImage(
     compound: compoundActive(bmode, color),
     speckleReduction: color.enabled ? 0 : bmode.speckleReduction,
     harmonic: bmode.harmonic,
-    color: { enabled: color.enabled, prfHz: color.prfHz, wallFilterHz: color.wallFilterHz, frameHz },
+    color: { enabled: color.enabled, wallFilterHz: color.wallFilterHz, frameHz },
   };
 }
 
 export function hudText(v: HudInput): HudText {
-  const colorScale = `Color ±${Math.round(nyquistVelocityCms(v.color.prfHz, v.f0DopplerHz))} cm/s`;
-  const pwScale = `PW ±${Math.round(v.pw.nyquistCms)} cm/s`;
-  // en tríplex (decisión 66) las dos líneas: la del color y la del PW; sin Doppler, la respiración y, en modo M (decisión 80), su barrido
-  const doppler = [
-    ...(v.color.enabled ? [`${colorScale} · WF ${v.color.wallFilterHz.toFixed(0)} Hz · ${v.color.frameHz.toFixed(0)} Hz`] : []),
-    ...(modeHasPw(v.mode) ? [`${pwScale} · puerta ${v.pw.gateMm.toFixed(1)} mm`] : []),
-  ];
+  const bottomRight: string[] = [];
+  if (v.color.enabled) bottomRight.push(`Color · WF ${v.color.wallFilterHz.toFixed(0)} Hz · ${v.color.frameHz.toFixed(0)} Hz`);
+  if (v.gate) bottomRight.push(`Puerta PW ${(v.gate.depthMm / 10).toFixed(1)} cm · ${v.gate.gateMm.toFixed(1)} mm`);
+  if (!bottomRight.length) {
+    const sweep = v.mSweepMmS === undefined ? '' : `M ${v.mSweepMmS} mm/s · `;
+    bottomRight.push(`${sweep}resp ${v.respVolume.toFixed(2)}`);
+  }
   return {
     topLeft: [v.patientLabel + (v.frozen ? ' · congelada' : '')],
     topRight: [
@@ -76,12 +71,7 @@ export function hudText(v: HudInput): HudText {
         (v.compound ? ' · CX' : '') +
         (v.speckleReduction ? ` · RM ${v.speckleReduction}` : ''),
     ],
-    bottomRight: doppler.length ? doppler : [(v.mode === 'M' ? `M ${v.pw.sweepMmS} mm/s · ` : '') + `resp ${v.respVolume.toFixed(2)}`],
-    chip: [
-      ...(v.mode === 'M' ? [`Modo M · ${v.pw.sweepMmS} mm/s`] : []),
-      ...(v.color.enabled ? [colorScale] : []),
-      ...(modeHasPw(v.mode) ? [`${pwScale} · Puerta ${(v.pw.depthMm / 10).toFixed(1)} cm · ${v.pw.sweepMmS} mm/s`] : []),
-    ].join(' · '),
+    bottomRight,
   };
 }
 

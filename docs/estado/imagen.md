@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-12-01 sobre main `26b8c8a`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-12-01 sobre main `1e40000`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `26b8c8a` el 2026-12-01 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `1e40000` el 2026-12-01 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -89,7 +89,7 @@ Las tarjetas ajustan profundidad y foco en s0028 (488). Las poses subcostal e in
 En la portal subcostal se ve un antro poco distendido (478), la porta continua al recuperar su plano (480–481) y una arteria propia distinta del colédoco (479) que acelera tras la eyección (485). [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired) El selector permite restaurar la pose y tiene su propia fila en móvil (500). La toma PW distingue latidos adquiridos de utilizables. En modo alumno la interpretación se abre al revisar el intento (492). El cine recupera la puerta PW y la línea M del cuadro. Pulsar el ECG congelado selecciona el cuadro más cercano (499).
 
 PW abre con una franja espectral compacta y muestra la calidad técnica al completar cada latido. Reutiliza el suavizado de las columnas que conservan sus vecinos. El espectro se amplía con el teclado o al congelar, en el mismo cuadro que los lienzos. «Marcar mi plano» guarda la pose visible durante la sesión por caso y ventana, junto al acceso al preajuste (504).
-El sector reserva el espacio para la imagen, los rótulos del equipo y los avisos técnicos. PW muestra un recuento a la vez (505).
+El sector reserva el espacio para la imagen, los rótulos y los avisos técnicos. PW muestra un recuento (505). La escala de Color va en su leyenda y la de PW junto al espectro. La profundidad y la longitud de la puerta se leen en el sector (506).
 
 ## Rejilla vascular nativa (decisión338)
 

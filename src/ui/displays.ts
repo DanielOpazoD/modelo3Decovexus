@@ -80,7 +80,12 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator): void {
     ctx.closePath();
     ctx.stroke();
   }
-  if (shown.color.enabled) drawColorScale(ctx, k, sim);
+  if (shown.color.enabled) {
+    const nyq = Math.round(nyquistVelocityCms(shown.color.prfHz, tr.f0Doppler));
+    drawColorScale(ctx, k, nyq, shown.color.invert);
+    const description = `Escala Color de −${nyq} a +${nyq} cm/s`;
+    if (canvas.getAttribute('aria-description') !== description) canvas.setAttribute('aria-description', description);
+  } else if (canvas.getAttribute('aria-description') !== null) canvas.removeAttribute('aria-description');
   // Línea M (decisión 80): de la cara al fondo, con un asa arriba para arrastrarla
   const mLine = sim.displayedMLine;
   if (mLine !== undefined) {
@@ -434,19 +439,16 @@ function drawCaptureOverlay(
  * Barra de escala del color (decisión 70), como en los equipos: arriba el flujo hacia la sonda, abajo el que se aleja,
  * negro en la línea de base y ±Nyquist en cm/s en los extremos (con «Invertir mapa» se intercambian los colores).
  */
-function drawColorScale(ctx: CanvasRenderingContext2D, s: number, sim: Simulator): void {
-  const tr = sim.renderer.displayedFrame?.anatomy.transducer ?? sim.transducer;
-  const nyq = Math.round(nyquistVelocityCms(sim.displayed.color.prfHz, tr.f0Doppler));
+function drawColorScale(ctx: CanvasRenderingContext2D, s: number, nyq: number, invert: boolean): void {
   // Píxeles CSS (s = cssScale): activar PW reduce el sector, no el tamaño legible de la leyenda.
   const x = Math.round(12 * s);
   const w = Math.round(12 * s);
   const y0 = Math.round(64 * s);
   const h = 2 * Math.round(56 * s) + 1;
-  const inv = sim.displayed.color.invert;
   for (let i = 0; i < h; i++) {
     // i = 0 arriba (+Nyquist, hacia la sonda); h/2 la línea de base
     const v = 1 - (2 * i) / (h - 1);
-    const toward = v >= 0 !== inv;
+    const toward = v >= 0 !== invert;
     const [r, g, b] = colorMapRgb(toward, Math.abs(v));
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     ctx.fillRect(x, y0 + i, w, 1);
