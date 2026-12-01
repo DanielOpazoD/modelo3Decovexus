@@ -1,6 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
-import { heartChambers } from '../anatomy/organs/heart';
+import { heartBeatOf, heartChambers } from '../anatomy/organs/heart';
 import { S0028_HEART } from '../anatomy/people/s0028/cpu';
 import { Tissue } from '../anatomy/tissues';
 import type { Vec3 } from '../core/vec3';
@@ -61,4 +61,38 @@ it('s0028: la cava llega a la aurícula derecha sin tapón: su eje es sangre has
   expect(scene.classify([end[0] - 6, end[1] + 8, end[2] + 18], BASELINE_CALIBER).tissue).toBe(Tissue.Myocardium);
   // La forma es la de esta persona, no la del esquema.
   expect(scene.person.cpu.heart).toBe(S0028_HEART);
+});
+
+it('s0028: la cava dilatada deja libres el tabique y la luz de la aurícula izquierda vistos en subxifoidea', () => {
+  const { scene } = person;
+  const ref = scene.vesselById.get('ivcSupra')!.refRadius;
+  // Coordenadas materiales de la toma subxifoidea, caso grave, cuadro 130 del latido 33.
+  const septum: Vec3 = [-9.55, 2.04, 27.85];
+  const leftAtrium: Vec3 = [-10.5, -1.28, 34.48];
+  for (const lv of [0, 0.5, 1]) {
+    const caliber = {
+      ...BASELINE_CALIBER,
+      radiusScale: (id: Parameters<typeof BASELINE_CALIBER.radiusScale>[0]) =>
+        id === 'ivcInfra' ? 15.58 / ref : id === 'ivcSupra' ? 13.55 / ref : 1,
+      ivcApScale: 0.98,
+      ivcSupraApScale: 1,
+      heartBeat: heartBeatOf({ lv, rv: 0.35 * lv }),
+    };
+    expect(scene.classify(septum, caliber)).toMatchObject({ tissue: Tissue.Myocardium, vessel: null });
+    expect(scene.classify(leftAtrium, caliber)).toMatchObject({ tissue: Tissue.Blood, vessel: null });
+  }
+});
+
+it('s0028: la pared lateral de la aurícula derecha se desplaza al llenarse y la boca de la cava sigue abierta', () => {
+  const { scene } = person;
+  const cpu = scene.person.cpu;
+  const relaxed = heartBeatOf({ lv: 1, rv: 1 });
+  const contracted = heartBeatOf({ lv: 0, rv: 0 });
+  const freeWall: Vec3 = [-44, 27, 32];
+  expect(heartChambers(freeWall, cpu, relaxed)[2]).toBeLessThan(0);
+  expect(heartChambers(freeWall, cpu, contracted)[2]).toBeGreaterThan(0);
+  const mouth = scene.vesselById.get('ivcSupra')!.tube.nodes.at(-1)!.p;
+  for (const heartBeat of [relaxed, contracted]) {
+    expect(scene.classify(mouth, { ...BASELINE_CALIBER, heartBeat }).tissue).toBe(Tissue.Blood);
+  }
 });

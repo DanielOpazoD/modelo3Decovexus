@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { Tissue } from '../src/anatomy/tissues';
 import { BOOT_MS, budget } from './support';
 
 /**
@@ -93,6 +94,29 @@ for (const id of CASES)
       expect(shell.byInterface[face] ?? 0, stag).toBeGreaterThan(50);
     expect(shell.agreement, stag).toBeGreaterThanOrEqual(0.999);
     expect(shell.distanceMaxErr, stag).toBeLessThan(0.02);
+    if (id === 'severe-congestion') {
+      const points = await page.evaluate(() => {
+        const sim = window.__vexusTest!.sim();
+        const { anatomy, sample, scene } = sim;
+        const mouth = scene.vesselById.get('ivcSupra')!.tube.nodes.at(-1)!.p;
+        const material: [number, number, number][] = [[-9.55, 2.04, 27.85], [-10.5, -1.28, 34.48], mouth];
+        const world = material.map((p) => anatomy.deformation.toWorld(p, sample.resp));
+        const gpu = sim.gpuQuery(new Float32Array(world.flat()), sim.frame, true);
+        return world.map((p, i) => {
+          const cpu = anatomy.classifyWorld(p, sample);
+          return {
+            cpu: [cpu.tissue, cpu.vessel, cpu.interface],
+            gpu: [gpu.tissue[i], scene.vessels[gpu.vessel[i]]?.id ?? null, gpu.iface[i]],
+          };
+        });
+      });
+      for (const point of points) expect(point.gpu).toEqual(point.cpu);
+      expect(points.map(({ cpu }) => cpu.slice(0, 2))).toEqual([
+        [Tissue.Myocardium, null],
+        [Tissue.Blood, null],
+        [Tissue.Blood, 'ivcSupra'],
+      ]);
+    }
     // Ningún catch ha informado a errorLog (invariante 6): un caso que falla en silencio no es un acuerdo.
     expect(await page.evaluate(() => window.__vexusTest!.loggedErrors()), id).toEqual([]);
   });

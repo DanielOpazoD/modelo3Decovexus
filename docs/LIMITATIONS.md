@@ -102,7 +102,7 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   contorno no se mueve y no empuja al hígado ni a la cava.
 - **Sin bazo en legacy** (`no-spleen`): el atlas añade un bazo estimado; no es una segmentación fuente.
 - **Esqueleto torácico procedural estimado** (`thoracic-skeleton-estimated`, decisión 166; alternativa sin atlas): existen doce pares funcionales y esternón compartidos en CPU, GPU y 3D. Las costillas 11/12 terminan libremente; sus recorridos se ajustan al diseño LUS (errores máximos de ajuste 2,66 y 0,80 mm, no errores clínicos). Los arcos 5–10 y sus inserciones aproximadas se preservan. Falta registrar el conjunto con un mismo adulto, estrechamiento superior, asimetrías, articulaciones, clavículas/escápulas acústicas y región diafragmática completa. Las superficies costales no tienen tapas ni articulaciones detalladas. Manubrio/cuerpo son hueso y xifoides cartílago estimado; no representa variabilidad de osificación. Ninguna validación clínica independiente está cerrada.
-- **El corazón es un esquema estático** (`schematic-static-heart`, decisión 85): cuatro elipsoides con su miocardio, los
+- **Corazón de geometría aproximada** (`schematic-static-heart`, decisión 85): cuatro cavidades con su miocardio, los
   tabiques y los orificios auriculoventriculares abiertos, sin valvas, sin grandes vasos de la base (vena cava superior,
   raíz aórtica, tronco pulmonar), sin seno coronario ni venas pulmonares; el pericardio es la capa de 1,5 mm del tejido del
   mediastino que dibuja su cara (no un tejido propio: el 33.º tejido costaría dos ranuras de uniforms de la pasada B), y el
@@ -120,9 +120,10 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   límite inferior de la ASE.
   Con atlas, la decisión 315 registra el conjunto 2 mm anterior y 25 mm caudal, curvando la cava con sus nodos
   existentes y conservando `heartFloor`. El apoyo y el acceso transhepático se comprueban en centro y cuatro poses
-  vecinas sano/grave; no cubren todo el ciclo respiratorio ni todas las posiciones posibles. No hay máscara independiente
-  de AD/ostio en los TAC y no se valida su volumen verdadero. La cúpula fuente y el hígado no se reconstruyen;
-  persiste la aproximación estática, la sombra de estructuras posteriores y la falta de dilatación auricular por caso.
+  vecinas sano/grave. En s0028 la pared libre de la AD cambia de anchura, el techo acompaña parte del descenso tricuspídeo y
+  la cava se une a la cavidad del mismo latido (509). El contorno exterior viene de la máscara conjunta del TAC.
+  La forma del ostio y la excursión son estimadas. Sigue pendiente modelar la dilatación auricular por caso y el flujo
+  dentro de las cavidades fuera de la luz tubular de la cava.
 - **El espejo del pulmón junto al mediastino tiene una normal aproximada** (`mediastinal-mirror-normal-approx`, decisión 85):
   donde el haz llega al pulmón desde el mediastino (detrás de la aorta en la epigástrica abanicada, detrás de la AD en la
   subxifoidea) la pasada A refleja en el cruce exacto (decisión 57) con la normal del elipsoide de la cámara más cercana o de
