@@ -307,14 +307,11 @@ button.secondary {
   text-transform: uppercase;
   color: var(--muted);
 }
-.rail-title,
-.ctx-chip {
+.rail-title {
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.rail-title {
   flex: 1;
   margin: 0;
 }
@@ -584,7 +581,6 @@ button.secondary {
 .img-hud,
 .control output,
 .cine-bar span,
-.ctx-chip,
 .modebar-status,
 .debug,
 .tgc-band label {
@@ -1189,13 +1185,6 @@ button.mode.active {
   color: var(--accent-ink);
   background: var(--accent);
 }
-.ctx-chip {
-  color: var(--accent);
-  padding: 4px 8px;
-}
-.ctx-chip:empty {
-  display: none;
-}
 #audio-toggle:not(.on) .wave {
   opacity: 0.35;
 }
@@ -1545,17 +1534,12 @@ button.mode.active {
     min-height: 36px;
     padding: 4px 8px;
   }
-  .ctx-chip,
   .modebar-status {
     grid-column: 1 / -1;
     min-width: 0;
     margin: 0;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-  .ctx-chip {
-    overflow: visible;
-    text-overflow: clip;
   }
   .right {
     grid-row: 4;

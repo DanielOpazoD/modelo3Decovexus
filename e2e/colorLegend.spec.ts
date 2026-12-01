@@ -62,6 +62,7 @@ async function legend(page: Page) {
       rows,
       samples,
       text: window.legendDraw.text,
+      description: canvas.getAttribute('aria-description'),
       css: { x: canvas.width / rect.width, y: canvas.height / rect.height, width: rect.width, height: rect.height },
       acquired: { prfHz: s.displayed.color.prfHz, invert: s.displayed.color.invert, f0: tr.f0Doppler, n: s.renderer.displayedFrame!.n },
     };
@@ -83,6 +84,7 @@ async function verifyLegend(page: Page) {
   expect(rows[0][1] / css.y).toBeGreaterThanOrEqual(63.9);
   const nyq = Math.round(nyquistVelocityCms(acquired.prfHz, acquired.f0));
   expect(text.map((t) => t.value)).toEqual(expect.arrayContaining([`+${nyq}`, `−${nyq}`, '0', 'cm/s']));
+  expect(result.description).toBe(`Escala Color de −${nyq} a +${nyq} cm/s`);
   for (let i = 0; i < rows.length; i++) {
     const v = 1 - (2 * i) / (rows.length - 1);
     expect(samples[i], `fila ${i}: paleta compartida con la imagen`).toEqual(colorMapRgb(v >= 0 !== acquired.invert, Math.abs(v)));
@@ -137,6 +139,7 @@ for (const viewport of [
       await withinSimSeconds(page, 1, '2D sin leyenda Color', async () =>
         page.evaluate(() => window.legendDraw.rows.length === 0 || 'pendiente'),
       );
+      await expect(page.locator('#overlay')).toHaveAccessibleDescription('');
       expect(errors).toEqual([]);
       await info.attach('legend', { body: JSON.stringify({ frozen, resized }), contentType: 'application/json' });
     });

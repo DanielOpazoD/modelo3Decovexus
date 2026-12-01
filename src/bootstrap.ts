@@ -72,7 +72,6 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const navStatus = $('nav-status');
     const hud = { tl: $<HTMLElement>('hud-tl'), tr: $<HTMLElement>('hud-tr'), br: $<HTMLElement>('hud-br') };
     const status = $<HTMLElement>('status');
-    const ctxChip = $<HTMLElement>('ctx-chip');
     const liveChip = $<HTMLElement>('live-chip');
     const caseSelect = $<HTMLSelectElement>('case-select');
     const sectorWrap = $<HTMLElement>('sector-wrap');
@@ -795,23 +794,20 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       s.settleContact();
       if (!comparisonOpen) drawAcquiredViews(s, now, true);
       const t = s.physiology.clock.t;
-      const pwCursor = s.displayedPwCursor;
       const h = hudText({
         patientLabel: shownCaseLabel(s.patient.id, store.get().debug, location.search),
         frozen: s.frozen,
         heartRateBpm: heartRate.update(s.sample.lastR, s.sample.rr, dt),
         atrialFibrillation: s.patient.rhythm === 'atrial-fibrillation',
         transducerMHz: s.transducer.f0B / 1e6,
-        f0DopplerHz: s.transducer.f0Doppler,
         ...hudImage(s),
-        mode: pwCursor ? 'pw' : s.displayedMLine !== undefined ? 'M' : 'B',
-        pw: { nyquistCms: s.pwNyquistCms(), gateMm: pwCursor?.gateMm ?? 0, depthMm: pwCursor?.depthMm ?? 0, sweepMmS: s.pw.sweepMmS },
+        gate: s.displayedPwCursor,
+        mSweepMmS: s.displayedMLine === undefined ? undefined : s.pw.sweepMmS,
         respVolume: (s.renderer.displayedAnatomy?.sample ?? s.sample).resp.volume,
       });
       renderLines(hud.tl, h.topLeft);
       renderLines(hud.tr, h.topRight);
       renderLines(hud.br, h.bottomRight);
-      if (ctxChip.textContent !== h.chip) ctxChip.textContent = h.chip;
       frames++;
       frameTime += dt;
       if (now - lastStatus > 250) {

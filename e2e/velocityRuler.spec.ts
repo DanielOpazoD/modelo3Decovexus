@@ -142,6 +142,12 @@ test('escala PW lateral: cero, inversión, tamaño y ECG alineados', async ({ pa
   expect(label).not.toContain('-80.0 a 80.0');
   await testInfo.attach('acquired-scale', { body: JSON.stringify(sampling, null, 2), contentType: 'application/json' });
   await page.screenshot({ path: testInfo.outputPath('venous-pw-lateral-scale-renal.png') });
+  await page.getByRole('button', { name: 'Avanzado', exact: true }).click();
+  await page.getByRole('slider', { name: 'Corrección angular', exact: true }).fill('60');
+  // La corrección de 60° duplica la velocidad rotulada para la misma PRF adquirida.
+  await expect(page.locator('#pw-scale')).toHaveAccessibleName(
+    `Escala PW en cm/s: ${(-2 * nyquist).toFixed(1)} a ${(2 * nyquist).toFixed(1)}, cero en la línea de base`,
+  );
   await page.locator('#mode-pw').click();
   await expect(page.locator('#pw-scale')).not.toBeVisible();
   expect(errors).toEqual([]);

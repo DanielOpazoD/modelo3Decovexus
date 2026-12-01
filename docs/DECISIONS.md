@@ -13280,3 +13280,10 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Retirar el aviso permanente del sector, mostrar un solo recuento según el estado de la adquisición y abreviar el aviso de escala automática. Los tres mandos de plano comparten una fila.
 **Consecuencias.** El techo CSS de la decisión 504 pasa a 21.760 B. El HUD y el cine ocupan sus filas propias en móvil.
 **Verificación.** Probar el sector despejado de 320 a 1600 px, el orden de tabulación y el recuento único en la porta subcostal.
+
+## 506. Cada escala Doppler se lee junto a su señal
+
+**Contexto.** La barra inferior repetía las dos escalas. En móvil ocupaba una fila completa en tríplex.
+**Decisión.** Mostrar la escala de Color en su leyenda y la de PW junto al espectro. Reunir profundidad y longitud del volumen de muestra en el sector. Retirar de la barra inferior las lecturas Doppler y la repetición del barrido M.
+**Consecuencias.** La descripción accesible de Color usa los mismos límites que la leyenda del cuadro mostrado. El barrido M sigue en el sector.
+**Verificación.** Porta subcostal en escritorio y móvil, escala PW con corrección angular y leyenda Color y puerta PW al recorrer el cine.

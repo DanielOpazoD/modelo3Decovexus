@@ -437,8 +437,7 @@ test('al revisar el cine, la puerta PW y la línea M pertenecen al cuadro que se
         ),
       )
       .toEqual([true, true]);
-    await expect(page.locator('#ctx-chip')).toContainText(`Puerta ${(depthMm / 10).toFixed(1)} cm`);
-    await expect(page.locator('#hud-br')).toContainText(`puerta ${gateMm.toFixed(1)} mm`);
+    await expect(page.locator('#hud-br')).toContainText(`Puerta PW ${(depthMm / 10).toFixed(1)} cm · ${gateMm.toFixed(1)} mm`);
   };
   const line = async (theta: number) => {
     await expect
@@ -468,7 +467,7 @@ test('al revisar el cine, la puerta PW y la línea M pertenecen al cuadro que se
   await gate(portal);
   await rewind(withoutPw);
   await expect.poll(() => page.evaluate(() => window.dopplerPaths.gate.length)).toBe(0);
-  await expect(page.locator('#ctx-chip')).not.toContainText('Puerta');
+  await expect(page.locator('#hud-br')).not.toContainText('Puerta');
   await cine.press('End');
   await gate(currentPw);
   const ecgPoint = await page.evaluate((serial) => {

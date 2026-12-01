@@ -3,7 +3,6 @@ import type { Simulator } from '../app/simulator';
 import type { Store } from '../app/store';
 import type { Transducer } from '../probe/probe';
 import { ErrorBudget } from '../app/errorBudget';
-import { nyquistVelocityCms } from '../core/units';
 import { HeartRateDisplay, hudText, renderLines, type HudInput } from '../ui/controllers/hud';
 import { FakeElement, fakeDocument } from './support/fakeDom';
 
@@ -24,65 +23,39 @@ describe('HUD', () => {
     heartRateBpm: 70.4,
     atrialFibrillation: false,
     transducerMHz: 3.5,
-    f0DopplerHz: 2.5e6,
     depthMm: 180,
     gainDb: 0,
     dynamicRangeDb: 60,
     compound: false,
     speckleReduction: 0,
     harmonic: false,
-    mode: 'B',
-    color: { enabled: false, prfHz: 2000, wallFilterHz: 60, frameHz: 8.2 },
-    pw: { nyquistCms: nyquistVelocityCms(2600, 2.5e6), gateMm: 4, depthMm: 95, sweepMmS: 50 },
+    color: { enabled: false, wallFilterHz: 60, frameHz: 8.2 },
     respVolume: 0.42,
   };
-  it('esquinas y chip según el modo, con la frecuencia del transductor', () => {
+  it('esquinas con la frecuencia del transductor y los ajustes de la señal visible', () => {
     const b = hudText(base);
     expect(b.topRight).toEqual(['FC 70 lpm · Sinusal', '18 cm · 3,5 MHz · G 0 dB · RD 60']);
     expect(b.bottomRight).toEqual(['resp 0.42']);
-    expect(b.chip).toBe('');
     const color = { ...base.color, enabled: true };
-    const c = hudText({ ...base, mode: 'color', color });
-    expect(c.bottomRight[0]).toMatch(/^Color ±\d+ cm\/s · WF 60 Hz · 8 Hz$/);
-    const p = hudText({ ...base, mode: 'pw', frozen: true, atrialFibrillation: true });
+    const c = hudText({ ...base, color });
+    expect(c.bottomRight).toEqual(['Color · WF 60 Hz · 8 Hz']);
+    const p = hudText({ ...base, gate: { depthMm: 95, gateMm: 4 }, frozen: true, atrialFibrillation: true });
     expect(p.topLeft[0]).toBe('Adulto sano · congelada');
     expect(p.topRight[0]).toContain('FA');
-    expect(p.chip).toBe('PW ±40 cm/s · Puerta 9.5 cm · 50 mm/s');
+    expect(p.bottomRight).toEqual(['Puerta PW 9.5 cm · 4.0 mm']);
   });
   it('reducción de moteado (decisión 313): «RM n» en la línea de la imagen solo si actúa', () => {
     expect(hudText(base).topRight[1]).not.toContain('RM');
     expect(hudText({ ...base, speckleReduction: 2 }).topRight[1]).toBe('18 cm · 3,5 MHz · G 0 dB · RD 60 · RM 2');
     expect(hudText({ ...base, compound: true, speckleReduction: 1 }).topRight[1]).toMatch(/ · CX · RM 1$/);
   });
-  it('tríplex (decisión 66): las líneas del color y del PW, y el chip con las dos', () => {
-    const t = hudText({ ...base, mode: 'triplex', color: { ...base.color, enabled: true } });
-    expect(t.bottomRight).toHaveLength(2);
-    expect(t.bottomRight[0]).toMatch(/^Color ±\d+ cm\/s · WF 60 Hz · 8 Hz$/);
-    expect(t.bottomRight[1]).toMatch(/^PW ±\d+ cm\/s · puerta 4\.0 mm$/);
-    expect(t.chip).toBe('Color ±31 cm/s · PW ±40 cm/s · Puerta 9.5 cm · 50 mm/s');
+  it('tríplex (decisión 66): el filtro y la cadencia del color acompañan a la geometría de la puerta', () => {
+    const t = hudText({ ...base, color: { ...base.color, enabled: true }, gate: { depthMm: 95, gateMm: 4 }, frozen: true });
+    expect(t.bottomRight).toEqual(['Color · WF 60 Hz · 8 Hz', 'Puerta PW 9.5 cm · 4.0 mm']);
   });
-  it('PW con corrección angular: la cifra rotulada del pie y de la regla (`pwNyquistCms`), no la axial', () => {
-    const angled = { ...base.pw, nyquistCms: nyquistVelocityCms(2597, 2.5e6, Math.PI / 3) };
-    expect(hudText({ ...base, mode: 'pw', pw: angled }).bottomRight).toEqual(['PW ±80 cm/s · puerta 4.0 mm']);
-    // El color no lleva corrección angular: su línea sigue en la escala de la barra.
-    expect(hudText({ ...base, mode: 'triplex', color: { ...base.color, enabled: true }, pw: angled }).bottomRight).toEqual([
-      'Color ±31 cm/s · WF 60 Hz · 8 Hz',
-      'PW ±80 cm/s · puerta 4.0 mm',
-    ]);
-  });
-  it('la línea y la escala del color siguen al cuadro en pantalla, no al modo pedido (congelada, C no las cambia)', () => {
-    const shown = { ...base.color, enabled: true };
-    const bWithColor = hudText({ ...base, frozen: true, color: shown });
-    expect(bWithColor.bottomRight).toEqual(['Color ±31 cm/s · WF 60 Hz · 8 Hz']);
-    expect(bWithColor.chip).toBe('Color ±31 cm/s');
-    const colorWithout = hudText({ ...base, frozen: true, mode: 'color' });
-    expect(colorWithout.bottomRight).toEqual(['resp 0.42']);
-    expect(colorWithout.chip).toBe('');
-  });
-  it('modo M (decisión 80): su barrido en la esquina y en el chip, sin las líneas del Doppler', () => {
-    const m = hudText({ ...base, mode: 'M' });
+  it('modo M (decisión 80): su barrido se lee en la esquina del sector', () => {
+    const m = hudText({ ...base, mSweepMmS: 50 });
     expect(m.bottomRight).toEqual(['M 50 mm/s · resp 0.42']);
-    expect(m.chip).toBe('Modo M · 50 mm/s');
   });
   it('«CX» cuando la composición espacial se forma (decisión 58), y solo entonces', () => {
     expect(hudText({ ...base, compound: true }).topRight[1]).toBe('18 cm · 3,5 MHz · G 0 dB · RD 60 · CX');

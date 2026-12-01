@@ -509,3 +509,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [503](DECISIONS.md#L13262) | El ensayo intercostal distingue apoyo y sombra costal | vigente |
 | [504](DECISIONS.md#L13269) | PW conserva el sector y permite recuperar un plano marcado | vigente |
 | [505](DECISIONS.md#L13277) | La imagen tiene espacio para la adquisición | vigente |
+| [506](DECISIONS.md#L13284) | Cada escala Doppler se lee junto a su señal | vigente |
