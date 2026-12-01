@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinSimSeconds } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds } from './support';
 
 checkAfterEach();
 
@@ -48,6 +48,10 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   const tools = page.locator('#pw-capture');
   await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+  await withinFrames(page, 1, 'la presentación congelada abre el espectro', async () => {
+    const height = (await trace.boundingBox())!.height;
+    return height > compactHeight || `espectro compacto (${height} px)`;
+  });
   expect((await trace.boundingBox())!.height).toBeGreaterThan(compactHeight);
   await expect(page.locator('#pw-placement')).toBeHidden();
   await expect(tools.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
