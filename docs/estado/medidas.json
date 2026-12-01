@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-11-30",
- "main": "7dbe6bf",
+ "main": "0870342",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -659,7 +659,7 @@
   "vitestFiles": 373,
   "slowFiles": 40,
   "e2eSpecs": 94,
-  "e2eTestCalls": 161,
+  "e2eTestCalls": 162,
   "e2eShards": 12,
   "pythonContracts": 20
  }
