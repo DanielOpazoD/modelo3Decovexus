@@ -1,4 +1,4 @@
-import { APERTURE_PATH_POLICY_GLSL } from '../anatomy/gpu/sceneUniforms';
+import { APERTURE_PATH_POLICY_GLSL } from '../anatomy/gpu/anatomy.glsl';
 import { INTERFACES, Interface } from '../anatomy/interfaces';
 import { type BeamParams } from './beamModel';
 import { glslFloat } from './receiver';

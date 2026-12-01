@@ -6,7 +6,7 @@ import { GASTRIC_312, S0028_HEART } from '../people/s0028/cpu';
 import { S0028_DEPTH_TEXTURE_WIDTH } from '../people/s0028/depthTexture';
 import { S0028_READER_GLSL } from './s0028Solids.glsl';
 import { s0028WallShader } from './s0028Wall.glsl';
-import { APERTURE_PATH_POLICY_GLSL } from './sceneUniforms';
+import { APERTURE_PATH_POLICY_GLSL } from './anatomy.glsl';
 
 /**
  * Una fuente por persona: la de la persona por defecto, intacta, o la de s0028 con sus lectores P1 (atlas abdominal y

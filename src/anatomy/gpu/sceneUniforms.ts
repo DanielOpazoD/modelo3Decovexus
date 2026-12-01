@@ -18,8 +18,6 @@ import type { PhysiologySample } from '../../physiology/engine';
  */
 /** Doce registros bilaterales (pares 1–12); cada registro refleja ambos lados. */
 export const MAX_RIBS = 12;
-/** Constante de compilación de la escena. La pleura reconstruida de s0028 distingue los trayectos de su apertura. */
-export const APERTURE_PATH_POLICY_GLSL = /* glsl */ `const bool AP_SEPARATE_PATHS=false;`;
 
 type GlslType = 'float' | 'int' | 'vec2' | 'vec3' | 'vec4';
 const SIZE: Record<GlslType, number> = { float: 1, int: 1, vec2: 2, vec3: 3, vec4: 4 };
