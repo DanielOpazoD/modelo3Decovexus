@@ -1172,7 +1172,8 @@ export class SampleVolumeIQ {
     let wall = 0;
     let vein = 0;
     let artery = 0;
-    const axial = this.A;
+    // La etiqueta de dirección comparte el eje de la fase IQ. A transforma posiciones para pesar la puerta.
+    const axial = this.gate!.beamDir;
     const vessels: Partial<Record<VesselId, number>> = {};
     let wsum = 0;
     for (const s of this.scatterers) {

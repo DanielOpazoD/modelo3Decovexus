@@ -6,6 +6,7 @@ import { ABDOMINAL_HYPERTENSION, AF_MODERATE_CONGESTION, NORMAL_ADULT, SEVERE_CO
 import { prfFromNyquistCms } from '../core/units';
 import { automaticRenalStasis, type CaptureResult } from '../doppler/capture';
 import type { PatientState } from '../physiology/patientState';
+import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
 import { classifyPortal, classifyVexusC } from '../vexus/classification';
 import { measurePhysiologyTruth } from '../vexus/measurements';
@@ -67,6 +68,30 @@ describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)',
     expect(m?.pattern).toBe('continuous');
     expect(m?.anterogradeSign).toBe(-1);
     expect(automaticRenalStasis(m!, track, 128 / 1364, m!.measuredBeats, false)).toEqual({ fraction: 0, beats: 3 });
+  });
+
+  it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {
+    const session = openSession(SEVERE_CONGESTION, 'apnea-expiratory');
+    while (session.engine.clock.t < 30) session.engine.step();
+    const pose = { phi: 3.2661, z: -127.0311, yaw: -0.549, rock: 0.22655, tilt: -0.14592, lift: 0 };
+    const contact = probeContact(pose, CONVEX_C35, session.scene.torso);
+    session.anatomy.setProbeCompression(contact);
+    const gate = { theta: 0.06241, r: 86.1, bd: 1, cosAngle: 0.52, vessel: 'interlobarVein3' as const };
+    for (const [wallFilterHz, pattern] of [
+      [95, 'indeterminate'],
+      [20, 'monophasic'],
+    ] as const) {
+      const { captures } = acquire(session, contact, gate, 'renal', {
+        prfHz: prfFromNyquistCms(60, CONVEX_C35.f0Doppler),
+        seconds: 8,
+        wallFilterHz,
+        focusMm: 90,
+      });
+      const m = captures.at(-1)?.m;
+      expect(m?.quality.issue).toBeNull();
+      expect(m?.anterogradeSign).toBe(-1);
+      expect(m?.pattern).toBe(pattern);
+    }
   });
 
   it('las suprahepáticas de s0028 fluyen con el área de referencia, no con la de su TAC', () => {

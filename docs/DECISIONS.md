@@ -13331,6 +13331,6 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 
 **Contexto.** Una puerta excéntrica a ±21 cm/s podía parecer bifásica por pérdidas breves. Una arteria de mayor energía podía decidir el semiplano.
 **Opciones.** Reducir el umbral en todas las columnas aceptaba ruido. El registro de la puerta distingue direcciones proyectadas sin proporcionar velocidad ni duración.
-**Decisión.** Priorizar el semiplano venoso cuando las proyecciones interlobares se oponen y recuperar columnas breves solo con banda coherente. Al congelar, integrar pausas resolubles en tres ciclos sinusales o un latido índice de FA.
+**Decisión.** Priorizar el semiplano venoso cuando las proyecciones interlobares sobre el eje de la fase IQ se oponen y recuperar columnas breves solo con banda coherente. Al congelar, integrar pausas resolubles en tres ciclos sinusales o un latido índice de FA.
 **Consecuencias.** RVSI indeterminado sin cobertura, separación o resolución suficientes. Los techos JS pasan a 1.091.584 B en default y 1.173.248 B en s0028. [Definición de RVSI](https://pmc.ncbi.nlm.nih.gov/articles/PMC6898799/).
-**Verificación.** El ensayo excéntrico falla antes del cambio. Se prueban pausa trans-R, pérdida de puerta, aliasing, FA y una arteria más intensa con y sin banda venosa.
+**Verificación.** Toma excéntrica a ±21 y apoyo oblicuo a ±60 cm/s con ambos filtros. Pausa trans-R, pérdida de puerta, aliasing, FA y arteria más intensa con y sin banda venosa.
