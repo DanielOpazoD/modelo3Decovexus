@@ -62,6 +62,7 @@ export interface PreparedPw {
 
 export interface SavedPw {
   readonly sim: Simulator;
+  readonly renderer: Simulator['renderer'];
   readonly label: string;
   readonly archive: CineArchive;
   readonly replay: PwReplay;
@@ -192,7 +193,7 @@ export class MeasureTab {
       this.#ivcM !== null ||
       this.#mPoints.length > 0;
     if (Object.keys(this.#savedPw).length) this.#ctx.onReviewPw?.(null);
-    for (const saved of Object.values(this.#savedPw)) saved.sim.renderer.releaseCineArchive(saved.archive);
+    for (const saved of Object.values(this.#savedPw)) saved.renderer.releaseCineArchive(saved.archive);
     this.#savedPw = {};
     this.lastHepatic = null;
     this.lastPortal = null;
@@ -207,6 +208,14 @@ export class MeasureTab {
     this.#ctx.sync();
     this.renderResult();
     return had;
+  }
+
+  /** Tras restaurar WebGL los handles del contexto anterior ya se liberaron. Conserva las medidas. */
+  forgetPwCines(): void {
+    if (!Object.keys(this.#savedPw).length) return;
+    this.#savedPw = {};
+    this.#seriesNote = 'Cine guardado perdido al recuperar la GPU.';
+    this.renderResult();
   }
 
   /** Historial de sesión: instantánea independiente, excluida del grado actual. */
@@ -691,13 +700,14 @@ export class MeasureTab {
     this.#seriesNote = '';
     const previous = this.#savedPw[m.kind];
     if (previous) {
-      previous.sim.renderer.releaseCineArchive(previous.archive);
+      previous.renderer.releaseCineArchive(previous.archive);
       delete this.#savedPw[m.kind];
     }
     if (!m.quality.issue) {
       try {
-        const archive = sim.renderer.archiveCine(draft.start, stamp.time, draft.replay.pw);
-        if (archive) this.#savedPw[m.kind] = { sim, label: PW_LABELS[m.kind], archive, replay: draft.replay };
+        const renderer = sim.renderer;
+        const archive = renderer.archiveCine(draft.start, stamp.time, draft.replay.pw);
+        if (archive) this.#savedPw[m.kind] = { sim, renderer, label: PW_LABELS[m.kind], archive, replay: draft.replay };
         else this.#seriesNote = 'Medida guardada sin cuadros del cine.';
       } catch (e) {
         errorLog.report('ui', e);

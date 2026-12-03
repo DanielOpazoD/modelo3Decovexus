@@ -13356,5 +13356,5 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Contexto.** Tras cambiar de ventana, el intento guardaba el resultado, aunque el anillo vivo y el espectro podían haberse sobrescrito.
 **Opciones.** Retener anillos completos, recalcular el cine o copiar una secuencia de cuadros adquiridos y su registro ECG/PW.
 **Decisión.** Guardar hasta 48 cuadros originales por territorio PW, sus capas B/Color y las columnas y muestras originales de la toma. Se reabren desde el intento.
-**Consecuencias.** Una toma por territorio, ≤25 MB de GPU cada una; al sobrescribir o cambiar de serie se libera. Los techos JS pasan a 1.097.728 y 1.179.392 B.
-**Verificación.** La revisión vuelve al cuadro, puerta y escala guardados después de que se renueve el anillo, y permite seguir explorando desde el estado que había.
+**Consecuencias.** Una toma por territorio, ≤25 MB de GPU cada una. Si se pierde WebGL, la medida persiste y el cine se descarta con aviso. Los techos JS pasan a 1.097.728 y 1.179.392 B.
+**Verificación.** La revisión vuelve al cuadro, puerta y escala guardados después de que se renueve el anillo, y permite seguir explorando desde el estado que había. Pérdida y recuperación de WebGL durante la revisión.

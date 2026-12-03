@@ -538,6 +538,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     bindKeyboardShortcuts(store, dispatch, imageClick.cancelCaliper);
     // el cine y la franja M eran del renderizador viejo (decisión 80)
     const gpu = bindGpuLifecycle(glCanvas, sim, banner, () => {
+      closePwReview(true);
+      panel.measurements.forgetPwCines();
       cine.sync();
       mview.reset();
     });
@@ -555,7 +557,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const previous = reviewedPw;
       if (!previous) return;
       reviewedPw = null;
-      previous.take.sim.renderer.selectCineArchive(null);
+      const { take } = previous;
+      if (take.renderer === take.sim.renderer) take.renderer.selectCineArchive(null);
       showDopplerChange('');
       spectrogram.reset();
       if (restore && previous.take.sim === sim()) {
@@ -572,7 +575,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         closePwReview(true);
         return;
       }
-      if (take.sim !== sim() || gpu.lost) {
+      if (take.sim !== sim() || take.renderer !== take.sim.renderer || gpu.lost) {
         banner.show('Cine guardado no disponible.', 3000);
         return;
       }
@@ -580,7 +583,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       reviewedPw = { take, wasFrozen: store.get().frozen, previousT: cine.cursorT(), trigger };
       imageClick.cancelCaliper();
       store.set({ frozen: true, tool: 'none' });
-      take.sim.renderer.selectCineArchive(take.archive);
+      take.renderer.selectCineArchive(take.archive);
       pwArchiveLabel.textContent = `Toma guardada · ${take.label}`;
       showDopplerChange('');
       spectrogram.reset();

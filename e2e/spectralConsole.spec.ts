@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds } from './support';
+import {
+  bootWithoutErrors,
+  budget,
+  checkAfterEach,
+  clockRuns,
+  expectLoggedErrors,
+  windowAcquired,
+  withinFrames,
+  withinSimSeconds,
+} from './support';
 
 checkAfterEach();
 
@@ -11,7 +20,7 @@ async function acquired(page: Page) {
 }
 
 test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alumno', async ({ page }, info) => {
-  budget(120_000);
+  budget(120_000, 2);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
   await page.getByRole('button', { name: 'Subcostal · Porta', exact: true }).click();
   await windowAcquired(page, 'portalSubcostal');
@@ -120,6 +129,21 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#mode-b')).toHaveAttribute('aria-pressed', 'true');
   expect((await shownFrame()).t).toBeGreaterThan(original.t + 6);
+  const openSaved = page.getByRole('button', { name: 'Ver toma de la porta', exact: true });
+  await openSaved.click();
+  expectLoggedErrors(page, [/^gpu: contexto WebGL perdido$/]);
+  await page.evaluate(() => {
+    const loss = window.__vexusTest!.sim().renderer.gl.getExtension('WEBGL_lose_context')!;
+    window.addEventListener('test:restore-ultrasound', () => loss.restoreContext(), { once: true });
+    loss.loseContext();
+  });
+  await expect(page.locator('.banner')).toContainText('Contexto GPU perdido');
+  await page.evaluate(() => window.dispatchEvent(new Event('test:restore-ultrasound')));
+  await expect(page.locator('#pw-archive')).toBeHidden();
+  await expect(openSaved).toBeHidden();
+  await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
+  await expect(page.locator('.result').first()).toContainText('Cine guardado perdido al recuperar la GPU.');
+  await clockRuns(page, 'reanuda la exploración tras perder el cine guardado');
   expect(errors).toEqual([]);
 });
 

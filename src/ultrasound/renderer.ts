@@ -1441,7 +1441,8 @@ export class UltrasoundRenderer {
     const H = this.canvas.height;
     const i = Math.min(n - 1, Math.max(0, Math.round(index)));
     const shown = this.cineShown;
-    if (!n || (shown && shown.index === i && shown.w === W && shown.h === H)) return;
+    // La GPU puede invalidar el contexto antes de que se entregue el evento de pérdida.
+    if (!n || (shown && shown.index === i && shown.w === W && shown.h === H) || this.gl.isContextLost()) return;
     const live = this.tPersist?.[this.persistIndex];
     const last = this.lastFrame;
     if (!archive && i === n - 1 && this.liveValid && last && this.cineFrame(i) === last && live && live.width === W && live.height === H) {
