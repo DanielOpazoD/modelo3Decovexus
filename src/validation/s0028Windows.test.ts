@@ -5,12 +5,12 @@ import {
   loadS0028,
   portalDarkLumen,
   renalSection,
+  renalWindowCoverage,
   s0028AtriumWindow,
   sectorFraction,
   shadowedLumen,
   s0028WindowTargets,
   scoreWindow,
-  splenorenalCoverage,
   type WindowScore,
 } from '../../tools/anatomy/s0028Windows';
 import { S0028_KIDNEY_FRAMES } from '../anatomy/people/s0028/cpu';
@@ -96,7 +96,7 @@ it('la esplenorrenal deja libres el riñón izquierdo y el bazo en las dos apnea
     ['inspiración', inspiration.sample],
   ] as const)
     for (const delta of [-0.035, 0, 0.035]) {
-      const coverage = splenorenalCoverage(anatomy, state, { ...pose, tilt: pose.tilt + delta }, 140);
+      const coverage = renalWindowCoverage(anatomy, state, { ...pose, tilt: pose.tilt + delta }, 140, 'left');
       const description = `${phase}, abanico ${delta}: ${JSON.stringify(coverage)}`;
       expect(coverage.renalVisibleFraction, description).toBeGreaterThan(0.85);
       expect(coverage.visibleRenalMm2, description).toBeGreaterThan(1800);
@@ -285,6 +285,24 @@ it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiraci�
     const view = s0028AtriumWindow(person.anatomy, engine.sample, { ...pose, rock: pose.rock + (degrees * Math.PI) / 180 });
     expect(view.accepted, JSON.stringify({ degrees, ...view })).toBe(true);
   }
+});
+
+it('la ventana renal conserva el parénquima visible en ambas apneas y con un abanico corto', () => {
+  const { anatomy, scene, sample } = person;
+  const pose = poseOf('renal', 's0028');
+  const inspiration = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, scene.vesselAreas());
+  while (inspiration.clock.step < 500) inspiration.step();
+  for (const [phase, state] of [
+    ['espiración', sample],
+    ['inspiración', inspiration.sample],
+  ] as const)
+    for (const degrees of [-3, 0, 3]) {
+      const tilt = pose.tilt + (degrees * Math.PI) / 180;
+      const coverage = renalWindowCoverage(anatomy, state, { ...pose, tilt }, 150, 'right');
+      const tag = `${phase}, abanico ${degrees}°: ${JSON.stringify(coverage)}`;
+      expect(coverage.renalVisibleFraction, tag).toBeGreaterThan(degrees === 0 ? 0.99 : 0.93);
+      expect(coverage.visibleRenalMm2, tag).toBeGreaterThan(2900);
+    }
 });
 
 it('la ventana renal ofrece una vena interlobar a lo largo del haz, y sus interlobares van hacia el borde convexo (decisión 395)', () => {

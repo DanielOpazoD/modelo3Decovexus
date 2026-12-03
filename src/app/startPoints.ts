@@ -382,9 +382,8 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // Decisión 411: aorta en eje largo con el origen del tronco celíaco y la mesentérica superior en el plano, y la renal izquierda
   // entre las dos (a ≤ 3 mm del plano); búsqueda con su hito en s0028Windows.
   aortaSagittal: { phi: 1.69357, z: -123.1817, yaw: -0.01684, rock: 0.11072, tilt: 0.08861 },
-  // Decisión 395: con sus interlobares hacia el borde convexo, la media recorre el plano a lo largo del haz (coseno 0,93; antes
-  // la cruzaba a 57°) y el riñón se ve 107 mm.
-  renal: { phi: 3.27173, z: -129.9244, yaw: -0.39732, rock: 0.19686, tilt: -0.13178 },
+  // Decisiones 395 y 516: eje largo para las interlobares. El apoyo y el balanceo esquivan el borde de la 11.ª costilla.
+  renal: { phi: 3.23173, z: -129.9244, yaw: -0.35732, rock: 0.24186, tilt: -0.14178 },
 };
 // Indicaciones propias de s0028 donde la heredada describía la pose de la otra persona.
 const S0028_HINTS: Partial<Record<StartPoint['id'], string>> = {

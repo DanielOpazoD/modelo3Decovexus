@@ -13358,3 +13358,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Guardar hasta 48 cuadros originales por territorio PW, sus capas B/Color y las columnas y muestras originales de la toma. Se reabren desde el intento.
 **Consecuencias.** Una toma por territorio, ≤25 MB de GPU cada una. Si se pierde WebGL, la medida persiste y el cine se descarta con aviso. Los techos JS pasan a 1.097.728 y 1.179.392 B.
 **Verificación.** La revisión vuelve al cuadro, puerta y escala guardados después de que se renueve el anillo, y permite seguir explorando desde el estado que había. Pérdida y recuperación de WebGL durante la revisión.
+
+## 516. Un apoyo intercostal más limpio en la ventana renal de s0028
+
+**Contexto.** El TAC registrado sitúa el borde de la 11.ª costilla derecha delante del centro renal del preajuste anterior.
+**Opciones.** Compensar la sombra en imagen o cambiar el apoyo y la orientación de la sonda.
+**Decisión.** Afinar la pose de partida coronal para despejar el parénquima y conservar una puerta viable en las interlobares.
+**Consecuencias.** La sombra reaparece al abanicar hacia la costilla. La ventana sigue requiriendo afinar la puerta durante la respiración.
+**Verificación.** Barrido de ±5° en 25 cuadros pareados. La sombra cruzó el riñón en 16 → 7 cuadros y la sección en sombra llegó a 22 → 12 %. Prueba de ambas apneas y abanico de ±3°.
