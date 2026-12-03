@@ -344,7 +344,8 @@ export class Simulator {
     this.#lastGate = gate;
     this.gateInfo = info;
     // la sangre que ve la puerta, para la identidad del vaso de una captura (decisión 93)
-    this.gateTrack.push({ t: s.t, vessels: this.pwChain.sampleVolume.lastComposition.vessels });
+    const { vessels, renalProjection } = this.pwChain.sampleVolume.lastComposition;
+    this.gateTrack.push({ t: s.t, vessels, renalProjection });
     let old = 0;
     while (old < this.gateTrack.length && this.gateTrack[old].t < s.t - GATE_TRACK_SECONDS) old++;
     if (old > 0) this.gateTrack.splice(0, old);

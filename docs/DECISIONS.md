@@ -13310,3 +13310,27 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Adaptar de EKO-neon el reservorio radial, el techo que sigue parte del descenso tricuspídeo y la pared posterior aplanada, registrados en s0028. La cava abdominal se afila dentro del tramo torácico. El ostio se redondea con la cavidad de este latido y respeta el tabique.
 **Consecuencias.** Excursión y ostio estimados. El techo JS s0028 pasa de 1.168.384 a 1.169.152 B. [EKO-neon](https://github.com/DanielOpazoD/EKO-neon/blob/04018e71afd9527600b50af52b2f14aa5f1c8c13/src/simulator/anatomy/classify/atria.ts) · [Ecografía subcostal, figura 1](https://pocusjournal.com/article/18823/).
 **Verificación.** Trayecto abierto y tabique íntegro a lo largo del latido, equivalencia TS–GLSL en el ostio y cines pareados en el M5 Max con contraste del TAC.
+
+## 510. Un torso continuo en el navegador de s0028
+
+**Contexto.** Cuello, hombros, brazos y muslos eran piezas opacas independientes sobre una piel translúcida.
+**Opciones.** Redondear las piezas conservaba uniones visibles. El TAC permite prolongar el perfil abdominal por el tórax.
+**Decisión.** Reutilizar la piel de la sonda en el tronco y continuar su malla con cuatro anillos del TAC registrados en LAS de 120 a 192 mm. La silueta se estrecha hacia una base de cuello idealizada y los extremos de la piel pierden opacidad.
+**Consecuencias.** La extensión visual de s0028 empieza por encima del área de apoyo del navegador. El contacto acústico y los hitos mantienen el campo compartido.
+**Verificación.** Vista de inicio y órbita pareadas en Metal, contraste con los cortes axiales del TAC y pruebas de registro y contacto.
+
+## 511. Más altura para el ECG y el espectro
+
+**Contexto.** El ECG ocupaba 40 px y el espectro compacto llegaba a 72 px, lo que comprimía las ondas de baja velocidad.
+**Opciones.** Abrir siempre el espectro grande quitaba espacio para poner la puerta.
+**Decisión.** Dimensionar el ECG a 48–68 px, el PW en vivo a 72–112 px y el ampliado o congelado a 164–290 px, con altura de ventana dinámica.
+**Consecuencias.** La imagen cede espacio al trazado en escritorio y la pantalla estrecha conserva su altura de sector.
+**Verificación.** Capturas pareadas de escritorio y móvil, controles de teclado y tamaños mínimos en la E2E de la consola.
+
+## 512. La banda venosa adquirida permite medir el RVSI
+
+**Contexto.** Una puerta excéntrica a ±21 cm/s podía parecer bifásica por pérdidas breves. Una arteria de mayor energía podía decidir el semiplano.
+**Opciones.** Reducir el umbral en todas las columnas aceptaba ruido. El registro de la puerta distingue direcciones proyectadas sin proporcionar velocidad ni duración.
+**Decisión.** Priorizar el semiplano venoso cuando las proyecciones interlobares sobre el eje de la fase IQ se oponen y recuperar columnas breves solo con banda coherente. Al congelar, integrar pausas resolubles en tres ciclos sinusales o un latido índice de FA.
+**Consecuencias.** RVSI indeterminado sin cobertura, separación o resolución suficientes. Los techos JS pasan a 1.091.584 B en default y 1.173.248 B en s0028. [Definición de RVSI](https://pmc.ncbi.nlm.nih.gov/articles/PMC6898799/).
+**Verificación.** Toma excéntrica a ±21 y apoyo oblicuo a ±60 cm/s con ambos filtros. Pausa trans-R, pérdida de puerta, aliasing, FA y arteria más intensa con y sin banda venosa.

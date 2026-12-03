@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-12-01 sobre main `ab3ab5f`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-12-03 sobre main `7b4d9d0`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -74,9 +74,9 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
 - El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341), 16 pares interlobares (402) y ocho pirámides estimadas (482). Un par izquierdo conecta una columna cortical con el hilio (486).
   Seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
 - El perfil retrohepático reaparece entre los sitios de medida (464). En subxifoidea, la entrada de la cava sigue la aurícula derecha del latido. La pared libre cambia de anchura y el techo sigue parte del descenso tricuspídeo (509, de EKO-neon). El tabique interauricular separa la cava de la aurícula izquierda.
+- La silueta del navegador continúa la piel abdominal hacia los hombros registrados y una base de cuello idealizada. La sonda se apoya en el tramo compartido con el campo acústico (510).
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).
-  Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto.
-- La zona respaldada por pulmón (portal e intercostal altas) es pared torácica: se difiere a P7–P8.
+  Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto. Las ventanas portal e intercostal altas con pulmón se difieren a P7–P8.
 
 ## Presupuestos de la persona s0028
 
@@ -84,7 +84,7 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `ab3ab5f` el 2026-12-01 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `7b4d9d0` el 2026-12-03 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |

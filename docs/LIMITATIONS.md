@@ -549,6 +549,8 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   128 muestras a ~4 kHz. A 1,5–2,6 kHz la captura pierde pausas de 20–30 ms; a 6 kHz ve las de 10 ms.
   Con el filtro de pared muy alto (300 Hz) un valle justo por encima del corte cuenta como línea de
   base y el patrón pasa a bifásico. Los casos actuales no tienen pausas de 10–40 ms.
+  Para el RVSI automático, una pausa debe abarcar una ventana de análisis y estar acompañada de flujo venoso resoluble.
+  El índice queda indeterminado si la vena sale de la puerta o la evidencia de continuidad cambia entre latidos (512).
 - **En tríplex la PRF del PW no se reparte con la imagen** (`triplex-prf-not-shared`): la imagen
   (B + color) pierde la fracción del tiempo que se lleva el PW intercalado (decisión 66), pero la
   escala del PW sigue siendo la del dúplex; algunos equipos limitan la PRF del PW en tríplex
@@ -657,13 +659,9 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 
 ## Identificación automática en el PW renal
 
-- `renal-arterial-dominance-identity`: el estimador automático puede confundir una
-  arteria dominante con una vena continua. La ruta de captura rechaza de forma
-  conservadora una adquisición renal dominada por arteria en los latidos medidos,
-  sin alterar el espectro ni ocultar problemas de calidad previos. Esto limita el
-  estimador, no la posibilidad clínica de registrar arteria y vena simultáneamente.
-  Una futura identificación fiable de ambas componentes requiere validación
-  independiente; no se introduce un patrón desde la fisiología para corregirlo.
+- `renal-arterial-dominance-identity`: con proyecciones axiales opuestas, la banda unilateral de la vena se puede medir aunque la
+  arterial tenga más potencia. La ruta conserva el rechazo si la arteria domina el volumen de muestra. Los vasos proyectados al
+  mismo semiplano siguen requiriendo una puerta más selectiva. La separación y el RVSI requieren evaluación con clips reales (512).
 
 ## Resolución numérica del volumen PW
 

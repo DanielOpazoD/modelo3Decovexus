@@ -32,6 +32,7 @@ import {
   portalText,
   portalPulsatilityText,
   renalText,
+  rvsiText,
   resultStatusText,
   velocityText,
   type ContextFlag,
@@ -599,7 +600,8 @@ export class MeasureTab {
   preparePw(kind: ProtocolVessel, after = -Infinity, end = this.#ctx.sim().physiology.clock.t): PreparedPw | string {
     const observed = this.observePw(kind, after, end);
     if (typeof observed === 'string') return observed;
-    const { observation, source, display } = observed;
+    const { source, display } = observed;
+    let { observation } = observed;
     const sim = this.#ctx.sim();
     const span = sim.pwChain.captureSpan(after, end);
     const beats = span
@@ -608,6 +610,17 @@ export class MeasureTab {
           .slice(-CAPTURE_BEATS)
           .map(({ tR, rr }) => [tR, tR + rr] as const)
       : [];
+    if (observation.kind === 'renal') {
+      const { fftSize, prfHz } = source.acquiredEquipment;
+      const rvsi = this.#observations!.automaticRenalStasis(
+        observation,
+        sim.gateTrack,
+        fftSize / prfHz,
+        sim.physiology.rhythm.beatsBetween(end - 12, end),
+        sim.patient.rhythm === 'atrial-fibrillation',
+      );
+      observation = { ...observation, rvsi };
+    }
     return {
       sim,
       observation,
@@ -719,7 +732,7 @@ export class MeasureTab {
         'renal',
         rejected(this.lastRenal, 'Renal') ??
           (k
-            ? `Renal: máx. sist. ${velocityText(k.sPeak)} · diást. ${velocityText(k.dPeak)} · mín ${velocityText(k.vMin)} cm/s → <b>${renalText(k.pattern)}</b> <span class="small">(${k.beats} latidos)</span>`
+            ? `Renal: máx. sist. ${velocityText(k.sPeak)} · diást. ${velocityText(k.dPeak)} · mín ${velocityText(k.vMin)} cm/s → <b>${renalText(k.pattern)}</b> <span class="small">(${k.beats} latidos)${k.rvsi ? ` · ${rvsiText(k.rvsi)}` : ''}</span>`
             : '<span class="small">Renal: no evaluado; el clasificador devuelve el intervalo compatible.</span>'),
       ),
       renalHint ? `<div class="small">${renalHint}</div>` : '',

@@ -34,6 +34,8 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   expect((await sector.boundingBox())!.height).toBeGreaterThanOrEqual(0.75 * colorHeight);
   const trace = page.locator('#spectrum');
   const compactHeight = (await trace.boundingBox())!.height;
+  expect((await page.locator('#ecg').boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  expect(compactHeight).toBeGreaterThanOrEqual(72);
   const gate = () =>
     page.evaluate(() => {
       const { theta, depthMm, gateMm } = window.__vexusTest!.sim().pw;
@@ -45,6 +47,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(expand).toHaveAttribute('aria-pressed', 'true');
   await expect(expand).toBeFocused();
   expect((await trace.boundingBox())!.height).toBeGreaterThan(compactHeight);
+  expect((await trace.boundingBox())!.height).toBeGreaterThanOrEqual(164);
   expect(await gate()).toEqual(placed);
   await expand.press('Space');
   await expect(expand).toHaveAttribute('aria-pressed', 'false');
@@ -158,6 +161,7 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
     tools.getByRole('button', { name: 'Guardar', exact: true }),
     await tools.locator('#pw-review-status').innerText(),
   ).toBeVisible();
+  await expect(tools.locator('#pw-review-status')).toContainText('RVSI 0 % · 3 latidos');
   await tools.getByRole('button', { name: 'Calibradores PW', exact: true }).click();
   await tools.getByRole('button', { name: 'Índice renal (RVSI)', exact: true }).click();
   await tools.getByRole('button', { name: 'Flujo continuo', exact: true }).click();

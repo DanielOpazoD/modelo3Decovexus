@@ -35,9 +35,8 @@ export const VESSEL_SYSTEM_TEXT: Record<VesselSystem, string> = {
 };
 
 /** Una muestra de la composición del volumen de muestra: peso de sangre de cada vaso (fracción del peso del haz). */
-export interface GateVesselSample {
+export interface GateVesselSample extends Pick<GateComposition, 'vessels' | 'renalProjection'> {
   t: number;
-  vessels: GateComposition['vessels'];
 }
 
 /**
@@ -51,6 +50,30 @@ function systemBlood(s: GateVesselSample, system: VesselSystem): number {
   let blood = 0;
   for (const [id, weight] of Object.entries(s.vessels) as [VesselId, number][]) if (VESSEL_META[id].system === system) blood += weight;
   return blood;
+}
+
+/** Orienta la lectura si dos vasos interlobares aportan sangre en semiplanos opuestos y reproducibles. */
+export function renalGateDirection(track: readonly GateVesselSample[], t0: number, t1: number): 1 | -1 | undefined {
+  let vein = 0;
+  let artery = 0;
+  let veinAbs = 0;
+  let arteryAbs = 0;
+  let n = 0;
+  for (const s of track) {
+    if (s.t < t0 || s.t >= t1) continue;
+    n++;
+    if (!s.renalProjection) continue;
+    const [v, a] = s.renalProjection;
+    vein += v;
+    artery += a;
+    veinAbs += Math.abs(v);
+    arteryAbs += Math.abs(a);
+  }
+  // Sin separación axial o con signo variable, la geometría no permite elegir un semiplano.
+  const min = 0.002 * n;
+  if (vein * artery >= 0 || Math.abs(vein) < Math.max(min, 0.85 * veinAbs) || Math.abs(artery) < Math.max(min, 0.85 * arteryAbs))
+    return undefined;
+  return vein > 0 ? 1 : -1;
 }
 
 /** ¿Pasa la sangre del sistema por debajo de `floor` durante un tramo observado de al menos `windowSeconds`? */

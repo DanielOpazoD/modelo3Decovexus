@@ -114,7 +114,8 @@ export function acquire<K extends ProtocolVessel>(
       if (i === 0) {
         const { gate } = pwGate(anatomy, contact.frame, contact, PROFILE, o.focusMm ?? DEFAULT_BMODE.focusMm, cursor, s);
         chain.setGate(gate, s);
-        track.push({ t: s.t, vessels: chain.sampleVolume.lastComposition.vessels });
+        const { vessels, renalProjection } = chain.sampleVolume.lastComposition;
+        track.push({ t: s.t, vessels, renalProjection });
       }
       chain.step(s, [0, 0, 0], engine.clock.dt);
     }

@@ -513,3 +513,6 @@ Generado por `npm run docs:index` — no editar a mano.
 | [507](DECISIONS.md#L13291) | La persistencia B conserva el color del cuadro seleccionado | vigente |
 | [508](DECISIONS.md#L13298) | La apertura recoge cada eco por su propio trayecto | vigente |
 | [509](DECISIONS.md#L13306) | La cava desemboca en la aurícula derecha del mismo latido | vigente |
+| [510](DECISIONS.md#L13314) | Un torso continuo en el navegador de s0028 | vigente |
+| [511](DECISIONS.md#L13322) | Más altura para el ECG y el espectro | vigente |
+| [512](DECISIONS.md#L13330) | La banda venosa adquirida permite medir el RVSI | vigente |

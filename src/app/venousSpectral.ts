@@ -217,7 +217,8 @@ export class VenousSpectralAcquisition {
         // Each virtual probe stays on its anatomical window; respiratory dropout remains observable.
         chain.step(s, [0, 0, 0], dt);
         chain.flush();
-        this.gateTracks[i].push({ t: s.t, vessels: { ...chain.sampleVolume.lastComposition.vessels } });
+        const { vessels, renalProjection } = chain.sampleVolume.lastComposition;
+        this.gateTracks[i].push({ t: s.t, vessels: { ...vessels }, renalProjection });
         while (this.gateTracks[i].length && this.gateTracks[i][0].t < s.t - 8) this.gateTracks[i].shift();
       }
       this.#lastT = s.t;

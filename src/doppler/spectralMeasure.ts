@@ -17,6 +17,7 @@ import {
 } from '../vexus/classification';
 import { assessQuality, flowBandMinHz, type MeasurementQuality } from './measureQuality';
 import { receiverNoiseDb } from './sampleVolume';
+import type { AutomaticRenalStasis } from './renalStasis';
 import {
   captureNoiseFloorsDb,
   contiguousSpectralColumns,
@@ -141,6 +142,8 @@ export interface ObservedRenal {
   /** Presencia de señal venosa por columna, del mismo lado y detector que la calidad. */
   flowDetected: readonly boolean[];
   resolution: RenalSResolution | undefined;
+  /** Se calcula al congelar la toma, con el registro de la puerta de esa adquisición. */
+  rvsi?: AutomaticRenalStasis;
 }
 
 /** Reutiliza columnas de una adquisición. Las muestras de potencia ya publicadas se leen como inmutables. */
@@ -302,7 +305,43 @@ function observedSideTraces({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: 
     pos.push(Number.isFinite(p) ? toCm(p) : 0);
     neg.push(Number.isFinite(n) ? toCm(n) : 0);
   }
-  return { t, pos: medianFilter(pos), neg: medianFilter(neg), posFlow, negFlow };
+  return { t, pos, neg, posFlow, negFlow };
+}
+
+/** Una caída de hasta una ventana admite señal débil solo en la banda unilateral de sus flancos. */
+function recoverRenalBand({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: MeasureOptions, sign: 1 | -1, v: number[], flow: boolean[]) {
+  const margin = (opts.thresholdMarginDb ?? 12) - 3;
+  const toCms = (hz: number) => velocityFromShiftMmS(hz, opts.f0Hz, opts.angleCorrectionRad) / 10;
+  let recovered = false;
+  for (let i = 1; i < flow.length - 1;) {
+    if (flow[i] || !flow[i - 1]) {
+      i++;
+      continue;
+    }
+    let end = i + 1;
+    while (end < flow.length && !flow[end]) end++;
+    const binHz = columns[i].prfHz / opts.fftSize;
+    const hop = columns[i].t - columns[i - 1].t;
+    if (end === flow.length || columns[end].t - columns[i - 1].t - hop > 1 / binHz) {
+      i = end;
+      continue;
+    }
+    const floor = flowBandMinHz(opts.wallFilterHz ?? 25, columns[i].prfHz, opts.fftSize);
+    const neighbor = Math.min(v[i - 1], v[end]);
+    // Dos bins más la variación observada alrededor del valle de las tomas excéntricas.
+    const tolerance = 2 * toCms(binHz) + 0.23 * neighbor;
+    const lower = Math.max(toCms(floor + binHz), neighbor - tolerance);
+    const upper = Math.max(v[i - 1], v[end]) + tolerance;
+    for (; i < end; i++) {
+      const hz = halfPlaneEnvelopeHz(columns[i], opts.fftSize, noiseFloorsDb[i], sign, floor, margin);
+      const cms = toCms(hz);
+      if (!(cms >= lower && cms <= upper)) continue;
+      v[i] = cms;
+      flow[i] = true;
+      recovered = true;
+    }
+  }
+  return recovered;
 }
 
 /**
@@ -925,14 +964,19 @@ export function renalSResolution(columns: readonly SpectralColumn[], opts: Measu
   return floorCms >= 0 && stepCms > 0 && Number.isFinite(floorCms + stepCms) ? { floorCms, stepCms } : undefined;
 }
 
-export function measureObservedRenal(columns: readonly SpectralColumn[], beats: Beat[], opts: MeasureOptions): ObservedRenal | null {
+export function measureObservedRenal(
+  columns: readonly SpectralColumn[],
+  beats: Beat[],
+  opts: MeasureOptions,
+  resolvedDirection?: 1 | -1,
+): ObservedRenal | null {
   beats = acquiredBeats(columns, beats);
   const spectrum = smoothedSpectrum(columns, opts.spectrumCache);
   const tr = observedSideTraces(spectrum, opts);
   if (tr.t.length < 10) return null;
   const at = (side: number[]) => tr.t.map((t, i) => ({ t, vScreen: side[i] }));
-  const pos = at(tr.pos);
-  const neg = at(tr.neg);
+  const pos = at(medianFilter(tr.pos));
+  const neg = at(medianFilter(tr.neg));
   const sdRatio = (side: { t: number; vScreen: number }[]) => {
     let s = 0;
     let d = 0;
@@ -948,16 +992,24 @@ export function measureObservedRenal(columns: readonly SpectralColumn[], beats: 
   const rp = sdRatio(pos);
   const rn = sdRatio(neg);
   const MIN_SIGNAL = 2 * Math.max(1, beats.length); // cm/s acumulados: por debajo, el lado está vacío
-  const energy = sideEnergyDb(
-    columns.filter((c) => beats.some((b) => c.t >= b.tR && c.t < b.tR + b.rr)),
-    opts,
-  );
   let veinSign: 1 | -1;
-  if (rp.total < MIN_SIGNAL) veinSign = -1;
+  if (resolvedDirection) veinSign = resolvedDirection;
+  else if (rp.total < MIN_SIGNAL) veinSign = -1;
   else if (rn.total < MIN_SIGNAL) veinSign = 1;
-  else if (Math.abs(energy.pos - energy.neg) >= SIDE_DOMINANCE_DB) veinSign = energy.pos > energy.neg ? 1 : -1;
-  else veinSign = rp.ratio > rn.ratio ? -1 : 1; // el lado con sístole dominante es la arteria
-  const vein = veinSign === 1 ? pos : neg;
+  else {
+    const energy = sideEnergyDb(
+      columns.filter((c) => beats.some((b) => c.t >= b.tR && c.t < b.tR + b.rr)),
+      opts,
+    );
+    veinSign = Math.abs(energy.pos - energy.neg) >= SIDE_DOMINANCE_DB ? (energy.pos > energy.neg ? 1 : -1) : rp.ratio > rn.ratio ? -1 : 1;
+  }
+  const veinVelocity = veinSign === 1 ? tr.pos : tr.neg;
+  const veinFlow = veinSign === 1 ? tr.posFlow : tr.negFlow;
+  const vein = recoverRenalBand(spectrum, opts, veinSign, veinVelocity, veinFlow)
+    ? at(medianFilter(veinVelocity))
+    : veinSign === 1
+      ? pos
+      : neg;
   const anterogradeSign = (opts.invert ? -1 : 1) * veinSign;
   const trace: ObservedTracePoint[] = vein.map((p) => ({ t: p.t, vScreen: p.vScreen * veinSign * (opts.invert ? -1 : 1), powerDb: 0 }));
   const sList: number[] = [];
@@ -983,7 +1035,6 @@ export function measureObservedRenal(columns: readonly SpectralColumn[], beats: 
   // una pausa real), pero solo de columnas creíbles: si la traza cae a la línea de base con sangre en
   // el lado de la vena (la misma prueba de presencia que la calidad), es el detector el que se hunde
   // (a PRF ≤ 2600 Hz, en el pico de la vena, 3–6 columnas con +20 dB), no una pausa.
-  const veinFlow = veinSign === 1 ? tr.posFlow : tr.negFlow;
   const veinFlowAt = new Map(tr.t.map((t, i) => [t, veinFlow[i]]));
   // …y sostenido al menos RENAL_GAP_MIN_S, la pausa que cuenta la verdad (decisión 94): con la envolvente unilateral, a
   // PRF alta una columna suelta sin flujo (el clutter de enfrente tapaba la base de la vena) hacía «bifásico» al sano

@@ -23,7 +23,8 @@
   --bad: #ba303b;
   --rail-w: 288px;
   --panel-w: 280px;
-  --spectrum-h: clamp(144px, 24vh, 224px);
+  --ecg-h: clamp(48px, 6.75dvh, 68px);
+  --spectrum-h: clamp(164px, 28dvh, 290px);
   /* la franja del modo M, más alta: se mide sobre ella (decisión 80) */
   --mmode-h: clamp(176px, 34vh, 400px);
   --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -547,7 +548,7 @@ button.secondary {
   }
 }
 
-/* --- centro: la imagen manda; el ECG es una franja fina y el espectro solo aparece con PW -------- */
+/* --- centro: sector, ECG y espectro PW ----------------------------------------------------------- */
 .center {
   grid-row: 2;
   --text: #d8dde5;
@@ -644,16 +645,16 @@ button.secondary {
 }
 .traces {
   display: grid;
-  grid-template-rows: 40px;
+  grid-template-rows: var(--ecg-h);
   border-top: 1px solid var(--border);
   background: #000;
 }
 .app.pw-on .traces {
   grid-template-columns: minmax(0, 1fr) 52px;
-  grid-template-rows: auto 40px var(--spectrum-h);
+  grid-template-rows: auto var(--ecg-h) var(--spectrum-h);
 }
 .app.pw-on:not(.frozen):not(:has(#pw-spectrum-size[aria-pressed='true'])) .traces {
-  --spectrum-h: clamp(56px, 8dvh, 72px);
+  --spectrum-h: clamp(72px, 11dvh, 112px);
 }
 .pw-actions {
   grid-column: 1 / -1;
@@ -728,10 +729,10 @@ button.secondary {
   display: none;
 }
 .app:not(.pw-on) .traces:has(.pw-actions:not([hidden])) {
-  grid-template-rows: auto 40px;
+  grid-template-rows: auto var(--ecg-h);
 }
 .app.m-on .traces {
-  grid-template-rows: 40px var(--mmode-h);
+  grid-template-rows: var(--ecg-h) var(--mmode-h);
 }
 .app:not(.pw-on) .pw-scale,
 .app:not(.pw-on) .spectrum,
