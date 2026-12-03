@@ -166,14 +166,14 @@ const PERSON_CEILINGS: Ceiling[] = [
     what: 'JS clausura default (Workers y ganchos incluidos)',
     limit: DEFAULT_JS_BUDGET,
     unit: 'B',
-    decision: 512,
+    decision: 515,
     source: 'tools/ci/personBundles.ts',
   },
   {
     what: 'JS clausura s0028 (Workers y ganchos incluidos)',
     limit: S0028_JS_BUDGET,
     unit: 'B',
-    decision: 512,
+    decision: 515,
     source: 'tools/ci/personBundles.ts',
   },
 ];

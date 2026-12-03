@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-12-03 sobre main `7b4d9d0`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-12-03 sobre main `f392f6c`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `7b4d9d0` el 2026-12-03 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `f392f6c` el 2026-12-03 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -90,6 +90,10 @@ En la portal subcostal se ve un antro poco distendido (478), la porta continua a
 
 PW abre con una franja espectral compacta y muestra la calidad técnica al completar cada latido. Reutiliza el suavizado de las columnas que conservan sus vecinos. El espectro se amplía con el teclado o al congelar, en el mismo cuadro que los lienzos. «Marcar mi plano» guarda la pose visible durante la sesión por caso y ventana, junto al acceso al preajuste (504).
 PW muestra un recuento (505). Color y PW llevan su escala junto a su señal. La profundidad y la longitud de la puerta se leen en el sector (506). El directo y el cine persisten el gris B y muestran el Color del cuadro seleccionado (507). El ECG y el PW tienen más altura en vivo y en revisión (511). En renal, «Congelar y medir» obtiene el RVSI de la banda venosa y el ECG, con estado indeterminado si faltan datos (512).
+
+La consola ofrece «Medir en B + PW» y «Añadir Color» (513). En el ensayo renal de s0028 en Metal/M5 Max, la mediana desde el movimiento de la sonda hasta el cuadro nuevo bajó de 190 a 108 ms. Las tomas normal y grave siguieron necesitando 4,0 y 3,2 s aproximadamente para reunir cuatro latidos.
+
+El RVSI abre los ciclos incluidos y las pausas detectadas sobre ECG/PW (514). Una toma guardada por territorio conserva hasta 48 cuadros adquiridos y sus registros ECG/PW (515). «Revisar intento» permite recuperar el cuadro y el ajuste del equipo de esa toma incluso tras renovarse el cine vivo.
 
 ## Rejilla vascular nativa (decisión338)
 

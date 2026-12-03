@@ -89,10 +89,22 @@ describe('RVSI automático sobre espectro y ECG adquiridos', () => {
   it('promedia tres ciclos completos y suma la pausa a ambos lados de la R', () => {
     const normal = observed(() => true, 'continuous');
     const paused = observed((p) => p > 0.15 && p < 0.75, 'monophasic');
-    expect(automaticRenalStasis(normal, track, windowS, beats, false)).toEqual({ fraction: 0, beats: 3 });
+    expect(automaticRenalStasis(normal, track, windowS, beats, false)).toEqual({
+      fraction: 0,
+      beats: 3,
+      cycles: normal.measuredBeats.slice(-3).map(({ tR, rr }) => ({ beat: [tR, tR + rr], pauses: [] })),
+    });
     const result = automaticRenalStasis(paused, track, windowS, beats, false);
     expect('fraction' in result && result.fraction).toBeCloseTo(0.4, 2);
-    expect('beats' in result && result.beats).toBe(3);
+    if ('issue' in result) throw new Error(result.issue);
+    expect(result.beats).toBe(3);
+    const intervals = result.cycles.map(({ beat: [start, end], pauses }) => {
+      expect(pauses).toHaveLength(2);
+      expect(pauses[0][0]).toBe(start);
+      expect(pauses[1][1]).toBe(end);
+      return pauses.reduce((duration, [a, b]) => duration + b - a, 0) / (end - start);
+    });
+    expect(result.fraction).toBeCloseTo(intervals.reduce((sum, value) => sum + value, 0) / 3, 12);
     const crossing = automaticRenalStasis(
       observed((p) => p > 0.04 && p < 0.96, 'biphasic'),
       track,
@@ -128,7 +140,8 @@ describe('RVSI automático sobre espectro y ECG adquiridos', () => {
   it('en FA exige dos intervalos previos comparables antes del latido índice', () => {
     const normal = observed(() => true, 'continuous');
     const pass = automaticRenalStasis(normal, track, windowS, beats, true);
-    expect(pass).toEqual({ fraction: 0, beats: 1 });
+    const index = normal.measuredBeats.at(-1)!;
+    expect(pass).toEqual({ fraction: 0, beats: 1, cycles: [{ beat: [index.tR, index.tR + index.rr], pauses: [] }] });
     const incomparable = beats.map((b, i) => ({ ...b, rr: b.rr * (i % 2 === 0 ? 0.8 : 1.2) }));
     expect(automaticRenalStasis(normal, track, windowS, incomparable, true)).toEqual({ issue: 'signal' });
   });
@@ -159,7 +172,11 @@ describe('RVSI automático sobre espectro y ECG adquiridos', () => {
     const venous = take(true);
     expect(venous.quality.issue).toBeNull();
     expect(venous.anterogradeSign).toBe(-1);
-    expect(automaticRenalStasis(venous, mixed, windowS, beats, false)).toEqual({ fraction: 0, beats: 3 });
+    expect(automaticRenalStasis(venous, mixed, windowS, beats, false)).toEqual({
+      fraction: 0,
+      beats: 3,
+      cycles: venous.measuredBeats.slice(-3).map(({ tR, rr }) => ({ beat: [tR, tR + rr], pauses: [] })),
+    });
     expect(take(false).quality.issue).toBe('no-signal');
   });
 });

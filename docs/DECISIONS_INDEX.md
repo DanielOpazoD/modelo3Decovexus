@@ -516,3 +516,6 @@ Generado por `npm run docs:index` — no editar a mano.
 | [510](DECISIONS.md#L13314) | Un torso continuo en el navegador de s0028 | vigente |
 | [511](DECISIONS.md#L13322) | Más altura para el ECG y el espectro | vigente |
 | [512](DECISIONS.md#L13330) | La banda venosa adquirida permite medir el RVSI | vigente |
+| [513](DECISIONS.md#L13338) | Pasar de localizar con Color a medir con B y PW | vigente |
+| [514](DECISIONS.md#L13346) | El RVSI muestra los latidos que entraron en la medida | vigente |
+| [515](DECISIONS.md#L13354) | Revisar el cine y el Doppler de cada toma guardada | vigente |

@@ -40,6 +40,7 @@ export function tabAfterMode(mode: ImagingMode, tab: PanelTab): PanelTab {
  */
 export class ControlPanel implements PanelContext {
   onCapture?: () => void;
+  onReviewPw?: PanelContext['onReviewPw'];
   measureImage?: HTMLElement;
   cancelCaliper?: () => void;
   #syncables: Syncable[] = [];

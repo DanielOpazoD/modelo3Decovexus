@@ -672,6 +672,7 @@ button.secondary {
 .pw-instructions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 2px 12px;
   color: var(--muted);
   font-size: 12px;
@@ -691,7 +692,8 @@ button.secondary {
   background: var(--accent-soft);
 }
 #pw-progress,
-#pw-review-status {
+#pw-review-status,
+#pw-rvsi-span {
   font-size: 12px;
 }
 #pw-progress {
@@ -721,9 +723,15 @@ button.secondary {
   cursor: crosshair;
   touch-action: none;
 }
-#pw-review-status {
-  display: block;
-  margin-top: 3px;
+#pw-rvsi-span {
+  color: var(--muted);
+}
+#pw-rvsi-detail[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.pw-review:not(:has(> :not([hidden]))) {
+  display: none;
 }
 #doppler-change:empty {
   display: none;

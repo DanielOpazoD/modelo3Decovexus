@@ -301,6 +301,12 @@ export interface CineFrame extends Pick<FrameInputs, 'bmode' | 'color' | 'frameH
   colorFrame: { box: [number, number, number, number]; prf: number } | null;
 }
 
+export interface CineArchive {
+  readonly frames: readonly CineFrame[];
+  readonly env: WebGLTexture;
+  readonly color: WebGLTexture | null;
+}
+
 /**
  * Repetición de una pasada dentro del cuadro, solo para medir su coste (`frameCostMs`; la aplicación no
  * la pasa nunca): tras dibujar la pasada se emite su mismo dibujo `times` veces más, con el programa,
@@ -531,6 +537,7 @@ export class UltrasoundRenderer {
   private cineEnv: WebGLTexture | null = null;
   private cineColor: WebGLTexture | null = null;
   private cineFbo: WebGLFramebuffer | null = null;
+  private cineArchive: CineArchive | null = null;
   /** Último cuadro dibujado en vivo y si la historia de la persistencia es aún la suya (tamaño del lienzo). */
   private lastFrame: CineFrame | null = null;
   private liveValid = false;
@@ -1291,13 +1298,13 @@ export class UltrasoundRenderer {
   }
 
   /** Textura de capas del anillo (una por cuadro): R16F y RG32F son destinos con EXT_color_buffer_float. */
-  private cineLayers(internal: number, w: number, h: number): WebGLTexture {
+  private cineLayers(internal: number, w: number, h: number, count = CINE_FRAMES): WebGLTexture {
     const gl = this.gl;
     const t = gl.createTexture();
     this.cineFbo ??= gl.createFramebuffer();
     if (!t || !this.cineFbo) throw new Error('cine: sin textura o FBO');
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, internal, w, h, CINE_FRAMES);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, internal, w, h, count);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     return t;
@@ -1326,9 +1333,67 @@ export class UltrasoundRenderer {
     gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   }
 
+  /** Copia GPU de la toma confirmada. Muestrea cuadros reales cuando excede la cuota del territorio. */
+  archiveCine(start: number, end: number, gate: PwCursor): CineArchive | null {
+    this.cineSeal();
+    const matching: number[] = [];
+    for (let i = 0; i < this.cine.count; i++) {
+      const f = this.cine.at(i);
+      const p = f.pwCursor;
+      if (f.t >= start && f.t <= end && p?.theta === gate.theta && p.depthMm === gate.depthMm && p.gateMm === gate.gateMm) matching.push(i);
+    }
+    if (!matching.length) return null;
+    // 48 × (envolvente R16F + Color RG32F): ≤ 25 MB por toma. Una toma vigente por territorio.
+    const count = Math.min(48, matching.length);
+    const selected = Array.from({ length: count }, (_, i) => matching[Math.round((i * (matching.length - 1)) / Math.max(1, count - 1))]);
+    const frames = selected.map((i) => this.cine.at(i));
+    const gl = this.gl;
+    const draw = gl.createFramebuffer();
+    if (!draw) throw new Error('Cine guardado: sin framebuffer de copia');
+    let env: WebGLTexture | null = null;
+    let color: WebGLTexture | null = null;
+    try {
+      env = this.cineLayers(gl.R16F, this.lines, FINE_DEPTH, count);
+      if (frames.some((f) => f.colorFrame)) color = this.cineLayers(gl.RG32F, COLOR_W, COLOR_H, count);
+      const copy = (from: WebGLTexture, to: WebGLTexture, source: number, slot: number, w: number, h: number) => {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.cineFbo);
+        gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, from, 0, source);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, draw);
+        gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, to, 0, slot);
+        if (gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+          throw new Error('Cine guardado: textura de destino incompleta');
+        this.blit(this.cineFbo, draw, w, h);
+      };
+      for (const [slot, i] of selected.entries()) {
+        const source = this.cine.slot(i);
+        copy(this.cineEnv!, env, source, slot, this.lines, FINE_DEPTH);
+        if (frames[slot].colorFrame) copy(this.cineColor!, color!, source, slot, COLOR_W, COLOR_H);
+      }
+      return { frames, env, color };
+    } catch (e) {
+      gl.deleteTexture(env);
+      gl.deleteTexture(color);
+      throw e;
+    } finally {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(draw);
+    }
+  }
+
+  selectCineArchive(archive: CineArchive | null): void {
+    this.cineExit();
+    this.cineArchive = archive;
+  }
+
+  releaseCineArchive(archive: CineArchive): void {
+    if (archive === this.cineArchive) this.selectCineArchive(null);
+    this.gl.deleteTexture(archive.env);
+    this.gl.deleteTexture(archive.color);
+  }
+
   /** Cuadros del cine guardados (decisión 80). */
   get cineCount(): number {
-    return this.cine.count;
+    return this.cineArchive?.frames.length ?? this.cine.count;
   }
 
   get acquisitionSerial(): number {
@@ -1337,12 +1402,12 @@ export class UltrasoundRenderer {
 
   /** Cuadro i del cine (0 = el más viejo): su instante y sus ajustes. */
   cineFrame(i: number): CineFrame {
-    return this.cine.at(i);
+    return this.cineArchive ? this.cineArchive.frames[i] : this.cine.at(i);
   }
 
   /** Cuadro del cine en pantalla, o null en vivo. */
   get cineShownFrame(): CineFrame | null {
-    return this.cineShown ? this.cine.at(this.cineShown.index) : null;
+    return this.cineShown ? this.cineFrame(this.cineShown.index) : null;
   }
 
   /** Procedencia del framebuffer presentado, tanto en vivo como al reproducir cine. */
@@ -1355,6 +1420,7 @@ export class UltrasoundRenderer {
    * que el final del cine sea el cuadro congelado (su envolvente y su color siguen en `tEnv` y `tColor`).
    */
   cineSeal(): void {
+    if (this.cineArchive) return;
     const n = this.cine.count;
     if (this.lastFrame && this.envIsLive && (!n || this.cine.at(n - 1) !== this.lastFrame)) this.cineStore(this.lastFrame);
   }
@@ -1369,7 +1435,8 @@ export class UltrasoundRenderer {
    * desde él. Con el mismo cuadro y el mismo lienzo no dibuja nada.
    */
   showCine(index: number): void {
-    const n = this.cine.count;
+    const archive = this.cineArchive;
+    const n = this.cineCount;
     const W = this.canvas.width;
     const H = this.canvas.height;
     const i = Math.min(n - 1, Math.max(0, Math.round(index)));
@@ -1377,32 +1444,32 @@ export class UltrasoundRenderer {
     if (!n || (shown && shown.index === i && shown.w === W && shown.h === H)) return;
     const live = this.tPersist?.[this.persistIndex];
     const last = this.lastFrame;
-    if (i === n - 1 && this.liveValid && last && this.cine.at(i) === last && live && live.width === W && live.height === H) {
+    if (!archive && i === n - 1 && this.liveValid && last && this.cineFrame(i) === last && live && live.width === W && live.height === H) {
       this.display = sectorLayout(W, H, this.profile.geometry, last.bmode.depthMm, DISPLAY_MARGIN_PX);
       this.present(live);
     } else {
       const gl = this.gl;
-      const first = Math.max(0, i - persistenceReplay(this.cine.at(i).bmode.persistence));
+      const first = Math.max(0, i - persistenceReplay(this.cineFrame(i).bmode.persistence));
       for (let j = first; j <= i; j++) {
-        const f = this.cine.at(j);
-        const slot = this.cine.slot(j);
-        this.blitLayer(this.cineEnv!, slot, this.tEnv, false);
-        if (f.colorFrame) this.blitLayer(this.cineColor!, slot, this.tColor, false);
+        const f = this.cineFrame(j);
+        const slot = archive ? j : this.cine.slot(j);
+        this.blitLayer(archive?.env ?? this.cineEnv!, slot, this.tEnv, false);
+        if (f.colorFrame) this.blitLayer(archive?.color ?? this.cineColor!, slot, this.tColor, false);
         // antes de la mezcla: R escribe su propio destino
         this.speckleReduction(f.bmode, f.color, this.profile.geometry);
-        if (j > first && f.persistenceEpoch === this.cine.at(j - 1).persistenceEpoch) {
+        if (j > first && f.persistenceEpoch === this.cineFrame(j - 1).persistenceEpoch) {
           gl.enable(gl.BLEND);
-          gl.blendColor(0, 0, 0, 1 - f.bmode.persistence ** Math.max(1, f.n - this.cine.at(j - 1).n));
+          gl.blendColor(0, 0, 0, 1 - f.bmode.persistence ** Math.max(1, f.n - this.cineFrame(j - 1).n));
           gl.blendFuncSeparate(gl.ONE, gl.ZERO, gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
         }
         this.scanConvert(f.bmode, f.color, f.colorFrame, this.profile.geometry);
         gl.disable(gl.BLEND);
       }
       this.present(this.tScan!);
-      if (!this.liveValid) {
+      if (!archive && !this.liveValid) {
         this.blit(this.tScan!.fbo, this.tPersist![this.persistIndex].fbo, W, H);
         this.persistValid = true;
-        const restored = this.cine.at(i);
+        const restored = this.cineFrame(i);
         this.persistDepth = restored.bmode.depthMm;
         this.historyPlane = restored.anatomy.frame;
       }

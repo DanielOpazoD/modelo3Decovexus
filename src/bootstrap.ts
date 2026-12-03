@@ -35,6 +35,7 @@ import { bindKeyboardShortcuts } from './ui/keyboardShortcuts';
 import { MModeView } from './ui/mModeView';
 import type { Navigator3D } from './ui/navigator3d';
 import { ControlPanel, tabAfterMode } from './ui/panel';
+import type { SavedPw } from './ui/panel/measureTab';
 import { SpectralConsole } from './ui/panel/spectralConsole';
 import { ProbeInput } from './ui/probeInput';
 import { StartPointCards } from './ui/startPointCards';
@@ -201,7 +202,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         errorLog.report('corte', e);
         cutUnavailable(true);
       });
-    const panel = new ControlPanel($('panel'), sim, store, dispatch, setPoseManual);
+    const panelHost = $('panel');
+    const panel = new ControlPanel(panelHost, sim, store, dispatch, setPoseManual);
     markStartup('controls:ready');
     panel.onCapture = () => drawTraces(sim());
     session.equipment.subscribe(() => panel.sync());
@@ -410,12 +412,30 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const pwPlacement = $('pw-placement');
     const dopplerChange = $('doppler-change');
     const pwCapture = $('pw-capture');
+    const pwLocateMeasure = $<HTMLButtonElement>('pw-locate-measure');
+    const pwArchive = $('pw-archive');
+    const pwArchiveLabel = $('pw-archive-label');
+    const pwArchiveClose = $<HTMLButtonElement>('pw-archive-close');
+    let reviewedPw: { take: SavedPw; wasFrozen: boolean; previousT: number | null; trigger?: HTMLButtonElement } | null = null;
+    pwLocateMeasure.onclick = () => {
+      const state = store.get();
+      if (state.frozen) return;
+      const mode = state.mode === 'pw' ? 'triplex' : 'pw';
+      store.set({ mode, tab: tabAfterMode(mode, state.tab) });
+    };
     function showDopplerChange(message: string): void {
-      const on = modeHasPw(store.get().mode);
+      const { mode, frozen } = store.get();
+      const on = modeHasPw(mode);
       if (dopplerChange.textContent !== message) dopplerChange.textContent = message;
-      pwActions.hidden = !on && !message;
-      pwCapture.hidden = !on;
-      pwPlacement.hidden = !on || store.get().frozen;
+      pwLocateMeasure.hidden = frozen || !(on || mode === 'color');
+      pwLocateMeasure.textContent = mode === 'pw' ? 'Añadir Color' : 'Medir en B + PW';
+      pwArchive.hidden = !reviewedPw;
+      panelHost.inert = !!reviewedPw;
+      pwActions.hidden = !reviewedPw && !on && !message && pwLocateMeasure.hidden;
+      pwCapture.hidden = !on || !!reviewedPw;
+      pwPlacement.hidden = !on || frozen;
+      app.classList.toggle('pw-on', on || !!reviewedPw);
+      app.classList.toggle('m-on', mode === 'M' && !reviewedPw);
     }
     function applyMode(mode: ImagingMode): void {
       const s = sim();
@@ -434,9 +454,6 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         modeButtons[k].classList.toggle('active', on[k]);
         modeButtons[k].setAttribute('aria-pressed', String(on[k]));
       }
-      // la imagen manda: el espectro solo ocupa su franja con el PW encendido, y la del modo M con el modo M
-      app.classList.toggle('pw-on', modeHasPw(mode));
-      app.classList.toggle('m-on', mode === 'M');
       const color = Math.round(nyquistVelocityCms(s.color.prfHz, f0));
       const pw = Math.round(s.pwNyquistCms());
       const changed = [];
@@ -512,7 +529,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       keys: overlay,
       getSim: sim,
       store,
-      setIvcCaliper: (mm, frameChanged) => panel.setIvcCaliper(mm, frameChanged),
+      setIvcCaliper: (mm, frameChanged) => {
+        if (!reviewedPw) panel.setIvcCaliper(mm, frameChanged);
+      },
       dispatch,
     });
     panel.cancelCaliper = imageClick.cancelCaliper;
@@ -532,6 +551,44 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       getSim: sim,
       store,
     });
+    function closePwReview(restore: boolean): void {
+      const previous = reviewedPw;
+      if (!previous) return;
+      reviewedPw = null;
+      previous.take.sim.renderer.selectCineArchive(null);
+      showDopplerChange('');
+      spectrogram.reset();
+      if (restore && previous.take.sim === sim()) {
+        store.set({ frozen: previous.wasFrozen });
+        cine.sync();
+        if (previous.previousT !== null) cine.seek(previous.previousT);
+        previous.trigger?.focus({ preventScroll: true });
+      }
+      presentationDirty = true;
+    }
+    pwArchiveClose.onclick = () => closePwReview(true);
+    panel.onReviewPw = (take, trigger) => {
+      if (!take) {
+        closePwReview(true);
+        return;
+      }
+      if (take.sim !== sim() || gpu.lost) {
+        banner.show('Cine guardado no disponible.', 3000);
+        return;
+      }
+      closePwReview(true);
+      reviewedPw = { take, wasFrozen: store.get().frozen, previousT: cine.cursorT(), trigger };
+      imageClick.cancelCaliper();
+      store.set({ frozen: true, tool: 'none' });
+      take.sim.renderer.selectCineArchive(take.archive);
+      pwArchiveLabel.textContent = `Toma guardada · ${take.label}`;
+      showDopplerChange('');
+      spectrogram.reset();
+      cine.sync();
+      cine.tick();
+      presentationDirty = true;
+      pwArchiveClose.focus({ preventScroll: true });
+    };
     const spectralConsole = new SpectralConsole(
       pwActions,
       sim,
@@ -579,13 +636,18 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     // --- Estado de UI → sesión -------------------------------------------------------
     let freezeLayoutPending = false;
     store.subscribe((st, prev) => {
-      if (st.mode !== prev.mode) applyMode(st.mode);
+      if (st.mode !== prev.mode) {
+        closePwReview(false);
+        applyMode(st.mode);
+      }
       if (st.frozen !== prev.frozen) {
+        if (!st.frozen) closePwReview(false);
         sim().frozen = st.frozen;
         setPressed(freezeBtn, st.frozen);
         freezeBtn.querySelector('span')!.textContent = st.frozen ? 'Reanudar' : 'Congelar';
         freezeBtn.title = st.frozen ? 'Reanudar la exploración (Espacio)' : 'Congelar la imagen (Espacio)';
         freezeLayoutPending = true;
+        showDopplerChange(dopplerChange.textContent ?? '');
         liveChip.textContent = st.frozen ? 'FREEZE' : 'LIVE';
         liveChip.className = `chip ${st.frozen ? 'freeze' : 'live'}`;
       }
@@ -671,31 +733,36 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     /** Una referencia de presentación para historial y captura; también se publica al pulsar Capturar. */
     function drawTraces(s: Simulator, allowGpu = true): void {
       fitTraceCanvases();
-      const t = s.physiology.clock.t;
+      const replay = reviewedPw?.take.replay;
+      const t = replay?.end ?? s.physiology.clock.t;
+      const pw = replay?.pw ?? s.pw;
       // el ECG siempre está a la vista (el espectro, solo con PW; la franja M, con el modo M) y comparte con ellos el
       // eje de tiempo; con el cine llevan el cursor de su cuadro y se desplazan con él (decisión 80)
-      const secondsVisible = ecgCanvas.clientWidth / (s.pw.sweepMmS * 3.2);
+      const secondsVisible = ecgCanvas.clientWidth / (pw.sweepMmS * 3.2);
       const cursorT = cine.cursorT();
       const tRight = traceRight(t, cursorT, secondsVisible);
       ecgRight = tRight;
       ecgSpan = secondsVisible;
-      drawEcg(ecgCanvas, s, secondsVisible, tRight, cursorT);
-      const baseline = s.pwDisplayBaseline;
+      const stasis = replay ? replay.stasis : spectralConsole.stasis;
+      drawEcg(ecgCanvas, s, secondsVisible, tRight, cursorT, stasis, replay);
+      const baseline = replay?.baseline ?? s.pwDisplayBaseline;
       spectrogram.draw(
         s,
-        s.spectral.columns,
+        replay?.columns ?? s.spectral.columns,
         tRight,
         secondsVisible,
         cursorT,
-        spectralConsole.overlay ?? panel.captureOverlay,
+        replay?.overlay ?? spectralConsole.overlay ?? panel.captureOverlay,
         baseline,
-        spectralConsole.calipers,
+        replay ? null : spectralConsole.calipers,
+        stasis,
+        replay,
       );
-      if (s.pw.enabled) {
-        drawVelocityRuler(pwScaleCanvas, s.pwNyquistCms(), baseline, s.pw.invert);
-        spectralConsole.refreshPresentation();
+      if (pw.enabled) {
+        drawVelocityRuler(pwScaleCanvas, replay?.nyquist ?? s.pwNyquistCms(), baseline, pw.invert);
+        if (!replay) spectralConsole.refreshPresentation();
       }
-      if (s.mmode.enabled) {
+      if (!replay && s.mmode.enabled) {
         mMeasure.disabled = gpu.lost || s.renderer.mStrip.count < 2;
         if (allowGpu && !gpu.lost) mview.draw(s.renderer, tRight, secondsVisible, cursorT, panel.mMarks);
       }
@@ -728,6 +795,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         panel.captureOverlay,
         spectralConsole.overlay,
         spectralConsole.calipers,
+        spectralConsole.stasis,
+        reviewedPw,
         panel.mMarks,
         panel.mMarks.length,
         imageClick.marks,
@@ -748,8 +817,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       presentedCutMap = map;
       // Un mapa nuevo solo invalida el contorno anatómico, no ECG/espectro/M.
       if (tracesChanged) drawTraces(s, allowGpu);
-      drawOverlay(overlay, s);
-      imageClick.drawMarks(overlay);
+      drawOverlay(overlay, s, reviewedPw?.take.replay.pw.angleCorrection);
+      if (!reviewedPw) imageClick.drawMarks(overlay);
       cutMap?.drawHighlight(overlay, s, !gpu.lost);
     }
 
@@ -797,7 +866,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const h = hudText({
         patientLabel: shownCaseLabel(s.patient.id, store.get().debug, location.search),
         frozen: s.frozen,
-        heartRateBpm: heartRate.update(s.sample.lastR, s.sample.rr, dt),
+        heartRateBpm: reviewedPw
+          ? 60 / (s.renderer.displayedAnatomy?.sample ?? s.sample).rr
+          : heartRate.update(s.sample.lastR, s.sample.rr, dt),
         atrialFibrillation: s.patient.rhythm === 'atrial-fibrillation',
         transducerMHz: s.transducer.f0B / 1e6,
         ...hudImage(s),

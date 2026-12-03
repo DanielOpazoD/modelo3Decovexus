@@ -12,11 +12,12 @@ import type * as CaptureMeasurements from '../../doppler/capture';
 import type { PwAcquiredEquipment, PwPresentation } from '../../doppler/pwChain';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
 import type { SpectralInterval } from '../../doppler/renalStasis';
-import { captureOverlay, type CaptureOverlay } from '../captureOverlay';
+import { captureOverlay, type CaptureOverlay, type PwReplay } from '../captureOverlay';
 import { portalBeatSummary } from '../portalBeatSummary';
 import { classifyModifiedVexus, classifyVexusC, type Territory, type VexusContext, type VexusResult } from '../../vexus/classification';
 import { button, note, row } from '../controls';
 import type { PanelContext } from './context';
+import type { CineArchive } from '../../ultrasound/renderer';
 import type { Simulator, EquipmentSettings } from '../../app/simulator';
 import type { ProbePose } from '../../probe/probe';
 import type { RespiratoryPattern } from '../../physiology/patientState';
@@ -55,7 +56,19 @@ export interface PreparedPw {
   readonly overlay: CaptureOverlay;
   readonly stamp: Extract<AcquisitionStamp, { kind: 'pw' }>;
   readonly beats: readonly SpectralInterval[];
+  readonly start: number;
+  readonly replay: PwReplay;
 }
+
+export interface SavedPw {
+  readonly sim: Simulator;
+  readonly label: string;
+  readonly archive: CineArchive;
+  readonly replay: PwReplay;
+}
+
+const PW_LABELS = { hepatic: 'Suprahepática', portal: 'Porta', renal: 'Vena interlobar' } as const;
+const PW_LINKS = { hepatic: 'Ver toma suprahepática', portal: 'Ver toma de la porta', renal: 'Ver toma renal' } as const;
 
 /** Aviso del calibrador que volvió a empezar: da por primero el punto pendiente, así que se retira cuando se suelta. */
 const CALIPER_RESTARTED = 'La imagen cambió entre los dos puntos: este pasa a ser el primero. Marca las dos paredes en el mismo cuadro.';
@@ -97,6 +110,7 @@ export class MeasureTab {
   private lastPortal: ObservedPortal | null = null;
   private lastRenal: ObservedRenal | null = null;
   #lastOverlay: CaptureOverlay | null = null;
+  #savedPw: Partial<Record<ProtocolVessel, SavedPw>> = {};
   #presentedPwRevision = -1;
   #captureWait!: HTMLElement;
   #ivcCaliperMm: number | null = null;
@@ -177,6 +191,9 @@ export class MeasureTab {
       this.#ivcCaliperMm !== null ||
       this.#ivcM !== null ||
       this.#mPoints.length > 0;
+    if (Object.keys(this.#savedPw).length) this.#ctx.onReviewPw?.(null);
+    for (const saved of Object.values(this.#savedPw)) saved.sim.renderer.releaseCineArchive(saved.archive);
+    this.#savedPw = {};
     this.lastHepatic = null;
     this.lastPortal = null;
     this.lastRenal = null;
@@ -400,6 +417,11 @@ export class MeasureTab {
     this.#resultEl = document.createElement('div');
     this.#resultEl.className = 'result';
     this.#resultEl.tabIndex = -1;
+    this.#resultEl.onclick = ({ target }) => {
+      if (!(target instanceof HTMLButtonElement) || this.awaitingReview) return;
+      const saved = this.#savedPw[target.dataset.reviewPw as ProtocolVessel];
+      if (saved) this.#ctx.onReviewPw?.(saved, target);
+    };
     res.appendChild(this.#resultEl);
     // el calibrador libre era la misma herramienta que «VCI diámetro»: queda solo borrar
     button(row(res), 'Borrar mediciones', () => {
@@ -621,10 +643,30 @@ export class MeasureTab {
       );
       observation = { ...observation, rvsi };
     }
+    const start = span?.[0] ?? source.columns[0].t;
+    const overlay = captureOverlay(
+      observation,
+      { ...source.acquiredEquipment, ...display },
+      source.acquiredEquipment.prfHz,
+      source.revision,
+    );
     return {
       sim,
       observation,
       beats,
+      start,
+      replay: {
+        end,
+        pw: sim.pw,
+        fftSize: source.acquiredEquipment.fftSize,
+        hop: sim.spectral.hop,
+        baseline: sim.pwDisplayBaseline,
+        nyquist: sim.pwNyquistCms(),
+        columns: source.columns.filter(({ t }) => t >= start && t <= end),
+        ecg: sim.physiology.samples.filter(({ t }) => t >= start && t <= end),
+        overlay,
+        stasis: observation.kind === 'renal' && observation.rvsi && !('issue' in observation.rvsi) ? observation.rvsi.cycles : null,
+      },
       stamp: {
         ...acquisitionStamp(sim),
         time: end,
@@ -633,7 +675,7 @@ export class MeasureTab {
         acquiredEquipment: source.acquiredEquipment,
         presentation: display,
       },
-      overlay: captureOverlay(observation, { ...source.acquiredEquipment, ...display }, source.acquiredEquipment.prfHz, source.revision),
+      overlay,
     };
   }
 
@@ -647,6 +689,21 @@ export class MeasureTab {
     if (manual) this.#manualNotes[m.kind] = manual;
     else delete this.#manualNotes[m.kind];
     this.#seriesNote = '';
+    const previous = this.#savedPw[m.kind];
+    if (previous) {
+      previous.sim.renderer.releaseCineArchive(previous.archive);
+      delete this.#savedPw[m.kind];
+    }
+    if (!m.quality.issue) {
+      try {
+        const archive = sim.renderer.archiveCine(draft.start, stamp.time, draft.replay.pw);
+        if (archive) this.#savedPw[m.kind] = { sim, label: PW_LABELS[m.kind], archive, replay: draft.replay };
+        else this.#seriesNote = 'Medida guardada sin cuadros del cine.';
+      } catch (e) {
+        errorLog.report('ui', e);
+        this.#seriesNote = 'Medida guardada. No se pudo guardar el cine.';
+      }
+    }
     this.#closeReview();
     this.#lastOverlay = overlay;
     this.#ctx.store.set({ tool: 'none' });
@@ -687,7 +744,11 @@ export class MeasureTab {
     const line = (t: Territory, inner: string) => {
       const stamp = this.#stamps[t];
       const previous = stamp?.kind === 'pw' && stamp.revision !== this.#ctx.sim().pwChain.revision;
-      return `<div>${inner}${excluded.has(t) ? ' <span class="small unreliable">· no fiable</span>' : ''}${previous ? ' <span class="small">· captura previa</span>' : ''}</div>`;
+      const saved = this.#savedPw[t as ProtocolVessel];
+      const link = saved
+        ? ` <button type="button" class="secondary" data-review-pw="${t}" data-native-space>${PW_LINKS[t as ProtocolVessel]}</button>`
+        : '';
+      return `<div>${inner}${link}${excluded.has(t) ? ' <span class="small unreliable">· no fiable</span>' : ''}${previous ? ' <span class="small">· captura previa</span>' : ''}</div>`;
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
       m && m.quality.issue ? `${name}: <b>${this.pwQuality(m.quality)}</b>` : null;

@@ -67,7 +67,11 @@ describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)',
     expect(m?.quality.issue).toBeNull();
     expect(m?.pattern).toBe('continuous');
     expect(m?.anterogradeSign).toBe(-1);
-    expect(automaticRenalStasis(m!, track, 128 / 1364, m!.measuredBeats, false)).toEqual({ fraction: 0, beats: 3 });
+    expect(automaticRenalStasis(m!, track, 128 / 1364, m!.measuredBeats, false)).toEqual({
+      fraction: 0,
+      beats: 3,
+      cycles: m!.measuredBeats.slice(-3).map(({ tR, rr }) => ({ beat: [tR, tR + rr], pauses: [] })),
+    });
   });
 
   it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {
