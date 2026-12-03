@@ -3,9 +3,9 @@ import type { Simulator } from '../../app/simulator';
 import type { StartPoint } from '../../app/startPoints';
 import type { Store } from '../../app/store';
 import { CAPTURE_BEATS } from '../../doppler/spectral';
-import type { SpectralInterval } from '../../doppler/renalStasis';
+import type { AutomaticRenalStasis, RenalStasisCycle, SpectralInterval } from '../../doppler/renalStasis';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
-import { portalPulsatilityText, rvsiText, velocityText } from './vexusText';
+import { portalPulsatilityText, rvsiPercentText, rvsiText, velocityText } from './vexusText';
 import type { MeasureTab, PreparedPw } from './measureTab';
 import type { CaliperLayer } from '../spectralCalipers';
 import type { SpectralEditor } from './spectralEditor';
@@ -22,6 +22,8 @@ export class SpectralConsole {
   #editor: SpectralEditor | null = null;
   #editorFailure = '';
   #saved = false;
+  #rvsi: Extract<AutomaticRenalStasis, { beats: number }> | null = null;
+  #rvsiOpen = false;
   #savedMarks: CaliperLayer | null = null;
   #target: HTMLSelectElement;
   #progress: HTMLElement;
@@ -33,6 +35,8 @@ export class SpectralConsole {
   #review: HTMLButtonElement;
   #manual: HTMLButtonElement;
   #status: HTMLOutputElement;
+  #rvsiDetail: HTMLButtonElement;
+  #rvsiSpan: HTMLOutputElement;
 
   constructor(
     host: HTMLElement,
@@ -53,6 +57,14 @@ export class SpectralConsole {
     this.#review = host.querySelector('#pw-review')!;
     this.#manual = host.querySelector('#pw-manual-toggle')!;
     this.#status = host.querySelector('#pw-review-status')!;
+    this.#rvsiDetail = host.querySelector('#pw-rvsi-detail')!;
+    this.#rvsiSpan = host.querySelector('#pw-rvsi-span')!;
+    this.#rvsiDetail.onclick = () => {
+      this.#rvsiOpen = !this.#rvsiOpen;
+      if (this.#rvsiOpen) this.#editor?.reset();
+      this.sync();
+      this.redraw();
+    };
     this.#target.onchange = () => {
       this.#clear();
       this.sync();
@@ -93,6 +105,10 @@ export class SpectralConsole {
     return this.#draft?.overlay ?? null;
   }
 
+  get stasis(): readonly RenalStasisCycle[] | null {
+    return this.#rvsiOpen ? (this.#rvsi?.cycles ?? null) : null;
+  }
+
   get calipers(): CaliperLayer | null {
     return this.#editor?.layer ?? this.#savedMarks;
   }
@@ -107,6 +123,8 @@ export class SpectralConsole {
     this.#message = '';
     this.#editorFailure = '';
     this.#saved = false;
+    this.#rvsi = null;
+    this.#rvsiOpen = false;
     this.#savedMarks = null;
     this.#liveBeat = -Infinity;
     this.#liveMessage = null;
@@ -185,6 +203,10 @@ export class SpectralConsole {
     const message = [this.#message, this.#editorFailure].filter(Boolean).join(' · ');
     if (this.#status.textContent !== message) this.#status.textContent = message;
     this.#status.hidden = !message;
+    this.#rvsiDetail.hidden = !this.#rvsi || !st.frozen;
+    const expanded = st.frozen && this.#rvsiOpen;
+    this.#rvsiDetail.setAttribute('aria-expanded', String(expanded));
+    this.#rvsiSpan.hidden = !expanded;
     this.#status.toggleAttribute(
       'data-rejected',
       !!this.#message && !this.#saved && (!this.#draft || !!this.#draft.observation.quality.issue),
@@ -198,8 +220,11 @@ export class SpectralConsole {
     this.#manual.disabled = true;
     try {
       this.#editor ??= await this.createEditor();
-      if (s === this.sim() && revision === s.pwChain.revision && s.frozen && !this.#manual.hidden)
+      if (s === this.sim() && revision === s.pwChain.revision && s.frozen && !this.#manual.hidden) {
+        this.#rvsiOpen = false;
         this.#editor.toggle(this.#draft, this.#span);
+        this.redraw();
+      }
     } catch (e) {
       errorLog.report('ui', e);
       if (s === this.sim() && s.frozen) this.#editorFailure = 'No se pudieron abrir los calibradores. Prueba otra vez.';
@@ -227,7 +252,14 @@ export class SpectralConsole {
           ? `Pulsatilidad ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}`
           : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`;
       this.#message = m.quality.issue ? `${this.measurements.pwQuality(m.quality)} · ${beats}` : `${value} · ${beats}`;
-      if (m.kind === 'renal' && m.rvsi) this.#message += ` · ${m.quality.issue ? 'RVSI indeterminado' : rvsiText(m.rvsi)}`;
+      if (m.kind === 'renal' && m.rvsi) {
+        if ('issue' in m.rvsi) this.#message += ` · ${m.quality.issue ? 'RVSI indeterminado' : rvsiText(m.rvsi)}`;
+        else {
+          this.#rvsi = m.rvsi;
+          this.#rvsiDetail.textContent = rvsiPercentText(m.rvsi.fraction);
+          this.#rvsiSpan.textContent = `${m.rvsi.beats === 1 ? 'Latido índice' : '3 latidos'} · ${m.rvsi.cycles.some(({ pauses }) => pauses.length) ? 'pausas marcadas' : 'flujo continuo'}`;
+        }
+      }
     }
     this.sync();
     this.redraw();

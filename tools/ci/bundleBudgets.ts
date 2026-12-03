@@ -101,6 +101,7 @@ export const BUDGETS: Array<[RegExp, number]> = [
 // 30-11-2026: +18 KiB de JS compartido y +1 KiB de CSS para la captura junto al espectro y los
 // calibradores PW bajo demanda (decisión 493). Se conserva la diferencia de 75 KiB entre personas.
 // 03-12-2026: 3 KiB compartidos para el RVSI, la separación de bandas y la piel continua (510–512).
-export const TOTAL_JS_BUDGET = 1066 * KB;
+// 03-12-2026: +6 KiB para el paso a dúplex y la revisión local del RVSI y el cine (513–515).
+export const TOTAL_JS_BUDGET = 1072 * KB;
 /** Identifica los ganchos para el informe; todos los chunks y Workers cuentan en el total. */
 export const TEST_ONLY = /^testHooks-.*\.js$/;

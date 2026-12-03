@@ -81,8 +81,10 @@ export function portalPulsatilityText(pf: number, lowerBound = false): string {
   return t !== undefined ? `menos de ${t} %` : `${lowerBound ? '≥ ' : ''}${pulsatilityValueText(pf)} %`;
 }
 
+export const rvsiPercentText = (value: number): string => `RVSI ${Math.round(100 * value)} %`;
+
 export function rvsiText(rvsi: AutomaticRenalStasis): string {
-  if (!('issue' in rvsi)) return `RVSI ${Math.round(100 * rvsi.fraction)} % · ${rvsi.beats === 1 ? 'latido índice' : '3 latidos'}`;
+  if (!('issue' in rvsi)) return `${rvsiPercentText(rvsi.fraction)} · ${rvsi.beats === 1 ? 'latido índice' : '3 latidos'}`;
   const reason = {
     signal: 'revisa la señal y el ECG',
     scale: 'revisa la escala y el filtro',

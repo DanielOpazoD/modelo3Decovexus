@@ -13334,3 +13334,27 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Priorizar el semiplano venoso cuando las proyecciones interlobares sobre el eje de la fase IQ se oponen y recuperar columnas breves solo con banda coherente. Al congelar, integrar pausas resolubles en tres ciclos sinusales o un latido índice de FA.
 **Consecuencias.** RVSI indeterminado sin cobertura, separación o resolución suficientes. Los techos JS pasan a 1.091.584 B en default y 1.173.248 B en s0028. [Definición de RVSI](https://pmc.ncbi.nlm.nih.gov/articles/PMC6898799/).
 **Verificación.** Toma excéntrica a ±21 y apoyo oblicuo a ±60 cm/s con ambos filtros. Pausa trans-R, pérdida de puerta, aliasing, FA y arteria más intensa con y sin banda venosa.
+
+## 513. Pasar de localizar con Color a medir con B y PW
+
+**Contexto.** En la ventana renal de s0028 el cuadro sigue a la sonda a 2,64 Hz en tríplex aunque el bucle ronde 60 fps.
+**Opciones.** Mantener siempre Color o dejar elegir el dúplex sin salir de la consola de captura.
+**Decisión.** Un botón contextual cambia de Color o tríplex a B + PW y permite añadir Color de nuevo con la puerta existente.
+**Consecuencias.** El dúplex reserva sus propias recepciones B/PW: 6,76 Hz nominales. La elección de modo es explícita.
+**Verificación.** Doce movimientos pareados en Metal/M5 Max: mediana 190 → 108 ms. Toma renal normal y grave conservadas; tejido rechazado en ambas.
+
+## 514. El RVSI muestra los latidos que entraron en la medida
+
+**Contexto.** Un porcentaje aislado daba poca información sobre las pausas que encontró el análisis.
+**Opciones.** Reestimar las pausas al dibujarlas o conservar los intervalos del cálculo de la toma.
+**Decisión.** El mínimo de cobertura y las pausas se verifican como antes. El botón del RVSI resalta ciclos en ECG/PW y pausas en el espectro.
+**Consecuencias.** Un resultado indeterminado tiene un motivo técnico. El resalte aparece al abrir el detalle o revisar una toma renal guardada.
+**Verificación.** Tres ciclos sinusales, pausa que cruza R y latido índice de FA. Revisión del paciente renal grave con pausas y resultado continuo sin pausas.
+
+## 515. Revisar el cine y el Doppler de cada toma guardada
+
+**Contexto.** Tras cambiar de ventana, el intento guardaba el resultado, aunque el anillo vivo y el espectro podían haberse sobrescrito.
+**Opciones.** Retener anillos completos, recalcular el cine o copiar una secuencia de cuadros adquiridos y su registro ECG/PW.
+**Decisión.** Guardar hasta 48 cuadros originales por territorio PW, sus capas B/Color y las columnas y muestras originales de la toma. Se reabren desde el intento.
+**Consecuencias.** Una toma por territorio, ≤25 MB de GPU cada una. Si se pierde WebGL, la medida persiste y el cine se descarta con aviso. Los techos JS pasan a 1.097.728 y 1.179.392 B.
+**Verificación.** La revisión vuelve al cuadro, puerta y escala guardados después de que se renueve el anillo, y permite seguir explorando desde el estado que había. Pérdida y recuperación de WebGL durante la revisión.

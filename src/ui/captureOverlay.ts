@@ -1,4 +1,8 @@
 import { velocityFromShiftMmS } from '../core/units';
+import type { PwSettings } from '../app/simulator';
+import type { RenalStasisCycle } from '../doppler/renalStasis';
+import type { SpectralColumn } from '../doppler/spectral';
+import type { PhysiologySample } from '../physiology/engine';
 import type { CaptureMark, MeasureOptions, ObservedHepatic, ObservedPortal, ObservedRenal } from '../doppler/spectralMeasure';
 
 /**
@@ -20,6 +24,20 @@ export interface CaptureOverlay {
   marks: { t: number; fHz: number; label: CaptureMark['label'] }[];
   /** Latidos analizados [inicio, fin] (s). */
   beats: [number, number][];
+}
+
+/** Material adquirido para revisar la toma sin consultar el equipo ni el reloj en vivo. */
+export interface PwReplay {
+  readonly end: number;
+  readonly pw: Readonly<PwSettings>;
+  readonly fftSize: number;
+  readonly hop: number;
+  readonly baseline: number;
+  readonly nyquist: number;
+  readonly columns: readonly SpectralColumn[];
+  readonly ecg: readonly PhysiologySample[];
+  readonly overlay: CaptureOverlay;
+  readonly stasis: readonly RenalStasisCycle[] | null;
 }
 
 /** Hz físicos por cm/s rotulado con los ajustes de la captura (el signo de pantalla incluye la inversión). */

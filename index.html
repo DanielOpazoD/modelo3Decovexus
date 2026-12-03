@@ -54,9 +54,14 @@
         </div>
         <div class="traces">
           <div id="pw-actions" class="pw-actions" hidden>
+            <div id="pw-archive" class="pw-instructions" hidden>
+              <output id="pw-archive-label"></output>
+              <button id="pw-archive-close" type="button" class="secondary" data-native-space>Cerrar toma</button>
+            </div>
             <div class="pw-instructions">
               <output id="pw-placement">Coloca la puerta en la imagen.</output>
               <span id="doppler-change" role="status"></span>
+              <button id="pw-locate-measure" type="button" class="secondary" data-native-space hidden>Medir en B + PW</button>
             </div>
             <div id="pw-capture">
               <div class="pw-controls">
@@ -88,7 +93,19 @@
                 <button id="pw-repeat" type="button" class="secondary" hidden>Repetir toma</button>
                 <button id="pw-review" type="button" class="secondary" hidden>Revisar intento</button>
               </div>
-              <output id="pw-review-status" role="status"></output>
+              <div class="pw-controls pw-review">
+                <output id="pw-review-status" role="status"></output>
+                <button
+                  id="pw-rvsi-detail"
+                  type="button"
+                  class="secondary"
+                  aria-controls="pw-rvsi-span ecg spectrum"
+                  aria-expanded="false"
+                  data-native-space
+                  hidden
+                ></button>
+                <output id="pw-rvsi-span" hidden></output>
+              </div>
               <div id="pw-manual" hidden>
                 <div class="pw-controls">
                   <label class="field"

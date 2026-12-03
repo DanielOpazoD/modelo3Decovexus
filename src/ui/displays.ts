@@ -4,8 +4,9 @@ import { nyquistVelocityCms } from '../core/units';
 import { spectralBinAt } from './spectralAxis';
 import { colorMapRgb } from '../ultrasound/colorMap';
 import type { Simulator } from '../app/simulator';
+import type { RenalStasisCycle } from '../doppler/renalStasis';
 import { spectralDisplayOffsetDb, type SpectralColumn } from '../doppler/spectral';
-import { overlayOnSpectrum, spectrumRowOf, type CaptureOverlay } from './captureOverlay';
+import { overlayOnSpectrum, spectrumRowOf, type CaptureOverlay, type PwReplay } from './captureOverlay';
 import { drawCalipers, type CaliperLayer, type SpectrumAxes } from './spectralCalipers';
 import { cssScale, labelFont, wrapParts } from './canvasText';
 
@@ -13,7 +14,7 @@ import { cssScale, labelFont, wrapParts } from './canvasText';
  * Gráficos vectoriales sobre el sector. Regla y foco corresponden al cuadro adquirido. La caja de color,
  * la puerta PW y la línea M responden en vivo y conservan su posición adquirida en cine.
  */
-export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator): void {
+export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator, angleCorrection = sim.pw.angleCorrection): void {
   // Keep the cached annotation bitmap on the same readback path when inspected/exported.
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
@@ -134,7 +135,7 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator): void {
     // La corrección angular es un ajuste de presentación y acompaña a la escala del espectro.
     const gc = sim.renderer.beamToPixel(pw.theta, pw.depthMm, tr);
     const beamAng = Math.atan2(b.y - a.y, b.x - a.x);
-    const ang = beamAng + sim.pw.angleCorrection;
+    const ang = beamAng + angleCorrection;
     ctx.strokeStyle = '#7ff0d8';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -144,6 +145,36 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator): void {
   }
 }
 
+/** Los límites y pausas son los mismos intervalos adquiridos que entraron en el cociente. */
+function drawReviewedCycles(
+  ctx: CanvasRenderingContext2D,
+  cycles: readonly RenalStasisCycle[],
+  right: number,
+  span: number,
+  showPauses: boolean,
+): void {
+  const { width, height } = ctx.canvas;
+  const x = (t: number) => ecgX(t, right, span, width);
+  ctx.save();
+  for (const {
+    beat: [a, b],
+    pauses,
+  } of cycles) {
+    const start = x(a),
+      end = x(b);
+    ctx.fillStyle = '#53d4cb19';
+    ctx.fillRect(start, 0, end - start, height);
+    ctx.fillStyle = '#53d4cb8c';
+    ctx.fillRect(start, 0, 1, height);
+    ctx.fillRect(end, 0, 1, height);
+    if (showPauses) {
+      ctx.fillStyle = '#ffc27140';
+      for (const [t0, t1] of pauses) ctx.fillRect(x(t0), 0, x(t1) - x(t0), height);
+    }
+  }
+  ctx.restore();
+}
+
 /** Tira de ECG desplazable, con el mismo reloj que el espectro; con el cine, el cursor de su cuadro (decisión 80). */
 export function drawEcg(
   canvas: HTMLCanvasElement,
@@ -151,6 +182,8 @@ export function drawEcg(
   secondsVisible: number,
   tRight: number,
   cursorT: number | null = null,
+  stasis: readonly RenalStasisCycle[] | null = null,
+  replay?: PwReplay,
 ): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -158,7 +191,8 @@ export function drawEcg(
   const H = canvas.height;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
-  const samples = sim.physiology.samples;
+  if (stasis) drawReviewedCycles(ctx, stasis, tRight, secondsVisible, false);
+  const samples = replay?.ecg ?? sim.physiology.samples;
   const tLeft = tRight - secondsVisible;
   ctx.strokeStyle = '#4ade80';
   ctx.lineWidth = 1.4;
@@ -236,6 +270,8 @@ export class SpectrogramView {
     capture: CaptureOverlay | null = null,
     baselineShift = sim.pw.baselineShift,
     calipers: CaliperLayer | null = null,
+    stasis: readonly RenalStasisCycle[] | null = null,
+    replay?: PwReplay,
   ): void {
     const ctx = this.#canvas.getContext('2d');
     if (!ctx) return;
@@ -246,8 +282,9 @@ export class SpectrogramView {
       this.#off.height = H;
       this.reset();
     }
-    const pw = sim.pw;
-    const presentation = `${sim.pwChain.revision}/${pw.prfHz}/${baselineShift}/${pw.invert}/${secondsVisible}`;
+    const pw = replay?.pw ?? sim.pw;
+    const revision = replay?.overlay.revision ?? sim.pwChain.revision;
+    const presentation = `${revision}/${pw.prfHz}/${baselineShift}/${pw.invert}/${secondsVisible}`;
     if (presentation !== this.#presentation) {
       this.reset();
       this.#presentation = presentation;
@@ -277,9 +314,9 @@ export class SpectrogramView {
       this.#offCtx.fillRect(W - shiftPx, 0, shiftPx, H);
     }
     // Columnas nuevas → el tramo de píxeles de su intervalo de tiempo
-    const fft = sim.spectral.fftSize;
+    const fft = replay?.fftSize ?? sim.spectral.fftSize;
     const noiseCorrectionDb = spectralDisplayOffsetDb(fft);
-    const dtCol = sim.spectral.hop / pw.prfHz;
+    const dtCol = (replay?.hop ?? sim.spectral.hop) / pw.prfHz;
     for (const col of columns) {
       // Old bins must never be relabelled with the current Nyquist scale.
       if (col.prfHz !== pw.prfHz) continue;
@@ -312,6 +349,7 @@ export class SpectrogramView {
       this.#offCtx.putImageData(strip, x0, 0);
     }
     ctx.drawImage(this.#off, 0, 0);
+    if (stasis) drawReviewedCycles(ctx, stasis, this.#timeline.rightT, secondsVisible, true);
     if (!columns.length) {
       ctx.fillStyle = '#9aa7b4';
       ctx.font = labelFont(k);
@@ -331,7 +369,7 @@ export class SpectrogramView {
     ctx.stroke();
     ctx.fillStyle = '#9aa7b4';
     ctx.font = labelFont(k);
-    const nyq = sim.pwNyquistCms();
+    const nyq = replay?.nyquist ?? sim.pwNyquistCms();
     const axes = (this.axes ??= { start: 0, end: 0, prfHz: 0, nyquistCms: 0, baselineShift: 0, invert: false });
     axes.end = this.#timeline.rightT;
     axes.start = axes.end - secondsVisible;
@@ -358,7 +396,7 @@ export class SpectrogramView {
       ctx.lineTo(x, H);
       ctx.stroke();
     }
-    if (capture && capture.revision === sim.pwChain.revision && capture.prfHz === pw.prfHz && overlayOnSpectrum(capture, columns))
+    if (capture && capture.revision === revision && capture.prfHz === pw.prfHz && overlayOnSpectrum(capture, columns))
       drawCaptureOverlay(
         ctx,
         capture,

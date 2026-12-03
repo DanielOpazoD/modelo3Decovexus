@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds } from './support';
+import {
+  bootWithoutErrors,
+  budget,
+  checkAfterEach,
+  clockRuns,
+  expectLoggedErrors,
+  windowAcquired,
+  withinFrames,
+  withinSimSeconds,
+} from './support';
 
 checkAfterEach();
 
@@ -11,7 +20,7 @@ async function acquired(page: Page) {
 }
 
 test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alumno', async ({ page }, info) => {
-  budget(120_000);
+  budget(120_000, 2);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
   await page.getByRole('button', { name: 'Subcostal · Porta', exact: true }).click();
   await windowAcquired(page, 'portalSubcostal');
@@ -72,6 +81,14 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await trace.press('ArrowDown');
   await expect(tools.locator('#pw-manual-value')).toHaveText(/Vmáx -?[\d.]+ cm\/s · Vmín -?[\d.]+ cm\/s · Δt \d+ ms/);
   await page.screenshot({ path: info.outputPath('captura-portal-calibradores.png') });
+  const shownFrame = () =>
+    page.evaluate(() => {
+      const { renderer } = window.__vexusTest!.sim();
+      const f = renderer.displayedFrame!;
+      return { t: f.t, n: f.n, pose: f.anatomy.pose, gate: f.pwCursor, color: f.colorFrame, depthMm: f.bmode.depthMm };
+    });
+  const original = await shownFrame();
+  const originalScale = await page.locator('#pw-scale').getAttribute('aria-label');
   await tools.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(tools.locator('#pw-review-status')).toContainText(/Medida guardada.*Manual PW/);
   await expect(page.locator('.result').first()).toHaveText('La interpretación está disponible al revisar el intento.');
@@ -92,6 +109,78 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('#mode-pw')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'true');
   await expect(depth).toHaveValue('195');
+  await page.evaluate(() => window.__vexusTest!.advance(8));
+  const live = await shownFrame();
+  expect(live.t).toBeGreaterThan(original.t + 6);
+  await page.locator('#mode-b').click();
+  await page.getByRole('tab', { name: /^Medir/ }).click();
+  await page.getByRole('button', { name: 'Ver toma de la porta', exact: true }).click();
+  await expect(page.locator('#pw-archive-label')).toHaveText('Toma guardada · Porta');
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#pw-scale')).toHaveAttribute('aria-label', originalScale!);
+  expect(await shownFrame()).toEqual(original);
+  await expect(page.locator('#panel')).toHaveAttribute('inert', '');
+  await page.screenshot({ path: info.outputPath('toma-portal-recuperada.png') });
+  await page.locator('#cine').press('Home');
+  expect((await shownFrame()).t).toBeLessThan(original.t);
+  await page.getByRole('button', { name: 'Cerrar toma' }).click();
+  await expect(page.locator('#pw-archive')).toBeHidden();
+  await expect(page.locator('#panel')).not.toHaveAttribute('inert', '');
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#mode-b')).toHaveAttribute('aria-pressed', 'true');
+  expect((await shownFrame()).t).toBeGreaterThan(original.t + 6);
+  const openSaved = page.getByRole('button', { name: 'Ver toma de la porta', exact: true });
+  await openSaved.click();
+  expectLoggedErrors(page, [/^gpu: contexto WebGL perdido$/]);
+  await page.evaluate(() => {
+    const loss = window.__vexusTest!.sim().renderer.gl.getExtension('WEBGL_lose_context')!;
+    window.addEventListener('test:restore-ultrasound', () => loss.restoreContext(), { once: true });
+    loss.loseContext();
+  });
+  await expect(page.locator('.banner')).toContainText('Contexto GPU perdido');
+  await page.evaluate(() => window.dispatchEvent(new Event('test:restore-ultrasound')));
+  await expect(page.locator('#pw-archive')).toBeHidden();
+  await expect(openSaved).toBeHidden();
+  await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
+  await expect(page.locator('.result').first()).toContainText('Cine guardado perdido al recuperar la GPU.');
+  await clockRuns(page, 'reanuda la exploración tras perder el cine guardado');
+  expect(errors).toEqual([]);
+});
+
+test('de Color a B + PW y vuelta a tríplex con la misma puerta', async ({ page }) => {
+  budget(90_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  await page.getByRole('button', { name: 'Focalizada · Renal', exact: true }).click();
+  await windowAcquired(page, 'renal');
+  await page.locator('#mode-color').click();
+  const change = page.locator('#pw-locate-measure');
+  await expect(change).toHaveText('Medir en B + PW');
+  await change.press('Enter');
+  await expect(change).toHaveText('Añadir Color');
+  await expect(change).toBeFocused();
+  await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#mode-pw')).toHaveAttribute('aria-pressed', 'true');
+  const expectFrame = (color: boolean) =>
+    withinSimSeconds(page, 2, 'cuadro adquirido en el modo pedido', () =>
+      page.evaluate((enabled) => {
+        const f = window.__vexusTest!.sim().renderer.displayedFrame;
+        return (f?.pwCursor && !!f.colorFrame === enabled) || 'el cuadro todavía pertenece al modo anterior';
+      }, color),
+    );
+  await expectFrame(false);
+  const gate = () =>
+    page.evaluate(() => {
+      const { theta, depthMm, gateMm } = window.__vexusTest!.sim().pw;
+      return { theta, depthMm, gateMm };
+    });
+  const placed = await gate();
+  await change.press('Space');
+  await expect(change).toHaveText('Medir en B + PW');
+  await expectFrame(true);
+  expect(await gate()).toEqual(placed);
+  await change.click();
+  await expectFrame(false);
+  expect(await gate()).toEqual(placed);
   expect(errors).toEqual([]);
 });
 
@@ -161,7 +250,12 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
     tools.getByRole('button', { name: 'Guardar', exact: true }),
     await tools.locator('#pw-review-status').innerText(),
   ).toBeVisible();
-  await expect(tools.locator('#pw-review-status')).toContainText('RVSI 0 % · 3 latidos');
+  const rvsi = tools.getByRole('button', { name: 'RVSI 0 %', exact: true });
+  await rvsi.press('Enter');
+  await expect(rvsi).toHaveAttribute('aria-expanded', 'true');
+  await expect(tools.locator('#pw-rvsi-span')).toHaveText('3 latidos · flujo continuo');
+  await rvsi.press('Space');
+  await expect(tools.locator('#pw-rvsi-span')).toBeHidden();
   await tools.getByRole('button', { name: 'Calibradores PW', exact: true }).click();
   await tools.getByRole('button', { name: 'Índice renal (RVSI)', exact: true }).click();
   await tools.getByRole('button', { name: 'Flujo continuo', exact: true }).click();

@@ -4,7 +4,12 @@ import { renalGatePresent, type GateVesselSample } from './vesselIdentity';
 
 export type SpectralInterval = readonly [start: number, end: number];
 export type RenalStasis = { fraction: number } | { issue: 'signal' | 'scale' | 'gate' | 'intervals' | 'trace' };
-export type AutomaticRenalStasis = { fraction: number; beats: number } | { issue: 'signal' | 'scale' | 'gate' | 'trace' };
+export interface RenalStasisCycle {
+  beat: SpectralInterval;
+  pauses: readonly SpectralInterval[];
+}
+export type AutomaticRenalStasis =
+  { fraction: number; beats: number; cycles: readonly RenalStasisCycle[] } | { issue: 'signal' | 'scale' | 'gate' | 'trace' };
 
 /**
  * Fracción R–R marcada sin flujo venoso detectable. Usa el espectro y la presencia de vena
@@ -104,11 +109,15 @@ function flowRuns(o: ObservedRenal, windowS: number): FlowRun[] {
   return runs;
 }
 
-function observedPause(runs: readonly FlowRun[], { tR: start, rr }: Beat, windowS: number, continuous: boolean): number | null {
-  const end = start + rr;
+function observedPauses(
+  runs: readonly FlowRun[],
+  [start, end]: SpectralInterval,
+  windowS: number,
+  continuous: boolean,
+): SpectralInterval[] | null {
   if (!(runs[0]?.start <= start + windowS / 2 && runs.at(-1)!.end >= end - windowS / 2)) return null;
   let longestFlow = 0;
-  let pause = 0;
+  const pauses: SpectralInterval[] = [];
   let uncertain = 0;
   for (const [i, run] of runs.entries()) {
     const a = i === 0 ? start : Math.max(start, run.start);
@@ -117,11 +126,11 @@ function observedPause(runs: readonly FlowRun[], { tR: start, rr }: Beat, window
     if (run.flow === null) return null;
     if (run.flow) longestFlow = Math.max(longestFlow, b - a);
     // La resolución se juzga antes de recortar. Una pausa que cruza la R puede ocupar dos fracciones breves.
-    else if (run.end - run.start >= windowS) pause += b - a;
+    else if (run.end - run.start >= windowS) pauses.push([a, b]);
     else uncertain += b - a;
   }
   // La ausencia de traza en todo el ciclo o las pérdidas breves acumuladas no son una pausa cuantificable.
-  return longestFlow < windowS || uncertain > windowS || continuous !== (pause === 0) ? null : pause / rr;
+  return longestFlow < windowS || uncertain > windowS || continuous !== (pauses.length === 0) ? null : pauses;
 }
 
 /** RVSI de la toma congelada. Tres ciclos en ritmo sinusal, o el último latido índice en FA. */
@@ -147,12 +156,15 @@ export function automaticRenalStasis(
   if (cycles.length !== count) return { issue: 'signal' };
   const runs = flowRuns(observation, windowS);
   let total = 0;
-  for (const beat of cycles) {
-    const issue = renalBeatIssue(observation, beat.tR, beat.tR + beat.rr, gate, windowS);
+  const evidence: RenalStasisCycle[] = [];
+  for (const { tR, rr } of cycles) {
+    const beat = [tR, tR + rr] as const;
+    const issue = renalBeatIssue(observation, ...beat, gate, windowS);
     if (issue) return { issue };
-    const fraction = observedPause(runs, beat, windowS, observation.pattern === 'continuous');
-    if (fraction === null) return { issue: 'trace' };
-    total += fraction;
+    const pauses = observedPauses(runs, beat, windowS, observation.pattern === 'continuous');
+    if (!pauses) return { issue: 'trace' };
+    total += pauses.reduce((duration, [a, b]) => duration + (b - a), 0) / rr;
+    evidence.push({ beat, pauses });
   }
-  return { fraction: total / count, beats: count };
+  return { fraction: total / count, beats: count, cycles: evidence };
 }

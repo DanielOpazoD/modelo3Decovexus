@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-12-03 sobre main `7b4d9d0`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-12-03 sobre main `f392f6c`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## A0 nativa current (339)
@@ -50,7 +50,7 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `7b4d9d0` el 2026-12-03 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `f392f6c` el 2026-12-03 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
@@ -88,8 +88,8 @@ La hepatorrenal de s0028 despeja ambos polos (466–467) y conserva el contacto 
 Las tarjetas ajustan profundidad y foco en s0028 (488). Las poses subcostal e intercostal siguen la suprahepática media en espiración y la derecha al inspirar tranquilo (469–470). El ensayo intercostal conserva la sombra costal al apoyar y reapoyar, y verifica el aviso al perder contacto (503). El pulmón aireado bloquea su Doppler directo (483). En la cava, el eco de la luz depende del salto pared–sangre (484). El pulso corto de M reduce el halo y «Congelar y medir VCI» abre los calibres (494).
 En la portal subcostal se ve un antro poco distendido (478), la porta continua al recuperar su plano (480–481) y una arteria propia distinta del colédoco (479) que acelera tras la eyección (485). [Hepatorrenal](../evidence/INDEX.md#image-visible-65-paired) · [Ocho tarjetas](../evidence/INDEX.md#image-views-66-paired) El selector permite restaurar la pose y tiene su propia fila en móvil (500). La toma PW distingue latidos adquiridos de utilizables. En modo alumno la interpretación se abre al revisar el intento (492). El cine recupera la puerta PW y la línea M del cuadro. Pulsar el ECG congelado selecciona el cuadro más cercano (499).
 
-PW abre con una franja espectral compacta y muestra la calidad técnica al completar cada latido. Reutiliza el suavizado de las columnas que conservan sus vecinos. El espectro se amplía con el teclado o al congelar, en el mismo cuadro que los lienzos. «Marcar mi plano» guarda la pose visible durante la sesión por caso y ventana, junto al acceso al preajuste (504).
-PW muestra un recuento (505). Color y PW llevan su escala junto a su señal. La profundidad y la longitud de la puerta se leen en el sector (506). El directo y el cine persisten el gris B y muestran el Color del cuadro seleccionado (507). El ECG y el PW tienen más altura en vivo y en revisión (511). En renal, «Congelar y medir» obtiene el RVSI de la banda venosa y el ECG, con estado indeterminado si faltan datos (512).
+PW abre compacto, estima la calidad por latido y permite ampliar el espectro con teclado o al congelar (504–505, 511). «Marcar mi plano» conserva la pose por caso y ventana (504). «Medir en B + PW» baja la mediana de respuesta al barrer el riñón de s0028 de 190 a 108 ms en Metal/M5 Max (513).
+Color y PW llevan su escala junto a su señal; el sector rotula la puerta (506). El directo y el cine persisten el gris B y muestran el Color adquirido (507). El RVSI renal señala los latidos y pausas que se midieron (512, 514). «Revisar intento» recupera hasta 48 cuadros originales por territorio PW con sus trazados y ajustes (515).
 
 ## Rejilla vascular nativa (decisión338)
 
