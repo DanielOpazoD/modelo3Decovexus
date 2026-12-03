@@ -218,6 +218,8 @@ export interface GateComposition {
   arterialFraction: number;
   wallFraction: number;
   vessels: Partial<Record<VesselId, number>>;
+  /** Proyección axial (signo Doppler) de las tangentes renales, ponderada por el volumen de muestra. */
+  renalProjection?: readonly [vein: number, artery: number];
 }
 
 const N_SCATTERERS = 320;
@@ -1168,6 +1170,9 @@ export class SampleVolumeIQ {
     let blood = 0;
     let art = 0;
     let wall = 0;
+    let vein = 0;
+    let artery = 0;
+    const axial = this.A;
     const vessels: Partial<Record<VesselId, number>> = {};
     let wsum = 0;
     for (const s of this.scatterers) {
@@ -1175,8 +1180,17 @@ export class SampleVolumeIQ {
       wsum += w;
       if (s.isBlood) {
         blood += w;
-        if (s.vessel && VESSEL_META[s.vessel].kind === 'artery') art += w;
-        if (s.vessel) vessels[s.vessel] = (vessels[s.vessel] ?? 0) + w;
+        if (s.vessel) {
+          const { kind, system } = VESSEL_META[s.vessel];
+          if (kind === 'artery') art += w;
+          vessels[s.vessel] = (vessels[s.vessel] ?? 0) + w;
+          if (system === 'interlobarVein' || system === 'interlobarArtery') {
+            const [x, y, z] = s.flowBasis;
+            const projected = -w * (axial[0] * x + axial[1] * y + axial[2] * z);
+            if (system === 'interlobarVein') vein += projected;
+            else artery += projected;
+          }
+        }
       } else if (s.tissue === Tissue.VesselWallPortal || s.tissue === Tissue.VesselWallThin || s.tissue === Tissue.ArteryWall) {
         wall += w;
       }
@@ -1191,6 +1205,7 @@ export class SampleVolumeIQ {
       arterialFraction: wsum > 0 ? art / wsum : 0,
       wallFraction: wsum > 0 ? wall / wsum : 0,
       vessels,
+      renalProjection: wsum > 0 && (vein !== 0 || artery !== 0) ? [vein / wsum, artery / wsum] : undefined,
     };
   }
 

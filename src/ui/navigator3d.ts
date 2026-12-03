@@ -10,6 +10,7 @@ import { buildAnatomyGroups } from './navigator3d/anatomyGroups';
 import { CM, disposeObject } from './navigator3d/common';
 import { buildFan, buildProbe, updateFan } from './navigator3d/probe';
 import { bindRespiratoryMotion } from './navigator3d/respiratoryMotion';
+import { REGISTERED_TRUNK_TOP } from './navigator3d/shoulders';
 
 /**
  * Navegador 3D «Sonda y abdomen» (guía §8, §17): tronco con piel translúcida,
@@ -316,6 +317,7 @@ export class Navigator3D {
     const p = this.world.worldToLocal(hits[0].point.clone()); // → marco anatómico
     const t = this.anatomy.torso;
     const z = p.z / CM;
+    if (this.anatomy.identity.person === 's0028' && z > REGISTERED_TRUNK_TOP) return null;
     const cy = t.profile ? bodySection(0, z, t.profile)[3] : (t.y0 ?? 0);
     return {
       phi: t.profile ? Math.atan2(p.y / CM - cy, p.x / CM) : Math.atan2((p.y / CM - cy) / t.b, p.x / CM / t.a),

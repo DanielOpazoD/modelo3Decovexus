@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { STERNUM, sternumSd } from '../../anatomy/organs/sternum';
+import { cross, normalize, smoothstep, sub } from '../../core/vec3';
 import type { PersonSurfaces } from '../../anatomy/person';
 import { ribAnteriorEndX, ribCentre, ribShape, sdRib, SPINE_SHAPE, torsoNormal, torsoSkinPoint, type Rib } from '../../anatomy/primitives';
 import { bodyStride } from '../../anatomy/referenceBody';
@@ -11,10 +12,14 @@ import { THORACIC_ATLAS } from '../../anatomy/thoracicAtlasData';
 import { THORACIC_SURFACE } from '../../anatomy/thoracicSurfaceData';
 import { CM, surfaceAt } from './common';
 import { meshFromSdf } from './organs';
+import { REGISTERED_TRUNK_TOP, SHOULDER_TOP, shoulderPoint } from './shoulders';
 
 /** Piel del campo corporal compartido (`torsoDepth`) y esqueleto procedural. */
 export function buildSkin(a: AnatomyScene): THREE.Mesh {
   const t = a.torso;
+  const registered = a.identity.person === 's0028';
+  const bottom = registered ? -395 : t.zMin;
+  const top = registered ? SHOULDER_TOP : t.zMax;
   const profile = t.profile;
   const angles: number[] = [],
     heights: number[] = [];
@@ -35,31 +40,43 @@ export function buildSkin(a: AnatomyScene): THREE.Mesh {
       for (let j = 0; j < n; j++) angles.push(((k + j / n) * 2 * Math.PI) / sectors);
     }
     angles.push(2 * Math.PI);
-    heights.push(t.zMin);
+    heights.push(bottom);
     for (let r = 0; r < rows - 1; r++) {
       let delta = 0;
       for (let k = 0; k < stride; k++) delta = Math.max(delta, Math.abs(profile[r * stride + k] - profile[(r + 1) * stride + k]));
       const n = 4 * Math.max(1, Math.ceil(Math.max(step / 3, Math.sqrt(delta / 0.15)) / 4));
-      for (let j = 0; j < n; j++) heights.push(minZ + (r + j / n) * step);
+      for (let j = 0; j < n; j++) {
+        const z = minZ + (r + j / n) * step;
+        if (z > bottom) heights.push(z);
+      }
     }
-    heights.push(120, t.zMax);
+    for (let z = REGISTERED_TRUNK_TOP; z < top; z += 4) heights.push(z);
+    heights.push(top);
   } else {
     for (let i = 0; i <= 72; i++) angles.push((i * Math.PI) / 36);
-    for (let j = 0; j <= 40; j++) heights.push(t.zMin + ((t.zMax - t.zMin) * j) / 40);
+    for (let j = 0; j <= 40; j++) heights.push(bottom + ((top - bottom) * j) / 40);
   }
   const nT = angles.length - 1,
     nZ = heights.length - 1;
   const pos: number[] = [];
   const normals: number[] = [];
+  const colors: number[] = [];
   const idx: number[] = [];
+  const point = registered ? shoulderPoint : torsoSkinPoint;
   for (let j = 0; j <= nZ; j++) {
     const z = heights[j];
+    // Las secciones abiertas en cuello y caderas pierden opacidad al acercarse al extremo.
+    const alpha = smoothstep(bottom, bottom + 65, z) * (1 - smoothstep(top - 32, top, z));
     for (let i = 0; i <= nT; i++) {
       const th = angles[i];
-      // La piel muestrea el mismo campo corporal que el apoyo y el haz.
-      const p = torsoSkinPoint(th, z, t);
+      const p = point(th, z, t);
       pos.push(...p.map((v) => v * CM));
-      normals.push(...torsoNormal(p, t));
+      const normal =
+        registered && z > REGISTERED_TRUNK_TOP
+          ? normalize(cross(sub(point(th + 0.002, z, t), point(th - 0.002, z, t)), sub(point(th, z + 0.5, t), point(th, z - 0.5, t))))
+          : torsoNormal(p, t);
+      normals.push(...normal);
+      colors.push(1, 1, 1, alpha);
     }
   }
   for (let j = 0; j < nZ; j++)
@@ -70,6 +87,7 @@ export function buildSkin(a: AnatomyScene): THREE.Mesh {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
   g.setIndex(idx);
   const mat = new THREE.MeshStandardMaterial({
     color: 0xd9b59a,
@@ -77,33 +95,12 @@ export function buildSkin(a: AnatomyScene): THREE.Mesh {
     metalness: 0.02,
     transparent: true,
     opacity: 0.42,
+    vertexColors: true,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
   const mesh = new THREE.Mesh(g, mat);
   mesh.renderOrder = 3;
-  const flesh = new THREE.MeshStandardMaterial({ color: 0xd9b59a, roughness: 0.8 });
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.5, 8, 24), flesh);
-  neck.rotation.x = Math.PI / 2;
-  neck.position.set(0, 1.5, 31);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(8.5, 28, 20), flesh);
-  head.scale.set(0.9, 1, 1.1);
-  head.position.set(0, 2.5, 42);
-  mesh.add(neck, head);
-  for (const side of [-1, 1]) {
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), flesh);
-    sh.scale.set(1.35, 0.9, 1);
-    sh.position.set(side * 17.5, -1, 25);
-    // Brazos abducidos (mano tras la cabeza), como se explora el flanco: no tapan la ventana
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.0, 30, 20), flesh);
-    arm.rotation.x = Math.PI / 2;
-    arm.rotation.z = side * 0.35;
-    arm.position.set(side * 24, 2, 40);
-    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(7, 6, 26, 24), flesh);
-    thigh.rotation.x = Math.PI / 2;
-    thigh.position.set(side * 8, -1, -38);
-    mesh.add(sh, arm, thigh);
-  }
   return mesh;
 }
 

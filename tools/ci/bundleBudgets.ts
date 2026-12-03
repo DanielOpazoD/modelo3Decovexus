@@ -100,6 +100,7 @@ export const BUDGETS: Array<[RegExp, number]> = [
 // actual, reentrada exacta, reglas de calidad de la PF portal), ≈ 22 kB y 1044,9 KiB.
 // 30-11-2026: +18 KiB de JS compartido y +1 KiB de CSS para la captura junto al espectro y los
 // calibradores PW bajo demanda (decisión 493). Se conserva la diferencia de 75 KiB entre personas.
-export const TOTAL_JS_BUDGET = 1063 * KB;
+// 03-12-2026: 3 KiB compartidos para el RVSI, la separación de bandas y la piel continua (510–512).
+export const TOTAL_JS_BUDGET = 1066 * KB;
 /** Identifica los ganchos para el informe; todos los chunks y Workers cuentan en el total. */
 export const TEST_ONLY = /^testHooks-.*\.js$/;

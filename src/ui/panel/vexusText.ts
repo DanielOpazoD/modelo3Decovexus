@@ -81,6 +81,17 @@ export function portalPulsatilityText(pf: number, lowerBound = false): string {
   return t !== undefined ? `menos de ${t} %` : `${lowerBound ? '≥ ' : ''}${pulsatilityValueText(pf)} %`;
 }
 
+export function rvsiText(rvsi: AutomaticRenalStasis): string {
+  if (!('issue' in rvsi)) return `RVSI ${Math.round(100 * rvsi.fraction)} % · ${rvsi.beats === 1 ? 'latido índice' : '3 latidos'}`;
+  const reason = {
+    signal: 'revisa la señal y el ECG',
+    scale: 'revisa la escala y el filtro',
+    gate: 'mantén la puerta en la vena',
+    trace: 'pausa no resoluble',
+  }[rvsi.issue];
+  return `RVSI indeterminado (${reason})`;
+}
+
 /**
  * Velocidad (cm/s, sin unidad) a la décima (o con `digits` decimales); «—» si no es finita (la onda A en la FA, un mínimo
  * sin latido). Sin `signed`, el signo físico es un umbral (S < 0: invertida; decisión 272) y un negativo que redondea a cero
@@ -178,3 +189,4 @@ export function contextResultLines(res: VexusResult, modified: VexusResult): str
     lines.push(`<div class="ctx-warn"><b>${territoryText(issue.territory)} · entrada inválida</b> — ${issue.reason}</div>`);
   return lines;
 }
+import type { AutomaticRenalStasis } from '../../doppler/renalStasis';

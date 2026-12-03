@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "date": "2026-12-01",
- "main": "ab3ab5f",
+ "date": "2026-12-03",
+ "main": "7b4d9d0",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 280306
+   "actual": 281203
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -161,7 +161,7 @@
    "unit": "B",
    "decision": 505,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 21497
+   "actual": 21567
   },
   {
    "what": "`index.js`",
@@ -185,7 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 32525
+   "actual": 33410
   },
   {
    "what": "`personAssets.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 19976
+   "actual": 20712
   },
   {
    "what": "`query.js`",
@@ -226,6 +226,14 @@
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
    "actual": 2080
+  },
+  {
+   "what": "`renalStasis.js`",
+   "limit": 122880,
+   "unit": "B",
+   "decision": null,
+   "source": "tools/ci/bundleBudgets.ts",
+   "actual": 4436
   },
   {
    "what": "`retroperitoneum.js`",
@@ -281,7 +289,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 7801
+   "actual": 6917
   },
   {
    "what": "`startPoints.js`",
@@ -329,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47955
+   "actual": 48001
   },
   {
    "what": "`testHooks.js`",
@@ -388,14 +396,6 @@
    "actual": 400
   },
   {
-   "what": "`vesselIdentity.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1992
-  },
-  {
    "what": "`vesselTree.js`",
    "limit": 122880,
    "unit": "B",
@@ -405,19 +405,19 @@
   },
   {
    "what": "JS clausura default (Workers y ganchos incluidos)",
-   "limit": 1088512,
+   "limit": 1091584,
    "unit": "B",
-   "decision": 493,
+   "decision": 512,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1087267
+   "actual": 1091391
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1169152,
+   "limit": 1173248,
    "unit": "B",
-   "decision": 504,
+   "decision": 512,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1168898
+   "actual": 1173022
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

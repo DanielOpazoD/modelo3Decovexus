@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findCase } from '../cases';
-import { renalStasis, type SpectralInterval } from '../doppler/renalStasis';
+import { captureProtocolVessel } from '../doppler/capture';
+import { automaticRenalStasis, renalStasis, type SpectralInterval } from '../doppler/renalStasis';
 import type { ObservedRenal } from '../doppler/spectralMeasure';
 import type { GateVesselSample } from '../doppler/vesselIdentity';
 import { RhythmGenerator } from '../physiology/rhythm';
@@ -60,6 +61,106 @@ describe('RVSI sobre un R–R adquirido', () => {
     expect(renalStasis(renal, [cycle[0], cycle[1] - 0.03], [gap], gate, windowS)).toEqual({ issue: 'signal' });
     expect(renalStasis(renal, cycle, [[gap[0], gap[0] + 0.03]], gate, windowS)).toEqual({ issue: 'intervals' });
     expect(renalStasis(renal, cycle, [gap, gap], gate, windowS)).toEqual({ issue: 'intervals' });
+  });
+});
+
+describe('RVSI automático sobre espectro y ECG adquiridos', () => {
+  const beats = new RhythmGenerator(findCase('normal-adult'), 21).beatsBetween(0, 6).slice(0, 6);
+  const last = beats[4];
+  const end = last.tR + last.rr;
+  const times = Array.from({ length: Math.ceil((end + 0.2) / 0.006) }, (_, i) => i * 0.006);
+  const track = times.map((t) => ({ t, vessels: { interlobarVein1: 0.25 } }));
+  function observed(isFlowing: (phase: number) => boolean, pattern: ObservedRenal['pattern']): ObservedRenal {
+    const flowDetected = times.map((t) => {
+      const b = beats.find((b) => t >= b.tR && t < b.tR + b.rr);
+      return !b || isFlowing((t - b.tR) / b.rr);
+    });
+    return {
+      ...capture(),
+      pattern,
+      quality: { ...capture().quality, beats: 4, validBeats: 4 },
+      beats: 4,
+      measuredBeats: beats.slice(1, 5),
+      trace: times.map((t, i) => ({ t, vScreen: flowDetected[i] ? -9 : 0, powerDb: 0 })),
+      flowDetected,
+    };
+  }
+
+  it('promedia tres ciclos completos y suma la pausa a ambos lados de la R', () => {
+    const normal = observed(() => true, 'continuous');
+    const paused = observed((p) => p > 0.15 && p < 0.75, 'monophasic');
+    expect(automaticRenalStasis(normal, track, windowS, beats, false)).toEqual({ fraction: 0, beats: 3 });
+    const result = automaticRenalStasis(paused, track, windowS, beats, false);
+    expect('fraction' in result && result.fraction).toBeCloseTo(0.4, 2);
+    expect('beats' in result && result.beats).toBe(3);
+    const crossing = automaticRenalStasis(
+      observed((p) => p > 0.04 && p < 0.96, 'biphasic'),
+      track,
+      windowS,
+      beats,
+      false,
+    );
+    expect('fraction' in crossing && crossing.fraction).toBeCloseTo(0.08, 2);
+  });
+
+  it('deja indeterminada una pausa con pérdida de puerta, una escala irresoluble y la falta de flujo comprobable', () => {
+    const paused = observed((p) => p > 0.3, 'monophasic');
+    const first = beats[1];
+    const dropout = track.map((s) => (s.t > first.tR && s.t < last.tR + 0.23 ? { ...s, vessels: { interlobarArtery1: 0.8 } } : s));
+    expect(automaticRenalStasis(paused, dropout, windowS, beats, false)).toEqual({ issue: 'gate' });
+    expect(automaticRenalStasis({ ...paused, resolution: { floorCms: 17, stepCms: 2 } }, track, windowS, beats, false)).toEqual({
+      issue: 'scale',
+    });
+    expect(
+      automaticRenalStasis(
+        observed(() => false, 'monophasic'),
+        track,
+        windowS,
+        beats,
+        false,
+      ),
+    ).toEqual({ issue: 'trace' });
+    expect(automaticRenalStasis({ ...paused, quality: { ...paused.quality, issue: 'aliasing' } }, track, windowS, beats, false)).toEqual({
+      issue: 'signal',
+    });
+  });
+
+  it('en FA exige dos intervalos previos comparables antes del latido índice', () => {
+    const normal = observed(() => true, 'continuous');
+    const pass = automaticRenalStasis(normal, track, windowS, beats, true);
+    expect(pass).toEqual({ fraction: 0, beats: 1 });
+    const incomparable = beats.map((b, i) => ({ ...b, rr: b.rr * (i % 2 === 0 ? 0.8 : 1.2) }));
+    expect(automaticRenalStasis(normal, track, windowS, incomparable, true)).toEqual({ issue: 'signal' });
+  });
+
+  it('lee la banda de la vena con una arteria de más energía y no usa la arteria si falta esa banda', () => {
+    const equipment = { fftSize: 128, prfHz: 2600, f0Hz: 2.5e6, gainDb: 0, wallFilterHz: 20 };
+    const mixed = track.map(({ t, vessels }) => ({
+      t,
+      vessels: { ...vessels, interlobarArtery1: 0.2 },
+      renalProjection: [-0.07, 0.06] as const,
+    }));
+    const take = (hasVein: boolean) => {
+      const columns = times.map((t) => {
+        const powerDb = new Float32Array(128).fill(-80);
+        powerDb.fill(-23, 92, 98); // arteria hacia la sonda, por encima de la potencia de la vena
+        if (hasVein) powerDb.fill(-47, 49, 54);
+        return { t, prfHz: equipment.prfHz, powerDb };
+      });
+      return captureProtocolVessel(
+        'renal',
+        { kind: 'ready', revision: 1, acquiredEquipment: equipment, columns },
+        { beatsBetween: () => beats.slice(0, 5) },
+        end,
+        { angleCorrectionRad: 0, invert: false },
+        mixed,
+      )!;
+    };
+    const venous = take(true);
+    expect(venous.quality.issue).toBeNull();
+    expect(venous.anterogradeSign).toBe(-1);
+    expect(automaticRenalStasis(venous, mixed, windowS, beats, false)).toEqual({ fraction: 0, beats: 3 });
+    expect(take(false).quality.issue).toBe('no-signal');
   });
 });
 

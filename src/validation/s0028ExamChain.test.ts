@@ -4,7 +4,7 @@ import { loadS0028 } from '../../tools/anatomy/s0028Windows';
 import { buildVesselTree } from '../anatomy/vesselTree';
 import { ABDOMINAL_HYPERTENSION, AF_MODERATE_CONGESTION, NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { prfFromNyquistCms } from '../core/units';
-import type { CaptureResult } from '../doppler/capture';
+import { automaticRenalStasis, type CaptureResult } from '../doppler/capture';
 import type { PatientState } from '../physiology/patientState';
 import { CONVEX_C35 } from '../probe/probe';
 import { classifyPortal, classifyVexusC } from '../vexus/classification';
@@ -54,6 +54,21 @@ function examine(base: PatientState) {
 }
 
 describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)', () => {
+  it('una puerta renal algo excéntrica recupera la señal venosa breve junto al suelo de banda', () => {
+    const session = openSession(NORMAL_ADULT, 'apnea-expiratory');
+    for (let i = 0; i < 1000; i++) session.engine.step();
+    const contact = probeAt(session, 'renal');
+    const centered = placeGate(session, contact, ['interlobarVein1']);
+    expect(centered).not.toBeNull();
+    const gate = { ...centered!, theta: centered!.theta + 0.012, r: centered!.r + 1 };
+    const { captures, track } = acquire(session, contact, gate, 'renal', { prfHz: 1364, seconds: 5, wallFilterHz: 20 });
+    const m = captures.at(-1)?.m;
+    expect(m?.quality.issue).toBeNull();
+    expect(m?.pattern).toBe('continuous');
+    expect(m?.anterogradeSign).toBe(-1);
+    expect(automaticRenalStasis(m!, track, 128 / 1364, m!.measuredBeats, false)).toEqual({ fraction: 0, beats: 3 });
+  });
+
   it('las suprahepáticas de s0028 fluyen con el área de referencia, no con la de su TAC', () => {
     const scene = new AnatomyScene(NORMAL_ADULT);
     const areas = scene.vesselAreas();

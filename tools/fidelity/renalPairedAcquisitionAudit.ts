@@ -96,7 +96,8 @@ for (const useReference of [false, true]) {
         }
         chain.step(s, [0, 0, 0], engine.clock.dt);
         chain.flush();
-        track.push({ t: s.t, vessels: { ...chain.sampleVolume.lastComposition.vessels } });
+        const { vessels, renalProjection } = chain.sampleVolume.lastComposition;
+        track.push({ t: s.t, vessels: { ...vessels }, renalProjection });
       }
       const m = captureProtocolVessel(
         'renal',

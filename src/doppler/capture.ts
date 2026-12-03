@@ -1,4 +1,5 @@
 export { qualityText } from './qualityMessages';
+export { automaticRenalStasis } from './renalStasis';
 import type { Beat } from '../physiology/rhythm';
 import { CAPTURE_BEATS, type MeasurementQuality } from './measureQuality';
 import { SPECTRAL_CAPTURE_SECONDS, WALL_SETTLE_S, contiguousSpectralColumns, type SpectralColumn } from './spectral';
@@ -19,6 +20,7 @@ import {
   hepaticGateDropout,
   portalBranchShift,
   portalGateDropout,
+  renalGateDirection,
   wrongGateVessel,
   type GateVesselSample,
   type ProtocolVessel,
@@ -71,8 +73,20 @@ export function captureProtocolVessel<K extends ProtocolVessel>(
   const t0 = tNow - CAPTURE_SECONDS;
   const beats = rhythm.beatsBetween(t0, tNow).slice(-CAPTURE_BEATS);
   const columns = captureColumns(source.columns, t0);
-  const measure = kind === 'hepatic' ? measureObservedHepatic : kind === 'portal' ? measureObservedPortal : measureObservedRenal;
-  const m = measure(columns, beats, opts) as CaptureResult[K] | null;
+  const renalBeats = kind === 'renal' ? acquiredBeats(columns, beats) : [];
+  const arterialGate = renalBeats.some((b) => dominantGateSystem(gateTrack, b.tR, b.tR + b.rr) === 'interlobarArtery');
+  const m = (
+    kind === 'hepatic'
+      ? measureObservedHepatic(columns, beats, opts)
+      : kind === 'portal'
+        ? measureObservedPortal(columns, beats, opts)
+        : measureObservedRenal(
+            columns,
+            renalBeats,
+            opts,
+            arterialGate ? undefined : renalGateDirection(gateTrack, renalBeats[0]?.tR ?? tNow, tNow),
+          )
+  ) as CaptureResult[K] | null;
   if (!m) return null;
   // la identidad se juzga en los latidos medidos, no en los 7 s: la puerta pudo estar antes en otro vaso. Sin ninguno (la
   // porta sin traza), en los adquiridos: otro vaso en la puerta manda antes que «no hay flujo» o «aliasing»
@@ -83,13 +97,8 @@ export function captureProtocolVessel<K extends ProtocolVessel>(
   if (!m.measuredBeats.length) return m;
   const effective = m.measuredBeats;
   const last = effective.at(-1)!;
-  // The automatic renal estimator assumes the dominant signal belongs to the
-  // vein. When anatomy says the artery dominates, a continuous arterial trace
-  // must not be accepted as venous continuity. This is an estimator limitation,
-  // not a claim that a clinician cannot interpret a mixed arterial/venous gate.
-  // Keep this fact even when a spectral issue already rejects the capture.
-  if (kind === 'renal' && effective.some((b) => dominantGateSystem(gateTrack, b.tR, b.tR + b.rr) === 'interlobarArtery'))
-    return { ...m, quality: { ...m.quality, issue: m.quality.issue ?? 'renal-identity', renalArterialDominance: true } };
+  // Conserva el rechazo de las tomas centradas en arteria, incluso si coexiste otro problema espectral.
+  if (arterialGate) return { ...m, quality: { ...m.quality, issue: m.quality.issue ?? 'renal-identity', renalArterialDominance: true } };
 
   if (
     kind !== 'renal' &&

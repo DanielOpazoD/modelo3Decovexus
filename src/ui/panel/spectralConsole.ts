@@ -5,7 +5,7 @@ import type { Store } from '../../app/store';
 import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { SpectralInterval } from '../../doppler/renalStasis';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
-import { portalPulsatilityText, velocityText } from './vexusText';
+import { portalPulsatilityText, rvsiText, velocityText } from './vexusText';
 import type { MeasureTab, PreparedPw } from './measureTab';
 import type { CaliperLayer } from '../spectralCalipers';
 import type { SpectralEditor } from './spectralEditor';
@@ -227,6 +227,7 @@ export class SpectralConsole {
           ? `Pulsatilidad ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}`
           : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`;
       this.#message = m.quality.issue ? `${this.measurements.pwQuality(m.quality)} · ${beats}` : `${value} · ${beats}`;
+      if (m.kind === 'renal' && m.rvsi) this.#message += ` · ${m.quality.issue ? 'RVSI indeterminado' : rvsiText(m.rvsi)}`;
     }
     this.sync();
     this.redraw();
