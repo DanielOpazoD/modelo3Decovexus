@@ -57,6 +57,7 @@ jobs:
       fail-fast: false
       matrix:
         profile: [legacy, reference]
+        view: [portal, subcostal]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -75,6 +76,7 @@ jobs:
         run: node --import tsx tools/fidelity/portalComparison.ts
         env:
           COMPARISON_PROFILE: ${{ matrix.profile }}
+          COMPARISON_VIEW: ${{ matrix.view }}
           COMPARISON_RESPIRATION: inspiration
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -82,7 +84,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: respiratory-normal-visuals-${{ matrix.profile }}
+          name: respiratory-normal-visuals-${{ matrix.profile }}-${{ matrix.view }}
           path: ${{ runner.temp }}/respiratory-normal-visuals
           retention-days: 7
           if-no-files-found: error
