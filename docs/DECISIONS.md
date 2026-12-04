@@ -13366,3 +13366,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Afinar la pose de partida coronal para despejar el parénquima y conservar una puerta viable en las interlobares.
 **Consecuencias.** La sombra reaparece al abanicar hacia la costilla. La ventana sigue requiriendo afinar la puerta durante la respiración. El ensayo de señal débil conserva el plano excéntrico de la interlobar 1.
 **Verificación.** Barrido de ±5° en 25 cuadros pareados. La sombra cruzó el riñón en 16 → 7 cuadros y la sección en sombra llegó a 22 → 12 %. Prueba de ambas apneas y abanico de ±3°. El ensayo de revisión espera el cuadro presentado tras avanzar la fisiología.
+
+## 517. La fascia del flanco derecho sigue una curva continua
+
+**Contexto.** En el plano renal oblicuo la unión entre grasa y músculo hacía un zigzag. El cruce de la carta y el salto de compresión entre líneas lo acentuaban.
+**Opciones.** Extender la carga alisó el salto y dejó el quiebre de la fascia. Se ajustó también la geometría en coordenadas de la carta registrada.
+**Decisión.** Superficie cuadrática regional con transición gradual y desplazamiento acotado a 4 mm en `s0028-paniculo.py`. Dos apoyos de pared comparten compresión sobre huecos de hasta 24 mm.
+**Consecuencias.** Idealización docente. La piel, la cara muscular posterior, la costilla y la procedencia U conservan su lugar en el modelo.
+**Verificación.** Barrido renal pareado de ±5° y control hepatorrenal en inspiración profunda. Regresión de curvatura y de continuidad en la huella. PW renal normal y grave en la misma rama.

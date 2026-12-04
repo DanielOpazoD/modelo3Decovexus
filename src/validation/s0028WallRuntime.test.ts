@@ -62,6 +62,21 @@ it('la cara profunda del flanco hepático sigue un perfil gradual a través del 
   }
 });
 
+it('la fascia grasa–músculo conserva una curva gradual en el plano renal oblicuo', () => {
+  // Diagonal de la carta que cruza el quiebre visible al inclinar la sonda hacia la 11.ª costilla.
+  const fascia = Array.from({ length: 35 }, (_, i) => {
+    const wall = s0028WallSurface(3.542 - (0.358 * i) / 34, -102 - (53 * i) / 34);
+    return wall.kind === 'known' ? wall.outerMm : NaN;
+  });
+  // La comprobación se limita a ternas conocidas. Antes, la mayor segunda diferencia era de 0,77 mm.
+  const bends = fascia
+    .slice(1, -1)
+    .map((b, i) => Math.abs(fascia[i] - 2 * b + fascia[i + 2]))
+    .filter(Number.isFinite);
+  expect(bends.length).toBeGreaterThanOrEqual(24);
+  expect(Math.max(...bends)).toBeLessThan(0.22);
+});
+
 /** Lectura bilineal independiente de la carta idealizada del recurso (decisión 489): fila y columna fraccionarias. */
 function chartBounds(row: number, col: number): [number, number] {
   const band = row < 90 ? 0 : 1,

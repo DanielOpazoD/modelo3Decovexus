@@ -308,6 +308,19 @@ it('sin nodo conocido a ≤12 mm: sólo piel, sin resistencia de pared, y la car
   expect(coupled).toBeGreaterThan(8);
 });
 
+it('la compresión del flanco no quiebra la fascia al cruzar la zona sin pared medida', () => {
+  // Plano del defecto visible al abanicar la renal hacia la 11.ª costilla.
+  const pose = poseOf({ phi: 3.27173, z: -129.9244, yaw: -0.39732, rock: 0.19686, tilt: -0.21904646 });
+  const k = probeContact(pose, CONVEX_C35, scene.torso);
+  const sources = k.summary.wallSourceByNode!;
+  expect(sources.slice(34, 52)).toEqual(Array(18).fill('skin'));
+  // A la altura de la fascia, antes había 5,2 mm de salto entre líneas separadas por 1,1 mm en la huella.
+  const depth = 28;
+  const shifts = Array.from({ length: 33 }, (_, i) => warpAt(lineAt(k, 25 + i)(depth), k).shift);
+  const jumps = shifts.slice(1).map((shift, i) => Math.abs(shift - shifts[i]));
+  expect(Math.max(...jumps)).toBeLessThan(2.1);
+});
+
 it('sólo piel bajo presión: la piel y el tejido de debajo se trasladan juntos, sin salto en la cara ni cota desbocada', () => {
   // Revisión de la PR #330: con D = 0 la piel bajaba −8 mm y el tejido a 0,01 mm por debajo no se movía (cota 32).
   const start = (id: string): ProbePose => poseOf(startPointsFor(scene.torso, B).find((sp) => sp.id === id)!);
