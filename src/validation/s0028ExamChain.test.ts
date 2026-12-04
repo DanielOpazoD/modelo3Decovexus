@@ -58,7 +58,10 @@ describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)',
   it('una puerta renal algo excéntrica recupera la señal venosa breve junto al suelo de banda', () => {
     const session = openSession(NORMAL_ADULT, 'apnea-expiratory');
     for (let i = 0; i < 1000; i++) session.engine.step();
-    const contact = probeAt(session, 'renal');
+    // Este corte conserva la toma excéntrica que reproduce la pérdida de señal en la interlobar 1.
+    const pose = { phi: 3.27173, z: -129.9244, yaw: -0.39732, rock: 0.19686, tilt: -0.13178, lift: 0 };
+    const contact = probeContact(pose, CONVEX_C35, session.scene.torso);
+    session.anatomy.setProbeCompression(contact);
     const centered = placeGate(session, contact, ['interlobarVein1']);
     expect(centered).not.toBeNull();
     const gate = { ...centered!, theta: centered!.theta + 0.012, r: centered!.r + 1 };
