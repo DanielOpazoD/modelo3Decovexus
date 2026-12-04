@@ -520,3 +520,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [514](DECISIONS.md#L13346) | El RVSI muestra los latidos que entraron en la medida | vigente |
 | [515](DECISIONS.md#L13354) | Revisar el cine y el Doppler de cada toma guardada | vigente |
 | [516](DECISIONS.md#L13362) | Un apoyo intercostal más limpio en la ventana renal de s0028 | vigente |
+| [517](DECISIONS.md#L13370) | La fascia del flanco derecho sigue una curva continua | vigente |

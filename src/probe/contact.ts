@@ -82,8 +82,8 @@ const WALL_SEARCH_FACTOR = 3;
  * tejido de debajo no (cota de deformación 32 entre dos nodos de piel y uno D/E; revisión de la PR #330).
  */
 const SKIN_ONLY_DEPTH_MM = 1.5;
-/** Separación lateral máxima entre dos apoyos que comparten carga sobre una discontinuidad de la carta. */
-const WALL_SUPPORT_SPAN_MM = 12;
+/** Separación lateral máxima entre dos apoyos que transmiten compresión al tejido intermedio. [ESTIMADO] */
+const WALL_SUPPORT_SPAN_MM = 24;
 /** Con la pared doblada (r_W > D*) el empuje se apaga dentro de la pared, a lo sumo a D* + esto (acota el alcance). */
 const WALL_FADE_MAX_MM = 20;
 /** Iteraciones de la búsqueda de δ (falsa posición de Illinois). */
@@ -423,19 +423,20 @@ export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeCo
     // la pared, respecto de la piel (un hueco de gel la baja entera, sin doblarla)
     parallel.push(1 - smoothstep(localTarget, localTarget + CONTACT.wallRampMm, g.rW - Math.max(0, g.rs)));
   }
-  // Un hueco estrecho entre dos apoyos de pared comparte su desplazamiento mecánico. Los rayos del hueco siguen
-  // acoplados sólo por la piel y la clasificación conserva U. Sin dos apoyos vecinos se mantiene la caída bajo la piel.
+  // Dos apoyos próximos comparten carga a través de un hueco. Los rayos del hueco siguen acoplados por la piel y la
+  // clasificación conserva U. Cuando falta un apoyo lateral, el empuje sigue decayendo desde la piel.
   if (t.person?.regional) {
     const spacingMm = (2 * tr.curvatureRadius * Math.sin(tr.halfSector)) / (nodes.length - 1);
     for (let i = 1; i < nodes.length - 1; i++) {
       if (face.nodes[i].wallSource !== 'skin' || typeof face.nodes[i - 1].regionalTarget !== 'number') continue;
       let end = i + 1;
       while (face.nodes[end]?.wallSource === 'skin') end++;
-      if ((end - i + 1) * spacingMm > WALL_SUPPORT_SPAN_MM || typeof face.nodes[end]?.regionalTarget !== 'number') continue;
+      const span = end - i + 1;
+      if (span * spacingMm > WALL_SUPPORT_SPAN_MM || typeof face.nodes[end]?.regionalTarget !== 'number') continue;
       const left = nodes[i - 1];
       const right = nodes[end];
       for (let j = i; j < end; j++) {
-        const blend = (j - i + 1) / (end - i + 1);
+        const blend = (j - i + 1) / span;
         const skin = nodes[j][0];
         nodes[j] = [skin, Math.max(skin, left[1] + blend * (right[1] - left[1])), left[2] + blend * (right[2] - left[2])];
       }

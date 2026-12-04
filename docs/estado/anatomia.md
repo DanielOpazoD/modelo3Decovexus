@@ -68,7 +68,7 @@ y en el hash de los programas GLSL; cada PR del programa estructural lo vuelve a
 U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
 
 - La carta v2 cubre el 90,98 % con D o E (320). La piel idealizada reduce la mediana subcutánea de 28 a 21 mm (489). Metal y CPU interpolan los mismos nodos (465).
-  El contacto hepático reconstruido conserva su rampa respiratoria y el apoyo de la toma renal oblicua (473–474, 476).
+  El flanco derecho conserva la rampa respiratoria y el apoyo oblicuo (473–474, 476). Su fascia sigue una curva idealizada y dos apoyos próximos comparten compresión (517).
 - Dos dueños independientes en un punto son conflicto: U, conservados en `solids`, sin precedencia (decisión 321). El
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
 - El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341), 16 pares interlobares (402) y ocho pirámides estimadas (482). Un par izquierdo conecta una columna cortical con el hilio (486).

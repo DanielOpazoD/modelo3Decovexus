@@ -6,7 +6,8 @@
 
 El sector, el contacto y el 3D comparten los recursos resultantes. El recorte cutáneo
 usa el espesor local de la carta y, en el resto del contorno, estima la capa superficial
-a partir del TAC registrado. La zona sin carta conserva su procedencia U.
+a partir del TAC registrado. En el flanco derecho se regulariza la unión grasa–músculo
+sobre las celdas conocidas. La zona sin carta conserva su procedencia U.
 """
 import argparse
 import gzip
@@ -303,6 +304,34 @@ rebased[known, 2] = np.maximum(rebased[known, 2], rebased[known, 1])
 # El registro puede engrosar cuatro nodos junto a una transición. Acota allí la cara externa
 # al espesor fuente con un paso de almacenamiento, conservando el orden de las tres caras.
 rebased[known, 0] = np.minimum(rebased[known, 0], surface[known, 0] - 0.03125)
+
+
+def regularize_flank_fascia(wall):
+    """Idealiza la forma en la ventana renal oblicua sobre la carta del TAC ya registrada."""
+    phi = np.broadcast_to(angles, shape)
+    z = np.broadcast_to(wall_z[:, None], shape)
+    u, v = (phi - 3.30) / 0.2, (z + 125) / 36
+    basis = np.stack((np.ones(shape), u, v, u * u, u * v, v * v), axis=-1)
+    fit = known & (phi > 2.97) & (phi < 3.67) & (z > -182) & (z < -77)
+    weights = np.exp(-0.5 * (u[fit] ** 2 + v[fit] ** 2))
+    outer = wall[..., 0]
+    geometry = np.linalg.lstsq(basis[fit] * weights[:, None], outer[fit] * weights, rcond=None)[0]
+
+    def edge(low, high, coordinate):
+        t = np.clip((coordinate - low) / (high - low), 0, 1)
+        return t * t * (3 - 2 * t)
+
+    blend = (edge(2.99, 3.13, phi) - edge(3.56, 3.68, phi)) * (edge(-181, -163, z) - edge(-97, -80, z))
+    selected = known & (blend > 0)
+    delta = np.sum(basis[selected] * geometry, axis=-1) - outer[selected]
+    # Límite gradual de 4 mm. La cara posterior y la interfaz peritoneal conservan su posición.
+    fitted = outer[selected] + 4 * np.tanh(delta / 4) * blend[selected]
+    outer[selected] = np.clip(fitted, 1.55, wall[selected, 1] - 0.125)
+
+
+# Parte de la carta empaquetada tras el registro. La segunda cuantización conserva los nodos de fuera de la banda.
+rebased = rebased.astype("<f2").astype(np.float32)
+regularize_flank_fascia(rebased)
 
 # El contenedor de reserva mantiene la carta, el mapa E y las rampas en sus offsets previos.
 spec = importlib.util.spec_from_file_location("wall_derived", tools / "s0028-wall-derived.py")

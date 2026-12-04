@@ -581,6 +581,10 @@ músculo estriado (no hay máscara de rectos ni oblicuos); la fascia superficial
 menos de 15 mm por dentro de la cara interna de la pared se dibuja hipoecoica como preperitoneal. Son reglas para que la pared se
 lea como en una ecografía [EXTRAPOLACIÓN PROPIA]; ninguna es una medida de esta persona.
 
+En el flanco derecho (517), la unión entre grasa y músculo sigue una superficie cuadrática ajustada a la carta registrada, con
+una transición local acotada a 4 mm. La piel, las caras posteriores y la costilla siguen sus propios campos. La posición de
+la fascia en ese tramo es una idealización docente.
+
 ### s0028: vasos sin máscara, trazados por relación anatómica (354)
 
 La arteria mesentérica superior, la arteria renal derecha y las arterias hepática común y propia de s0028 no tienen máscara ni
@@ -609,6 +613,8 @@ La pared cede el 40 % de lo que la cara hunde la piel, con tope de un tercio del
 literatura dice que la grasa subcutánea es muy compresible y que el hígado cede un 12–15 % con presión ligera, pero no da el
 reparto. El perfil es lineal en toda la pared, así que el músculo adelgaza en la misma proporción que la grasa. Donde la carta no
 separa la grasa (celdas sin datos con cara estimada) se toma el 70 % de la pared.
+En la decisión 517 los apoyos de pared separados hasta 24 mm comparten carga en la franja intermedia. La distancia es estimada
+y las celdas conservan sus rótulos de procedencia.
 
 ### s0028: hígado idealizado en su cara anterior (361)
 
