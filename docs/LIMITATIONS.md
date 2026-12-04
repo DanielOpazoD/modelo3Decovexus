@@ -748,7 +748,8 @@ logical-surface-v2, cobertura offline 90,98 %, aceptada por el propietario el 04
 y la adquisición sigue pendiente. Los 267 huecos cerrados de la carta (hasta 200 nodos) se rellenan al cargarla por interpolación,
 rotulados como estimación, y ceden ante un órgano medido (decisión 376). El U abierto del dorso y los flancos queda como
 tejido no segmentado U, sin cara interna para la clasificación. Para la sonda (r2b-U), un nodo U toma la cara E estimada del nodo
-conocido más cercano a ≤ 12 mm o acopla sólo por la piel, sin compresión. La respiración U sigue una rampa por fila (p10/p90 de
+conocido más cercano a ≤ 12 mm. Si queda fuera de ese alcance, acopla por la piel. Dos apoyos de pared a ≤ 24 mm comparten
+compresión en el tramo intermedio (517, estimado). La respiración U sigue una rampa por fila (p10/p90 de
 la cara interna conocida), con un salto en la frontera con la celda D/E. Desde la decisión 374 acopla todo elemento que toca la
 piel. Donde la pared se dobla bajo la cara, la tabla de compresión interpolada puede deformarla algo. La fracción U de celdas,
 los pliegues y las proyecciones sin prueba se registran por ventana en la [migración](anatomia/migracion-s0028.md). Intercostal
