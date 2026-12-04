@@ -25,6 +25,22 @@ function slope(lo: number, hi: number, x: number): number {
   return t > 0 && t < 1 ? (6 * t * (1 - t)) / (hi - lo) : 0;
 }
 
+/** Segundo tramo del eje de apoyo lumbar, ajustado al perfil sagital del TAC (mm, LAS).
+ * Desde el eje dorsal se adelanta hacia los cuerpos lumbares inferiores. El eje dorsal sigue fijando el arco posterior. */
+export const LUMBAR_AXIS = { upperZ: -40, left: 12, anterior: 38, caudal: -148 } as const;
+
+/** Residuo hasta el eje más próximo. En el interior del tramo es perpendicular a su tangente,
+ * por lo que también da la dirección del gradiente de distancia. @twin deformacion */
+export function lumbarOffset(dx: number, dy: number, z: number): Vec3 {
+  const { upperZ, left, anterior, caudal } = LUMBAR_AXIS;
+  const dz = z - upperZ;
+  const t = Math.max(0, Math.min(1, (dy * anterior + dz * caudal) / (anterior * anterior + caudal * caudal)));
+  const y = dy - t * anterior,
+    h = dz - t * caudal;
+  const x = dx - left;
+  return x * x + y * y + h * h < dx * dx + dy * dy ? [x, y, h] : [dx, dy, 0];
+}
+
 type Band = readonly [number, number, number, number];
 
 function bandWeight(x: number, [lowerEdge, lowerFlat, upperFlat, upperEdge]: Band): number {

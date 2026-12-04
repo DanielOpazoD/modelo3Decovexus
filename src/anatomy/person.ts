@@ -54,6 +54,7 @@ export interface AnatomyPerson {
   /** Región y amplitud del movimiento propio sobre el anclaje respiratorio paravertebral. */
   readonly respiratorySupport?: {
     readonly follow: number;
+    readonly spineOffset: (dx: number, dy: number, z: number) => Vec3;
     readonly weight: (point: Vec3) => number;
     readonly gradient: (point: Vec3) => Vec3;
   };

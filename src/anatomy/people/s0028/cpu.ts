@@ -17,7 +17,7 @@ import { HEART_ATLAS_SHIFT, HEART_AXES, type HeartShape } from '../../organs/hea
 import { orthonormalBasis } from '../../primitives';
 import { Tissue } from '../../tissues';
 import { placeS0028RenalNetwork } from './renalNetwork';
-import { rightRenalSupport, rightRenalSupportGradient, S0028_RENAL_SUPPORT } from './respiratorySupport';
+import { lumbarOffset, rightRenalSupport, rightRenalSupportGradient, S0028_RENAL_SUPPORT } from './respiratorySupport';
 
 /** Riñones de s0028 (0 derecho, 1 izquierdo), medidos en sus máscaras: centroide, eje principal y dirección de la muesca hiliar. */
 /**
@@ -87,6 +87,7 @@ export function createS0028Cpu(assets: PersonAssets): InstalledCpuPerson {
     renalNetwork: placeS0028RenalNetwork,
     respiratorySupport: Object.freeze({
       follow: S0028_RENAL_SUPPORT.follow,
+      spineOffset: lumbarOffset,
       weight: rightRenalSupport,
       gradient: rightRenalSupportGradient,
     }),

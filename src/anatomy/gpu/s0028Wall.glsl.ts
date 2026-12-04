@@ -1,5 +1,5 @@
 import { S0028_BUNDLE as B } from '../people/s0028/descriptor';
-import { S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../people/s0028/respiratorySupport';
+import { LUMBAR_AXIS, S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../people/s0028/respiratorySupport';
 import { S0028_SCARPA_FRACTION } from '../people/s0028/solidsData';
 import { S0028_TUBE_SEGMENTS } from '../people/s0028/vessels';
 import { s0028SolidsShader } from './s0028Solids.glsl';
@@ -16,9 +16,10 @@ const offsets = (rows: readonly (readonly number[])[]) => rows.map((v) => `ivec3
  */
 const R = B.wallDerived.ramps.placement;
 const glslFloat = (value: number) => (Number.isInteger(value) ? value.toFixed(1) : String(value));
-const renalX = S0028_RENAL_SUPPORT.lateral.map(glslFloat);
-const renalT = S0028_RENAL_SUPPORT.transverse.map(glslFloat);
-const renalS = S0028_RENAL_SUPPORT.axial.map(glslFloat);
+const renalEdges = S0028_RENAL_SUPPORT.lateral.map((x, i) =>
+  [x, S0028_RENAL_SUPPORT.transverse[i], S0028_RENAL_SUPPORT.axial[i]].map(glslFloat).join(','),
+);
+const lumbarAxis = [LUMBAR_AXIS.anterior, LUMBAR_AXIS.caudal].map(glslFloat).join(',');
 const renalFollow = glslFloat(S0028_RENAL_SUPPORT.follow);
 const flankX = S0028_FLANK_SUPPORT.lateral.map(glslFloat);
 const flankT = S0028_FLANK_SUPPORT.transverse.map(glslFloat);
@@ -137,13 +138,14 @@ float s28RespWall(vec3 m){
   return a>0.0?mix(w,smoothstep(${flankDepth},-depth),a):w;
 }
 // Gemelo del apoyo respiratorio renal de s0028. La coordenada transversal es ortogonal a uResp.yzw.
-vec2 s28RenalCoordinates(vec3 m){return vec2(dot(m.yz,vec2(-uResp.w,uResp.z)),dot(m.yz,uResp.zw));}
+const vec3 s28OuterLo=vec3(${renalEdges[0]}),s28FlatLo=vec3(${renalEdges[1]}),
+ s28FlatHi=vec3(${renalEdges[2]}),s28OuterHi=vec3(${renalEdges[3]});
+vec3 s28RenalCoordinates(vec3 m){return vec3(m.x,dot(m.yz,vec2(-uResp.w,uResp.z)),dot(m.yz,uResp.zw));}
+vec3 s28RenalBands(vec3 q){return smoothstep(s28OuterLo,s28FlatLo,q)-smoothstep(s28FlatHi,s28OuterHi,q);}
 float s28RenalSupport(vec3 m){
-  if(m.x<=${renalX[0]}||m.x>=${renalX[3]})return 0.0;
-  vec2 q=s28RenalCoordinates(m);
-  return (smoothstep(${renalX[0]},${renalX[1]},m.x)-smoothstep(${renalX[2]},${renalX[3]},m.x)) *
-    (smoothstep(${renalT[0]},${renalT[1]},q.x)-smoothstep(${renalT[2]},${renalT[3]},q.x)) *
-    (smoothstep(${renalS[0]},${renalS[1]},q.y)-smoothstep(${renalS[2]},${renalS[3]},q.y));
+  if(m.x<=s28OuterLo.x||m.x>=s28OuterHi.x)return 0.0;
+  vec3 w=s28RenalBands(s28RenalCoordinates(m));
+  return w.x*w.y*w.z;
 }
 `;
 
@@ -219,8 +221,15 @@ export function s0028WallShader(source: string, replace: Replace): string {
     'respWeight',
     S0028_WALL_GLSL +
       `
+vec3 s28SpineOffset(vec3 m){
+ vec2 xy=m.xy-uSpine.xy,q=vec2(xy.y,m.z-(${glslFloat(LUMBAR_AXIS.upperZ)}));
+ const vec2 axis=vec2(${lumbarAxis});
+ vec2 d=q-axis*clamp(dot(q,axis)/dot(axis,axis),0.0,1.0);
+ vec3 v=vec3(xy.x-${glslFloat(LUMBAR_AXIS.left)},d);
+ return dot(v,v)<dot(xy,xy)?v:vec3(xy,0.0);
+}
 float respWeight(vec3 m){
-  float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(m.xy-uSpine.xy));
+  float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(s28SpineOffset(m)));
   return s28RespWall(m)*mix(spine,${renalFollow},s28RenalSupport(m));
 }`,
   );
@@ -230,15 +239,14 @@ float respWeight(vec3 m){
     'vec3',
     'respWeightGradient',
     `
+vec3 s28BandSlope(vec3 a,vec3 b,vec3 q){
+ vec3 t=clamp((q-a)/(b-a),0.0,1.0);
+ return 6.0*t*(1.0-t)/(b-a);
+}
 vec3 s28RenalSupportGradient(vec3 m){
- vec2 q=s28RenalCoordinates(m);
- float wx=smoothstep(${renalX[0]},${renalX[1]},m.x)-smoothstep(${renalX[2]},${renalX[3]},m.x);
- float wt=smoothstep(${renalT[0]},${renalT[1]},q.x)-smoothstep(${renalT[2]},${renalT[3]},q.x);
- float ws=smoothstep(${renalS[0]},${renalS[1]},q.y)-smoothstep(${renalS[2]},${renalS[3]},q.y);
- float gx=(smoothstepSlope(${renalX[0]},${renalX[1]},m.x)-smoothstepSlope(${renalX[2]},${renalX[3]},m.x))*wt*ws;
- float gt=wx*(smoothstepSlope(${renalT[0]},${renalT[1]},q.x)-smoothstepSlope(${renalT[2]},${renalT[3]},q.x))*ws;
- float gs=wx*wt*(smoothstepSlope(${renalS[0]},${renalS[1]},q.y)-smoothstepSlope(${renalS[2]},${renalS[3]},q.y));
- return vec3(gx,-uResp.w*gt+uResp.z*gs,uResp.z*gt+uResp.w*gs);
+ vec3 q=s28RenalCoordinates(m),w=s28RenalBands(q);
+ vec3 g=(s28BandSlope(s28OuterLo,s28FlatLo,q)-s28BandSlope(s28FlatHi,s28OuterHi,q))*w.yzx*w.zxy;
+ return vec3(g.x,-uResp.w*g.y+uResp.z*g.z,uResp.z*g.y+uResp.w*g.z);
 }
 vec3 respWeightGradient(vec3 m){
  float depth;vec3 g,s;vec2 xy,f;vec4 o,i,e;
@@ -250,14 +258,14 @@ vec3 respWeightGradient(vec3 m){
  vec2 ramp=vec2(0.0,25.0);float inside=-depth-b.z;vec3 gi;
  if(s28Valid(g,s,depth,b))gi=s28Grad(e,f,g,xy);
  else{ramp=s28Ramp(rc.y);inside=-depth;gi=-g;}
- vec2 delta=m.xy-uSpine.xy;float r=length(delta);
+ vec3 delta=s28SpineOffset(m);float r=length(delta);
  float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,r);
  float release=s28RenalSupport(m);
  float a=mix(spine,${renalFollow},release)*smoothstepSlope(ramp.x,ramp.y,inside);
  float wall=smoothstep(ramp.x,ramp.y,inside);
  float w=wall*(1.0-release)*smoothstepSlope(uSpine.z+5.0,uSpine.z+35.0,r)/max(r,1e-9);
  vec3 renal=release>0.0&&release<1.0?s28RenalSupportGradient(m):vec3(0.0);
- vec3 baseGrad=a*gi+vec3(w*delta,0.0)+wall*(${renalFollow}-spine)*renal;
+ vec3 baseGrad=a*gi+w*delta+wall*(${renalFollow}-spine)*renal;
  if(flank<=0.0)return baseGrad;
  vec2 flankAxis=vec2(-uResp.w,uResp.z);
  float t=dot(m.yz,flankAxis);

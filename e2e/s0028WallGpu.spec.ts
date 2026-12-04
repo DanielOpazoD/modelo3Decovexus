@@ -108,5 +108,11 @@ test('la GPU s0028 conserva la banda D/E con identidad U y el panículo regional
   expect(flank.minAdvance, flankTag).toBeGreaterThan(0.1);
   expect(flank.minJacobian, flankTag).toBeGreaterThan(0.3);
   await test.info().attach('flanco-hepatico-s0028', { body: JSON.stringify(flank), contentType: 'application/json' });
+  const lumbarWeights = await page.evaluate(() => {
+    const points = new Float32Array([0, -28, -128, 0, -24, -143, 0, -18, -161, 0, -13, -192]);
+    const rows = window.__vexusTest!.sim().gpuRespiration(points);
+    return Array.from({ length: points.length / 3 }, (_, i) => rows[4 * i]);
+  });
+  expect(lumbarWeights).toEqual([0, 0, 0, 0]);
   expect(errors).toEqual([]);
 });

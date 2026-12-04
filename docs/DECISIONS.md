@@ -13374,3 +13374,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Superficie cuadrática regional con transición gradual y desplazamiento acotado a 4 mm en `s0028-paniculo.py`. Dos apoyos de pared comparten compresión sobre huecos de hasta 24 mm.
 **Consecuencias.** Idealización docente. La piel, la cara muscular posterior, la costilla y la procedencia U conservan su lugar en el modelo.
 **Verificación.** Barrido renal pareado de ±5° y control hepatorrenal en inspiración profunda. Regresión de curvatura y de continuidad en la huella. PW renal normal y grave en la misma rama.
+
+## 518. Las sombras lumbares de la hepatorrenal conservan su posición al respirar
+
+**Contexto.** En el barrido hepatorrenal de s0028 los arcos profundos coinciden con vértebras del TAC en espiración. Al inspirar, el eje de apoyo dorsal recto dejaba que los cuerpos lumbares inferiores acompañaran al riñón.
+**Opciones.** Ajustar el brillo o corregir la posición de la superficie que intercepta el haz.
+**Decisión.** Añadir al apoyo dorsal un tramo lumbar oblicuo estimado sobre el TAC. El peso respiratorio y su gradiente toman el eje más cercano en TS y GLSL.
+**Consecuencias.** El haz sigue produciendo la sombra de cada cuerpo vertebral. El tramo es una idealización de s0028 para el movimiento, documentada en coordenadas materiales.
+**Verificación.** Barrido de ida y vuelta de ±5°, 25 pares. En la región lumbar profunda del sector, la intersección sobre unión con las máscaras del TAC en el plano de la sonda pasa del 74 al 97 %.

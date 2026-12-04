@@ -162,7 +162,7 @@ it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno
   expect(source).toContain(`return a>0.0?mix(w,smoothstep(${flankDepth},-depth),a):w;`);
   expect(source).toContain(`if(flank>=1.0)return -g*smoothstepSlope(${flankDepth},-depth);`);
   expect(source).toContain(`float respWeight(vec3 m){
-  float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(m.xy-uSpine.xy));
+  float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(s28SpineOffset(m)));
   return s28RespWall(m)*mix(spine,${S0028_RENAL_SUPPORT.follow},s28RenalSupport(m));
 }`);
   expect(source).toMatch(/if\(s28Valid\(g,s,depth,b\)\)gi=s28Grad\(e,f,g,xy\);\s*else\{ramp=s28Ramp\(rc\.y\);inside=-depth;gi=-g;\}/);

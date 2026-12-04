@@ -15,9 +15,8 @@ export function respiratoryWeightGradient(scene: AnatomyScene, m: Vec3): Vec3 {
   if (s0028 === null && ramp === null) return [0, 0, 0];
   const [lo, hi] = ramp ? [ramp.d0, ramp.d1] : [0, 25];
   const inside = ramp ? ramp.x : s0028 ? s0028.sd : -torsoDepth(m, scene.torso) - scene.wallThickness();
-  const dx = m[0] - scene.spine.x0,
-    dy = m[1] - scene.spine.y0;
-  const r = Math.hypot(dx, dy);
+  const [dx, dy, dz] = scene.respiratorySpineOffset(m);
+  const r = Math.hypot(dx, dy, dz);
   const wall = smoothstep(lo, hi, inside);
   const spine = smoothstep(scene.spine.r + 5, scene.spine.r + 35, r);
   const slope = (a: number, b: number, x: number): number => {
@@ -31,7 +30,7 @@ export function respiratoryWeightGradient(scene: AnatomyScene, m: Vec3): Vec3 {
   const b = (wall * (1 - renal) * slope(scene.spine.r + 5, scene.spine.r + 35, r)) / Math.max(r, 1e-9);
   const support = model && renal > 0 && renal < 1 ? model.gradient(m) : [0, 0, 0];
   const d = wall * delta;
-  const grad: Vec3 = [b * dx + d * support[0], b * dy + d * support[1], d * support[2]];
+  const grad: Vec3 = [b * dx + d * support[0], b * dy + d * support[1], b * dz + d * support[2]];
   if (a !== 0) {
     // ∇inside: −∇τ en el tronco genérico y en la rampa U; en D/E, la derivada de la cara interna.
     const g = s0028 ? scale(s0028.gradient, -1) : torsoDepthGradient(m, scene.torso);

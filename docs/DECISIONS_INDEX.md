@@ -521,3 +521,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [515](DECISIONS.md#L13354) | Revisar el cine y el Doppler de cada toma guardada | vigente |
 | [516](DECISIONS.md#L13362) | Un apoyo intercostal más limpio en la ventana renal de s0028 | vigente |
 | [517](DECISIONS.md#L13370) | La fascia del flanco derecho sigue una curva continua | vigente |
+| [518](DECISIONS.md#L13378) | Las sombras lumbares de la hepatorrenal conservan su posición al respirar | vigente |
