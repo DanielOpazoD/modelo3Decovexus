@@ -597,10 +597,16 @@ export class AnatomyScene {
     // s0028: celda D/E como la cara interna regional; U, la rampa por profundidad de su fila (s0028RespiratoryWall).
     const wWall =
       this.identity.person === 's0028' ? this.person.cpu.regional!.s0028RespiratoryWall(m) : smoothstep(0, 25, this.insideWallMm(m));
-    const dSpine = Math.hypot(m[0] - this.spine.x0, m[1] - this.spine.y0);
+    const dSpine = Math.hypot(...this.respiratorySpineOffset(m));
     const wSpine = smoothstep(this.spine.r + 5, this.spine.r + 35, dSpine);
     const support = this.person.cpu.respiratorySupport;
     return wWall * (support ? wSpine + (support.follow - wSpine) * support.weight(m) : wSpine);
+  }
+
+  respiratorySpineOffset(m: Vec3): Vec3 {
+    const x = m[0] - this.spine.x0,
+      y = m[1] - this.spine.y0;
+    return this.person.cpu.respiratorySupport?.spineOffset(x, y, m[2]) ?? [x, y, 0];
   }
 
   /**

@@ -377,7 +377,9 @@ it('la respiración compone la rampa U de su fila con el apoyo interno y conserv
       const r = rampFor(p);
       expect(r.d1 - r.d0).toBeGreaterThan(1);
       const wallWeight = smoothstep(r.d0, r.d1, -r.tau);
-      const spine = spineWeight(p);
+      const [dx, dy, dz] = scene.respiratorySpineOffset(p);
+      const rr = Math.hypot(dx, dy, dz);
+      const spine = smoothstep(scene.spine.r + 5, scene.spine.r + 35, rr);
       const renal = support.weight(p);
       const change = support.follow - spine;
       const internalWeight = spine + renal * change;
@@ -388,9 +390,6 @@ it('la respiración compone la rampa U de su fila con el apoyo interno y conserv
       const u = (-r.tau - r.d0) / (r.d1 - r.d0),
         slope = u > 0 && u < 1 ? (6 * u * (1 - u)) / (r.d1 - r.d0) : 0;
       const gt = torsoDepthGradient(p, scene.torso),
-        dx = p[0] - scene.spine.x0,
-        dy = p[1] - scene.spine.y0,
-        rr = Math.hypot(dx, dy),
         sl = (a: number, b: number, x: number) => {
           const v = (x - a) / (b - a);
           return v > 0 && v < 1 ? (6 * v * (1 - v)) / (b - a) : 0;
@@ -402,7 +401,7 @@ it('la respiración compone la rampa U de su fila con el apoyo interno y conserv
       const w = respiratoryWeightGradient(scene, p);
       expect(w[0]).toBeCloseTo(ka * gt[0] + kb * dx + kr * rx, 12);
       expect(w[1]).toBeCloseTo(ka * gt[1] + kb * dy + kr * ry, 12);
-      expect(w[2]).toBeCloseTo(ka * gt[2] + kr * rz, 12);
+      expect(w[2]).toBeCloseTo(ka * gt[2] + kb * dz + kr * rz, 12);
       ramps++;
     }
   expect(ramps).toBeGreaterThan(15);
@@ -476,5 +475,39 @@ it('sube la rampa por fila a su hueco con halo finito, como vista de la reserva'
       [sx, sy, sz] = u.size;
     const overlap = ox < 182 && 0 < ox + sx && oy < 2 && 0 < oy + sy && oz < 655 && 652 < oz + sz;
     expect(overlap, JSON.stringify(u.offset)).toBe(false);
+  }
+});
+
+it('el cuerpo lumbar que proyecta sombra bajo el riñón permanece en su sitio al inspirar', () => {
+  const region = scene.person.cpu.regional!;
+  for (const p of [
+    [0, -28, -128],
+    [0, -24, -143],
+    [0, -18, -161],
+    [0, -13, -192],
+  ] as Vec3[]) {
+    const bone = region.s0028SourceValue(p, 'lumbarSacralBone');
+    expect(bone.d).toBeLessThan(0);
+    expect(bone.label).toBeLessThanOrEqual(5);
+    expect(scene.respiratoryWeight(p), JSON.stringify(p)).toBe(0);
+  }
+});
+
+it('la normal respiratoria sigue la pendiente del apoyo lumbar en su flanco y en su extremo caudal', () => {
+  for (const p of [
+    [-12, 1, -166],
+    [24, 0, -202],
+  ] as Vec3[]) {
+    const weight = scene.respiratoryWeight(p);
+    expect(weight).toBeGreaterThan(0);
+    expect(weight).toBeLessThan(1);
+    const gradient = respiratoryWeightGradient(scene, p);
+    for (const axis of [0, 1, 2]) {
+      const left: Vec3 = [...p],
+        right: Vec3 = [...p];
+      left[axis] -= 0.01;
+      right[axis] += 0.01;
+      expect(gradient[axis]).toBeCloseTo((scene.respiratoryWeight(right) - scene.respiratoryWeight(left)) / 0.02, 6);
+    }
   }
 });
