@@ -306,8 +306,15 @@ export function hepatorenalPoleBalance(anatomy: AnatomyQuery, sample: Physiology
   return a && b ? Math.min(a, b) / Math.max(a, b) : 0;
 }
 
-/** Área esplenorrenal del corte antes de una barrera, ponderada por el tamaño de cada celda polar del sector. */
-export function splenorenalCoverage(anatomy: AnatomyQuery, sample: PhysiologySample, pose: ProbePose, depthMm: number) {
+/** Área del riñón elegido antes de una barrera, ponderada por el tamaño de cada celda polar del sector. */
+export function renalWindowCoverage(
+  anatomy: AnatomyQuery,
+  sample: PhysiologySample,
+  pose: ProbePose,
+  depthMm: number,
+  side: 'left' | 'right',
+) {
+  const sideOfBody = side === 'left' ? 1 : -1;
   const contact = probeContact(pose, TR, anatomy.scene.torso);
   anatomy.setProbeCompression(contact);
   const rays = 81;
@@ -323,7 +330,7 @@ export function splenorenalCoverage(anatomy: AnatomyQuery, sample: PhysiologySam
       const hit = anatomy.classifyWorld(pointOnLine(contact.frame, TR, theta, r), sample);
       if (SHADOWING.has(hit.tissue)) clear = false;
       const area = (TR.curvatureRadius + r) * angleStep * depthStep;
-      if (KIDNEY_TISSUES.has(hit.tissue) && hit.material[0] > 0) {
+      if (KIDNEY_TISSUES.has(hit.tissue) && hit.material[0] * sideOfBody > 0) {
         renalArea += area;
         if (clear) visibleRenalMm2 += area;
       }

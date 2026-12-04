@@ -110,8 +110,11 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'true');
   await expect(depth).toHaveValue('195');
   await page.evaluate(() => window.__vexusTest!.advance(8));
-  const live = await shownFrame();
-  expect(live.t).toBeGreaterThan(original.t + 6);
+  // Avanzar la fisiología no presenta un cuadro de la nueva adquisición.
+  await withinSimSeconds(page, 2, 'cuadro en vivo posterior al cine guardado', async () => {
+    const { t } = await shownFrame();
+    return t > original.t + 6 || `cuadro en vivo a ${t.toFixed(3)} s · toma a ${original.t.toFixed(3)} s`;
+  });
   await page.locator('#mode-b').click();
   await page.getByRole('tab', { name: /^Medir/ }).click();
   await page.getByRole('button', { name: 'Ver toma de la porta', exact: true }).click();
