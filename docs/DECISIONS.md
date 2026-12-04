@@ -13365,4 +13365,4 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Opciones.** Compensar la sombra en imagen o cambiar el apoyo y la orientación de la sonda.
 **Decisión.** Afinar la pose de partida coronal para despejar el parénquima y conservar una puerta viable en las interlobares.
 **Consecuencias.** La sombra reaparece al abanicar hacia la costilla. La ventana sigue requiriendo afinar la puerta durante la respiración. El ensayo de señal débil conserva el plano excéntrico de la interlobar 1.
-**Verificación.** Barrido de ±5° en 25 cuadros pareados. La sombra cruzó el riñón en 16 → 7 cuadros y la sección en sombra llegó a 22 → 12 %. Prueba de ambas apneas y abanico de ±3°.
+**Verificación.** Barrido de ±5° en 25 cuadros pareados. La sombra cruzó el riñón en 16 → 7 cuadros y la sección en sombra llegó a 22 → 12 %. Prueba de ambas apneas y abanico de ±3°. El ensayo de revisión espera el cuadro presentado tras avanzar la fisiología.
