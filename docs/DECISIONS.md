@@ -13382,3 +13382,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Añadir al apoyo dorsal un tramo lumbar oblicuo estimado sobre el TAC. El peso respiratorio y su gradiente toman el eje más cercano en TS y GLSL.
 **Consecuencias.** El haz sigue produciendo la sombra de cada cuerpo vertebral. El tramo es una idealización de s0028 para el movimiento, documentada en coordenadas materiales.
 **Verificación.** Barrido de ida y vuelta de ±5°, 25 pares. En la región lumbar profunda del sector, la intersección sobre unión con las máscaras del TAC en el plano de la sonda pasa del 74 al 97 %.
+
+## 519. El contacto hepatorrenal de s0028 conserva el eco basal de la cápsula
+
+**Contexto.** En el abanico aparecía un trazo blanco corto entre el hígado y su grasa perirrenal. En el cuadro central la distancia mediana de ese trazo a la máscara hepática del TAC es de 0,7 mm.
+**Opciones.** Reconstruir localmente la superficie desde el TAC o retirar el refuerzo de amplitud ×4,13 que la decisión 378 aplicaba a ese contacto.
+**Decisión.** Conservar el contorno y usar la amplitud basal de la cápsula cuando toca grasa perirrenal. El brillo aún responde a la orientación del haz. Calibración visual idealizada.
+**Consecuencias.** La consulta del tejido exterior usa la misma regla en CPU y GPU. La grasa mesentérica y la retroperitoneal mantienen su refuerzo.
+**Verificación.** En 25 cuadros pareados a ±5° la mediana de píxeles ≥210/255 por recorte de 108 × 32 fue 120 en la base, 49 con la nueva curvatura y 0 con el eco basal. Se conservan los mapas de tejidos del barrido. [Ecografía de referencia, figura 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2)

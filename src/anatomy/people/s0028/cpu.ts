@@ -5,7 +5,7 @@ import type { AnatomyPerson, InstalledCpuPerson } from '../../person';
 import type { PersonBuffers } from '../../personAssets';
 import { createAbdominalQueries, createThoracicQueries } from '../../personAtlas';
 import { installS0028Assets } from './assets';
-import { S0028_CAPSULE_FAT_TISSUES, S0028_LUMBAR_BODY_RADIUS_MM } from './solidsData';
+import { S0028_LUMBAR_BODY_RADIUS_MM } from './solidsData';
 import { createSourceQueries } from './atlas';
 import { classifyInside, classifyWall } from './classifier';
 import { S0028_GALLBLADDER } from './gallbladder';
@@ -80,7 +80,6 @@ export function createS0028Cpu(assets: PersonAssets): InstalledCpuPerson {
     // Con 23 ramas propias del TAC quedan 55 tubos para las procedurales: seis por madre llegan a las once (decisión 358).
     hepaticBranchesPerParent: 6,
     lumbarBodyRadiusMm: S0028_LUMBAR_BODY_RADIUS_MM,
-    capsuleFatTissues: S0028_CAPSULE_FAT_TISSUES,
     // Su fila de interlobares va hacia el borde convexo (−v de su marco renal), que en su ventana renal mira a la sonda: con el giro
     // de la otra persona (−0,4π) iban de delante atrás y el alumno las tomaba a 57° del haz (decisión 395).
     interlobarTurn: S0028_INTERLOBAR_TURN,

@@ -1,7 +1,7 @@
 import { beforeAll, expect, it } from 'vitest';
 import { personShader } from '../anatomy/gpu/personShader';
 import { Interface, interfaceReflectivity } from '../anatomy/interfaces';
-import { S0028_CAPSULE_FAT_TISSUES, S0028_LIVER_SEAM_MM, S0028_PREPERITONEAL_MM } from '../anatomy/people/s0028/solidsData';
+import { S0028_LIVER_SEAM_MM, S0028_PREPERITONEAL_MM } from '../anatomy/people/s0028/solidsData';
 import { Tissue } from '../anatomy/tissues';
 import type { Vec3 } from '../core/vec3';
 import { CAPSULE_OUTSIDE_MM, CAPSULE_PROJECTION_MAX_MM, capsuleExteriorGain, liverCapsuleSiteGain } from '../ultrasound/interfaceEcho';
@@ -12,7 +12,7 @@ import { s0028SourceValue } from './support/legacyPerson/s0028Source';
 import { s0028InsideWall } from './support/legacyPerson/s0028Wall';
 import { type AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
 
-// Cápsula hepática de s0028 (decisión 378): la grasa perirrenal también sube su eco.
+// Contraste de la cápsula según el tejido que toca su cara exterior.
 let scene: AnatomyScene;
 beforeAll(() => {
   ({ scene } = loadS0028Fixture());
@@ -62,22 +62,34 @@ it('la cápsula reconstruida cierra la escotadura sin ocupar la fascia de la par
   expect(s0028InsideWall(face)!).toBeGreaterThan(1);
 });
 
-it('la lista de s0028 da a su grasa la ganancia de la mesentérica; sin lista, la tabla común no cambia', () => {
+it('el reflejo del barrido hepatorrenal conserva la amplitud propia de la cápsula', () => {
+  const p: Vec3 = [-88.136, -9.971, -128.044];
+  const c = scene.classify(p, BASELINE_CALIBER);
+  expect(c.interface).toBe(Interface.LiverCapsule);
+  const g = scene.faceGradient(p, BASELINE_CALIBER, 'liverSurface')!;
+  const q = p.map((v, i) => v + g.normal[i] * (c.interfaceDistance / g.norm + CAPSULE_OUTSIDE_MM)) as Vec3;
+  expect(scene.classify(q, BASELINE_CALIBER).tissue).toBe(Tissue.PerirenalFat);
+  expect(liverCapsuleSiteGain(p, scene, BASELINE_CALIBER)).toBe(1);
+});
+
+it('solo las grasas mesentérica y retroperitoneal reciben el refuerzo de reflectividad', () => {
   const fat = capsuleExteriorGain(Tissue.MesentericFat);
   expect(fat).toBeGreaterThan(3);
   expect(interfaceReflectivity(Interface.LiverCapsule) * fat).toBeLessThan(1);
-  expect([...S0028_CAPSULE_FAT_TISSUES]).toEqual([Tissue.PerirenalFat]);
-  for (const t of S0028_CAPSULE_FAT_TISSUES) {
-    expect(capsuleExteriorGain(t, S0028_CAPSULE_FAT_TISSUES)).toBe(fat);
-    // Las demás personas: la grasa perirrenal y la de la pared siguen sin subir la cápsula.
+  expect(capsuleExteriorGain(Tissue.RetroperitonealFat)).toBe(fat);
+  for (const t of [
+    Tissue.PerirenalFat,
+    Tissue.Fat,
+    Tissue.Muscle,
+    Tissue.Blood,
+    Tissue.Liver,
+    Tissue.Diaphragm,
+    Tissue.UnsegmentedSoftTissue,
+  ])
     expect(capsuleExteriorGain(t)).toBe(1);
-  }
-  for (const t of [Tissue.Fat, Tissue.Muscle, Tissue.Blood, Tissue.Liver, Tissue.Diaphragm, Tissue.UnsegmentedSoftTissue])
-    expect(capsuleExteriorGain(t, S0028_CAPSULE_FAT_TISSUES)).toBe(1);
 });
 
-it('en la escena, la cápsula sube donde al otro lado hay grasa perirrenal o mesentérica y no donde hay músculo, diafragma o grasa de pared', () => {
-  expect(scene.person.cpu.capsuleFatTissues).toBe(S0028_CAPSULE_FAT_TISSUES);
+it('la ganancia sigue el medio exterior a lo largo de la superficie hepática', () => {
   const fat = capsuleExteriorGain(Tissue.MesentericFat);
   const lit: Record<number, number> = {},
     dark: Record<number, number> = {};
@@ -95,8 +107,7 @@ it('en la escena, la cápsula sube donde al otro lado hay grasa perirrenal o mes
         const neighbor = scene.classify(q, BASELINE_CALIBER);
         const exterior = neighbor.tissue;
         const gain = liverCapsuleSiteGain(p, scene, BASELINE_CALIBER);
-        const isFat =
-          exterior === Tissue.MesentericFat || exterior === Tissue.RetroperitonealFat || S0028_CAPSULE_FAT_TISSUES.includes(exterior);
+        const isFat = exterior === Tissue.MesentericFat || exterior === Tissue.RetroperitonealFat;
         expect(gain, `${p.join(',')} ${Tissue[exterior]}`).toBe(isFat ? fat : 1);
         if (exterior === Tissue.Muscle && neighbor.wall !== 'band-D/E')
           expect(s0028SourceValue(q, 'posteriorMuscle').d, q.join(',')).toBeLessThan(0);
@@ -105,16 +116,14 @@ it('en la escena, la cápsula sube donde al otro lado hay grasa perirrenal o mes
       }
   // La cobertura del contacto con la pared cuenta la franja completa de grasa y músculo. El oráculo anterior comprueba
   // el medio y la ganancia en cada punto, incluido el origen del músculo.
-  expect(lit[Tissue.PerirenalFat]).toBeGreaterThan(40);
+  expect(dark[Tissue.PerirenalFat]).toBeGreaterThan(40);
   expect(lit[Tissue.MesentericFat]).toBeGreaterThan(500);
   expect(dark[Tissue.Fat]).toBeGreaterThan(300);
   expect(dark[Tissue.Fat] + (dark[Tissue.Muscle] ?? 0)).toBeGreaterThan(600);
   expect(dark[Tissue.Diaphragm]).toBeGreaterThan(300);
 });
 
-it('el programa de eco de s0028 amplía la condición de la cápsula y el común la conserva', () => {
-  // La sentencia se reconoce por su forma, como en el propio shader: comparaciones de un mismo tejido y la ganancia con siete
-  // decimales. En el programa común son dos tejidos; en el de s0028, uno más por cada tejido de su lista.
+it('los dos programas conservan el mismo refuerzo según el tejido exterior', () => {
   const statement = (n: number) =>
     new RegExp(
       `if\\s*\\(\\s*(\\w+)\\s*==\\s*\\w+(?:\\s*\\|\\|\\s*\\1\\s*==\\s*\\w+){${n - 1}}\\s*\\)\\s*\\w+\\s*=\\s*\\d+\\.\\d{7}\\s*;`,
@@ -124,8 +133,8 @@ it('el programa de eco de s0028 amplía la condición de la cápsula y el común
     own = personShader(PASSES.FRAG_RAWFIELD, { person: 's0028', bundle: B });
   expect(common.match(statement(2))).toHaveLength(1);
   expect(common.match(statement(3))).toBeNull();
-  expect(own.match(statement(2))).toBeNull();
-  expect(own.match(statement(2 + S0028_CAPSULE_FAT_TISSUES.length))).toHaveLength(1);
+  expect(own.match(statement(2))).toEqual(common.match(statement(2)));
+  expect(own.match(statement(3))).toBeNull();
 });
 
 it('la grasa preperitoneal lleva el peritoneo sobre el hígado, a su distancia de él (decisión 379)', () => {

@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-12-03 sobre main `f392f6c`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-12-05 sobre main `6b6c3b9`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -84,16 +84,16 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `f392f6c` el 2026-12-03 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `6b6c3b9` el 2026-12-05 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  21.051.941 |  3.948.059 | 318      |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  21.052.028 |  3.947.972 | 318      |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.965.476 | 10.544.526 | 317      |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | 317      |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | 317      |
 | `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.965.476 |     83.485 | 317      |
-| `annotation-capacity.gzip.bin`                      |     856.999 |     329.402 |    527.597 | 320      |
+| `annotation-capacity.gzip.bin`                      |     856.999 |     329.489 |    527.510 | 320      |
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | 321      |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | 317      |
 | `surfaces.gzip.bin`                                 |   9.672.026 |   5.564.482 |  4.107.544 | 318      |
