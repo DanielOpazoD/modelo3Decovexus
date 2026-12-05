@@ -62,6 +62,31 @@ it('la esplenorrenal adquiere sangre en un par propio que une seno y corteza con
   expect(dot(velocities[0], velocities[1]) / (length(velocities[0]) * length(velocities[1]))).toBeLessThan(-0.8);
 });
 
+it.each([
+  [1, [-49.59, -18.52, -153.29]],
+  [3, [-42.53, -34.87, -110.05]],
+] as const)('el par secundario de la madre %i atraviesa la columna entre pirámides', (mother, landmark) => {
+  const secondary = S0028_RENAL_NETWORK.filter(([id, primary]) => id === mother && !primary);
+  const [, , artery, vein] = secondary.reduce((a, b) => (dist(a[2][0], landmark) < dist(b[2][0], landmark) ? a : b));
+  const interior = person.scene.person.cpu.regional!.s0028RenalInterior;
+  for (const path of [artery, [...vein].reverse()]) {
+    expect([3, 5]).toContain(interior(path[0].slice(0, 3) as Vec3));
+    let inCortex = false;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1],
+        b = path[i];
+      const steps = Math.ceil(dist(a, b) / 0.25);
+      for (let j = 1; j <= steps; j++) {
+        const p = [0, 1, 2].map((k) => a[k] + ((b[k] - a[k]) * j) / steps) as Vec3;
+        const compartment = interior(p);
+        expect([1, 3, 5], p.join(',')).toContain(compartment);
+        inCortex ||= compartment === 1;
+      }
+    }
+    expect(inCortex).toBe(true);
+  }
+});
+
 it('cada arteria va pegada a su vena (una pared en común) y las dos en el sentido de su flujo', () => {
   const k = person.scene.kidneyRight;
   const axis = (p: readonly number[]) => {

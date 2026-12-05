@@ -525,3 +525,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [519](DECISIONS.md#L13386) | El contacto hepatorrenal de s0028 conserva el eco basal de la cápsula | vigente |
 | [520](DECISIONS.md#L13394) | La grasa del seno renal de s0028 tiene respuesta acústica propia | vigente |
 | [521](DECISIONS.md#L13402) | La médula renal de s0028 se distingue de las columnas corticales al abanicar | vigente |
+| [522](DECISIONS.md#L13410) | Dos pares interlobares derechos siguen la corteza entre las pirámides de s0028 | vigente |

@@ -13406,3 +13406,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Usar 0,18 en la tabla acústica de s0028, frente a 0,72 en la corteza. Es una estimación visual para ambos riñones. La posición y la forma de las ocho pirámides derechas siguen siendo estimadas.
 **Consecuencias.** El haz conserva los ecos internos de las pirámides y las columnas que las separan. La misma tabla alimenta el eco tisular del modo B y del Color.
 **Verificación.** En 25 pares sin guías a ±5°, la mediana de la diferencia corteza–médula a profundidad emparejada pasa de 23 a 32 niveles de gris sobre 255 (40 en el ensayo más oscuro). Los mapas de tejidos, vasos y coordenadas materiales coinciden en los tres barridos.
+
+## 522. Dos pares interlobares derechos siguen la corteza entre las pirámides de s0028
+
+**Contexto.** Dos ramas venosas de la red 402 atravesaban 7,0 y 6,2 mm de la médula estimada en 482. Se cotejaron los compartimentos con el TAC original en el plano del haz y el Doppler con la [ecografía interlobar de la figura 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC9190062/figure/fig5/).
+**Opciones.** Se probaron traslaciones de cada pareja en coordenadas materiales. Una primera posición todavía cortaba la médula entre dos muestras.
+**Decisión.** Registrar dos pares secundarios completos en columnas contiguas, a 5,15 y 4,64 mm de su posición anterior. El trayecto vascular es estimado.
+**Consecuencias.** Los cuatro ejes pasan por el seno y la corteza. Calibres, sentidos de flujo y separación arteria–vena se conservan. Color y PW adquieren la nueva geometría.
+**Verificación.** En el [barrido pareado sin guías](fidelity/evidence/s0028-interlobares-columnas.webp), el mismo ángulo de ida y vuelta muestra señal Color sobre 10,8 y 10,1 mm del eje venoso corregido. Con la puerta fija, la contribución arterial mediana cae del 19,6 % al 5,1 %.

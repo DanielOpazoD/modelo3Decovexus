@@ -1,4 +1,4 @@
-// Generado por tools/anatomy/s0028-renal-network.ts (decisión 402). No editar a mano.
+// Generado por tools/anatomy/s0028-renal-network.ts y s0028-register-interlobar.ts (402, 522). No editar a mano.
 import { s0028Nodes } from './people/s0028/base62';
 
 const hundredths = (s: string) => s0028Nodes(s, 100);
@@ -45,13 +45,13 @@ export const S0028_RENAL_NETWORK: readonly (readonly [number, number, readonly (
   [2, 0, hundredths('Tt2U95RigV1mcvURS3UlaiUlSwUlYERwaeUgXRSAaIUl'), hundredths('UCtU4IRpTV0oSiYGPtVFRrYwPKVUPXW9XLVjNHWPYDVe')],
   [1, 0, hundredths('TZzULFRN6V1mXHOZQgUlWkQZRwUlXcQpaFUgX9Raa4Ul'), hundredths('TknU3WRPlV0oTJYaPsVFT1ZePLVUU7ZoXrVjTWbnZ8Ve')],
   [3, 0, hundredths('TnxU6WRuOV1mZBkKbyUlYViDb1UlSwZdPMUgTBYZPuUl'), hundredths('TpjUhVRxQV0oWNRUaHVFWEQfaaVUQbHxPEVjPzFpOHVe')],
-  [1, 0, hundredths('Ti1UW8R0lV1mbIXrLYUla1XNNZUlbSSbX0UgabSbXEUl'), hundredths('U5xUYSQoxV0oPXXqSyVFOQYHT8VUQ9TWcnVjOrSyekVe')],
+  [1, 0, hundredths('TdzUS6R6oV1mbIXrLYUla1XNNZUlbSSbX0UgabSbXEUl'), hundredths('U1vUUQQv0V0oPXXqSyVFOQYHT8VUQ9TWcnVjOrSyekVe')],
   [1, 0, hundredths('TbvUXcRTFV1mRreSb8UlSNcTZsUlWHSgbgUgWOSTaoUl'), hundredths('TWmUiwRqzV0oTAXNPFVFStXFO4VUWhNHQAVjXILIOsVe')],
   [3, 0, hundredths('ToQU2uRsGV1mc2PtPrUlaRRFR7UlU5Y1O6UgTqXoPGUl'), hundredths('U0JU1ORWwV0oWVSXaoVFWLSjbgVUQDZVYxVjOYamaCVe')],
   [2, 0, hundredths('TiVUFERpSV1mGiWPaMUlIvW5ZSUlVeRYbGUgW6RtaaUl'), hundredths('TJJU9ESAFV0oTlXhPEVFU3XxO5VUgmT8Q4Vjj2SsPDVe')],
   [1, 0, hundredths('TUhUQ5RRTV1mHYPjWQUlJoQXW8UlRqXgOeUgSgXZPVUl'), hundredths('T15UJnRH2V0oXQS3aEVFYERrabVUgOYlTIVjidZbT1Ve')],
   [3, 0, hundredths('TfiU58RwJV1mLFKZSPUlMwMFSlUlWJQdaYUgWURRaDUl'), hundredths('TS8TcpS17V0oTqYJPXVFU7Z9OiVUdfdIWeVjfKf0X4Ve')],
-  [3, 0, hundredths('TtPU5lS8VV1mYjZDeLUlXmYIcJUlUpcPTJUgUmbCT6Ul'), hundredths('TxUUR7SMLV0oUnOrX5VFUQO5WoVURLRuO0VjQTR0LwVe')],
+  [3, 0, hundredths('TxRU9nS3fV1mYjZDeLUlXmYIcJUlUpcPTJUgUmbCT6Ul'), hundredths('U1WUV9SHVV0oUnOrX5VFUQO5WoVURLRuO0VjQTR0LwVe')],
   [1, 0, hundredths('TRsUQUR8RV1mS3ReNKUlT0SZPMUlUZbLQqUgUjaeRqUl'), hundredths('TOEUWRQn0V0oVjPHXzVFW8OyYiVUXtXRaGVjYmYLcKVe')],
   [1, 0, hundredths('TiGUehRV3V1mWVbTXzUlVpZLX3UlSwZdPMUgTBYZPuUl'), hundredths('TegUxxRQ8V0oWORUaHVFWEQeaaVUTGQqTDVjSeOgSFVe')],
 ];

@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-12-05 sobre main `7d4039c`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-12-05 sobre main `9119a5c`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -71,7 +71,7 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
   El flanco derecho conserva la rampa respiratoria y el apoyo oblicuo (473–474, 476). Su fascia sigue una curva idealizada y dos apoyos próximos comparten compresión (517).
 - Dos dueños independientes en un punto son conflicto: U, conservados en `solids`, sin precedencia (decisión 321). El
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
-- El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341), 16 pares interlobares (402) y ocho pirámides estimadas (482). Un par izquierdo conecta una columna cortical con el hilio (486).
+- El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341), 16 pares interlobares (402) y ocho pirámides estimadas (482). Dos pares secundarios derechos discurren por las columnas vecinas (522). Un par izquierdo conecta una columna cortical con el hilio (486).
   Seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
 - El perfil retrohepático reaparece entre los sitios de medida (464). En subxifoidea, la entrada de la cava sigue la aurícula derecha del latido. La pared libre cambia de anchura y el techo sigue parte del descenso tricuspídeo (509, de EKO-neon). El tabique interauricular separa la cava de la aurícula izquierda.
 - La silueta del navegador continúa la piel abdominal hacia los hombros registrados y una base de cuello idealizada. La sonda se apoya en el tramo compartido con el campo acústico (510).
@@ -84,7 +84,7 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `7d4039c` el 2026-12-05 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `9119a5c` el 2026-12-05 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |

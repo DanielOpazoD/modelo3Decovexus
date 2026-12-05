@@ -14,7 +14,8 @@ it('troncos, ramas propias y red interlobar de s0028 en base 62: los mismos nodo
   expect(sha(S0028_TRUNKS)).toBe('55d6d6f13b49e99331530e517c856147db67ec5a420006e9593199661cc65f29');
   expect(sha(S0028_PORTAL_BRANCHES)).toBe('64e892f3a2c1a539d2fa2644f238cd61779d5e4aedb316286acbb7171a600f86');
   expect(sha(S0028_HEPATIC_BRANCHES)).toBe('cac8847434f0dc0ac0d1a5667b710058248a5fdc9755eb44f9fcf134325fba7b');
-  expect(sha(S0028_RENAL_NETWORK)).toBe('1895ecfbb036bd4da18b4bc1183681b8697dd1fa017541364726c3356f3d88bf');
+  // Red decimal histórica con solo las dos traslaciones rígidas en LAS de la decisión 522.
+  expect(sha(S0028_RENAL_NETWORK)).toBe('ddc86d4184ac3b8d06836f0e0fb770e010155e9a4e57437f555092a7946c8bb2');
   const modules = ['src/anatomy/s0028TrunksData.ts', 'src/anatomy/s0028RenalNetworkData.ts'].map((f) => readFileSync(f, 'utf8')).join('');
   const strings = [...modules.matchAll(/(tenths|hundredths)\('([^']*)'\)/g)];
   // 17 troncos, 14 ramas portales y 5 tributarias; 16 pares interlobares
