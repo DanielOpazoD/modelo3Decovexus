@@ -13398,3 +13398,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** En el material sinusal de s0028, multiplicar la amplitud por 2,4 para la grasa y por 1,35 para el resto. Son estimaciones visuales. El colector y la sangre conservan sus materiales.
 **Consecuencias.** Cada plano del haz consulta el atlas renal en coordenadas materiales. La regla es compartida por ambos riñones de s0028. El barrido de referencia se adquirió en el derecho.
 **Verificación.** En 25 pares sin guías a ±5°, el contraste seno–parénquima a igual profundidad pasa de 58 a 76 niveles de gris sobre 255 (mediana). Se contrastó la localización con el TAC original y el aspecto con la [ecografía en eje largo de Turk et al., figura 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
+
+## 521. La médula renal de s0028 se distingue de las columnas corticales al abanicar
+
+**Contexto.** En la hepatorrenal, las pirámides se confundían con la corteza pese a las columnas ya presentes en el atlas (482). Se cotejó el plano del haz con el TAC original, corrigiendo el alargamiento renal de 387, y con la [ecografía en eje largo de Turk et al., figura 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
+**Opciones.** Con la misma geometría se ensayaron amplitudes medulares de 0,18 y 0,11 frente a 0,28. La más baja acentuaba un óvalo casi negro al salir del eje.
+**Decisión.** Usar 0,18 en la tabla acústica de s0028, frente a 0,72 en la corteza. Es una estimación visual para ambos riñones. La posición y la forma de las ocho pirámides derechas siguen siendo estimadas.
+**Consecuencias.** El haz conserva los ecos internos de las pirámides y las columnas que las separan. La misma tabla alimenta el eco tisular del modo B y del Color.
+**Verificación.** En 25 pares sin guías a ±5°, la mediana de la diferencia corteza–médula a profundidad emparejada pasa de 23 a 32 niveles de gris sobre 255 (40 en el ensayo más oscuro). Los mapas de tejidos, vasos y coordenadas materiales coinciden en los tres barridos.
