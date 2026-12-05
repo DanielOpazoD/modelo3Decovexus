@@ -1,3 +1,6 @@
+import { dopplerScaleBounds, dopplerScaleCommand } from '../../app/dopplerScale';
+import type { EquipmentCommand } from '../../app/equipment';
+import { renalScaleFactor } from '../../doppler/autoBaseline';
 import { errorLog } from '../../app/errorLog';
 import type { Simulator } from '../../app/simulator';
 import type { StartPoint } from '../../app/startPoints';
@@ -43,6 +46,7 @@ export class SpectralConsole {
     private readonly sim: () => Simulator,
     private readonly store: Store,
     private readonly measurements: MeasureTab,
+    private readonly dispatch: (command: EquipmentCommand) => void,
     private readonly displayedTime: () => number,
     private readonly redraw: () => void,
     private readonly createEditor: () => Promise<SpectralEditor>,
@@ -130,10 +134,28 @@ export class SpectralConsole {
     this.#liveMessage = null;
   }
 
-  #liveQuality(beat: number, end: number): void {
+  #liveQuality(beat: number, end: number, count: number): void {
     const kind = this.#target.value as ProtocolVessel | '';
     if (!kind || beat === this.#liveBeat) return;
     this.#liveBeat = beat;
+    const s = this.sim();
+    if (kind === 'renal' && s.pw.scaleAuto !== false && count >= 3) {
+      // El encuadre también funciona cuando el componente venoso todavía no es medible.
+      const start = Math.max(this.#after, end - 3.5);
+      const columns = s.spectral.columns.filter((c) => c.t >= start && c.t <= end && c.prfHz === s.pw.prfHz);
+      const factor = renalScaleFactor(columns, s.pw.prfHz, s.pw.wallFilterHz);
+      const scale = Math.round(s.pwNyquistCms());
+      const [min, max] = dopplerScaleBounds('pw', s.pw.angleCorrection);
+      const target = Math.max(min, Math.min(max, Math.round(scale * factor)));
+      if (factor !== 1 && (target - scale) * (factor - 1) > 0) {
+        const command = dopplerScaleCommand(s.equipment, s.profile, 'pw', target);
+        if (command.type === 'pw' && command.patch.prfHz !== s.equipment.pw.prfHz) {
+          this.dispatch({ type: 'pw', patch: { ...command.patch, scaleAuto: true } });
+          this.#liveMessage = null;
+          return;
+        }
+      }
+    }
     const observed = this.measurements.observePw(kind, this.#after, end);
     if (typeof observed === 'string') return;
     const { quality } = observed.observation;
@@ -182,7 +204,7 @@ export class SpectralConsole {
     this.#span = pw.enabled && !this.#draft && !this.#saved ? s.pwChain.captureSpan(this.#after, end) : null;
     const beats = this.#span && s.physiology.rhythm.beatsBetween(...this.#span);
     const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
-    if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end);
+    if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end, n);
     const live = !st.frozen && n ? this.#liveMessage : null;
     const placement = live?.[0] ?? 'Coloca la puerta en la imagen.';
     if (this.#placement.textContent !== placement) this.#placement.textContent = placement;

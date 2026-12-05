@@ -24,6 +24,16 @@ const ctx: EquipmentContext = { halfSectorRad: CONVEX_C35.halfSector, cMmS: C_RE
 const base = () => normalizeEquipment(defaultEquipment(), ctx);
 
 describe('Estado del equipo', () => {
+  it('la escala manual PW conserva la base independiente y se puede reactivar la autoescala', () => {
+    const manual = reduceEquipment(base(), { type: 'pw', patch: { prfHz: 1600 } }, ctx);
+    expect(manual.pw.scaleAuto).toBe(false);
+    expect(manual.pw.baselineAuto).not.toBe(false);
+    const auto = reduceEquipment(manual, { type: 'pw', patch: { prfHz: 2200, scaleAuto: true } }, ctx);
+    const zero = reduceEquipment(auto, { type: 'pw', patch: { baselineShift: -0.2 } }, ctx);
+    expect(zero.pw.baselineAuto).toBe(false);
+    expect(zero.pw.scaleAuto).toBe(true);
+  });
+
   it('reducir la profundidad arrastra la puerta PW, la caja de color y el foco dentro de la imagen', () => {
     let e = base();
     e = reduceEquipment(e, { type: 'placeGate', theta: 0, r: 170 }, ctx);

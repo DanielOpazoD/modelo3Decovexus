@@ -15,7 +15,7 @@ import type { SpectralInterval } from '../../doppler/renalStasis';
 import { captureOverlay, type CaptureOverlay, type PwReplay } from '../captureOverlay';
 import { portalBeatSummary } from '../portalBeatSummary';
 import { classifyModifiedVexus, classifyVexusC, type Territory, type VexusContext, type VexusResult } from '../../vexus/classification';
-import { button, note, row } from '../controls';
+import { button, element, note, row } from '../controls';
 import type { PanelContext } from './context';
 import type { CineArchive } from '../../ultrasound/renderer';
 import type { Simulator, EquipmentSettings } from '../../app/simulator';
@@ -234,13 +234,13 @@ export class MeasureTab {
     this.#seriesNote = 'Nueva serie: adquiere señal y repite las mediciones.';
     if (had) {
       this.#history.push(record);
-      const entry = document.createElement('details');
-      const title = document.createElement('summary');
+      const entry = element('details');
+      const title = element('summary');
       title.textContent = `Serie ${this.#history.length} · anterior a ${reason === 'respiration' ? 'cambio respiratorio' : 'intervención'} · excluida del resultado actual`;
-      const body = document.createElement('div');
+      const body = element('div');
       this.#paint(body, result);
       this.#historyViews.push([body, result]);
-      const provenance = document.createElement('p');
+      const provenance = element('p');
       provenance.className = 'small';
       provenance.textContent = Object.entries(record.stamps)
         .map(([kind, s]) => `${kind}: ${s.time.toFixed(1)} s · ${s.respiration}`)
@@ -364,14 +364,14 @@ export class MeasureTab {
   }
 
   #build(p: HTMLElement): void {
-    this.#captureCard = document.createElement('div');
+    this.#captureCard = element('div');
     this.#captureCard.className = 'callout';
     p.appendChild(this.#captureCard);
-    this.#liveEl = document.createElement('div');
+    this.#liveEl = element('div');
     this.#liveEl.className = 'sr-only';
     this.#liveEl.setAttribute('aria-live', 'polite');
     p.appendChild(this.#liveEl);
-    this.#measureBody = document.createElement('div');
+    this.#measureBody = element('div');
     p.appendChild(this.#measureBody);
 
     this.#buildContext(this.#measureBody);
@@ -380,9 +380,9 @@ export class MeasureTab {
     });
     // una fila por medición: el botón la arma y la salida muestra el valor
     const protoRow = (label: string, tool: MeasureTool, value: () => string) => {
-      const r = document.createElement('div');
+      const r = element('div');
       r.className = 'control proto';
-      const b = document.createElement('button');
+      const b = element('button');
       b.type = 'button';
       b.textContent = label;
       b.addEventListener('click', (e) => {
@@ -395,7 +395,7 @@ export class MeasureTab {
         to?.focus();
         this.#focusBack = [b, to];
       });
-      const v = document.createElement('output');
+      const v = element('output');
       r.append(b, v);
       proto.appendChild(r);
       this.#ctx.track({ sync: () => (v.textContent = value()) });
@@ -423,7 +423,7 @@ export class MeasureTab {
 
     const res = this.#ctx.section(this.#measureBody, 'Resultado');
     this.#reviewButton = button(row(res), 'Revisar intento', () => this.review()).el;
-    this.#resultEl = document.createElement('div');
+    this.#resultEl = element('div');
     this.#resultEl.className = 'result';
     this.#resultEl.tabIndex = -1;
     this.#resultEl.onclick = ({ target }) => {
@@ -438,7 +438,7 @@ export class MeasureTab {
       this.#ctx.cancelCaliper?.(); // también el punto de ⌘/Ctrl+clic, que no arma herramienta
       this.clearMeasurements();
     });
-    this.#historyEl = document.createElement('div');
+    this.#historyEl = element('div');
     this.#historyEl.className = 'measurement-history';
     res.appendChild(this.#historyEl);
     this.renderResult();
@@ -459,18 +459,18 @@ export class MeasureTab {
         'VCI < 20 mm no cierra el grado en 0. El mVExUS es el grado sin el riñón (Martin 2025).',
     });
     this.#caseId = this.#ctx.sim().patient.id;
-    this.#vignetteEl = document.createElement('p');
+    this.#vignetteEl = element('p');
     this.#vignetteEl.className = 'vignette';
     this.#vignetteEl.textContent = caseVignette(this.#caseId);
     sec.appendChild(this.#vignetteEl);
-    const group = document.createElement('fieldset');
+    const group = element('fieldset');
     group.className = 'checks';
-    const legend = document.createElement('legend');
+    const legend = element('legend');
     legend.textContent = 'Confusores del paciente';
     group.appendChild(legend);
     for (const flag of CONTEXT_FLAGS) {
-      const label = document.createElement('label');
-      const box = document.createElement('input');
+      const label = element('label');
+      const box = element('input');
       box.type = 'checkbox';
       box.addEventListener('change', () => this.#setContextFlag(flag, box.checked));
       label.append(box, document.createTextNode(CONTEXT_LABELS[flag]));
@@ -506,7 +506,7 @@ export class MeasureTab {
     const tool = this.#ctx.store.get().tool;
     this.#captureCard.innerHTML = '';
     if (tool === 'none') return;
-    const title = document.createElement('h3');
+    const title = element('h3');
     title.textContent =
       tool === 'caliper'
         ? 'Calibrador'

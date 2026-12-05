@@ -200,6 +200,14 @@ test.describe('PW en pantalla táctil', () => {
     await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
     await expect(page.locator('#pw-scale')).toBeVisible();
     await expect(page.getByRole('toolbar', { name: 'Modo y equipo' })).not.toContainText(/cm\/s|mm\/s|Puerta/);
+    const target = page.locator('#pw-target');
+    const trace = page.locator('#spectrum');
+    const portalHeight = (await trace.boundingBox())!.height;
+    await target.selectOption('renal');
+    expect((await trace.boundingBox())!.height).toBeGreaterThan(2 * portalHeight);
+    expect((await page.locator('#gl').boundingBox())!.height).toBeGreaterThan(100);
+    await target.selectOption('portal');
+    expect((await trace.boundingBox())!.height).toBe(portalHeight);
     const sector = page.locator('#gl');
     const placeGate = async (theta: number, depth: number) => {
       await sector.scrollIntoViewIfNeeded();
@@ -245,6 +253,21 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
     .first()
     .click();
   await page.locator('#mode-pw').click();
+  await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
+  const scale = page.getByRole('slider', { name: 'Escala', exact: true });
+  const automatic = page.getByRole('button', { name: 'Autoescala renal', exact: true });
+  await scale.press('Home');
+  await expect(automatic).toHaveAttribute('aria-pressed', 'false');
+  const narrow = await page.evaluate(() => window.__vexusTest!.sim().pw.prfHz);
+  await automatic.click();
+  await expect(automatic).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.__vexusTest!.sim().pw.prfHz)).toBeGreaterThan(narrow * 2);
+  const spectrum = page.locator('#spectrum');
+  const liveHeight = (await spectrum.boundingBox())!.height;
+  expect(liveHeight).toBeGreaterThanOrEqual(160);
+  await page.getByRole('button', { name: 'Ampliar espectro' }).click();
+  expect((await spectrum.boundingBox())!.height).toBeGreaterThan(liveHeight);
+  await page.locator('#pw-spectrum-size').click();
   expect(await page.evaluate(() => window.__vexusTest!.placeGate(['interlobarVein1', 'interlobarVein2', 'interlobarVein3']))).toBe(true);
   await acquired(page);
   const tools = page.locator('#pw-capture');

@@ -1,7 +1,7 @@
 import { EQUIPMENT_LIMITS } from '../../app/equipment';
 import { COMPOUND } from '../../ultrasound/compound';
 import { TGC_BANDS } from '../../ultrasound/tgcBands';
-import { button, controlId, note, row, slider } from '../controls';
+import { button, controlId, element, note, row, slider } from '../controls';
 import type { PanelContext } from './context';
 
 /** Mandos básicos de la imagen 2D (profundidad, ganancia, foco), a mano mientras se busca la ventana. */
@@ -101,13 +101,13 @@ export function buildImageAdvanced(ctx: PanelContext, sec: HTMLElement): void {
     ),
   );
   note(sec, 'TGC · superficial → profundo');
-  const bank = document.createElement('div');
+  const bank = element('div');
   bank.className = 'tgc';
   // cada banda con su número debajo (`<label for>`); el nombre accesible dice cuál es y a qué profundidad
   for (let i = 0; i < TGC_BANDS; i++) {
-    const band = document.createElement('div');
+    const band = element('div');
     band.className = 'tgc-band';
-    const inp = document.createElement('input');
+    const inp = element('input');
     inp.type = 'range';
     inp.id = controlId(`tgc-${i + 1}`);
     inp.min = String(EQUIPMENT_LIMITS.tgcDb.min);
@@ -116,7 +116,7 @@ export function buildImageAdvanced(ctx: PanelContext, sec: HTMLElement): void {
     inp.title = `TGC banda ${i + 1} (${i < TGC_BANDS / 2 ? 'superficial' : 'profunda'})`;
     inp.setAttribute('aria-label', inp.title);
     inp.addEventListener('input', () => ctx.dispatch({ type: 'tgc', band: i, db: Number(inp.value) }));
-    const l = document.createElement('label');
+    const l = element('label');
     l.htmlFor = inp.id;
     l.textContent = String(i + 1);
     band.append(inp, l);

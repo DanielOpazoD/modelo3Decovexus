@@ -597,6 +597,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       sim,
       store,
       panel.measurements,
+      dispatch,
       () => (cineSlider.value !== cineSlider.max ? cine.cursorT() : null) ?? sim().physiology.clock.t,
       () => drawTraces(sim()),
       async () => {

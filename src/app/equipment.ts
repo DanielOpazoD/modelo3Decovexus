@@ -159,7 +159,15 @@ export function reduceEquipment(e: EquipmentSettings, cmd: EquipmentCommand, ctx
       next = { ...e, color: { ...e.color, ...cmd.patch } };
       break;
     case 'pw':
-      next = { ...e, pw: { ...e.pw, ...(cmd.patch.baselineShift === undefined ? {} : { baselineAuto: false }), ...cmd.patch } };
+      next = {
+        ...e,
+        pw: {
+          ...e.pw,
+          ...(cmd.patch.baselineShift === undefined ? {} : { baselineAuto: false }),
+          ...(cmd.patch.prfHz === undefined ? {} : { scaleAuto: false }),
+          ...cmd.patch,
+        },
+      };
       break;
     case 'mode': {
       next = {

@@ -1,7 +1,7 @@
 import { captureNoiseFloorsDb, type SpectralColumn } from './spectral';
 
-/** Coloca la base a partir de las dos bandas adquiridas, en fracciones de la PRF. */
-function suggestedBaseline(columns: readonly SpectralColumn[], prfHz: number, wallHz: number): number {
+/** Extremos de las dos bandas adquiridas, en fracciones de la PRF. */
+function bandEdges(columns: readonly SpectralColumn[], prfHz: number, wallHz: number) {
   const floors = captureNoiseFloorsDb(columns);
   const positive: number[] = [];
   const negative: number[] = [];
@@ -25,8 +25,21 @@ function suggestedBaseline(columns: readonly SpectralColumn[], prfHz: number, wa
   }
   // La segunda columna más extrema evita perseguir un destello o un bin aislado.
   const estimate = (side: number[]) => side.sort((a, b) => b - a)[1] ?? 0;
-  const hi = estimate(positive);
-  const lo = estimate(negative);
+  return [estimate(positive), estimate(negative)] as const;
+}
+
+/** En el riñón se encuadran también los picos de la arteria acompañante, en cualquiera de los sentidos. */
+export function renalScaleFactor(columns: readonly SpectralColumn[], prfHz: number, wallHz: number): number {
+  const stride = Math.max(1, Math.ceil(columns.length / 64));
+  const sample = columns.filter((_, i) => i % stride === 0);
+  if (sample.length < 2) return 1;
+  const peak = Math.max(...bandEdges(sample, prfHz, wallHz));
+  if (peak >= 0.44) return 1.6;
+  return peak > 0 && peak < 0.18 ? Math.max(0.5, peak / 0.34) : 1;
+}
+
+function suggestedBaseline(columns: readonly SpectralColumn[], prfHz: number, wallHz: number): number {
+  const [hi, lo] = bandEdges(columns, prfHz, wallHz);
   // Al llegar a Nyquist se conserva la base central para que se vea un posible plegado.
   if (hi > 0.44 || lo > 0.44) return 0;
   const middle = (hi - lo) / 2;
