@@ -1,6 +1,6 @@
 # Estado vigente: presupuestos
 
-Actualizado: 2026-12-05 sobre main `6b6c3b9`. Todos los techos que hoy aplica el código, con la decisión que los fijó y
+Actualizado: 2026-12-05 sobre main `8c3ca01`. Todos los techos que hoy aplica el código, con la decisión que los fijó y
 su valor actual. Los techos no se suben para obtener verde (decisión 322); subir uno es una decisión propia, declarada en
 la PR y en `docs/DECISIONS.md`.
 
@@ -22,7 +22,7 @@ la PR y en `docs/DECISIONS.md`.
 
 <!-- tabla generada por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `6b6c3b9` el 2026-12-05 con `tools/docs/estado.ts`. No se copian a mano.
+Medido en el candidato basado en main `8c3ca01` el 2026-12-05 con `tools/docs/estado.ts`. No se copian a mano.
 
 | Techo                                               |      Límite |      Actual |     Margen | Unidad   | Decisión | Fuente                                 |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- | -------- | -------------------------------------- |
@@ -36,8 +36,8 @@ Medido en el candidato basado en main `6b6c3b9` el 2026-12-05 con `tools/docs/es
 | `bootstrap.js`                                      |     343.040 |     286.966 |     56.074 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | B        | 321      | `tools/ci/bundleBudgets.ts`            |
 | `canvasText.js`                                     |     122.880 |         348 |    122.532 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `cpu.js`                                            |     122.880 |      62.878 |     60.002 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cpu.js`                                            |     122.880 |      14.410 |    108.470 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `cpu.js`                                            |     122.880 |      62.847 |     60.033 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cutMapView.js`                                     |     122.880 |      17.061 |    105.819 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cutMapWorker.js`                                   |     122.880 |        3844 |    119.036 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `deformation.js`                                    |     122.880 |        1559 |    121.321 | B        | —        | `tools/ci/bundleBudgets.ts`            |
@@ -56,7 +56,7 @@ Medido en el candidato basado en main `6b6c3b9` el 2026-12-05 con `tools/docs/es
 | `reference-body.bin`                                |        2080 |        2080 |          0 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `renalStasis.js`                                    |     122.880 |        4506 |    118.374 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `retroperitoneum.js`                                |     122.880 |        5248 |    117.632 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `runtime.js`                                        |     122.880 |      29.650 |     93.230 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `runtime.js`                                        |     122.880 |      29.729 |     93.151 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `runtime.js`                                        |     122.880 |        1631 |    121.249 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `series.js`                                         |     122.880 |         532 |    122.348 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
@@ -77,7 +77,7 @@ Medido en el candidato basado en main `6b6c3b9` el 2026-12-05 con `tools/docs/es
 | `units.js`                                          |     122.880 |         400 |    122.480 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `vesselTree.js`                                     |     122.880 |     111.095 |     11.785 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | JS clausura default (Workers y ganchos incluidos)   |   1.097.728 |   1.097.333 |        395 | B        | 515      | `tools/ci/personBundles.ts`            |
-| JS clausura s0028 (Workers y ganchos incluidos)     |   1.179.392 |   1.179.035 |        357 | B        | 515      | `tools/ci/personBundles.ts`            |
+| JS clausura s0028 (Workers y ganchos incluidos)     |   1.179.392 |   1.179.145 |        247 | B        | 515      | `tools/ci/personBundles.ts`            |
 | Descarga del paquete s0028 (gzip)                   |  25.000.000 |  21.052.028 |  3.947.972 | B        | 318      | `src/anatomy/people/s0028/surfaces.ts` |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.965.476 | 10.544.526 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
@@ -93,7 +93,7 @@ Programas especializados (`shaderLimits.test.ts`, decisiones 309 y 320): tokens 
 
 | Programa                  |  Tokens default / s0028 / techo |    Uso | Ramas default / s0028 / techo |    Uso | Ranuras | Samplers |
 | ------------------------- | ------------------------------: | -----: | ----------------------------: | -----: | ------: | -------: |
-| `FRAG_RAWFIELD`           | 1.273.396 / 434.538 / 1.385.000 | 91,9 % |        10.195 / 3104 / 11.060 | 92,2 % |     136 |       10 |
+| `FRAG_RAWFIELD`           | 1.273.396 / 435.192 / 1.385.000 | 91,9 % |        10.195 / 3116 / 11.060 | 92,2 % |     136 |       10 |
 | `FRAG_RAWFIELD_ECHO`      |     530.414 / 179.372 / 577.000 | 91,9 % |            4263 / 1252 / 4640 | 91,9 % |     137 |       16 |
 | `FRAG_RAWFIELD_CLASS`     |     420.291 / 139.902 / 455.000 | 92,4 % |             3543 / 964 / 3830 | 92,5 % |     136 |       10 |
 | `FRAG_RAWFIELD_ELEVATION` |     419.082 / 138.693 / 455.000 | 92,1 % |             3528 / 949 / 3830 | 92,1 % |     137 |       15 |

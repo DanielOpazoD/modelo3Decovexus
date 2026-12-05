@@ -3,9 +3,9 @@ import { Tissue } from '../src/anatomy/tissues';
 import { bootWithoutErrors, budget, checkAfterEach } from './support';
 import { matchedBands, measureHepatorenal, type MatchedSample } from '../tools/fidelity/hepatorenalMeasurements';
 
-async function acquiredTissueSamples(page: Page): Promise<MatchedSample[]> {
+async function acquiredTissueSamples(page: Page) {
   return page.evaluate(
-    ({ liver, cortex }) => {
+    ({ liver, cortex, sinus }) => {
       const sim = window.__vexusTest!.sim();
       const renderer = sim.renderer;
       const shown = renderer.displayedAnatomy;
@@ -15,6 +15,7 @@ async function acquiredTissueSamples(page: Page): Promise<MatchedSample[]> {
       const { frame, transducer, sample } = shown;
       const depth = sim.displayed.bmode.depthMm;
       const samples: MatchedSample[] = [];
+      const sinusBands: { fat: number[]; other: number[] }[] = [];
       for (let y = 0; y < height; y += 2)
         for (let x = 0; x < width; x += 2) {
           const beam = renderer.pixelToBeam(x + 0.5, y + 0.5, transducer, depth);
@@ -28,12 +29,17 @@ async function acquiredTissueSamples(page: Page): Promise<MatchedSample[]> {
             (v, i) => v + rho * (frame.axial[i] * Math.cos(theta) + frame.lateral[i] * Math.sin(theta)),
           ) as [number, number, number];
           const c = sim.anatomy.classifyWorld(world, sample);
+          if (c.tissue === sinus) {
+            const label = sim.scene.person.cpu.regional!.s0028RenalInterior(c.material);
+            const band = (sinusBands[Math.floor(r / 5)] ??= { fat: [], other: [] });
+            (label === 3 ? band.fat : band.other).push(gray[y * width + x]);
+          }
           if (c.boundaryDistance < 2 || c.interfaceDistance < 2 || (c.tissue !== liver && c.tissue !== cortex)) continue;
           samples.push({ tissue: c.tissue === liver ? 'liver' : 'cortex', depthMm: r, gray: gray[y * width + x] });
         }
-      return samples;
+      return { samples, sinusBands };
     },
-    { liver: Tissue.Liver, cortex: Tissue.RenalCortex },
+    { liver: Tissue.Liver, cortex: Tissue.RenalCortex, sinus: Tissue.RenalSinus },
   );
 }
 
@@ -62,9 +68,16 @@ for (const reference of [false, true])
     const path = info.outputPath('hepatorenal.png');
     await page.screenshot({ path, clip: clip!, animations: 'disabled' });
     // La máscara de s0028 se calcula en el plano mostrado. La referencia conserva el protocolo histórico de 18 cm.
-    const r = reference
+    const acquisition = reference ? null : await acquiredTissueSamples(page);
+    if (acquisition) {
+      const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
+      const bands = acquisition.sinusBands.filter((b) => b && b.fat.length >= 30 && b.other.length >= 30);
+      expect(bands.length).toBeGreaterThanOrEqual(2);
+      for (const band of bands) expect(mean(band.fat)).toBeGreaterThan(mean(band.other));
+    }
+    const r = !acquisition
       ? measureHepatorenal(path, { phi: 3.2, z: -80, yaw: 0, tilt: -0.4, rock: -0.2, lift: 0 }, true)
-      : matchedBands(await acquiredTissueSamples(page));
+      : matchedBands(acquisition.samples);
     expect(r.bands.length).toBeGreaterThanOrEqual(3);
     expect(r.matchedPixels).toBeGreaterThan(150);
     expect(r.ratio).not.toBeNull();

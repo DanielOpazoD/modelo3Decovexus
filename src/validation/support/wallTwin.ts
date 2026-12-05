@@ -24,6 +24,7 @@
  */
 import { INTERFACES, Interface, hasCurvatureCoherence, isRibInterface, isWallLayerInterface } from '../../anatomy/interfaces';
 import { torsoDepth } from '../../anatomy/primitives';
+import { S0028_SINUS_FAT_GAIN, S0028_SINUS_OTHER_GAIN } from '../../anatomy/people/s0028/solidsData';
 import type { AnatomyScene, Classification, FaceGradient, VesselCaliber } from '../../anatomy/scene';
 import { TISSUES, Tissue, attenuationDbPerCm } from '../../anatomy/tissues';
 import { cross, dot, normalize, type Vec3 } from '../../core/vec3';
@@ -422,6 +423,9 @@ export function wallTwin(
         if (tissue === Tissue.Bowel) gain *= restTexture(m, scene.bowelRadii);
         if (tissue === Tissue.Liver) gain *= portalTriadGain(m, beam);
         gain *= retroTexture(m, tissue, beam);
+        if (tissue === Tissue.RenalSinus && scene.identity.person === 's0028') {
+          gain *= scene.person.cpu.regional!.s0028RenalInterior(m) === 3 ? S0028_SINUS_FAT_GAIN : S0028_SINUS_OTHER_GAIN;
+        }
         return [f[0] * gain, f[1] * gain];
       };
       // Lejos de toda interfaz los planos laterales heredan el tejido central; la distancia que lo decide cuenta también la pared
