@@ -4,6 +4,8 @@ import { startPointsFor, type StartPoint } from '../app/startPoints';
 import { WINDOW_GROUPS } from '../app/windowGroups';
 import type { ProbePose } from '../probe/probe';
 
+import { element } from './controls';
+
 type StartPointId = StartPoint['id'];
 
 /** Radio (mm, sobre la piel) dentro del cual la sonda «está» en una ventana; las dos más próximas distan 24 mm. */
@@ -96,31 +98,31 @@ export class StartPointCards {
       this.sync();
     };
     for (const { label, windows } of WINDOW_GROUPS) {
-      const choices = document.createElement('optgroup');
+      const choices = element('optgroup');
       choices.label = label;
-      const group = document.createElement('div');
+      const group = element('div');
       group.className = 'win-group';
       group.setAttribute('role', 'group');
       group.setAttribute('aria-label', label);
-      const title = document.createElement('h3');
+      const title = element('h3');
       title.className = 'win-group-title';
       title.textContent = label;
-      const options = document.createElement('div');
+      const options = element('div');
       options.className = 'win-options';
       for (const [id, name] of windows) {
         const sp = points.find((point) => point.id === id)!;
         choices.append(new Option(name, id));
-        const card = document.createElement('button');
+        const card = element('button');
         card.type = 'button';
         card.className = 'win-card';
         card.dataset.window = id;
         card.title = sp.hint;
         card.setAttribute('aria-label', `${name} · ${label}`);
         card.style.setProperty('--win', sp.color);
-        const ring = document.createElement('span');
+        const ring = element('span');
         ring.className = 'win-ring';
         ring.setAttribute('aria-hidden', 'true');
-        const text = document.createElement('span');
+        const text = element('span');
         text.className = 'win-name';
         text.textContent = name;
         card.append(ring, text);

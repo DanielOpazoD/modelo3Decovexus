@@ -2,7 +2,7 @@ import type { EquivalenceReport } from '../app/equivalenceCheck';
 import { errorLog, errorMessage } from '../app/errorLog';
 import type { Simulator } from '../app/simulator';
 import type { AppState, ImagingMode, PanelTab, Store } from '../app/store';
-import { controlId, note, type Syncable } from './controls';
+import { controlId, element, note, type Syncable } from './controls';
 import { bindCollapsible } from './disclosure';
 import { buildAcquireTab } from './panel/acquireTab';
 import { modeHasColor, modeHasPw, type EquipmentCommand } from '../app/equipment';
@@ -72,15 +72,15 @@ export class ControlPanel implements PanelContext {
     readonly setPose: Simulator['setPose'],
   ) {
     root.innerHTML = '';
-    const bar = document.createElement('div');
+    const bar = element('div');
     bar.className = 'console-tabs';
     bar.setAttribute('role', 'tablist');
     bar.setAttribute('aria-label', 'Consola');
-    const scroll = document.createElement('div');
+    const scroll = element('div');
     scroll.className = 'console-scroll';
     root.append(bar, scroll);
     for (const id of TAB_ORDER) {
-      const b = document.createElement('button');
+      const b = element('button');
       b.type = 'button';
       b.className = 'tab';
       b.id = `tab-${id}`;
@@ -90,7 +90,7 @@ export class ControlPanel implements PanelContext {
       b.addEventListener('click', () => this.store.set({ tab: id }));
       bar.appendChild(b);
       this.#tabs.set(id, b);
-      const p = document.createElement('div');
+      const p = element('div');
       p.className = 'tab-panel';
       p.id = `tabpanel-${id}`;
       p.setAttribute('role', 'tabpanel');
@@ -99,7 +99,7 @@ export class ControlPanel implements PanelContext {
       scroll.appendChild(p);
       this.#panels.set(id, p);
     }
-    const badge = document.createElement('span');
+    const badge = element('span');
     badge.className = 'tab-badge';
     badge.hidden = true;
     this.#tabs.get('medir')!.appendChild(badge);
@@ -237,24 +237,24 @@ export class ControlPanel implements PanelContext {
   }
 
   section(parent: HTMLElement, title: string, opts: SectionOptions = {}): HTMLElement {
-    const s = document.createElement('section');
+    const s = element('section');
     s.className = 'section';
-    const head = document.createElement('div');
+    const head = element('div');
     head.className = 'section-head';
     // patrón acordeón: el encabezado contiene el botón que pliega (un botón no admite un encabezado dentro)
-    const h = document.createElement('h3');
+    const h = element('h3');
     h.className = 'section-title';
-    const toggle = document.createElement('button');
+    const toggle = element('button');
     toggle.type = 'button';
     toggle.className = 'section-toggle';
-    const chevron = document.createElement('span');
+    const chevron = element('span');
     chevron.className = 'chevron';
     chevron.setAttribute('aria-hidden', 'true');
     toggle.append(chevron, title);
     h.appendChild(toggle);
     head.appendChild(h);
     if (opts.info) head.append(...infoTip(title, opts.info));
-    const body = document.createElement('div');
+    const body = element('div');
     body.className = 'section-body';
     body.id = controlId(`seccion-${title}`);
     toggle.setAttribute('aria-controls', body.id);
@@ -265,12 +265,12 @@ export class ControlPanel implements PanelContext {
   }
 
   segmented<T extends string>(parent: HTMLElement, options: Array<[T, string]>, get: () => T, set: (v: T) => void): HTMLElement {
-    const seg = document.createElement('div');
+    const seg = element('div');
     seg.className = 'seg';
     seg.setAttribute('role', 'group');
     const buttons: HTMLButtonElement[] = [];
     for (const [v, label] of options) {
-      const b = document.createElement('button');
+      const b = element('button');
       b.type = 'button';
       b.textContent = label;
       b.addEventListener('click', () => {
@@ -299,12 +299,12 @@ export class ControlPanel implements PanelContext {
  * (`aria-describedby`); el nombre queda corto, «Ayuda: <sección>».
  */
 function infoTip(title: string, text: string): [HTMLButtonElement, HTMLElement] {
-  const tip = document.createElement('div');
+  const tip = element('div');
   tip.className = 'tip';
   tip.id = controlId(`ayuda-${title}`);
   tip.setAttribute('role', 'tooltip');
   tip.textContent = text;
-  const b = document.createElement('button');
+  const b = element('button');
   b.type = 'button';
   b.className = 'info';
   b.textContent = 'i';

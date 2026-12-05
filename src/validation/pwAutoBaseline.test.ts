@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AutoPwBaseline } from '../doppler/autoBaseline';
+import { AutoPwBaseline, renalScaleFactor } from '../doppler/autoBaseline';
 import type { SpectralColumn } from '../doppler/spectral';
 
 const prf = 2000;
@@ -59,4 +59,29 @@ describe('línea de base PW automática', () => {
     expect(view.update(forward, 1500, 20, 2)).toBe(0);
     expect(view.update([], prf, 20, 3)).toBe(0);
   });
+});
+
+it('la escala renal reserva el pico arterial aunque la banda venosa continua sea lenta', () => {
+  const samples = trace([[-0.08, -0.035]]);
+  for (const c of samples) {
+    if (c.t % 0.8 < 0.18) c.powerDb.fill(-35, 103, 112);
+  }
+  expect(renalScaleFactor(samples, prf, 20)).toBe(1);
+  for (const c of samples) c.powerDb.fill(-32, 118, 124);
+  expect(renalScaleFactor(samples, prf, 20)).toBeGreaterThan(1);
+  expect(
+    renalScaleFactor(
+      trace([
+        [-0.13, -0.045],
+        [0.06, 0.15],
+      ]),
+      prf,
+      20,
+    ),
+  ).toBeLessThan(1);
+  expect(renalScaleFactor(trace([[-0.49, -0.44]]), prf, 20)).toBeGreaterThan(1);
+  expect(renalScaleFactor(trace([]), prf, 20)).toBe(1);
+  const flash = trace([]);
+  flash[0].powerDb.fill(-22, 118, 124);
+  expect(renalScaleFactor(flash, prf, 20)).toBe(1);
 });

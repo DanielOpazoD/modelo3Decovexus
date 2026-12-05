@@ -67,6 +67,7 @@ export function windowPreset(
         theta: 0,
         depthMm: 90,
         gateMm: 4,
+        scaleAuto: true,
         prfHz: prfFromNyquistCms(40, f0Hz),
         wallFilterHz: 20,
         gainDb: 0,

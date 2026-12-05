@@ -1,8 +1,8 @@
 import { EQUIPMENT_LIMITS } from '../../app/equipment';
 import { PW_WALL_FILTER_MIN_HZ } from '../../core/highPass';
-import { nyquistVelocityCms, velocityFromShiftMmS } from '../../core/units';
+import { nyquistVelocityCms, prfFromNyquistCms, velocityFromShiftMmS } from '../../core/units';
 import { dopplerScaleBounds, dopplerScaleCommand } from '../../app/dopplerScale';
-import { button, controlId, note, row, slider } from '../controls';
+import { button, controlId, element, note, row, slider } from '../controls';
 import type { PanelContext } from './context';
 
 /** Subpaneles de Doppler; el panel muestra el que corresponde al modo activo (los dos en tríplex). */
@@ -17,9 +17,9 @@ export interface DopplerPanels {
  * ECG y el modo M (decisión 80), que comparten el eje de tiempo.
  */
 export function sweepRow(ctx: PanelContext, parent: HTMLElement): void {
-  const r = document.createElement('div');
+  const r = element('div');
   r.className = 'field-row';
-  const sl = document.createElement('span');
+  const sl = element('span');
   sl.className = 'grow';
   sl.id = controlId('barrido');
   sl.textContent = 'Barrido';
@@ -36,7 +36,7 @@ export function sweepRow(ctx: PanelContext, parent: HTMLElement): void {
       (v) => ctx.dispatch({ type: 'pw', patch: { sweepMmS: Number(v) } }),
     )
     .setAttribute('aria-labelledby', sl.id);
-  const unit = document.createElement('span');
+  const unit = element('span');
   unit.className = 'unit';
   unit.textContent = 'mm/s';
   r.appendChild(unit);
@@ -46,7 +46,7 @@ export function sweepRow(ctx: PanelContext, parent: HTMLElement): void {
 /** Pestaña Doppler (contextual): color o PW según el modo; vacía en modo B. Lo avanzado del PW, plegado. */
 export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanels {
   const s = ctx.sim;
-  const empty = document.createElement('div');
+  const empty = element('div');
   empty.className = 'empty';
   note(empty, 'Doppler apagado: activa Color o PW en la barra inferior (teclas C y P).');
   const r0 = row(empty);
@@ -54,7 +54,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   button(r0, 'PW', () => ctx.store.set({ mode: 'pw', tab: 'doppler' }));
   p.appendChild(empty);
 
-  const color = document.createElement('div');
+  const color = element('div');
   p.appendChild(color);
   const c = ctx.section(color, 'Doppler color', {
     info: 'Arrastra en la imagen para mover la caja o, con la imagen enfocada (Tab), usa las flechas; en tríplex acompaña a PW. Una escala baja puede plegar rojo a azul sin inversión real del flujo: aumenta la escala para comprobarlo. El filtro atenúa señales lentas; si el flujo supera su banda, el cambio puede ser poco visible. La escala avanza por los valores alcanzables y puede limitarse en tríplex o a mayor profundidad. El color depende del ángulo del haz.',
@@ -98,7 +98,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       cutoff.textContent = `Filtro ${Math.round(hz)} Hz ≈ ${velocity.toFixed(1)} cm/s axiales. Atenuación gradual; no es un límite de velocidad absoluta.`;
     },
   });
-  const cr = document.createElement('div');
+  const cr = element('div');
   cr.className = 'field-row';
   c.appendChild(cr);
   ctx.track(
@@ -109,21 +109,21 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       () => s().color.invert,
     ),
   );
-  const box = document.createElement('div');
+  const box = element('div');
   box.className = 'stepper grow';
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', 'Tamaño de la caja de color');
-  const boxLabel = document.createElement('span');
+  const boxLabel = element('span');
   boxLabel.textContent = 'Caja';
   box.appendChild(boxLabel);
   button(box, '−', () => ctx.dispatch({ type: 'scaleColorBox', factor: 1 / 1.15 })).el.setAttribute('aria-label', 'Achicar la caja');
   button(box, '+', () => ctx.dispatch({ type: 'scaleColorBox', factor: 1.15 })).el.setAttribute('aria-label', 'Agrandar la caja');
   cr.appendChild(box);
 
-  const pw = document.createElement('div');
+  const pw = element('div');
   p.appendChild(pw);
   const w = ctx.section(pw, 'Doppler pulsado', {
-    info: 'Arrastra en la imagen para mover la puerta o, con la imagen enfocada (Tab), usa las flechas. La línea de base desplaza la presentación sin cambiar la señal. El filtro de pared elimina frecuencias bajas.',
+    info: 'Arrastra en la imagen para mover la puerta o, con la imagen enfocada (Tab), usa las flechas. La línea de base desplaza la presentación sin cambiar la señal. En la puerta interlobar pueden verse arteria y vena juntas. La autoescala renal encuadra ambas. El RVSI mide el componente venoso.',
   });
   ctx.track(
     slider(w, {
@@ -137,6 +137,24 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       format: (v) => `±${v} cm/s`,
     }),
   );
+  const target = document.querySelector<HTMLSelectElement>('#pw-target')!;
+  const autoScale = button(
+    w,
+    'Autoescala renal',
+    () => {
+      const enable = s().pw.scaleAuto === false;
+      // Una señal ya plegada puede parecer lenta. Reabrir el rango del preajuste permite observar ambos sentidos.
+      const survey = enable ? { prfHz: prfFromNyquistCms(40, s().transducer.f0Doppler) } : {};
+      ctx.dispatch({ type: 'pw', patch: { ...survey, scaleAuto: enable } });
+    },
+    () => s().pw.scaleAuto !== false,
+  );
+  ctx.track({
+    sync: () => {
+      autoScale.el.hidden = target.value !== 'renal';
+      autoScale.sync();
+    },
+  });
   ctx.track(
     slider(w, {
       label: 'Línea de base',

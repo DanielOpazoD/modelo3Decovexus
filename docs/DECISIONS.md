@@ -13414,3 +13414,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Registrar dos pares secundarios completos en columnas contiguas, a 5,15 y 4,64 mm de su posición anterior. El trayecto vascular es estimado.
 **Consecuencias.** Los cuatro ejes pasan por el seno y la corteza. Calibres, sentidos de flujo y separación arteria–vena se conservan. Color y PW adquieren la nueva geometría.
 **Verificación.** En el [barrido pareado sin guías](fidelity/evidence/s0028-interlobares-columnas.webp), el mismo ángulo de ida y vuelta muestra señal Color sobre 10,8 y 10,1 mm del eje venoso corregido. Con la puerta fija, la contribución arterial mediana cae del 19,6 % al 5,1 %.
+
+## 523. El PW renal encuadra la arteria y la vena interlobares de la misma puerta
+
+**Contexto.** La franja compacta dificultaba seguir las dos bandas al colocar la muestra. La arteria pulsátil puede acompañar a la vena en la misma toma. [Ecografía real, figura 1](https://repub.eur.nl/pub/120371/Repub_120371_O-A.pdf#page=4).
+**Opciones.** Ampliar el espectro solo al congelar obligaba a colocar la puerta con ambas bandas comprimidas.
+**Decisión.** Reservar más altura en vivo y en revisión. Con autoescala, estimar los extremos de ambos signos en la señal adquirida y ajustar la PRF alcanzable. Al reactivar el automatismo se reabre la escala renal inicial para detectar flujo plegado.
+**Consecuencias.** El sector cede altura en móvil y escritorio. La escala y la base tienen controles manuales independientes. La medición de estasis sigue usando la banda venosa.
+**Verificación.** Mismo plano hepatorrenal de s0028, puerta de 4 mm a 92,4 mm y mismo instante en apnea. El PW en vivo pasa de 79 a 187 px en escritorio y de 93 a 219 px en móvil. [Capturas del espectro](fidelity/evidence/s0028-pw-renal-doble.webp).

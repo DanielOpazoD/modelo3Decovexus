@@ -649,12 +649,18 @@ button.secondary {
   border-top: 1px solid var(--border);
   background: #000;
 }
-.app.pw-on .traces {
+.pw-on .traces {
   grid-template-columns: minmax(0, 1fr) 52px;
   grid-template-rows: auto var(--ecg-h) var(--spectrum-h);
 }
-.app.pw-on:not(.frozen):not(:has(#pw-spectrum-size[aria-pressed='true'])) .traces {
-  --spectrum-h: clamp(72px, 11dvh, 112px);
+.pw-on:not(.frozen):not(:has(#pw-spectrum-size[aria-pressed='true'])) .traces {
+  --spectrum-h: var(--live-h, clamp(72px, 11dvh, 112px));
+}
+/* La doble banda renal necesita espacio incluso mientras se coloca la puerta. */
+.pw-on:has(#pw-target [value='renal']:checked) {
+  --spectrum-h: clamp(164px, 35dvh, 352px);
+  --live-h: clamp(112px, 26dvh, 264px);
+  --sector-h: clamp(208px, 25dvh, 340px);
 }
 .pw-actions {
   grid-column: 1 / -1;
@@ -669,35 +675,37 @@ button.secondary {
   background: var(--panel);
   border-bottom: 1px solid var(--border);
 }
-.pw-instructions {
+.pw-instructions,
+.pw-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+}
+.pw-instructions {
   gap: 2px 12px;
   color: var(--muted);
   font-size: 12px;
 }
 .pw-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 4px 8px;
   padding-top: 3px;
 }
 .pw-controls button {
   min-height: 32px;
 }
-#pw-spectrum-size[aria-pressed='true'] {
+#pw-spectrum-size[aria-pressed='true'],
+#pw-rvsi-detail[aria-expanded='true'] {
   color: var(--accent);
   background: var(--accent-soft);
 }
 #pw-progress,
 #pw-review-status,
-#pw-rvsi-span {
+#pw-rvsi-span,
+#pw-manual .small,
+#pw-manual-value {
   font-size: 12px;
 }
 #pw-progress {
-  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 #pw-review-status {
@@ -711,10 +719,6 @@ button.secondary {
   padding-top: 3px;
   border-top: 1px solid var(--border);
 }
-#pw-manual .small,
-#pw-manual-value {
-  font-size: 12px;
-}
 #pw-manual-value {
   display: block;
   color: var(--accent);
@@ -723,29 +727,22 @@ button.secondary {
   cursor: crosshair;
   touch-action: none;
 }
+#pw-progress,
 #pw-rvsi-span {
   color: var(--muted);
 }
-#pw-rvsi-detail[aria-expanded='true'] {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.pw-review:not(:has(> :not([hidden]))) {
-  display: none;
-}
+.pw-review:not(:has(> :not([hidden]))),
 #doppler-change:empty {
   display: none;
 }
 .app:not(.pw-on) .traces:has(.pw-actions:not([hidden])) {
   grid-template-rows: auto var(--ecg-h);
 }
-.app.m-on .traces {
+.m-on .traces {
   grid-template-rows: var(--ecg-h) var(--mmode-h);
 }
-.app:not(.pw-on) .pw-scale,
-.app:not(.pw-on) .spectrum,
-.app:not(.m-on) .mmode,
-.app:not(.m-on) #m-measure {
+.app:not(.pw-on) :is(.pw-scale, .spectrum),
+.app:not(.m-on) :is(.mmode, #m-measure) {
   display: none;
 }
 /* Cine (decisión 80): el HUD inferior deja sitio al deslizador con la imagen congelada. */
@@ -768,10 +765,10 @@ button.secondary {
   min-width: 56px;
   text-align: right;
 }
-.app.frozen .hud-br {
+.frozen .hud-br {
   bottom: 52px;
 }
-.app.frozen .ecg {
+.frozen .ecg {
   cursor: pointer;
 }
 .traces canvas {
@@ -1327,13 +1324,11 @@ button.mode.active {
   }
 }
 
-.app.pw-on .ecg,
-.app.pw-on .spectrum {
+.pw-on :is(.ecg, .spectrum) {
   grid-column: 1;
 }
 .pw-scale {
-  grid-column: 2;
-  grid-row: 3;
+  grid-area: 3 / 2;
 }
 
 .venous-spectrum {
@@ -1378,8 +1373,7 @@ button.mode.active {
   align-items: center;
   gap: 6px;
 }
-.venous-experiment fieldset > label:first-child,
-.venous-experiment fieldset > .row {
+.venous-experiment fieldset > :is(label:first-child, .row) {
   grid-column: 1 / -1;
 }
 .venous-experiment fieldset input[type='range'] {
@@ -1388,8 +1382,7 @@ button.mode.active {
   min-width: 0;
 }
 .venous-experiment output {
-  grid-column: 2;
-  grid-row: 1;
+  grid-area: 1 / 2;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -1468,7 +1461,7 @@ button.mode.active {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     gap: 4px;
-    height: clamp(400px, 70vw, 560px);
+    height: var(--sector-h, clamp(400px, 70vw, 560px));
     padding: 8px;
   }
   /* El HUD tiene filas propias sobre el lienzo: al envolver texto no invade la otra esquina. */
@@ -1498,7 +1491,7 @@ button.mode.active {
     grid-row: 4;
     text-align: right;
   }
-  .app.frozen .hud-br {
+  .frozen .hud-br {
     bottom: auto;
   }
   .cine-bar {

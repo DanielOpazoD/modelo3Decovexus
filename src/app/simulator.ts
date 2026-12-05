@@ -48,6 +48,8 @@ export interface PwSettings extends PwCursor {
   baselineShift: number;
   /** En ausencia de ajuste guardado, encuadra las bandas de PW en la pantalla. */
   baselineAuto?: boolean;
+  /** Escala automática del espectro interlobar en vivo. */
+  scaleAuto?: boolean;
   invert: boolean;
   /** Corrección angular del usuario (rad). */
   angleCorrection: number;
