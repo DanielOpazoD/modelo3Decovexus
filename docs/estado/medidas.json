@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-05",
- "main": "8c3ca01",
+ "main": "7d4039c",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -249,7 +249,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 29729
+   "actual": 29764
   },
   {
    "what": "`runtime.js`",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1179145
+   "actual": 1179180
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

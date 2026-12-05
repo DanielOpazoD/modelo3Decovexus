@@ -43,6 +43,12 @@ it('s0028: la grasa visceral se distingue del hígado y del riñón, y el conten
     expect(Object.keys(row).every((k) => ['backscatter', 'speckleClump', 'attenuation'].includes(k))).toBe(true);
 });
 
+it('s0028: las pirámides conservan ecos internos y se separan de las columnas corticales al abanicar (521)', () => {
+  const medulla = back(Tissue.RenalMedulla);
+  expect(medulla).toBeGreaterThan(back(Tissue.Blood));
+  expect(medulla).toBeLessThanOrEqual(back(Tissue.RenalCortex) / 4);
+});
+
 it('s0028: el músculo de la pared, más oscuro que su grasa y estriado; Scarpa, más tenue que las otras caras (decisión 390)', () => {
   // Criterio del responsable (14-11-2026): grasa y músculo tenían el mismo gris rayado y las caras de la pared brillaban igual.
   // La retrodispersión y la reflectividad son amplitudes: 20·log10.

@@ -524,3 +524,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [518](DECISIONS.md#L13378) | Las sombras lumbares de la hepatorrenal conservan su posición al respirar | vigente |
 | [519](DECISIONS.md#L13386) | El contacto hepatorrenal de s0028 conserva el eco basal de la cápsula | vigente |
 | [520](DECISIONS.md#L13394) | La grasa del seno renal de s0028 tiene respuesta acústica propia | vigente |
+| [521](DECISIONS.md#L13402) | La médula renal de s0028 se distingue de las columnas corticales al abanicar | vigente |

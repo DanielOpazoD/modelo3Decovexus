@@ -25,6 +25,8 @@ export const S0028_INTERFACE_LOOK = Object.freeze({
  * estómago y su colon están llenos: contenido ecogénico y grueso que atenúa, no líquido. Valores [EXTRAPOLACIÓN PROPIA].
  */
 export const S0028_TISSUE_LOOK = Object.freeze({
+  // Calibración visual de las pirámides frente a las columnas corticales en el barrido hepatorrenal (521).
+  [Tissue.RenalMedulla]: { backscatter: 0.18 },
   [Tissue.PerirenalFat]: { backscatter: 3 },
   [Tissue.MesentericFat]: { backscatter: 2.6 },
   // El músculo de la pared se ve más oscuro que su grasa, como una lente hipoecoica entre fascias (decisión 366), y estriado: fondo
