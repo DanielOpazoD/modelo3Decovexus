@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-05",
- "main": "6b6c3b9",
+ "main": "8c3ca01",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 62878
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 62847
+   "actual": 14410
   },
   {
    "what": "`cutMapView.js`",
@@ -249,7 +249,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 29650
+   "actual": 29729
   },
   {
    "what": "`runtime.js`",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1179035
+   "actual": 1179145
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -513,11 +513,11 @@
     "sourceSha256": "df36962e6d338b0fc20e993b3f286f2c938a83bd2113fec5ecdd57db957835de"
    },
    "s0028": {
-    "tokens": 434538,
-    "branches": 3104,
+    "tokens": 435192,
+    "branches": 3116,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "4147912fbcf893c4a82b83db1bbe8985c2975623a0ed54e987354257d64e5800"
+    "sourceSha256": "17f66a9d3274023ccff760b886f914868c59fb4b4644f86bb3f4dba99811cb7b"
    }
   },
   {
@@ -536,7 +536,7 @@
     "branches": 1252,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "e44db3969a58dfaee00b559ed302669eecb4b45cb88fbb43c4f1d959db99c115"
+    "sourceSha256": "8d2361e9368754389615c4e80f4effeffff3937810b5ad03c7cde6d31429d0b5"
    }
   },
   {
@@ -555,7 +555,7 @@
     "branches": 964,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "5b9ca39d5b310465e403fc6356e320242315a1369e22c86d21d794e36af58d4c"
+    "sourceSha256": "b007a3ff7fbc34561af3085002a37668bef14b8e30c2274b97c917f3f49993fb"
    }
   },
   {
@@ -574,7 +574,7 @@
     "branches": 949,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "9196a5d5cd88bc69a39cceefbd25ef9c9590b3a9f7d38dd5a0897ac29a43f0e2"
+    "sourceSha256": "e1fabba66a018f2af88de78aa2f5d4dc21a13d9b18a0bdff7577d65859fe0885"
    }
   },
   {
@@ -593,7 +593,7 @@
     "branches": 701,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "dc7563b148f7b0a61c4bf64b366ca148ee7b77546925bac470ddbae3e84d9adb"
+    "sourceSha256": "fc9b77b2bddbc8630624d073f81492b5aef8f6ea4de0a5f49e91d27918d22a2b"
    }
   },
   {

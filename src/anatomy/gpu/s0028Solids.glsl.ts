@@ -3,6 +3,8 @@ import { HEART_WALLS } from '../organs/heart';
 import { S0028_BUNDLE as B } from '../people/s0028/descriptor';
 import {
   S0028_RENAL_FACE_MM,
+  S0028_SINUS_FAT_GAIN,
+  S0028_SINUS_OTHER_GAIN,
   S0028_HEART_WALL_MM,
   S0028_CAVOATRIAL_BLEND_MM,
   S0028_LIVER_GAP_KIDNEY_MM,
@@ -415,5 +417,10 @@ export function s0028SolidsShader(source: string, replace: Replace): string {
     changed.slice(0, close).replace(profile[0], profile[0].replace(profile[1], profile[1] + '0')) +
     RIGID_PROFILE(profile[1]) +
     changed.slice(close);
-  return changed;
+  // El material ya es seno. El rótulo 3 es grasa derivada del TAC; el 5 agrupa el contenido sin subclasificar.
+  // Calibración visual de la amplitud en cada plano del haz (520). La sangre y el colector tienen su propio material.
+  return changed.replace(
+    /* glsl */ `return RT_S.w`,
+    /* glsl */ `return (s28PRen(m) == 3 ? ${S0028_SINUS_FAT_GAIN} : ${S0028_SINUS_OTHER_GAIN}) * RT_S.w`,
+  );
 }

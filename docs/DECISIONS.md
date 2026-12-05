@@ -13390,3 +13390,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Conservar el contorno y usar la amplitud basal de la cápsula cuando toca grasa perirrenal. El brillo aún responde a la orientación del haz. Calibración visual idealizada.
 **Consecuencias.** La consulta del tejido exterior usa la misma regla en CPU y GPU. La grasa mesentérica y la retroperitoneal mantienen su refuerzo.
 **Verificación.** En 25 cuadros pareados a ±5° la mediana de píxeles ≥210/255 por recorte de 108 × 32 fue 120 en la base, 49 con la nueva curvatura y 0 con el eco basal. Se conservan los mapas de tejidos del barrido. [Ecografía de referencia, figura 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2)
+
+## 520. La grasa del seno renal de s0028 tiene respuesta acústica propia
+
+**Contexto.** Al abanicar sobre el riñón derecho, el seno perdía contraste con el parénquima. El atlas distingue grasa sinusal derivada del TAC (3) y contenido sin subclasificar (5), pero ambos devolvían la misma amplitud.
+**Opciones.** Reforzar solo la grasa acentuaba un punto aislado en el plano tangencial. Se comparó con un refuerzo menor de la grasa acompañado por el resto del seno.
+**Decisión.** En el material sinusal de s0028, multiplicar la amplitud por 2,4 para la grasa y por 1,35 para el resto. Son estimaciones visuales. El colector y la sangre conservan sus materiales.
+**Consecuencias.** Cada plano del haz consulta el atlas renal en coordenadas materiales. La regla es compartida por ambos riñones de s0028. El barrido de referencia se adquirió en el derecho.
+**Verificación.** En 25 pares sin guías a ±5°, el contraste seno–parénquima a igual profundidad pasa de 58 a 76 niveles de gris sobre 255 (mediana). Se contrastó la localización con el TAC original y el aspecto con la [ecografía en eje largo de Turk et al., figura 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).

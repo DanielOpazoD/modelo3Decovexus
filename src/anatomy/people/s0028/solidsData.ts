@@ -1,6 +1,9 @@
 import { S0028_RENAL_INTERIOR as R } from '../../s0028RenalInteriorData';
 import { S0028_BUNDLE as B } from './descriptor';
 export const S0028_RENAL_FACE_MM = 1.2;
+/** Amplitud del seno renal ya clasificado en s0028 (520). Grasa del TAC y contenido sin subclasificar. */
+export const S0028_SINUS_FAT_GAIN = 2.4;
+export const S0028_SINUS_OTHER_GAIN = 1.35;
 /**
  * Donde la carta de pared no conoce la celda, la grasa a más de esta profundidad bajo la piel (mm) es visceral: el panículo de
  * esta persona mide 29 mm de mediana y 39 en su percentil 90, y la cara interna de su pared, 38 y 48.
