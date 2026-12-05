@@ -4,6 +4,9 @@
  * nodos (la vena de la puerta del alumno no se mueve); su arteria pasa a ir pegada a ella y las dos siguen hasta la arcuata.
  * [EXTRAPOLACIÓN PROPIA: la disposición; el TAC sin contraste no muestra los vasos intrarrenales.]
  *
+ * Exploración global con el atlas instalado. Para reproducir solo el registro de 522 sobre la red publicada en 402,
+ * usar s0028-register-interlobar.ts. Este generador vuelve a seleccionar todas las ramas.
+ *
  *   node --import tsx tools/anatomy/s0028-renal-network.ts
  *   npx prettier --write src/anatomy/s0028RenalNetworkData.ts
  */
