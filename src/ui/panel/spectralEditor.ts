@@ -1,7 +1,7 @@
 import { renalStasis, type RenalStasis, type SpectralInterval } from '../../doppler/renalStasis';
 import { portalPulsatilityFraction } from '../../vexus/classification';
 import { spectrumRowOf } from '../captureOverlay';
-import { setPressed } from '../controls';
+import { controlsById, setPressed } from '../controls';
 import { caliperVelocity, spectrumPoint, type CaliperLayer, type SpectralPoint, type SpectrumAxes } from '../spectralCalipers';
 import type { PreparedPw } from './measureTab';
 import { velocityText } from './vexusText';
@@ -42,12 +42,13 @@ export class SpectralEditor {
     private readonly axes: () => SpectrumAxes | null,
     private readonly redraw: () => void,
   ) {
-    this.#beat = host.querySelector('#pw-beat')!;
-    this.#markButtons = [host.querySelector('#pw-mark-a')!, host.querySelector('#pw-mark-b')!];
-    this.#modeButton = host.querySelector('#pw-rvsi')!;
-    this.#add = host.querySelector('#pw-add-gap')!;
-    this.#flow = host.querySelector('#pw-continuous')!;
-    this.#value = host.querySelector('#pw-manual-value')!;
+    const find = controlsById(host, 'pw-');
+    this.#beat = find('beat');
+    this.#markButtons = [find('mark-a'), find('mark-b')];
+    this.#modeButton = find('rvsi');
+    this.#add = find('add-gap');
+    this.#flow = find('continuous');
+    this.#value = find('manual-value');
     this.#beat.onchange = () => {
       this.#points = [null, null];
       this.#edges = [null, null];
@@ -74,7 +75,7 @@ export class SpectralEditor {
       this.#continuous = true;
       this.#select(0);
     };
-    host.querySelector<HTMLButtonElement>('#pw-clear-marks')!.onclick = () => this.#clearMarks();
+    find<HTMLButtonElement>('clear-marks').onclick = () => this.#clearMarks();
     canvas.addEventListener('pointerdown', (e) => this.#beginDrag(e));
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerId === this.#drag) this.#place(e);

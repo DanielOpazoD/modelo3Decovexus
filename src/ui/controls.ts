@@ -3,6 +3,10 @@ export function element<K extends keyof HTMLElementTagNameMap>(tag: K): HTMLElem
   return document.createElement(tag);
 }
 
+export function controlsById(host: HTMLElement, prefix: string) {
+  return <T extends HTMLElement>(id: string) => host.querySelector<T>(`#${prefix}${id}`)!;
+}
+
 export interface SliderSpec {
   label: string;
   /** Fijos o leídos en cada `sync()` (la escala PW los reescala con la corrección angular). */
@@ -88,7 +92,7 @@ export function button(
 /** Estado de un conmutador (clase `on` y `aria-pressed`) sin tocar su rótulo ni su icono. */
 export function setPressed(b: HTMLButtonElement, on: boolean): void {
   b.classList.toggle('on', on);
-  b.setAttribute('aria-pressed', String(on));
+  b.ariaPressed = String(on);
 }
 
 export function row(parent: HTMLElement): HTMLElement {

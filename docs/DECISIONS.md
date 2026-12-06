@@ -13422,3 +13422,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Reservar más altura en vivo y en revisión. Con autoescala, estimar los extremos de ambos signos en la señal adquirida y ajustar la PRF alcanzable. Al reactivar el automatismo se reabre la escala renal inicial para detectar flujo plegado.
 **Consecuencias.** El sector cede altura en móvil y escritorio. La escala y la base tienen controles manuales independientes. La medición de estasis sigue usando la banda venosa.
 **Verificación.** Mismo plano hepatorrenal de s0028, puerta de 4 mm a 92,4 mm y mismo instante en apnea. El PW en vivo pasa de 79 a 187 px en escritorio y de 93 a 219 px en móvil. [Capturas del espectro](fidelity/evidence/s0028-pw-renal-doble.webp).
+
+## 524. El PW interlobar conserva el rango al salir del plano y contrasta las pausas antes de informar el RVSI
+
+**Contexto.** En s0028, perder transitoriamente la arteria reducía la escala de ±40 a ±20 cm/s. Al regresar, picos confirmados en una adquisición a escala amplia excedían el rango en 1,8 cm/s. Una puerta tangencial también convertía pérdidas venosas breves en estasis aparente.
+**Opciones.** Un rango fijo desaprovechaba la altura disponible. Promediar silencios de duración parecida aceptaba interrupciones en fases distintas.
+**Decisión.** Reducir automáticamente el rango solo con señal persistente en ambos sentidos. Para el RVSI sinusal, corroborar las pausas entre tres ciclos a la resolución de la STFT. En FA, cuantificar el latido índice y pedir corroboración en otro ciclo de la toma si hay una pausa.
+**Consecuencias.** Una puerta sobre la arteria muestra los latidos adquiridos. Una pausa dudosa deja el RVSI indeterminado. La corroboración es una precaución del estimador del simulador. [Adquisición y definición clínica del índice, figura 1](https://repub.eur.nl/pub/120371/Repub_120371_O-A.pdf#page=4).
+**Verificación.** Barrido sin guías de ida y vuelta en los casos moderado y severo, a igual sonda y reloj, con una segunda adquisición a ±45 cm/s. Control de salida de la vena durante 160 ms por latido. [Regreso de la arteria al plano](fidelity/evidence/s0028-pw-congestion-barrido.webp).

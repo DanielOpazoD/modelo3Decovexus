@@ -115,6 +115,17 @@ describe('RVSI automático sobre espectro y ECG adquiridos', () => {
     expect('fraction' in crossing && crossing.fraction).toBeCloseTo(0.08, 2);
   });
 
+  it('no promedia silencios de la misma duración cuando su fase cambia entre ciclos sinusales', () => {
+    const o = observed((p) => p < 0.3 || p > 0.55, 'monophasic');
+    const b = o.measuredBeats.at(-1)!;
+    const flowDetected = times.map((t, i) => {
+      if (t < b.tR || t >= b.tR + b.rr) return o.flowDetected[i];
+      const phase = (t - b.tR) / b.rr;
+      return phase < 0.05 || phase > 0.3;
+    });
+    expect(automaticRenalStasis({ ...o, flowDetected }, track, windowS, beats, false)).toEqual({ issue: 'trace' });
+  });
+
   it('deja indeterminada una pausa con pérdida de puerta, una escala irresoluble y la falta de flujo comprobable', () => {
     const paused = observed((p) => p > 0.3, 'monophasic');
     const first = beats[1];
@@ -144,6 +155,22 @@ describe('RVSI automático sobre espectro y ECG adquiridos', () => {
     expect(pass).toEqual({ fraction: 0, beats: 1, cycles: [{ beat: [index.tR, index.tR + index.rr], pauses: [] }] });
     const incomparable = beats.map((b, i) => ({ ...b, rr: b.rr * (i % 2 === 0 ? 0.8 : 1.2) }));
     expect(automaticRenalStasis(normal, track, windowS, incomparable, true)).toEqual({ issue: 'signal' });
+  });
+
+  it('en FA mide el latido índice y pide corroboración si solo en ese latido desaparece la banda', () => {
+    const paused = observed((p) => p < 0.3 || p > 0.55, 'biphasic');
+    const index = paused.measuredBeats.at(-1)!;
+    const single = times.map((t, i) => t < index.tR || t >= index.tR + index.rr || paused.flowDetected[i]);
+    expect(automaticRenalStasis({ ...paused, flowDetected: single }, track, windowS, beats, true)).toEqual({ issue: 'trace' });
+    // Una caída aislada que cruza la R deja dos fragmentos de una sola pérdida.
+    const crossesR = times.map((t, i) =>
+      t >= index.tR - 0.038 && t <= index.tR + 0.038 ? false : t >= index.tR ? true : paused.flowDetected[i],
+    );
+    expect(automaticRenalStasis({ ...paused, flowDetected: crossesR }, track, windowS, beats, true)).toEqual({ issue: 'trace' });
+    const measured = automaticRenalStasis(paused, track, windowS, beats, true);
+    if ('issue' in measured) throw new Error(measured.issue);
+    expect(measured.beats).toBe(1);
+    expect(measured.fraction).toBeCloseTo(0.25, 2);
   });
 
   it('lee la banda de la vena con una arteria de más energía y no usa la arteria si falta esa banda', () => {

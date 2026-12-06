@@ -133,6 +133,16 @@ function observedPauses(
   return longestFlow < windowS || uncertain > windowS || continuous !== (pauses.length === 0) ? null : pauses;
 }
 
+/** Corroboración de los extremos en fase R–R con la tolerancia temporal de la STFT. */
+function pausesRepeat(source: RenalStasisCycle, target: RenalStasisCycle, windowS: number): boolean {
+  const [a, b] = source.beat;
+  const [start, end] = target.beat;
+  const align = (t: number) => start + ((t - a) / (b - a)) * (end - start);
+  return source.pauses.every(([p, q]) =>
+    target.pauses.some(([u, v]) => Math.abs(u - align(p)) <= windowS && Math.abs(v - align(q)) <= windowS),
+  );
+}
+
 /** RVSI de la toma congelada. Tres ciclos en ritmo sinusal, o el último latido índice en FA. */
 export function automaticRenalStasis(
   observation: ObservedRenal,
@@ -166,5 +176,17 @@ export function automaticRenalStasis(
     total += pauses.reduce((duration, [a, b]) => duration + (b - a), 0) / rr;
     evidence.push({ beat, pauses });
   }
+  // En FA solo se cuantifica el latido índice. Otro latido con vena presente debe respaldar una pausa.
+  if (atrialFibrillation && total > 0) {
+    const index = evidence[0];
+    const corroborated = observation.measuredBeats.some(({ tR, rr }) => {
+      const beat = [tR, tR + rr] as const;
+      if (tR === index.beat[0] || !renalGatePresent(gate, ...beat, windowS)) return false;
+      const pauses = observedPauses(runs, beat, windowS, false);
+      return !!pauses?.length && pausesRepeat(index, { beat, pauses }, windowS);
+    });
+    if (!corroborated) return { issue: 'trace' };
+  }
+  if (count > 1 && evidence.some((a) => evidence.some((b) => a !== b && !pausesRepeat(a, b, windowS)))) return { issue: 'trace' };
   return { fraction: total / count, beats: count, cycles: evidence };
 }

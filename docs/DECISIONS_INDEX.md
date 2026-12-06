@@ -527,3 +527,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [521](DECISIONS.md#L13402) | La médula renal de s0028 se distingue de las columnas corticales al abanicar | vigente |
 | [522](DECISIONS.md#L13410) | Dos pares interlobares derechos siguen la corteza entre las pirámides de s0028 | vigente |
 | [523](DECISIONS.md#L13418) | El PW renal encuadra la arteria y la vena interlobares de la misma puerta | vigente |
+| [524](DECISIONS.md#L13426) | El PW interlobar conserva el rango al salir del plano y contrasta las pausas antes de informar el RVSI | vigente |

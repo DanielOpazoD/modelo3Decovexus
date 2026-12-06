@@ -85,3 +85,12 @@ it('la escala renal reserva el pico arterial aunque la banda venosa continua sea
   flash[0].powerDb.fill(-22, 118, 124);
   expect(renalScaleFactor(flash, prf, 20)).toBe(1);
 });
+
+it('conserva la escala renal si al abanicar queda una banda lenta aislada con ecos contralaterales breves', () => {
+  for (const polarity of [-1, 1]) {
+    const one = trace([polarity === 1 ? [0.04, 0.12] : [-0.12, -0.04]]);
+    const bin = polarity === 1 ? 49 : 76;
+    for (const c of one.slice(0, 6)) c.powerDb.fill(-30, bin, bin + 3);
+    expect(renalScaleFactor(one, prf, 20)).toBe(1);
+  }
+});

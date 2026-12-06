@@ -36,6 +36,7 @@ import {
   rvsiText,
   resultStatusText,
   velocityText,
+  unconfirmedVessel,
   type ContextFlag,
 } from './vexusText';
 
@@ -369,7 +370,7 @@ export class MeasureTab {
     p.appendChild(this.#captureCard);
     this.#liveEl = element('div');
     this.#liveEl.className = 'sr-only';
-    this.#liveEl.setAttribute('aria-live', 'polite');
+    this.#liveEl.ariaLive = 'polite';
     p.appendChild(this.#liveEl);
     this.#measureBody = element('div');
     p.appendChild(this.#measureBody);
@@ -592,11 +593,7 @@ export class MeasureTab {
   }
 
   pwQuality(quality: MeasurementQuality): string {
-    if (
-      this.#blind &&
-      !this.#ctx.store.get().debug &&
-      (quality.issue === 'wrong-vessel' || quality.issue === 'renal-identity' || quality.renalArterialDominance)
-    )
+    if (this.#blind && !this.#ctx.store.get().debug && unconfirmedVessel(quality))
       return 'La muestra no es adecuada. Recoloca la puerta y repite.';
     return this.#observations?.qualityText(quality) ?? 'No se pudo verificar la calidad de la toma.';
   }
