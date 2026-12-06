@@ -1,4 +1,4 @@
-import { controlsById } from '../controls';
+import { controlsById, syncText } from '../controls';
 import { dopplerScaleBounds, dopplerScaleCommand } from '../../app/dopplerScale';
 import type { EquipmentCommand } from '../../app/equipment';
 import { renalScaleFactor } from '../../doppler/autoBaseline';
@@ -217,12 +217,10 @@ export class SpectralConsole {
     const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
     if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end, n);
     const live = !st.frozen && n ? this.#liveMessage : null;
-    const placement = live?.[0] ?? 'Coloca la puerta en la imagen.';
-    if (this.#placement.textContent !== placement) this.#placement.textContent = placement;
+    syncText(this.#placement, live?.[0] ?? 'Coloca la puerta en la imagen.');
     if (!pw.enabled && this.#expand.ariaPressed === 'true') this.#expand.ariaPressed = 'false';
     this.#placement.hidden = this.#expand.hidden = st.frozen;
-    const progress = acquiredBeatsText(n);
-    if (this.#progress.textContent !== progress) this.#progress.textContent = progress;
+    syncText(this.#progress, acquiredBeatsText(n));
     this.#progress.hidden = !!(this.#draft || this.#saved || live?.[1]);
     this.#target.disabled = this.#capture.hidden = !!this.#draft || this.#saved;
     this.#capture.disabled = !pw.enabled || !this.#target.value || n === 0;
@@ -233,7 +231,7 @@ export class SpectralConsole {
     this.#manual.hidden = st.frozen ? !(this.#draft?.beats.length || this.#span) : true;
     this.#manual.ariaExpanded = String(!!this.#editor?.visible);
     const message = [this.#message, this.#editorFailure].filter(Boolean).join(' · ');
-    if (this.#status.textContent !== message) this.#status.textContent = message;
+    syncText(this.#status, message);
     this.#status.hidden = !message;
     this.#rvsiDetail.hidden = !this.#rvsi || !st.frozen;
     const expanded = st.frozen && this.#rvsiOpen;

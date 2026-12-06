@@ -15,7 +15,7 @@ import type { SpectralInterval } from '../../doppler/renalStasis';
 import { captureOverlay, type CaptureOverlay, type PwReplay } from '../captureOverlay';
 import { portalBeatSummary } from '../portalBeatSummary';
 import { classifyModifiedVexus, classifyVexusC, type Territory, type VexusContext, type VexusResult } from '../../vexus/classification';
-import { button, element, note, row } from '../controls';
+import { button, element, note, row, syncText } from '../controls';
 import type { PanelContext } from './context';
 import type { CineArchive } from '../../ultrasound/renderer';
 import type { Simulator, EquipmentSettings } from '../../app/simulator';
@@ -370,7 +370,7 @@ export class MeasureTab {
     p.appendChild(this.#captureCard);
     this.#liveEl = element('div');
     this.#liveEl.className = 'sr-only';
-    this.#liveEl.ariaLive = 'polite';
+    this.#liveEl.setAttribute('aria-live', 'polite');
     p.appendChild(this.#liveEl);
     this.#measureBody = element('div');
     p.appendChild(this.#measureBody);
@@ -814,7 +814,7 @@ export class MeasureTab {
     const summary = this.awaitingReview
       ? `${n} medidas guardadas. La interpretación está disponible al revisar el intento.`
       : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
-    if (this.#liveEl.textContent !== summary) this.#liveEl.textContent = summary;
+    syncText(this.#liveEl, summary);
     this.#ctx.sync();
   }
 }
