@@ -15,7 +15,7 @@ import type { SpectralInterval } from '../../doppler/renalStasis';
 import { captureOverlay, type CaptureOverlay, type PwReplay } from '../captureOverlay';
 import { portalBeatSummary } from '../portalBeatSummary';
 import { classifyModifiedVexus, classifyVexusC, type Territory, type VexusContext, type VexusResult } from '../../vexus/classification';
-import { button, element, note, row } from '../controls';
+import { button, element, note, row, syncText } from '../controls';
 import type { PanelContext } from './context';
 import type { CineArchive } from '../../ultrasound/renderer';
 import type { Simulator, EquipmentSettings } from '../../app/simulator';
@@ -36,6 +36,7 @@ import {
   rvsiText,
   resultStatusText,
   velocityText,
+  unconfirmedVessel,
   type ContextFlag,
 } from './vexusText';
 
@@ -592,11 +593,7 @@ export class MeasureTab {
   }
 
   pwQuality(quality: MeasurementQuality): string {
-    if (
-      this.#blind &&
-      !this.#ctx.store.get().debug &&
-      (quality.issue === 'wrong-vessel' || quality.issue === 'renal-identity' || quality.renalArterialDominance)
-    )
+    if (this.#blind && !this.#ctx.store.get().debug && unconfirmedVessel(quality))
       return 'La muestra no es adecuada. Recoloca la puerta y repite.';
     return this.#observations?.qualityText(quality) ?? 'No se pudo verificar la calidad de la toma.';
   }
@@ -817,7 +814,7 @@ export class MeasureTab {
     const summary = this.awaitingReview
       ? `${n} medidas guardadas. La interpretación está disponible al revisar el intento.`
       : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
-    if (this.#liveEl.textContent !== summary) this.#liveEl.textContent = summary;
+    syncText(this.#liveEl, summary);
     this.#ctx.sync();
   }
 }

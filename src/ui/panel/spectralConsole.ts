@@ -1,3 +1,4 @@
+import { controlsById, syncText } from '../controls';
 import { dopplerScaleBounds, dopplerScaleCommand } from '../../app/dopplerScale';
 import type { EquipmentCommand } from '../../app/equipment';
 import { renalScaleFactor } from '../../doppler/autoBaseline';
@@ -5,13 +6,22 @@ import { errorLog } from '../../app/errorLog';
 import type { Simulator } from '../../app/simulator';
 import type { StartPoint } from '../../app/startPoints';
 import type { Store } from '../../app/store';
+import type { MeasurementQuality } from '../../doppler/measureQuality';
 import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { AutomaticRenalStasis, RenalStasisCycle, SpectralInterval } from '../../doppler/renalStasis';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
-import { portalPulsatilityText, rvsiPercentText, rvsiText, velocityText } from './vexusText';
+import { portalPulsatilityText, rvsiPercentText, rvsiText, unconfirmedVessel, velocityText } from './vexusText';
 import type { MeasureTab, PreparedPw } from './measureTab';
 import type { CaliperLayer } from '../spectralCalipers';
 import type { SpectralEditor } from './spectralEditor';
+
+function acquiredBeatsText(count: number): string {
+  return `${count} de ${CAPTURE_BEATS} latidos adquiridos`;
+}
+
+function usableBeatsText(q: MeasurementQuality): string {
+  return `${q.validBeats} de ${q.beats} latidos utilizables`;
+}
 
 /** Captura contextual. El protocolo de la consola derecha y esta vista comparten el mismo medidor. */
 export class SpectralConsole {
@@ -51,18 +61,19 @@ export class SpectralConsole {
     private readonly redraw: () => void,
     private readonly createEditor: () => Promise<SpectralEditor>,
   ) {
-    this.#target = host.querySelector('#pw-target')!;
-    this.#progress = host.querySelector('#pw-progress')!;
-    this.#placement = host.querySelector('#pw-placement')!;
-    this.#capture = host.querySelector('#pw-freeze-measure')!;
-    this.#expand = host.querySelector('#pw-spectrum-size')!;
-    this.#save = host.querySelector('#pw-save')!;
-    this.#repeat = host.querySelector('#pw-repeat')!;
-    this.#review = host.querySelector('#pw-review')!;
-    this.#manual = host.querySelector('#pw-manual-toggle')!;
-    this.#status = host.querySelector('#pw-review-status')!;
-    this.#rvsiDetail = host.querySelector('#pw-rvsi-detail')!;
-    this.#rvsiSpan = host.querySelector('#pw-rvsi-span')!;
+    const find = controlsById(host, 'pw-');
+    this.#target = find('target');
+    this.#progress = find('progress');
+    this.#placement = find('placement');
+    this.#capture = find('freeze-measure');
+    this.#expand = find('spectrum-size');
+    this.#save = find('save');
+    this.#repeat = find('repeat');
+    this.#review = find('review');
+    this.#manual = find('manual-toggle');
+    this.#status = find('review-status');
+    this.#rvsiDetail = find('rvsi-detail');
+    this.#rvsiSpan = find('rvsi-span');
     this.#rvsiDetail.onclick = () => {
       this.#rvsiOpen = !this.#rvsiOpen;
       if (this.#rvsiOpen) this.#editor?.reset();
@@ -75,7 +86,7 @@ export class SpectralConsole {
     };
     this.#capture.onclick = () => this.#inspect();
     this.#expand.onclick = () => {
-      this.#expand.setAttribute('aria-pressed', String(this.#expand.getAttribute('aria-pressed') !== 'true'));
+      this.#expand.ariaPressed = String(this.#expand.ariaPressed !== 'true');
       this.redraw();
     };
     this.#manual.onclick = () => void this.#toggleEditor();
@@ -83,7 +94,7 @@ export class SpectralConsole {
     this.#repeat.onclick = () => {
       this.#clear();
       this.#after = this.sim().physiology.clock.t;
-      this.#expand.setAttribute('aria-pressed', 'false');
+      this.#expand.ariaPressed = 'false';
       this.store.set({ frozen: false });
       this.redraw();
       this.#target.focus();
@@ -159,7 +170,7 @@ export class SpectralConsole {
     const observed = this.measurements.observePw(kind, this.#after, end);
     if (typeof observed === 'string') return;
     const { quality } = observed.observation;
-    if (quality.issue === 'wrong-vessel' || quality.issue === 'renal-identity' || quality.renalArterialDominance) {
+    if (unconfirmedVessel(quality)) {
       this.#liveMessage = ['Revisa la puerta y la señal', false];
       return;
     }
@@ -173,7 +184,7 @@ export class SpectralConsole {
             : quality.issue === 'intermittent' || quality.issue === 'inconsistent'
               ? 'Señal variable · '
               : '';
-    this.#liveMessage = [`${hint}${quality.validBeats} de ${quality.beats} latidos utilizables`, true];
+    this.#liveMessage = [hint + usableBeatsText(quality), true];
   }
 
   sync(): void {
@@ -206,28 +217,25 @@ export class SpectralConsole {
     const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
     if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end, n);
     const live = !st.frozen && n ? this.#liveMessage : null;
-    const placement = live?.[0] ?? 'Coloca la puerta en la imagen.';
-    if (this.#placement.textContent !== placement) this.#placement.textContent = placement;
-    if (!pw.enabled && this.#expand.getAttribute('aria-pressed') === 'true') this.#expand.setAttribute('aria-pressed', 'false');
+    syncText(this.#placement, live?.[0] ?? 'Coloca la puerta en la imagen.');
+    if (!pw.enabled && this.#expand.ariaPressed === 'true') this.#expand.ariaPressed = 'false';
     this.#placement.hidden = this.#expand.hidden = st.frozen;
-    const progress = `${n} de ${CAPTURE_BEATS} latidos adquiridos`;
-    if (this.#progress.textContent !== progress) this.#progress.textContent = progress;
+    syncText(this.#progress, acquiredBeatsText(n));
     this.#progress.hidden = !!(this.#draft || this.#saved || live?.[1]);
-    this.#capture.hidden = !!this.#draft || this.#saved;
+    this.#target.disabled = this.#capture.hidden = !!this.#draft || this.#saved;
     this.#capture.disabled = !pw.enabled || !this.#target.value || n === 0;
     this.#capture.textContent = st.frozen ? 'Medir espectro' : 'Congelar y medir';
-    this.#target.disabled = !!this.#draft || this.#saved;
     this.#save.hidden = !this.#draft || this.#draft.observation.quality.issue !== null;
     this.#repeat.hidden = !this.#draft && !this.#saved && !this.#message;
     this.#review.hidden = !this.#saved || !this.measurements.awaitingReview;
     this.#manual.hidden = st.frozen ? !(this.#draft?.beats.length || this.#span) : true;
-    this.#manual.setAttribute('aria-expanded', String(!!this.#editor?.visible));
+    this.#manual.ariaExpanded = String(!!this.#editor?.visible);
     const message = [this.#message, this.#editorFailure].filter(Boolean).join(' · ');
-    if (this.#status.textContent !== message) this.#status.textContent = message;
+    syncText(this.#status, message);
     this.#status.hidden = !message;
     this.#rvsiDetail.hidden = !this.#rvsi || !st.frozen;
     const expanded = st.frozen && this.#rvsiOpen;
-    this.#rvsiDetail.setAttribute('aria-expanded', String(expanded));
+    this.#rvsiDetail.ariaExpanded = String(expanded);
     this.#rvsiSpan.hidden = !expanded;
     this.#status.toggleAttribute(
       'data-rejected',
@@ -268,7 +276,7 @@ export class SpectralConsole {
     else {
       this.#draft = draft;
       const m = draft.observation;
-      const beats = `${m.quality.validBeats} de ${m.quality.beats} latidos utilizables`;
+      const beats = unconfirmedVessel(m.quality) ? acquiredBeatsText(m.quality.beats) : usableBeatsText(m.quality);
       const value =
         m.kind === 'portal'
           ? `Pulsatilidad ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}`

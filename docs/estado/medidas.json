@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "date": "2026-12-05",
- "main": "c53b1ef",
+ "date": "2026-12-06",
+ "main": "339a333",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 287027
+   "actual": 286716
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -233,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 4506
+   "actual": 4939
   },
   {
    "what": "`retroperitoneum.js`",
@@ -289,7 +289,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 6917
+   "actual": 6797
   },
   {
    "what": "`startPoints.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 48001
+   "actual": 48002
   },
   {
    "what": "`testHooks.js`",
@@ -345,7 +345,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68635
+   "actual": 68637
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097438
+   "actual": 1097443
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1179285
+   "actual": 1179290
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

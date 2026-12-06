@@ -5,6 +5,7 @@ function bandEdges(columns: readonly SpectralColumn[], prfHz: number, wallHz: nu
   const floors = captureNoiseFloorsDb(columns);
   const positive: number[] = [];
   const negative: number[] = [];
+  let both = 0;
   for (const [i, { powerDb }] of columns.entries()) {
     const n = powerDb.length;
     const low = Math.max(2 / n, (1.6 * wallHz) / prfHz);
@@ -20,12 +21,13 @@ function bandEdges(columns: readonly SpectralColumn[], prfHz: number, wallHz: nu
       if (f > 0) above = f;
       else below = Math.max(below, -f);
     }
+    if (above > 0 && below > 0) both++;
     positive.push(above);
     negative.push(below);
   }
   // La segunda columna más extrema evita perseguir un destello o un bin aislado.
   const estimate = (side: number[]) => side.sort((a, b) => b - a)[1] ?? 0;
-  return [estimate(positive), estimate(negative)] as const;
+  return { hi: estimate(positive), lo: estimate(negative), both };
 }
 
 /** En el riñón se encuadran también los picos de la arteria acompañante, en cualquiera de los sentidos. */
@@ -33,13 +35,15 @@ export function renalScaleFactor(columns: readonly SpectralColumn[], prfHz: numb
   const stride = Math.max(1, Math.ceil(columns.length / 64));
   const sample = columns.filter((_, i) => i % stride === 0);
   if (sample.length < 2) return 1;
-  const peak = Math.max(...bandEdges(sample, prfHz, wallHz));
+  const { hi, lo, both } = bandEdges(sample, prfHz, wallHz);
+  const peak = Math.max(hi, lo);
   if (peak >= 0.44) return 1.6;
-  return peak > 0 && peak < 0.18 ? Math.max(0.5, peak / 0.34) : 1;
+  // Una sola banda al salir del plano no establece el rango necesario para recuperar la otra.
+  return both >= sample.length / 4 && peak < 0.18 ? Math.max(0.5, peak / 0.34) : 1;
 }
 
 function suggestedBaseline(columns: readonly SpectralColumn[], prfHz: number, wallHz: number): number {
-  const [hi, lo] = bandEdges(columns, prfHz, wallHz);
+  const { hi, lo } = bandEdges(columns, prfHz, wallHz);
   // Al llegar a Nyquist se conserva la base central para que se vea un posible plegado.
   if (hi > 0.44 || lo > 0.44) return 0;
   const middle = (hi - lo) / 2;

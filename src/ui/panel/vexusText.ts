@@ -1,3 +1,4 @@
+import type { MeasurementQuality } from '../../doppler/measureQuality';
 import {
   IVC_NEAR_THRESHOLD_MM,
   IVC_THRESHOLD_MM,
@@ -10,6 +11,10 @@ import {
   type VexusContext,
   type VexusResult,
 } from '../../vexus/classification';
+
+export function unconfirmedVessel(q: MeasurementQuality): boolean {
+  return q.issue === 'wrong-vessel' || q.issue === 'renal-identity' || q.renalArterialDominance === true;
+}
 
 /** Textos en español de los patrones y estados del clasificador (única fuente para consola y docente). */
 export function statusText(s: VexusResult['status']): string {

@@ -550,7 +550,7 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   Con el filtro de pared muy alto (300 Hz) un valle justo por encima del corte cuenta como línea de
   base y el patrón pasa a bifásico. Los casos actuales no tienen pausas de 10–40 ms.
   Para el RVSI automático, una pausa debe abarcar una ventana de análisis y estar acompañada de flujo venoso resoluble.
-  El índice queda indeterminado si la vena sale de la puerta o la evidencia de continuidad cambia entre latidos (512).
+  El índice queda indeterminado si la vena sale de la puerta o las pausas carecen de corroboración entre latidos. En FA se mide un único latido índice. El requisito técnico de corroboración puede dejar indeterminada una pausa verdadera aislada (512, 524).
 - **En tríplex la PRF del PW no se reparte con la imagen** (`triplex-prf-not-shared`): la imagen
   (B + color) pierde la fracción del tiempo que se lleva el PW intercalado (decisión 66), pero la
   escala del PW sigue siendo la del dúplex; algunos equipos limitan la PRF del PW en tríplex

@@ -301,6 +301,7 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   await acquired(page);
   await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
   await expect(tools.locator('#pw-review-status')).toHaveText(/La muestra no es adecuada\. Recoloca la puerta y repite/);
+  await expect(tools.locator('#pw-review-status')).toContainText('4 de 4 latidos adquiridos');
   await expect(tools.getByRole('button', { name: 'Guardar', exact: true })).toBeHidden();
   await expect(tools.getByRole('button', { name: 'Repetir toma', exact: true })).toBeFocused();
   expect(errors).toEqual([]);

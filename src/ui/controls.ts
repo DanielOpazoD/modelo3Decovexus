@@ -3,6 +3,14 @@ export function element<K extends keyof HTMLElementTagNameMap>(tag: K): HTMLElem
   return document.createElement(tag);
 }
 
+export function controlsById(host: HTMLElement, prefix: string) {
+  return <T extends HTMLElement>(id: string) => host.querySelector<T>(`#${prefix}${id}`)!;
+}
+
+export function syncText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
 export interface SliderSpec {
   label: string;
   /** Fijos o leídos en cada `sync()` (la escala PW los reescala con la corrección angular). */
