@@ -98,7 +98,7 @@ uniform float uElevSigma0;  // σ elevacional en el foco de la lente (mm)
 uniform float uElevFocus;   // mm
 uniform float uElevHarmonic; // 1: armónica (decisión 77)
 float elevSigma(float r) {
-  float zr = ${glslFloat(ELEV_RAYLEIGH_MM)};
+  float zr = 45.0;
   float x = (r - uElevFocus) / zr;
   float s = uElevSigma0 * sqrt(1.0 + x * x);
   if (uElevHarmonic < 0.5) return s;

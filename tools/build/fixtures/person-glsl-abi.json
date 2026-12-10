@@ -697,7 +697,9 @@
     ["crossZ", "_ez"],
     ["innerSpan", "_ei"],
     ["outerSpan", "_eo"],
-    ["rest", "_er"]
+    ["rest", "_er"],
+    ["COLOR_SAMPLES", "_ccs"],
+    ["latSigma", "_cls"]
   ],
   "afterDot": [
     "COMP_NODES",
@@ -1033,6 +1035,8 @@
     ["uVisLat", "_u6o"],
     ["uVisSlope", "_u6p"],
     ["uWall", "_u6q"],
-    ["uWallHz", "_u6r"]
+    ["uWallHz", "_u6r"],
+    ["uDopplerFocus", "_u6s"],
+    ["uDopplerRx", "_u6t"]
   ]
 }
