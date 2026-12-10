@@ -394,7 +394,7 @@ const S0028_HINTS: Partial<Record<StartPoint['id'], string>> = {
   subcostal:
     'Oblicua subcostal derecha. Marcador hacia la izquierda del paciente, al xifoides. Al final de la espiración, sigue la suprahepática media hasta la cava y coloca la puerta 1–2 cm antes de la unión.',
   renal:
-    'Riñón derecho en eje largo, coronal desde la línea axilar media. Distingue vena y arteria interlobares. Color ±15 cm/s; PW ±40 cm/s. Ajusta a la señal.',
+    'Riñón derecho en eje largo, coronal desde la línea axilar media. Sigue el par en Color y centra la puerta PW entre arteria y vena.',
 };
 const S0028_POINTS: readonly StartPoint[] = ABDOMINAL_POINTS.map((sp) => ({
   ...sp,

@@ -530,3 +530,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [524](DECISIONS.md#L13426) | El PW interlobar conserva el rango al salir del plano y contrasta las pausas antes de informar el RVSI | vigente |
 | [525](DECISIONS.md#L13434) | El volumen de Color sigue el foco lateral y la profundidad de la lente | vigente |
 | [526](DECISIONS.md#L13442) | La consola renal explica cuándo la puerta perdió la vena | vigente |
+| [527](DECISIONS.md#L13450) | El Color renal de s0028 conserva la escala al abrir PW sobre el par interlobar | vigente |
+| [528](DECISIONS.md#L13458) | El espectro se amplía al congelar aunque la GPU esté ocupada | vigente |

@@ -218,7 +218,10 @@ export class SpectralConsole {
     const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
     if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end, n);
     const live = !st.frozen && n ? this.#liveMessage : null;
-    syncText(this.#placement, live?.[0] ?? 'Coloca la puerta en la imagen.');
+    syncText(
+      this.#placement,
+      live?.[0] ?? (this.#target.value === 'renal' ? 'Centra la puerta sobre el par arteria-vena.' : 'Coloca la puerta en la imagen.'),
+    );
     if (!pw.enabled && this.#expand.ariaPressed === 'true') this.#expand.ariaPressed = 'false';
     this.#placement.hidden = this.#expand.hidden = st.frozen;
     syncText(this.#progress, acquiredBeatsText(n));

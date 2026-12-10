@@ -80,7 +80,7 @@ export function windowPreset(
     },
   ];
   if (territory === 'portal') commands.push(...portalPreset(reference, f0Hz, atlas, id === 'portalTrunk', id === 'portalSubcostal'));
-  if (territory === 'renal') commands.push(...renalPreset(f0Hz, atlas));
+  if (territory === 'renal') commands.push(...renalPreset(f0Hz, atlas, s0028));
   if (s0028) commands.push({ type: 'bmode', patch: { depthMm, focusMm } });
   return commands;
 }

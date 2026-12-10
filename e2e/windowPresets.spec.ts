@@ -8,6 +8,14 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('190');
+  const acquiredScales = () =>
+    page.evaluate(() => {
+      const s = window.__vexusTest!.sim();
+      return {
+        color: s.color.enabled ? (s.color.prfHz * 1540000) / (4 * s.transducer.f0Doppler * 10) : null,
+        pw: s.pw.enabled ? s.pwNyquistCms() : null,
+      };
+    });
   for (const caseId of ['normal-adult', 'severe-congestion']) {
     await page.selectOption('#case-select', caseId);
     await page.locator('[data-window="renal"]').click();
@@ -17,7 +25,7 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
       return { bmode: s.bmode, color: s.equipment.color, pw: s.equipment.pw, f0: s.transducer.f0Doppler };
     });
     expect(settings.bmode).toMatchObject({ depthMm: 170, focusMm: 90 });
-    expect((settings.color.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(15);
+    expect((settings.color.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(20);
     expect((settings.pw.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(40);
     expect(settings.pw.baselineAuto).toBe(true);
     await page
@@ -25,8 +33,17 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
       .first()
       .click();
     await page.evaluate(() => window.__vexusTest!.advance(30));
+    if (caseId === 'severe-congestion') {
+      await page.locator('#mode-color').click();
+      const colorOnly = await acquiredScales();
+      expect(colorOnly.color).toBeCloseTo(20);
+      expect(colorOnly.pw).toBeNull();
+    }
     await page.locator('#mode-pw').click();
-    if (caseId === 'severe-congestion') await page.locator('#mode-color').click();
+    const active = await acquiredScales();
+    expect(active.pw).toBeCloseTo(40);
+    if (caseId === 'severe-congestion') expect(active.color).toBeCloseTo(20);
+    else expect(active.color).toBeNull();
     expect(await page.evaluate(() => window.__vexusTest!.placeGate(['interlobarVein1', 'interlobarVein2', 'interlobarVein3']))).toBe(true);
     await page.evaluate(() => {
       window.__vexusTest!.advance(8);

@@ -94,14 +94,16 @@ describe('Documentación', () => {
         .split('\n')
         .find((l) => l.startsWith(start)) ?? '';
     const n = (x = NaN) => String(x).replace('.', ',');
-    const renal = renalPreset(f0, true);
-    for (const [label, p] of [
-      ['Color', color(renal)],
-      ['PW', pw(renal)],
-    ] as const)
-      expect(line('Renal (')).toContain(
-        `${label} ±${Math.round(nyquistVelocityCms(p.prfHz ?? NaN, f0))} cm/s (filtro ${p.wallFilterHz} Hz)`,
-      );
+    for (const s0028 of [false, true]) {
+      const renal = renalPreset(f0, true, s0028);
+      for (const [label, p] of [
+        ['Color', color(renal)],
+        ['PW', pw(renal)],
+      ] as const)
+        expect(line('Renal (')).toContain(
+          `${label} ±${Math.round(nyquistVelocityCms(p.prfHz ?? NaN, f0))} cm/s (filtro ${p.wallFilterHz} Hz)`,
+        );
+    }
     const box = color(portalPreset(false, f0, true));
     expect(line('Porta intrahepática:')).toContain(`caja ${n(box.r0)}–${n(box.r1)} mm y ±${n(box.theta1)} rad en atlas`);
   });
