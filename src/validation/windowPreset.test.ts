@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { AcquisitionEquipment } from '../app/acquisitionEquipment';
+import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { windowPreset } from '../app/windowPreset';
 import { START_POINTS } from '../app/startPoints';
 import { reduceEquipment } from '../app/equipment';
@@ -53,8 +55,8 @@ it.each([
     expect(changed.pw.baselineAuto).toBe(false);
     expect(changed.pw.baselineShift).toBe(manual.baselineShift);
     expect(changed.pw.prfHz).toBe(manual.prfHz);
-    if (sp.id === 'renal' || sp.id === 'hepatorenal') {
-      expect(nyquistVelocityCms(fresh.color.prfHz, CONVEX_C35.f0Doppler)).toBeCloseTo(15);
+    if (['renal', 'hepatorenal', 'splenorenal'].includes(sp.id)) {
+      expect(nyquistVelocityCms(fresh.color.prfHz, CONVEX_C35.f0Doppler)).toBeCloseTo(s0028 ? 20 : 15);
       expect(nyquistVelocityCms(fresh.pw.prfHz, CONVEX_C35.f0Doppler)).toBeCloseTo(40);
     }
   }
@@ -72,4 +74,20 @@ it.each([
     defaultEquipment(),
   );
   expect(equipment.bmode).toMatchObject({ depthMm, focusMm });
+});
+
+it.each(['renal', 'hepatorenal', 'splenorenal'] as const)('en %s de s0028 abrir PW conserva la escala Color del par interlobar', (id) => {
+  const profile = CONVEX_C35_PROFILE;
+  const tr = profile.geometry;
+  const settings = windowPreset(id, tr.f0Doppler, true, true, true).reduce((e, cmd) => reduceEquipment(e, cmd, ctx), defaultEquipment());
+  const cache = new AcquisitionEquipment();
+  const scales = [false, true].map((pwEnabled) => {
+    const enabled = { ...settings, color: { ...settings.color, enabled: true }, pw: { ...settings.pw, enabled: pwEnabled } };
+    const { color, pw } = cache.get(enabled, tr.lines, profile.colorLineSpacingRad, ctx.cMmS);
+    expect(nyquistVelocityCms(pw.prfHz, tr.f0Doppler)).toBeCloseTo(40);
+    expect(pw.gateMm).toBe(4);
+    return nyquistVelocityCms(color.prfHz, tr.f0Doppler);
+  });
+  expect(scales[1]).toBeCloseTo(scales[0]);
+  expect(scales[1]).toBeCloseTo(20);
 });

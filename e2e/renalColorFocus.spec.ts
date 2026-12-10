@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { captureNoiseFloorsDb, columnBandEnvelopes } from '../src/doppler/spectral';
+import { COLOR_DISPLAY_THRESHOLD } from '../src/ultrasound/renderer';
 import { bootWithoutErrors, budget } from './support';
 
 test('el foco electrónico cambia el volumen de Color en el par interlobar de s0028', async ({ page }) => {
@@ -29,5 +31,65 @@ test('el foco electrónico cambia el volumen de Color en el par interlobar de s0
   expect(result.occupied).toBeGreaterThan(0);
   expect(result.changed).toBeGreaterThan(0);
   expect(result.restored).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('en el par interlobar una sola puerta recoge las dos bandas que localiza el Color', async ({ page }) => {
+  budget(180_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  await page.selectOption('#case-select', 'normal-adult');
+  await page.locator('[data-window="hepatorenal"]').click();
+  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).first().click();
+  await page.locator('#mode-color').click();
+  await page.locator('#mode-pw').click();
+  const result = await page.evaluate((threshold) => {
+    const h = window.__vexusTest!,
+      s = h.sim();
+    h.setPose({ phi: 3.31368, z: -107.547, lift: 0, yaw: -0.48515, rock: -0.31897, tilt: -0.214226 });
+    // En este corte de la columna, el centro arterial está a 70,4 mm y el venoso a 73,6 mm.
+    h.placeGateAt(0.142, 72);
+    h.advance(2);
+    let pairedFrames = 0;
+    for (let i = 0; i < 12; i++) {
+      h.advance(0.1);
+      s.render({ forceColor: true });
+      const { width, height, data } = s.renderer.readColorField();
+      const box = s.color;
+      const x = Math.floor(((s.pw.theta - box.theta0) * width) / (box.theta1 - box.theta0));
+      const seen = (depth: number, sign: number) => {
+        const y = Math.floor(((depth - box.r0) * height) / (box.r1 - box.r0));
+        for (let j = y - 1; j <= y + 1; j++)
+          for (let k = x - 1; k <= x + 1; k++) {
+            const p = 4 * (j * width + k);
+            if (data[p + 2] > 0 && data[p + 1] > threshold && sign * data[p] > 0) return true;
+          }
+        return false;
+      };
+      if (seen(70.4, 1) && seen(73.6, -1)) pairedFrames++;
+    }
+    const recent = () => s.spectral.columns.filter((c) => c.t > s.sample.t - 0.8).map((c) => ({ ...c, powerDb: Array.from(c.powerDb) }));
+    const paired = recent(),
+      composition = s.sampleVolume.lastComposition.vessels;
+    h.placeGateAt(0, 45);
+    h.advance(2);
+    return { pairedFrames, paired, tissue: recent(), composition, outside: s.sampleVolume.lastComposition.bloodFraction };
+  }, COLOR_DISPLAY_THRESHOLD);
+  const pairedFraction = (rows: typeof result.paired) => {
+    const cols = rows.map((c) => ({ ...c, powerDb: Float32Array.from(c.powerDb) }));
+    expect(cols.length).toBeGreaterThan(20);
+    const floors = captureNoiseFloorsDb(cols);
+    return (
+      cols.filter((c, i) => {
+        const bands = columnBandEnvelopes(c, c.powerDb.length, floors[i]);
+        return Math.min(bands.posHz, bands.negHz) > (2 * c.prfHz) / c.powerDb.length;
+      }).length / cols.length
+    );
+  };
+  expect(result.pairedFrames).toBeGreaterThan(0);
+  expect(result.composition.interlobarArtery2).toBeGreaterThan(0.1);
+  expect(result.composition.interlobarVein2).toBeGreaterThan(0.1);
+  expect(pairedFraction(result.paired)).toBeGreaterThan(0.5);
+  expect(result.outside).toBe(0);
+  expect(pairedFraction(result.tissue)).toBeLessThan(0.1);
   expect(errors).toEqual([]);
 });
