@@ -650,8 +650,12 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         setPressed(freezeBtn, st.frozen);
         freezeBtn.querySelector('span')!.textContent = st.frozen ? 'Reanudar' : 'Congelar';
         freezeBtn.title = st.frozen ? 'Reanudar la exploración (Espacio)' : 'Congelar la imagen (Espacio)';
+        // Hasta presentar el cine, conservar el aspecto adquirido de B y su anotación en el espacio disponible.
+        glCanvas.style.height = overlay.style.height = 'auto';
+        sectorWrap.style.overflow = 'clip';
         freezeLayoutPending = true;
-        showDopplerChange(dopplerChange.textContent ?? '');
+        app.classList.toggle('frozen', st.frozen);
+        showDopplerChange('');
         liveChip.textContent = st.frozen ? 'FREEZE' : 'LIVE';
         liveChip.className = `chip ${st.frozen ? 'freeze' : 'live'}`;
       }
@@ -671,7 +675,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         }
       }
       if (st.debug !== prev.debug) applyTeacherMode(st.debug);
-      if (!freezeLayoutPending) spectralConsole.sync();
+      spectralConsole.sync();
+      if (st.frozen !== prev.frozen) drawTraces(sim(), false);
     });
 
     // --- Tamaño de lienzos -------------------------------------------------------
@@ -829,12 +834,10 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     function frame(now: number, dt: number): boolean {
       if (loopFrames === 0) markStartup('frame:begin');
       const s = sim();
-      // Redimensionar la consola y los lienzos en el mismo cuadro evita estirar la imagen y su leyenda al congelar.
+      // El espectro ya está a su tamaño. Reencuadrar B y su anotación juntos cuando la GPU admite presentar.
       if (freezeLayoutPending) {
         freezeLayoutPending = false;
-        app.classList.toggle('frozen', s.frozen);
-        showDopplerChange('');
-        spectralConsole.sync();
+        glCanvas.style.height = overlay.style.height = sectorWrap.style.overflow = '';
       }
       fitCanvases();
       if (loopFrames === 0) markStartup('advance:begin');

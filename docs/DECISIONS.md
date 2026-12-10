@@ -13454,3 +13454,11 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Las tres ventanas renales de s0028 abren con Color a ±20 cm/s y PW a ±40 cm/s. La puerta inicial mide 4 mm y la indicación pide centrarla sobre el par. El operador ajusta ambos modos.
 **Consecuencias.** La PRF de Color cabe entre los pulsos de PW. Se conservan la geometría, la ganancia y el filtro de pared. Un pico que supera Nyquist aún produce aliasing.
 **Verificación.** [Mismo cuadro y puerta](fidelity/evidence/s0028-par-interlobar-color-pw.webp), abanico de ida y vuelta de 1,5° en apnea espiratoria. Ambos sentidos visibles sobre la sangre de cada vaso en 6 → 18 de 25 cuadros hepatorrenales normales, 10 → 18 graves y 16 → 21 en el plano renal normal. Fuera del par, la puerta en tejido dio cero latidos utilizables.
+
+## 528. El espectro se amplía al congelar aunque la GPU esté ocupada
+
+**Contexto.** La toma portal congelada ya mostraba el resultado mientras la curva seguía en una franja de 79 px. El cambio de tamaño esperaba al cuadro de la GPU.
+**Opciones.** El ECG, el espectro y su escala se pueden presentar en CPU con las muestras ya adquiridas.
+**Decisión.** Al congelar o reanudar, la consola redibuja las trazas en el mismo gesto. El sector y su anotación conservan la proporción de su cuadro hasta que la GPU puede reencuadrarlos juntos.
+**Consecuencias.** Se puede medir en la franja ampliada inmediatamente. El sector puede quedar recortado durante la transición.
+**Verificación.** A 1280 × 720 el espectro portal pasa de 79 a 202 px. La prueba comprueba el tamaño y la proporción antes de otro cuadro, además de la alineación de la curva al invertir, redimensionar y recorrer el cine.

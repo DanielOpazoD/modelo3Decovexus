@@ -109,7 +109,27 @@ test('captura congelada conserva alineación al invertir, desplazar baseline, re
     window.__vexusTest!.advance(5);
     return t;
   });
-  await page.locator('#freeze').click();
+  // Leer dentro del mismo gesto impide que una GPU rápida oculte el estado de la consola entre adquisiciones.
+  const atFreeze = await page.locator('#freeze').evaluate((button: HTMLButtonElement) => {
+    const trace = document.querySelector<HTMLCanvasElement>('#spectrum')!;
+    const image = document.querySelector<HTMLCanvasElement>('#gl')!;
+    const overlay = document.querySelector<HTMLCanvasElement>('#overlay')!;
+    const liveHeight = trace.clientHeight;
+    button.click();
+    return {
+      liveHeight,
+      height: trace.clientHeight,
+      rasterHeight: trace.height,
+      dpr: Math.min(2, devicePixelRatio),
+      imageRatioErrorPx: Math.abs(image.clientHeight - (image.clientWidth * image.height) / image.width),
+      overlayHeight: overlay.clientHeight,
+      imageHeight: image.clientHeight,
+    };
+  });
+  expect(atFreeze.height).toBeGreaterThan(atFreeze.liveHeight);
+  expect(atFreeze.rasterHeight).toBe(Math.floor(atFreeze.height * atFreeze.dpr));
+  expect(atFreeze.imageRatioErrorPx).toBeLessThanOrEqual(1);
+  expect(atFreeze.overlayHeight).toBe(atFreeze.imageHeight);
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => window.__vexusTest!.sim().frozen)).toBe(true);
   await page.getByRole('tab', { name: 'Doppler' }).click();
