@@ -528,3 +528,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [522](DECISIONS.md#L13410) | Dos pares interlobares derechos siguen la corteza entre las pirámides de s0028 | vigente |
 | [523](DECISIONS.md#L13418) | El PW renal encuadra la arteria y la vena interlobares de la misma puerta | vigente |
 | [524](DECISIONS.md#L13426) | El PW interlobar conserva el rango al salir del plano y contrasta las pausas antes de informar el RVSI | vigente |
+| [525](DECISIONS.md#L13434) | El volumen de Color sigue el foco lateral y la profundidad de la lente | vigente |
+| [526](DECISIONS.md#L13442) | La consola renal explica cuándo la puerta perdió la vena | vigente |

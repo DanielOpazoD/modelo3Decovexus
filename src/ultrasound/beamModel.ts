@@ -105,6 +105,9 @@ export const CONVEX_BEAM: BeamParams = {
  */
 export const AXIAL_SIGMA_MM = CONVEX_BEAM.axialSigma0Mm;
 
+/** Anchura lateral de amplitud del pulso Doppler respecto a la PSF nominal del perfil. */
+export const DOPPLER_LATERAL_FACTOR = 1.2;
+
 /** Velocidad del sonido de reconstrucción en mm/µs (la σ espectral en MHz da la temporal en µs). */
 const C_MM_US = 1.54;
 

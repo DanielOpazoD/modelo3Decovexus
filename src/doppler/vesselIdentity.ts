@@ -118,6 +118,29 @@ export function portalGateDropout(track: readonly GateVesselSample[], t0: number
   return gateDropout(track, 'portal', t0, t1, windowSeconds, 0.5 * peak);
 }
 
+/** Pérdida de una vena previamente observada sin huecos en el registro de la puerta. */
+export function renalGateExit(track: readonly GateVesselSample[], t0: number, t1: number, windowS: number): boolean {
+  let previous = -Infinity;
+  let insideSince = Infinity;
+  let outsideSince = Infinity;
+  let seen = false;
+  for (const s of track) {
+    if (s.t < t0 || s.t > t1) continue;
+    if (s.t - previous > windowS) {
+      seen = false;
+      insideSince = outsideSince = Infinity;
+    }
+    previous = s.t;
+    const blood = systemBlood(s, 'interlobarVein');
+    // Histéresis sobre la composición del haz. Cada estado debe durar una FFT completa.
+    insideSince = blood >= 4 * MIN_MEAN_BLOOD ? Math.min(insideSince, s.t) : Infinity;
+    outsideSince = blood < MIN_MEAN_BLOOD ? Math.min(outsideSince, s.t) : Infinity;
+    if (s.t - insideSince >= windowS) seen = true;
+    if (seen && s.t - outsideSince >= windowS) return true;
+  }
+  return false;
+}
+
 /** La pausa sólo es interpretable si la vena siguió en el volumen de muestra durante el latido. */
 export function renalGatePresent(track: readonly GateVesselSample[], t0: number, t1: number, windowSeconds: number): boolean {
   let first = Infinity;

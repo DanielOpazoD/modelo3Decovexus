@@ -38,7 +38,7 @@ import { contactCoupling } from '../probe/contact';
 import { lineAngle, type ProbeFrame, type ProbePose, type Transducer } from '../probe/probe';
 import { createAbdominalTexture } from './abdominalTexture';
 import { refractionBeam } from './aperture';
-import { axialSigmaMm, focalReferenceFwhmMm, txApertureMm } from './beamModel';
+import { axialSigmaMm, beamFwhmMm, focalReferenceFwhmMm, txApertureMm } from './beamModel';
 import { CINE_FRAMES, CineRing, persistenceReplay } from './cine';
 import { CLUTTER, clutterParams, type ClutterParams } from './clutter';
 import { COLOR_FILTER_GLSL } from './colorCorrelation';
@@ -782,23 +782,15 @@ export class UltrasoundRenderer {
    */
   dispose(): void {
     const gl = this.gl;
+    const raw = this.rawStages;
     for (const p of [
-      ...(this.pTransHits ? [this.pTransHits] : []),
+      this.pTransHits,
       ...(this.atlasHitStages ? Object.values(this.atlasHitStages.programs) : []),
-      ...(this.rawStages
-        ? [
-            this.rawStages.classes.look0,
-            this.rawStages.classes.steered,
-            this.rawStages.elevation.look0,
-            this.rawStages.elevation.steered,
-            this.rawStages.gradient.look0,
-            this.rawStages.gradient.steered,
-            this.rawStages.echo.look0,
-            this.rawStages.echo.steered,
-          ]
-        : []),
       this.pTransSeg,
-      ...[this.pTransPre, this.pTrans, this.pRaw].flatMap((l) => [l.look0, l.steered]),
+      ...[this.pTransPre, this.pTrans, this.pRaw, ...(raw ? [raw.classes, raw.elevation, raw.gradient, raw.echo] : [])].flatMap((look) => [
+        look.look0,
+        look.steered,
+      ]),
       this.pAxial,
       this.pLateral,
       this.pCompound,
@@ -811,12 +803,12 @@ export class UltrasoundRenderer {
       this.pMap,
       this.pMLine,
       this.pMStrip,
+      this.pQuery,
+      this.pQueryGrad,
+      this.pTriadQuery,
+      this.pRespQuery,
     ])
-      p.dispose();
-    this.pQuery?.dispose();
-    this.pQueryGrad?.dispose();
-    this.pTriadQuery?.dispose();
-    this.pRespQuery?.dispose();
+      p?.dispose();
     this.timer.dispose();
     for (const t of [
       this.tHits,
@@ -1688,16 +1680,17 @@ export class UltrasoundRenderer {
 
   // A1 — un segmento grueso por celda, sobre el camino (reflejado o no) de A0
   private passTransmissionSegments(inputs: FrameInputs): void {
+    const program = this.pTransSeg;
     const gl = this.gl;
     bindTarget(gl, this.tSeg);
-    this.pTransSeg.use();
-    this.setSceneUniforms(this.pTransSeg, inputs);
-    this.setBeamUniforms(this.pTransSeg, inputs);
-    this.pTransSeg.f('uCoarseN', COARSE_DEPTH);
-    this.pTransSeg.tex('uHits0', 0, this.tHits.textures[0]);
-    this.pTransSeg.tex('uHits1', 1, this.tHits.textures[1]);
+    program.use();
+    this.setSceneUniforms(program, inputs);
+    this.setBeamUniforms(program, inputs);
+    program.f('uCoarseN', COARSE_DEPTH);
+    program.tex('uHits0', 0, this.tHits.textures[0]);
+    program.tex('uHits1', 1, this.tHits.textures[1]);
     // el pulmón de la cortina de cada línea (decisión 61) se marca aparte: no es un impacto de gas
-    this.pTransSeg.tex('uHits2', 2, this.tHits.textures[2]);
+    program.tex('uHits2', 2, this.tHits.textures[2]);
     drawFullscreen(gl);
   }
 
@@ -1862,10 +1855,7 @@ export class UltrasoundRenderer {
     return clutterParams(this.currentScene.wallThickness(), t.fatMm, inputs.bmode.harmonic);
   }
 
-  /**
-   * PSF lateral de dos vías (`LATERAL_PSF_GLSL`): la pasada D y el eco de interfaz de la B, con el haz del modo
-   * B (el armónico en armónica, decisión 77).
-   */
+  /** PSF lateral del modo B a la frecuencia y con la apertura de ese modo. */
   private setLateralPsfUniforms(p: GLProgram, inputs: FrameInputs): void {
     const b = bmodeBeam(this.profile, inputs.bmode);
     // focalGain: (y/FWHM_tx)^z·√(w/|FWHM|), con las FWHM del foco del preajuste
@@ -1881,132 +1871,131 @@ export class UltrasoundRenderer {
   // C — convolución axial (pulso ≈ 2 ciclos a 3,5 MHz en la cara, σ 0,26 mm, que se alarga con la bajada de la
   // frecuencia central: `axialSigmaMm`, decisión 84). σ en la fila i = x + y·i, con la fila i en (i + ½)·dz
   private passAxial(inputs: FrameInputs): void {
+    const program = this.pAxial;
     const gl = this.gl;
     const depth = inputs.bmode.depthMm;
     bindTarget(gl, this.tAxial);
-    this.pAxial.use();
-    this.pAxial.tex('uField', 0, this.tRaw.textures[0]);
+    program.use();
+    program.tex('uField', 0, this.tRaw.textures[0]);
     const dz = depth / FINE_DEPTH;
     const beam = bmodeBeam(this.profile, inputs.bmode, this.shortPulse);
     const s0 = axialSigmaMm(0.5 * dz, beam) / dz;
-    this.pAxial.v2('uSigmaTexels', s0, axialSigmaMm(1.5 * dz, beam) / dz - s0);
-    this.pAxial.v2('uTexel', 1 / this.lines, 1 / FINE_DEPTH);
+    program.v2('uSigmaTexels', s0, axialSigmaMm(1.5 * dz, beam) / dz - s0);
+    program.v2('uTexel', 1 / this.lines, 1 / FINE_DEPTH);
     // réplicas de reverberación de la pared (decisión 76): desplazamiento entero en texeles; cada orden paga la
     // transmisión de ida y vuelta de la línea hasta la pared, la del camino de la mirada del cuadro
     const cp = this.clutterFor(inputs);
     const w = Math.round(cp.wallMm / dz);
-    this.pAxial.v4('uReverb', w, cp.reverb[0], cp.reverb[1], w + Math.round(CLUTTER.reverbSourceMarginMm / dz));
-    this.pAxial.tex('uTrans', 1, this.tTrans.textures[this.steeredLook() ? 3 : 0]);
+    program.v4('uReverb', w, cp.reverb[0], cp.reverb[1], w + Math.round(CLUTTER.reverbSourceMarginMm / dz));
+    program.tex('uTrans', 1, this.tTrans.textures[this.steeredLook() ? 3 : 0]);
     // Ruido del receptor de cada línea (decisión 89, receiver.ts): la escala con la que B omite el transitorio; en
     // armónica (decisión 77) sube respecto al eco. Nuevo en cada cuadro (cada mirada es otro disparo)
-    this.pAxial.f('uNoise', RECEIVER_NOISE * noiseGain(inputs.bmode.harmonic));
-    this.pAxial.f('uFrame', this.frameCount % RECEIVER_NOISE_FRAMES);
+    program.f('uNoise', RECEIVER_NOISE * noiseGain(inputs.bmode.harmonic));
+    program.f('uFrame', this.frameCount % RECEIVER_NOISE_FRAMES);
     drawFullscreen(gl);
   }
 
   // D — convolución lateral + envolvente
   private passLateral(inputs: FrameInputs): void {
+    const program = this.pLateral;
     const gl = this.gl;
     const tr = inputs.transducer;
     const depth = inputs.bmode.depthMm;
     // la envolvente de la mirada del cuadro va a su ranura del anillo; K la compone en tEnv
     bindTarget(gl, this.tEnvLooks[this.look?.index ?? 0]);
-    this.pLateral.use();
-    this.pLateral.tex('uField', 0, this.tAxial.textures[0]);
-    this.pLateral.tex('uRxNoise', 2, this.tAxial.textures[1]);
-    this.pLateral.v2('uTexel', 1 / this.lines, 1 / FINE_DEPTH);
-    this.pLateral.f('uDepth', depth);
-    this.pLateral.f('uCurvR', tr.curvatureRadius);
-    this.pLateral.f('uHalfSector', tr.halfSector);
-    this.pLateral.f('uLinesF', this.lines);
+    program.use();
+    program.tex('uField', 0, this.tAxial.textures[0]);
+    program.tex('uRxNoise', 2, this.tAxial.textures[1]);
+    program.v2('uTexel', 1 / this.lines, 1 / FINE_DEPTH);
+    program.f('uDepth', depth);
+    program.f('uCurvR', tr.curvatureRadius);
+    program.f('uHalfSector', tr.halfSector);
+    program.f('uLinesF', this.lines);
     const cp = this.clutterFor(inputs);
-    this.pLateral.v2('uSidelobe', cp.sidelobeIslr, cp.sidelobeWidth);
-    this.pLateral.tex('uCoupling', 1, this.couplingTex);
+    program.v2('uSidelobe', cp.sidelobeIslr, cp.sidelobeWidth);
+    program.tex('uCoupling', 1, this.couplingTex);
     // la fracción del haz de cada línea de la mirada del cuadro que sobrevive a los huesos (A o2.z; decisiones 88 y 91)
-    this.pLateral.tex('uShadow', 3, this.tTrans.textures[2]);
-    this.setLateralPsfUniforms(this.pLateral, inputs);
+    program.tex('uShadow', 3, this.tTrans.textures[2]);
+    this.setLateralPsfUniforms(program, inputs);
     drawFullscreen(gl);
   }
 
   // K — composición espacial (decisión 58): media de las miradas válidas del anillo ponderada por cobertura
   // (y, bajo la pleura de la cortina, por 1 − fAir de la mirada 0: decisión 61)
   private passCompound(inputs: FrameInputs): void {
+    const program = this.pCompound;
     const gl = this.gl;
     const tr = inputs.transducer;
     const order = this.profile.compound.order;
     bindTarget(gl, this.tEnv);
-    this.pCompound.use();
-    this.tEnvLooks.forEach((t, i) => this.pCompound.tex(`uLook${i}`, i, t.textures[0]));
-    this.pCompound.fv(
+    program.use();
+    this.tEnvLooks.forEach((t, i) => program.tex(`uLook${i}`, i, t.textures[0]));
+    program.fv(
       'uLookSteer',
       order.map((_, i) => lookTheta(i, this.profile.compound)),
     );
-    this.pCompound.fv(
+    program.fv(
       'uLookValid',
       order.map((_, i) => (this.look?.valid[i] ? 1 : 0)),
     );
-    this.pCompound.f('uCurvR', tr.curvatureRadius);
-    this.pCompound.f('uHalfSector', tr.halfSector);
-    this.pCompound.f('uLinesF', this.lines);
-    this.pCompound.f('uDepth', inputs.bmode.depthMm);
+    program.f('uCurvR', tr.curvatureRadius);
+    program.f('uHalfSector', tr.halfSector);
+    program.f('uLinesF', this.lines);
+    program.f('uDepth', inputs.bmode.depthMm);
     // la cortina de la mirada 0 (decisión 61): su pleura (A0 h2) y lo que pide su fracción de aire, como en B
-    this.pCompound.tex('uHits2', order.length, this.tHits.textures[2]);
-    this.pCompound.v3('uAxial', inputs.frame.axial);
-    this.pCompound.v3('uLateral', inputs.frame.lateral);
-    this.pCompound.v3('uElev', inputs.frame.elevation);
-    this.pCompound.f('uElevSigma0', ELEV_SIGMA0_MM);
-    this.pCompound.f('uElevFocus', tr.elevationFocusMm);
-    this.pCompound.f('uElevHarmonic', inputs.bmode.harmonic ? 1 : 0);
-    this.setLateralPsfUniforms(this.pCompound, inputs);
+    program.tex('uHits2', order.length, this.tHits.textures[2]);
+    program.v3('uAxial', inputs.frame.axial);
+    program.v3('uLateral', inputs.frame.lateral);
+    program.v3('uElev', inputs.frame.elevation);
+    program.f('uElevSigma0', ELEV_SIGMA0_MM);
+    program.f('uElevFocus', tr.elevationFocusMm);
+    program.f('uElevHarmonic', inputs.bmode.harmonic ? 1 : 0);
+    this.setLateralPsfUniforms(program, inputs);
     drawFullscreen(gl);
   }
 
   // F — color (a su propia cadencia: `render` decide si toca)
   private passColor(inputs: FrameInputs): void {
+    const program = this.pColor;
     const gl = this.gl;
     const tr = inputs.transducer;
     const c = inputs.color;
     bindTarget(gl, this.tColorRaw);
-    this.pColor.use();
-    this.setSceneUniforms(this.pColor, inputs);
-    this.setBeamUniforms(this.pColor, inputs);
+    program.use();
+    this.setSceneUniforms(program, inputs);
+    this.setBeamUniforms(program, inputs);
     // el color usa la transmisión de un solo rayo, la misma que el PW (decisión 50)
-    this.pColor.tex('uTransDoppler', 2, this.tPre.textures[1]);
-    this.pColor.tex('uCoupling', 1, this.couplingTex);
-    this.pColor.v4('uBox', c.theta0, c.theta1, c.r0, c.r1);
-    this.pColor.v2(
+    program.tex('uTransDoppler', 2, this.tPre.textures[1]);
+    program.tex('uCoupling', 1, this.couplingTex);
+    program.v4('uBox', c.theta0, c.theta1, c.r0, c.r1);
+    program.v2(
       'uCells',
       colorLineCount(c.theta0, c.theta1, this.profile.colorLineSpacingRad),
       Math.max(4, Math.round((c.r1 - c.r0) / COLOR_PACKET_MM)),
     );
-    this.pColor.v4(
-      'uBeam',
-      this.profile.beam.k * this.profile.beam.lambdaMm,
-      this.profile.beam.apertureTxMm,
-      this.profile.beam.apertureRxMaxMm,
-      this.profile.beam.fNumberRxMin,
-    );
-    this.pColor.f('uPrf', c.prfHz);
-    this.pColor.f('uF0', tr.f0Doppler);
-    this.pColor.f('uWallHz', c.wallFilterHz);
-    this.pColor.f('uColorGain', colorPowerGain(c.gainDb));
-    this.pColor.f('uEnsemble', c.ensemble);
-    this.pColor.v3('uProbeVel', inputs.probeVelocity);
-    this.pColor.f('uFrame', this.frameCount);
+    const b = this.profile.beam;
+    const focus = Math.max(10, inputs.bmode.focusMm);
+    const cone = (b.txScale * b.txConeFraction * txApertureMm(focus, b)) / focus;
+    program.v4('uDopplerFocus', focus, beamFwhmMm(focus, focus, b).tx, cone, tr.elevationFocusMm);
+    program.v3('uDopplerRx', [b.apertureRxMaxMm, b.fNumberRxMin, b.k * b.lambdaMm]);
+    program.f('uPrf', c.prfHz);
+    program.f('uF0', tr.f0Doppler);
+    program.f('uWallHz', c.wallFilterHz);
+    program.f('uColorGain', colorPowerGain(c.gainDb));
+    program.f('uEnsemble', c.ensemble);
+    program.v3('uProbeVel', inputs.probeVelocity);
+    program.f('uFrame', this.frameCount);
     drawFullscreen(gl);
     this.lastColorFrame = { box: [c.theta0, c.theta1, c.r0, c.r1], prf: c.prfHz };
   }
 
   private passColorFilter(inputs: FrameInputs): void {
+    const program = this.pColorFilter;
     const c = inputs.color;
     bindTarget(this.gl, this.tColor);
-    this.pColorFilter.use();
-    this.pColorFilter.tex('uRawColor', 0, this.tColorRaw.textures[0]);
-    this.pColorFilter.v2(
-      'uCellStep',
-      1 / colorLineCount(c.theta0, c.theta1, this.profile.colorLineSpacingRad),
-      COLOR_PACKET_MM / (c.r1 - c.r0),
-    );
+    program.use();
+    program.tex('uRawColor', 0, this.tColorRaw.textures[0]);
+    program.v2('uCellStep', 1 / colorLineCount(c.theta0, c.theta1, this.profile.colorLineSpacingRad), COLOR_PACKET_MM / (c.r1 - c.r0));
     drawFullscreen(this.gl);
   }
 

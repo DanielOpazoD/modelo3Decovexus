@@ -5,7 +5,8 @@ import type { GateGeometry } from '../doppler/sampleVolume';
 import type { PhysiologySample } from '../physiology/engine';
 import type { VesselId } from '../physiology/vessels';
 import { lineDirection, pointOnLine, type ProbeFrame } from '../probe/probe';
-import { apertureAngleSigmaRad, lateralSigmaMm } from '../ultrasound/beamModel';
+import { apertureAngleSigmaRad, DOPPLER_LATERAL_FACTOR, lateralSigmaMm } from '../ultrasound/beamModel';
+import { elevSigmaMm } from '../ultrasound/pleura';
 import type { TransducerProfile } from '../ultrasound/transducerProfile';
 import { gateTransmission } from './gateTransmission';
 
@@ -50,8 +51,8 @@ export function pwGate(
     frame.lateral[2] * c - frame.axial[2] * sn,
   ];
   const r = pw.depthMm;
-  const latSigma = lateralSigmaMm(r, focusMm, profile.beam) * 1.2;
-  const elevSigma = 1.6 * Math.sqrt(1 + ((r - tr.elevationFocusMm) / 45) ** 2);
+  const latSigma = lateralSigmaMm(r, focusMm, profile.beam) * DOPPLER_LATERAL_FACTOR;
+  const elevSigma = elevSigmaMm(r, tr.elevationFocusMm);
   const transmission = gateTransmission(anatomy, frame, tr, contact, pw.theta, r, s, profile.dopplerEffectiveMHz);
   const gate: GateGeometry = {
     center,

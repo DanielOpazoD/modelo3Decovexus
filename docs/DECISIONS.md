@@ -13430,3 +13430,19 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Decisión.** Reducir automáticamente el rango solo con señal persistente en ambos sentidos. Para el RVSI sinusal, corroborar las pausas entre tres ciclos a la resolución de la STFT. En FA, cuantificar el latido índice y pedir corroboración en otro ciclo de la toma si hay una pausa.
 **Consecuencias.** Una puerta sobre la arteria muestra los latidos adquiridos. Una pausa dudosa deja el RVSI indeterminado. La corroboración es una precaución del estimador del simulador. [Adquisición y definición clínica del índice, figura 1](https://repub.eur.nl/pub/120371/Repub_120371_O-A.pdf#page=4).
 **Verificación.** Barrido sin guías de ida y vuelta en los casos moderado y severo, a igual sonda y reloj, con una segunda adquisición a ±45 cm/s. Control de salida de la vena durante 160 ms por latido. [Regreso de la arteria al plano](fidelity/evidence/s0028-pw-congestion-barrido.webp).
+
+## 525. El volumen de Color sigue el foco lateral y la profundidad de la lente
+
+**Contexto.** Cinco puntos a distancias fijas daban el mismo volumen de Color al mover el foco de 90 a 45 mm. Los vasos pequeños muestran efecto de volumen parcial. [Estudio con fantoma de flujo](https://pmc.ncbi.nlm.nih.gov/articles/PMC13455765/).
+**Opciones.** Al adaptar la cruz de cinco puntos al haz, el error medio en la fracción de sangre subió de 7,7 a 8,0 puntos porcentuales frente a la integración densa de la anatomía.
+**Decisión.** Integrar la potencia de nueve muestras en una retícula girada 22,5° en coordenadas normalizadas del haz Doppler. La apertura y la lente son las de la puerta PW. La sangre y el tejido aportan sus propios ecos antes de estimar la velocidad.
+**Consecuencias.** La mezcla cerca de las paredes cambia con el foco. El ancho se estima a partir del perfil del simulador. La calibración experimental específica de Color sigue pendiente.
+**Verificación.** Error de 5,2 puntos en 2.769 celdas con aporte interlobar del modelo, tres focos y dos patrones respiratorios. En el bucle real del M5 Max, 60,05 y 60,06 fps antes y después. [Barrido pareado](fidelity/evidence/s0028-haz-color-renal.webp).
+
+## 526. La consola renal explica cuándo la puerta perdió la vena
+
+**Contexto.** Con la vena entrando y saliendo de la muestra al respirar, el aviso genérico proponía ampliar la puerta.
+**Opciones.** Inferir la salida de un hueco espectral confundiría una pausa venosa con la pérdida del vaso.
+**Decisión.** En una captura renal ya rechazada por señal ausente o variable, pedir recolocar la puerta si la fracción venosa pasa de ≥4 % a <1 %, cada estado observado durante una FFT y con registro continuo. La identidad y el aliasing conservan su prioridad.
+**Consecuencias.** En vivo se indica la maniobra. Al congelar se explica el motivo y el RVSI permanece indeterminado. Los umbrales son una elección docente.
+**Verificación.** En ocho de doce congelaciones pareadas de s0028 la consola explicó la salida, en cuatro conservó el aviso de muestra inadecuada. Controles de vena estable, ausencia inicial, salida breve e historia incompleta.

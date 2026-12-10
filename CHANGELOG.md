@@ -5,6 +5,8 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Doppler renal. El foco y el espesor del haz determinan el relleno de Color. Cuando la respiración desplaza la vena fuera de la puerta PW, la consola indica cómo recuperar la toma (525, 526).
+
 - Modo M. Un pulso axial más corto reduce el halo de las paredes. «Congelar y medir VCI» abre los calibres en la franja (494).
 
 - Medición renal: una interlobar plegada entera por el Nyquist se informa como aliasing y no como medible con la D recortada (448)

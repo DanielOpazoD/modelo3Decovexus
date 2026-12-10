@@ -174,8 +174,9 @@ export class SpectralConsole {
       this.#liveMessage = ['Revisa la puerta y la señal', false];
       return;
     }
-    const hint =
-      quality.issue === 'no-signal'
+    const hint = quality.renalGateExit
+      ? 'Recoloca la puerta · '
+      : quality.issue === 'no-signal'
         ? 'Buscando señal en la puerta · '
         : quality.issue === 'aliasing'
           ? 'Revisa la escala PW · '
