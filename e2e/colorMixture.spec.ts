@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { COLOR_MIXTURE_GLSL } from '../src/ultrasound/colorMixture';
 import { colorPowerGain } from '../src/ultrasound/colorGain';
 import { WallFilter } from '../src/doppler/wallFilter';
@@ -84,10 +84,10 @@ function expected(s: Sample): number[] {
     pb = 0,
     pt = 0;
   const filter = new WallFilter(s.cutoff, s.prf);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < s.frequency.length; i++) {
     const f = s.frequency[i];
     const echo = s.blood[i] ? s.bloodPower : s.tissuePower * s.backscatter[i] ** 2;
-    const p = (echo * filter.magnitude(f) ** 2) / 5;
+    const p = (echo * filter.magnitude(f) ** 2) / s.frequency.length;
     if (s.blood[i]) pb += p;
     else pt += p;
     const sigma = s.blood[i] ? Math.abs(f) * s.width : 0;
@@ -112,6 +112,19 @@ function expected(s: Sample): number[] {
 }
 
 test('Color suma autocorrelaciones de cada submuestra antes de estimar fase y potencia', async ({ page }, info) => {
+  await checkMixtures(page, info, samples);
+});
+
+test('las nueve muestras del haz conservan la potencia y la fase de la mezcla', async ({ page }, info) => {
+  const nine = <T>(five: T[]) => [...five, ...five.slice(0, 4)];
+  await checkMixtures(
+    page,
+    info,
+    samples.map((s) => ({ ...s, frequency: nine(s.frequency), blood: nine(s.blood), backscatter: nine(s.backscatter) })),
+  );
+});
+
+async function checkMixtures(page: Page, info: TestInfo, samples: Sample[]) {
   budget(120_000, 0);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -137,10 +150,11 @@ test('Color suma autocorrelaciones de cada submuestra antes de estimar fase y po
         gl.FRAGMENT_SHADER,
         `#version 300 es
 precision highp float;
+const int COLOR_SAMPLES = ${samples[0].frequency.length};
 ${shader}
-uniform float frequencies[5];
-uniform bool blood[5];
-uniform float backscatter[5];
+uniform float frequencies[COLOR_SAMPLES];
+uniform bool blood[COLOR_SAMPLES];
+uniform float backscatter[COLOR_SAMPLES];
 uniform vec4 parameters;
 uniform vec3 equipment;
 out vec4 value;
@@ -203,4 +217,4 @@ void main(){vec2 tissue;vec4 mixed=colorMixture(frequencies,blood,backscatter,pa
   // Collapsing these frequencies before filtering instead yields zero signal.
   expect(new WallFilter(60, 1000).magnitude((490 - 490) / 2)).toBe(0);
   expect(observed.result[4][3], 'la sangre no aporta clutter tisular').toBe(0);
-});
+}

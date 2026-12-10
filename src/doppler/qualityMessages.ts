@@ -5,7 +5,10 @@ const RENAL_IDENTITY_REASON = 'domina la arteria y no se identifica la vena con 
 const ALIASING_REASON = 'aliasing (suba la escala y vuelva a capturar)';
 
 /** Texto para el alumno: qué pasó y cómo corregirlo. */
-export function qualityText(q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' | 'renalArterialDominance' | 'wallFilterLow'>): string {
+export function qualityText(
+  q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' | 'renalArterialDominance' | 'renalGateExit' | 'wallFilterLow'>,
+): string {
+  if (q.renalGateExit) return 'La vena salió de la puerta · recolócala y repite';
   if (!q.renalArterialDominance) return primaryQualityText(q);
   // Amplíe o espere solo después de localizar la vena. El plegado sigue siendo un obstáculo físico independiente.
   const identity = primaryQualityText({ issue: 'renal-identity' });

@@ -151,7 +151,7 @@ export function automaticRenalStasis(
   rhythmBeats: readonly Beat[],
   atrialFibrillation: boolean,
 ): AutomaticRenalStasis {
-  if (observation.quality.issue) return { issue: 'signal' };
+  if (observation.quality.issue) return { issue: observation.quality.renalGateExit ? 'gate' : 'signal' };
   const count = atrialFibrillation ? 1 : 3;
   const cycles = observation.measuredBeats
     .filter((beat) => {

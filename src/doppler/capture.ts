@@ -21,6 +21,7 @@ import {
   portalBranchShift,
   portalGateDropout,
   renalGateDirection,
+  renalGateExit,
   wrongGateVessel,
   type GateVesselSample,
   type ProtocolVessel,
@@ -94,6 +95,14 @@ export function captureProtocolVessel<K extends ProtocolVessel>(
   const end = judged.at(-1);
   const found = end ? wrongGateVessel(kind, gateTrack, judged[0].tR, end.tR + end.rr) : null;
   if (found !== null) return rejected(m, { ...m.quality, issue: 'wrong-vessel', wrongVessel: { kind, found } });
+  const renalEnd = renalBeats.at(-1);
+  if (
+    !arterialGate &&
+    renalEnd &&
+    (m.quality.issue === 'intermittent' || m.quality.issue === 'inconsistent' || m.quality.issue === 'no-signal') &&
+    renalGateExit(gateTrack, renalBeats[0].tR, renalEnd.tR + renalEnd.rr, opts.fftSize / opts.prfHz)
+  )
+    return { ...m, quality: { ...m.quality, renalGateExit: true } };
   if (!m.measuredBeats.length) return m;
   const effective = m.measuredBeats;
   const last = effective.at(-1)!;

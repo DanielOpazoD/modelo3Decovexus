@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "date": "2026-12-06",
- "main": "339a333",
+ "date": "2026-12-10",
+ "main": "44b4bd5",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 286716
+   "actual": 285927
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -145,7 +145,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 27944
+   "actual": 27960
   },
   {
    "what": "`highPass.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 20712
+   "actual": 21020
   },
   {
    "what": "`query.js`",
@@ -233,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 4939
+   "actual": 5229
   },
   {
    "what": "`retroperitoneum.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 48002
+   "actual": 48007
   },
   {
    "what": "`testHooks.js`",
@@ -345,7 +345,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68637
+   "actual": 68636
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097443
+   "actual": 1097272
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1179290
+   "actual": 1179119
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -639,18 +639,18 @@
    "tokenLimit": 248000,
    "branchLimit": 2160,
    "current": {
-    "tokens": 227975,
+    "tokens": 228095,
     "branches": 2001,
-    "slots": 110,
+    "slots": 111,
     "samplers": 7,
-    "sourceSha256": "53628a6ee8bbf340eeb68ecb50ce033bf55f6fc39b3c6b00af98ce2469aa1819"
+    "sourceSha256": "465df515c83a8589d9588d2b03ff17cda68cd2aab16ca7a44917c66bca95a17f"
    },
    "s0028": {
-    "tokens": 78623,
+    "tokens": 78743,
     "branches": 614,
-    "slots": 110,
+    "slots": 111,
     "samplers": 7,
-    "sourceSha256": "9f82e1c7e67c995b53493718df90c9149b4faabb451dd3e451e6614a457f253c"
+    "sourceSha256": "5d69058960a0a189d1dc791448ef2784cd23cb66ec243b05297139707cea6809"
    }
   }
  ],
@@ -658,8 +658,8 @@
  "tests": {
   "vitestFiles": 373,
   "slowFiles": 40,
-  "e2eSpecs": 94,
-  "e2eTestCalls": 166,
+  "e2eSpecs": 95,
+  "e2eTestCalls": 168,
   "e2eShards": 12,
   "pythonContracts": 20
  }

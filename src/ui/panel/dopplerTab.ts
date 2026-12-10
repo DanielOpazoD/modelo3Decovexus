@@ -57,7 +57,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   const color = element('div');
   p.appendChild(color);
   const c = ctx.section(color, 'Doppler color', {
-    info: 'Arrastra en la imagen para mover la caja o, con la imagen enfocada (Tab), usa las flechas; en tríplex acompaña a PW. Una escala baja puede plegar rojo a azul sin inversión real del flujo: aumenta la escala para comprobarlo. El filtro atenúa señales lentas; si el flujo supera su banda, el cambio puede ser poco visible. La escala avanza por los valores alcanzables y puede limitarse en tríplex o a mayor profundidad. El color depende del ángulo del haz.',
+    info: 'Mueve la caja arrastrando o con Tab y flechas. En tríplex sigue a la puerta PW. Si el color cambia de rojo a azul, sube la escala para comprobar si hay aliasing. La profundidad y el tríplex limitan la escala. El filtro atenúa el flujo lento. El ángulo de la sonda influye en el color.',
   });
   ctx.track(
     slider(c, {
@@ -123,7 +123,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   const pw = element('div');
   p.appendChild(pw);
   const w = ctx.section(pw, 'Doppler pulsado', {
-    info: 'Arrastra en la imagen para mover la puerta o, con la imagen enfocada (Tab), usa las flechas. La línea de base desplaza la presentación sin cambiar la señal. En la puerta interlobar pueden verse arteria y vena juntas. La autoescala renal encuadra ambas. El RVSI mide el componente venoso.',
+    info: 'Coloca la puerta arrastrando o con Tab y flechas. La línea de base desplaza el trazado. La autoescala renal encuadra arteria y vena juntas. El RVSI mide las pausas de la vena.',
   });
   ctx.track(
     slider(w, {

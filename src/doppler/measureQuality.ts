@@ -51,6 +51,8 @@ export interface MeasurementQuality {
   wrongVessel?: { kind: ProtocolVessel; found: VesselSystem };
   /** La composición de al menos un latido medido es de predominio arterial renal, aunque coexista otro rechazo. */
   renalArterialDominance?: true;
+  /** Se observó la vena dentro y después fuera de la puerta durante una toma ya rechazada. */
+  renalGateExit?: true;
   /** Con 'wall-filter': bajar el filtro al mínimo del mando no baja el suelo de la traza ni un bin (`qualityText`). */
   wallFilterLow?: true;
 }

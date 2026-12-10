@@ -6,6 +6,7 @@ import { qualityText } from '../doppler/qualityMessages';
 import type { SpectralColumn } from '../doppler/spectral';
 import type { GateVesselSample } from '../doppler/vesselIdentity';
 import type { Beat } from '../physiology/rhythm';
+import { automaticRenalStasis } from '../doppler/renalStasis';
 
 const beats = Array.from(
   { length: 6 },
@@ -50,6 +51,24 @@ const track = (arterial: (t: number) => boolean): GateVesselSample[] =>
   });
 
 describe('identidad renal: un espectro arterial fuerte no demuestra continuidad venosa', () => {
+  it('sólo atribuye la señal perdida a la puerta si observó la vena dentro y después fuera', () => {
+    const cols = spectrum();
+    for (const c of cols) c.powerDb.fill(-80);
+    const sample = (weight: (t: number) => number) => track(() => false).map(({ t }) => ({ t, vessels: { interlobarVein2: weight(t) } }));
+    const exited = sample((t) => (t < 3.6 ? 0.4 : 0));
+    for (const [gate, expected] of [
+      [exited, true],
+      [sample(() => 0.4), false],
+      [sample(() => 0), false],
+      [sample((t) => (Math.abs(t - 3.6) < 0.009 ? 0 : 0.4)), false],
+      [exited.filter(({ t }) => t < 3.5 || t > 3.7), false],
+    ] as const) {
+      const m = captureProtocolVessel('renal', source(cols), rhythm, 5.4, opts, gate)!;
+      expect(m.quality.issue).toBeTruthy();
+      expect(qualityText(m.quality).includes('salió de la puerta')).toBe(expected);
+      expect(automaticRenalStasis(m, gate, 128 / 2600, beats, false)).toEqual({ issue: expected ? 'gate' : 'signal' });
+    }
+  });
   it('rechaza la identificación automática ambigua cuando domina la arteria', () => {
     const cols = spectrum(),
       before = cols.map((c) => [...c.powerDb]);

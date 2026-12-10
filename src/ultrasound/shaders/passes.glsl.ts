@@ -25,6 +25,8 @@ import {
   CURTAIN_RECORD_MM,
   ELEV_BD_MAX_MM,
   ELEV_BD_SCALE_MM,
+  ELEV_RAYLEIGH_MM,
+  ELEV_SIGMA0_MM,
   pleuraGlsl,
   mediumFieldGlsl,
   wallFieldBodyGlsl,
@@ -42,6 +44,7 @@ import { RECEIVER_GLSL, RECEIVER_NOISE_GLSL, glslFloat } from '../receiver';
 import { HARMONIC_GLSL } from '../harmonic';
 import { STEERING_GLSL } from '../steering';
 import { M_SAMPLES } from '../mmode';
+import { DOPPLER_LATERAL_FACTOR } from '../beamModel';
 import { TGC_BANDS } from '../tgcBands';
 
 // Every program retains the same version and default float precision.
@@ -95,7 +98,7 @@ uniform float uElevSigma0;  // σ elevacional en el foco de la lente (mm)
 uniform float uElevFocus;   // mm
 uniform float uElevHarmonic; // 1: armónica (decisión 77)
 float elevSigma(float r) {
-  float zr = 45.0;
+  float zr = ${glslFloat(ELEV_RAYLEIGH_MM)};
   float x = (r - uElevFocus) / zr;
   float s = uElevSigma0 * sqrt(1.0 + x * x);
   if (uElevHarmonic < 0.5) return s;
@@ -1530,7 +1533,8 @@ ${BEAM_GLSL}
 uniform sampler2D uTransDoppler; // A2 auxiliary .w: total loss at Doppler frequency
 uniform vec4 uBox;        // theta0, theta1, r0, r1
 uniform vec2 uCells;      // líneas de color × paquetes axiales dentro de la caja
-uniform vec4 uBeam;       // λ·k, D_tx, D_rx,max, F#_rx,min (mismo modelo que la PSF)
+uniform vec4 uDopplerFocus; // foco, cintura de emisión, pendiente del cono y foco de la lente
+uniform vec3 uDopplerRx;    // apertura máxima, número F mínimo y k·λ de recepción
 uniform float uPrf;
 uniform float uF0;
 uniform float uWallHz;
@@ -1541,6 +1545,7 @@ uniform float uFrame;
 in vec2 vUv;
 out vec4 oColor;
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+const int COLOR_SAMPLES = 9;
 ${COLOR_MIXTURE_GLSL}
 // Normales en los nodos de la retícula de resolución del color (una línea de color × un paquete axial), dos por nodo
 vec2 colorGaussAt(vec2 q, float seed) {
@@ -1580,15 +1585,26 @@ void main() {
   // Sin contacto no hay eco: el acoplamiento de la línea multiplica la transmisión como en modo B.
   T *= texture(uCoupling, vec2(u, 0.5)).r;
   float bf = 0.0;
-  float frequency[5];
-  float backscatter[5];
-  bool blood[5];
+  float frequency[COLOR_SAMPLES];
+  float backscatter[COLOR_SAMPLES];
+  bool blood[COLOR_SAMPLES];
   vec3 lat = normalize(cross(uElev, dir));
-  const int NS = 5;
-  vec3 offs[5];
-  offs[0] = vec3(0.0); offs[1] = lat * 1.2; offs[2] = -lat * 1.2; offs[3] = uElev * 1.5; offs[4] = -uElev * 1.5;
-  for (int i = 0; i < NS; i++) {
-    vec3 m = toMaterial(p + offs[i]);
+  // El color suma potencias incoherentes. En una retícula 3×3 de igual peso,
+  // 2·d²/3 = σ²/2, la varianza de potencia de una gaussiana de amplitud PW σ.
+  float rr = max(1.0, r);
+  float dRx = min(uDopplerRx.x, rr / uDopplerRx.y);
+  float rx = uDopplerRx.z * rr / max(1.0, dRx);
+  float tx = length(vec2(uDopplerFocus.y, (rr - uDopplerFocus.x) * uDopplerFocus.z));
+  float latSigma = tx * rx / (2.3548 * length(vec2(tx, rx)));
+  vec3 dl = lat * (sqrt(0.75) * ${glslFloat(DOPPLER_LATERAL_FACTOR)} * latSigma);
+  float z = (r - uDopplerFocus.w) / ${glslFloat(ELEV_RAYLEIGH_MM)};
+  vec3 de = uElev * (sqrt(0.75) * ${glslFloat(ELEV_SIGMA0_MM)} * sqrt(1.0 + z * z));
+  // Giro de π/8 en coordenadas normalizadas: conserva ambos segundos momentos
+  // y evita que tres nodos coincidan a la misma distancia de una pared axial.
+  vec3 col = 0.92387953 * dl + 0.38268343 * de;
+  vec3 row = 0.92387953 * de - 0.38268343 * dl;
+  for (int i = 0; i < COLOR_SAMPLES; i++) {
+    vec3 m = toMaterial(p + float(i % 3 - 1) * col + float(i / 3 - 1) * row);
     Cls c = classify(m);
     backscatter[i] = tissueBack(c.tissue);
     vec3 vtis = tissueVelocity(m) - uProbeVel;
@@ -1599,11 +1615,10 @@ void main() {
     }
     frequency[i] = 2.0 * uF0 * dot(vtis, bhat) / ${C_RECONSTRUCTION_MM_S}.0;
   }
-  bf /= float(NS);
+  bf /= float(COLOR_SAMPLES);
   // Ensanchamiento espectral de la sangre en la celda: dispersión angular de la
   // apertura (σθ = D_rx/4r, como en el PW), tiempo de tránsito y gradiente del
   // perfil de velocidades (mayor en las celdas que tocan la pared, bf < 1).
-  float dRx = min(uBeam.z, r / uBeam.w);
   float apSig = dRx / (4.0 * max(10.0, r));
   float width = 2.0 * apSig + 0.12 + (bf < 1.0 ? 0.25 : 0.0);
   // Potencias en unidades de sangre (amplitud de sangre = 1 a transmisión 1).
