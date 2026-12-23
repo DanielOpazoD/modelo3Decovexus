@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { tubeQuery } from '../src/anatomy/primitives';
-import { bootWithoutErrors, budget, windowAcquired } from './support';
+import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
 
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`curved vascular walls retain CPU/GPU geometry (${caseId})`, async ({ page }, info) => {
@@ -8,7 +8,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
     await page.selectOption('#case-select', caseId);
     await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
-    await page.locator('[data-window="subcostal"]').click();
+    await pickWindow(page, 'subcostal');
     await windowAcquired(page, 'subcostal');
     await page.locator('#freeze').click();
     const result = await page.evaluate(() => {

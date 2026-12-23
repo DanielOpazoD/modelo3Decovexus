@@ -3,7 +3,7 @@ import { MAX_NODES, MAX_TUBE_SEGMENTS } from '../anatomy/gpu/anatomy.glsl';
 import { gallbladderPearSdf } from '../anatomy/organs/gallbladder';
 import { S0028_KIDNEY_FRAMES } from '../anatomy/people/s0028/cpu';
 import { S0028_GALLBLADDER } from '../anatomy/people/s0028/gallbladder';
-import { S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
+import { layVein, liftPedicle, S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
 import { S0028_HEPATIC_BRANCHES, S0028_PORTAL_BRANCHES, S0028_TRUNKS } from '../anatomy/s0028TrunksData';
 import { SCENE_TUBE_CAPACITY } from '../anatomy/tubeCapacity';
 import { tubeQuery } from '../anatomy/primitives';
@@ -45,6 +45,14 @@ const HEPATIC = [
 ];
 const inside = (s: AnatomyScene, points: number[][], ids: readonly string[]) =>
   points.filter((p) => ids.includes(s.classify(p as Vec3, BASELINE_CALIBER).vessel ?? '')).length / points.length;
+/**
+ * Posición de un punto del TAC en la escena: el pedículo portal avanza sobre la cava (decisión 529) y las suprahepáticas media y
+ * derecha se tienden en el plano de su ventana (decisión 530); lo demás no se mueve.
+ */
+const placed = (id: string, p: readonly number[]): Vec3 => {
+  const n = { p: [p[0], p[1], p[2]] as Vec3, r: 0 };
+  return (/^hv/.test(id) ? layVein(id, n) : /^(ivc|renal)/.test(id) ? n : liftPedicle(n)).p;
+};
 /** Distancia de un punto a una poligonal, sin usar el lector de la aplicación. */
 function maxTurnDeg(nodes: readonly { p: Vec3 }[]): number {
   let max = 0;
@@ -84,13 +92,13 @@ it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y den
       end = continued ? S0028_TRUNKS[continued][1][0] : nodes.at(-1)!,
       // …y su rama sale en su dirección: el segundo nodo medido de la rama, el de la esquina, cede a una curva.
       measured = continued ? nodes.slice(0, -1) : Object.values(CONTINUED).includes(id as never) ? [nodes[0], ...nodes.slice(2)] : nodes;
-    expect(drawn[0].p, id).toEqual(nodes[0].slice(0, 3));
-    expect(drawn.at(-1)!.p, id).toEqual(end.slice(0, 3));
-    for (const n of measured) expect(toAxis(drawn, n.slice(0, 3) as Vec3), id).toBeLessThan(0.5);
+    expect(drawn[0].p, id).toEqual(placed(id, nodes[0]));
+    expect(drawn.at(-1)!.p, id).toEqual(placed(id, end));
+    for (const n of measured) expect(toAxis(drawn, placed(id, n)), id).toBeLessThan(0.5);
     expect(drawn.length - 1, id).toBeLessThanOrEqual(S0028_TUBE_SEGMENTS);
     expect(maxTurnDeg(drawn), id).toBeLessThan(12);
     // Nunca más quebrado que los nodos medidos, salvo donde ya eran casi rectos (el reparto deja uniones de hasta 8°–9°).
-    expect(maxTurnDeg(drawn), id).toBeLessThanOrEqual(Math.max(9, maxTurnDeg(nodes.map((n) => ({ p: n.slice(0, 3) as Vec3 })))) + 1e-9);
+    expect(maxTurnDeg(drawn), id).toBeLessThanOrEqual(Math.max(9, maxTurnDeg(nodes.map((n) => ({ p: placed(id, n) })))) + 1e-9);
     // El radio es el medido (lineal entre sus nodos), salvo en las madres hepáticas y portales que la escena afila en su punta
     // (decisión 87).
     // Las suprahepáticas, además, se abren hacia su desembocadura (decisión 365): hasta 4 mm de radio las tres principales y el
@@ -169,7 +177,7 @@ it('las ramas portales son las de su TAC: cuatro de segundo orden que nacen de s
   own.forEach((v, i) => {
     const [mother, nodes] = S0028_PORTAL_BRANCHES[i];
     expect(v.id).toBe(mother);
-    expect(v.tube.nodes[0].p).toEqual(nodes[0].slice(0, 3));
+    expect(v.tube.nodes[0].p).toEqual(placed(mother, nodes[0]));
     // Comparten la pared periportal de su madre, más fina, y su punta se apaga sin bola.
     expect(v.wallTissue).toBe(scene.vesselById.get(mother)!.wallTissue);
     expect(v.tube.nodes.at(-1)!.r).toBeLessThan(1);
@@ -195,7 +203,7 @@ it('las tributarias suprahepáticas de su TAC drenan en su vena, sin nudo en la 
     expect(drawn[0].r).toBeLessThan(1);
     expect(toAxis(axis(scene, mother), drawn.at(-1)!.p), mother).toBeLessThan(2.5);
     expect(drawn.at(-1)!.r, mother).toBeLessThanOrEqual(Math.max(...axis(scene, mother).map((n) => n.r)) + 1e-9);
-    expect(drawn.at(-1)!.p).toEqual(nodes.at(-1)!.slice(0, 3));
+    expect(drawn.at(-1)!.p).toEqual(placed(mother, nodes.at(-1)!));
   });
   // Ninguna vena con nombre desemboca más gruesa que la luz que la recibe (antes: 3,9 mm sobre un tramo de 2,8).
   for (const [child, parent] of [
@@ -232,14 +240,22 @@ it('las tributarias suprahepáticas de su TAC drenan en su vena, sin nudo en la 
 it('los testigos del TAC caen en la luz del vaso; con los troncos de la otra persona, no', () => {
   // Testigos: vóxeles de la máscara a más de 2,2 mm (porta) o 3 mm (aorta) de su borde. El tubo es circular, con el radio inscrito:
   // el 9 % portal que queda fuera está a 4–7 mm del eje, donde la máscara es más ancha (confluencia y porción umbilical).
-  expect(inside(scene, witnesses.portal, PORTAL)).toBeGreaterThan(0.85);
+  expect(
+    inside(
+      scene,
+      witnesses.portal.map((p) => placed('pvTrunk', p)),
+      PORTAL,
+    ),
+  ).toBeGreaterThan(0.85);
   expect(inside(scene, witnesses.aorta, ['aorta'])).toBeGreaterThan(0.95);
   expect(inside(foreign, witnesses.portal, PORTAL)).toBeLessThan(0.25);
   expect(inside(foreign, witnesses.aorta, ['aorta'])).toBeLessThan(0.6);
   // Suprahepáticas (decisión 349): vóxeles realzados del hígado, fuera de la porta, junto al esqueleto que el candidato P5 conecta
   // a la cava. El 16 % que queda fuera está a 2,5–5 mm del eje: borde de la luz y ramas que el tubo no modela. Las venas de la
   // otra persona no pasaban por casi ninguno.
-  expect(inside(scene, witnesses.hepatic, HEPATIC)).toBeGreaterThan(0.75);
+  // Cada testigo se busca donde está o donde lo lleva la vena que se tendió en su plano (decisión 530).
+  const laid = (p: number[]) => [p, placed('hvMiddle', p), placed('hvRight', p)].some((q) => inside(scene, [q], HEPATIC));
+  expect(witnesses.hepatic.filter(laid).length / witnesses.hepatic.length).toBeGreaterThan(0.75);
   expect(inside(foreign, witnesses.hepatic, HEPATIC)).toBeLessThan(0.1);
 });
 
@@ -264,7 +280,8 @@ it('solo se mueven los troncos y los vasos que nacían de ellos; cada uno sigue 
     iliacArteryLeft: 'aorta',
   };
   // Además de los troncos y sus seguidores: la esplénica (acompaña a su vena) y las dos hepáticas, retrazadas (decisión 354).
-  const rerouted = ['splenicArtery', 'commonHepaticArtery', 'hepaticArtery'];
+  // La gástrica izquierda avanza con el tronco celíaco del que nace (decisión 529).
+  const rerouted = ['splenicArtery', 'commonHepaticArtery', 'hepaticArtery', 'leftGastricArtery'];
   // La interlobar conserva la trayectoria cortical. Su último nodo sigue al hilio venoso.
   expect([...moved].sort()).toEqual([...Object.keys(S0028_TRUNKS), ...Object.keys(followers), ...rerouted, 'interlobarVeinLeft'].sort());
   const vein = axis(scene, 'interlobarVeinLeft');
@@ -272,7 +289,7 @@ it('solo se mueven los troncos y los vasos que nacían de ellos; cada uno sigue 
   expect(vein.at(-1)!.p).toEqual(axis(scene, 'renalVeinLeft')[0].p);
   // La arteria esplénica, sin máscara, acompaña a la vena esplénica de la persona desde su origen celíaco (decisión 350).
   const artery = axis(scene, 'splenicArtery');
-  expect(artery[0].p).toEqual(axis(foreign, 'splenicArtery')[0].p);
+  expect(artery[0].p).toEqual(placed('splenicArtery', axis(foreign, 'splenicArtery')[0].p));
   // Su eje es una curva (decisión 354): sale del tronco celíaco, alcanza la vena y desde ahí no se separa de ella.
   const reach = artery.findIndex((n) => toAxis(axis(scene, 'portalSplenic'), n.p) < 6);
   expect(reach).toBeGreaterThan(0);
@@ -294,7 +311,7 @@ it('solo se mueven los troncos y los vasos que nacían de ellos; cada uno sigue 
     // La vena renal empieza en su nodo del hilio, que el desplazamiento de su cava ya movía un poco (0,7 mm la derecha).
     if (id.startsWith('renalVein'))
       expect(Math.hypot(...nodes[far].p.map((x, k) => x - old[far ? old.length - 1 : 0].p[k])), id).toBeLessThan(1.5);
-    else if (id !== 'portalSmv') expect(nodes[far].p, id).toEqual(old[far ? old.length - 1 : 0].p);
+    else if (id !== 'portalSmv') expect(nodes[far].p, id).toEqual(placed(id, old[far ? old.length - 1 : 0].p));
     // Los radios son los suyos: iguales nodo a nodo, o lineales entre ellos si su eje se dibuja como curva. Los tres vasos
     // retrazados (decisión 354) llevan los de su tabla, dentro del calibre de su clase.
     if (['portalSmv', 'sma', 'renalArteryRight'].includes(id)) for (const n of nodes) expect(n.r > 1.9 && n.r <= 5, id).toBe(true);
@@ -309,8 +326,8 @@ it('solo se mueven los troncos y los vasos que nacían de ellos; cada uno sigue 
         expect(Math.min(...old.map((o) => o.r)) <= n.r + 1e-9 && n.r <= Math.max(...old.map((o) => o.r)) + 1e-9, id).toBe(true);
     }
   }
-  // Lo demás no se mueve: la lista exacta de arriba ya lo exige; aquí, los testigos más visibles.
-  expect(axis(scene, 'leftGastricArtery')).toEqual(axis(foreign, 'leftGastricArtery'));
+  // Lo demás no se mueve: la lista exacta de arriba ya lo exige.
+  expect(axis(scene, 'leftGastricArtery')[0].p).toEqual(axis(scene, 'celiacTrunk').at(-1)!.p);
   // La hepática común sigue naciendo del tronco celíaco y la propia continúa donde aquella acaba; termina junto a la rama
   // anterior de la porta derecha, con la que entra en el hígado (decisión 409), no en el destino de la otra persona.
   expect(axis(scene, 'commonHepaticArtery')[0].p).toEqual(axis(scene, 'celiacTrunk').at(-1)!.p);

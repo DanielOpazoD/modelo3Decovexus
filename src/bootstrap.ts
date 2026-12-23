@@ -27,7 +27,7 @@ import { bindGpuLifecycle } from './ui/controllers/gpuLifecycle';
 import { HeartRateDisplay, hudImage, hudText, renderLines } from './ui/controllers/hud';
 import { bindImageClick } from './ui/controllers/imageClick';
 import { buildLayerMenu } from './ui/controllers/layerMenu';
-import { setPressed } from './ui/controls';
+import { setPressed, syncText } from './ui/controls';
 import type { CutMapView } from './ui/cutMapView';
 import { bindCollapsible, bindPopover } from './ui/disclosure';
 import { SpectrogramView, drawEcg, drawOverlay } from './ui/displays';
@@ -35,10 +35,11 @@ import { bindKeyboardShortcuts } from './ui/keyboardShortcuts';
 import { MModeView } from './ui/mModeView';
 import type { Navigator3D } from './ui/navigator3d';
 import { ControlPanel, tabAfterMode } from './ui/panel';
+import { buildImageKnobs } from './ui/panel/imageControls';
 import type { SavedPw } from './ui/panel/measureTab';
 import { SpectralConsole } from './ui/panel/spectralConsole';
 import { ProbeInput } from './ui/probeInput';
-import { StartPointCards } from './ui/startPointCards';
+import { ExamSteps } from './ui/startPointCards';
 import { ecgT, traceRight } from './ui/sweep';
 import { drawVelocityRuler } from './ui/velocityRuler';
 
@@ -104,7 +105,17 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     // oyentes del store que lanzan terminan en el registro (pestaña Docente).
     errorLog.installGlobalHandlers(window);
     const store = new Store(
-      { mode: 'B', tab: 'adquirir', frozen: false, debug: false, audio: false, caseId: CASE_IDS[0], torso: true, tool: 'none' },
+      {
+        mode: 'B',
+        tab: 'adquirir',
+        frozen: false,
+        debug: false,
+        audio: false,
+        caseId: CASE_IDS[0],
+        torso: true,
+        settings: false,
+        tool: 'none',
+      },
       (e) => errorLog.report('ui', e),
     );
 
@@ -206,6 +217,11 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const panel = new ControlPanel(panelHost, sim, store, dispatch, setPoseManual);
     markStartup('controls:ready');
     panel.onCapture = () => drawTraces(sim());
+    buildImageKnobs(panel, $('image-knobs'));
+    // sobre la imagen, donde se mide: el aviso no la encoge ni recibe los gestos de la sonda
+    const { captureCard } = panel.measurements;
+    captureCard.addEventListener('pointerdown', (e) => e.stopPropagation());
+    sectorWrap.append(captureCard);
     session.equipment.subscribe(() => panel.sync());
     // Los gestos, las teclas y la animación PIDEN la pose (`requestPose`): cambia al instante, pero su contacto se resuelve
     // una vez por cuadro y después de enviar la ecografía (`settleContact` en `frame`). Resolverlo cuesta varios
@@ -221,14 +237,12 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       probeAnimator.cancel(); // cualquier gesto manual cancela la animación
       sim().requestPose(p);
     }
-    // Carril izquierdo: accesos por territorio (la sonda se desliza hasta su punto de partida), ayuda y corte plegable
-    const windowSelect = $<HTMLSelectElement>('window-select');
-    const startPoints = $('start-points');
-    const windows = new StartPointCards(startPoints, windowSelect, {
+    // El examen: cuatro pasos que llevan la sonda a su ventana (se desliza hasta su punto de partida) y dan su resultado
+    const exam = new ExamSteps($('start-points'), {
       onPick: (sp) => {
-        // La tarjeta pide una adquisición 2D nueva: sale de cine y cancela la medición pendiente.
+        // El paso pide una adquisición 2D nueva: sale de cine y cancela la medición pendiente.
         // Los gestos libres no pasan por esta ruta y conservan el modo.
-        spectralConsole.selectWindow(sp.id);
+        spectralConsole.selectStep(exam.step);
         store.set({ mode: 'B', tab: tabAfterMode('B', store.get().tab), frozen: false, tool: 'none' });
         imageClick.cancelCaliper();
         applyWindowPreset(sp.id);
@@ -238,12 +252,25 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       getPose: () => sim().pose,
       getTorso: () => sim().scene.torso,
       animating: () => probeAnimator.active,
+      result: (step) => panel.measurements.examResult(step),
     });
+    const grade = $<HTMLButtonElement>('exam-grade');
+    panel.track({
+      sync: () => {
+        exam.sync();
+        syncText(grade, panel.measurements.examGrade);
+        grade.hidden = !grade.textContent;
+      },
+    });
+    grade.onclick = () => {
+      if (panel.measurements.awaitingReview) panel.measurements.review();
+      else store.set({ tab: 'medir', settings: true });
+    };
     const bookmarks = $('window-bookmarks');
     const markPlane = $<HTMLButtonElement>('window-mark');
     const restorePlane = $<HTMLButtonElement>('window-restore');
     const planes = new Map<string, ProbePose>();
-    const planeKey = () => `${sim().patient.id}/${windows.home.id}`;
+    const planeKey = () => `${sim().patient.id}/${exam.home.id}`;
     function syncBookmarks(): void {
       restorePlane.disabled = !planes.has(planeKey());
     }
@@ -251,9 +278,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       store.set({ frozen: false, tool: 'none' });
       imageClick.cancelCaliper();
       probeAnimator.goTo(pose);
-      windows.sync();
+      exam.sync();
     }
-    $('window-home').onclick = () => goToPlane(windows.home);
+    $('window-home').onclick = () => goToPlane(exam.home);
     markPlane.onclick = () => {
       const pose = sim().renderer.displayedAnatomy?.pose;
       if (pose) planes.set(planeKey(), { ...pose });
@@ -263,17 +290,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const pose = planes.get(planeKey());
       if (pose) goToPlane(pose);
     };
-    const windowLabel = windowSelect.parentElement!;
-    function placeBookmarks(): void {
-      const anchor = windowLabel.offsetWidth ? windowLabel : startPoints;
-      if (anchor.nextElementSibling === bookmarks) return;
-      const focus = document.activeElement as HTMLElement | null;
-      anchor.after(bookmarks);
-      if (bookmarks.contains(focus)) focus?.focus({ preventScroll: true });
-    }
-    placeBookmarks();
+    $('tabpanel-adquirir').prepend(bookmarks);
     bindPopover($<HTMLButtonElement>('nav-help'), $('nav-help-pop'));
-    bindCollapsible($<HTMLButtonElement>('cut-toggle'), $('cut-block'));
+    bindCollapsible($<HTMLButtonElement>('cut-toggle'), $('cut-block'), false);
     let lastFps = 0;
     panel.onExportDiagnostics = () => {
       const s = sim();
@@ -409,31 +428,20 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       pw: $<HTMLButtonElement>('mode-pw'),
     };
     const pwActions = $('pw-actions');
-    const pwPlacement = $('pw-placement');
     const dopplerChange = $('doppler-change');
     const pwCapture = $('pw-capture');
-    const pwLocateMeasure = $<HTMLButtonElement>('pw-locate-measure');
     const pwArchive = $('pw-archive');
     const pwArchiveLabel = $('pw-archive-label');
     const pwArchiveClose = $<HTMLButtonElement>('pw-archive-close');
     let reviewedPw: { take: SavedPw; wasFrozen: boolean; previousT: number | null; trigger?: HTMLButtonElement } | null = null;
-    pwLocateMeasure.onclick = () => {
-      const state = store.get();
-      if (state.frozen) return;
-      const mode = state.mode === 'pw' ? 'triplex' : 'pw';
-      store.set({ mode, tab: tabAfterMode(mode, state.tab) });
-    };
     function showDopplerChange(message: string): void {
-      const { mode, frozen } = store.get();
+      const { mode } = store.get();
       const on = modeHasPw(mode);
       if (dopplerChange.textContent !== message) dopplerChange.textContent = message;
-      pwLocateMeasure.hidden = frozen || !(on || mode === 'color');
-      pwLocateMeasure.textContent = mode === 'pw' ? 'Añadir Color' : 'Medir en B + PW';
       pwArchive.hidden = !reviewedPw;
-      panelHost.inert = !!reviewedPw;
-      pwActions.hidden = !reviewedPw && !on && !message && pwLocateMeasure.hidden;
+      panelHost.inert = measureBtn.inert = !!reviewedPw;
+      pwActions.hidden = !reviewedPw && !on;
       pwCapture.hidden = !on || !!reviewedPw;
-      pwPlacement.hidden = !on || frozen;
       app.classList.toggle('pw-on', on || !!reviewedPw);
       app.classList.toggle('m-on', mode === 'M' && !reviewedPw);
     }
@@ -473,8 +481,21 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         store.set({ mode, tab: tabAfterMode(mode, store.get().tab) });
       });
     }
-    const mMeasure = $<HTMLButtonElement>('m-measure');
-    mMeasure.addEventListener('click', () => panel.measurements.armM(true));
+    // Un solo botón para medir lo del paso: congela y mide el espectro con PW, arma el calibrador de la cava (sobre la
+    // imagen o sobre la franja M) y, en los demás pasos, abre antes el PW.
+    const measureBtn = $<HTMLButtonElement>('measure');
+    measureBtn.addEventListener('click', (e) => {
+      const { mode, tab } = store.get();
+      if (modeHasPw(mode)) spectralConsole.measure();
+      else if (mode === 'M' || exam.step === 'ivc') panel.measurements.arm(mode === 'M' ? 'mmode' : 'caliper', measureBtn, !e.detail);
+      else {
+        const next = toggleMode(mode, 'pw');
+        store.set({ mode: next, tab: tabAfterMode(next, tab), frozen: false });
+      }
+    });
+    const settings = $('settings');
+    const settingsBtn = $<HTMLButtonElement>('settings-toggle');
+    settingsBtn.addEventListener('click', () => store.set({ settings: !store.get().settings }));
     const freezeBtn = $<HTMLButtonElement>('freeze');
     freezeBtn.addEventListener('click', () => store.set({ frozen: !store.get().frozen }));
     const audioBtn = $<HTMLButtonElement>('audio-toggle');
@@ -497,6 +518,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     debugToggle.addEventListener('change', () =>
       store.set({
         debug: debugToggle.checked,
+        settings: debugToggle.checked || store.get().settings,
         tab: debugToggle.checked ? 'docente' : store.get().tab === 'docente' ? 'adquirir' : store.get().tab,
       }),
     );
@@ -593,7 +615,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       pwArchiveClose.focus({ preventScroll: true });
     };
     const spectralConsole = new SpectralConsole(
-      pwActions,
+      measureBtn,
       sim,
       store,
       panel.measurements,
@@ -660,6 +682,12 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         liveChip.className = `chip ${st.frozen ? 'freeze' : 'live'}`;
       }
       if (st.audio !== prev.audio) setPressed(audioBtn, st.audio);
+      audioBtn.hidden = !st.audio && !modeHasPw(st.mode);
+      if (st.settings !== prev.settings) {
+        settings.hidden = !st.settings;
+        setPressed(settingsBtn, st.settings);
+        settingsBtn.setAttribute('aria-expanded', String(st.settings));
+      }
       if (st.torso !== prev.torso) {
         navBlock.hidden = !st.torso;
         setPressed(torsoBtn, st.torso);
@@ -711,7 +739,6 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     window.addEventListener(
       'resize',
       () => {
-        placeBookmarks();
         fitCanvases();
       },
       { signal },
@@ -739,7 +766,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     for (const event of ['pointermove', 'pointerleave', 'click', 'keydown'])
       cutCanvas.addEventListener(event, () => (presentationDirty = true), true);
 
-    /** Una referencia de presentación para historial y captura; también se publica al pulsar Capturar. */
+    /** Una referencia de presentación para historial y captura; también se publica al pulsar «Medir». */
     function drawTraces(s: Simulator, allowGpu = true): void {
       fitTraceCanvases();
       const replay = reviewedPw?.take.replay;
@@ -772,7 +799,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         if (!replay) spectralConsole.refreshPresentation();
       }
       if (!replay && s.mmode.enabled) {
-        mMeasure.disabled = gpu.lost || s.renderer.mStrip.count < 2;
+        measureBtn.disabled = gpu.lost || s.renderer.mStrip.count < 2;
         if (allowGpu && !gpu.lost) mview.draw(s.renderer, tRight, secondsVisible, cursorT, panel.mMarks);
       }
     }
@@ -910,7 +937,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         panel.sync(); // la pose y el acoplamiento cambian con el ratón; el equipo avisa por su cuenta
         if (s.pw.enabled) spectralConsole.sync();
         markPlane.disabled = !s.renderer.displayedAnatomy;
-        windows.sync();
+        exam.sync();
       }
       const state = [s.renderer, s.renderer.cineShownFrame, nav?.renderRevision, presentedCpuState, gpu.lost];
       // Una pausa estable no envía comandos: no fabricar una valla/flush.

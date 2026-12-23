@@ -10,7 +10,7 @@ import { S0028_BUNDLE as B } from './descriptor';
 import { buildS0028FieldMask, s0028FieldsNear, type S0028FieldsNear } from './fieldMask';
 import { S0028_MASK_FIELDS } from './fieldMaskFields';
 import { S0028_GALLBLADDER } from './gallbladder';
-import { intHalf, s0028FatPages, s0028PageUploads, s0028RenalPages, s0028WideFatPages } from './solidsData';
+import { intHalf, S0028_DISC, s0028FatPages, s0028PageUploads, s0028RenalPages, s0028WideFatPages } from './solidsData';
 import type { S0028WallSample } from './wall';
 /** O máscara fuente automática; D derivación reproducible; E hipótesis acotada; U desconocido (decisión 321). */
 export type S0028Certainty = 'O' | 'D' | 'E' | 'U';
@@ -448,6 +448,13 @@ export function createSolidsQueries(assets: PersonAssets) {
     return { state: owners.length > 1 ? 'conflict' : owners.length ? 'known' : 'U', owners, kidneyMm };
   }
 
+  /** Profundidad (mm) dentro de un disco para un punto a `boneMm` del hueso; 0 o menos, fuera (`S0028_DISC`). @twin clasificacion */
+  function s0028DiscDepth([x, y, z]: Vec3, boneMm: number): number {
+    const k = S0028_DISC;
+    if (boneMm >= k.reachMm) return 0;
+    return k.radiusMm - Math.hypot(x - k.x, y - k.y + Math.min(k.maxMm, k.bend * (z - k.z) ** 2));
+  }
+
   if (assets.buffers.capacity) setS0028Solids(assets.buffers.capacity);
   return Object.freeze({
     s0028SolidsUploads,
@@ -458,6 +465,7 @@ export function createSolidsQueries(assets: PersonAssets) {
     s0028RenalInterior,
     s0028RigidSpan,
     s0028Owners,
+    s0028DiscDepth,
     s0028FieldMask,
   });
 }

@@ -18,9 +18,10 @@ export const S0028_DIAPHRAGM_DEEP_MM = 60;
 export const S0028_SCARPA_FRACTION = 0.45;
 /**
  * La grasa pegada por dentro a la pared (preperitoneal, propia de la pared) es hipoecoica como el panículo; la de más adentro es
- * visceral y ecogénica. Espesor máximo estimado de esa lámina (mm): en el epigastrio de esta persona mide 10 a 12 mm.
+ * visceral y ecogénica. Espesor máximo estimado de esa lámina (mm): en el epigastrio de esta persona mide 10 a 12 mm, y llega a 33
+ * entre la pared y la cúpula del lóbulo izquierdo (decisión 533).
  */
-export const S0028_PREPERITONEAL_MM = 15;
+export const S0028_PREPERITONEAL_MM = 33;
 /**
  * Distancia (mm) al corazón hasta la que la grasa es epicárdica o pericárdica (decisión 380): hipoecoica, como la del panículo. Con
  * el material brillante de la grasa visceral, entre el hígado y el corazón salía una banda blanca.
@@ -60,3 +61,10 @@ export const S0028_LUMBAR_BODY_RADIUS_MM = 22;
 export const S0028_HEART_WALL_MM = 4;
 /** Margen de unión de las dos luces junto al ostio cavoauricular [ESTIMADO]. */
 export const S0028_CAVOATRIAL_BLEND_MM = 4;
+/**
+ * Discos entre los cuerpos vertebrales (decisión 531). El TAC no los rotula y quedaban como grasa, que deja pasar el haz entero:
+ * detrás de cada uno salía una barra brillante y la columna parecía un peine. A menos de `reachMm` del hueso, y dentro de la columna
+ * de los cuerpos (eje en x, frente en `frontMm` a la altura `z` y más atrás al alejarse de ella), el material es fibrocartílago.
+ * Medido en los frentes de T8 a L5 de su TAC. [ESTIMADO]
+ */
+export const S0028_DISC = { reachMm: 7, radiusMm: 17, x: 12, y: -21, z: -190, bend: 0.0022, maxMm: 33 } as const;

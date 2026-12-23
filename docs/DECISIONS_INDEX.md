@@ -532,3 +532,9 @@ Generado por `npm run docs:index` — no editar a mano.
 | [526](DECISIONS.md#L13442) | La consola renal explica cuándo la puerta perdió la vena | vigente |
 | [527](DECISIONS.md#L13450) | El Color renal de s0028 conserva la escala al abrir PW sobre el par interlobar | vigente |
 | [528](DECISIONS.md#L13458) | El espectro se amplía al congelar aunque la GPU esté ocupada | vigente |
+| [529](DECISIONS.md#L13466) | La cava dilatada no invade la porta y el eje corto mide lo que dice la fisiología | vigente |
+| [530](DECISIONS.md#L13478) | Las suprahepáticas media y derecha siguen en el plano de su ventana | vigente |
+| [531](DECISIONS.md#L13487) | Discos de fibrocartílago entre los cuerpos vertebrales | vigente |
+| [532](DECISIONS.md#L13496) | El corazón se ve como corazón y no como una diana | vigente |
+| [533](DECISIONS.md#L13505) | El lóbulo izquierdo del hígado es una cuña lisa bajo una cúpula | vigente |
+| [534](DECISIONS.md#L13515) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |

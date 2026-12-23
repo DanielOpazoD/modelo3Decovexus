@@ -37,7 +37,8 @@ test('compara imágenes registradas pese a distinto trabajo del receptor antes d
     await page.goto('/?e2e=app&abdomen=atlas&reference=1');
     await page.waitForFunction(() => window.__vexusTest?.sim().frozen, undefined, { timeout: BOOT_MS });
     await page.evaluate(comparisonState, { phase: 'prepare' as const, targetSeconds: 5 });
-    await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+    // Ajustes sigue cerrado: abrirlo cambiaría el tamaño de la imagen que se compara.
+    await page.locator('button', { hasText: /^Apnea espiratoria$/ }).evaluate((button: HTMLButtonElement) => button.click());
     await page.evaluate((extra) => {
       const sim = window.__vexusTest!.sim(),
         button = document.querySelector<HTMLButtonElement>('#freeze')!;

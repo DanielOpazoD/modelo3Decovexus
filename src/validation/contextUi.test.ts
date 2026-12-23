@@ -18,11 +18,12 @@ import { recordingGl } from './support/recordingGl';
 
 /**
  * Cableado del contexto clínico en la consola (decisión 82), con un DOM falso: la sección «Contexto clínico» de la
- * pestaña Medir (viñeta, una casilla por confusor, lo marcado en el grado y en el resultado, y cuándo se borra) y lo que
+ * pestaña Resultado (viñeta, una casilla por confusor, lo marcado en el grado y en el resultado, y cuándo se borra) y lo que
  * solo ve el docente en su pestaña. Las pestañas son las de la app; el panel se sustituye por lo mínimo que la pestaña le
  * pide (secciones, sincronización, estado y un simulador con el id del caso). Con el mismo panel, la pestaña Medir sobre una
  * sesión real comprueba también la serie de adquisición que abre un cambio de caso.
  */
+const trigger = () => new FakeElement('button') as unknown as HTMLElement;
 beforeEach(() => vi.stubGlobal('document', fakeDocument()));
 afterEach(() => vi.unstubAllGlobals());
 
@@ -37,6 +38,7 @@ function fakePanel(sim: object, debug = false) {
     audio: false,
     caseId: 'normal-adult',
     torso: true,
+    settings: false,
     tool: 'none',
   });
   const ctx: PanelContext = {
@@ -100,8 +102,8 @@ function mountMeasure(caseId: string, debug = false) {
     sim,
     store,
     cancelCaliper: ctx.cancelCaliper,
-    /** El aviso de la tarjeta de captura (role=status). */
-    status: () => findAll(host, (e) => e.getAttribute('role') === 'status')[0],
+    /** El aviso del calibrador armado, sobre la imagen (role=status). */
+    status: () => findAll(tab.captureCard as unknown as FakeElement, (e) => e.getAttribute('role') === 'status')[0],
     history: () => byClass('measurement-history')[0],
     sections,
     boxes,
@@ -121,18 +123,16 @@ function mountMeasure(caseId: string, debug = false) {
       tab.onSimulatorChanged();
     },
     button: (text: string) => findAll(host, (e) => e.tagName === 'BUTTON' && e.textContent === text)[0],
-    /** La salida de una fila del protocolo («VCI diámetro», «Porta PF»…). */
-    output: (label: string) =>
-      findAll(host, (e) => e.tagName === 'BUTTON' && e.textContent === label)[0].parentElement!.children[1].textContent,
     /**
      * Capturas ya hechas. Las de la pestaña salen del espectro adquirido, que aquí no hay: se ponen en sus campos, y lo
      * que se prueba es lo que la pestaña hace con ellas (grado con el contexto, líneas y avisos).
      */
     measured: (m: { hepatic?: unknown; portal?: unknown; renal?: unknown }) => {
       const t = tab as unknown as { lastHepatic: unknown; lastPortal: unknown; lastRenal: unknown };
-      t.lastHepatic = m.hepatic ?? null;
-      t.lastPortal = m.portal ?? null;
-      t.lastRenal = m.renal ?? null;
+      const kept = (kind: string, o: unknown) => (o ? { kind, ...o } : null);
+      t.lastHepatic = kept('hepatic', m.hepatic);
+      t.lastPortal = kept('portal', m.portal);
+      t.lastRenal = kept('renal', m.renal);
     },
     /** Calibres públicos sobre un ciclo M continuo; la verdad sintética difiere de lo medido. */
     measureM: () => {
@@ -231,10 +231,10 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).toContain('VExUS 0');
     expect(m.result()).toContain('VCI: 19.9 mm <span class="small">(< 20 mm)</span>');
     expect(m.result()).not.toContain('20.0 mm');
-    expect(m.output('VCI diámetro')).toBe('19.9 mm');
+    expect(m.tab.examResult('ivc')).toBe('19,9 mm');
     m.tab.setIvcCaliper(20);
     expect(m.result()).toContain('VCI: 20.0 mm <span class="small">(≥ 20 mm: dilatada)</span>');
-    expect(m.output('VCI diámetro')).toBe('20.0 mm');
+    expect(m.tab.examResult('ivc')).toBe('20,0 mm');
   });
 
   it('la onda A ausente de la FA y un mínimo renal sin latido creíble se muestran «—», nunca «NaN»', () => {
@@ -268,7 +268,8 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.tab.setIvcCaliper(25);
     expect(m.result()).toContain('PF <b>≥ 88,0 %</b>');
     expect(m.result()).toContain('(grave; el valle cae en el filtro de pared: la PF real es mayor)');
-    expect(m.output('Porta PF')).toBe('≥ 88,0 %');
+    expect(m.tab.examResult('portal')).toBe('≥ 88,0 %');
+    expect(m.tab.examGrade).toBe('VExUS 3 · completo');
     expect(m.result()).toContain('VExUS 3');
   });
 
@@ -283,9 +284,9 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).not.toContain('línea de base');
   });
 
-  it('«Contexto clínico» va antes del protocolo, con la viñeta del caso y una casilla sin marcar por confusor', () => {
+  it('«Contexto clínico» va antes del resultado, con la viñeta del caso y una casilla sin marcar por confusor', () => {
     const m = mountMeasure('abdominal-hypertension');
-    expect(m.sections).toEqual(['Contexto clínico', 'Protocolo VExUS', 'Resultado']);
+    expect(m.sections).toEqual(['Contexto clínico', 'Resultado']);
     expect(m.vignette()).toBe(CASE_VIGNETTES['abdominal-hypertension']);
     expect(m.boxes().map((b) => b.parentElement!.textContent)).toEqual([
       'ERC avanzada o diálisis',
@@ -521,7 +522,7 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
   it.each([
     ['Suprahepática', 'hepatic', NORMAL_HV],
     ['Renal', 'renal', CONTINUOUS_RV],
-  ] as const)('«Capturar» en %s antes del primer latido conserva la medición guardada y lo dice', async (row, tool, saved) => {
+  ] as const)('«Medir» en %s antes del primer latido conserva la medición guardada y lo dice', async (_, tool, saved) => {
     const m = mountMeasure('normal-adult');
     // espectro recién reiniciado: la lectura está lista, pero aún no cubre ningún latido
     Object.assign(m.sim, {
@@ -541,27 +542,27 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
     m.measured({ [tool]: saved });
     m.tab.renderResult();
     const before = m.result();
-    m.button(row).click();
-    await vi.waitFor(() => expect(m.button('Capturar')).toBeDefined());
-    m.button('Capturar').click();
-    expect(m.store.get().tool).toBe(tool);
-    expect(m.status().textContent).toMatch(/^Adquiere señal nueva: aún no hay un latido completo/);
-    expect(m.status().textContent).toContain('si está congelada, reanuda el PW');
+    m.tab.applyStore({ ...m.store.get(), mode: 'pw' });
+    await vi.waitFor(() => expect(m.tab.preparePw(tool)).not.toBe('Preparando medición…'));
+    const message = m.tab.preparePw(tool);
+    expect(message).toMatch(/^Adquiere señal nueva: aún no hay un latido completo/);
+    expect(message).toContain('si está congelada, reanuda el PW');
     m.tab.renderResult();
     expect(m.result()).toBe(before);
   });
 
-  it('el calibrador que vuelve a empezar porque cambió el cuadro lo dice donde se mira: la tarjeta o el resultado', () => {
+  it('el calibrador que vuelve a empezar porque cambió el cuadro lo dice donde se mira: su aviso o el resultado', () => {
     const m = mountMeasure('normal-adult');
     const restarted = /La imagen cambió entre los dos puntos: este pasa a ser el primero/;
-    m.button('VCI diámetro').click();
+    m.tab.arm('caliper', trigger(), false);
+    m.tab.applyStore(m.store.get());
     m.tab.setIvcCaliper(null, true);
     expect(m.status().textContent).toMatch(restarted);
-    // ⌘/Ctrl+clic sin la fila armada: la tarjeta está oculta
+    // ⌘/Ctrl+clic sin armarlo: el aviso está oculto
     m.store.set({ tool: 'none' });
     m.tab.setIvcCaliper(null, true);
     expect(m.result()).toMatch(restarted);
-    // Esc, armar una fila o «Borrar» sueltan ese punto: el aviso, que lo daba por primero, se retira
+    // Esc, armar el calibrador o «Borrar» sueltan ese punto: el aviso, que lo daba por primero, se retira
     m.tab.setIvcCaliper(null);
     expect(m.result()).not.toMatch(restarted);
     m.tab.setIvcCaliper(null, true);
@@ -578,49 +579,54 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
   it('repetir la VCI y cancelar conserva la medida anterior: el calibre que vuelve a empezar no la borra', () => {
     const m = mountMeasure('normal-adult');
     m.tab.setIvcCaliper(22.4);
-    m.button('VCI diámetro').click();
+    m.tab.arm('caliper', trigger(), false);
+    m.tab.applyStore(m.store.get());
     m.tab.setIvcCaliper(null, true);
-    m.button('Cancelar (Esc)').click();
-    m.tab.renderResult();
-    expect(m.output('VCI diámetro')).toBe('22.4 mm');
+    m.store.set({ tool: 'none' });
+    m.tab.applyStore(m.store.get());
+    expect(m.tab.examResult('ivc')).toBe('22,4 mm');
     expect(m.result()).toContain('VCI: 22.4 mm <span class="small">(≥ 20 mm: dilatada)</span>');
   });
 });
 
 describe('Pestaña Medir con el teclado', () => {
-  it('armar una fila con el teclado lleva el foco adonde se mide (la imagen o la tarjeta) y desarmarla lo devuelve a la fila', () => {
+  it('armar el calibrador con el teclado lleva el foco adonde se mide (la imagen o su aviso) y desarmarlo lo devuelve al botón', () => {
     const sim = { patient: { id: 'normal-adult' }, pw: { enabled: false } };
     const { ctx, store } = fakePanel(sim);
     const image = new FakeElement('canvas');
-    const host = new FakeElement('div');
     const tab = new MeasureTab(
       { ...ctx, measureImage: image as unknown as HTMLElement },
-      host as unknown as HTMLElement,
+      new FakeElement('div') as unknown as HTMLElement,
       new FakeElement('span') as unknown as HTMLElement,
     );
     store.subscribe((st) => tab.applyStore(st));
-    const row = (text: string) => findAll(host, (e) => e.tagName === 'BUTTON' && e.textContent === text)[0];
+    const measure = new FakeElement('button');
+    const arm = (tool: 'caliper' | 'mmode', keyboard = true) => tab.arm(tool, measure as unknown as HTMLElement, keyboard);
+    const cancel = () =>
+      findAll(tab.captureCard as unknown as FakeElement, (e) => e.textContent === 'Cancelar (Esc)' && e.tagName === 'BUTTON')[0];
     const focused = () => (document as unknown as { activeElement: unknown }).activeElement;
-    // el botón de la fila se oculta con el protocolo: sin esto el foco caía al body
-    row('VCI diámetro').click();
+    arm('caliper');
     expect(focused()).toBe(image);
+    expect(tab.captureCard.hidden).toBe(false);
     store.set({ tool: 'none' }); // Esc, o el segundo punto del calibrador
-    expect(focused()).toBe(row('VCI diámetro'));
-    row('VCI modo M').click();
-    expect(focused()).toBe(row('Cancelar (Esc)'));
-    row('Cancelar (Esc)').click();
-    expect(focused()).toBe(row('VCI modo M'));
+    expect(focused()).toBe(measure);
+    expect(tab.captureCard.hidden).toBe(true);
+    arm('mmode');
+    expect(store.get().frozen).toBe(true); // la franja se mide quieta
+    expect(focused()).toBe(cancel());
+    cancel().click();
+    expect(focused()).toBe(measure);
     // el foco que el alumno llevó a otro sitio no se mueve
-    row('VCI diámetro').click();
+    arm('caliper');
     const other = new FakeElement('button');
     other.focus();
     store.set({ tool: 'none' });
     expect(focused()).toBe(other);
-    // con el ratón (el clic trae su número de pulsaciones) el foco no salta a la imagen: ← → siguen siendo del cine
-    row('VCI diámetro').focus();
-    row('VCI diámetro').dispatch('click', { detail: 1 });
+    // con el ratón el foco no salta a la imagen: ← → siguen siendo del cine
+    measure.focus();
+    arm('caliper', false);
     expect(store.get().tool).toBe('caliper');
-    expect(focused()).toBe(row('VCI diámetro'));
+    expect(focused()).toBe(measure);
   });
 });
 

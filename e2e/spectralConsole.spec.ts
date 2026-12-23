@@ -6,8 +6,8 @@ import {
   clockRuns,
   expectLoggedErrors,
   windowAcquired,
-  withinFrames,
   withinSimSeconds,
+  pickWindow,
 } from './support';
 
 checkAfterEach();
@@ -22,7 +22,7 @@ async function acquired(page: Page) {
 test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alumno', async ({ page }, info) => {
   budget(120_000, 2);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
-  await page.getByRole('button', { name: 'Subcostal · Porta', exact: true }).click();
+  await pickWindow(page, 'portalSubcostal');
   await windowAcquired(page, 'portalSubcostal');
   await page.locator('#torso-toggle').click();
   await expect(page.locator('#nav-block')).toBeHidden();
@@ -33,14 +33,16 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(modebar).not.toContainText(/cm\/s|mm\/s|Puerta/);
   const sector = page.locator('#gl');
   const colorHeight = (await sector.boundingBox())!.height;
-  await page.locator('#mode-pw').click();
+  // «Medir» abre el PW del paso; con él abierto, congela y mide.
+  await page.locator('#measure').click();
   await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±20 cm/s');
   await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
   await expect(page.locator('#hud-br')).toContainText('Puerta PW 9.0 cm · 4.0 mm');
   await expect(page.locator('#pw-scale')).toHaveAccessibleName(/^Escala PW en cm\/s: -\d+\.\d a \d+\.\d, cero en la línea de base$/);
   await expect(modebar).not.toContainText(/cm\/s|mm\/s|Puerta/);
   await expect(page.locator('#pw-placement')).toBeVisible();
-  expect((await sector.boundingBox())!.height).toBeGreaterThanOrEqual(0.75 * colorHeight);
+  const liveHeight = (await sector.boundingBox())!.height;
+  expect(liveHeight).toBeGreaterThanOrEqual(0.7 * colorHeight);
   const trace = page.locator('#spectrum');
   const compactHeight = (await trace.boundingBox())!.height;
   expect((await page.locator('#ecg').boundingBox())!.height).toBeGreaterThanOrEqual(48);
@@ -63,13 +65,11 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   expect(await gate()).toEqual(placed);
   await acquired(page);
   const tools = page.locator('#pw-capture');
-  await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
+  await page.locator('#measure').click();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
-  await withinFrames(page, 1, 'la presentación congelada abre el espectro', async () => {
-    const height = (await trace.boundingBox())!.height;
-    return height > compactHeight || `espectro compacto (${height} px)`;
-  });
-  expect((await trace.boundingBox())!.height).toBeGreaterThan(compactHeight);
+  // La imagen y el espectro no cambian de tamaño al medir (decisión 534).
+  expect((await trace.boundingBox())!.height).toBe(compactHeight);
+  expect((await sector.boundingBox())!.height).toBe(liveHeight);
   await expect(page.locator('#pw-placement')).toBeHidden();
   await expect(tools.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
   const edit = tools.getByRole('button', { name: 'Calibradores PW', exact: true });
@@ -97,7 +97,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
-  await expect(tools.getByRole('button', { name: 'Congelar y medir', exact: true })).toBeDisabled();
+  await expect(page.locator('#measure')).toBeDisabled();
   await page.getByRole('tab', { name: 'Adquirir', exact: true }).click();
   const depth = page.getByRole('slider', { name: 'Profundidad', exact: true });
   await depth.press('ArrowRight');
@@ -116,7 +116,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
     return t > original.t + 6 || `cuadro en vivo a ${t.toFixed(3)} s · toma a ${original.t.toFixed(3)} s`;
   });
   await page.locator('#mode-b').click();
-  await page.getByRole('tab', { name: /^Medir/ }).click();
+  await page.getByRole('tab', { name: /^Resultado/ }).click();
   await page.getByRole('button', { name: 'Ver toma de la porta', exact: true }).click();
   await expect(page.locator('#pw-archive-label')).toHaveText('Toma guardada · Porta');
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
@@ -150,39 +150,38 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   expect(errors).toEqual([]);
 });
 
-test('de Color a B + PW y vuelta a tríplex con la misma puerta', async ({ page }) => {
+test('de Color a tríplex, a B + PW y vuelta, con la misma puerta', async ({ page }) => {
   budget(90_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
-  await page.getByRole('button', { name: 'Focalizada · Renal', exact: true }).click();
+  await pickWindow(page, 'renal');
   await windowAcquired(page, 'renal');
-  await page.locator('#mode-color').click();
-  const change = page.locator('#pw-locate-measure');
-  await expect(change).toHaveText('Medir en B + PW');
-  await change.press('Enter');
-  await expect(change).toHaveText('Añadir Color');
-  await expect(change).toBeFocused();
-  await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#mode-pw')).toHaveAttribute('aria-pressed', 'true');
-  const expectFrame = (color: boolean) =>
+  const color = page.locator('#mode-color');
+  const pw = page.locator('#mode-pw');
+  await color.click();
+  const expectFrame = (enabled: boolean) =>
     withinSimSeconds(page, 2, 'cuadro adquirido en el modo pedido', () =>
       page.evaluate((enabled) => {
         const f = window.__vexusTest!.sim().renderer.displayedFrame;
         return (f?.pwCursor && !!f.colorFrame === enabled) || 'el cuadro todavía pertenece al modo anterior';
-      }, color),
+      }, enabled),
     );
-  await expectFrame(false);
+  await page.locator('#measure').press('Enter');
+  await expect(pw).toHaveAttribute('aria-pressed', 'true');
+  await expect(color).toHaveAttribute('aria-pressed', 'true');
+  await expectFrame(true);
   const gate = () =>
     page.evaluate(() => {
       const { theta, depthMm, gateMm } = window.__vexusTest!.sim().pw;
       return { theta, depthMm, gateMm };
     });
   const placed = await gate();
-  await change.press('Space');
-  await expect(change).toHaveText('Medir en B + PW');
-  await expectFrame(true);
-  expect(await gate()).toEqual(placed);
-  await change.click();
+  await color.press('Enter');
+  await expect(color).toHaveAttribute('aria-pressed', 'false');
+  await expect(color).toBeFocused();
   await expectFrame(false);
+  expect(await gate()).toEqual(placed);
+  await color.click();
+  await expectFrame(true);
   expect(await gate()).toEqual(placed);
   expect(errors).toEqual([]);
 });
@@ -193,7 +192,7 @@ test.describe('PW en pantalla táctil', () => {
   test('la calidad avisa de una puerta en tejido y se recupera al apuntar a la porta', async ({ page }) => {
     budget(120_000);
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
-    await page.locator('#window-select').selectOption('portalSubcostal');
+    await pickWindow(page, 'portalSubcostal', 'tap');
     await windowAcquired(page, 'portalSubcostal');
     await page.locator('#mode-color').tap();
     await page.locator('#mode-pw').tap();
@@ -204,7 +203,9 @@ test.describe('PW en pantalla táctil', () => {
     const trace = page.locator('#spectrum');
     const portalHeight = (await trace.boundingBox())!.height;
     await target.selectOption('renal');
-    expect((await trace.boundingBox())!.height).toBeGreaterThan(2 * portalHeight);
+    // La doble banda renal gana alto al elegirla; el espectro portal ya arranca legible (decisión 534).
+    expect(portalHeight).toBeGreaterThanOrEqual(160);
+    expect((await trace.boundingBox())!.height).toBeGreaterThan(1.2 * portalHeight);
     expect((await page.locator('#gl').boundingBox())!.height).toBeGreaterThan(100);
     await target.selectOption('portal');
     expect((await trace.boundingBox())!.height).toBe(portalHeight);
@@ -236,7 +237,7 @@ test.describe('PW en pantalla táctil', () => {
       return value === '4 de 4 latidos utilizables' || value;
     });
     await expect(page.locator('#pw-progress')).toBeHidden();
-    await page.getByRole('button', { name: 'Congelar y medir', exact: true }).tap();
+    await page.locator('#measure').tap();
     await expect(page.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
     await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeVisible();
     expect(errors).toEqual([]);
@@ -246,7 +247,7 @@ test.describe('PW en pantalla táctil', () => {
 test('consola PW renal: índice manual, cambio de latido y rechazo técnico', async ({ page }, info) => {
   budget(150_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
-  await page.getByRole('button', { name: 'Focalizada · Renal', exact: true }).click();
+  await pickWindow(page, 'renal');
   await windowAcquired(page, 'renal');
   await page
     .locator('button', { hasText: /Apnea\s*esp/ })
@@ -271,7 +272,7 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   expect(await page.evaluate(() => window.__vexusTest!.placeGate(['interlobarVein1', 'interlobarVein2', 'interlobarVein3']))).toBe(true);
   await acquired(page);
   const tools = page.locator('#pw-capture');
-  await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
+  await page.locator('#measure').click();
   await expect(
     tools.getByRole('button', { name: 'Guardar', exact: true }),
     await tools.locator('#pw-review-status').innerText(),
@@ -293,13 +294,13 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   await expect(tools.locator('#pw-manual-value')).not.toHaveText('RVSI 0.0 %');
   // Se vuelve a adquirir en la misma puerta y se elige porta a propósito. El modo alumno permite equivocarse de vaso.
   await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
-  await tools.getByRole('combobox', { name: 'Vaso PW', exact: true }).selectOption('portal');
+  await page.locator('#pw-target').selectOption('portal');
   await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
   // La primera toma espera la adquisición del bucle en vivo. Para la segunda se integra la misma cadena IQ
   // de la sesión, con la sonda quieta. Cinco segundos cubren cuatro latidos de 70 lpm con margen de fase.
   await page.evaluate(() => window.__vexusTest!.advance(5));
   await acquired(page);
-  await tools.getByRole('button', { name: 'Congelar y medir', exact: true }).click();
+  await page.locator('#measure').click();
   await expect(tools.locator('#pw-review-status')).toHaveText(/La muestra no es adecuada\. Recoloca la puerta y repite/);
   await expect(tools.locator('#pw-review-status')).toContainText('4 de 4 latidos adquiridos');
   await expect(tools.getByRole('button', { name: 'Guardar', exact: true })).toBeHidden();

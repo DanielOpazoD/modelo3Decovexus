@@ -1,41 +1,53 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 checkAfterEach();
 
-test('el selector ofrece diez accesos en cuatro territorios y Enter abre la porta subcostal en 2D', async ({ page }, info) => {
+test('el examen son cuatro pasos con diez ventanas, y Enter abre la porta subcostal en 2D', async ({ page }, info) => {
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
-  await expect(page.getByRole('heading', { name: 'Ventanas', exact: true })).toBeVisible();
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
+  await expect(page.getByRole('heading', { name: 'Examen', exact: true })).toBeVisible();
   await expect(page).toHaveTitle('VExUS LAB');
   await expect(page.locator('.brand')).toHaveText('VExUS LAB');
   expect(await page.locator('.brand img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  // Lo que el alumno encuentra: el paso de la cava abierto, los ajustes y el plano cerrados (decisión 534).
+  await expect(page.locator('#settings')).toBeHidden();
+  await expect(page.locator('#cut-block')).toBeHidden();
   const menu = page.locator('#start-points');
   const expected = [
+    ['Cava', ['Eje largo', 'Eje corto', 'Aorta']],
+    ['Suprahepática', ['Intercostal', 'Subcostal']],
     ['Porta', ['Intrahepática', 'Subcostal']],
-    ['Suprahepáticas', ['Intercostal', 'Subcostal']],
-    ['VCI y aorta', ['Eje corto', 'Eje largo', 'Aorta']],
-    ['Renal', ['Focalizada', 'Hepatorrenal', 'Esplenorrenal']],
+    ['Riñón', ['Focalizada', 'Hepatorrenal', 'Esplenorrenal']],
   ] as const;
-  await expect(menu.locator('.win-group')).toHaveCount(4);
+  const steps = menu.locator('.step-head');
+  await expect(steps).toHaveCount(4);
   await expect(menu.locator('.win-card')).toHaveCount(10);
-  for (const [name, labels] of expected) {
-    const group = menu.getByRole('group', { name, exact: true });
-    await expect(group.locator('.win-name')).toHaveText([...labels]);
+  await expect(steps.first()).toHaveAttribute('aria-expanded', 'true');
+  for (const [k, [name, labels]] of expected.entries()) {
+    const step = steps.nth(k);
+    await expect(step.locator('.step-name')).toHaveText(name);
+    expect((await step.boundingBox())!.height).toBeGreaterThanOrEqual(32);
+    await step.click();
+    // Solo el paso activo enseña sus ventanas.
+    await expect(menu.locator('.step-head[aria-expanded="true"]')).toHaveCount(1);
+    await expect(menu.locator('.win-card:visible')).toHaveText([...labels]);
     for (const label of labels) {
-      const button = group.getByRole('button', { name: `${label} · ${name}`, exact: true });
-      await expect(button).toBeVisible();
-      const box = await button.boundingBox();
-      expect(box!.height).toBeGreaterThanOrEqual(32);
+      const box = await menu.getByRole('button', { name: `${label} · ${name}`, exact: true }).boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(28);
     }
   }
-  // La simplificación no exige desplazarse para encontrar un territorio en escritorio.
+  // La simplificación no exige desplazarse para encontrar un paso en escritorio.
   expect(await menu.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
-  const first = menu.getByRole('button', { name: 'Intrahepática · Porta', exact: true });
-  await first.focus();
+  await steps.nth(2).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(menu.getByRole('button', { name: 'Intrahepática · Porta', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   const subcostal = menu.getByRole('button', { name: 'Subcostal · Porta', exact: true });
   await expect(subcostal).toBeFocused();
+  await page.locator('#settings-toggle').click();
+  await page.locator('#cut-toggle').click();
   await page.locator('#mode-color').click();
   await page.locator('#mode-pw').click();
   await page.locator('#freeze').click();
@@ -83,14 +95,13 @@ test.describe('Ventanas en pantalla táctil', () => {
   test('un plano marcado recupera la pose visible y queda asociado a su caso y ventana', async ({ page }) => {
     budget(120_000);
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
-    const windows = page.locator('#window-select');
     const cases = page.locator('#case-select');
     const initialCase = await cases.inputValue();
     const mark = page.getByRole('button', { name: 'Marcar mi plano', exact: true });
     const restore = page.getByRole('button', { name: 'Volver a mi plano', exact: true });
     const home = page.getByRole('button', { name: 'Volver al inicio de esta ventana', exact: true });
-    for (const control of [mark, restore, home]) await expect(page.locator('header').locator(control)).toBeInViewport();
-    await windows.selectOption('intercostal');
+    for (const control of [mark, restore, home]) await expect(page.locator('#settings').locator(control)).toBeVisible();
+    await pickWindow(page, 'intercostal', 'tap');
     await windowAcquired(page, 'intercostal');
     const pose = () => page.evaluate(() => window.__vexusTest!.sim().renderer.displayedAnatomy!.pose);
     const preset = await pose();
@@ -107,16 +118,16 @@ test.describe('Ventanas en pantalla táctil', () => {
     await expect(restore).toBeEnabled();
     await restore.focus();
     await page.setViewportSize({ width: 1280, height: 720 });
-    await expect(page.locator('#left-rail').locator(restore)).toBeVisible();
+    await expect(restore).toBeVisible();
     await expect(restore).toBeFocused();
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.locator('header').locator(restore)).toBeInViewport();
+    await expect(restore).toBeVisible();
     await expect(restore).toBeFocused();
 
-    await windows.selectOption('portalSubcostal');
+    await pickWindow(page, 'portalSubcostal', 'tap');
     await windowAcquired(page, 'portalSubcostal');
     await expect(restore).toBeDisabled();
-    await windows.selectOption('intercostal');
+    await pickWindow(page, 'intercostal', 'tap');
     await windowAcquired(page, 'intercostal');
     expect(await pose()).toEqual(preset);
     await restore.tap();

@@ -5,9 +5,15 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Pantalla. El examen es una lista de cuatro pasos con su ventana y su resultado. La imagen ocupa el 71 % de la pantalla y no encoge al congelar ni al medir. Un solo botón «Medir» sirve para la cava y el Doppler; el resto de los mandos está en Ajustes (534).
+
+- Imagen. El corazón, el lóbulo izquierdo del hígado, las suprahepáticas y la columna se ven como en una ecografía: sin diana, sin esquinas, sin puntas romas y con la sombra de la columna casi continua (530–533).
+
+- Anatomía. Al dilatarse, la cava ya no se funde con la porta en los casos de congestión, y en eje corto mide lo que dice la fisiología: el sano deja de pasar de 2 cm (529).
+
 - Doppler renal. El foco y el espesor del haz determinan el relleno de Color. Cuando la respiración desplaza la vena fuera de la puerta PW, la consola indica cómo recuperar la toma (525, 526).
 
-- Modo M. Un pulso axial más corto reduce el halo de las paredes. «Congelar y medir VCI» abre los calibres en la franja (494).
+- Modo M. Un pulso axial más corto reduce el halo de las paredes. «Medir» abre los calibres en la franja (494).
 
 - Medición renal: una interlobar plegada entera por el Nyquist se informa como aliasing y no como medible con la D recortada (448)
 

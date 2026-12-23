@@ -144,11 +144,11 @@ export function gradeValueText(r: VexusResult): string {
   return r.grade !== null ? String(r.grade) : r.gradeRange ? `${r.gradeRange[0]}–${r.gradeRange[1]}` : '—';
 }
 
-/** Un confusor del contexto clínico: una casilla de la pestaña Medir (decisión 82). */
+/** Un confusor del contexto clínico: una casilla de la pestaña Resultado (decisión 82). */
 export type ContextFlag = keyof VexusContext;
 
 /**
- * Rótulos de las casillas del contexto clínico, en su orden en la pestaña Medir. Es un `Record` sobre todas las claves
+ * Rótulos de las casillas del contexto clínico, en su orden en la pestaña Resultado. Es un `Record` sobre todas las claves
  * de `VexusContext`: un confusor nuevo en el clasificador sin rótulo aquí no compila.
  */
 export const CONTEXT_LABELS: Readonly<Record<ContextFlag, string>> = {

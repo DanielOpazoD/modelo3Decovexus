@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, budget, measurePw, frames } from './support';
 
 const snapshot = (page: Page) =>
   page.evaluate(() => {
@@ -27,10 +27,14 @@ const spectralPixels = (page: Page) =>
   });
 
 async function setSlider(page: Page, name: string, value: string) {
-  await page.getByRole('slider', { name, exact: true }).evaluate((input, next) => {
-    (input as HTMLInputElement).value = next;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, value);
+  // el mando del panel: la barra lleva otra «Ganancia», la de la imagen
+  await page
+    .locator('#panel')
+    .getByRole('slider', { name, exact: true })
+    .evaluate((input, next) => {
+      (input as HTMLInputElement).value = next;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
 }
 
 test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capturas guardadas', async ({ page }) => {
@@ -47,17 +51,15 @@ test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capt
       return window.__vexusTest!.placeGate(['pvTrunk']);
     }),
   ).toBe(true);
+  await frames(page);
   await page.evaluate(() => {
     window.__vexusTest!.advance(8);
     window.__vexusTest!.advance(3);
   });
-  await page.locator('#freeze').click();
+  await measurePw(page, 'portal');
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('tab', { name: 'Medir' }).click();
-  await page.getByRole('button', { name: 'Porta PF', exact: true }).click();
-  await page.getByRole('button', { name: 'Capturar', exact: true }).click();
   await expect(page.locator('.result')).toContainText(/Porta: \d+\.\d\/\d+\.\d cm\/s/);
-  const captured = await page.locator('.result').innerText();
+  const captured = await page.locator('.result').textContent();
   const initial = await snapshot(page);
   expect(initial.columns.length).toBeGreaterThan(100);
   expect(await spectralPixels(page)).toBeGreaterThan(100);
@@ -83,24 +85,20 @@ test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capt
     expect(after.columns).toEqual([]);
     await expect.poll(() => spectralPixels(page)).toBe(0);
     await test.info().attach(`pw-empty-${name}`, { body: await page.locator('#spectrum').screenshot(), contentType: 'image/png' });
-    await page.getByRole('tab', { name: 'Medir' }).click();
+    await page.getByRole('tab', { name: 'Resultado' }).click();
     await expect(page.locator('.result')).toContainText('captura previa');
-    expect((await page.locator('.result').innerText()).replace(' · captura previa', '')).toBe(captured);
-    await page.getByRole('button', { name: 'Porta PF', exact: true }).click();
-    await page.getByRole('button', { name: 'Capturar', exact: true }).click();
-    await expect(
-      page.getByText('Adquiere señal nueva antes de capturar. Si está congelada, reanuda el PW.', { exact: true }),
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Cancelar (Esc)', exact: true }).click();
+    expect((await page.locator('.result').textContent())!.replace(' · captura previa', '')).toBe(captured);
+    // Sin señal nueva no hay qué medir: queda repetir la toma.
+    await expect(page.locator('#measure')).toBeDisabled();
+    await expect(page.locator('#pw-repeat')).toBeVisible();
   }
-  await page.locator('#freeze').click();
+  await page.locator('#pw-repeat').click();
+  await frames(page);
   await page.evaluate(() => {
     window.__vexusTest!.advance(8);
     window.__vexusTest!.advance(3);
   });
-  await page.locator('#freeze').click();
-  await page.getByRole('button', { name: 'Porta PF', exact: true }).click();
-  await page.getByRole('button', { name: 'Capturar', exact: true }).click();
+  await measurePw(page, 'portal');
   await expect(page.locator('.result')).toContainText(/Porta: \d+\.\d\/\d+\.\d cm\/s/);
   await expect(page.locator('.result')).not.toContainText('captura previa');
   expect(errors).toEqual([]);

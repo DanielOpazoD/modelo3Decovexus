@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, windowAcquired, withinSimSeconds } from './support';
+import { bootWithoutErrors, budget, windowAcquired, withinSimSeconds, pickWindow } from './support';
 
 test('escala PW lateral: cero, inversión, tamaño y ECG alineados', async ({ page }, testInfo) => {
   budget(180_000);
@@ -157,7 +157,7 @@ test('la línea de base PW se encuadra en ambos sentidos y cede al mando manual'
   budget(220_000);
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
-  await page.locator('[data-window="splenorenal"]').click();
+  await pickWindow(page, 'splenorenal');
   await windowAcquired(page, 'splenorenal');
   await page.evaluate(() => window.__vexusTest!.advance(8));
   await page.locator('#mode-pw').click();

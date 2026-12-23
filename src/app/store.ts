@@ -7,7 +7,7 @@ import type { ImagingMode } from './equipment';
  */
 export type { ImagingMode } from './equipment';
 export type PanelTab = 'adquirir' | 'doppler' | 'medir' | 'docente';
-export type MeasureTool = 'none' | 'caliper' | 'hepatic' | 'portal' | 'renal' | 'mmode';
+export type MeasureTool = 'none' | 'caliper' | 'mmode';
 
 export interface AppState {
   mode: ImagingMode;
@@ -17,6 +17,8 @@ export interface AppState {
   audio: boolean;
   caseId: CaseId;
   torso: boolean;
+  /** El cajón de ajustes está abierto. */
+  settings: boolean;
   tool: MeasureTool;
 }
 

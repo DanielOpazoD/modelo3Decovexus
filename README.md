@@ -62,17 +62,17 @@ Firefox). Única dependencia de producción: three.js (navegador 3D); todo lo de
 
 ## Cómo se usa
 
-La pantalla tiene tres columnas: a la izquierda las **ventanas VExUS** (una tarjeta por punto de
-partida), el **navegador 3D** («Sonda y abdomen») y el **corte ecográfico** plegable (mapa de las
-estructuras que atraviesa el plano, con rótulos en modo docente); en el centro la **imagen** con HUD
-y ECG (el espectro aparece con el PW y la franja del modo M con el modo M); a la derecha la **consola** por
-pestañas. Abajo, la barra de modos: [2D | M | Color | PW] (Color y PW a la vez es el tríplex), Congelar, Audio y
-Torso 3D.
+La **imagen** ocupa la mayor parte de la pantalla, con su HUD y el ECG (el espectro aparece con el PW y la franja del modo M con
+el modo M). A la izquierda está el **examen** en cuatro pasos (cava, suprahepática, porta y riñón) y debajo el **torso 3D** con la
+sonda. Abajo, los modos (2D, M, Color y PW; Color y PW a la vez es el tríplex), profundidad, ganancia, Congelar y Medir. Lo demás
+está en **Ajustes**, que arranca cerrado, con los botones del torso y del **plano** (mapa de lo que atraviesa el corte, con rótulos
+en modo docente).
 
-- **Ventanas**: cada tarjeta desliza la sonda de forma continua hasta su punto de partida con sus ángulos
-  de partida; la ventana hay que afinarla (nada teletransporta a una vista). La tarjeta de la ventana en
-  la que está la sonda (cerca de su punto y con su giro) queda resaltada; su nombre y su color son los de
-  su anillo en el 3D.
+- **Examen**: al pulsar un paso, la sonda se desliza hasta su primera ventana y se despliegan las demás. La ventana hay que afinarla:
+  nada teletransporta a una vista. La tarjeta de la ventana en la que está la sonda queda resaltada, con el nombre y el color de su
+  anillo en el 3D. Al guardar una medida, su resultado queda escrito en el paso.
+- **Medir**: hace lo del paso. En la cava arma el calibrador sobre la imagen o sobre la franja M; en los demás abre el PW y, con señal
+  de al menos un latido, congela y mide. «Guardar» lleva la toma al resultado y «Repetir toma» la descarta.
 - **Sonda (navegador 3D)**: arrastrar la piel desliza; arrastrar el marcador azul o la rueda rota;
   ⇧+arrastrar bascula; ⌥+arrastrar inclina; botón derecho orbita; ⌘/Ctrl+rueda hace zoom. También se
   puede arrastrar sobre la imagen y con el teclado (`W A S D` deslizar, `Q E` rotar, `← →` bascular,
@@ -82,10 +82,10 @@ Torso 3D.
   para rodear el tronco. Las tres rotaciones permiten vueltas completas; al deslizar se conserva la orientación del
   haz y puede hacer falta reorientar la cara para recuperar contacto. En vivo, «Poco apoyo» aparece junto al lado
   afectado del sector y se retira al recuperar el contacto.
-- **Consola**: _Adquirir_ (imagen: profundidad, ganancia y foco; sonda; respiración; y, plegado,
+- **Ajustes**: _Adquirir_ (sonda, marcas de plano, respiración, imagen y foco; y, plegado,
   lo avanzado: rango dinámico, persistencia, composición espacial y TGC de 8 bandas), _Doppler_
-  (contextual: color o PW, con lo avanzado plegado), _Medir_ (protocolo VExUS: VCI con calibrador,
-  suprahepática, porta y vena interlobar sobre el espectro adquirido, resultado y grado), _Docente_
+  (contextual: color o PW, con lo avanzado plegado), _Resultado_ (lo medido de la VCI, la
+  suprahepática, la porta y la vena interlobar, el contexto clínico y el grado), _Docente_
   (solo con la casilla «Docente» activada, que el build publicado ofrece solo con `?docente` en la dirección y `npm run dev`
   siempre; reúne intervenciones —bolo, diurético y PEEP— sobre la aurícula de lazo cerrado,
   «Reiniciar paciente», verdad fisiológica y estado de la adquisición). Las explicaciones
@@ -97,8 +97,8 @@ Torso 3D.
 - **Cine** (`src/ui/controllers/cine.ts`): con la imagen congelada, el deslizador bajo la imagen, `← →` (Inicio y Fin)
   y la rueda sobre la imagen recorren los últimos 6 s de cuadros. Pulsa el ECG congelado para saltar al cuadro más cercano.
   El cursor del ECG, la puerta PW y la línea M siguen al cuadro mostrado. El primer punto del calibrador congela la
-  imagen. Si el cuadro cambia antes del segundo, el calibre vuelve a empezar. En Medir, «VCI modo M»: con
-  la franja congelada, dos calibres de pared a pared (diámetro máximo y mínimo) dan la colapsabilidad. Cada control
+  imagen. Si el cuadro cambia antes del segundo, el calibre vuelve a empezar. En modo M, «Medir»
+  congela la franja: dos calibres de pared a pared (diámetro máximo y mínimo) dan la colapsabilidad. Cada control
   actúa en su etapa física: la corrección angular solo cambia el rótulo, la línea de base solo la presentación, el
   filtro de pared elimina frecuencias bajas de la IQ.
 

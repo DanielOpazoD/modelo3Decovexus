@@ -83,7 +83,7 @@ de la etapa (incluidos nietos), con SIGKILL si persisten. Un cierre parcial desd
 - **Pipeline real**: las pruebas de regresión recorren el camino que usa la app, no una copia. La cadena del alumno
   (`support/studentChain.ts`) pone la puerta con `pwGate`, la misma geometría que `Simulator.updateGate` (con la
   transmisión real y el acoplamiento), la actualiza una vez por cuadro de 8 pasos y captura con
-  `captureProtocolVessel`, la función de «Capturar» (columnas de la PRF actual, latidos, calidad e identidad del vaso).
+  `captureProtocolVessel`, la función de «Medir» (columnas de la PRF actual, latidos, calidad e identidad del vaso).
   **Nota honesta:** hasta la decisión 94 `examChain.test.ts` incumplía este principio: usaba una copia de `updateGate`
   con la transmisión fija en 0,3 (−10 dB; la real es −29 a −32 dB en la porta) y medía solo a la PRF máxima. Con esa
   copia la PF del alumno salía a ≤ 8 puntos de la verdad mientras en la app, a la escala por defecto, el sano daba 111 %

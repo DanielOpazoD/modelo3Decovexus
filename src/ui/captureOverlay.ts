@@ -6,7 +6,7 @@ import type { PhysiologySample } from '../physiology/engine';
 import type { CaptureMark, MeasureOptions, ObservedHepatic, ObservedPortal, ObservedRenal } from '../doppler/spectralMeasure';
 
 /**
- * Lo medido a la vista (decisión 94): tras «Capturar», la traza automática, las marcas (S/D/A de la suprahepática,
+ * Lo medido a la vista (decisión 94): tras «Medir», la traza automática, las marcas (S/D/A de la suprahepática,
  * Vmáx/Vmín de la porta, S/D/mín de la interlobar) y los latidos analizados se dibujan sobre el espectro. Antes el alumno
  * solo veía los números: una PF de 111 % leída sobre el clutter de la línea de base no se podía reconocer. Todo se guarda
  * en frecuencia Doppler física (Hz, + hacia la sonda) con la PRF de sus columnas. El historial y el trazado se presentan

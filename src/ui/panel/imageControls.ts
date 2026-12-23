@@ -4,8 +4,16 @@ import { TGC_BANDS } from '../../ultrasound/tgcBands';
 import { button, controlId, element, note, row, slider } from '../controls';
 import type { PanelContext } from './context';
 
-/** Mandos básicos de la imagen 2D (profundidad, ganancia, foco), a mano mientras se busca la ventana. */
-export function buildImageBasics(ctx: PanelContext, sec: HTMLElement): void {
+/** Explicación de los mandos avanzados (el ⓘ de su sección). */
+export const IMAGE_ADVANCED_INFO =
+  `Composición espacial: tres miradas intercaladas (0° y ±${COMPOUND.steerDeg}°) promediadas; el moteado pierde contraste ` +
+  'con el mismo grano y las sombras se acortan; se apaga con el color. Armónica (THI): emite a 1,75 MHz y forma la imagen con ' +
+  'el armónico de 3,5 MHz que genera el propio tejido; menos neblina junto a las paredes y menos reverberación y transitorio ' +
+  'en el campo cercano, a cambio de algo más de ruido en profundidad; el color y el PW siguen en fundamental. TGC, de ' +
+  'superficial a profundo: amplifica ecos y ruido por igual; no recupera lo que la atenuación extinguió.';
+
+/** Profundidad y ganancia, siempre a la vista en la barra inferior. */
+export function buildImageKnobs(ctx: PanelContext, sec: HTMLElement): void {
   const s = ctx.sim;
   ctx.track(
     slider(sec, {
@@ -25,6 +33,11 @@ export function buildImageBasics(ctx: PanelContext, sec: HTMLElement): void {
       format: (v) => `${v} dB`,
     }),
   );
+}
+
+/** Mandos avanzados de la imagen 2D: foco, rango dinámico, persistencia, composición espacial, armónica y TGC de 8 bandas. */
+export function buildImageAdvanced(ctx: PanelContext, sec: HTMLElement): void {
+  const s = ctx.sim;
   ctx.track(
     slider(sec, {
       label: 'Foco',
@@ -36,19 +49,6 @@ export function buildImageBasics(ctx: PanelContext, sec: HTMLElement): void {
       format: (v) => `${(v / 10).toFixed(1)} cm`,
     }),
   );
-}
-
-/** Explicación de los mandos avanzados (el ⓘ de su sección). */
-export const IMAGE_ADVANCED_INFO =
-  `Composición espacial: tres miradas intercaladas (0° y ±${COMPOUND.steerDeg}°) promediadas; el moteado pierde contraste ` +
-  'con el mismo grano y las sombras se acortan; se apaga con el color. Armónica (THI): emite a 1,75 MHz y forma la imagen con ' +
-  'el armónico de 3,5 MHz que genera el propio tejido; menos neblina junto a las paredes y menos reverberación y transitorio ' +
-  'en el campo cercano, a cambio de algo más de ruido en profundidad; el color y el PW siguen en fundamental. TGC, de ' +
-  'superficial a profundo: amplifica ecos y ruido por igual; no recupera lo que la atenuación extinguió.';
-
-/** Mandos avanzados de la imagen 2D: rango dinámico, persistencia, composición espacial, armónica y TGC de 8 bandas. */
-export function buildImageAdvanced(ctx: PanelContext, sec: HTMLElement): void {
-  const s = ctx.sim;
   ctx.track(
     slider(sec, {
       label: 'Rango dinámico',

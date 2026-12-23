@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, budget, pickWindow } from './support';
 import { Tissue } from '../src/anatomy/tissues';
 import { detailMetrics, detailWitnesses, type SpeckleInternals } from './speckleProbe';
 import { GREY_CURVE } from '../src/ultrasound/greyMap';
@@ -12,7 +12,7 @@ test('la reducción de moteado cambia solo la presentación del modo B', async (
   budget(180000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
-  await page.locator('[data-window="intercostal"]').click();
+  await pickWindow(page, 'intercostal');
   await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) > 3);
   const result = await page.evaluate(
     ({ blood, liver }) => {
@@ -122,7 +122,7 @@ test('cambiar de nivel arranca la persistencia con el cuadro nuevo, sin mezclar 
   budget(120000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
-  await page.locator('[data-window="intercostal"]').click();
+  await pickWindow(page, 'intercostal');
   await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) > 3);
   const result = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
@@ -153,7 +153,10 @@ test('cambiar de nivel arranca la persistencia con el cuadro nuevo, sin mezclar 
 
 test('conserva bordes, luces de 3 mm y líneas pos-PSF en las tres fases nativas por G', async ({ page }, info) => {
   budget(180000);
+  // Las guardas se midieron con la imagen a 712 × 657 px; con más píxeles el borde sin filtrar sale más fino y la diferencia crece.
+  await page.setViewportSize({ width: 1292, height: 754 });
   await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+  await expect.poll(() => page.locator('#gl').evaluate((c: HTMLCanvasElement) => [c.width, c.height])).toEqual([712, 657]);
   await page.locator('#freeze').click();
   const result = await page.evaluate(detailWitnesses);
   const metrics = detailMetrics(result);
@@ -259,7 +262,7 @@ test('el mando suspendido no reinicia Color, y activar o suspender R sí descart
 test('el cine conserva el reinicio 0→2→0 dentro de 20 ms al congelar y redimensionar', async ({ page }, info) => {
   budget(180000);
   await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
-  await page.locator('[data-window="intercostal"]').click();
+  await pickWindow(page, 'intercostal');
   await page.locator('#freeze').click();
   const result = await page.evaluate(() => {
     const s = window.__vexusTest!.sim(),

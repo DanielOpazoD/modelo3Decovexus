@@ -51,6 +51,35 @@ export async function windowAcquired(page: Page, id: StartPoint['id']) {
   );
 }
 
+/** Elige una ventana como el alumno: abre su paso del examen, si está plegado, y la pulsa. */
+export async function pickWindow(page: Page, id: string, act: 'click' | 'tap' = 'click'): Promise<void> {
+  const card = page.locator(`[data-window="${id}"]`);
+  const step = page.locator('.step', { has: card }).locator('.step-head');
+  if ((await step.getAttribute('aria-expanded')) !== 'true') await step[act]();
+  await card[act]();
+}
+
+/** Deja pasar `n` cuadros: la consola PW cuenta la señal nueva desde el cuadro que vio el último cambio de puerta. */
+export async function frames(page: Page, n = 2): Promise<void> {
+  const from = await framesRendered(page);
+  await withinFrames(page, n + 1, `${n} cuadros`, async () => (await framesRendered(page)) >= from + n || 'pendiente');
+}
+
+/** Mide el vaso pedido con «Medir» y guarda la toma si es válida; devuelve lo que dice la línea del espectro. */
+export async function measurePw(page: Page, vessel: 'hepatic' | 'portal' | 'renal'): Promise<string> {
+  const repeat = page.locator('#pw-repeat');
+  if (await repeat.isVisible()) await repeat.click();
+  const target = page.locator('#pw-target');
+  if ((await target.inputValue()) !== vessel) {
+    if (!(await target.isVisible())) await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
+    await target.selectOption(vessel);
+  }
+  await page.locator('#measure').click();
+  const said = await page.locator('#pw-review-status').innerText();
+  if (await page.locator('#pw-save').isVisible()) await page.locator('#pw-save').click();
+  return said;
+}
+
 /** Cuadros completos del bucle de la aplicación desde el arranque (no cuenta los que dibujan los ganchos). */
 export const framesRendered = (page: Page): Promise<number> => page.evaluate(() => window.__vexusTest!.framesRendered());
 
@@ -62,7 +91,8 @@ const paces = new WeakMap<Page, { bootMs: number; t0: number; f0: number }>();
 /**
  * Arranca la aplicación con los ganchos de prueba (`?e2e=1`: pose por defecto y fundamental; `?e2e=app`: como el
  * usuario) y espera dos vueltas JS y la finalización GPU del primer cuadro. Devuelve la lista de errores de página y de consola, que cada prueba
- * exige vacía al final.
+ * exige vacía al final. Con `desk` abre además Ajustes y el plano anatómico, que el alumno encuentra cerrados (decisión 534): las
+ * pruebas usan sus mandos.
  */
 /**
  * Repite una prueba con otra persona del abdomen (`E2E_ABDOMEN=s0028`): fija ese `abdomen` en la consulta del
@@ -75,7 +105,7 @@ export function withAbdomen(query: string, abdomen = process.env.E2E_ABDOMEN): s
   return `?${params.toString()}`;
 }
 
-export async function bootWithoutErrors(page: Page, query = '?e2e=1&abdomen=legacy'): Promise<string[]> {
+export async function bootWithoutErrors(page: Page, query = '?e2e=1&abdomen=legacy', { desk = true } = {}): Promise<string[]> {
   query = withAbdomen(query);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
@@ -136,6 +166,11 @@ export async function bootWithoutErrors(page: Page, query = '?e2e=1&abdomen=lega
       const s = (await page.locator('#status').textContent()) ?? '';
       return /\d+ fps/.test(s) || `estado «${s}»`;
     });
+    if (desk)
+      await page.evaluate(() => {
+        for (const id of ['settings-toggle', 'cut-toggle'])
+          document.querySelector<HTMLButtonElement>(`#${id}[aria-expanded='false']`)?.click();
+      });
     bootCompleted = true;
   } finally {
     page.off('console', collectStartup);

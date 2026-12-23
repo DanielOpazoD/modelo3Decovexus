@@ -15,18 +15,17 @@
           VExUS LAB
         </span>
         <span id="live-chip" class="chip live">LIVE</span>
-        <span class="spacer"></span>
         <label class="field"
           >Caso
           <select id="case-select"></select
         ></label>
-        <label class="field window-select"
-          >Ventana
-          <select id="window-select"></select
-        ></label>
-        <label class="toggle"><input type="checkbox" id="debug-toggle" class="switch" /> Docente</label>
-        <span id="build-info" class="build-info" title="Versión y commit"></span>
       </header>
+
+      <section class="exam" aria-labelledby="exam-title">
+        <h2 class="rail-title" id="exam-title">Examen</h2>
+        <ol id="start-points" class="steps"></ol>
+        <button id="exam-grade" type="button" class="secondary" title="Ver el resultado completo" hidden></button>
+      </section>
 
       <main class="center">
         <div class="display-wrap" id="sector-wrap">
@@ -47,6 +46,7 @@
             class="contact-cue"
             style="position: absolute; top: 88px; inset-inline: 8px; width: max-content; pointer-events: none"
           ></output>
+          <output id="doppler-change" class="contact-cue doppler-change"></output>
           <div id="cine-bar" class="cine-bar" hidden>
             <input type="range" id="cine" min="0" max="0" step="1" value="0" aria-label="Cuadro del cine (← →)" />
             <span id="cine-time" aria-hidden="true">0,00 s</span>
@@ -54,28 +54,26 @@
         </div>
         <div class="traces">
           <div id="pw-actions" class="pw-actions" hidden>
-            <div id="pw-archive" class="pw-instructions" hidden>
+            <div id="pw-archive" class="pw-line" hidden>
               <output id="pw-archive-label"></output>
               <button id="pw-archive-close" type="button" class="secondary" data-native-space>Cerrar toma</button>
             </div>
-            <div class="pw-instructions">
-              <output id="pw-placement">Coloca la puerta en la imagen.</output>
-              <span id="doppler-change" role="status"></span>
-              <button id="pw-locate-measure" type="button" class="secondary" data-native-space hidden>Medir en B + PW</button>
-            </div>
             <div id="pw-capture">
-              <div class="pw-controls">
-                <label class="field"
-                  >Vaso PW
-                  <select id="pw-target">
-                    <option value="">Elige el vaso</option>
-                    <option value="hepatic">Suprahepática</option>
-                    <option value="portal">Porta</option>
-                    <option value="renal">Vena interlobar</option>
-                  </select>
-                </label>
+              <div class="pw-line">
+                <output id="pw-placement"></output>
                 <span id="pw-progress"></span>
-                <button id="pw-freeze-measure" type="button" class="primary">Congelar y medir</button>
+                <output id="pw-review-status" role="status"></output>
+                <button
+                  id="pw-rvsi-detail"
+                  type="button"
+                  class="secondary"
+                  aria-controls="pw-rvsi-span ecg spectrum"
+                  aria-expanded="false"
+                  data-native-space
+                  hidden
+                ></button>
+                <output id="pw-rvsi-span" hidden></output>
+                <span class="grow"></span>
                 <button
                   id="pw-spectrum-size"
                   type="button"
@@ -89,22 +87,9 @@
                 <button id="pw-manual-toggle" type="button" class="secondary" aria-controls="pw-manual" aria-expanded="false" hidden>
                   Calibradores PW
                 </button>
-                <button id="pw-save" type="button" class="primary" hidden>Guardar</button>
                 <button id="pw-repeat" type="button" class="secondary" hidden>Repetir toma</button>
+                <button id="pw-save" type="button" class="primary" hidden>Guardar</button>
                 <button id="pw-review" type="button" class="secondary" hidden>Revisar intento</button>
-              </div>
-              <div class="pw-controls pw-review">
-                <output id="pw-review-status" role="status"></output>
-                <button
-                  id="pw-rvsi-detail"
-                  type="button"
-                  class="secondary"
-                  aria-controls="pw-rvsi-span ecg spectrum"
-                  aria-expanded="false"
-                  data-native-space
-                  hidden
-                ></button>
-                <output id="pw-rvsi-span" hidden></output>
               </div>
               <div id="pw-manual" hidden>
                 <div class="pw-controls">
@@ -140,9 +125,13 @@
           <button id="mode-color" class="mode" title="Doppler color (C)" aria-pressed="false">Color</button>
           <button id="mode-pw" class="mode" title="Doppler pulsado (P); con Color, tríplex" aria-pressed="false">PW</button>
         </div>
-        <span class="spacer"></span>
-        <button id="m-measure" type="button" class="secondary" aria-controls="mmode" data-native-space disabled>
-          Congelar y medir VCI
+        <div id="image-knobs" class="knobs" title="Teclado: [ ] profundidad · − + ganancia"></div>
+        <span class="grow"></span>
+        <button id="audio-toggle" class="icon-btn" title="Audio Doppler" aria-label="Audio Doppler" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4Z" />
+            <path class="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11" />
+          </svg>
         </button>
         <button id="freeze" class="secondary" title="Congelar la imagen (Espacio)" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -151,48 +140,65 @@
           </svg>
           <span>Congelar</span>
         </button>
-        <button id="audio-toggle" class="secondary" title="Audio Doppler" aria-pressed="false">
+        <button id="measure" type="button" class="primary" data-native-space>Medir</button>
+        <button id="settings-toggle" type="button" class="secondary" aria-controls="settings" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-            <path class="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11" />
+            <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+            <circle cx="15" cy="7" r="2" />
+            <circle cx="9" cy="17" r="2" />
           </svg>
-          Audio
+          <span>Ajustes</span>
         </button>
-        <button
-          id="torso-toggle"
-          class="secondary on"
-          title="Mostrar u ocultar el torso 3D (H)"
-          aria-controls="nav-block"
-          aria-pressed="true"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z" />
-            <path d="M12 12 20 7.5M12 12v9M12 12 4 7.5" />
-          </svg>
-          Torso 3D
-        </button>
-        <span id="status" class="modebar-status" aria-live="off"></span>
       </footer>
 
-      <aside class="right" id="panel"></aside>
+      <aside class="right" id="settings" aria-label="Ajustes" hidden>
+        <div id="panel" class="console"></div>
+        <div id="window-bookmarks" class="window-bookmarks">
+          <button id="window-mark" type="button" class="secondary" data-native-space disabled>Marcar mi plano</button>
+          <button id="window-restore" type="button" class="secondary" data-native-space disabled>Volver a mi plano</button>
+          <button id="window-home" type="button" class="secondary" aria-label="Volver al inicio de esta ventana" data-native-space>
+            Inicio de ventana
+          </button>
+        </div>
+        <div class="console-foot">
+          <button
+            id="torso-toggle"
+            class="secondary on"
+            title="Mostrar u ocultar el torso 3D (H)"
+            aria-controls="nav-block"
+            aria-pressed="true"
+          >
+            Torso 3D
+          </button>
+          <button id="cut-toggle" type="button" class="secondary" title="Mostrar u ocultar el corte anatómico" aria-controls="cut-block">
+            Plano
+          </button>
+          <label class="toggle"><input type="checkbox" id="debug-toggle" class="switch" /> Docente</label>
+          <span id="status" aria-live="off"></span>
+          <span id="build-info" title="Versión y commit"></span>
+        </div>
+      </aside>
 
-      <aside class="left" id="left-rail" aria-label="Ventanas, navegador 3D y corte">
-        <section class="rail-block windows-block" aria-labelledby="windows-title">
-          <div class="rail-head">
-            <h2 class="rail-title" id="windows-title">Ventanas</h2>
-          </div>
-          <div id="start-points" class="windows" role="group" aria-labelledby="windows-title"></div>
-          <div id="window-bookmarks" class="window-bookmarks">
-            <button id="window-mark" type="button" class="secondary" data-native-space disabled>Marcar mi plano</button>
-            <button id="window-restore" type="button" class="secondary" data-native-space disabled>Volver a mi plano</button>
-            <button id="window-home" type="button" class="secondary" aria-label="Volver al inicio de esta ventana" data-native-space>
-              Inicio de ventana
-            </button>
-          </div>
-        </section>
-        <section id="nav-block" class="rail-block nav-block" aria-labelledby="nav-title">
-          <div class="rail-head">
-            <h2 class="rail-title" id="nav-title">Sonda y abdomen</h2>
+      <section id="nav-block" class="nav-block" aria-label="Sonda y abdomen">
+        <div class="torso-3d" id="nav3d">
+          <small id="nav-status" role="status">Cargando vista 3D…</small>
+        </div>
+        <div class="nav-tools">
+          <button id="nav-layers" disabled class="icon-btn" title="Vista y capas" aria-label="Vista y capas">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 4 9 5-9 5-9-5 9-5Z" />
+              <path d="m3 14 9 5 9-5" />
+            </svg>
+          </button>
+          <button id="nav-help" class="icon-btn" title="Cómo mover la sonda" aria-label="Cómo mover la sonda">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3M12 17h.01" />
+            </svg>
+          </button>
+        </div>
+        <div id="layer-menu" class="menu down" hidden>
+          <div class="menu-row">
             <button id="nav-zoom-in" disabled class="icon-btn" title="Acercar" aria-label="Acercar">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
@@ -205,82 +211,60 @@
                 <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
               </svg>
             </button>
-            <button id="nav-layers" disabled class="icon-btn" title="Capas" aria-label="Capas">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m12 4 9 5-9 5-9-5 9-5Z" />
-                <path d="m3 14 9 5 9-5" />
-              </svg>
-            </button>
-            <button id="nav-help" class="icon-btn" title="Cómo mover la sonda" aria-label="Cómo mover la sonda">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3M12 17h.01" />
-              </svg>
-            </button>
           </div>
-          <div id="layer-menu" class="menu down" hidden></div>
-          <div id="nav-help-pop" class="menu popover" role="region" aria-label="Cómo mover la sonda" hidden>
-            <h3>En el 3D</h3>
-            <dl>
-              <dt>Arrastrar la piel</dt>
-              <dd>deslizar</dd>
-              <dt>Marcador azul o rueda</dt>
-              <dd>rotar</dd>
-              <dt><kbd>⇧</kbd> + arrastrar</dt>
-              <dd>bascular</dd>
-              <dt><kbd>⌥</kbd> + arrastrar</dt>
-              <dd>inclinar</dd>
-              <dt>Botón derecho</dt>
-              <dd>orbitar</dd>
-              <dt><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + rueda</dt>
-              <dd>zoom</dd>
-            </dl>
-            <h3>En la imagen</h3>
-            <dl>
-              <dt>Arrastrar con ratón</dt>
-              <dd>2D: deslizar · Doppler: mover caja o puerta, juntas en tríplex</dd>
-              <dt>Botón derecho o <kbd>⌥</kbd></dt>
-              <dd>bascular/inclinar</dd>
-              <dt>Rueda · <kbd>⇧</kbd> + rueda</dt>
-              <dd>rotar · presión</dd>
-              <dt><kbd>Tab</kbd> hasta la imagen</dt>
-              <dd>
-                flechas: puerta, caja, línea M (<kbd>←</kbd><kbd>→</kbd>) o cruz del calibrador (<kbd>⇧</kbd> fino) · <kbd>Intro</kbd> fija
-                el punto
-              </dd>
-            </dl>
-            <h3>Teclado</h3>
-            <ul class="keys">
-              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> deslizar</li>
-              <li><kbd>Q</kbd><kbd>E</kbd> rotar</li>
-              <li><kbd>←</kbd><kbd>→</kbd> bascular</li>
-              <li><kbd>↑</kbd><kbd>↓</kbd> inclinar</li>
-              <li><kbd>R</kbd><kbd>F</kbd> presión</li>
-              <li><kbd>⇧</kbd> fino</li>
-              <li><kbd>[</kbd><kbd>]</kbd> profundidad</li>
-              <li><kbd>−</kbd><kbd>+</kbd> ganancia</li>
-              <li><kbd>2</kbd><kbd>M</kbd><kbd>C</kbd><kbd>P</kbd> modos</li>
-              <li><kbd>Espacio</kbd> congelar</li>
-              <li><kbd>←</kbd><kbd>→</kbd> cine (congelada)</li>
-              <li><kbd>H</kbd> torso 3D</li>
-              <li><kbd>Esc</kbd> cancelar</li>
-            </ul>
-          </div>
-          <div class="torso-3d" id="nav3d">
-            <small id="nav-status" role="status">Cargando vista 3D…</small>
-          </div>
-        </section>
-        <section class="rail-block cut-block" id="cut-block">
-          <div class="rail-head">
-            <h2 class="rail-heading">
-              <button id="cut-toggle" class="rail-toggle" aria-controls="cut-body">
-                <span class="chevron" aria-hidden="true"></span><span class="rail-title">Plano de la imagen</span>
-              </button>
-            </h2>
-          </div>
-          <div class="cut-map" id="cut-body"><canvas id="cutmap"></canvas></div>
-        </section>
-      </aside>
+        </div>
+        <div id="nav-help-pop" class="menu popover" role="region" aria-label="Cómo mover la sonda" hidden>
+          <h3>En el 3D</h3>
+          <dl>
+            <dt>Arrastrar la piel</dt>
+            <dd>deslizar</dd>
+            <dt>Marcador azul o rueda</dt>
+            <dd>rotar</dd>
+            <dt><kbd>⇧</kbd> + arrastrar</dt>
+            <dd>bascular</dd>
+            <dt><kbd>⌥</kbd> + arrastrar</dt>
+            <dd>inclinar</dd>
+            <dt>Botón derecho</dt>
+            <dd>orbitar</dd>
+            <dt><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + rueda</dt>
+            <dd>zoom</dd>
+          </dl>
+          <h3>En la imagen</h3>
+          <dl>
+            <dt>Arrastrar con ratón</dt>
+            <dd>2D: deslizar · Doppler: mover caja o puerta, juntas en tríplex</dd>
+            <dt>Botón derecho o <kbd>⌥</kbd></dt>
+            <dd>bascular/inclinar</dd>
+            <dt>Rueda · <kbd>⇧</kbd> + rueda</dt>
+            <dd>rotar · presión</dd>
+            <dt><kbd>Tab</kbd> hasta la imagen</dt>
+            <dd>
+              flechas: puerta, caja, línea M (<kbd>←</kbd><kbd>→</kbd>) o cruz del calibrador (<kbd>⇧</kbd> fino) · <kbd>Intro</kbd> fija el
+              punto
+            </dd>
+          </dl>
+          <h3>Teclado</h3>
+          <ul class="keys">
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> deslizar</li>
+            <li><kbd>Q</kbd><kbd>E</kbd> rotar</li>
+            <li><kbd>←</kbd><kbd>→</kbd> bascular</li>
+            <li><kbd>↑</kbd><kbd>↓</kbd> inclinar</li>
+            <li><kbd>R</kbd><kbd>F</kbd> presión</li>
+            <li><kbd>⇧</kbd> fino</li>
+            <li><kbd>[</kbd><kbd>]</kbd> profundidad</li>
+            <li><kbd>−</kbd><kbd>+</kbd> ganancia</li>
+            <li><kbd>2</kbd><kbd>M</kbd><kbd>C</kbd><kbd>P</kbd> modos</li>
+            <li><kbd>Espacio</kbd> congelar</li>
+            <li><kbd>←</kbd><kbd>→</kbd> cine (congelada)</li>
+            <li><kbd>H</kbd> torso 3D</li>
+            <li><kbd>Esc</kbd> cancelar</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cut-block" id="cut-block" aria-label="Plano de la imagen">
+        <div class="cut-map" id="cut-body"><canvas id="cutmap"></canvas></div>
+      </section>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

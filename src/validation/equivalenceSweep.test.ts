@@ -133,6 +133,25 @@ describe('Gates de equivalencia TS ↔ GLSL (lógica)', () => {
     expect(wavy.distanceMaxErr).toBeGreaterThan(0.02);
   });
 
+  it('la cáscara aparta un salto del campo que decide el redondeo, pero no un error grande (decisión 529)', () => {
+    // Un campo con un salto de 3 mm en x = 0, como el peritoneo junto al hígado: a menos de 0,02 mm del salto la «GPU» cae al otro lado.
+    const step = (gpuEdge: number, error = 0) => {
+      const sim = fakeSim((p, q) => (q.interface === Interface.DeepFascia ? { ifd: 0.3 + error + (p[0] > gpuEdge ? 3 : 0) } : {}));
+      const classify = sim.anatomy.classifyWorld.bind(sim.anatomy);
+      sim.anatomy.classifyWorld = (p, sample) => {
+        const q = classify(p, sample);
+        return q.interface === Interface.DeepFascia ? { ...q, interfaceDistance: 0.3 + (p[0] > 0 ? 3 : 0) } : q;
+      };
+      return interfaceShellEquivalence(sim, 24);
+    };
+    const rounding = step(0.015);
+    expect(rounding.distanceMaxErr).toBeLessThan(1e-4);
+    expect(rounding.jumps).toBeGreaterThan(0);
+    // El salto desplazado 5 mm ya no es redondeo, y un error uniforme tampoco es un salto.
+    expect(step(5).distanceMaxErr).toBeGreaterThan(2.9);
+    for (const error of [0.05, 0.25, 1]) expect(step(0, error).distanceMaxErr, `${error}`).toBeCloseTo(error, 3);
+  });
+
   it('la cáscara ve una cara que la GPU dibuja y la CPU no (la cápsula junto a Morison o al diafragma)', () => {
     // una GLSL sin la regla de los dueños de la cápsula: dibuja su cara en toda la cápsula
     const r = interfaceShellEquivalence(

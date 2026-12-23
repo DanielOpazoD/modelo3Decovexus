@@ -652,12 +652,39 @@ lo afirma: es la hipótesis más simple para que el fondo no muestre la rejilla 
 El calibre de las suprahepáticas es el de su TAC salvo que nunca disminuye hacia la cava y las tres principales llegan a ella con
 8 mm de diámetro al menos. Los 8 mm y los 25 mm del tramo en que se abren son cifras de aspecto, no medidas.
 
-### s0028: calibre de la VCI donde se mide (464)
+### s0028: calibre de la VCI donde se mide (464 y 529)
 
 La VCI de s0028 lleva el radio basal de referencia de la fisiología (10 mm) en dos tramos de medida. Uno está debajo de la
-suprahepática derecha y el otro antes de la aurícula (z −48 a −36 y −6 a 5). Entre ambos recupera gradualmente el estrechamiento
+suprahepática derecha y baja hasta el hilio; el otro está antes de la aurícula (z −95 a −36 y −6 a 5). Entre ambos recupera gradualmente el estrechamiento
 y la apertura que se ven en el TAC. El modelo idealiza el calibre en los sitios de medida (decisión 361) y deforma todo el perfil
 con la respiración.
+
+### s0028: pedículo portal por delante de la cava (529)
+
+El tronco portal, las arterias del hilio y la vía biliar van 6,5 mm por delante de donde los sitúa su TAC. En reposo la separación
+del TAC basta, pero la cava dilatada de los casos congestivos invadía la porta. En una persona real la cava distendida desplaza a sus
+vecinos; aquí el pedículo no se mueve con ella y el sano queda con 14 mm entre luces. El desplazamiento se apaga hacia las ramas.
+La arteria renal derecha sigue pasando por detrás de la cava y su luz se pierde bajo ella cuando se dilata.
+
+### s0028: suprahepáticas tendidas en su ventana (530)
+
+La media y la derecha se acercan un 85 % al plano de su ventana, hasta 10 mm. Lo que está a más de 30 mm del plano y la confluencia no
+se mueven. Una persona real obliga a abanicar para seguirlas; aquí se ven en un solo corte.
+
+### s0028: discos intervertebrales estimados (531)
+
+El TAC no los rotula. Son cartílago a menos de 7 mm de las vértebras, dentro de una columna de 17 mm de radio con una lordosis
+parabólica. No tienen núcleo ni anillo.
+
+### s0028: cavidades cardíacas (356 y 532)
+
+Cuatro elipsoides colocados sobre los cortes del TAC, con el ventrículo derecho mayor que en ellos para que se asome bajo el esternón.
+El diafragma no se dibuja donde el corazón queda lejos del pulmón.
+
+### s0028: lóbulo izquierdo del hígado idealizado (533)
+
+A la izquierda de x = −75 mm el techo es una cúpula y el borde inferior una cuña, lisos. El hígado tiene 113,5 ml menos que en su TAC. El
+lóbulo derecho no cambia.
 
 ### s0028: interlobares hacia el borde convexo (395)
 

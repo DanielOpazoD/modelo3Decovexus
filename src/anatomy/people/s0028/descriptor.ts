@@ -173,9 +173,9 @@ export const S0028_BUNDLE = freeze({
   abdominal: {
     textureDimensions: [189, 256, 685],
     rawBytes: 132572160,
-    gzipBytes: 8965476,
-    sha256Gzip: '15d2a5a28db0f9b706a84a0f30d9940ea1d72666228503d5e766d4bf7b37b6af',
-    sha256Raw: '51f096e5039fda93251f81e5a58113fbc2e948963405e8270b2b8ca51e2864bb',
+    gzipBytes: 8984944,
+    sha256Gzip: '428c4bc26832481a78d150e0a92e1a03ba4f9e837c75f9eb10de4041adbdfb5f',
+    sha256Raw: '77269299dda61c7245c8550d99e2b778da64b5909013f480cad5ef34f2e4a429',
   },
   thoracic: {
     textureDimensions: [193, 139, 552],

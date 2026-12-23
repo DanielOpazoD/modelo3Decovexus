@@ -94,6 +94,8 @@ for (const id of CASES)
       expect(shell.byInterface[face] ?? 0, stag).toBeGreaterThan(50);
     expect(shell.agreement, stag).toBeGreaterThanOrEqual(0.999);
     expect(shell.distanceMaxErr, stag).toBeLessThan(0.02);
+    // Saltos del propio campo decididos por el redondeo (529): 1 de 143 000 el 22-12-2026.
+    expect(shell.jumps, stag).toBeLessThanOrEqual(5);
     if (id === 'severe-congestion') {
       const points = await page.evaluate(() => {
         const sim = window.__vexusTest!.sim();

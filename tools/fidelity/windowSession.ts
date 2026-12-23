@@ -74,6 +74,14 @@ export async function withWindowSession<T>(url: string, run: (session: WindowSes
   }
 }
 
+/** Pulsa la tarjeta de una ventana; vive en su paso del examen, que se abre antes si está plegado. */
+export async function openWindow(page: Page, id: string): Promise<void> {
+  const card = page.locator(`[data-window="${id}"]`),
+    step = page.locator('.step', { has: card }).locator('.step-head');
+  if ((await step.getAttribute('aria-expanded')) !== 'true') await step.click();
+  await card.click();
+}
+
 /**
  * Pulsa la tarjeta de la ventana `id` y espera a que la sonda y la imagen mostrada estén en su pose de inicio y a que la
  * persistencia se asiente. Se espera en cuadros del bucle, no en segundos: un cuadro tarda lo que tarde la GPU.
@@ -87,7 +95,7 @@ export async function selectWindow({ page, windows }: Pick<WindowSession, 'page'
   const profile = loaded.profileLength === undefined ? undefined : new Float32Array(loaded.profileLength);
   const start = startPointsFor({ a: loaded.a, b: loaded.b, profile }, { person: loaded.person }).find((point) => point.id === id);
   if (!start) throw new Error(`La ventana ${id} está en el menú pero no entre las poses de inicio de ${loaded.person}`);
-  await page.locator(`[data-window="${id}"]`).click();
+  await openWindow(page, id);
   // El puntero sale de la tarjeta y queda sobre la imagen, como al explorar.
   await page.locator('#gl').hover();
   await page.waitForFunction(

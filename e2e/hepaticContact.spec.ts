@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { tubeQuery } from '../src/anatomy/primitives';
 import { Tissue } from '../src/anatomy/tissues';
-import { bootWithoutErrors, budget, windowAcquired } from './support';
+import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
 
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`registered hepatic contact agrees across the production classifiers (${caseId})`, async ({ page }, info) => {
     budget(120_000);
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
-    await page.locator('[data-window="subcostal"]').click();
+    await pickWindow(page, 'subcostal');
     await windowAcquired(page, 'subcostal');
     await page.locator('#freeze').click();
     const result = await page.evaluate(() => {
@@ -91,9 +91,9 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
 test('subcostal portal window restores its own depth after the intrahepatic window', async ({ page }, info) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
-  await page.locator('[data-window="portal"]').click();
+  await pickWindow(page, 'portal');
   await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('130');
-  await page.locator('[data-window="portalSubcostal"]').click();
+  await pickWindow(page, 'portalSubcostal');
   await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('150');
   await windowAcquired(page, 'portalSubcostal');
   await page.locator('#freeze').click();
@@ -145,7 +145,7 @@ test('subcostal portal window restores its own depth after the intrahepatic wind
     ['hepatorenal', '140'],
     ['subxiphoid', '180'],
   ]) {
-    await page.locator(`[data-window="${id}"]`).click();
+    await pickWindow(page, id);
     await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue(depth);
     await expect(page.getByLabel('Foco', { exact: true })).toHaveValue('90');
   }

@@ -12,19 +12,8 @@ async function layoutProblems(page: Page): Promise<string[]> {
     // Un píxel admite el redondeo de rejillas fraccionarias, no un control recortado.
     if (document.documentElement.scrollWidth > width + 1) problems.push(`documento: ${document.documentElement.scrollWidth} > ${width}`);
     if (document.body.scrollWidth > width + 1) problems.push(`body: ${document.body.scrollWidth} > ${width}`);
-    const caseField = document.querySelector('#case-select')!.closest('.field')!.getBoundingClientRect();
-    const windowField = document.querySelector('.topbar .window-select')!.getBoundingClientRect();
-    if (
-      windowField.width > 0 &&
-      caseField.left < windowField.right &&
-      windowField.left < caseField.right &&
-      caseField.top < windowField.bottom &&
-      windowField.top < caseField.bottom
-    ) {
-      problems.push('los campos Caso y Ventana se pisan');
-    }
     for (const element of document.querySelectorAll<HTMLElement>(
-      'button, input, select, .console-tabs, .windows, .modebar, .img-hud > div > span, .cine-bar, .modebar-status, .field, .build-info',
+      'button, input, select, .console-tabs, .steps, .modebar, .img-hud > div > span, .cine-bar, .field, #build-info',
     )) {
       const box = element.getBoundingClientRect();
       if (!element.getClientRects().length || getComputedStyle(element).visibility === 'hidden') continue;
@@ -33,7 +22,7 @@ async function layoutProblems(page: Page): Promise<string[]> {
         problems.push(`${name}: caja ${box.left}, ${box.right}, ${box.width} × ${box.height}; viewport ${width}`);
       if (element.scrollWidth > element.clientWidth + 1)
         problems.push(`${name}: contenido ${element.scrollWidth} > ${element.clientWidth}`);
-      if (width <= 600 && (element.id === 'case-select' || element.id === 'window-select') && box.height < 44)
+      if (width <= 600 && element.id === 'case-select' && box.height < 44)
         problems.push(`${name}: área táctil de ${box.height} px, se requieren 44`);
       for (let parent = element.parentElement; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
@@ -141,29 +130,28 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
           expect(contrasts.find((s) => s.selector === selector)!.backgroundLuminance, selector).toBeLessThan(0.1);
         await expect(page.locator('#sector-wrap')).not.toContainText(/pacientes sintéticos|no utilizar para diagnóstico/i);
         await expect(page.locator('.win-card')).toHaveCount(WINDOW_GROUPS.reduce((n, group) => n + group.windows.length, 0));
-        const lastWindow = page.locator('.win-card').last();
-        await lastWindow.focus();
-        await expect(lastWindow).toBeFocused();
-        await expect(lastWindow).toBeInViewport();
+        const lastStep = page.locator('.step-head').last();
+        await lastStep.focus();
+        await expect(lastStep).toBeFocused();
+        await expect(lastStep).toBeInViewport();
         const cases = page.locator('#case-select');
         await cases.focus();
         await expect(cases).toBeFocused();
         await expect(cases).toBeInViewport();
-        // El DOM sigue el flujo móvil: cabecera → imagen → cine → modos → consola → anatomía.
+        // El DOM sigue el recorrido del alumno: caso → pasos (el activo, con sus ventanas) → imagen → cine → modos.
         // Tab real detecta saltos al carril del fondo que focus() directo no ve.
         await cases.press('Tab');
-        const quickWindow = page.getByRole('combobox', { name: 'Ventana', exact: true });
-        if (viewport.width <= 1000) {
-          await expect(quickWindow).toBeFocused();
-          const mark = page.getByRole('button', { name: 'Marcar mi plano', exact: true });
-          const preset = page.getByRole('button', { name: 'Volver al inicio de esta ventana', exact: true });
-          await expect(mark).toBeEnabled();
-          await quickWindow.press('Tab');
-          await expect(mark).toBeFocused();
-          await mark.press('Tab');
-          await expect(preset).toBeFocused();
-          await preset.press('Tab');
-        } else await expect(quickWindow).toBeHidden();
+        for (const { id, windows } of WINDOW_GROUPS) {
+          const head = page.locator(`[data-step="${id}"]`);
+          await expect(head).toBeFocused();
+          await head.press('Tab');
+          if (id !== WINDOW_GROUPS[0].id) continue;
+          for (const [name] of windows) {
+            const card = page.locator(`[data-window="${name}"]`);
+            await expect(card).toBeFocused();
+            await card.press('Tab');
+          }
+        }
         await expect(page.locator('#overlay')).toBeFocused();
         await page.locator('#overlay').press('Tab');
         await expect(page.locator('#cine')).toBeFocused();
@@ -172,7 +160,7 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
         expect(await cases.locator('option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value))).toEqual(
           expect.arrayContaining(['normal-adult', 'severe-congestion']),
         );
-        for (const label of ['Doppler', 'Medir', 'Adquirir']) {
+        for (const label of ['Doppler', 'Resultado', 'Adquirir']) {
           const tab = page.getByRole('tab', { name: label, exact: true });
           await tab.click();
           await expect(tab).toHaveAttribute('aria-selected', 'true');
@@ -211,7 +199,6 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
     await expect(page.locator('#torso-toggle')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#nav-block')).toBeHidden();
     await expect(page.locator('#start-points')).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Ventana', exact: true })).toBeVisible();
     await expect(page.locator('#cut-body')).toBeVisible();
     await expect(page.locator('#gl')).toBeVisible();
     await page.locator('#torso-toggle').click();

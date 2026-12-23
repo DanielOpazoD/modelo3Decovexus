@@ -2,7 +2,7 @@ import type { CaseId } from './index';
 
 /**
  * Viñeta de cada caso (decisión 82): lo que el operador sabe antes de medir (historia, ventilador, presión vesical,
- * ECG), sin nombrar el diagnóstico ni el grado. La ve también el alumno, en la pestaña Medir, así que viaja en el chunk
+ * ECG), sin nombrar el diagnóstico ni el grado. La ve también el alumno, en la pestaña Resultado, así que viaja en el chunk
  * principal; los confusores reales y la explicación de la trampa van aparte, en `teaching.ts`, que solo carga la
  * pestaña Docente. Fuera del `PatientState`, que es la verdad latente del motor. `blindMode.test.ts` exige que ninguna
  * delate el grado, la congestión, la trampa o la PAD.

@@ -240,15 +240,26 @@ export const FACE_STABLE_MM = 0.02;
  * cortical costal, la fusión de un plano intermuscular; decisiones 57 y 62). Allí un redondeo de float32
  * cambia la cara: el acuerdo exacto del volumen solo se exige lejos (a 1e-5 mm la GPU aún coincide).
  */
-function faceStable(sim: Simulator, p: readonly [number, number, number], face: Interface): boolean {
-  for (let a = 0; a < 3; a++)
-    for (const s of [-FACE_STABLE_MM, FACE_STABLE_MM]) {
+const faceStable = (sim: Simulator, p: readonly [number, number, number], face: Interface): boolean =>
+  around(sim, p).every((q) => q.interface === face);
+
+/** Las seis consultas de la CPU a ±`FACE_STABLE_MM` del punto, dos por eje. */
+const around = (sim: Simulator, p: readonly [number, number, number]) =>
+  [0, 1, 2].flatMap((a) =>
+    [-FACE_STABLE_MM, FACE_STABLE_MM].map((d) => {
       const q: [number, number, number] = [p[0], p[1], p[2]];
-      q[a] += s;
-      if (sim.anatomy.classifyWorld(q, sim.sample).interface !== face) return false;
-    }
-  return true;
-}
+      q[a] += d;
+      return sim.anatomy.classifyWorld(q, sim.sample);
+    }),
+  );
+
+/**
+ * La misma cara a otra distancia porque el punto está en un salto del campo, no por un error: la CPU da la distancia de la GPU a
+ * ±`FACE_STABLE_MM`. La línea del peritoneo pasa a la superficie hepática a menos de `S0028_LIVER_SEAM_MM`, y en ese umbral
+ * exacto lo decide el redondeo (decisión 529). Solo para diferencias diez veces mayores que ese paso: un error pequeño no es un salto.
+ */
+const isJump = (sim: Simulator, p: readonly [number, number, number], cpu: number, gpu: number): boolean =>
+  Math.abs(gpu - cpu) > 10 * FACE_STABLE_MM && around(sim, p).some((q) => Math.abs(q.interfaceDistance - gpu) < 2 * FACE_STABLE_MM);
 
 /** Las 4 parejas con más desacuerdos, como «A→B×n». */
 function topPairs(pairs: ReadonlyMap<string, number>): string {
@@ -304,6 +315,8 @@ export interface InterfaceShellReport {
   agreement: number;
   /** Máximo de |distancia de la GPU − la de la CPU| con la misma cara (mm). */
   distanceMaxErr: number;
+  /** Puntos en un salto del campo, fuera del recuento (`isJump`). */
+  jumps: number;
   /** Puntos por cara (en la CPU), para ver que la prueba tiene dientes. */
   byInterface: Record<string, number>;
   /** Los primeros desacuerdos: vista, cara CPU → GPU, tejido, punto del mundo y distancia de la CPU. */
@@ -319,6 +332,7 @@ export function interfaceShellEquivalence(sim: Simulator, lines = 48, stepMm = 0
   const tr = sim.transducer;
   const tally = new FaceTally();
   const byInterface: Record<string, number> = {};
+  let jumps = 0;
   const disagreements: string[] = [];
   const nCoarse = Math.floor(DEPTH_MM / COARSE_MM);
   const perCell = Math.round(COARSE_MM / stepMm);
@@ -351,6 +365,11 @@ export function interfaceShellEquivalence(sim: Simulator, lines = 48, stepMm = 0
       const inBand = (face: number, d: number) => face !== NO_FACE && d >= SHELL_BAND_MM[0] && d <= SHELL_BAND_MM[1];
       near.forEach((s, i) => {
         if (!inBand(s.iface, s.dist) && !inBand(gpu.iface[i], gpu.ifd[i])) return;
+        const cpuFace: number = s.iface;
+        if (gpu.iface[i] === cpuFace && isJump(sim, s.p, s.dist, gpu.ifd[i])) {
+          jumps++;
+          return;
+        }
         byInterface[Interface[s.iface]] = (byInterface[Interface[s.iface]] ?? 0) + 1;
         if (tally.add(s.iface, s.dist, gpu.iface[i], gpu.ifd[i]) || disagreements.length >= MAX_LISTED) return;
         disagreements.push(
@@ -364,6 +383,7 @@ export function interfaceShellEquivalence(sim: Simulator, lines = 48, stepMm = 0
     points: tally.points,
     agreement: tally.points ? tally.same / tally.points : 1,
     distanceMaxErr: tally.maxErr,
+    jumps,
     byInterface,
     disagreements,
   };

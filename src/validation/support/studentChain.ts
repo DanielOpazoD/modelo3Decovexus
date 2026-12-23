@@ -19,7 +19,7 @@ import { AnatomyScene } from './legacyPerson/scene';
  * Cadena del alumno por la RUTA DE LA APLICACIÓN (decisión 94): la geometría de la puerta sale de `pwGate` (la misma
  * que `Simulator.updateGate`, con la transmisión real hasta la puerta y el acoplamiento del contacto), la puerta se
  * actualiza una vez por «cuadro» de 8 pasos (la aplicación lo hace en cada cuadro y cada 8 pasos), la sangre del volumen de muestra alimenta la identidad del vaso y
- * la captura es `captureProtocolVessel`, la de «Capturar». Antes `examChain.test.ts` usaba una copia de la puerta con la
+ * la captura es `captureProtocolVessel`, la de «Medir». Antes `examChain.test.ts` usaba una copia de la puerta con la
  * transmisión fija en 0,3 (−10 dB; la real es −29 a −32 dB en la porta) y medía a la PRF máxima: la PF dependiente de
  * la escala no se veía.
  */
@@ -81,7 +81,7 @@ export interface AcquireOptions {
   gainDb?: number;
   wallFilterHz?: number;
   seconds: number;
-  /** Capturas cada `every` s a partir de `firstAt` s (como pulsa el alumno «Capturar» con la puerta quieta). */
+  /** Capturas cada `every` s a partir de `firstAt` s (como pulsa el alumno «Medir» con la puerta quieta). */
   captureEvery?: number;
   firstAt?: number;
 }

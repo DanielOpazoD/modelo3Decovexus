@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, withinFrames } from './support';
+import { bootWithoutErrors, budget, withinFrames, pickWindow } from './support';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../src/ui/cutMapWorker';
 
 interface SharedMapWitness {
@@ -34,7 +34,7 @@ test('el trabajador modular conserva clasificación y estado separado al cambiar
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas&reference=1');
   for (const id of ['normal-adult', 'severe-congestion']) {
     await page.selectOption('#case-select', id);
-    await page.locator('[data-window="intercostal"]').click();
+    await pickWindow(page, 'intercostal');
     const priorId = await page.evaluate(() => window.sharedMapWitness?.map?.id ?? -1);
     await page.getByLabel('Rotación', { exact: true }).press('ArrowRight');
     await page.getByLabel('Inclinación', { exact: true }).press('ArrowRight');

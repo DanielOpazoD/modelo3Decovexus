@@ -1,6 +1,7 @@
 // Run with Node 24 type stripping: tsx keepNames helpers cannot cross page.evaluate.
 // Diagnostic only: readback serializes GPU work and is not an E2E or frame-rate benchmark.
 import { chromium, devices, type BrowserServer } from '@playwright/test';
+import { openWindow } from './windowSession';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -67,10 +68,10 @@ try {
     await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) >= 3, undefined, { timeout: 180000 });
     if (scenario === 'severe-contact') {
       await page.selectOption('#case-select', 'severe-congestion');
-      await page.locator('.win-card').nth(3).click();
+      await openWindow(page, 'subcostal');
     } else {
-      await page.locator('.win-card').nth(5).click();
-      await page.locator('.win-card').nth(6).click();
+      await openWindow(page, 'subxiphoid');
+      await openWindow(page, 'aortaSagittal');
     }
     report.initial = await page.evaluate(() => {
       const h = window.__vexusTest!,

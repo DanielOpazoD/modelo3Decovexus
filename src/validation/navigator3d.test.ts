@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { SRGBColorSpace } from 'three';
+import { type Mesh, type MeshBasicMaterial, SRGBColorSpace, TorusGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { HILUM_NOTCH, kidneyLocal } from '../anatomy/organs/kidney';
 import { windowMenuPoints } from '../app/windowGroups';
@@ -7,7 +7,7 @@ import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { buildStaticTarget } from '../ui/navigator3d';
 import { CM } from '../ui/navigator3d/common';
-import { LABEL_NEAR_CM, LABEL_STEP_CM, windowLabelPositions } from '../ui/navigator3d/labels';
+import { buildWindowMarks } from '../ui/navigator3d/labels';
 import { buildKidneyMesh, buildLiverMesh } from '../ui/navigator3d/organs';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
@@ -62,29 +62,15 @@ describe('Mallas 3D por marching cubes sobre el SDF (decisiones 37 y 40)', () =>
   });
 });
 
-describe('Rótulos de los anillos de las ventanas en el 3D', () => {
-  it('las ventanas nuevas conservan separación de rótulos sin mover las anteriores', () => {
-    // Comprueba la regla en el espacio de la escena (≥ 1,8 cm de altura o ≥ 5 cm entre rótulos), no en la pantalla: con
-    // la cámara por defecto «Porta · lateral» y «Renal» (a 1,9 cm de altura, desde la 69) aún se pisan
+describe('Anillos de las ventanas en el 3D', () => {
+  it('hay uno por ventana del examen, con su color, sobre la piel y sin rótulos', () => {
     const points = windowMenuPoints(scene.torso);
-    const at = windowLabelPositions(scene);
-    expect(at).toHaveLength(points.length);
-    for (let i = 0; i < at.length; i++)
-      for (let j = i + 1; j < at.length; j++) {
-        const clear =
-          Math.abs(at[i].z - at[j].z) >= LABEL_STEP_CM - 1e-9 || Math.hypot(at[i].x - at[j].x, at[i].y - at[j].y) >= LABEL_NEAR_CM;
-        expect(clear, `${points[i].id} / ${points[j].id}`).toBe(true);
-      }
-    // La hepatorrenal añadida al final sube dos escalones; las ventanas previas conservan su posición.
-    points.forEach((sp, i) => {
-      if (sp.id === 'portal' || sp.id === 'portalSubcostal') {
-        expect(at[i].z).toBeGreaterThanOrEqual(sp.z * CM);
-        return;
-      }
-      expect(at[i].z, sp.id).toBeCloseTo(
-        sp.z * CM + (sp.id === 'epigastric' ? LABEL_STEP_CM : sp.id === 'hepatorenal' ? 2 * LABEL_STEP_CM : 0),
-        9,
-      );
+    const marks = buildWindowMarks(scene).children as Mesh<TorusGeometry, MeshBasicMaterial>[];
+    expect(marks).toHaveLength(points.length);
+    marks.forEach((ring, i) => {
+      expect(ring.geometry).toBeInstanceOf(TorusGeometry);
+      expect(ring.material.color.getHexString()).toBe(points[i].color.slice(1).toLowerCase());
+      expect(ring.position.z).toBeCloseTo(points[i].z * CM, 9);
     });
   });
 });

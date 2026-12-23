@@ -72,6 +72,7 @@ try {
         if ((await page.evaluate(() => !!window.__vexusTest!.sim().scene.torso.profile)) !== reference)
           throw new Error('El perfil corporal cargado no coincide con el solicitado');
         await page.locator('#freeze').evaluate((button: HTMLButtonElement) => button.click());
+        await page.locator('#settings-toggle').click();
         await page.locator('#debug-toggle').check();
         // Two loop frames may precede the async CPU/GPU map. Wait for the teacher's
         // completed comparison before a pointer action competes with its first GPU draw.

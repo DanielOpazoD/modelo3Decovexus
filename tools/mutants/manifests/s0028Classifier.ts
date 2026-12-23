@@ -68,11 +68,11 @@ export const s0028Classifier: MutantManifest = {
       tests: ['src/validation/s0028Capsule.test.ts'],
     },
     {
-      name: 'lamina-sin-corazon',
-      origin: 'decisión 380',
-      breaks: 'El diafragma deja de envolver el corazón: su grasa vuelve a tocar el hígado sin lámina entre los dos.',
-      from: "for (const name of ['lung', 'heart']) {",
-      to: "for (const name of ['lung']) {",
+      name: 'anillo-del-corazon',
+      origin: 'decisión 532',
+      breaks: 'La lámina del diafragma vuelve a rodear el corazón, que se ve como una diana.',
+      from: "const d = regional.s0028SourceValue(m, 'lung').d;",
+      to: "const d = Math.min(regional.s0028SourceValue(m, 'lung').d, regional.s0028SourceValue(m, 'heart').d);",
       tests: ['src/validation/s0028WallRuntime.test.ts'],
     },
     {

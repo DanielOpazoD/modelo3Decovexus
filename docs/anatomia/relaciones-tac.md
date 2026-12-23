@@ -168,6 +168,12 @@ s0028 alineados con el sector B. En el cine pareado, con la misma pose y fase re
 contorno durante el ciclo. El cine longitudinal de Justin Bowra sirve de referencia para observar la silueta de la cava en
 movimiento. [The POCUS Atlas](https://www.thepocusatlas.com/normal-cardiac-anatomy)
 
+La decisión 529 adelanta el pedículo portal 6,5 mm respecto del TAC para que la cava dilatada no lo invada (V08): el eje portal queda
+unos 25 mm por delante del eje cava en z −80.
+
+Las decisiones 530 a 533 idealizan las suprahepáticas media y derecha, los discos, las cavidades cardíacas y el lóbulo izquierdo del
+hígado. Las relaciones de esta lista no cambian: lo que se mueve es el contorno, no el vecino.
+
 | Relación básica                                                                                       | Modelo                                                                                                                                                                                                                                                 | s0028 / s0440                                                                                                         | ¿Se cumple?                                                                                                     |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | V01. VCI a la derecha de aorta y próxima a la columna                                                 | Se ve a la derecha, por delante del esqueleto; su AP relativa cambia según nivel.                                                                                                                                                                      | Se cumple en ambos; en el axial renal la VCI no está obligatoriamente por delante de la aorta.                        | **Sí**, relación básica. Láminas axiales hepática y renal.                                                      |

@@ -55,6 +55,7 @@ test('el fallo del chunk CPU del Worker muestra un aviso al alumno y permite rec
   await expect(warning).toContainText('El corte no está disponible');
   expect(await page.locator('#cutmap').getAttribute('data-acquired-frame')).toBeNull();
   expect(await page.evaluate(() => window.__vexusTest!.sim().scene.identity.person)).toBe('s0028');
+  await page.locator('#settings-toggle').click();
   await page.locator('#cut-toggle').click();
   await expect(warning).toBeVisible();
   await test.info().attach('aviso-corte-no-disponible', { body: await page.screenshot(), contentType: 'image/png' });

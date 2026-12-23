@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, windowAcquired } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, pickWindow, measurePw, frames } from './support';
 
 checkAfterEach();
 
@@ -18,7 +18,7 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
     });
   for (const caseId of ['normal-adult', 'severe-congestion']) {
     await page.selectOption('#case-select', caseId);
-    await page.locator('[data-window="renal"]').click();
+    await pickWindow(page, 'renal');
     await windowAcquired(page, 'renal');
     const settings = await page.evaluate(() => {
       const s = window.__vexusTest!.sim();
@@ -45,14 +45,12 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
     if (caseId === 'severe-congestion') expect(active.color).toBeCloseTo(20);
     else expect(active.color).toBeNull();
     expect(await page.evaluate(() => window.__vexusTest!.placeGate(['interlobarVein1', 'interlobarVein2', 'interlobarVein3']))).toBe(true);
+    await frames(page);
     await page.evaluate(() => {
       window.__vexusTest!.advance(8);
       window.__vexusTest!.sim().render();
     });
-    await page.locator('#freeze').click();
-    await page.getByRole('tab', { name: 'Medir', exact: true }).click();
-    await page.getByRole('button', { name: 'Renal', exact: true }).click();
-    await page.getByRole('button', { name: 'Capturar', exact: true }).click();
+    await measurePw(page, 'renal');
     await expect(page.locator('.result')).toContainText(/Renal: máx\. sist\. \d+\.\d · diást\. \d+\.\d/);
     await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Avanzado', exact: true })).toHaveAttribute('aria-expanded', 'false');
@@ -64,7 +62,7 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
     });
   }
   // Switching windows must replace manual baseline/scale, rather than leak renal settings into VSH.
-  await page.locator('[data-window="intercostal"]').click();
+  await pickWindow(page, 'intercostal');
   await windowAcquired(page, 'intercostal');
   const hepatic = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();

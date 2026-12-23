@@ -83,16 +83,18 @@ for (const reference of [false, true]) {
     await expect(page.getByRole('button', { name: 'Activar respiración', exact: true })).toBeVisible();
     await page.evaluate(() => window.__vexusTest!.goToStartPoint('subxiphoid'));
     await activate(page.locator('#mode-m'));
-    await activate(page.getByRole('tab', { name: 'Medir' }));
-    await activate(page.getByRole('button', { name: 'VCI modo M', exact: true }));
     await expect(page.locator('#mmode')).toBeVisible();
     await acquiredMFrame(page);
+    // «Medir» congela la franja: espera a que tenga dos columnas (apagado hasta entonces).
+    await expect(page.locator('#measure')).toBeEnabled();
+    await activate(page.locator('#measure'));
     const box = (await page.locator('#mmode').boundingBox())!;
     expect(box.width).toBeGreaterThan(100);
     expect(box.height).toBeGreaterThan(70);
     for (const dx of [40, 80]) for (const dy of [40, 60]) await page.mouse.click(box.x + dx, box.y + dy);
     await expect(page.locator('.result')).toContainText('sin ciclo respiratorio completo');
     await expect(page.locator('.result')).not.toContainText('colapso');
+    await activate(page.locator('#freeze'));
     await activate(page.getByRole('tab', { name: 'Adquirir' }));
     await activate(page.getByRole('button', { name: 'Activar respiración', exact: true }));
     await expect(page.getByRole('button', { name: 'Desactivar respiración', exact: true })).toBeVisible();
@@ -121,8 +123,7 @@ for (const reference of [false, true]) {
     expect(gapSnapshot.frozen).toBe(true);
     await info.attach('incomplete-m-acquisition.json', { body: JSON.stringify(gapSnapshot), contentType: 'application/json' });
     // El motor recorrió un ciclo; la franja congelada tiene un hueco real y no lo acredita.
-    await activate(page.getByRole('tab', { name: 'Medir' }));
-    await activate(page.getByRole('button', { name: 'VCI modo M', exact: true }));
+    await activate(page.locator('#measure'));
     await expect(page.locator('#mmode')).toBeVisible();
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
     const freshBox = (await page.locator('#mmode').boundingBox())!;

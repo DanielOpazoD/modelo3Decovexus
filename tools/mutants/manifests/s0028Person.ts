@@ -45,6 +45,14 @@ export const s0028Vessels: MutantManifest = {
       tests: ['src/validation/s0028IvcSite.test.ts'],
     },
     {
+      name: 'pediculo-portal-sin-avance',
+      origin: 'decisión 529',
+      breaks: 'La cava dilatada de los casos congestivos vuelve a invadir la luz del tronco portal.',
+      from: 'const PEDICLE_LIFT: Vec3 = [-0.4, 6.5, -0.9];',
+      to: 'const PEDICLE_LIFT: Vec3 = [0, 0, 0];',
+      tests: ['src/validation/s0028IvcSite.test.ts'],
+    },
+    {
       name: 'suprahepaticas-con-area-del-tac',
       origin: 'decisión 392',
       breaks: 'Las suprahepáticas vuelven al área de flujo de su TAC: la VSH va 2,7 veces más rápida y se pliega a la escala de partida.',

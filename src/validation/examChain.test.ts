@@ -23,7 +23,7 @@ import { acquire, openSession, placeGate, probeAt } from './support/studentChain
 /**
  * Cadena completa del ALUMNO (Fase 0): fisiología → puerta PW colocada sobre el vaso
  * desde una ventana real → IQ → filtro → espectro → medición observada (la misma
- * función que usa la pestaña Medir) → grado VExUS. Se compara con la verdad
+ * función que usa la pestaña Resultado) → grado VExUS. Se compara con la verdad
  * fisiológica del caso. Antes solo la vena hepática del caso sano estaba cubierta; la
  * portal, la renal y el caso de FA no tenían ninguna prueba de extremo a extremo.
  */
@@ -90,7 +90,7 @@ function examine(
 }
 
 /**
- * Capturas sucesivas de la VSH derecha desde la ventana intercostal, cada 2 s, como las hace la pestaña Medir, con la
+ * Capturas sucesivas de la VSH derecha desde la ventana intercostal, cada 2 s, como las hace la pestaña Resultado, con la
  * puerta quieta. `window`: la puerta busca además ventana acústica (como los ganchos de la e2e), no solo anatomía. Cada
  * captura lleva el patrón de la verdad sobre sus propios latidos (`truth`): en FA la S/D cambia de un latido a otro.
  */
@@ -123,7 +123,7 @@ function hepaticCaptures(base: PatientState, respiratoryPattern: RespiratoryPatt
 
 /**
  * Capturas renales sucesivas cada 2 s desde el punto de partida «Renal», con la puerta en la vena
- * interlobar y la PRF por defecto del equipo (2600 Hz), como las hace la pestaña Medir.
+ * interlobar y la PRF por defecto del equipo (2600 Hz), como las hace la pestaña Resultado.
  */
 function renalCaptures(base: PatientState, seed: number, seconds: number, prfHz = 2600) {
   const session = openSession({ ...base, seed }, 'apnea-expiratory', 0, seconds + 4);

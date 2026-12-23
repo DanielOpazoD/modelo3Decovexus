@@ -55,7 +55,7 @@ export interface CaptureResult {
 }
 
 /**
- * «Capturar» de la pestaña Medir (decisión 94): la ÚNICA ruta de una captura, la de la aplicación y la de la cadena del
+ * «Medir» con el PW abierto (decisiones 94 y 534): la ÚNICA ruta de una captura, la de la aplicación y la de la cadena del
  * alumno en las pruebas. Toma los últimos CAPTURE_BEATS latidos completos de los últimos CAPTURE_SECONDS de espectro,
  * mide con las reglas del vaso de la fila y, si la sangre de la puerta era de otro vaso durante la captura, la
  * rechaza como «vaso equivocado» (antes que cualquier otro motivo: su onda no dice nada del vaso de la fila).

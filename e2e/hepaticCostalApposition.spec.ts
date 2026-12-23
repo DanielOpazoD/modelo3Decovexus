@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, windowAcquired } from './support';
+import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
 import { Interface } from '../src/anatomy/interfaces';
 
 test('registered costal cortical interfaces precede bone in the production atlas', async ({ page }, info) => {
   budget(180000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
-  await page.locator('[data-window="intercostal"]').click();
+  await pickWindow(page, 'intercostal');
   await windowAcquired(page, 'intercostal');
   // Keep the original costal-interface plane independently of the saved vascular framing.
   await page.evaluate(() => {

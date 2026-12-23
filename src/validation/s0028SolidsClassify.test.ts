@@ -64,7 +64,7 @@ function fatLook(p: Vec3): Tissue {
   const q = s0028WallAt(p);
   const visceral = q?.kind === 'known' || -torsoDepth(p, scene.torso) > 50;
   // Pegada por dentro a la cara interna de la pared (menos de 15 mm) es preperitoneal: se ve como el panículo (decisión 352).
-  const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 15;
+  const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 33;
   // A menos de 15 mm del corazón es epicárdica, también hipoecoica (decisión 380).
   const epicardial = s0028SourceValue(p, 'heart').d < 15;
   if (!visceral) return Tissue.Fat;
@@ -424,7 +424,8 @@ it('U nunca se clasifica como tejido conocido en el compartimento posterior y re
   // Oráculo independiente de la implementación: sin máscara fuente (SDF < 0), sin bit de grasa D y fuera de la banda P2
   // conocida el punto es U. Caja de ambos riñones con 40 mm de margen, a 3 mm: 270.000 puntos. Las condiciones se evalúan
   // en línea y los fallos se reúnen para una sola aserción: un `expect` por punto costaba 30 s de los 60 del plazo.
-  let unknown = 0,
+  let discs = 0,
+    unknown = 0,
     known = 0,
     fatInBand = 0;
   const failures: string[] = [];
@@ -468,7 +469,11 @@ it('U nunca se clasifica como tejido conocido en el compartimento posterior y re
           continue;
         }
         unknown++;
-        if (!c.vesselHit && c.interface !== Interface.DuctLumen) {
+        // Los discos: fibrocartílago estimado a menos de 7 mm del hueso y dentro de la columna de los cuerpos (decisión 531).
+        const boneMm = Math.min(s0028SourceValue(p, 'lumbarSacralBone').d, s0028SourceValue(p, 'thoracicBone').d);
+        const disc = c.tissue === Tissue.Cartilage && boneMm < 7 && Math.abs(x - 12) < 17;
+        if (disc) discs++;
+        else if (!c.vesselHit && c.interface !== Interface.DuctLumen) {
           // Vasos y conductos procedurales E fuera de los sólidos: P5. El diafragma bajo el pulmón y la grasa estimada van rotulados.
           if (
             c.tissue === Tissue.Diaphragm
@@ -491,6 +496,7 @@ it('U nunca se clasifica como tejido conocido en el compartimento posterior y re
           fail('U con dueños: ' + JSON.stringify(solids));
       }
   expect(failures).toEqual([]);
+  expect(discs).toBeGreaterThan(20);
   expect(unknown).toBeGreaterThan(1000);
   expect(fatInBand).toBeGreaterThan(20);
   expect(known).toBeGreaterThan(10000);
@@ -884,7 +890,7 @@ it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue sie
         // Sólo dentro de la cavidad y fuera de las cajas de grasa perirrenal: ahí deciden la pared y el corazón.
         const q = s0028WallAt(p);
         if (!(q?.kind === 'known' || -torsoDepth(p, scene.torso) > 50) || (owned && s0028CompatibleFat(p) !== null)) continue;
-        const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 15,
+        const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 33,
           near = s0028SourceValue(p, 'heart').d < 15;
         expect(c.tissue, p.join(',')).toBe(preperitoneal || near ? Tissue.Fat : Tissue.MesentericFat);
         if (preperitoneal) continue;
@@ -892,8 +898,8 @@ it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue sie
         else if (owned) seen.epicardialD++;
         else seen.epicardialU++;
       }
-  // Medido el 13-11-2026 en un nodo de cada tres: 309 de grasa D y 2.801 sin rotular junto al corazón; 1.841 más lejos.
-  expect(seen.epicardialD).toBeGreaterThan(200);
+  // En un nodo de cada tres, 164 de grasa D junto al corazón y fuera de la preperitoneal, que con la 533 llega a 33 mm (309 con 15).
+  expect(seen.epicardialD).toBeGreaterThan(130);
   expect(seen.epicardialU).toBeGreaterThan(1800);
   expect(seen.beyond).toBeGreaterThan(1200);
 });

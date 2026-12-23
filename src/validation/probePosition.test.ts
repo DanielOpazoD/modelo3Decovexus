@@ -88,6 +88,7 @@ describe('«Copiar posición» en la consola', () => {
       audio: false,
       caseId,
       torso: true,
+      settings: false,
       tool: 'none',
     });
     const ctx = { sim: () => sim as unknown as Simulator, store, track: <T>(s: T) => s, setPose: vi.fn() };

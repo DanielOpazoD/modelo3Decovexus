@@ -112,7 +112,8 @@ test('prepares the 3D context between acquisitions and retains the view on case 
       });
     }
   });
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  // Ajustes cerrado, como lo encuentra el alumno: abrirlo estrecha la imagen y rehace los destinos de la GPU.
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
   await expect(page.locator('#nav-layers')).toBeEnabled({ timeout: BOOT_MS });
   const initial = await page.evaluate(() => ({
     contexts: window.startupContexts.contexts.map(({ canvas, readyAt }) => ({ id: canvas.id, parent: canvas.parentElement?.id, readyAt })),
@@ -133,6 +134,8 @@ test('prepares the 3D context between acquisitions and retains the view on case 
   expect(initial.navigatorSetupWhilePending).toBe(0);
   expect(initial.overlappingFrames).toBe(0);
   expect(initial.lateFramebufferChecks).toBe(0);
+  await page.locator('#settings-toggle').click();
+  await page.locator('#cut-toggle').click();
   await page.selectOption('#case-select', 'severe-congestion');
   await withinFrames(page, 45, 'el 3D sigue dibujando al cambiar de paciente', async () =>
     page.evaluate((n) => window.startupContexts.navigatorDraws > n || 'render 3D pendiente', initial.navigatorDraws),

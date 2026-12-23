@@ -99,6 +99,7 @@ describe('Esc con el corte enfocado', () => {
       audio: false,
       caseId: 'normal-adult',
       torso: true,
+      settings: false,
       tool: 'caliper',
     });
     bindKeyboardShortcuts(store, () => undefined);

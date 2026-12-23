@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { captureBMode } from '../tools/fidelity/captureBMode';
-import { bootWithoutErrors, budget, windowAcquired } from './support';
+import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
 
 const groups = [
   ['subxiphoid', 'epigastric', 'intercostal', 'subcostal'],
@@ -14,7 +14,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       await page.selectOption('#case-select', caseId);
       await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
       for (const id of windows) {
-        await page.locator(`[data-window="${id}"]`).click();
+        await pickWindow(page, id);
         await windowAcquired(page, id);
         if (id === 'intercostal' || id === 'subcostal') {
           expect(await page.evaluate((id) => window.__vexusTest!.placeGate([id === 'intercostal' ? 'hvRight' : 'hvMiddle']), id)).toBe(

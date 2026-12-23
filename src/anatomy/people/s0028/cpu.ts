@@ -25,15 +25,15 @@ import { lumbarOffset, rightRenalSupport, rightRenalSupportGradient, S0028_RENAL
  * (cortes axiales z 0, 14, 28 y 42 mm con la máscara `heart`): centros y semiejes leídos en los cortes, no ajustados por un
  * método automático (las válvulas no separan las cámaras en esta fase) [ESTIMADO]. El marco ventricular conserva sus ejes: el
  * eje base → punta de esta persona coincide con el del esquema a menos de 10°. Coordenadas anteriores al registro
- * (`HEART_ATLAS_SHIFT`), que se suma después: en mm LAS son origen (50, 24, 14), AD (−24, 27, 32) y AI (2, −6, 36).
+ * (`HEART_ATLAS_SHIFT`), que se suma después: en mm LAS son origen (54, 20, 14), AD (−24, 27, 32) y AI (2, −6, 36).
  */
 export const S0028_HEART: HeartShape = Object.freeze({
-  origin: [50, 24 - HEART_ATLAS_SHIFT[1], 14 - HEART_ATLAS_SHIFT[2]] as Vec3,
+  origin: [54, 20 - HEART_ATLAS_SHIFT[1], 14 - HEART_ATLAS_SHIFT[2]] as Vec3,
   axes: HEART_AXES,
   atrialReservoir: [0.75, 0.8, 0.5] as Vec3,
   cavities: {
-    lv: { c: [0, 0, 0] as Vec3, r: [36, 20, 20] as Vec3 },
-    rv: { c: [-2, 38, 0] as Vec3, r: [40, 20, 30] as Vec3 },
+    lv: { c: [0, 0, 4] as Vec3, r: [37, 21, 23] as Vec3 },
+    rv: { c: [2, 50, -2] as Vec3, r: [48, 28, 36] as Vec3 },
     ra: { c: [-24, 27 - HEART_ATLAS_SHIFT[1], 32 - HEART_ATLAS_SHIFT[2]] as Vec3, r: [21, 24, 28] as Vec3 },
     la: { c: [2, -6 - HEART_ATLAS_SHIFT[1], 36 - HEART_ATLAS_SHIFT[2]] as Vec3, r: [30, 15, 22] as Vec3 },
   },

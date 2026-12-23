@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { BOOT_MS, bootWithoutErrors, budget, withinFrames, withinSimSeconds } from './support';
+import { BOOT_MS, bootWithoutErrors, budget, pickWindow, withinFrames, withinSimSeconds } from './support';
 
 for (const model of ['legacy', 'reference', 'atlas'] as const)
   test(`deslizar conserva tres ejes y girar es explícito, modelo=${model}`, async ({ page }, info) => {
@@ -14,7 +14,7 @@ for (const model of ['legacy', 'reference', 'atlas'] as const)
       return scene.hasAbdominalAtlas ? 'atlas' : scene.torso.profile ? 'reference' : 'legacy';
     });
     expect(observedModel).toBe(model);
-    await page.locator('.win-card').filter({ hasText: 'Hepatorrenal' }).click();
+    await pickWindow(page, 'hepatorenal');
     // Inicio hepatorrenal intercostal del atlas por defecto (decisión 335).
     // La llegada y la conservación posterior de los tres ejes siguen siendo exactas.
     const target =

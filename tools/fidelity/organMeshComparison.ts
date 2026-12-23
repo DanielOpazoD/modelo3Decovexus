@@ -72,6 +72,7 @@ try {
         if ((await page.evaluate(() => !!window.__vexusTest!.sim().scene.torso.profile)) !== reference)
           throw new Error('El perfil corporal cargado no coincide con el solicitado');
         await page.locator('#freeze').evaluate((button: HTMLButtonElement) => button.click());
+        await page.locator('#settings-toggle').click();
         await page.locator('#debug-toggle').check();
         for (const exposed of [false, true]) {
           if (exposed) {

@@ -68,6 +68,7 @@ const initial = (patch: Partial<AppState> = {}): AppState => ({
   audio: false,
   caseId: 'normal-adult',
   torso: true,
+  settings: false,
   tool: 'none',
   ...patch,
 });

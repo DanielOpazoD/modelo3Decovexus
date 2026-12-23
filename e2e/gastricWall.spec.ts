@@ -7,7 +7,7 @@ import { abdomenQuery, GASTRIC_WALL } from '../src/anatomy/organs/abdomen';
 import { Tissue } from '../src/anatomy/tissues';
 import { abdominalAtlasValue, setAbdominalAtlas } from '../src/validation/support/legacyPerson/abdominalAtlas';
 import { fixturePerson } from '../src/validation/support/legacyPerson/state';
-import { bootWithoutErrors, budget, windowAcquired } from './support';
+import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
 
 /** La pared entera, también fuera del plano: puntos materiales del estómago hasta un poco más allá de sus pliegues, fuera de la rejilla del atlas. */
 function stomachWallPoints(): number[][] {
@@ -39,7 +39,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
     await page.selectOption('#case-select', caseId);
     await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
-    await page.locator('[data-window="epigastric"]').click();
+    await pickWindow(page, 'epigastric');
     await windowAcquired(page, 'epigastric');
     // Fixed gastric regression plane: the VCI card may improve without removing this stomach witness.
     await page.evaluate(() => {
