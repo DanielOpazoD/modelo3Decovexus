@@ -33,10 +33,6 @@ export class SimulationClock {
     return this._step;
   }
 
-  get paused(): boolean {
-    return this._paused;
-  }
-
   pause(): void {
     this._paused = true;
   }
@@ -68,12 +64,5 @@ export class SimulationClock {
   advance(): void {
     this._step += 1;
     this._t = this._step * this.dt;
-  }
-
-  /** Reinicia el reloj (se usa al cargar un caso con una semilla). */
-  reset(): void {
-    this._t = 0;
-    this._step = 0;
-    this._pending = 0;
   }
 }

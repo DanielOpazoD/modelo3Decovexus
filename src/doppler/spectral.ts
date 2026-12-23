@@ -121,11 +121,6 @@ export class SpectralProcessor {
     return tCenter;
   }
 
-  /** Frecuencia (Hz) del bin k con fftshift. */
-  binFrequency(k: number, prfHz = this.#prfHz): number {
-    return ((k - (this.fftSize >> 1)) * prfHz) / this.fftSize;
-  }
-
   reset(): void {
     this.#filled = 0;
     this.columns.length = 0;

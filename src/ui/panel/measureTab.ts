@@ -128,15 +128,6 @@ export class MeasureTab {
   #vignetteEl!: HTMLElement;
   #stamps: Stamps = {};
   #historyEl!: HTMLElement;
-  #history: Array<{
-    stamps: Stamps;
-    hepatic: ObservedHepatic | null;
-    portal: ObservedPortal | null;
-    renal: ObservedRenal | null;
-    ivcMm: number | null;
-    ivcM: IvcCollapse | null;
-    context: VexusContext;
-  }> = [];
   #seriesNote = '';
   #reviewed = false;
   readonly #blind = blindCaseNames(globalThis.location?.search ?? '');
@@ -254,28 +245,19 @@ export class MeasureTab {
   /** Historial de sesión: instantánea independiente de lo medido antes de una intervención, excluida del grado actual. */
   archiveMeasurements(): boolean {
     const result = this.#painted;
-    const record = structuredClone({
-      stamps: this.#stamps,
-      hepatic: this.lastHepatic,
-      portal: this.lastPortal,
-      renal: this.lastRenal,
-      ivcMm: this.#ivcCaliperMm,
-      ivcM: this.#ivcM,
-      context: this.#context,
-    });
+    const stamps = this.#stamps;
     const had = this.clearMeasurements();
     this.#seriesNote = 'Nueva serie: adquiere señal y repite las mediciones.';
     if (had) {
-      this.#history.push(record);
       const entry = element('details');
       const title = element('summary');
-      title.textContent = `Serie ${this.#history.length} · anterior a intervención · excluida del resultado actual`;
+      title.textContent = `Serie ${this.#historyViews.length + 1} · anterior a intervención · excluida del resultado actual`;
       const body = element('div');
       this.#paint(body, result);
       this.#historyViews.push([body, result]);
       const provenance = element('p');
       provenance.className = 'small';
-      provenance.textContent = Object.entries(record.stamps)
+      provenance.textContent = Object.entries(stamps)
         .map(([kind, s]) => `${kind}: ${s.time.toFixed(1)} s · ${s.respiration}`)
         .join(' / ');
       entry.append(title, provenance, body);
@@ -293,7 +275,6 @@ export class MeasureTab {
   onSimulatorChanged(): void {
     // Un calibrador armado marcaría sobre la franja vacía del paciente nuevo.
     this.#ctx.store.set({ tool: 'none' });
-    this.#history = [];
     this.#historyViews = [];
     this.#historyEl.innerHTML = '';
     this.#seriesNote = '';
@@ -734,7 +715,7 @@ export class MeasureTab {
     this.#badge.textContent = String(n);
     this.#badge.hidden = n === 0;
     this.#examGrade = !n ? '' : this.awaitingReview ? 'Revisar intento' : `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
-    this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#history.length || Object.keys(this.#context).length);
+    this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#historyViews.length || Object.keys(this.#context).length);
     const lines = [
       `<div class="small">Cálculo literal: VExUS ${gradeValueText(literal)} · ${resultStatusText(literal)}</div>`,
       '<div class="small">Interpretación contextual · adaptación local</div>',

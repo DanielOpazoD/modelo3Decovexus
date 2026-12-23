@@ -47,7 +47,6 @@ export class AcquisitionEquipment {
       pw: e.pw.enabled ? { ...e.pw, prfHz: pwPrf, wallFilterHz: effectiveWallFilterCutoff(e.pw.wallFilterHz, pwPrf) } : e.pw,
       timing: {
         lines: input.colorLines,
-        colorFrameS: e.color.enabled ? (input.colorLines * input.ensemble) / colorPrf : 0,
         bFrameS: input.bLines * schedule.tb,
         pwDuty: schedule.pwDuty,
         frameHz: 1 / schedule.frameS,

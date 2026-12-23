@@ -174,7 +174,6 @@ describe('STFT y envolvente', () => {
     const zn = complexTone(prf / 2, prf, N);
     edge.push(zn.re, zn.im, N);
     expect(peakFrequency(edge.columns[0], N)).toBe(-prf / 2);
-    expect(edge.binFrequency(64)).toBe(0);
     const neg = new SpectralProcessor({ fftSize: N, hop: 16 });
     neg.sync(0, prf);
     const zneg = complexTone(-320, prf, N);

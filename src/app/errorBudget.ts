@@ -17,8 +17,4 @@ export class ErrorBudget {
     this.times = this.times.filter((t) => nowMs - t < this.windowMs);
     return this.times.length > this.maxErrors;
   }
-
-  reset(): void {
-    this.times = [];
-  }
 }
