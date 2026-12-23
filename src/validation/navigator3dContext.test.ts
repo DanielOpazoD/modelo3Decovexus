@@ -74,7 +74,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-it('la pérdida del contexto 3D llega a errorLog y, al restaurarse, la escena estática vuelve con su fondo', () => {
+function mount(getRespCaudalMm = () => 0) {
   const tr = CONVEX_C35_PROFILE.geometry;
   const frame: ProbeFrame = {
     face: [0, 100, 0],
@@ -92,9 +92,28 @@ it('la pérdida del contexto 3D llega a errorLog y, al restaurarse, la escena es
     setPose: () => undefined,
     getFrame: () => frame,
     getDepthMm: () => 160,
-    getRespCaudalMm: () => 0,
+    getRespCaudalMm,
     getCaliber: () => ({}) as VesselCaliber,
   });
+  return { nav, host, canvas: canvas! };
+}
+
+it('al frenar hasta una apnea, el torso 3D llega a su posición exacta y ya no se redibuja', () => {
+  let resp = 0;
+  const { nav } = mount(() => resp);
+  const revisions = [0, 12, 29.8, 29.9, 30, 30, 12, 0.25, 0.1, 0, 0].map((mm) => {
+    resp = mm;
+    nav.draw();
+    return nav.renderRevision;
+  });
+  // por debajo de 0,3 mm no merece rehacer la escena, salvo al llegar a 30 o a cero
+  expect(revisions).toEqual([1, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7]);
+  nav.dispose();
+});
+
+it('la pérdida del contexto 3D llega a errorLog y, al restaurarse, la escena estática vuelve con su fondo', () => {
+  fake.clearColors.length = fake.renders.length = 0;
+  const { nav, host, canvas } = mount();
   const staticDraws = () => fake.renders.filter((t) => t !== null).length;
   const lost = () => errorLog.recent(50).find((e) => e.source === 'navegador3d' && e.message === 'contexto WebGL 3D perdido')?.count ?? 0;
   expect(fake.clearColors).toEqual([0x0f1319]);
@@ -102,14 +121,14 @@ it('la pérdida del contexto 3D llega a errorLog y, al restaurarse, la escena es
   nav.draw();
   expect([staticDraws(), nav.renderRevision]).toEqual([1, 1]);
   const before = lost();
-  canvas!.dispatchEvent(new Event('webglcontextlost'));
+  canvas.dispatchEvent(new Event('webglcontextlost'));
   expect(lost()).toBe(before + 1);
   // sin contexto no se envía nada ni se consume lo pendiente, aunque el lienzo cambie de tamaño (otra GPU u otro monitor)
   const sent = fake.renders.length;
   host.clientWidth = 240;
   nav.draw();
   expect([fake.renders.length, nav.renderRevision]).toEqual([sent, 1]);
-  canvas!.dispatchEvent(new Event('webglcontextrestored'));
+  canvas.dispatchEvent(new Event('webglcontextrestored'));
   expect(fake.clearColors).toEqual([0x0f1319, 0x0f1319]);
   // sin tocar nada, el siguiente dibujo rehace la escena estática en el contexto nuevo, a su tamaño y con su MSAA
   nav.draw();
@@ -117,6 +136,6 @@ it('la pérdida del contexto 3D llega a errorLog y, al restaurarse, la escena es
   const target = fake.renders.filter((t) => t !== null).at(-1) as Three.WebGLRenderTarget;
   expect([target.width, target.samples]).toEqual([240, 4]);
   nav.dispose();
-  canvas!.dispatchEvent(new Event('webglcontextlost'));
+  canvas.dispatchEvent(new Event('webglcontextlost'));
   expect(lost()).toBe(before + 1);
 });

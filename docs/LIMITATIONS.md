@@ -586,9 +586,9 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **Tras respirar, la apnea parte con algo menos de sangre en la puerta** (`pw-population-after-breathing`, decisión 294):
   en la interlobar del caso grave, la población del volumen de muestra queda en 0,892 de una siembra nueva tras 10 s de
   respiración tranquila y vuelta a apnea (16 semillas, 0,75–1,08), frente a 0,992 en apnea sin haber respirado y 0,967
-  respirando (8 semillas cada uno); en la suprahepática del sano, 0,933 (8 semillas). La causa no está aislada: no se encontró
-  relación con el tamaño del salto del diafragma al pasar a apnea (12 ejecuciones que cambian a la vez la fase y la semilla,
-  así que no lo excluyen). En apnea solo el flujo renueva la población, así que ese estado se conserva; las capturas tras
+  respirando (8 semillas cada uno); en la suprahepática del sano, 0,933 (8 semillas). La causa no está aislada, pero no era
+  el salto del diafragma al pasar a apnea: sin él (decisión 536) queda en 0,890, y con él en 0,904 (las mismas 16 semillas en los dos
+  modelos; error estándar 0,03). En apnea solo el flujo renueva la población, así que ese estado se conserva; las capturas tras
   respirar son válidas.
 - **Respirando, la PF portal se acepta menos, y la técnica la mide lejos de la bifurcación** (`portal-pf-breathing-quality`, decisión 294): con la
   población nueva, la lectura responde a la puerta que barre la luz y las ramas, y tres reglas de calidad rechazan lo que no es pulsación

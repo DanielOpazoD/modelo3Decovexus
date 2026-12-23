@@ -91,11 +91,14 @@ export async function openSettings(page: Page): Promise<void> {
 }
 
 /**
- * Pulsa una maniobra respiratoria sin abrir Ajustes, que cambiaría el tamaño de la imagen que se mide o se compara. Vale
- * igual para la versión base, con el botón a la vista.
+ * Pulsa una maniobra respiratoria sin abrir Ajustes, que cambiaría el tamaño de la imagen que se mide o se compara, y en las
+ * apneas espera a que el paciente la sostenga. Vale igual para la versión base, con el botón a la vista.
  */
 export async function pressRespiration(page: Page, name: 'Apnea espiratoria' | 'Apnea inspiratoria' | 'Profunda'): Promise<void> {
   await page.locator('button', { hasText: new RegExp(`^${name}$`) }).evaluate((button: HTMLButtonElement) => button.click());
+  if (name === 'Profunda') return;
+  const held = name === 'Apnea inspiratoria' ? 1 : 0;
+  await page.waitForFunction((volume) => window.__vexusTest!.sim().sample.resp.volume === volume, held, { timeout: 60_000 });
 }
 
 /** Pulsa la tarjeta de una ventana; vive en su paso del examen, que se abre antes si está plegado. */

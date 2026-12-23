@@ -496,6 +496,9 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
       const pattern = sim.patient.respiratoryPattern;
       try {
         sim.patient.respiratoryPattern = opts.respiration;
+        // antes de sostenerla termina de soltar el aire (decisión 536): como mucho, un ciclo
+        const held = +(opts.respiration === 'apnea-inspiratory');
+        for (let i = 0; i < 99 && sim.sample.resp.volume !== held; i++) sim.advance(0.05);
         const stats = withCompound(sim, dispatch, opts.compound, () => {
           goTo(sim, opts.startPoint);
           // la persistencia deja p^n de la vista anterior: cuadros hasta que quede < 1 % (máx. 30)
@@ -1378,7 +1381,7 @@ function slidingAt(sim: Simulator, shiftMm: number): { subPleural: number; wall:
   sim.patient.respiratoryPattern = 'quiet';
   const caudal = () => sim.sample.resp.diaphragmCaudalMm;
   // hasta la mitad de la inspiración o de la espiración (el diafragma a > 3 mm/s), como mucho un ciclo
-  for (let t = 0; t < 12 && Math.abs(sim.sample.resp.diaphragmVelocityMmS) < 3; t += 0.05) sim.advance(0.05);
+  for (let t = 0; t < 12 && !(sim.sample.resp.cycling && Math.abs(sim.sample.resp.diaphragmVelocityMmS) >= 3); t += 0.05) sim.advance(0.05);
   sim.render();
   const a = sim.renderer.readEnvelope();
   const ca = curtainLines(sim, a.lines);

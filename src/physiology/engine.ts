@@ -39,7 +39,6 @@ export interface PhysiologySample {
   pHepatic: number;
   pSplanchnic: number;
   pAbd: number;
-  pPleural: number;
   qHepaticVein: number;
   qPortal: number;
   qHepaticArtery: number;
@@ -434,7 +433,6 @@ export class PhysiologyEngine {
       pHepatic: out.pHepatic,
       pSplanchnic: out.pSplanchnic,
       pAbd: r.abdominalMmHg,
-      pPleural: r.pleuralMmHg,
       qHepaticVein: qHv,
       qPortal: qPv,
       qHepaticArtery: out.qHepaticArtery,

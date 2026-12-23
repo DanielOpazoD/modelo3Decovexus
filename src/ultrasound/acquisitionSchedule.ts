@@ -33,12 +33,8 @@ export interface AcquisitionSchedule {
   N?: number;
   b0?: number;
   delta?: number;
-  bPerGap?: number;
   n?: number;
   m?: number;
-  colorTicks?: number;
-  colorBCapacity?: number;
-  colorClock?: { periodNumeratorS: number; divisor: number; multiplier: number };
 }
 
 interface Dyad {
@@ -173,7 +169,6 @@ export function acquisitionSchedule(input: AcquisitionRequest): AcquisitionSched
       pwDuty: 0,
       mode: 'Color',
       delta,
-      bPerGap,
     });
   }
   const pw = dyad(pwPrf);
@@ -240,8 +235,5 @@ export function acquisitionSchedule(input: AcquisitionRequest): AcquisitionSched
     n,
     m,
     delta,
-    colorTicks,
-    colorBCapacity,
-    colorClock: { periodNumeratorS: T, divisor: n || 1, multiplier: m || 1 },
   });
 }

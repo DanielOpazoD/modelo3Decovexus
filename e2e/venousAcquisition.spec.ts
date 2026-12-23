@@ -91,9 +91,14 @@ test('ventana ausente: aviso de adquisición, bucle estable y recuperación sin 
   await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
   await page.evaluate(() => {
     const sim = window.__vexusTest!.sim();
+    // final de la inspiración (14/min) que empieza al soltar la apnea: el hígado baja 10 mm y la suprahepática sale de la
+    // ventana estándar 0,5 s antes y después
+    const until = (t: number) => {
+      while (sim.physiology.clock.t < t - 1e-9) sim.physiology.step();
+    };
+    until(10.3 - (0.4 * 60) / sim.patient.respiratoryRateMin);
     sim.patient.respiratoryPattern = 'quiet';
-    // final de la inspiración (14/min): el hígado baja 10 mm y la suprahepática sale de la ventana estándar entre 9,8 y 10,8 s
-    while (sim.physiology.clock.t < 10.3 - 1e-9) sim.physiology.step();
+    until(10.3);
   });
   const open = page.getByRole('button', { name: 'Abrir comparación venosa' });
   await open.click({ force: true });

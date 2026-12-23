@@ -83,7 +83,7 @@ en modo docente).
   haz y puede hacer falta reorientar la cara para recuperar contacto. En vivo, «Poco apoyo» aparece junto al lado
   afectado del sector y se retira al recuperar el contacto.
 - **Respiración**: el paciente respira. «Apnea», en la barra, le pide que sostenga el final de la espiración, lo habitual para el
-  Doppler; lo ya medido se conserva.
+  Doppler: termina de soltar el aire y se queda quieto. Lo ya medido se conserva.
 - **Ajustes**: _Adquirir_ (sonda, marcas de plano y las cuatro maniobras respiratorias; y, plegado, la imagen con su foco y
   lo avanzado: rango dinámico, persistencia, composición espacial y TGC de 8 bandas), _Doppler_
   (contextual: color o PW, con lo avanzado plegado), _Resultado_ (lo medido de la VCI, la

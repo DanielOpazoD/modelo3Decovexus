@@ -7,8 +7,6 @@ export function colorLineCount(theta0: number, theta1: number, spacingRad = COLO
 
 export interface ColorTiming {
   lines: number;
-  /** Tiempo de los pulsos Color a su frecuencia efectiva (s). */
-  colorFrameS: number;
   /** Duración del cuadro B intercalado (s). */
   bFrameS: number;
   /** Fracción real del periodo PW ocupada por su recepción; 0 sin PW. */

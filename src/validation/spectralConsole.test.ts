@@ -24,6 +24,8 @@ function mount() {
   const patient = (t: number) => ({
     acquisitionEpoch: 0,
     frozen: false,
+    apnea: false,
+    sample: { resp: { cycling: true, volumeRate: 0 } },
     pose: {},
     bmode: { focusMm: 90 },
     mmode: { enabled: false },
@@ -83,6 +85,8 @@ function mount() {
       sim.physiology.clock.t += dt;
       view.sync();
     },
+    breathe: (apnea: boolean, cycling: boolean, volumeRate: number) =>
+      Object.assign(sim, { apnea, sample: { resp: { cycling, volumeRate } } }),
     moveGate: () => {
       sim.pw.depthMm++;
       view.sync();
@@ -96,6 +100,27 @@ function mount() {
     available: () => !measure.disabled && measure.ariaDisabled !== 'true',
   };
 }
+
+describe('Consola PW: la toma en apnea', () => {
+  it.each([
+    ['espiratoria', true, 'Centra la puerta en el vaso.'],
+    ['inspiratoria', false, 'Pide apnea y centra la puerta en el vaso.'],
+  ])('no cuenta los latidos de camino a la apnea %s; respirando sí los cuenta', (_, apnea, hint) => {
+    const m = mount();
+    m.breathe(false, true, 0.6);
+    m.advance(3);
+    expect(m.el('pw-progress').textContent).toBe('3 de 4 latidos adquiridos');
+    m.breathe(apnea, false, -0.6);
+    m.advance(1);
+    expect(m.el('pw-progress').textContent).toBe('0 de 4 latidos adquiridos');
+    expect(m.available()).toBe(false);
+    expect(m.el('pw-placement').textContent).toBe(hint);
+    m.breathe(apnea, false, 0);
+    m.advance(2);
+    expect(m.el('pw-progress').textContent).toBe('2 de 4 latidos adquiridos');
+    expect(m.available()).toBe(true);
+  });
+});
 
 describe('Consola PW: cambio de caso con la imagen congelada', () => {
   it('el paciente nuevo se mide desde su primer latido, no cuando su reloj alcanza el instante de la puerta del anterior', () => {

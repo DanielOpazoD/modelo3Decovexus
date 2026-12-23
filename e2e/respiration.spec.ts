@@ -140,7 +140,8 @@ for (const reference of [false, true]) {
     await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
     expect(
       await page.evaluate(() => {
-        window.__vexusTest!.advance(0.1);
+        // termina de soltar el aire, como mucho en 0,4 ciclos, y sostiene (decisión 536)
+        window.__vexusTest!.advance((0.4 * 60) / window.__vexusTest!.sim().patient.respiratoryRateMin);
         return window.__vexusTest!.sim().sample.resp;
       }),
     ).toMatchObject({ cycling: false, phase: 0, volume: 0 });
@@ -149,13 +150,14 @@ for (const reference of [false, true]) {
 }
 
 /**
- * Pide apnea en la barra y espera a adquirir la anatomía quieta. El plazo va en el reloj de la simulación, no en cuadros del
- * bucle: con Doppler la imagen se adquiere cada `schedule.frameS` (≈ 0,13 s en tríplex), ocho cuadros en una GPU a 60 fps.
+ * Pide apnea en la barra y espera a adquirir la anatomía quieta, una vez soltado el aire (≤ 0,4 ciclos, 1,7 s; decisión 536).
+ * El plazo va en el reloj de la simulación, no en cuadros del bucle: con Doppler la imagen se adquiere cada `schedule.frameS`
+ * (≈ 0,13 s en tríplex), ocho cuadros en una GPU a 60 fps.
  */
 async function holdBreath(page: Page): Promise<void> {
   await activate(page.locator('#apnea'));
   await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
-  await withinSimSeconds(page, 1, 'anatomía adquirida en apnea', () =>
+  await withinSimSeconds(page, 2.7, 'anatomía adquirida en apnea', () =>
     page.evaluate(() => {
       const resp = window.__vexusTest!.sim().renderer.displayedAnatomy?.sample.resp;
       return (resp && !resp.cycling && resp.volume === 0) || `volumen ${resp?.volume}`;
@@ -163,16 +165,24 @@ async function holdBreath(page: Page): Promise<void> {
   );
 }
 
+// Dos contratos, cada uno con su arranque: ver respirar un ciclo entero en el bucle real cuesta 120–160 s con SwiftShader.
+test('el paciente llega respirando: sin tocar nada, la imagen pasa por la inspiración y vuelve a la espiración', async ({ page }) => {
+  budget(120_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
+  const volume = () => page.evaluate(() => window.__vexusTest!.sim().sample.resp.volume);
+  await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
+  // un ciclo (14/min)
+  await withinSimSeconds(page, 6, 'inspiración', async () => (await volume()) > 0.9 || 'sin inspirar');
+  await withinSimSeconds(page, 6, 'espiración', async () => (await volume()) < 0.1 || 'sin espirar');
+  expect(errors).toEqual([]);
+});
+
 test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado', async ({ page }) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
   const apnea = page.locator('#apnea');
   const value = (step: string) => page.locator(`[data-step="${step}"] .step-value`);
-  const volume = () => page.evaluate(() => window.__vexusTest!.sim().sample.resp.volume);
   await expect(apnea).toHaveAttribute('aria-pressed', 'false');
-  // El paciente respira sin tocar nada: en un ciclo (14/min) la imagen pasa por la inspiración y vuelve a la espiración.
-  await withinSimSeconds(page, 6, 'inspiración', async () => (await volume()) > 0.9 || 'sin inspirar');
-  await withinSimSeconds(page, 6, 'espiración', async () => (await volume()) < 0.1 || 'sin espirar');
   // Cava: dos puntos sobre la imagen; el primero congela.
   await activate(page.locator('#measure'));
   const sector = (await page.locator('#gl').boundingBox())!;

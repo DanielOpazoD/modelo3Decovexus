@@ -22,7 +22,9 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
         s.patient.respiratoryPattern = 'quiet';
         s.equipment = { ...s.equipment, bmode: { ...s.bmode, persistence: 0 }, color: { ...s.color, enabled: true } };
         const period = 60 / s.patient.respiratoryRateMin;
-        const cycleStart = (Math.floor(s.sample.t / period) + 1) * period;
+        // El ciclo parte del momento en que el paciente vuelve a respirar, no del reloj (decisión 536).
+        s.advance(s.physiology.clock.dt);
+        const cycleStart = s.sample.t + (1 - s.sample.resp.phase) * period;
         const rows = [];
         // Mitad de inspiración, fin de inspiración y mitad de espiración, cualquiera que sea el instante de arranque.
         for (const [phase, fraction] of [0.2, 0.4, 0.65].entries()) {

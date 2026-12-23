@@ -35,7 +35,7 @@ import {
   perirenalOuterSdf,
   type Kidney,
 } from './organs/kidney';
-import { LIVER_BLEND_MM, liverBaseSdf, liverLobes, liverSdf, visceralFaceDistance, type VisceralFace } from './organs/liver';
+import { LIVER_BLEND_MM, liverBaseSdf, liverLobes, liverSdf, type VisceralFace } from './organs/liver';
 import {
   LIGAMENTUM_VENOSUM,
   UMBILICAL_FISSURE,
@@ -483,12 +483,6 @@ export class AnatomyScene {
     this.cpuTubeGrid = this.hasAbdominalAtlas
       ? buildTubeGrid(this.tubeBounds.map(({ center, r }) => [center[0], center[1], center[2], r]))
       : null;
-  }
-
-  /** Distancia con signo a la cara visceral (positiva dentro del hígado, por encima de ella). */
-  visceralFaceDistance(m: Vec3): number {
-    if (this.identity.person === 's0028') return -this.liverSdf(m);
-    return visceralFaceDistance(m, this.visceralFace, this.torso, this.wallThickness()).d;
   }
 
   /**
