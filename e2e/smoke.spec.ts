@@ -941,8 +941,8 @@ test('tríplex (decisión 66): el color sigue en pantalla con el PW, la puerta n
   await page.locator('#mode-pw').click();
   await expect(page.locator('#mode-color')).toHaveClass(/active/);
   await expect(page.locator('#mode-pw')).toHaveClass(/active/);
-  // el HUD se escribe en cada cuadro
-  await withinFrames(page, 2, 'HUD con «Color» y «PW»', contains(page, '#hud-br', /Color[\s\S]*PW|PW[\s\S]*Color/));
+  // el HUD se escribe con cada imagen, y en tríplex se adquiere una cada `schedule.frameS` (≈ 0,13 s): plazo en su reloj
+  await withinSimSeconds(page, 1, 'HUD con «Color» y «PW»', contains(page, '#hud-br', /Color[\s\S]*PW|PW[\s\S]*Color/));
   const r = await page.evaluate(() => {
     const T = window.__vexusTest!;
     // al abrir el PW la puerta saltó al centro de la caja
