@@ -118,6 +118,8 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
 
   it('la cava medida en apnea inspiratoria no sigue como diámetro máximo al salir de ella', () => {
     const { panel, result, text, acquire } = mount();
+    const notices: string[] = [];
+    panel.onNotice = (notice) => notices.push(notice);
     panel.setRespiration('apnea-inspiratory');
     acquire();
     panel.setIvcCaliper(18.2);
@@ -133,6 +135,8 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
     panel.setRespiration('apnea-expiratory');
     expect(result()).toContain('VCI: 23.0 mm');
     expect(result()).not.toContain('repítela');
+    // el resultado está en Ajustes, que suele estar cerrado: el aviso sale también sobre la imagen, y una sola vez
+    expect(notices).toEqual([expect.stringContaining('repítela')]);
   });
 
   it('en modo M repite la cava de la apnea inspiratoria sin que el aviso reaparezca; una buena anterior se conserva', () => {

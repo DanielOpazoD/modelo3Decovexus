@@ -41,6 +41,8 @@ export function tabAfterMode(mode: ImagingMode, tab: PanelTab): PanelTab {
  */
 export class ControlPanel implements PanelContext {
   onCapture?: () => void;
+  /** Aviso que se ve sobre la imagen, también con Ajustes cerrado. */
+  onNotice?: (text: string) => void;
   onReviewPw?: PanelContext['onReviewPw'];
   measureImage?: HTMLElement;
   cancelCaliper?: () => void;
@@ -198,7 +200,8 @@ export class ControlPanel implements PanelContext {
     if (s.patient.respiratoryPattern === pattern) return;
     s.patient.respiratoryPattern = pattern;
     s.beginAcquisitionEpoch();
-    this.#measure.onRespiration();
+    const notice = this.#measure.onRespiration();
+    if (notice) this.onNotice?.(notice);
     this.store.set({ tool: 'none', frozen: false });
     // Actualiza rótulos y espectro en el mismo evento, sin esperar otro cuadro GPU.
     this.sync();

@@ -220,6 +220,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const panel = new ControlPanel(panelHost, sim, store, dispatch, setPoseManual);
     markStartup('controls:ready');
     panel.onCapture = () => drawTraces(sim());
+    panel.onNotice = (text) => banner.show(text, 6000);
     buildImageKnobs(panel, $('image-knobs'));
     // sobre la imagen, donde se mide: el aviso no la encoge ni recibe los gestos de la sonda
     const { captureCard } = panel.measurements;

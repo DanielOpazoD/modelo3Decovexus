@@ -226,8 +226,9 @@ export class MeasureTab {
   /**
    * Otra respiración conserva lo medido (decisión 535), no los calibres sobre una franja M que empieza de nuevo ni la cava de la
    * apnea inspiratoria que termina, donde es más estrecha. Con presión positiva es al revés: ahí está su máximo y se queda.
+   * Devuelve el aviso si con ello la cava queda sin medir.
    */
-  onRespiration(): void {
+  onRespiration(): string {
     this.#mPoints = [];
     const measured = this.#ivcMaxMm !== null;
     if (this.#ctx.sim().patient.ventilation === 'spontaneous')
@@ -237,8 +238,10 @@ export class MeasureTab {
           if (key === 'ivc') this.#ivcCaliperMm = null;
           else this.#ivcM = null;
         }
-    if (measured && this.#ivcMaxMm === null) this.#seriesNote = 'En apnea inspiratoria la cava no da su diámetro máximo: repítela.';
+    const notice = measured && this.#ivcMaxMm === null ? 'En apnea inspiratoria la cava mide menos: repítela.' : '';
+    if (notice) this.#seriesNote = notice;
     this.renderResult();
+    return notice;
   }
 
   /** Respirando, la imagen se congela en cualquier fase: manda el mayor de los diámetros medidos, en ella o en la franja M. */

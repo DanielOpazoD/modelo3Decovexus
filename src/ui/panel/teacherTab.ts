@@ -121,7 +121,7 @@ export class TeacherTab {
     this.#debugEl.className = 'debug';
     sec.appendChild(this.#debugEl);
     const diag = this.#ctx.section(p, 'Diagnóstico', {
-      info: 'Versión, commit, navegador, GPU, caso, equipo y últimos errores en un JSON para adjuntar a un informe. Sin datos del usuario.',
+      info: 'Versión, commit, navegador, GPU, caso, equipo y últimos errores, en un JSON. Sin datos del usuario.',
     });
     button(row(diag), 'Descargar diagnóstico', () => this.onExportDiagnostics());
     this.#ctx.track({ sync: () => this.#applyTeacherMode() });
