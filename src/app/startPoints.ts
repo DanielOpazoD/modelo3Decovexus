@@ -357,9 +357,10 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   epigastric: { phi: 1.54968, z: -37.1716, yaw: -1.54573, rock: -0.07517, tilt: 0.06332 },
   // Decisión 385 (valoración del responsable): el plano sigue la porta derecha hasta su rama anterior (luz continua de 54 a 81 mm)
   // y sale de la grasa junto a la vesícula que dibujaba una concavidad en el borde del hígado.
-  portal: { phi: 2.7352, z: -58.7366, yaw: -0.98861, rock: 0.19425, tilt: 0.06128 },
+  // Decisión 529: sigue la porta avanzada sobre la cava (luz continua de 88 mm).
+  portal: { phi: 2.73806, z: -58.1282, yaw: -0.98558, rock: 0.19247, tilt: 0.06925 },
   // El protocolo adquiere el tronco en su tramo largo con señal incluso si el flujo se enlentece (decisiones 294 y 489).
-  portalTrunk: { phi: 3.25446, z: -79.6437, yaw: 0.035, rock: 0.08409, tilt: 0.22857 },
+  portalTrunk: { phi: 3.23889, z: -79.8315, yaw: 0.08775, rock: 0.08815, tilt: 0.25638 },
   // Decisión 386 (valoración del responsable: «con dudas», 3 de 5): oblicua subcostal clásica, con la porta principal y su rama
   // derecha en eje largo sobre la cava y la aorta. Sustituye a la de la decisión 381, que solo enseñaba el codo de la bifurcación.
   // Decisión 412: el colédoco y la hepática propia corren paralelos sobre la porta en este plano.
@@ -367,8 +368,9 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   // Decisión 383 (valoración del responsable): el plano contiene el tramo final de la suprahepática derecha y su unión con la
   // cava; antes solo el 38 % de ese tramo quedaba en el plano y una sombra ocupaba un tercio del sector. Decisión 388: la huella
   // gira hacia el espacio intercostal y la costilla central deja de caer sobre la vena (del 20 % de su luz en sombra a 0).
-  // Decisión 470. El plano se centra en el tramo terminal de la vena durante la inspiración tranquila.
-  intercostal: { phi: 3.47571, z: -59.679, yaw: 0.00861, rock: -0.0541, tilt: 0.06286 },
+  // Decisión 470. El plano se centra en el tramo terminal de la vena durante la inspiración tranquila. Decisión 530: con la vena
+  // tendida en su ventana, el tronco se ve entero hasta la cava en eje largo; la costilla solo tapa su punta.
+  intercostal: { phi: 3.47509, z: -55.8642, yaw: 0.02767, rock: -0.09365, tilt: 0.06186 },
   // Decisión 469: la oblicua incluye el trayecto de la VSH media hasta la cava al final de la espiración.
   subcostal: { phi: 2.18829, z: -80.6185, yaw: 1.28966, rock: 0.35968, tilt: -0.3463 },
   // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13

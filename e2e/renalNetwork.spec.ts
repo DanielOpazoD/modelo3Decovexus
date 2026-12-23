@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, pickWindow } from './support';
 checkAfterEach();
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`renal network and parenchyma share CPU/GPU tissue (${caseId})`, async ({ page }, info) => {
     budget(180000);
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
-    await page.locator('[data-window="hepatorenal"]').click();
+    await pickWindow(page, 'hepatorenal');
     await page.locator('#freeze').click();
     const result = await page.evaluate(() => {
       const s = window.__vexusTest!.sim();

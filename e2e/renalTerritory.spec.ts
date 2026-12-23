@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, budget, measurePw, frames } from './support';
 
 for (const [id, pattern] of [
   ['normal-adult', 'continuo'],
@@ -46,9 +46,7 @@ for (const [id, pattern] of [
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
     // Activating teacher mode changes the active tab; reveal the case only after acquisition.
     await page.locator('#debug-toggle').check({ force: true });
-    await page.getByRole('tab', { name: 'Medir', exact: true }).click();
-    await page.getByRole('button', { name: 'Renal', exact: true }).click();
-    await page.getByRole('button', { name: 'Capturar', exact: true }).click();
+    await measurePw(page, 'renal');
     await expect(page.locator('.result')).toContainText(
       new RegExp(`Renal: máx. sist. [\\d.]+ · diást. [\\d.]+ · mín [-\\d.]+ cm/s → ${pattern}`),
     );
@@ -111,12 +109,11 @@ for (const caseId of ['normal-adult', 'severe-congestion'] as const)
     await page.locator('#debug-toggle').check({ force: true });
     await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
     await page.screenshot({ path: testInfo.outputPath(`venous-renal-arterial-spectrum-${caseId}.png`) });
-    await page.getByRole('tab', { name: 'Medir', exact: true }).click();
-    await page.getByRole('button', { name: 'Renal', exact: true }).click();
-    await page.getByRole('button', { name: 'Capturar', exact: true }).click();
-    await expect(page.locator('.result')).toContainText('no medible automáticamente');
-    await expect(page.locator('.result')).toContainText('arteria');
-    await expect(page.locator('.result')).not.toContainText('→ continuo');
+    const { said, saved } = await measurePw(page, 'renal');
+    // Rechazada: dice por qué y no se puede guardar, así que no llega al resultado.
+    expect(said).toContain('arteria');
+    expect(saved).toBe(false);
+    await expect(page.locator('.result')).toContainText('Renal: no evaluado');
     await page.screenshot({ path: testInfo.outputPath(`venous-renal-arterial-rejected-${caseId}.png`) });
     expect(errors).toEqual([]);
   });
@@ -157,6 +154,7 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
   const capture = async (filter: number) => {
     await setSlider('Filtro de pared', filter);
     if ((await freeze.getAttribute('aria-pressed')) === 'true') await freeze.click();
+    await frames(page);
     const acquired = await page.evaluate(() => {
       const t = window.__vexusTest!;
       t.advance(8);
@@ -169,9 +167,8 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
     expect(acquired.filter).toBe(filter);
     await freeze.click();
     await expect(freeze).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('tab', { name: /^Medir/ }).click();
-    await page.getByRole('button', { name: 'Renal', exact: true }).click();
-    await page.getByRole('button', { name: 'Capturar', exact: true }).click();
+    await measurePw(page, 'renal');
+    await page.getByRole('tab', { name: /^Resultado/ }).click();
   };
 
   await capture(95);

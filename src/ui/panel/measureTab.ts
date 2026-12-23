@@ -1,6 +1,6 @@
 import { blindCaseNames, caseVignette } from '../../app/blindMode';
 import { errorLog } from '../../app/errorLog';
-import { modeHasPw, toggleMode } from '../../app/equipment';
+import { modeHasPw } from '../../app/equipment';
 import { M_MAX_GAP_S } from '../../ultrasound/mmode';
 import { ivcFromCalipers, ivcPixelInterval, ivcTruth, hasRespiratoryCycle, type IvcCollapse } from '../../vexus/ivcCollapse';
 import type { MMark } from '../mModeView';
@@ -15,7 +15,7 @@ import type { SpectralInterval } from '../../doppler/renalStasis';
 import { captureOverlay, type CaptureOverlay, type PwReplay } from '../captureOverlay';
 import { portalBeatSummary } from '../portalBeatSummary';
 import { classifyModifiedVexus, classifyVexusC, type Territory, type VexusContext, type VexusResult } from '../../vexus/classification';
-import { button, element, note, row, syncText } from '../controls';
+import { button, element, note, row } from '../controls';
 import type { PanelContext } from './context';
 import type { CineArchive } from '../../ultrasound/renderer';
 import type { Simulator, EquipmentSettings } from '../../app/simulator';
@@ -72,6 +72,7 @@ export interface SavedPw {
 const PW_LABELS = { hepatic: 'Suprahepática', portal: 'Porta', renal: 'Vena interlobar' } as const;
 const PW_LINKS = { hepatic: 'Ver toma suprahepática', portal: 'Ver toma de la porta', renal: 'Ver toma renal' } as const;
 
+const OLD_SERIES = 'Imagen de la serie anterior: reanuda y adquiere una imagen nueva antes de medir.';
 /** Aviso del calibrador que volvió a empezar: da por primero el punto pendiente, así que se retira cuando se suelta. */
 const CALIPER_RESTARTED = 'La imagen cambió entre los dos puntos: este pasa a ser el primero. Marca las dos paredes en el mismo cuadro.';
 
@@ -88,26 +89,27 @@ function acquisitionStamp(sim: Simulator, image = false): AcquisitionStamp {
 }
 
 /**
- * Pestaña Medir: contexto clínico del caso (viñeta y confusores que marca el alumno, decisión 82), protocolo VExUS
- * (calibrador de VCI, VCI en modo M, suprahepática, porta y vena interlobar sobre el espectro adquirido) y resultado.
- * Guarda las mediciones adquiridas; `clearMeasurements` las borra al cambiar de caso para no mezclar pacientes, y el
- * contexto marcado se borra con el caso. Con una medición armada, arriba aparece su tarjeta de captura.
+ * Pestaña Resultado: contexto clínico del caso (viñeta y confusores que marca el alumno, decisión 82) y resultado.
+ * Guarda las mediciones adquiridas y da a cada paso del examen la suya (`examResult`, decisión 534);
+ * `clearMeasurements` las borra al cambiar de caso para no mezclar pacientes, y el contexto marcado se borra con el
+ * caso. Con el calibrador armado, `captureCard` lo dice sobre la imagen.
  */
 export class MeasureTab {
   #observations: typeof CaptureMeasurements | null = null;
   #spectrumCache?: SpectrumAnalysisCache;
   #observationLoad: Promise<void> | null = null;
   #loadFailed = false;
-  #captureCard!: HTMLElement;
-  #measureBody!: HTMLElement;
+  /** Aviso del calibrador armado; el arranque lo pone sobre la imagen, donde se mide. */
+  readonly captureCard = element('div');
   #resultEl!: HTMLElement;
   /**
-   * Resumen del grado para los lectores de pantalla (`aria-live`): cambia al medir o al marcar un confusor. Va en la
-   * pestaña pero fuera del cuerpo de la medida: con el calibrador armado ese cuerpo está oculto y un cambio dentro de un
-   * subárbol oculto no se anuncia. (Con el calibrador de ⌘/Ctrl desde otra pestaña, la pestaña entera está oculta: se ve
-   * el contador de la pestaña.)
+   * Resumen del grado para los lectores de pantalla (`aria-live`): cambia al medir o al marcar un confusor. El arranque lo
+   * pone en el examen, a la vista: dentro de los ajustes cerrados no se anunciaría.
    */
-  #liveEl!: HTMLElement;
+  readonly liveEl = element('div');
+  /** Cava recién medida, por anunciar: nada más dice su diámetro (el del PW lo dice su línea). */
+  #ivcNew = false;
+  #examGrade = '';
   private lastHepatic: ObservedHepatic | null = null;
   private lastPortal: ObservedPortal | null = null;
   private lastRenal: ObservedRenal | null = null;
@@ -147,8 +149,9 @@ export class MeasureTab {
   #shownDebug = false;
   #painted: readonly [html: string, truth: string] = ['', ''];
   #historyViews: Array<[HTMLElement, readonly [string, string]]> = [];
-  /** Fila que armó la medición y el control al que pasó el foco (la fila se oculta con el protocolo). */
-  #focusBack: [HTMLElement, HTMLElement | null] | null = null;
+  /** Mando que armó el calibrador con el teclado y el control al que pasó el foco. */
+  #focusBack: [HTMLElement, HTMLElement] | null = null;
+  #shownTool: MeasureTool = 'none';
 
   readonly #ctx: PanelContext;
   readonly #badge: HTMLElement;
@@ -159,17 +162,18 @@ export class MeasureTab {
     this.#build(host);
   }
 
-  /** Con una medición armada solo se ve su tarjeta de captura; sin ella, el protocolo y el resultado. */
   applyStore(st: AppState): void {
     if (modeHasPw(st.mode)) this.#loadObservations();
-    this.#captureCard.hidden = st.tool === 'none';
-    this.#measureBody.hidden = st.tool !== 'none';
-    // desarmada: el foco que sigue donde se medía, o que se perdió al ocultarse la tarjeta, vuelve a su fila
+    if (st.tool !== this.#shownTool) {
+      this.#shownTool = st.tool;
+      this.#renderCapture();
+    }
+    // desarmada: el foco que sigue donde se medía, o que se perdió al ocultarse el aviso, vuelve a su mando
     const back = this.#focusBack;
     if (st.tool === 'none' && back) {
       this.#focusBack = null;
       const a = document.activeElement;
-      if (!a || a === document.body || a === back[1] || this.#captureCard.contains(a)) back[0].focus();
+      if (!a || a === document.body || a === back[1] || this.captureCard.contains(a)) back[0].focus();
     }
     // calibres del modo M a medio poner: se descartan al cancelar la herramienta
     if (st.tool !== 'mmode' && this.#mPoints.length < 4) this.#mPoints = [];
@@ -259,6 +263,8 @@ export class MeasureTab {
    * marcado sigue.
    */
   onSimulatorChanged(): void {
+    // Un calibrador armado marcaría sobre la franja vacía del paciente nuevo.
+    this.#ctx.store.set({ tool: 'none' });
     this.#history = [];
     this.#historyViews = [];
     this.#historyEl.innerHTML = '';
@@ -275,27 +281,30 @@ export class MeasureTab {
   /**
    * El calibre de la VCI medido. null no borra la medida anterior, que sigue hasta que otra la sustituye (repetir y
    * cancelar la conserva); con `frameChanged`, el calibrador volvió a empezar porque el cuadro cambió entre sus dos
-   * puntos (se dice donde se mira); sin él, el punto pendiente se soltó.
+   * puntos; sin él, el punto pendiente se soltó. Devuelve el aviso que falta sobre la imagen, o vacío.
    */
-  setIvcCaliper(mm: number | null, frameChanged = false): void {
+  setIvcCaliper(mm: number | null, frameChanged = false): string {
     const sim = this.#ctx.sim();
     if (mm !== null && sim.acquisitionFrameAfter !== null && (sim.renderer.displayedFrame?.n ?? 0) <= sim.acquisitionFrameAfter) {
-      this.#seriesNote = 'Imagen de la serie anterior: descongela y adquiere una imagen nueva antes de medir.';
+      this.#seriesNote = OLD_SERIES;
       this.renderResult();
-      return;
+      return OLD_SERIES;
     }
     if (mm !== null) {
       this.#ivcCaliperMm = mm;
+      this.#ivcNew = true;
       this.#stamps.ivc = acquisitionStamp(sim, true);
       this.#closeReview();
       this.#seriesNote = '';
     }
+    // armado, lo dice su aviso; con ⌘/Ctrl+clic, el resultado y quien llama
+    const armed = this.#ctx.store.get().tool !== 'none';
     if (frameChanged) {
-      // con la fila armada se ve su tarjeta; con ⌘/Ctrl+clic, el resultado
-      if (this.#ctx.store.get().tool === 'none') this.#seriesNote = CALIPER_RESTARTED;
-      else this.#captureWait.textContent = CALIPER_RESTARTED;
+      if (armed) this.#captureWait.textContent = CALIPER_RESTARTED;
+      else this.#seriesNote = CALIPER_RESTARTED;
     } else if (mm === null && this.#seriesNote === CALIPER_RESTARTED) this.#seriesNote = '';
     this.renderResult();
+    return frameChanged && !armed ? CALIPER_RESTARTED : '';
   }
 
   /** Trazado de la última captura sobre el espectro (null sin captura o tras borrar). */
@@ -315,11 +324,41 @@ export class MeasureTab {
     return this.#mPoints;
   }
 
-  /** Arma los calibres sobre la franja y, desde la barra, la congela en el mismo gesto. */
-  armM(freeze = false): void {
-    this.#mPoints = [];
-    this.#ctx.store.set(freeze ? { mode: 'M', tool: 'mmode', tab: 'medir', frozen: true } : { mode: 'M', tool: 'mmode' });
+  /**
+   * Arma el calibrador de la cava: sobre la imagen o, en modo M, sobre su franja, que se congela en el mismo gesto. Con
+   * `keyboard` (el teclado o un lector de pantalla) el foco pasa adonde se mide: la imagen, que se mide con sus flechas,
+   * o el aviso. Con el ratón no se mueve: congelada, ← → siguen en el cine. Ya armado, empieza de nuevo: suelta los
+   * puntos y su aviso.
+   */
+  arm(tool: 'caliper' | 'mmode', trigger: HTMLElement, keyboard: boolean): void {
+    this.#ctx.cancelCaliper?.();
+    if (tool === 'mmode') this.#mPoints = [];
+    this.#ctx.store.set(tool === 'mmode' ? { tool, frozen: true } : { tool });
     this.#renderCapture();
+    const to = keyboard ? (tool === 'caliper' && this.#ctx.measureImage) || this.captureCard.querySelector<HTMLElement>('button') : null;
+    to?.focus();
+    this.#focusBack = to ? [trigger, to] : null;
+  }
+
+  /** Lo medido en un paso del examen, vacío si no se midió; una captura rechazada no muestra patrón (el del ruido es «grave»). */
+  examResult(step: Territory): string {
+    if (step === 'ivc') {
+      const m = this.#ivcM;
+      const mm = this.#ivcCaliperMm ?? m?.maxMm ?? null;
+      if (mm === null) return '';
+      return `${ivcDiameterText(mm, ',')} mm${m ? ` · ${m.respiratoryCycle ? `${m.ciPct.toFixed(0)} %` : 'sin ciclo respiratorio'}` : ''}`;
+    }
+    const m = step === 'hepatic' ? this.lastHepatic : step === 'portal' ? this.lastPortal : this.lastRenal;
+    if (!m) return '';
+    if (m.quality.issue) return 'no medible';
+    if (m.kind === 'portal') return portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound);
+    if (this.awaitingReview) return 'Guardada';
+    return m.kind === 'hepatic' ? patternText(m.pattern) : renalText(m.pattern);
+  }
+
+  /** El grado de lo medido hasta ahora, para la lista del examen; vacío sin medidas. */
+  get examGrade(): string {
+    return this.#examGrade;
   }
 
   /**
@@ -356,6 +395,7 @@ export class MeasureTab {
         respiratoryCycle,
         pixels: ivcPixelInterval(measured.maxMm, measured.minMm, Math.max(...pts.map((p) => p.pixelMm ?? 0))),
       };
+      this.#ivcNew = true;
       this.#stamps.mmode = acquisitionStamp(sim);
       this.#closeReview();
       this.#seriesNote = '';
@@ -365,64 +405,12 @@ export class MeasureTab {
   }
 
   #build(p: HTMLElement): void {
-    this.#captureCard = element('div');
-    this.#captureCard.className = 'callout';
-    p.appendChild(this.#captureCard);
-    this.#liveEl = element('div');
-    this.#liveEl.className = 'sr-only';
-    this.#liveEl.setAttribute('aria-live', 'polite');
-    p.appendChild(this.#liveEl);
-    this.#measureBody = element('div');
-    p.appendChild(this.#measureBody);
-
-    this.#buildContext(this.#measureBody);
-    const proto = this.#ctx.section(this.#measureBody, 'Protocolo VExUS', {
-      info: 'Suprahepática, porta y vena interlobar se miden sobre el espectro PW adquirido (últimos 7 s, ventanas S/D ancladas al ECG); la VCI, con el calibrador sobre la imagen. Pulsa una fila para medirla.',
-    });
-    // una fila por medición: el botón la arma y la salida muestra el valor
-    const protoRow = (label: string, tool: MeasureTool, value: () => string) => {
-      const r = element('div');
-      r.className = 'control proto';
-      const b = element('button');
-      b.type = 'button';
-      b.textContent = label;
-      b.addEventListener('click', (e) => {
-        this.#armTool(tool);
-        // Con el teclado o un lector de pantalla (el clic no trae pulsaciones), el foco pasa adonde se mide: la imagen con el
-        // calibrador (se mide con sus flechas) o la tarjeta. Con el ratón no se mueve: congelada, ← → siguen en el cine.
-        const to = e.detail
-          ? null
-          : (tool === 'caliper' && this.#ctx.measureImage) || this.#captureCard.querySelector<HTMLElement>('button:enabled');
-        to?.focus();
-        this.#focusBack = [b, to];
-      });
-      const v = element('output');
-      r.append(b, v);
-      proto.appendChild(r);
-      this.#ctx.track({ sync: () => (v.textContent = value()) });
-    };
-    protoRow('VCI diámetro', 'caliper', () => (this.#ivcCaliperMm !== null ? `${ivcDiameterText(this.#ivcCaliperMm)} mm` : '—'));
-    protoRow('VCI modo M', 'mmode', () =>
-      this.#ivcM ? (this.#ivcM.respiratoryCycle ? `${this.#ivcM.ciPct.toFixed(0)} %` : 'sin ciclo respiratorio') : '—',
-    );
-    // una captura rechazada por la calidad no muestra patrón (el de un espectro de ruido es «grave»)
-    const NOT_MEASURABLE = 'no medible';
-    protoRow('Suprahepática', 'hepatic', () => {
-      const h = this.lastHepatic;
-      return h ? (h.quality.issue ? NOT_MEASURABLE : this.awaitingReview ? 'Guardada' : patternText(h.pattern)) : '—';
-    });
-    protoRow('Porta PF', 'portal', () => {
-      const p = this.lastPortal;
-      if (!p) return '—';
-      if (p.quality.issue) return NOT_MEASURABLE;
-      return portalPulsatilityText(p.pulsatilityFraction, p.pulsatilityLowerBound);
-    });
-    protoRow('Renal', 'renal', () => {
-      const k = this.lastRenal;
-      return k ? (k.quality.issue ? NOT_MEASURABLE : this.awaitingReview ? 'Guardada' : renalText(k.pattern)) : '—';
-    });
-
-    const res = this.#ctx.section(this.#measureBody, 'Resultado');
+    this.captureCard.className = 'measure-hint';
+    this.captureCard.hidden = true;
+    this.liveEl.className = 'sr-only';
+    this.liveEl.setAttribute('aria-live', 'polite');
+    this.#buildContext(p);
+    const res = this.#ctx.section(p, 'Resultado');
     this.#reviewButton = button(row(res), 'Revisar intento', () => this.review()).el;
     this.#resultEl = element('div');
     this.#resultEl.className = 'result';
@@ -433,7 +421,6 @@ export class MeasureTab {
       if (saved) this.#ctx.onReviewPw?.(saved, target);
     };
     res.appendChild(this.#resultEl);
-    // el calibrador libre era la misma herramienta que «VCI diámetro»: queda solo borrar
     button(row(res), 'Borrar mediciones', () => {
       this.#ctx.store.set({ tool: 'none' });
       this.#ctx.cancelCaliper?.(); // también el punto de ⌘/Ctrl+clic, que no arma herramienta
@@ -489,60 +476,19 @@ export class MeasureTab {
     this.renderResult();
   }
 
-  #armTool(tool: MeasureTool): void {
-    if (tool === 'hepatic' || tool === 'portal' || tool === 'renal') {
-      this.#loadObservations();
-      // abre el PW conservando el color si estaba encendido (tríplex, decisión 66)
-      if (!this.#ctx.sim().pw.enabled) this.#ctx.store.set({ mode: toggleMode(this.#ctx.store.get().mode, 'pw') });
-      this.#ctx.store.set({ tool });
-      this.#renderCapture();
-      return;
-    }
-    if (tool === 'mmode') return this.armM();
-    this.#ctx.store.set({ tool });
-    this.#renderCapture();
-  }
-
   #renderCapture(): void {
-    const tool = this.#ctx.store.get().tool;
-    this.#captureCard.innerHTML = '';
+    const { tool } = this.#ctx.store.get();
+    this.captureCard.hidden = tool === 'none';
+    this.captureCard.replaceChildren();
     if (tool === 'none') return;
-    const title = element('h3');
-    title.textContent =
+    this.#captureWait = note(
+      this.captureCard,
       tool === 'caliper'
-        ? 'Calibrador'
-        : tool === 'mmode'
-          ? 'VCI en modo M'
-          : tool === 'hepatic'
-            ? 'Medir suprahepática'
-            : tool === 'portal'
-              ? 'Medir porta'
-              : 'Medir vena interlobar';
-    this.#captureCard.appendChild(title);
-    note(
-      this.#captureCard,
-      tool === 'caliper'
-        ? 'VCI: marca ambas paredes en el mismo cuadro, perpendicular al eje (o flechas e Intro en la imagen); el primer punto congela. Esc cancela.'
-        : tool === 'mmode'
-          ? `${this.#ctx.sim().frozen ? '' : 'Espacio congela. '}Marca ambas paredes en el tramo más ancho y el más estrecho del ciclo. Calibre ${(this.#mPoints.length >> 1) + 1}/2, punto ${(this.#mPoints.length % 2) + 1}/2.`
-          : 'Puerta en el vaso: espera 4 latidos estables y pulsa «Capturar». Se mide el espectro adquirido.',
+        ? 'Marca las dos paredes de la cava, perpendicular a su eje. Con teclado, flechas e Intro.'
+        : `Marca las dos paredes de la cava en el tramo más ancho y en el más estrecho. Calibre ${(this.#mPoints.length >> 1) + 1}/2, punto ${(this.#mPoints.length % 2) + 1}/2.`,
     );
-    const r = row(this.#captureCard);
-    if (tool !== 'caliper' && tool !== 'mmode') {
-      const b = button(r, '', () => this.capture(tool)).el;
-      b.classList.add('primary');
-      this.#updateCaptureButton(b);
-    }
-    button(r, 'Cancelar (Esc)', () => this.#ctx.store.set({ tool: 'none' }));
-    this.#captureWait = note(this.#captureCard);
     this.#captureWait.setAttribute('role', 'status');
-  }
-
-  #updateCaptureButton(b: HTMLButtonElement): void {
-    b.textContent = this.#observations ? 'Capturar' : 'Preparando medición…';
-    b.disabled = !this.#observations;
-    if (this.#loadFailed)
-      note(this.#captureCard, 'No se pudo preparar la medición. Revisa la conexión y recarga.').setAttribute('role', 'alert');
+    button(this.captureCard, 'Cancelar (Esc)', () => this.#ctx.store.set({ tool: 'none' }));
   }
 
   /** Se prepara al armar PW; la captura sigue siendo síncrona sobre el espectro del clic, sin carrera de paciente/equipo. */
@@ -555,23 +501,7 @@ export class MeasureTab {
       .catch((e: unknown) => {
         this.#loadFailed = true;
         errorLog.report('ui', e);
-      })
-      .finally(() => {
-        const tool = this.#ctx.store.get().tool;
-        if (tool !== 'hepatic' && tool !== 'portal' && tool !== 'renal') return;
-        // Actualizar en sitio: Cancelar puede tener el foco y la herramienta pudo cambiar durante la descarga.
-        const b = this.#captureCard.querySelector<HTMLButtonElement>('button.primary');
-        if (!b) return;
-        this.#updateCaptureButton(b);
       });
-  }
-
-  /** Captura la medición armada sobre el espectro adquirido. */
-  capture(kind: MeasureTool): void {
-    if (kind !== 'hepatic' && kind !== 'portal' && kind !== 'renal') return;
-    const draft = this.preparePw(kind);
-    if (typeof draft === 'string') this.#captureWait.textContent = draft;
-    else this.savePw(draft);
   }
 
   get awaitingReview(): boolean {
@@ -586,9 +516,15 @@ export class MeasureTab {
 
   review(): void {
     this.#reviewed = true;
-    this.#ctx.store.set({ tab: 'medir', tool: 'none' });
+    this.#ctx.store.set({ tool: 'none' });
     this.renderResult();
     for (const [body, painted] of this.#historyViews) this.#paint(body, painted);
+    this.showResult();
+  }
+
+  /** Abre el resultado completo y le da el foco: en una pantalla estrecha queda bajo la imagen y hay que llegar a él. */
+  showResult(): void {
+    this.#ctx.store.set({ tab: 'medir', settings: true });
     this.#resultEl.focus();
   }
 
@@ -770,6 +706,7 @@ export class MeasureTab {
       : '';
     this.#badge.textContent = String(n);
     this.#badge.hidden = n === 0;
+    this.#examGrade = !n ? '' : this.awaitingReview ? 'Revisar intento' : `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
     this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#history.length || Object.keys(this.#context).length);
     const lines = [
       `<div class="small">Cálculo literal: VExUS ${gradeValueText(literal)} · ${resultStatusText(literal)}</div>`,
@@ -814,7 +751,9 @@ export class MeasureTab {
     const summary = this.awaitingReview
       ? `${n} medidas guardadas. La interpretación está disponible al revisar el intento.`
       : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
-    syncText(this.#liveEl, summary);
+    if (this.#ivcNew || !this.liveEl.textContent.endsWith(summary))
+      this.liveEl.textContent = (this.#ivcNew ? `Cava ${this.examResult('ivc')}. ` : '') + summary;
+    this.#ivcNew = false;
     this.#ctx.sync();
   }
 }

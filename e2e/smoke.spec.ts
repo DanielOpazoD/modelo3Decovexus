@@ -9,9 +9,12 @@ import {
   stashLoggedErrors,
   clockRuns,
   expectLoggedErrors,
+  expectSameImage,
   simTime,
   withinFrames,
   withinSimSeconds,
+  measurePw,
+  frames,
 } from './support';
 
 /**
@@ -179,6 +182,7 @@ test('ventanas (decisión 83): Intro en una tarjeta, mantenida como con el dedo,
   // la e2e arranca en la pose por defecto (φ 166°, z 0,8 cm), lejos de la epigástrica (φ 90°, z −2 cm); la lectura se
   // escribe con la cadencia de 250 ms del panel
   await withinFrames(page, 20, 'la sonda empieza lejos de la epigástrica', readoutIs('φ 90° · z -2.0 cm', false));
+  // el eje corto es la segunda ventana de la cava, el paso abierto al arrancar
   await card.focus();
   // Intro mantenida unos cuadros, como con el dedo (≈ 0,1 s son 6 cuadros a 60 fps): antes cualquier tecla mantenida
   // pasaba por la entrada de la sonda como un gesto manual y cancelaba en el cuadro siguiente el deslizamiento que la
@@ -215,32 +219,6 @@ test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)
     .first()
     .click();
   await page.keyboard.press('p');
-  const capture = async (row: string) => {
-    await page.getByRole('tab', { name: 'Medir' }).click();
-    await page.getByRole('button', { name: row, exact: true }).click();
-    const button = page.getByRole('button', { name: 'Capturar' });
-    // No leer un canvas GPU en la captura rechazada: ese dato no se comprobaba.
-    if (row !== 'Porta PF') {
-      await button.click();
-      return;
-    }
-    await button.evaluate((el) => {
-      el.addEventListener(
-        'click',
-        () => {
-          const c = document.getElementById('spectrum') as HTMLCanvasElement;
-          const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
-          let n = 0;
-          for (let i = 0; i < d.length; i += 4) if (d[i] > 225 && d[i + 1] > 180 && d[i + 1] < 235 && d[i + 2] < 150) n++;
-          el.setAttribute('data-capture-trace', String(n));
-        },
-        { once: true },
-      );
-    });
-    const handle = await button.elementHandle();
-    await button.click();
-    expect(Number(await handle.getAttribute('data-capture-trace'))).toBeGreaterThan(30);
-  };
   // píxeles del trazado de la captura (ámbar, #ffd166) en el espectro: el mapa de grises del espectro no llega a ese tono
   const tracePixels = () =>
     page.evaluate(() => {
@@ -257,17 +235,19 @@ test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)
       return window.__vexusTest!.placeGate(['pvTrunk']);
     }),
   ).toBe(true);
+  await frames(page);
   await page.evaluate(() => window.__vexusTest!.advance(8));
-  await capture('Suprahepática');
-  await expect(page.locator('.result')).toContainText('VSH: no medible: vaso equivocado, la puerta está en la porta');
-  // la fila de la porta sobre el mismo vaso sí mide, y su traza queda dibujada sobre el espectro
-  await capture('Porta PF');
+  const wrong = await measurePw(page, 'hepatic');
+  expect(wrong.said).toContain('vaso equivocado, la puerta está en la porta');
+  expect(wrong.saved).toBe(false);
+  await expect(page.locator('.result')).toContainText('VSH: —');
+  // el paso de la porta sobre el mismo vaso sí mide, y su traza queda dibujada sobre el espectro congelado
+  await page.locator('#pw-repeat').click();
+  await frames(page);
+  await page.evaluate(() => window.__vexusTest!.advance(8));
+  await measurePw(page, 'portal');
   // La PF visible conserva un decimal con coma (272); no vuelve al entero que podía cruzar un umbral.
   await expect(page.locator('.result')).toContainText(/Porta: \d+\.\d\/\d+\.\d cm\/s → PF \d+,\d %/);
-  // El listener ya comprobó los píxeles de la captura en vivo. Releerlos aquí era
-  // redundante y costó48s en SwiftShader. Se mantiene la comprobación independiente al congelar.
-  // congelado sigue a la vista
-  await page.locator('#freeze').click();
   await withinFrames(page, 3, 'traza de captura >30 píxeles', async () => {
     const n = await tracePixels();
     return n > 30 || `traza: ${n} píxeles`;
@@ -275,7 +255,7 @@ test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)
   expect(errors).toEqual([]);
 });
 
-test('modos por teclado, pestaña Medir y captura de una medición', async ({ page }) => {
+test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', async ({ page }) => {
   budget(180_000);
   // ?docente: al final se abre la pestaña Docente (en producción la casilla solo aparece así)
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&docente=1');
@@ -289,71 +269,31 @@ test('modos por teclado, pestaña Medir y captura de una medición', async ({ pa
   // el HUD se escribe en cada cuadro
   await withinFrames(page, 2, 'HUD con «PW»', contains(page, '#hud-br', 'PW'));
   const capture = async () => {
-    await page.getByRole('tab', { name: 'Medir' }).click();
-    await page.getByRole('button', { name: 'Suprahepática', exact: true }).click();
-    await page.getByRole('button', { name: 'Capturar' }).evaluate((button) => {
-      // Después del handler real, dentro del mismo evento de mouse: la captura no
-      // espera otra descarga ni puede leer otro paciente en un turno posterior.
-      button.addEventListener(
-        'click',
-        () => {
-          const result = document.querySelector('.result')?.textContent ?? '';
-          button.setAttribute('data-capture-result', result);
-          // Preserve the failing acquisition in this same event. Successful captures
-          // keep their original timing; diagnostics neither retry nor replace the assertion.
-          if (result.includes('VSH: no medible: la onda cambia entre latidos')) {
-            const hooks = window.__vexusTest!;
-            const sim = hooks.sim();
-            const t = sim.physiology.clock.t;
-            Object.assign(button, {
-              captureDiagnostic: JSON.stringify({
-                formatVersion: 1,
-                result,
-                t,
-                frames: hooks.framesRendered(),
-                patient: sim.patient,
-                atlas: sim.scene.hasAbdominalAtlas,
-                pose: sim.pose,
-                frame: sim.frame,
-                probeVelocity: sim.probeVelocity,
-                frozen: sim.frozen,
-                paused: sim.physiology.clock.paused,
-                equipment: sim.equipment,
-                sample: sim.sample,
-                gateInfo: sim.gateInfo,
-                composition: sim.sampleVolume.lastComposition,
-                gateTrack: sim.gateTrack,
-                beats: sim.physiology.rhythm.beatsBetween(t - 7, t),
-                opts: {
-                  f0Hz: sim.transducer.f0Doppler,
-                  angleCorrectionRad: sim.pw.angleCorrection,
-                  invert: sim.pw.invert,
-                  fftSize: sim.spectral.fftSize,
-                  wallFilterHz: sim.pw.wallFilterHz,
-                  gainDb: sim.pw.gainDb,
-                },
-                columns: sim.spectral.columns.map((column) => ({ ...column, powerDb: Array.from(column.powerDb) })),
-              }),
-            });
-          }
-        },
-        { once: true },
-      );
-    });
-    const button = page.getByRole('button', { name: 'Capturar' });
-    const handle = await button.elementHandle();
-    await button.click();
-    const result = await handle.getAttribute('data-capture-result');
-    if (result?.includes('VSH: no medible: la onda cambia entre latidos')) {
-      try {
-        const body = await handle.evaluate((element) => (element as Element & { captureDiagnostic?: string }).captureDiagnostic);
-        if (body) await test.info().attach('hepatic-inconsistent-acquisition', { body, contentType: 'application/json' });
-      } catch (error) {
-        // The original measurement assertion must still report the failure if evidence collection fails.
-        test.info().annotations.push({ type: 'capture-diagnostic-error', description: String(error) });
-      }
+    const { said, saved } = await measurePw(page, 'hepatic');
+    // «Medir» congela: la adquisición que falló sigue entera y se adjunta sin repetirla.
+    if (said.includes('la onda cambia entre latidos')) {
+      const body = await page.evaluate(() => {
+        const sim = window.__vexusTest!.sim();
+        const t = sim.physiology.clock.t;
+        return JSON.stringify({
+          t,
+          patient: sim.patient,
+          pose: sim.pose,
+          frame: sim.frame,
+          equipment: sim.equipment,
+          sample: sim.sample,
+          gateInfo: sim.gateInfo,
+          composition: sim.sampleVolume.lastComposition,
+          gateTrack: sim.gateTrack,
+          beats: sim.physiology.rhythm.beatsBetween(t - 7, t),
+          f0Hz: sim.transducer.f0Doppler,
+          fftSize: sim.spectral.fftSize,
+          columns: sim.spectral.columns.map((column) => ({ ...column, powerDb: Array.from(column.powerDb) })),
+        });
+      });
+      await test.info().attach('hepatic-inconsistent-acquisition', { body, contentType: 'application/json' });
     }
-    return result;
+    return { said, saved };
   };
   // Ventana intercostal (la del protocolo) y la puerta sobre la suprahepática en un punto sin
   // sombras (técnica del operador); 7 s de espectro sin renderizar (`advance`: tiempo de simulación, no de reloj).
@@ -365,21 +305,28 @@ test('modos por teclado, pestaña Medir y captura de una medición', async ({ pa
       return window.__vexusTest!.placeGate(['hvRight', 'hvMiddle']);
     }),
   ).toBe(true);
+  await frames(page);
   await page.evaluate(() => window.__vexusTest!.advance(7));
   await expect(page.locator('.result')).toContainText('VSH: —');
-  expect(await capture()).toMatch(/VSH: S -?\d+\.\d · D -?\d+\.\d/);
+  const taken = await capture();
+  expect(taken.said).toMatch(/^S -?\d+\.\d · D -?\d+\.\d/);
+  expect(taken.saved).toBe(true);
   // Un valor numérico con el visto bueno de la calidad: «VSH: —» o «no medible» no pasan
-  await expect(page.locator('.result')).toContainText(/VSH: S -?\d+\.\d · D -?\d+\.\d/);
-  // Sin contacto no hay flujo en la puerta: la captura es no medible, con el motivo
-  await page.evaluate(() => {
-    window.__vexusTest!.liftProbe(10);
-    window.__vexusTest!.advance(7);
-  });
-  await capture();
-  await expect(page.locator('.result')).toContainText('VSH: no medible: no hay flujo en la puerta');
-  // y la fila del protocolo no muestra el patrón de esa captura (el de un espectro de ruido es «grave»)
-  const hepaticRow = page.locator('.control').filter({ has: page.getByRole('button', { name: 'Suprahepática', exact: true }) });
-  await expect(hepaticRow.locator('output')).toHaveText('no medible');
+  const good = /VSH: S -?\d+\.\d · D -?\d+\.\d/;
+  await expect(page.locator('.result')).toContainText(good);
+  const step = page.locator('[data-step="hepatic"] .step-value');
+  await expect(step).not.toHaveText('');
+  const pattern = await step.innerText();
+  // Sin contacto no hay flujo en la puerta: la toma es no medible, con el motivo, y no sustituye a la guardada
+  await page.locator('#pw-repeat').click();
+  await page.evaluate(() => window.__vexusTest!.liftProbe(10));
+  await frames(page);
+  await page.evaluate(() => window.__vexusTest!.advance(7));
+  const rejected = await capture();
+  expect(rejected.said).toContain('no hay flujo en la puerta');
+  expect(rejected.saved).toBe(false);
+  await expect(page.locator('.result')).toContainText(good);
+  await expect(step).toHaveText(pattern);
   // Docente: el panel de depuración existe y se actualiza, y con más de 8 s de simulación (los dos `advance` de 7 s)
   // muestra la verdad fisiológica de los últimos 6 s con su grado. Antes la prueba lo daba por «inalcanzable con
   // SwiftShader»: el reloj de la simulación no depende de los fps.
@@ -400,7 +347,8 @@ for (const model of ['legacy', 's0028'] as const)
   test(`sobrevive a la pérdida del contexto WebGL: avisa, se recupera y el reloj sigue (${model})`, async ({ page }) => {
     // la recuperación vuelve a compilar todos los programas: dos arranques
     budget(60_000, 2);
-    const errors = await bootWithoutErrors(page, `?e2e=1&abdomen=${model}`);
+    // sin abrir Ajustes: la imagen no debe estar cambiando de tamaño cuando se pierde el contexto
+    const errors = await bootWithoutErrors(page, `?e2e=1&abdomen=${model}`, { desk: false });
     // la pérdida provocada queda en el registro de errores de la aplicación, como debe
     expectLoggedErrors(page, [/^gpu: contexto WebGL perdido$/]);
     await page.evaluate(() => {
@@ -1125,7 +1073,7 @@ test('casos trampa (decisión 82): el alumno lee la viñeta, marca el contexto y
   await page.selectOption('#case-select', 'abdominal-hypertension');
   await withinFrames(page, 2, 'HUD con «Paciente E»', contains(page, '#hud-tl', 'Paciente E'));
   // `force`: con render por software el hilo principal no deja a los elementos «estables»
-  await page.getByRole('tab', { name: 'Medir' }).click({ force: true });
+  await page.getByRole('tab', { name: 'Resultado' }).click({ force: true });
   // la viñeta del caso, con lo que el operador sabe
   await expect(page.locator('.vignette')).toContainText('Presión vesical 16 mmHg');
   const iap = page.getByRole('checkbox', { name: 'Presión intraabdominal alta' });
@@ -1482,7 +1430,7 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
     return x === end.cursorX || `cursor en ${x}, se esperaba ${end.cursorX}`;
   });
   const again = await cineShot(page);
-  expect(again.gray, tag).toEqual(end.gray);
+  expectSameImage(again.gray, end.gray, tag);
   // al descongelar el cine se va y la imagen vuelve a correr
   await page.keyboard.press(' ');
   await expect(page.locator('#cine')).toBeHidden();
@@ -1606,10 +1554,10 @@ for (const abdomen of ['legacy', 'atlas'] as const)
       return x > 7 || `${x.toFixed(2)} s en la franja`;
     });
     if (abdomen === 'atlas') {
-      const measure = page.getByRole('button', { name: 'Congelar y medir VCI', exact: true });
+      const measure = page.locator('#measure');
       await measure.focus();
       await page.keyboard.press('Space');
-      await expect(page.getByRole('tab', { name: 'Medir' })).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator('.measure-hint')).toContainText('Calibre 1/2, punto 1/2');
     } else await page.keyboard.press(' ');
     await withinFrames(
       page,
@@ -1759,8 +1707,7 @@ for (const abdomen of ['legacy', 'atlas'] as const)
     // los calibres de la pestaña Medir sobre la franja congelada: de borde a borde de la envolvente en la columna más ancha
     // y en la más estrecha, con clics enteros accesibles al alumno. Su incertidumbre de resolución es visible.
     if (abdomen === 'legacy') {
-      await page.getByRole('tab', { name: 'Medir' }).click();
-      await page.getByRole('button', { name: 'VCI modo M', exact: true }).click();
+      await page.locator('#measure').click();
     }
     const box = (await page.locator('#mmode').boundingBox())!;
     const clicked: number[] = [];
@@ -1800,7 +1747,7 @@ for (const abdomen of ['legacy', 'atlas'] as const)
     expect(Math.max(lo - band.truth.ci, band.truth.ci - hi, 0), tag).toBeLessThanOrEqual(5);
     await test.info().attach('VCI M: resolución distinta por extremo', { body: await page.screenshot(), contentType: 'image/png' });
     // Un calibre de un píxel a baja altura CSS supera el mínimo de 1 mm, pero no resuelve colapso.
-    await page.getByRole('button', { name: 'VCI modo M', exact: true }).click();
+    await page.locator('#measure').click();
     await page.locator('#mmode').evaluate((el) => (el.style.height = '80px'));
     const smallBox = (await page.locator('#mmode').boundingBox())!;
     for (const dx of [40, 80]) {

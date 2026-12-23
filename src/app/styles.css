@@ -21,10 +21,11 @@
   --ok: #197347;
   --warn: #8c5100;
   --bad: #ba303b;
-  --rail-w: 288px;
+  --rail-w: 300px;
   --panel-w: 280px;
-  --ecg-h: clamp(48px, 6.75dvh, 68px);
-  --spectrum-h: clamp(164px, 28dvh, 290px);
+  --ecg-h: clamp(48px, 5.4dvh, 60px);
+  /* la misma en vivo y congelada: medir no encoge la imagen (decisión 534) */
+  --spectrum-h: clamp(132px, 20dvh, 220px);
   /* la franja del modo M, más alta: se mide sobre ella (decisión 80) */
   --mmode-h: clamp(176px, 34vh, 400px);
   --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -44,19 +45,15 @@ body {
 }
 .app {
   display: grid;
-  grid-template-rows: 40px minmax(0, 1fr) 48px;
-  grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--panel-w);
+  /* izquierda: caso, examen, torso y corte, hasta abajo; el resto es de la imagen, y el cajón solo ocupa si se abre */
+  grid-template-rows: auto auto minmax(0, 1fr) auto 48px;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr) auto;
   height: 100%;
 }
 @media (max-width: 1200px) {
   .app {
-    --rail-w: 248px;
+    --rail-w: 264px;
     --panel-w: 256px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .app {
-    transition: none;
   }
 }
 :focus-visible {
@@ -79,19 +76,32 @@ kbd {
   padding: 0 4px;
 }
 
-/* --- barra superior ------------------------------------------------------ */
+/* --- columna izquierda: caso, examen, torso 3D y corte ---------------------- */
 .topbar,
-.modebar {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
+.exam,
+.nav-block,
+.cut-block {
+  grid-column: 1;
   background: var(--panel);
+  border-right: 1px solid var(--border);
 }
 .topbar {
-  gap: 16px;
-  border-bottom: 1px solid var(--border);
-  font-variant-numeric: tabular-nums;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 8px;
+}
+.topbar .field {
+  order: 1;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.topbar .field select {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
 }
 .brand {
   display: inline-flex;
@@ -121,9 +131,6 @@ kbd {
 .chip.freeze {
   color: var(--accent-2);
   background: rgba(255, 200, 87, 0.14);
-}
-.spacer {
-  flex: 1;
 }
 .field,
 label.toggle {
@@ -202,7 +209,6 @@ button.primary {
 /* Navegación y encabezados no añaden cajas a los divisores y grupos existentes. */
 .icon-btn,
 button.secondary,
-.rail-toggle,
 .section-toggle,
 .tab,
 .seg button,
@@ -253,52 +259,9 @@ button.secondary {
   background: transparent;
 }
 
-/* --- carril izquierdo: ventanas, navegador 3D y corte --------------------- */
-:is(.left, .right) {
+.exam {
   grid-row: 2;
-  background: var(--panel);
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.left {
-  grid-column: 1;
-  border-right: 1px solid var(--border);
-  overflow: hidden;
-  position: relative;
-}
-.window-select {
-  display: none;
-}
-.window-bookmarks {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 4px;
-  margin: 4px 8px 8px;
-}
-.window-bookmarks button {
-  justify-content: center;
-  padding: 0 4px;
-  font-size: 12px;
-  line-height: 1.2;
-}
-.rail-block {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border-bottom: 1px solid var(--border);
-}
-.rail-block:last-child {
-  border-bottom: 0;
-}
-/* Cabecera de bloque: rótulo a la izquierda, herramientas compactas a la derecha, sin solaparse */
-.rail-head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 40px;
-  padding: 0 8px 0 16px;
+  padding: 4px 12px 8px;
 }
 .rail-title,
 .section-toggle {
@@ -309,25 +272,17 @@ button.secondary {
   color: var(--muted);
 }
 .rail-title {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
   margin: 0;
 }
-.rail-head .icon-btn {
-  width: 24px;
-  height: 24px;
+.exam .rail-title {
+  padding: 4px 8px;
 }
-.rail-heading,
 .section-title {
   flex: 1;
   min-width: 0;
   margin: 0;
   font: inherit;
 }
-.rail-toggle,
 .section-toggle {
   display: flex;
   align-items: center;
@@ -340,7 +295,7 @@ button.secondary {
   background: transparent;
 }
 
-.rail-toggle:hover,
+.step-head:hover,
 .win-card:hover,
 .section-toggle:hover {
   background: var(--panel-2);
@@ -359,102 +314,164 @@ button.secondary {
 [aria-expanded='false'] > .chevron {
   transform: rotate(-45deg);
 }
-/* Cuatro territorios, dos accesos por fila. La ayuda larga queda en el tooltip. */
-.windows-block {
-  flex: none;
-}
-.windows {
-  max-height: 290px;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
+/* Cuatro pasos: cada uno, su nombre y su resultado; las otras ventanas, solo en el paso abierto. */
+.steps {
+  counter-reset: step;
   display: grid;
-  gap: 6px;
-  padding: 0 8px 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.win-group-title {
-  margin: 0 0 2px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 14px;
-  font-weight: 600;
-}
-.win-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-}
-.win-card {
-  --win: var(--accent);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 32px;
-  padding: 6px;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
+.step {
   border-radius: 8px;
 }
-.win-card:focus-visible {
-  position: relative;
-  z-index: 1;
+.step.active {
+  background: var(--accent-soft);
 }
-.win-ring {
+.step-head {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 8px;
+}
+.step-head::before {
+  content: counter(step);
   flex: none;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--win);
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--faint);
   border-radius: 50%;
+  font: 600 12px/17px var(--font);
+  text-align: center;
+  color: var(--muted);
 }
-.win-name {
+.step.active .step-head::before {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.step.done .step-head::before {
+  content: '✓';
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.step-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.step-value {
+  flex: 1;
   min-width: 0;
   font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.win-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 6px 6px;
+}
+.win-card {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
 }
 .win-card.current {
-  background: color-mix(in srgb, var(--win) 13%, transparent);
-  border-color: color-mix(in srgb, var(--win) 50%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--panel);
+  border-color: var(--win);
 }
-.win-card.current .win-ring {
-  background: var(--win);
+#exam-grade {
+  justify-content: space-between;
+  width: 100%;
+  height: 36px;
+  margin-top: 4px;
+  padding: 0 8px;
+  font-weight: 600;
+  color: var(--text);
 }
-/* Navegador 3D ≈ 60 % y corte ≈ 40 % del alto restante; el corte se pliega */
+#exam-grade::after {
+  content: '›';
+  color: var(--muted);
+}
 .nav-block {
-  flex: 3 1 0;
+  grid-row: 3 / 6;
   position: relative;
+  min-height: 0;
 }
 .torso-3d {
-  flex: 1;
-  min-height: 0;
-  position: relative;
+  position: absolute;
+  inset: 0;
 }
 .torso-3d canvas {
   width: 100% !important;
   height: 100% !important;
   display: block;
 }
+.nav-tools .icon-btn {
+  color: #d8dde5;
+  background: rgba(16, 25, 31, 0.6);
+}
+.nav-tools .icon-btn.on {
+  color: #84d8f3;
+  background: rgba(16, 25, 31, 0.85);
+}
+.nav-tools {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  display: flex;
+  gap: 2px;
+}
+/* El corte, si se pide, ocupa el pie de la columna y el torso le deja sitio. */
 .cut-block {
-  flex: 2 1 0;
+  grid-row: 4 / 6;
 }
 .cut-block.collapsed {
-  flex: none;
-}
-.cut-block.collapsed .cut-map {
-  position: relative;
   display: none;
+}
+.app:has(.cut-block:not(.collapsed)) .nav-block {
+  grid-row: 3;
 }
 .cut-map {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  height: clamp(160px, 30dvh, 300px);
   background: #0f1319;
 }
 .cut-map canvas {
   width: 100%;
   height: 100%;
   display: block;
+}
+.window-bookmarks {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  padding: 8px 0 4px;
+}
+.window-bookmarks button {
+  justify-content: center;
+  height: auto;
+  min-height: 36px;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.2;
 }
 .menu,
 .tip {
@@ -471,7 +488,11 @@ button.secondary {
 }
 .menu.down {
   right: 8px;
-  top: 40px;
+  top: 36px;
+}
+.menu-row {
+  display: flex;
+  gap: 4px;
 }
 .menu-cap {
   font-size: 12px;
@@ -491,11 +512,15 @@ button.secondary {
 .menu label:hover {
   background: var(--panel-3);
 }
-/* Ayuda de gestos y teclado detrás de «?» */
+/* Ayuda de gestos y teclado detrás de «?»: junto a la columna, sin tapar su botón ni salirse de una ventana baja. */
 .popover {
-  left: 8px;
-  right: 8px;
-  top: 40px;
+  position: fixed;
+  left: calc(var(--rail-w) + 8px);
+  width: max-content;
+  max-width: 340px;
+  bottom: 56px;
+  max-height: calc(100dvh - 64px);
+  overflow: auto;
   padding: 8px 16px 12px;
   font-size: 12px;
   line-height: 16px;
@@ -532,25 +557,9 @@ button.secondary {
 .keys kbd + kbd {
   margin-left: 2px;
 }
-/* Pantallas bajas: el carril se compacta (cabeceras y tarjetas) para dejar sitio al 3D y al corte. Va después
-   de las reglas que ajusta: una consulta de medios no suma especificidad. */
-@media (max-height: 860px) {
-  .windows {
-    /* 290 px: la esplenorrenal (decisión 408) y la aorta (411) añaden una fila al grupo renal y otra al de la VCI */
-    max-height: 290px;
-  }
-  .rail-head {
-    height: 32px;
-  }
-  .menu.down,
-  .popover {
-    top: 32px;
-  }
-}
-
 /* --- centro: sector, ECG y espectro PW ----------------------------------------------------------- */
 .center {
-  grid-row: 2;
+  grid-row: 1 / 5;
   --text: #d8dde5;
   --muted: #aab6c4;
   --border: #34414e;
@@ -582,7 +591,7 @@ button.secondary {
 .img-hud,
 .control output,
 .cine-bar span,
-.modebar-status,
+.console-foot span,
 .debug,
 .tgc-band label {
   font: 12px/16px var(--mono);
@@ -638,6 +647,37 @@ button.secondary {
   border-radius: 6px;
   font-size: 12px;
 }
+.contact-cue.doppler-change:not(:empty) {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  pointer-events: none;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.85);
+}
+/* Calibrador armado: el aviso flota al pie de la imagen, sobre el cine, para no encogerla. */
+.measure-hint {
+  position: absolute;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px 6px 14px;
+  background: rgba(16, 25, 31, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.measure-hint .note {
+  color: var(--text);
+}
+.measure-hint button {
+  flex: none;
+  background: transparent;
+}
 .cut-error {
   top: auto;
   bottom: 52px;
@@ -653,14 +693,13 @@ button.secondary {
   grid-template-columns: minmax(0, 1fr) 52px;
   grid-template-rows: auto var(--ecg-h) var(--spectrum-h);
 }
-.pw-on:not(.frozen):not(:has(#pw-spectrum-size[aria-pressed='true'])) .traces {
-  --spectrum-h: var(--live-h, clamp(72px, 11dvh, 112px));
-}
-/* La doble banda renal necesita espacio incluso mientras se coloca la puerta. */
+/* La doble banda renal necesita más alto incluso mientras se coloca la puerta. */
 .pw-on:has(#pw-target [value='renal']:checked) {
-  --spectrum-h: clamp(164px, 35dvh, 352px);
-  --live-h: clamp(112px, 26dvh, 264px);
-  --sector-h: clamp(208px, 25dvh, 340px);
+  --spectrum-h: clamp(164px, 25dvh, 264px);
+}
+/* `.app` iguala el peso del selector renal de arriba: ampliar gana también en el paso del riñón. */
+.app.pw-on:has(#pw-spectrum-size[aria-pressed='true']) {
+  --spectrum-h: clamp(220px, 40dvh, 420px);
 }
 .pw-actions {
   grid-column: 1 / -1;
@@ -671,36 +710,29 @@ button.secondary {
   --accent: #84d8f3;
   --accent-ink: #092833;
   --accent-soft: #244555;
-  padding: 5px 10px;
+  padding: 4px 8px 4px 16px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
 }
-.pw-instructions,
+.pw-line,
 .pw-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-}
-.pw-instructions {
-  gap: 2px 12px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.pw-controls {
-  gap: 4px 8px;
-  padding-top: 3px;
-}
-.pw-controls button {
+  gap: 2px 8px;
   min-height: 32px;
+  font-size: 12px;
+  line-height: 15px;
+}
+.pw-line button {
+  flex: none;
+  height: 32px;
 }
 #pw-spectrum-size[aria-pressed='true'],
 #pw-rvsi-detail[aria-expanded='true'] {
   color: var(--accent);
   background: var(--accent-soft);
 }
-#pw-progress,
-#pw-review-status,
-#pw-rvsi-span,
 #pw-manual .small,
 #pw-manual-value {
   font-size: 12px;
@@ -708,8 +740,25 @@ button.secondary {
 #pw-progress {
   font-variant-numeric: tabular-nums;
 }
+/* La base corta deja que el texto se parta en dos líneas antes que mandar los botones a otra fila. */
+#pw-placement,
+#pw-review-status {
+  flex: 1000 1 96px;
+  min-width: 0;
+  max-width: max-content;
+}
 #pw-review-status {
   font-weight: 600;
+}
+/* Dos líneas caben en la fila: un aviso más largo haría crecer la consola y encoger la imagen. Entero, en su `title`. En pantallas
+   estrechas la imagen tiene altura propia y el aviso se lee completo. */
+@media (min-width: 1001px) {
+  #pw-review-status:not([hidden]) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
 }
 #pw-review-status[data-rejected] {
   color: #ffd29a;
@@ -731,18 +780,11 @@ button.secondary {
 #pw-rvsi-span {
   color: var(--muted);
 }
-.pw-review:not(:has(> :not([hidden]))),
-#doppler-change:empty {
-  display: none;
-}
-.app:not(.pw-on) .traces:has(.pw-actions:not([hidden])) {
-  grid-template-rows: auto var(--ecg-h);
-}
 .m-on .traces {
   grid-template-rows: var(--ecg-h) var(--mmode-h);
 }
 .app:not(.pw-on) :is(.pw-scale, .spectrum),
-.app:not(.m-on) :is(.mmode, #m-measure) {
+.app:not(.m-on) .mmode {
   display: none;
 }
 /* Cine (decisión 80): el HUD inferior deja sitio al deslizador con la imagen congelada. */
@@ -778,10 +820,30 @@ button.secondary {
   display: block;
 }
 
-/* --- consola derecha: pestañas con icono y secciones plegables ------------------ */
+/* --- cajón de ajustes: pestañas con icono y secciones plegables ------------------ */
 .right {
+  grid-row: 1 / 5;
   grid-column: 3;
+  width: var(--panel-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
   border-left: 1px solid var(--border);
+}
+.console {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.console-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  padding: 4px 16px 4px 4px;
+  border-top: 1px solid var(--border);
 }
 .console-tabs {
   flex: none;
@@ -926,16 +988,6 @@ input[type='range'] {
   margin: 0;
   accent-color: var(--accent);
 }
-/* Fila del protocolo VExUS: el botón arma la medición y la salida da su valor */
-.control.proto {
-  grid-template-columns: 128px minmax(0, 1fr);
-}
-.control.proto button {
-  text-align: left;
-}
-.control.proto output {
-  font: 13px/16px var(--font);
-}
 /* Fila con rótulo, botonera y unidad (barrido del PW) */
 .field-row {
   display: flex;
@@ -1024,6 +1076,7 @@ input[type='range'] {
 
 .icon-btn.on,
 button.secondary.on,
+#cut-toggle[aria-expanded='true'],
 .seg button.on {
   color: var(--accent);
   background: var(--accent-soft);
@@ -1064,22 +1117,6 @@ button.secondary.on,
   border: 1px dashed var(--border);
   border-radius: 8px;
 }
-/* Tarjeta de captura de una medición armada */
-.callout {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-  padding: 12px 16px;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  border-radius: 8px;
-}
-.callout h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--accent);
-}
 .debug {
   white-space: pre-wrap;
   color: var(--muted);
@@ -1117,7 +1154,7 @@ button.secondary.on,
 .result .unreliable {
   color: var(--warn);
 }
-/* Contexto clínico de la pestaña Medir: la viñeta del caso y una casilla por confusor */
+/* Contexto clínico de la pestaña Resultado: la viñeta del caso y una casilla por confusor */
 .vignette {
   margin: 0;
   line-height: 18px;
@@ -1169,9 +1206,43 @@ button.secondary.on,
 
 /* --- barra inferior: modo segmentado, equipo y estado ------------------------ */
 .modebar {
-  grid-row: 3;
+  grid-row: 5;
+  grid-column: 2 / 4;
+  display: flex;
+  align-items: center;
   gap: 8px;
+  padding: 0 12px;
+  background: var(--panel);
   border-top: 1px solid var(--border);
+}
+/* La barra completa no cabe junto a la columna: pasa a todo el ancho. */
+@media (max-width: 1200px) {
+  .modebar {
+    grid-column: 1 / 4;
+  }
+  .nav-block {
+    grid-row: 3 / 5;
+  }
+  .cut-block {
+    grid-row: 4;
+  }
+}
+/* Profundidad y ganancia: las dos únicas que se tocan todo el rato */
+.knobs {
+  display: flex;
+  gap: 16px;
+  margin-left: 8px;
+}
+.knobs .control {
+  flex: 0 1 128px;
+  width: auto;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+.modebar .primary {
+  height: 32px;
+  min-width: 88px;
 }
 /* [2D | M | Color | PW]: Color y PW pueden estar activos a la vez (tríplex); M los excluye */
 
@@ -1194,17 +1265,7 @@ button.mode.active {
 #audio-toggle:not(.on) .wave {
   opacity: 0.35;
 }
-.modebar-status {
-  min-width: 136px;
-  margin-left: 8px;
-  text-align: right;
-  color: var(--faint);
-  white-space: nowrap;
-}
-
-/* versión y commit en la barra superior (discreto) */
-.build-info {
-  font: 12px/1 var(--mono);
+.console-foot span {
   color: var(--faint);
   white-space: nowrap;
 }
@@ -1404,64 +1465,36 @@ button.mode.active {
   pointer-events: none;
 }
 
-/* En pantallas estrechas el examen fluye verticalmente: imagen, modos, mandos y anatomía.
+/* En pantallas estrechas el examen fluye en el orden del documento: caso, pasos, imagen, modos, ajustes y anatomía.
    Cada región conserva sus nodos y lienzos; no se reduce la resolución de adquisición. */
 @media (max-width: 1000px) {
   .app {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(5, auto);
+    display: flex;
+    flex-direction: column;
     height: auto;
     min-height: 100%;
-    transition: none;
   }
   .topbar,
-  .center,
-  .modebar,
-  .right,
-  .left {
-    grid-column: 1;
-    min-width: 0;
+  .exam,
+  .nav-block,
+  .cut-block,
+  .right {
+    width: auto;
+    border-right: 0;
+    border-left: 0;
   }
-  .topbar {
-    grid-row: 1;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    min-height: 48px;
-    padding: 8px 12px;
-  }
-  .topbar .field {
-    min-width: 0;
-    margin-left: auto;
-  }
-  .topbar .field select {
-    min-width: 0;
-  }
-  .topbar .window-select {
-    display: flex;
-  }
-  .topbar .window-bookmarks {
-    flex-basis: 100%;
-    margin: 0;
-  }
+  .step-head,
+  .win-card,
+  .topbar .field select,
   .window-bookmarks button {
-    height: auto;
     min-height: 44px;
-    padding: 4px;
-  }
-  .topbar .spacer,
-  .modebar .spacer {
-    display: none;
-  }
-  .center {
-    grid-row: 2;
-    grid-template-rows: auto auto;
   }
   .display-wrap {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     gap: 4px;
-    height: var(--sector-h, clamp(400px, 70vw, 560px));
+    height: clamp(400px, 70vw, 560px);
     padding: 8px;
   }
   /* El HUD tiene filas propias sobre el lienzo: al envolver texto no invade la otra esquina. */
@@ -1507,46 +1540,46 @@ button.mode.active {
     min-width: 0;
     width: 0;
   }
+  .contact-cue.doppler-change:not(:empty) {
+    position: relative;
+    inset: auto;
+    grid-row: 3;
+    align-self: end;
+    justify-self: start;
+  }
   .banner {
     max-width: calc(100% - 24px);
     overflow-wrap: anywhere;
   }
   .modebar {
-    grid-row: 3;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex-wrap: wrap;
     gap: 8px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--border);
   }
-  .modes {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .modes,
+  .knobs {
+    flex: 1 1 100%;
+    margin: 0;
   }
-  button.mode {
+  .modes button.mode {
+    flex: 1;
     min-width: 0;
-    min-height: 36px;
+    height: 40px;
     padding: 0 8px;
   }
-  .modebar button.secondary {
+  .knobs .control {
+    flex: 1;
+  }
+  .modebar > .grow {
+    display: none;
+  }
+  .modebar > button:not(.icon-btn) {
+    flex: 1;
     justify-content: center;
+    height: 40px;
     min-width: 0;
-    height: auto;
-    min-height: 36px;
     padding: 4px 8px;
-  }
-  .modebar-status {
-    grid-column: 1 / -1;
-    min-width: 0;
-    margin: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .right {
-    grid-row: 4;
-    border-left: 0;
-    border-bottom: 1px solid var(--border);
   }
   .console-scroll {
     overflow: visible;
@@ -1560,31 +1593,9 @@ button.mode.active {
   .seg {
     flex-wrap: wrap;
   }
-  .left {
-    grid-row: 5;
-    border-right: 0;
-    overflow: visible;
-  }
-  .windows {
-    max-height: none;
-  }
-  .win-name,
-  .win-sub {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-  }
-  .nav-block,
-  .cut-block {
-    flex: none;
-  }
-  .torso-3d {
-    flex: none;
-    height: 320px;
-  }
-  .cut-map {
-    flex: none;
-    height: 240px;
+  .nav-block {
+    height: 420px;
+    border-top: 1px solid var(--border);
   }
   .menu {
     min-width: 0;
@@ -1594,42 +1605,16 @@ button.mode.active {
     grid-template-columns: minmax(0, 1fr);
     white-space: normal;
   }
-  .popover dl {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .popover dt {
-    white-space: normal;
+  .popover {
+    position: absolute;
+    top: 36px;
+    bottom: auto;
+    left: 8px;
+    z-index: 6;
   }
 }
 
 @media (max-width: 600px) {
-  .topbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .topbar .chip {
-    justify-self: end;
-  }
-  .topbar :is(.field, .window-bookmarks) {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-  .topbar .field select {
-    flex: 1;
-    max-width: none;
-    min-height: 44px;
-  }
-  .topbar .toggle {
-    grid-column: 1;
-  }
-  .build-info {
-    grid-column: 2;
-    justify-self: end;
-  }
-  .modebar button.secondary {
-    flex-direction: column;
-    gap: 4px;
-  }
   .venous-viewer select {
     max-width: 100%;
   }

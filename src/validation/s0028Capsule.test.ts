@@ -117,7 +117,9 @@ it('la ganancia sigue el medio exterior a lo largo de la superficie hepática', 
   // La cobertura del contacto con la pared cuenta la franja completa de grasa y músculo. El oráculo anterior comprueba
   // el medio y la ganancia en cada punto, incluido el origen del músculo.
   expect(dark[Tissue.PerirenalFat]).toBeGreaterThan(40);
-  expect(lit[Tissue.MesentericFat]).toBeGreaterThan(500);
+  // La cúpula y la cuña del lóbulo izquierdo (533) se apartan de la grasa visceral que rotula el TAC, y
+  // la de los primeros 33 mm bajo la pared cuenta ya como preperitoneal: medido, 382.
+  expect(lit[Tissue.MesentericFat]).toBeGreaterThan(340);
   expect(dark[Tissue.Fat]).toBeGreaterThan(300);
   expect(dark[Tissue.Fat] + (dark[Tissue.Muscle] ?? 0)).toBeGreaterThan(600);
   expect(dark[Tissue.Diaphragm]).toBeGreaterThan(300);
@@ -168,7 +170,8 @@ it('la grasa preperitoneal lleva el peritoneo sobre el hígado, a su distancia d
           expect(c.interface, tag).not.toBe(Interface.Peritoneum);
         }
       }
-  // Medido el 13-11-2026 en un nodo de cada dos: 1.752 con la línea, 8.225 lejos del hígado y 187 sin carta.
+  // En un nodo de cada dos, 1.246 con la línea: el lóbulo izquierdo idealizado (533) toca menos grasa rotulada; junto a él, la
+  // grasa estimada lleva la misma línea (prueba del contacto superficial).
   expect(drawn).toBeGreaterThan(1200);
   expect(far).toBeGreaterThan(5000);
   expect(uncharted).toBeGreaterThan(100);

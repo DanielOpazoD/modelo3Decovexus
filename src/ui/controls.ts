@@ -11,6 +11,12 @@ export function syncText(el: HTMLElement, text: string): void {
   if (el.textContent !== text) el.textContent = text;
 }
 
+/** Apaga un mando sin tirar el foco: mientras lo tiene va con `aria-disabled` y sigue ahí cuando vuelve a servir. */
+export function setUnavailable(el: HTMLButtonElement, off: boolean): void {
+  el.ariaDisabled = String(off);
+  el.disabled = off && el !== document.activeElement;
+}
+
 export interface SliderSpec {
   label: string;
   /** Fijos o leídos en cada `sync()` (la escala PW los reescala con la corrección angular). */

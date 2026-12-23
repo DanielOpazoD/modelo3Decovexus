@@ -19,7 +19,7 @@ const ICONS: Record<PanelTab, string> = {
   medir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4"/><path d="M4 12v8h8"/><path d="M12 4h8v8"/></svg>',
   docente: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6l4 9H5l4-9Z"/><path d="M8 15h8"/></svg>',
 };
-const LABELS: Record<PanelTab, string> = { adquirir: 'Adquirir', doppler: 'Doppler', medir: 'Medir', docente: 'Docente' };
+const LABELS: Record<PanelTab, string> = { adquirir: 'Adquirir', doppler: 'Doppler', medir: 'Resultado', docente: 'Docente' };
 const TAB_ORDER: PanelTab[] = ['adquirir', 'doppler', 'medir', 'docente'];
 
 /**
@@ -32,8 +32,8 @@ export function tabAfterMode(mode: ImagingMode, tab: PanelTab): PanelTab {
 }
 
 /**
- * Consola derecha por pestañas (guía §16–§17): cada control actúa en su etapa
- * física; la pestaña sigue la intención (activar Color o PW abre Doppler). Esta
+ * Cajón de ajustes por pestañas (guía §16–§17), cerrado al empezar (decisión 534): cada control actúa en su etapa
+ * física; la pestaña sigue la intención (activar Color o PW lleva a Doppler). Esta
  * clase solo compone las pestañas (`./panel/*`) y reparte el estado de UI. Cada
  * pestaña se ordena en secciones plegables: lo básico arriba y abierto, lo avanzado
  * plegado, y las explicaciones largas detrás del ⓘ de la sección.
@@ -188,8 +188,8 @@ export class ControlPanel implements PanelContext {
     return had;
   }
 
-  setIvcCaliper(mm: number | null, frameChanged = false): void {
-    this.#measure.setIvcCaliper(mm, frameChanged);
+  setIvcCaliper(mm: number | null, frameChanged = false): string {
+    return this.#measure.setIvcCaliper(mm, frameChanged);
   }
 
   /** Lo medido en la última captura PW, para el espectro (decisión 94). */

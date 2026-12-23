@@ -6,7 +6,7 @@ import { CURRENT_WINDOW_MM, CURRENT_WINDOW_YAW, currentStartPoint, startPointDis
 import { AnatomyScene } from './support/legacyPerson/scene';
 
 /**
- * Tarjetas de ventanas del carril izquierdo: la tarjeta resaltada es la ventana en la que está la sonda
+ * Ventanas de los pasos del examen: la tarjeta resaltada es la ventana en la que está la sonda
  * (su punto de partida a ≤ `CURRENT_WINDOW_MM` sobre la piel y su plano a < `CURRENT_WINDOW_YAW` de giro), sin
  * ambigüedad entre ventanas vecinas.
  */
@@ -53,13 +53,13 @@ describe('Tarjetas de ventanas: la ventana actual', () => {
   });
 });
 
-describe('Selector por territorio (212)', () => {
+describe('El examen en cuatro pasos (212 y 534)', () => {
   it('ofrece cuatro grupos y diez accesos únicos, compartidos con las marcas 3D', () => {
-    expect(WINDOW_GROUPS.map((group) => group.label)).toEqual(['Porta', 'Suprahepáticas', 'VCI y aorta', 'Renal']);
+    expect(WINDOW_GROUPS.map((group) => group.label)).toEqual(['Cava', 'Suprahepática', 'Porta', 'Riñón']);
     expect(WINDOW_GROUPS.map((group) => group.windows.map(([id]) => id))).toEqual([
-      ['portal', 'portalSubcostal'],
+      ['subxiphoid', 'epigastric', 'aortaSagittal'],
       ['intercostal', 'subcostal'],
-      ['epigastric', 'subxiphoid', 'aortaSagittal'],
+      ['portal', 'portalSubcostal'],
       ['renal', 'hepatorenal', 'splenorenal'],
     ]);
     const visible = windowMenuPoints(torso);

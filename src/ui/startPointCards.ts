@@ -3,8 +3,8 @@ import { torsoSkinPoint, type Torso } from '../anatomy/primitives';
 import { startPointsFor, type StartPoint } from '../app/startPoints';
 import { WINDOW_GROUPS } from '../app/windowGroups';
 import type { ProbePose } from '../probe/probe';
-
-import { element } from './controls';
+import type { Territory } from '../vexus/classification';
+import { element, syncText } from './controls';
 
 type StartPointId = StartPoint['id'];
 
@@ -66,91 +66,104 @@ export function currentStartPoint(
   return best;
 }
 
-export interface StartPointCardsDeps {
+export interface ExamStepsDeps {
   /** Lleva la sonda al punto de partida (se desliza: decisión 17). */
   onPick: (sp: StartPoint) => void;
   getPose: () => ProbePose;
   getTorso: () => Pick<Torso, 'a' | 'b' | 'profile' | 'person'>;
   /** La sonda se está deslizando hacia la ventana elegida. */
   animating: () => boolean;
+  /** Lo medido en un paso, o vacío si aún no se midió. */
+  result: (step: Territory) => string;
 }
 
 /**
- * Selector por territorio: dos accesos por grupo; los presets de referencia no se muestran. Resalta la ventana actual: la elegida
- * mientras la sonda se desliza hacia ella y, después, aquella en cuyo punto de partida está la sonda, con su giro.
+ * El examen en cuatro pasos (decisión 534): cada uno lleva la sonda a su ventana y muestra su resultado; solo el paso
+ * activo enseña sus otras ventanas. Resalta la ventana actual: la elegida mientras la sonda se desliza hacia ella y,
+ * después, aquella en cuyo punto de partida está la sonda, con su giro.
  */
-export class StartPointCards {
-  private readonly cards = new Map<StartPointId, HTMLButtonElement>();
-  private target: StartPoint | null = null;
-  private readonly initial: StartPoint;
+export class ExamSteps {
+  readonly #cards = new Map<StartPointId, HTMLButtonElement>();
+  readonly #steps: Array<{ id: Territory; row: HTMLElement; head: HTMLButtonElement; options: HTMLElement; value: HTMLElement }> = [];
+  #target: StartPoint;
+  #step: Territory = WINDOW_GROUPS[0].id;
 
   constructor(
     host: HTMLElement,
-    quickSelect: HTMLSelectElement,
-    private readonly deps: StartPointCardsDeps,
+    private readonly deps: ExamStepsDeps,
   ) {
     const points = startPointsFor(deps.getTorso(), deps.getTorso().person?.assets.identity ?? CURRENT_BUNDLE);
-    this.initial = points[0];
-    const pick = (sp: StartPoint) => {
-      this.target = sp;
-      quickSelect.value = sp.id;
-      deps.onPick(sp);
-      this.sync();
-    };
-    for (const { label, windows } of WINDOW_GROUPS) {
-      const choices = element('optgroup');
-      choices.label = label;
-      const group = element('div');
-      group.className = 'win-group';
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', label);
-      const title = element('h3');
-      title.className = 'win-group-title';
-      title.textContent = label;
+    this.#target = points[0];
+    for (const { id: step, label, windows } of WINDOW_GROUPS) {
+      const row = element('li');
+      row.className = 'step';
+      const head = element('button');
+      head.type = 'button';
+      head.className = 'step-head';
+      head.dataset.step = step;
+      const name = element('span');
+      name.className = 'step-name';
+      name.textContent = label;
+      const value = element('span');
+      value.className = 'step-value';
+      head.append(name, value);
       const options = element('div');
       options.className = 'win-options';
-      for (const [id, name] of windows) {
+      options.setAttribute('role', 'group');
+      options.setAttribute('aria-label', `Ventanas · ${label}`);
+      const pick = (sp: StartPoint) => {
+        this.#target = sp;
+        this.#step = step;
+        deps.onPick(sp);
+        this.sync();
+      };
+      const own = windows.map(([id, text]) => {
         const sp = points.find((point) => point.id === id)!;
-        choices.append(new Option(name, id));
         const card = element('button');
         card.type = 'button';
         card.className = 'win-card';
         card.dataset.window = id;
-        card.title = sp.hint;
-        card.setAttribute('aria-label', `${name} · ${label}`);
         card.style.setProperty('--win', sp.color);
-        const ring = element('span');
-        ring.className = 'win-ring';
-        ring.setAttribute('aria-hidden', 'true');
-        const text = element('span');
-        text.className = 'win-name';
-        text.textContent = name;
-        card.append(ring, text);
+        card.title = sp.hint;
+        card.textContent = text;
+        card.setAttribute('aria-label', `${text} · ${label}`);
         card.addEventListener('click', () => pick(sp));
         options.append(card);
-        this.cards.set(sp.id, card);
-      }
-      group.append(title, options);
-      host.append(group);
-      quickSelect.append(choices);
+        this.#cards.set(id, card);
+        return sp;
+      });
+      // El paso ya abierto devuelve la sonda a la ventana en que se estaba.
+      head.addEventListener('click', () => pick(own.includes(this.#target) ? this.#target : own[0]));
+      row.append(head, options);
+      host.append(row);
+      this.#steps.push({ id: step, row, head, options, value });
     }
-    quickSelect.value = this.initial.id;
-    quickSelect.addEventListener('change', () => {
-      const sp = points.find(({ id }) => id === quickSelect.value);
-      if (sp) pick(sp);
-    });
+    this.sync();
   }
 
   get home(): StartPoint {
-    return this.target ?? this.initial;
+    return this.#target;
+  }
+
+  get step(): Territory {
+    return this.#step;
   }
 
   sync(): void {
-    const current = this.deps.animating() ? this.home.id : currentStartPoint(this.deps.getPose(), this.deps.getTorso());
-    for (const [id, card] of this.cards) {
+    const current = this.deps.animating() ? this.#target.id : currentStartPoint(this.deps.getPose(), this.deps.getTorso());
+    for (const [id, card] of this.#cards) {
       card.classList.toggle('current', id === current);
       if (id === current) card.setAttribute('aria-current', 'true');
       else card.removeAttribute('aria-current');
+    }
+    for (const { id, row, head, options, value } of this.#steps) {
+      const active = id === this.#step;
+      const text = this.deps.result(id);
+      row.classList.toggle('active', active);
+      row.classList.toggle('done', !!text);
+      options.hidden = !active;
+      head.setAttribute('aria-expanded', String(active));
+      syncText(value, text);
     }
   }
 }

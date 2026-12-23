@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, withinSimSeconds } from './support';
 
 checkAfterEach();
 
@@ -11,7 +11,8 @@ const live = (page: Page) =>
 
 /**
  * El protocolo con el teclado (objetivo 6), sin ratón ni ganchos de posición: en vivo, las flechas sobre la imagen enfocada
- * llevan la puerta PW; en Medir, «VCI diámetro» pasa el foco a la imagen, flechas e Intro miden y el foco vuelve a la fila.
+ * llevan la puerta PW; en el paso de la cava, «Medir» pasa el foco a la imagen, flechas e Intro miden y el foco vuelve al botón.
+ * En los demás pasos el foco no sale de «Medir» entre abrir el PW y tomar la medida.
  */
 test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la imagen enfocada', async ({ page }) => {
   budget(120_000);
@@ -30,34 +31,25 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   expect(after.pose).toEqual(before.pose);
   await page.keyboard.press('2');
 
-  const medir = page.getByRole('tab', { name: 'Medir', exact: true });
-  await medir.focus();
-  await page.keyboard.press('Enter');
-  await expect(medir).toHaveAttribute('aria-selected', 'true');
-  const row = page.getByRole('button', { name: 'VCI diámetro', exact: true });
-  // Armada la herramienta, la tarjeta del calibrador sustituye al protocolo (la fila queda oculta y fuera del árbol
-  // accesible): la salida se localiza por su fila en el DOM, no por el rol, para leerla también mientras se mide.
-  const output = page
-    .locator('.control.proto')
-    .filter({ has: page.locator('button', { hasText: /^VCI diámetro$/ }) })
-    .locator('output');
+  const row = page.getByRole('button', { name: 'Medir', exact: true });
+  const output = page.locator('[data-step="ivc"] .step-value');
   const freeze = page.locator('#freeze');
   // Intro mantenida: la primera pulsación arma y pasa el foco a la imagen; su repetición no fija puntos. El primer punto
-  // congela (decisión 429) y solo el segundo llega a Medir (435): sin punto fijado, la imagen sigue en vivo y sin medida.
+  // congela (decisión 429) y solo el segundo mide (435): sin punto fijado, la imagen sigue en vivo y sin medida.
   await row.focus();
   await page.keyboard.down('Enter');
   await expect(image).toBeFocused();
   await page.keyboard.down('Enter');
   await page.keyboard.up('Enter');
-  await expect(page.getByRole('heading', { name: 'Calibrador', exact: true })).toBeVisible();
+  await expect(page.locator('.measure-hint')).toBeVisible();
   await expect(freeze).toHaveAttribute('aria-pressed', 'false');
-  await expect(output).toHaveText('—');
-  // A en el centro de la imagen (congela, 429), diez pasos de 1 mm y B en el mismo cuadro: mide y devuelve el foco a la fila
+  await expect(output).toHaveText('');
+  // A en el centro de la imagen (congela, 429), diez pasos de 1 mm y B en el mismo cuadro: mide y devuelve el foco al botón
   await page.keyboard.press('Enter');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
   for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(output).toHaveText('10.0 mm');
+  await expect(output).toHaveText('10,0 mm');
   await expect(row).toBeFocused();
   // Esc tras el primer punto cancela sin medir, conserva la medida anterior (decisión 435) y también devuelve el foco
   await page.keyboard.press('Enter');
@@ -65,7 +57,35 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
   await expect(row).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'Calibrador', exact: true })).toBeHidden();
-  await expect(output).toHaveText('10.0 mm');
+  await expect(page.locator('.measure-hint')).toBeHidden();
+  await expect(output).toHaveText('10,0 mm');
+
+  // Otra serie con la imagen anterior congelada: el calibre se rechaza y lo dice sobre la imagen
+  await page.getByRole('button', { name: 'Activar respiración', exact: true }).click();
+  await row.focus();
+  for (const key of ['Enter', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
+  await expect(page.locator('#sector-wrap .banner')).toHaveText(
+    'Imagen de la serie anterior: reanuda y adquiere una imagen nueva antes de medir.',
+  );
+  await expect(output).toHaveText('');
+
+  // «Medir» abre el PW del paso y conserva el foco hasta que hay latidos: el segundo Espacio mide
+  await page.locator('[data-step="hepatic"]').press('Enter');
+  await row.focus();
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await live(page)).pw.enabled).toBe(true);
+  await expect(row).toBeDisabled();
+  await expect(row).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(freeze).toHaveAttribute('aria-pressed', 'false');
+  await withinSimSeconds(page, 8, 'un latido completo con la puerta quieta', async () => (await row.isEnabled()) || 'sin latidos');
+  await expect(row).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(freeze).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#pw-review-status')).not.toHaveText('');
+  // «Repetir toma» lo devuelve a «Medir»
+  await page.locator('#pw-repeat').press('Enter');
+  await expect(freeze).toHaveAttribute('aria-pressed', 'false');
+  await expect(row).toBeFocused();
   expect(errors).toEqual([]);
 });

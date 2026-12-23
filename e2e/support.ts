@@ -26,6 +26,18 @@ export function budget(workMs: number, boots = 1): void {
   test.setTimeout(boots * BOOT_MS + workMs);
 }
 
+/**
+ * Dos imágenes iguales, muestra a muestra. No uses `toEqual`: si difieren, calcular la diferencia de cientos de miles de números
+ * bloquea Node y el plazo de la prueba, que corre en el mismo proceso, no salta (un fragmento de la CI estuvo 33 min colgado).
+ */
+export function expectSameImage(got: readonly number[], want: readonly number[], tag = 'imagen'): void {
+  expect(got.length, `${tag}: muestras`).toBe(want.length);
+  expect(
+    got.findIndex((v, i) => v !== want[i]),
+    `${tag}: primera muestra distinta`,
+  ).toBe(-1);
+}
+
 /** Wait for the selected physical pose to be acquired, not fifty unnecessary software-rendered frames. */
 export async function windowAcquired(page: Page, id: StartPoint['id']) {
   // La pose de la persona cargada: con s0028 (E2E_ABDOMEN=s0028, el corte) son las suyas, no las de la otra persona.
@@ -51,6 +63,37 @@ export async function windowAcquired(page: Page, id: StartPoint['id']) {
   );
 }
 
+/** Elige una ventana como el alumno: abre su paso del examen, si está plegado, y la pulsa. */
+export async function pickWindow(page: Page, id: string, act: 'click' | 'tap' = 'click'): Promise<void> {
+  const card = page.locator(`[data-window="${id}"]`);
+  const step = page.locator('.step', { has: card }).locator('.step-head');
+  if ((await step.getAttribute('aria-expanded')) !== 'true') await step[act]();
+  await card[act]();
+}
+
+/** Deja pasar `n` cuadros: la consola PW cuenta la señal nueva desde el cuadro que vio el último cambio de puerta. */
+export async function frames(page: Page, n = 2): Promise<void> {
+  const from = await framesRendered(page);
+  await withinFrames(page, n + 1, `${n} cuadros`, async () => (await framesRendered(page)) >= from + n || 'pendiente');
+}
+
+/** Mide el vaso pedido con «Medir» y guarda la toma si es válida; devuelve lo que dice la línea del espectro y si guardó. */
+export async function measurePw(page: Page, vessel: 'hepatic' | 'portal' | 'renal'): Promise<{ said: string; saved: boolean }> {
+  const repeat = page.locator('#pw-repeat');
+  if (await repeat.isVisible()) await repeat.click();
+  const target = page.locator('#pw-target');
+  if ((await target.inputValue()) !== vessel) {
+    if (!(await target.isVisible())) await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
+    await target.selectOption(vessel);
+  }
+  await page.locator('#measure').click();
+  const said = await page.locator('#pw-review-status').innerText();
+  // «Guardar» solo se ofrece con una toma válida
+  const saved = await page.locator('#pw-save').isVisible();
+  if (saved) await page.locator('#pw-save').click();
+  return { said, saved };
+}
+
 /** Cuadros completos del bucle de la aplicación desde el arranque (no cuenta los que dibujan los ganchos). */
 export const framesRendered = (page: Page): Promise<number> => page.evaluate(() => window.__vexusTest!.framesRendered());
 
@@ -62,7 +105,8 @@ const paces = new WeakMap<Page, { bootMs: number; t0: number; f0: number }>();
 /**
  * Arranca la aplicación con los ganchos de prueba (`?e2e=1`: pose por defecto y fundamental; `?e2e=app`: como el
  * usuario) y espera dos vueltas JS y la finalización GPU del primer cuadro. Devuelve la lista de errores de página y de consola, que cada prueba
- * exige vacía al final.
+ * exige vacía al final. Con `desk` abre además Ajustes y el plano anatómico, que el alumno encuentra cerrados (decisión 534): las
+ * pruebas usan sus mandos.
  */
 /**
  * Repite una prueba con otra persona del abdomen (`E2E_ABDOMEN=s0028`): fija ese `abdomen` en la consulta del
@@ -75,7 +119,7 @@ export function withAbdomen(query: string, abdomen = process.env.E2E_ABDOMEN): s
   return `?${params.toString()}`;
 }
 
-export async function bootWithoutErrors(page: Page, query = '?e2e=1&abdomen=legacy'): Promise<string[]> {
+export async function bootWithoutErrors(page: Page, query = '?e2e=1&abdomen=legacy', { desk = true } = {}): Promise<string[]> {
   query = withAbdomen(query);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
@@ -136,6 +180,21 @@ export async function bootWithoutErrors(page: Page, query = '?e2e=1&abdomen=lega
       const s = (await page.locator('#status').textContent()) ?? '';
       return /\d+ fps/.test(s) || `estado «${s}»`;
     });
+    if (desk) {
+      await page.evaluate(() => {
+        for (const id of ['settings-toggle', 'cut-toggle'])
+          document.querySelector<HTMLButtonElement>(`#${id}[aria-expanded='false']`)?.click();
+      });
+      // La columna de Ajustes estrecha la imagen al instante, pero el lienzo se ajusta en el cuadro siguiente, que con SwiftShader
+      // (el 3D compila entonces sus programas) tarda más que los 15 s de `expect`: sin esperarlo se mide el lienzo de antes.
+      await withinFrames(page, 3, 'lienzo ajustado con Ajustes abierto', async () =>
+        page.evaluate(() => {
+          const canvas = document.querySelector<HTMLCanvasElement>('#gl')!;
+          const width = Math.max(320, Math.floor(canvas.parentElement!.clientWidth * Math.min(2, devicePixelRatio)));
+          return canvas.width === width || `lienzo de ${canvas.width} px para ${width}`;
+        }),
+      );
+    }
     bootCompleted = true;
   } finally {
     page.off('console', collectStartup);

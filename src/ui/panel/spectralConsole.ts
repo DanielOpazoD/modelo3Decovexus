@@ -1,15 +1,15 @@
-import { controlsById, syncText } from '../controls';
+import { controlsById, setUnavailable, syncText } from '../controls';
 import { dopplerScaleBounds, dopplerScaleCommand } from '../../app/dopplerScale';
 import type { EquipmentCommand } from '../../app/equipment';
 import { renalScaleFactor } from '../../doppler/autoBaseline';
 import { errorLog } from '../../app/errorLog';
 import type { Simulator } from '../../app/simulator';
-import type { StartPoint } from '../../app/startPoints';
 import type { Store } from '../../app/store';
 import type { MeasurementQuality } from '../../doppler/measureQuality';
 import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { AutomaticRenalStasis, RenalStasisCycle, SpectralInterval } from '../../doppler/renalStasis';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
+import type { Territory } from '../../vexus/classification';
 import { portalPulsatilityText, rvsiPercentText, rvsiText, unconfirmedVessel, velocityText } from './vexusText';
 import type { MeasureTab, PreparedPw } from './measureTab';
 import type { CaliperLayer } from '../spectralCalipers';
@@ -23,7 +23,10 @@ function usableBeatsText(q: MeasurementQuality): string {
   return `${q.validBeats} de ${q.beats} latidos utilizables`;
 }
 
-/** Captura contextual. El protocolo de la consola derecha y esta vista comparten el mismo medidor. */
+/**
+ * Captura PW en una línea bajo la imagen: qué falta, lo medido y qué hacer con ello. La toma el botón «Medir» de la barra; el
+ * vaso lo fija el paso del examen y se puede cambiar en Ajustes › Doppler.
+ */
 export class SpectralConsole {
   #draft: PreparedPw | null = null;
   #scope: unknown[] = [];
@@ -41,7 +44,6 @@ export class SpectralConsole {
   #target: HTMLSelectElement;
   #progress: HTMLElement;
   #placement: HTMLOutputElement;
-  #capture: HTMLButtonElement;
   #expand: HTMLButtonElement;
   #save: HTMLButtonElement;
   #repeat: HTMLButtonElement;
@@ -52,7 +54,7 @@ export class SpectralConsole {
   #rvsiSpan: HTMLOutputElement;
 
   constructor(
-    host: HTMLElement,
+    private readonly capture: HTMLButtonElement,
     private readonly sim: () => Simulator,
     private readonly store: Store,
     private readonly measurements: MeasureTab,
@@ -61,11 +63,10 @@ export class SpectralConsole {
     private readonly redraw: () => void,
     private readonly createEditor: () => Promise<SpectralEditor>,
   ) {
-    const find = controlsById(host, 'pw-');
+    const find = controlsById(document.body, 'pw-');
     this.#target = find('target');
     this.#progress = find('progress');
     this.#placement = find('placement');
-    this.#capture = find('freeze-measure');
     this.#expand = find('spectrum-size');
     this.#save = find('save');
     this.#repeat = find('repeat');
@@ -84,20 +85,23 @@ export class SpectralConsole {
       this.#clear();
       this.sync();
     };
-    this.#capture.onclick = () => this.#inspect();
     this.#expand.onclick = () => {
       this.#expand.ariaPressed = String(this.#expand.ariaPressed !== 'true');
       this.redraw();
     };
     this.#manual.onclick = () => void this.#toggleEditor();
     this.#save.onclick = () => this.#storeCapture();
-    this.#repeat.onclick = () => {
+    this.#repeat.onclick = (e) => {
       this.#clear();
       this.#after = this.sim().physiology.clock.t;
       this.#expand.ariaPressed = 'false';
       this.store.set({ frozen: false });
       this.redraw();
-      this.#target.focus();
+      // Con el ratón, Espacio debe seguir congelando: solo el teclado (`detail` 0) lleva el foco a «Medir». Aún sin latidos se queda
+      // en `aria-disabled` y sirve en cuanto haya señal.
+      if (e.detail) return;
+      this.capture.disabled = false;
+      this.capture.focus();
     };
     this.#review.onclick = () => {
       this.measurements.review();
@@ -105,15 +109,11 @@ export class SpectralConsole {
     };
   }
 
-  selectWindow(id: StartPoint['id']): void {
-    this.#target.value = id.startsWith('portal')
-      ? 'portal'
-      : id === 'intercostal' || id === 'subcostal'
-        ? 'hepatic'
-        : id === 'renal' || id === 'hepatorenal' || id === 'splenorenal'
-          ? 'renal'
-          : '';
+  /** El paso del examen fija el vaso que se mide; la cava no se mide con PW. */
+  selectStep(step: Territory): void {
+    this.#target.value = step === 'ivc' ? '' : step;
     this.#clear();
+    this.sync();
   }
 
   get overlay(): PreparedPw['overlay'] | null {
@@ -194,19 +194,15 @@ export class SpectralConsole {
     const st = this.store.get();
     const scope = [s, pw.enabled, s.acquisitionEpoch, s.pwChain.revision, s.pose, pw.theta, pw.depthMm, pw.gateMm, s.bmode.focusMm];
     if (scope.some((value, i) => value !== this.#scope[i])) {
-      const hadHistory = this.#scope.length > 0;
+      const newSim = s !== this.#scope[0];
+      const newSeries = newSim || s.acquisitionEpoch !== this.#scope[2];
       this.#scope = scope;
+      // Otro simulador trae su propio reloj: el instante del anterior no le sirve, tampoco congelado.
+      if (newSim) this.#after = -Infinity;
+      else if (!st.frozen) this.#after = s.physiology.clock.t;
       // En congelado, los mandos de sonda/VExUS pertenecen a la próxima adquisición. Una revisión
       // preparada sigue siendo válida para su espectro hasta que cambien el equipo adquirido o la serie.
-      if (!st.frozen) this.#after = hadHistory ? s.physiology.clock.t : -Infinity;
-      if (
-        !st.frozen ||
-        !pw.enabled ||
-        (this.#draft &&
-          (this.#draft.sim !== s || this.#draft.stamp.epoch !== s.acquisitionEpoch || this.#draft.stamp.revision !== s.pwChain.revision))
-      ) {
-        this.#clear();
-      }
+      if (!st.frozen || !pw.enabled || newSeries || (this.#draft && this.#draft.stamp.revision !== s.pwChain.revision)) this.#clear();
     }
     if (!st.frozen && (this.#draft || this.#saved || this.#editor?.marks || this.#message)) {
       this.#after = s.physiology.clock.t;
@@ -220,22 +216,28 @@ export class SpectralConsole {
     const live = !st.frozen && n ? this.#liveMessage : null;
     syncText(
       this.#placement,
-      live?.[0] ?? (this.#target.value === 'renal' ? 'Centra la puerta sobre el par arteria-vena.' : 'Coloca la puerta en la imagen.'),
+      live?.[0] ??
+        (!this.#target.value
+          ? 'La cava se mide en 2D o en M. Para el PW, elige otro paso del examen.'
+          : this.#target.value === 'renal'
+            ? 'Centra la puerta sobre el par arteria-vena.'
+            : 'Coloca la puerta en la imagen.'),
     );
     if (!pw.enabled && this.#expand.ariaPressed === 'true') this.#expand.ariaPressed = 'false';
-    this.#placement.hidden = this.#expand.hidden = st.frozen;
+    this.#placement.hidden = st.frozen;
     syncText(this.#progress, acquiredBeatsText(n));
-    this.#progress.hidden = !!(this.#draft || this.#saved || live?.[1]);
-    this.#target.disabled = this.#capture.hidden = !!this.#draft || this.#saved;
-    this.#capture.disabled = !pw.enabled || !this.#target.value || n === 0;
-    this.#capture.textContent = st.frozen ? 'Medir espectro' : 'Congelar y medir';
+    this.#progress.hidden = !this.#target.value || !!(this.#draft || this.#saved || live?.[1]);
+    this.#target.disabled = !!this.#draft || this.#saved;
+    // en modo M decide la franja; sin PW, el botón siempre arma algo
+    if (!s.mmode.enabled) setUnavailable(this.capture, pw.enabled && (this.#target.disabled || !this.#target.value || n === 0));
     this.#save.hidden = !this.#draft || this.#draft.observation.quality.issue !== null;
     this.#repeat.hidden = !this.#draft && !this.#saved && !this.#message;
     this.#review.hidden = !this.#saved || !this.measurements.awaitingReview;
     this.#manual.hidden = st.frozen ? !(this.#draft?.beats.length || this.#span) : true;
     this.#manual.ariaExpanded = String(!!this.#editor?.visible);
-    const message = [this.#message, this.#editorFailure].filter(Boolean).join(' · ');
+    const message = [this.#editorFailure, this.#message].filter(Boolean).join(' · ');
     syncText(this.#status, message);
+    if (this.#status.title !== message) this.#status.title = message;
     this.#status.hidden = !message;
     this.#rvsiDetail.hidden = !this.#rvsi || !st.frozen;
     const expanded = st.frozen && this.#rvsiOpen;
@@ -268,9 +270,10 @@ export class SpectralConsole {
     }
   }
 
-  #inspect(): void {
+  /** Congela y mide el vaso del paso sobre el espectro adquirido. */
+  measure(): void {
     this.sync();
-    if (this.#capture.disabled) return;
+    if (this.capture.ariaDisabled === 'true') return;
     this.#editor?.reset();
     const kind = this.#target.value as ProtocolVessel;
     const end = this.displayedTime();

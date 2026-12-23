@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { ABDOMINAL_SURFACE } from '../src/anatomy/abdominalSurfaceData';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, budget, pickWindow } from './support';
 const bytes = gunzipSync(readFileSync('src/anatomy/abdominal-surface.gzip.bin'));
 const v = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
 const points: Array<[number, number, number]> = [];
@@ -23,7 +23,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     budget(180000);
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
-    await page.locator('[data-window="hepatorenal"]').click();
+    await pickWindow(page, 'hepatorenal');
     await page.locator('#freeze').click();
     const result = await page.evaluate((points) => {
       const s = window.__vexusTest!.sim(),

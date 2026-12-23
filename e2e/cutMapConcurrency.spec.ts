@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { CutMapInit, CutMapProgress, CutMapRequest, CutMapResponse } from '../src/ui/cutMapWorker';
-import { bootWithoutErrors, budget, withinFrames } from './support';
+import { bootWithoutErrors, budget, withinFrames, pickWindow } from './support';
 
 interface CutPaintWitness {
   acquiredFrame: number;
@@ -49,6 +49,7 @@ declare global {
         frame: CutMapRequest['frame'];
         acquiredFrame: number;
         paintedFrame: number;
+        visible: boolean;
         activeScene: boolean;
         sceneId: number;
         paint?: CutPaintWitness;
@@ -154,6 +155,7 @@ async function observe(page: Page) {
               ...req,
               ms: performance.now() - req.at,
               paintedFrame: Number(document.querySelector<HTMLElement>('#cutmap')!.dataset.acquiredFrame),
+              visible: document.querySelector('#cutmap')!.clientHeight > 0,
               activeScene: scenes.get(this) === req.sceneId,
               paint: latestPaint?.sceneId === req.sceneId && latestPaint.acquiredFrame === req.acquiredFrame ? latestPaint : undefined,
             });
@@ -212,7 +214,7 @@ test('manual probe sliders retain the requested pose during an automatic window 
   budget(60_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
   for (const [i, name] of ['Rotación', 'Inclinación', 'Basculación', 'Presión'].entries()) {
-    await page.locator(`[data-window="${i % 2 ? 'intercostal' : 'hepatorenal'}"]`).click();
+    await pickWindow(page, i % 2 ? 'intercostal' : 'hepatorenal');
     await page.getByRole('slider', { name, exact: true }).press('ArrowRight');
     const requested = await page.evaluate(() => window.__vexusTest!.sim().pose);
     // La pose pedida cambia al instante, pero su contacto se resuelve después del cuadro en curso (decisión 342): la
@@ -270,7 +272,7 @@ test('two live atlas views keep producing the current cut through probe and case
       await Promise.all(
         pages.map(async (p) => {
           await p.selectOption('#case-select', id);
-          await p.locator('[data-window="hepatorenal"]').click();
+          await pickWindow(p, 'hepatorenal');
           for (const name of ['Rotación', 'Inclinación', 'Basculación'])
             await p.getByRole('slider', { name, exact: true }).press('ArrowRight');
         }),
@@ -326,7 +328,8 @@ test('two live atlas views keep producing the current cut through probe and case
     );
     expect(await page.evaluate((id) => window.cutWitness.replies.some((r) => r.id === id), abandoned)).toBe(false);
     for (const p of pages) {
-      const delivered = await p.evaluate(() => window.cutWitness.replies.filter((reply) => reply.activeScene));
+      // Con el plano plegado (así arranca) el mapa se pide y no se pinta: cuentan las respuestas con el lienzo a la vista.
+      const delivered = await p.evaluate(() => window.cutWitness.replies.filter((reply) => reply.activeScene && reply.visible));
       expect(delivered.length).toBeGreaterThan(0);
       for (const reply of delivered) {
         expect(reply.paintedFrame).toBe(reply.acquiredFrame);

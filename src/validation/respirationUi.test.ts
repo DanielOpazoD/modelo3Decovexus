@@ -29,6 +29,7 @@ function mount() {
       audio: false,
       caseId: 'normal-adult',
       torso: true,
+      settings: false,
       tool: 'none',
     }),
     dispatch: () => undefined,

@@ -68,6 +68,7 @@ const initial = (patch: Partial<AppState> = {}): AppState => ({
   audio: false,
   caseId: 'normal-adult',
   torso: true,
+  settings: false,
   tool: 'none',
   ...patch,
 });
@@ -151,6 +152,24 @@ describe('Reparto del teclado', () => {
     input.tick(1);
     expect(poses[1].phi - poses[0].phi).toBeCloseTo(0.32 * 0.3, 9);
   });
+});
+
+it('cambiar de modo desarma el calibrador: su aviso pedía marcar sobre otra imagen y el arrastre movía la sonda', () => {
+  const store = new Store(initial({ mode: 'M', frozen: true }));
+  store.set({ tool: 'mmode', frozen: true });
+  expect(store.get().tool).toBe('mmode');
+  store.set({ frozen: false });
+  expect(store.get().tool).toBe('mmode');
+  store.set({ mode: 'pw' });
+  expect(store.get().tool).toBe('none');
+  // 2D y color muestran la misma imagen: el primer punto marcado se conserva.
+  store.set({ mode: 'B' });
+  store.set({ tool: 'caliper' });
+  store.set({ mode: 'color' });
+  store.set({ mode: 'B' });
+  expect(store.get().tool).toBe('caliper');
+  store.set({ mode: 'M' });
+  expect(store.get().tool).toBe('none');
 });
 
 describe('Cruz de teclado sobre la imagen', () => {

@@ -46,8 +46,8 @@ for (const id of CASES)
     // el gate tiene dientes: las ventanas vasculares contienen sangre que comparar (medido en el sano: 57–875 celdas)
     for (const w of ['subxiphoid', 'epigastric', 'intercostal', 'subcostal', 'portal', 'portalSubcostal', 'renal'])
       expect(report.find((r) => r.id === w)!.bloodCells, `${id}/${w}`).toBeGreaterThan(40);
-    // Volumen: s0028 tiene más aire y pulmón que la otra persona; con 80 000 puntos pasan de 40 000 los interiores.
-    const vol = await page.evaluate(() => window.__vexusTest!.volumeEquivalence(80_000));
+    // Volumen: s0028 tiene más aire y pulmón que la otra persona; con 90 000 puntos pasan de 40 000 los interiores.
+    const vol = await page.evaluate(() => window.__vexusTest!.volumeEquivalence(90_000));
     const vtag = `${id}/volumen: ${JSON.stringify(vol)}`;
     expect(vol.interiorPoints, vtag).toBeGreaterThan(40_000);
     expect(vol.tissueAgreement, vtag).toBe(1);
@@ -94,6 +94,8 @@ for (const id of CASES)
       expect(shell.byInterface[face] ?? 0, stag).toBeGreaterThan(50);
     expect(shell.agreement, stag).toBeGreaterThanOrEqual(0.999);
     expect(shell.distanceMaxErr, stag).toBeLessThan(0.02);
+    // Saltos del propio campo decididos por el redondeo (529): 1 de 143 000 el 22-12-2026.
+    expect(shell.jumps, stag).toBeLessThanOrEqual(5);
     if (id === 'severe-congestion') {
       const points = await page.evaluate(() => {
         const sim = window.__vexusTest!.sim();

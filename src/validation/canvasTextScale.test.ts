@@ -104,7 +104,7 @@ function drawAll(dpr: number, width = 900) {
     { t: 0.8, r: 40 },
     { t: 0.8, r: 90 },
   ];
-  new MModeView(mmode.element).draw(r as unknown as UltrasoundRenderer, 1, 3, 0.85, calipers);
+  new MModeView(mmode.element).draw(r as unknown as UltrasoundRenderer, 1, 3, 0.85, calipers, 'Franja M vacía: reanuda');
   const ruler = canvas(52, 160, dpr);
   drawVelocityRuler(ruler.element, 31, 0, false);
   s.pw.enabled = false;

@@ -121,7 +121,7 @@ export class Navigator3D {
   private world = new THREE.Group();
   private camera: THREE.PerspectiveCamera;
   /** Vista por defecto: anterior oblicua desde la derecha del paciente, cabeza arriba (convención clínica: su derecha a la izquierda de pantalla). */
-  private orbit = { azimuth: 0.6, elevation: 0.2, distance: 72, target: new THREE.Vector3(6, 0, -2) };
+  private orbit = { azimuth: 0.6, elevation: 0.2, distance: 77, target: new THREE.Vector3(4.5, 0, -5) };
   private skin: THREE.Mesh;
   private skeleton: THREE.Group;
   private organs: THREE.Group;

@@ -62,6 +62,7 @@ test('two frozen views submit no empty GPU fences and still redraw camera, cine 
       expect(after.n).toBe(before.n);
       expect(after.t).toBe(before.t);
     }
+    await page.locator('#nav-layers').click();
     const before = await page.evaluate(() => ({ ...window.idleGpu }));
     await page.locator('#nav-zoom-in').click();
     await withinFrames(page, 30, 'frozen camera redraw is fenced', () =>

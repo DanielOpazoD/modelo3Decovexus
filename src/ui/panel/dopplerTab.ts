@@ -125,6 +125,15 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   const w = ctx.section(pw, 'Doppler pulsado', {
     info: 'Coloca la puerta arrastrando o con Tab y flechas. La línea de base desplaza el trazado. La autoescala renal encuadra arteria y vena juntas. El RVSI mide las pausas de la vena.',
   });
+  const targetField = element('label');
+  targetField.className = 'field';
+  const target = element('select');
+  target.id = 'pw-target';
+  // el paso del examen lo fija; el alumno puede cambiarlo, y equivocarse de vaso
+  target.append(new Option('Elige el vaso', ''), new Option('Suprahepática', 'hepatic'), new Option('Porta', 'portal'));
+  target.append(new Option('Vena interlobar', 'renal'));
+  targetField.append('Vaso PW', target);
+  w.append(targetField);
   ctx.track(
     slider(w, {
       label: 'Escala',
@@ -137,7 +146,6 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       format: (v) => `±${v} cm/s`,
     }),
   );
-  const target = document.querySelector<HTMLSelectElement>('#pw-target')!;
   const autoScale = button(
     w,
     'Autoescala renal',

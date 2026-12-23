@@ -245,13 +245,12 @@ export interface TestHooks {
    * téxel en la CPU (`rayAttenuationDb` sobre los segmentos de A hasta esa fila, por el centro de esa línea),
    * como intervalo [mín, máx]: un segmento cuyo centro está a < 0,02 mm de una interfaz puede caer de un lado en
    * float32 y del otro en float64, y el intervalo admite los dos. `pw`: la marcha del PW (pasos de 2,5 mm) en la
-   * puerta exacta; `pwAtTexel`, la misma marcha en el punto del téxel (su línea y el final de su fila).
+   * puerta exacta.
    */
   gateTransmissionDb: () => {
     color: number;
     cpu: [number, number];
     pw: number;
-    pwAtTexel: number;
     texel: { line: number; row: number; theta: number; depthMm: number; ambiguousSegments: number };
   };
   /** Potencia de la banda PW sobre el suelo de ruido (dB, mediana de los últimos `seconds`). */
@@ -793,12 +792,10 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
       };
       walk(0);
       const pw = gateTransmission(sim.anatomy, sim.frame, tr, sim.contact, theta, depthMm, sim.sample, fD);
-      const pwAtTexel = gateTransmission(sim.anatomy, sim.frame, tr, sim.contact, thetaTexel, (row + 1) * step, sim.sample, fD);
       return {
         color,
         cpu: [lo, hi],
         pw: db(pw),
-        pwAtTexel: db(pwAtTexel),
         texel: { line, row, theta: thetaTexel, depthMm: (row + 1) * step, ambiguousSegments: ambiguous },
       };
     },

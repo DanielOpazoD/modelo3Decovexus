@@ -60,7 +60,7 @@ describe('Contexto clínico de los casos (decisión 82)', () => {
   it('una viñeta corta por caso; las trampas llevan su explicación y su nombre lo dice', () => {
     for (const id of CASE_IDS) {
       const vignette = CASE_VIGNETTES[id];
-      // corta: cabe en la pestaña Medir en unas pocas líneas (≤ 320 caracteres), y es una frase completa
+      // corta: cabe en la pestaña Resultado en unas pocas líneas (≤ 320 caracteres), y es una frase completa
       expect(vignette.length, id).toBeGreaterThan(60);
       expect(vignette.length, id).toBeLessThanOrEqual(320);
       expect(vignette.endsWith('.'), id).toBe(true);

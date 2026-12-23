@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 checkAfterEach();
 
@@ -322,19 +322,16 @@ test('PW, Color y tríplex se arrastran antes de soltar sin mover la sonda; se c
   await cine.press('End');
   expect(await state(page), 'recorrer el cine no modifica equipo ni pose').toEqual(held);
 
-  // El calibre conserva prioridad aunque el punto esté sobre la puerta PW.
-  await page.getByRole('tab', { name: 'Medir', exact: true }).click();
-  await page.getByRole('button', { name: 'VCI diámetro', exact: true }).click();
+  // El calibre de la cava se arma en 2D: marcar donde estaba la puerta no la mueve.
+  await page.locator('#mode-b').click();
+  const still = await state(page);
+  await page.locator('#measure').click();
+  await expect(page.locator('.measure-hint')).toBeVisible();
   await page.mouse.click(p.x, p.y);
   await page.mouse.click(p.x + 18, p.y);
-  await expect(page.getByRole('heading', { name: 'Calibrador', exact: true })).toBeHidden();
-  await expect(
-    page
-      .locator('.control.proto')
-      .filter({ has: page.getByRole('button', { name: 'VCI diámetro', exact: true }) })
-      .locator('output'),
-  ).toHaveText(/\d+\.\d mm/);
-  expect(await state(page), 'el calibre no mueve los controles Doppler').toEqual(held);
+  await expect(page.locator('.measure-hint')).toBeHidden();
+  await expect(page.locator('[data-step="ivc"] .step-value')).toHaveText(/^\d+,\d mm$/);
+  expect(await state(page), 'el calibre no mueve los controles Doppler').toEqual(still);
 
   await page.locator('#freeze').click();
   await page.locator('#mode-m').click();
@@ -364,23 +361,34 @@ test('elegir ventanas reinicia Doppler y M en 2D, sale del cine y adquiere el nu
     { id: 'renal', mode: 'triplex' },
     { id: 'portalSubcostal', mode: 'M' },
   ] as const) {
-    if (destination.mode === 'M') await page.locator('#mode-m').click();
-    else {
+    if (destination.mode === 'M') {
+      await page.locator('[data-step="ivc"]').click(); // la franja se mide solo en el paso de la cava
+      // Congelada antes de tener columnas no se puede medir: la pantalla dice por qué y al reanudar se llena.
+      await page.evaluate(() => {
+        for (const id of ['mode-m', 'freeze']) document.getElementById(id)!.click();
+      });
+      const measure = page.locator('#measure');
+      await expect(measure).toBeDisabled();
+      await expect(measure).toHaveAccessibleDescription('Franja M vacía: reanuda');
+      await page.locator('#freeze').click();
+      await withinSimSeconds(page, 2, 'dos columnas en la franja M', async () =>
+        page.evaluate(() => window.__vexusTest!.sim().renderer.mStrip.count >= 2 || 'franja vacía'),
+      );
+      await page.locator('#freeze').click();
+      await expect(page.locator('#cine-bar')).toBeVisible();
+      await expect(measure).toHaveAccessibleDescription('');
+      await measure.click();
+      await expect(page.locator('.measure-hint')).toBeVisible();
+    } else {
       await page.locator('#mode-color').click();
       if (destination.mode === 'triplex') await page.locator('#mode-pw').click();
     }
-    if (destination.mode === 'M') {
-      await page.locator('#freeze').click();
-      await expect(page.locator('#cine-bar')).toBeVisible();
-      await page.getByRole('tab', { name: 'Medir', exact: true }).click();
-      await page.getByRole('button', { name: 'VCI diámetro', exact: true }).click();
-    }
-    await page.locator(`[data-window="${destination.id}"]`).click();
+    await pickWindow(page, destination.id);
     await expect(page.locator('#mode-b')).toHaveAttribute('aria-pressed', 'true');
     for (const mode of ['m', 'color', 'pw']) await expect(page.locator(`#mode-${mode}`)).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#cine-bar')).toBeHidden();
-    await expect(page.getByRole('heading', { name: 'Calibrador', exact: true })).toBeHidden();
+    await expect(page.locator('.measure-hint')).toBeHidden();
     await windowAcquired(page, destination.id);
     expect(await page.evaluate(() => window.__vexusTest!.sim().renderer.displayedFrame!.color.enabled)).toBe(false);
     const s = await state(page);
@@ -393,7 +401,7 @@ test('al revisar el cine, la puerta PW y la línea M pertenecen al cuadro que se
   budget(90_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
   await observeOverlay(page);
-  await page.locator('[data-window="portalSubcostal"]').click();
+  await pickWindow(page, 'portalSubcostal');
   await windowAcquired(page, 'portalSubcostal');
 
   // Conserva una referencia a un cuadro nuevo sin forzar ni la GPU ni el reloj.

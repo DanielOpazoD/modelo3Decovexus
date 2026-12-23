@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { ProbePositionInput } from '../src/app/probePosition';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, budget, expectSameImage } from './support';
 
 test('copiar posición conserva mandos exactos y distingue la imagen congelada', async ({ page }) => {
   budget(20_000);
@@ -40,7 +40,10 @@ test('copiar posición conserva mandos exactos y distingue la imagen congelada',
     const s = window.__vexusTest!.sim();
     return structuredClone({ pose: s.pose, equipment: s.equipment, t: s.physiology.clock.t, pixels: [...s.renderer.readDisplay().gray] });
   });
-  expect(after).toEqual(before);
+  const { pixels: shown, ...state } = after,
+    { pixels: held, ...heldState } = before;
+  expect(state).toEqual(heldState);
+  expectSameImage(shown, held);
   expect(errors).toEqual([]);
 });
 

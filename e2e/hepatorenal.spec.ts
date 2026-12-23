@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { Tissue } from '../src/anatomy/tissues';
-import { bootWithoutErrors, budget, checkAfterEach } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, pickWindow } from './support';
 import { matchedBands, measureHepatorenal, type MatchedSample } from '../tools/fidelity/hepatorenalMeasurements';
 
 async function acquiredTissueSamples(page: Page) {
@@ -50,8 +50,8 @@ for (const reference of [false, true])
   }, info) => {
     budget(240_000);
     await bootWithoutErrors(page, reference ? '?e2e=1&abdomen=legacy&reference=1' : '?e2e=1&abdomen=s0028');
-    const card = page.getByRole('button', { name: /^Hepatorrenal/ });
-    await card.click();
+    const card = page.locator('[data-window="hepatorenal"]');
+    await pickWindow(page, 'hepatorenal');
     await expect(card).toHaveAttribute('aria-current', 'true');
     await page.evaluate(() => {
       const t = window.__vexusTest!;

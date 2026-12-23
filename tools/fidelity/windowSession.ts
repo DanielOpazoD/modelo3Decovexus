@@ -75,6 +75,37 @@ export async function withWindowSession<T>(url: string, run: (session: WindowSes
 }
 
 /**
+ * Con Ajustes abierto, esta ventana da la imagen de 1720 × 1228 px con la que se calibraron el banco y los recortes del juez
+ * ciego (antes de la decisión 534, 1440 × 900): las cifras nuevas siguen siendo comparables con las guardadas.
+ */
+export const CALIBRATED_VIEW = { viewport: { width: 1440, height: 711 }, deviceScaleFactor: 2 } as const;
+
+/**
+ * Abre Ajustes si está cerrado. Las comparaciones cargan también la versión base: antes de la decisión 534 no había panel
+ * que abrir y los mandos estaban siempre a la vista.
+ */
+export async function openSettings(page: Page): Promise<void> {
+  const toggle = page.locator('#settings-toggle');
+  if ((await toggle.count()) && (await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
+
+/**
+ * Pulsa una maniobra respiratoria sin abrir Ajustes, que cambiaría el tamaño de la imagen que se mide o se compara. Vale
+ * igual para la versión base, con el botón a la vista.
+ */
+export async function pressRespiration(page: Page, name: 'Apnea espiratoria' | 'Apnea inspiratoria' | 'Profunda'): Promise<void> {
+  await page.locator('button', { hasText: new RegExp(`^${name}$`) }).evaluate((button: HTMLButtonElement) => button.click());
+}
+
+/** Pulsa la tarjeta de una ventana; vive en su paso del examen, que se abre antes si está plegado. */
+export async function openWindow(page: Page, id: string): Promise<void> {
+  const card = page.locator(`[data-window="${id}"]`),
+    step = page.locator('.step', { has: card }).locator('.step-head');
+  if ((await step.getAttribute('aria-expanded')) !== 'true') await step.click();
+  await card.click();
+}
+
+/**
  * Pulsa la tarjeta de la ventana `id` y espera a que la sonda y la imagen mostrada estén en su pose de inicio y a que la
  * persistencia se asiente. Se espera en cuadros del bucle, no en segundos: un cuadro tarda lo que tarde la GPU.
  */
@@ -87,7 +118,7 @@ export async function selectWindow({ page, windows }: Pick<WindowSession, 'page'
   const profile = loaded.profileLength === undefined ? undefined : new Float32Array(loaded.profileLength);
   const start = startPointsFor({ a: loaded.a, b: loaded.b, profile }, { person: loaded.person }).find((point) => point.id === id);
   if (!start) throw new Error(`La ventana ${id} está en el menú pero no entre las poses de inicio de ${loaded.person}`);
-  await page.locator(`[data-window="${id}"]`).click();
+  await openWindow(page, id);
   // El puntero sale de la tarjeta y queda sobre la imagen, como al explorar.
   await page.locator('#gl').hover();
   await page.waitForFunction(

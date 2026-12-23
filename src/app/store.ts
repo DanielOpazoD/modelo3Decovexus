@@ -1,5 +1,5 @@
 import type { CaseId } from '../cases';
-import type { ImagingMode } from './equipment';
+import { modeHasPw, type ImagingMode } from './equipment';
 /**
  * Almacén de estado de la aplicación (solo UI): modo de imagen, pestaña de la
  * consola, congelación, docente, navegador. El núcleo de simulación no depende
@@ -7,7 +7,7 @@ import type { ImagingMode } from './equipment';
  */
 export type { ImagingMode } from './equipment';
 export type PanelTab = 'adquirir' | 'doppler' | 'medir' | 'docente';
-export type MeasureTool = 'none' | 'caliper' | 'hepatic' | 'portal' | 'renal' | 'mmode';
+export type MeasureTool = 'none' | 'caliper' | 'mmode';
 
 export interface AppState {
   mode: ImagingMode;
@@ -17,8 +17,13 @@ export interface AppState {
   audio: boolean;
   caseId: CaseId;
   torso: boolean;
+  /** El cajón de ajustes está abierto. */
+  settings: boolean;
   tool: MeasureTool;
 }
+
+/** Lo que se mide en cada modo. */
+const surface = (mode: ImagingMode): string => (mode === 'M' ? 'M' : modeHasPw(mode) ? 'pw' : 'imagen');
 
 type Listener = (state: AppState, prev: AppState) => void;
 
@@ -41,6 +46,8 @@ export class Store {
   set(patch: Partial<AppState>): void {
     const prev = this.state;
     const next = { ...prev, ...patch };
+    // El calibrador marca sobre la imagen, la franja M o la espectral: al cambiar de una a otra se desarma. 2D y color la comparten.
+    if (surface(next.mode) !== surface(prev.mode)) next.tool = patch.tool ?? 'none';
     let changed = false;
     for (const k of Object.keys(patch) as (keyof AppState)[]) {
       if (prev[k] !== next[k]) changed = true;

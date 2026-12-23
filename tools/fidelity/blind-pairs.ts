@@ -14,6 +14,7 @@ import { randomInt } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
+import { CALIBRATED_VIEW, openSettings, pressRespiration } from './windowSession';
 
 const args = new Map<string, string>();
 for (let i = 2; i < process.argv.length; i += 2) args.set(process.argv[i].replace(/^--/, ''), process.argv[i + 1] ?? '');
@@ -34,7 +35,7 @@ interface Pair {
 }
 
 /**
- * Captura del lienzo a 1440 × 900 con densidad 2: 1720 × 1228 px, 63,5 px/cm a 18 cm (`sectorLayout`;
+ * Captura del lienzo con `CALIBRATED_VIEW` y Ajustes abierto: 1720 × 1228 px, 63,5 px/cm a 18 cm (`sectorLayout`;
  * las marcas de la regla van por el borde inclinado 34°: 5 cm = 263 px en vertical).
  */
 const SIM_SIZE = [1720, 1228] as const;
@@ -99,7 +100,7 @@ const allLoaded = (page: Page) =>
 
 async function captureScene(browser: Browser, scene: Pair['sim']['scene']): Promise<Buffer> {
   const [cs, view] = scene.split('/') as [Case, View];
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage(CALIBRATED_VIEW);
   await page.goto(`${URL}/?e2e=1&docente=1`);
   await page.waitForFunction(
     () => /\d+ fps/.test(document.querySelector('#status')?.textContent ?? '') && typeof window.__vexusTest === 'object',
@@ -110,10 +111,8 @@ async function captureScene(browser: Browser, scene: Pair['sim']['scene']): Prom
   );
   await page.selectOption('#case-select', cs);
   await page.waitForTimeout(1500);
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await openSettings(page);
+  await pressRespiration(page, 'Apnea espiratoria');
   await page.evaluate(
     ([id, harmonic]) => {
       window.__vexusTest!.setHarmonic(harmonic);

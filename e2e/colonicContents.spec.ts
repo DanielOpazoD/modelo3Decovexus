@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, windowAcquired } from './support';
+import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
 import { Tissue } from '../src/anatomy/tissues';
 
 for (const caseId of ['normal-adult', 'severe-congestion'])
@@ -8,7 +8,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
     await page.selectOption('#case-select', caseId);
     await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
-    await page.locator('[data-window="hepatorenal"]').click();
+    await pickWindow(page, 'hepatorenal');
     await windowAcquired(page, 'hepatorenal');
     // Preserve the fixed colonic-content witness plane independently of the renal card's framing.
     await page.evaluate(() => {

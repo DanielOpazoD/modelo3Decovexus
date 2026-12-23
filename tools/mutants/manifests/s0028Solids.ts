@@ -11,6 +11,30 @@ export const s0028Solids: MutantManifest = {
   module: 'src/anatomy/people/s0028/solids.ts',
   mutants: [
     {
+      name: 'disco-en-el-canal-medular',
+      origin: 'decisión 531',
+      breaks: 'El disco rellena de cartílago el canal medular a lo largo de toda la columna.',
+      from: ' k.behindMm - k.narrow * Math.max(0, z - k.narrowFrom) + back,',
+      to: '',
+      tests: ['src/validation/s0028SpineLiver.test.ts'],
+    },
+    {
+      name: 'disco-delante-del-sacro',
+      origin: 'decisión 531',
+      breaks: 'La columna de discos sigue por debajo de L5-S1 y convierte en cartílago la grasa presacra.',
+      from: ' + back, z - k.floor);',
+      to: ' + back);',
+      tests: ['src/validation/s0028SpineLiver.test.ts'],
+    },
+    {
+      name: 'disco-sobre-la-pared-de-la-aorta',
+      origin: 'decisión 531',
+      breaks: 'El disco sustituye la pared posterior de la aorta: la línea que la separa de la columna desaparece.',
+      from: ' || !S0028_DISC_FATS.includes(tissue)',
+      to: '',
+      tests: ['src/validation/s0028SpineLiver.test.ts'],
+    },
+    {
       name: 'conflicto-por-precedencia',
       origin: 'P3 r2 (decisión 321); reanclado tras la cara renal de r3',
       breaks: 'Dos dueños se resuelven por el orden de la tabla (gana el primero) en vez de quedar en conflicto con todos conservados.',

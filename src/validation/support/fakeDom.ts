@@ -104,6 +104,11 @@ export class FakeElement {
     this.attrs.delete(k);
   }
 
+  toggleAttribute(k: string, on: boolean): void {
+    if (on) this.attrs.set(k, '');
+    else this.attrs.delete(k);
+  }
+
   addEventListener(type: string, fn: Listener): void {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]);
   }

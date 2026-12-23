@@ -457,7 +457,7 @@ offline indexadas Float32 expanden exactamente los 19 campos fuente (cota 0 mm):
 orientación, normal plana e iluminación intactos, sin extracción al arrancar. El contrato fija
 hashes/procedencia/marco y se reextraen las fuentes en una prueba lenta. Dos copias CPU
 permanecen; el Worker sólo clasifica el corte. Poses/pared, clasificación mínima, categorías B
-y gas nearest sin SDF continuo siguen provisionales P2–P8; psoas/discos desconocidos sin alias.
+y gas nearest sin SDF continuo siguen provisionales P2–P8; psoas desconocido sin alias (los discos, estimados desde la 531).
 
 Paridad muestreada CPU/GPU/Worker y consumidores de profundidad/contacto documentados en
 [migración](anatomia/migracion-s0028.md). Siete etiquetas del lector real (+1 lung crudo)
@@ -578,8 +578,8 @@ compartimentos grasos.
 
 La carta de s0028 da el espesor del panículo y de la banda blanda de la pared. Lo demás es aspecto estimado: la banda se dibuja como
 músculo estriado (no hay máscara de rectos ni oblicuos); la fascia superficial se pone al 45 % del espesor de la grasa; y la grasa a
-menos de 15 mm por dentro de la cara interna de la pared se dibuja hipoecoica como preperitoneal. Son reglas para que la pared se
-lea como en una ecografía [EXTRAPOLACIÓN PROPIA]; ninguna es una medida de esta persona.
+menos de 33 mm por dentro de la cara interna de la pared (533; antes 15) se dibuja hipoecoica como preperitoneal. Son reglas para que la
+pared se lea como en una ecografía [EXTRAPOLACIÓN PROPIA]; ninguna es una medida de esta persona.
 
 En el flanco derecho (517), la unión entre grasa y músculo sigue una superficie cuadrática ajustada a la carta registrada, con
 una transición local acotada a 4 mm. La piel, las caras posteriores y la costilla siguen sus propios campos. La posición de
@@ -649,15 +649,44 @@ lo afirma: es la hipótesis más simple para que el fondo no muestre la rejilla 
 
 ### s0028: calibre idealizado de las suprahepáticas (365)
 
-El calibre de las suprahepáticas es el de su TAC salvo que nunca disminuye hacia la cava y las tres principales llegan a ella con
-8 mm de diámetro al menos. Los 8 mm y los 25 mm del tramo en que se abren son cifras de aspecto, no medidas.
+El calibre de las suprahepáticas crece de la punta a la cava según una curva idealizada y nunca disminuye: las tres principales llegan con
+8 mm de diámetro y sus tributarias, con 5,8 como mucho (530). A medio trayecto quedan algo más finas que en su TAC (la derecha, 2,9–3,2 mm
+de radio donde mide 3,4–3,6). La curva, los 8 mm y los 25 mm del tramo en que se abren son cifras de aspecto, no medidas.
 
-### s0028: calibre de la VCI donde se mide (464)
+### s0028: calibre de la VCI donde se mide (464 y 529)
 
 La VCI de s0028 lleva el radio basal de referencia de la fisiología (10 mm) en dos tramos de medida. Uno está debajo de la
-suprahepática derecha y el otro antes de la aurícula (z −48 a −36 y −6 a 5). Entre ambos recupera gradualmente el estrechamiento
+suprahepática derecha y baja hasta el hilio; el otro está antes de la aurícula (z −95 a −36 y −6 a 5). Entre ambos recupera gradualmente el estrechamiento
 y la apertura que se ven en el TAC. El modelo idealiza el calibre en los sitios de medida (decisión 361) y deforma todo el perfil
 con la respiración.
+
+### s0028: pedículo portal por delante de la cava (529)
+
+El tronco portal, las arterias del hilio y la vía biliar van 6,5 mm por delante de donde los sitúa su TAC. En reposo la separación
+del TAC basta, pero la cava dilatada de los casos congestivos invadía la porta. En una persona real la cava distendida desplaza a sus
+vecinos; aquí el pedículo no se mueve con ella y el sano queda con 13 mm entre la cava y el tronco portal. El desplazamiento se apaga
+hacia las ramas izquierdas.
+La arteria renal derecha sigue pasando por detrás de la cava y su luz se pierde bajo ella cuando se dilata.
+
+### s0028: suprahepáticas tendidas en su ventana (530)
+
+La media y la derecha se acercan un 85 % al plano de su ventana, hasta 10 mm. Lo que está a más de 30 mm del plano y la confluencia no
+se mueven, y la rama posterior derecha solo en su unión. Una persona real obliga a abanicar para seguirlas; aquí se ven en un solo corte.
+
+### s0028: discos intervertebrales estimados (531)
+
+El TAC no los rotula. Son cartílago donde había grasa a menos de 7 mm de las vértebras, dentro de una columna de 18 mm de radio (14 en el tórax) que
+sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No tienen núcleo ni anillo.
+
+### s0028: cavidades cardíacas (356 y 532)
+
+Cuatro elipsoides colocados sobre los cortes del TAC, con el ventrículo derecho mayor que en ellos para que se asome bajo el esternón.
+El diafragma no se dibuja donde el corazón queda lejos del pulmón.
+
+### s0028: lóbulo izquierdo del hígado idealizado (533)
+
+A la izquierda de x = −80 mm el techo es una cúpula y el borde inferior una cuña, lisos. El hígado tiene 59,6 ml menos que antes, unos
+51 menos que su TAC. A la derecha de ese plano no cambia; tampoco el caudado ni la punta del izquierdo.
 
 ### s0028: interlobares hacia el borde convexo (395)
 
@@ -731,11 +760,10 @@ hígado–grasa). Frente a la grasa de la pared no sube; ahí el borde lo dibuja
 Donde entre la pared conocida y el hígado hay grasa del TAC, la línea del peritoneo se dibuja en la superficie hepática, con la
 normal de la cara interna de la pared, que ahí es casi paralela. Donde la carta no conoce la pared no se dibuja.
 
-### s0028: diafragma bajo el corazón y grasa epicárdica (380)
+### s0028: diafragma bajo el pulmón y grasa epicárdica (380, corregida por la 532)
 
-La lámina del diafragma (348, 375) se dibuja también bajo el corazón y por delante de él, con el mismo espesor fijo: ahí hace a
-la vez de diafragma y de pericardio, que no se separan. Va pegada a la máscara del corazón, no a la cara del hígado: la grasa
-entre ambos queda del lado abdominal de la línea, y en una persona iría por dentro del pericardio. La grasa del TAC y lo que el
+La lámina del diafragma (348, 375) se dibuja solo bajo el pulmón, con espesor fijo. Donde el corazón queda lejos de él no hay lámina ni
+pericardio: la grasa epicárdica toca el hígado sin una línea entre ambos, que en una persona sí existe. La grasa del TAC y lo que el
 TAC no rotula a menos de 15 mm del corazón se dibujan como grasa hipoecoica (epicárdica y pericárdica juntas); los 15 mm son una
 distancia fija, no una medida.
 

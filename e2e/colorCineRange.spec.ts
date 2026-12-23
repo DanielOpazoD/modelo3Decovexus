@@ -29,7 +29,8 @@ for (const caseId of ['normal-adult', 'severe-congestion']) {
       };
       const rows = [];
       try {
-        for (const gainDb of [12, 24]) {
+        // Tras las decisiones 530–533 el eco más fuerte de este corte cabe en media precisión a 12 dB; la prueba necesita rebasarla.
+        for (const gainDb of [18, 24]) {
           renderer.setScene(sim.scene);
           sim.equipment = {
             ...sim.equipment,

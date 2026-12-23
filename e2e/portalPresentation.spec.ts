@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { Tissue } from '../src/anatomy/tissues';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, budget, pickWindow } from './support';
 
 for (const reference of [false, true, 'atlas'] as const)
   for (const severe of [false, true]) {
@@ -14,7 +14,7 @@ for (const reference of [false, true, 'atlas'] as const)
         `?e2e=app&abdomen=${reference === 'atlas' ? 'atlas' : 'legacy'}${reference === true ? '&reference=1' : ''}`,
       );
       if (severe) await page.selectOption('#case-select', 'severe-congestion');
-      await page.locator('[data-window="portal"]').click();
+      await pickWindow(page, 'portal');
       await page.waitForFunction(
         () => {
           const p = window.__vexusTest!.sim().pose;

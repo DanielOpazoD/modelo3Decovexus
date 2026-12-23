@@ -4,22 +4,20 @@ import { PROBE_LIFT_LIMITS } from '../../probe/probe';
 import { button, note, row, slider } from '../controls';
 import type { PanelContext } from './context';
 import { sweepRow } from './dopplerTab';
-import { buildImageAdvanced, buildImageBasics, IMAGE_ADVANCED_INFO } from './imageControls';
+import { buildImageAdvanced, IMAGE_ADVANCED_INFO } from './imageControls';
 import { buildProbePositionCopy } from './probePosition';
 
 /**
- * Pestaña Adquirir: lo que se toca mientras se busca y se sostiene la ventana — la imagen (profundidad,
- * ganancia, foco), la sonda (ángulos y presión) y la respiración —, con los mandos avanzados de la imagen
- * plegados; arriba, con el modo M, su barrido (decisión 80). Las ventanas (puntos de partida) están en el carril
- * izquierdo. Devuelve la sección del modo M, que el panel muestra solo en ese modo.
+ * Pestaña Adquirir: la sonda (ángulos y presión), la respiración y los mandos avanzados de la imagen, plegados;
+ * arriba, con el modo M, su barrido (decisión 80). La profundidad y la ganancia están en la barra inferior y las
+ * ventanas, en los pasos del examen. Devuelve la sección del modo M, que el panel muestra solo en ese modo.
  */
 export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement {
   const s = ctx.sim;
   const m = ctx.section(p, 'Modo M', {
-    info: 'Arrastra la línea M sobre la imagen, haz clic donde la quieras o, con la imagen enfocada (Tab), muévela con ← →: cada cuadro copia esa línea, con los grises de la imagen, a la franja de abajo. La colapsabilidad de la VCI se mide en Medir.',
+    info: 'Arrastra la línea M sobre la imagen, haz clic donde la quieras o, con la imagen enfocada (Tab), muévela con ← →: cada cuadro copia esa línea, con los grises de la imagen, a la franja de abajo. Para la colapsabilidad de la VCI, pulsa Medir.',
   });
   sweepRow(ctx, m);
-  buildImageBasics(ctx, ctx.section(p, 'Imagen', { info: 'También con el teclado: [ ] profundidad · − + ganancia.' }));
 
   const probe = ctx.section(p, 'Sonda', {
     info: 'Arrastra la piel 3D o el sector 2D. W A S D desliza · Q E rota · ← → bascula · ↑ ↓ inclina · R F presión · ⇧ fino.',
@@ -78,7 +76,7 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
 
   buildRespirationControls(ctx, p);
 
-  buildImageAdvanced(ctx, ctx.section(p, 'Avanzado', { collapsed: true, info: IMAGE_ADVANCED_INFO }));
+  buildImageAdvanced(ctx, ctx.section(p, 'Imagen', { collapsed: true, info: IMAGE_ADVANCED_INFO }));
   return m.parentElement!;
 }
 

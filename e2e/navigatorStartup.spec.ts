@@ -6,7 +6,9 @@ const query = '?e2e=app&abdomen=s0028';
 
 async function steerModeB(page: Page): Promise<void> {
   const yaw = await page.evaluate(() => window.__vexusTest!.sim().pose.yaw);
-  await page.getByRole('slider', { name: 'Rotación', exact: true }).press('ArrowRight');
+  const turn = page.getByRole('slider', { name: 'Rotación', exact: true });
+  if (!(await turn.isVisible())) await page.locator('#settings-toggle').click();
+  await turn.press('ArrowRight');
   await withinSimSeconds(page, 3, 'el modo B adquiere el movimiento de la sonda', () =>
     page.evaluate((previous) => {
       const { renderer, pose } = window.__vexusTest!.sim();

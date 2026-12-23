@@ -657,18 +657,17 @@ export class AnatomyScene {
         : (this.person?.cpu.atlas ?? EMPTY_ATLAS).thoracicMaterial(q.label) === 'bone'
           ? q.d
           : -1;
-      if (
-        cortex >= 0 &&
-        cortex < 1.3 &&
-        cortex < result.interfaceDistance &&
-        ![Tissue.Lung, Tissue.Fluid, Tissue.Blood].includes(result.tissue)
-      )
-        return {
-          ...result,
-          boundaryDistance: Math.min(result.boundaryDistance, cortex),
-          interface: Interface.RibCortex,
-          interfaceDistance: cortex,
-        };
+      if (cortex < 0 || [Tissue.Lung, Tissue.Fluid, Tissue.Blood].includes(result.tissue)) return result;
+      const disc = s0028 ? this.person.cpu.regional!.s0028DiscDepth(m, cortex, result.tissue) : 0,
+        soft = disc > 0 ? { ...result, tissue: Tissue.Cartilage, boundaryDistance: Math.min(cortex, disc) } : result;
+      return cortex < 1.3 && cortex < soft.interfaceDistance
+        ? {
+            ...soft,
+            boundaryDistance: Math.min(soft.boundaryDistance, cortex),
+            interface: Interface.RibCortex,
+            interfaceDistance: cortex,
+          }
+        : soft;
     }
     return result;
   }

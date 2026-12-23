@@ -5,7 +5,7 @@ import type { PhysiologySample } from '../src/physiology/engine';
 import type { ProbePose } from '../src/probe/probe';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../src/ui/cutMapWorker';
 import type { AnatomyScene } from '../src/validation/support/legacyPerson/scene';
-import { BOOT_MS, bootWithoutErrors, budget, windowAcquired, withinFrames, withinSimSeconds } from './support';
+import { BOOT_MS, bootWithoutErrors, budget, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 interface CutModelSnapshot extends Pick<CutMapInit, 'patient' | 'referenceProfile'> {
   hasAbdominalAtlas: boolean;
@@ -403,7 +403,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
     await observeNavigator(page);
-    await page.locator('[data-window="portalSubcostal"]').click();
+    await pickWindow(page, 'portalSubcostal');
     await windowAcquired(page, 'portalSubcostal');
     await page.locator('#mode-color').click();
     await page.locator('#mode-pw').click();

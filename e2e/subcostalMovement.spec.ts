@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../src/ui/cutMapWorker';
-import { bootWithoutErrors, budget, windowAcquired, withinFrames } from './support';
+import { bootWithoutErrors, budget, windowAcquired, withinFrames, pickWindow } from './support';
 
 interface WorkerWitness {
   init?: CutMapInit;
@@ -27,7 +27,7 @@ test('the anatomical worker receives the exact acquisition wall and costal atlas
     };
   });
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
-  await page.locator('[data-window="intercostal"]').click();
+  await pickWindow(page, 'intercostal');
   await windowAcquired(page, 'intercostal');
   await withinFrames(page, 30, 'mapa del plano intercostal adquirido', async () =>
     page.evaluate(() => {
@@ -87,7 +87,7 @@ for (const [id, target] of [
   test(`subcostal ${target} has a transhepatic near field and continuously acquired frames`, async ({ page }, info) => {
     budget(180000);
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
-    await page.locator(`[data-window="${id}"]`).click();
+    await pickWindow(page, id);
     await windowAcquired(page, id);
     const report = await page.evaluate((target) => {
       const s = window.__vexusTest!.sim(),

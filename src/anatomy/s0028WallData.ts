@@ -8,7 +8,7 @@ export const S0028_WALL_PACKAGE = {
   },
   manifest: {
     bytes: 38381,
-    sha256: '3b78690a33d091712fb976d0ab8bdb32d9f6607b2d3e54ab00d90a32c8be94d1',
+    sha256: '00bf6f2bfcf7a799c9f6c447a709a5bfc2b366338bfecbf67f442c0ee0a302cd',
   },
   descriptor: {
     format: 's0028-wall-regional-v1',
@@ -40,7 +40,6 @@ export const S0028_WALL_PACKAGE = {
     payloadSha256: '441166958f611fe545ac20098b660c3cb586a336f4c521b4bbafdedcc7c9536f',
     channels: ['grossBandOuter', 'grossBandInner', 'innerInterfaceE', 'regionProvenanceNearest'],
     code: 'region[0:2]; provenance outer[3:4],inner[5:6],interface[7:8],region[9:10]; U=0 O=1 D=2 E=3',
-    unknown: 'NaN boundary, region=0; no zero fill or interpolation through U',
     skinMm: {
       value: 1.5,
       provenance: 'E',
@@ -48,19 +47,6 @@ export const S0028_WALL_PACKAGE = {
     review: 'pending-owner',
     runtimeInstalled: false,
     posterior: 'U/P3',
-    surfaceGeometry: {
-      normal: 'unit common skin EDT gradient; 13 mm symmetric support',
-      inverse: 'continuous bilinear normal chart; residual <=0.1 mm',
-      organEnvelopeVoxels26: 1,
-      sourceVoxelBackoffMm: 0.5,
-      sourceConstraint: 'all four bilinear nodes',
-      skeleton: 'source O material; never muscle; not a visceral stop',
-      neighborLimitMm: 3,
-      costalTransitionLimitMm: 12.0625,
-      costalSourceDistanceMaxMm: 6,
-      innerInterfaceOffsetMm: 0,
-      runtimeProof: false,
-    },
   },
   derived: {
     format: 's0028-wall-derived-v1',
@@ -82,19 +68,7 @@ export const S0028_WALL_PACKAGE = {
     },
   },
   skin: {
-    format: 'RG16F XY, global periodic polar phi',
-    dimensions: [1024, 687],
     pitchZMm: 0.75,
     originZMm: -395.98879268882285,
-    phiRange: [0, 6.283185307179586],
-    sourceBodySha256: 'c11a262ae02c681a186fb0cd59ac47c59b788d0518ab99fe874edc9c8c33b26d',
-    rawBytes: 2813952,
-    gzipBytes: 862940,
-    sha256Raw: '8768f227cf499f89ffa65442dd458deca1c809c7a58b5c09fb0ad4f65c898337',
-    sha256Gzip: 'e1c0cf6a3f9b6c85646b8cf3cb0f4460847c0bd9fd79e784acfcb6979431813a',
-    file: 'skin-polar.gzip.bin',
-    cpuSkinPointReads: 4,
-    cpuProbeFrameQueries: 5,
-    gpuOptionalSamplerCount: 1,
   },
 } as const;

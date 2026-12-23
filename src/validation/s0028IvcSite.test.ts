@@ -1,7 +1,9 @@
 import { beforeAll, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
 import { S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
+import { tubeQuery } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
+import { vesselApScale } from '../anatomy/scene';
 import { Tissue } from '../anatomy/tissues';
 import { CASES } from '../cases';
 import type { Vec3 } from '../core/vec3';
@@ -15,13 +17,37 @@ import { AnatomyScene } from './support/legacyPerson/scene';
  * de 2 cm del VExUS. Se mide como el calibre del alumno: perpendicular al eje, en el plano sagital, solo la luz de la VCI (sin la
  * de las suprahepáticas que desembocan), en el máximo y el mínimo del ciclo con respiración tranquila.
  *
+ * El eje corto corta la cava en z −70: con el radio del TAC (11,5 mm) el sano medía ahí 21,6 mm (decisión 529).
  * Sitios: 1–2 cm bajo la desembocadura de la suprahepática derecha (z −47 y −37; la guía) y de 2 a 1,25 cm de la aurícula (z −5,
  * 0 y 2,5). Entre las confluencias la luz se reparte con las suprahepáticas: ahí no se mide; en z 5 entra la luz de `ivcSupra`.
  * Medido el 15-11-2026: ≤ 3 % en la guía; a 2 cm de la aurícula, el sano 18,5 frente a 18,7, y en la congestión −9 a −10,5 % (la
  * boca del tronco común, dilatada, comparte la luz). Con la regularización antes del alisado del eje, el sano medía 20,5 en z 2,5.
  */
+interface Extremes {
+  id: string;
+  scene: AnatomyScene;
+  query: AnatomyQuery;
+  /** Muestras con la VCI más ancha y más estrecha del ciclo. */
+  hi: PhysiologySample;
+  lo: PhysiologySample;
+}
+let extremes: Extremes[];
 beforeAll(() => {
   loadS0028();
+  extremes = CASES.map((base) => {
+    const p = { ...base, respiratoryPattern: 'quiet' as const };
+    const scene = new AnatomyScene(p);
+    expect(scene.identity.person).toBe('s0028');
+    const engine = new PhysiologyEngine(p, scene.vesselAreas(), { historySeconds: 2 });
+    let hi = engine.step();
+    let lo = hi;
+    for (let i = 0; i < 2500; i++) {
+      const s = engine.step();
+      if (s.ivc.dApMm > hi.ivc.dApMm) hi = structuredClone(s);
+      if (s.ivc.dApMm < lo.ivc.dApMm) lo = structuredClone(s);
+    }
+    return { id: base.id, scene, query: new AnatomyQuery(scene), hi, lo };
+  });
 }, 60_000);
 
 function diameter(scene: AnatomyScene, query: AnatomyQuery, s: PhysiologySample, z: number): number {
@@ -45,21 +71,11 @@ function diameter(scene: AnatomyScene, query: AnatomyQuery, s: PhysiologySample,
 }
 
 it('s0028: en el sitio de medida, la VCI de la imagen es la de la fisiología y no cruza el corte de 2 cm al revés (decisión 396)', () => {
-  for (const base of CASES) {
-    const p = { ...base, respiratoryPattern: 'quiet' as const };
-    const scene = new AnatomyScene(p);
-    expect(scene.identity.person).toBe('s0028');
-    const query = new AnatomyQuery(scene);
-    const engine = new PhysiologyEngine(p, scene.vesselAreas(), { historySeconds: 2 });
-    let hi = engine.step();
-    let lo = hi;
-    for (let i = 0; i < 2500; i++) {
-      const s = engine.step();
-      if (s.ivc.dApMm > hi.ivc.dApMm) hi = structuredClone(s);
-      if (s.ivc.dApMm < lo.ivc.dApMm) lo = structuredClone(s);
-    }
+  for (const { id, scene, query, hi, lo } of extremes) {
     for (const smp of [hi, lo])
       for (const [z, tolerance] of [
+        [-90, 0.05],
+        [-70, 0.05],
         [-47, 0.05],
         [-37, 0.05],
         // de 2 a 1,25 cm de la aurícula, en la congestión, la boca del tronco común suprahepático comparte la luz (medido: hasta −10,5 %)
@@ -68,7 +84,7 @@ it('s0028: en el sitio de medida, la VCI de la imagen es la de la fisiología y 
         [2.5, 0.12],
       ] as const) {
         const d = diameter(scene, query, smp, z);
-        const tag = `${base.id} z ${z}: imagen ${d.toFixed(1)}, fisiología ${smp.ivc.dApMm.toFixed(1)}`;
+        const tag = `${id} z ${z}: imagen ${d.toFixed(1)}, fisiología ${smp.ivc.dApMm.toFixed(1)}`;
         expect(Math.abs(d / smp.ivc.dApMm - 1), tag).toBeLessThan(tolerance);
         // lo que decide el grado: el corte de 2 cm, del mismo lado que la verdad
         expect(d > 20, tag).toBe(smp.ivc.dApMm > 20);
@@ -86,10 +102,33 @@ it('s0028: la VCI conserva dos tramos de medida y recupera el perfil entre ellos
   expect(Math.min(...between.map((n) => n.r))).toBeLessThan(reference - 0.25);
   expect(Math.max(...between.map((n) => n.r))).toBeGreaterThan(reference + 1);
   for (const [lo, hi] of [
-    [-48, -36],
+    [-95, -36],
     [-6, 5],
   ]) {
     for (const z of [lo, hi]) expect(nodes.find((n) => Math.abs(n.p[2] - z) < 1e-6)?.r, `ancla z ${z}`).toBe(reference);
     for (const n of nodes.filter((n) => n.p[2] >= lo && n.p[2] <= hi)) expect(n.r, `z ${n.p[2].toFixed(1)}`).toBe(reference);
+  }
+});
+
+it('s0028: la cava dilatada no se funde con la porta, las arterias ni la vía biliar del hilio (decisión 529)', () => {
+  // `vesselOverlap.test.ts` mira el calibre de reposo; con el de cada caso, la luz de la cava invadía hasta 7,5 mm la del tronco
+  // portal en seis de los ocho y la ventana intrahepática enseñaba una sola luz.
+  const near = /^(pv|portal|celiac|splenicArtery|commonHepatic|hepaticArtery|leftGastric)/;
+  for (const { id, scene, query, hi } of extremes) {
+    const cal = query.caliberFor(hi);
+    const ivc = scene.vesselById.get('ivcInfra')!;
+    const cava = { ...ivc.tube, apScale: vesselApScale('ivcInfra', ivc.tube.apScale, cal) };
+    const tubes = [
+      ...scene.vessels.filter((v) => near.test(v.id)).map((v) => ({ id: v.id, nodes: v.tube.nodes, scale: cal.radiusScale(v.id) })),
+      ...scene.ducts.map((d) => ({ id: d.id, nodes: d.tube.nodes, scale: 1 })),
+    ];
+    for (const t of tubes)
+      for (const [k, b] of t.nodes.entries())
+        for (const u of k ? [0.25, 0.5, 0.75, 1] : [1]) {
+          const a = t.nodes[Math.max(0, k - 1)];
+          const p = b.p.map((x, i) => a.p[i] + u * (x - a.p[i])) as Vec3;
+          const gap = tubeQuery(p, cava, cal.radiusScale('ivcInfra')).d - (a.r + u * (b.r - a.r)) * t.scale;
+          expect(gap, `${id}: ${t.id} en ${p.map((x) => x.toFixed(0)).join(',')}`).toBeGreaterThan(1);
+        }
   }
 });

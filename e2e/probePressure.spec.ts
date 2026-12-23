@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, windowAcquired, withinFrames, withinSimSeconds } from './support';
+import { bootWithoutErrors, budget, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`pressure control commands the full physical lift range, ${caseId}`, async ({ page }, info) => {
@@ -53,7 +53,7 @@ test('la hepatorrenal avisa en el lado con poco apoyo y retira el aviso al recup
   budget(90_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
-  await page.locator('#window-select').selectOption('hepatorenal');
+  await pickWindow(page, 'hepatorenal');
   await windowAcquired(page, 'hepatorenal');
   const pose = await page.evaluate(() => window.__vexusTest!.sim().pose);
   const warning = page.locator('#contact-warning');
@@ -110,7 +110,7 @@ test('la hepatorrenal avisa en el lado con poco apoyo y retira el aviso al recup
 test('la intercostal distingue la pérdida de apoyo de la sombra costal', async ({ page }) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
-  await page.locator('[data-window="intercostal"]').click();
+  await pickWindow(page, 'intercostal');
   await windowAcquired(page, 'intercostal');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
   const pose = await page.evaluate(() => window.__vexusTest!.sim().pose);

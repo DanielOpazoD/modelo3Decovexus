@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import type { PersonSurfaces } from '../../anatomy/person';
 import type { AnatomyScene, VesselCaliber } from '../../anatomy/scene';
 import { buildSkeleton, buildSkin } from './body';
-import { buildWindowMarks } from './labels';
+import { buildOrientation, buildWindowMarks } from './labels';
 import { buildOrgans } from './organs';
 import { buildVessels } from './tubes';
 
@@ -22,7 +22,7 @@ export function buildAnatomyGroups(
     skeleton: buildSkeleton(a, surfaces),
     organs: buildOrgans(a, surfaces),
     vessels: buildVessels(a, caliber),
-    windows: buildWindowMarks(a),
+    windows: buildWindowMarks(a).add(buildOrientation(a)),
   };
 }
 

@@ -1,4 +1,5 @@
 import { S0028_RENAL_INTERIOR as R } from '../../s0028RenalInteriorData';
+import { Tissue } from '../../tissues';
 import { S0028_BUNDLE as B } from './descriptor';
 export const S0028_RENAL_FACE_MM = 1.2;
 /** Amplitud del seno renal ya clasificado en s0028 (520). Grasa del TAC y contenido sin subclasificar. */
@@ -18,9 +19,10 @@ export const S0028_DIAPHRAGM_DEEP_MM = 60;
 export const S0028_SCARPA_FRACTION = 0.45;
 /**
  * La grasa pegada por dentro a la pared (preperitoneal, propia de la pared) es hipoecoica como el panículo; la de más adentro es
- * visceral y ecogénica. Espesor máximo estimado de esa lámina (mm): en el epigastrio de esta persona mide 10 a 12 mm.
+ * visceral y ecogénica. Espesor máximo estimado de esa lámina (mm): en el epigastrio de esta persona mide 10 a 12 mm, y llega a 33
+ * entre la pared y la cúpula del lóbulo izquierdo (decisión 533).
  */
-export const S0028_PREPERITONEAL_MM = 15;
+export const S0028_PREPERITONEAL_MM = 33;
 /**
  * Distancia (mm) al corazón hasta la que la grasa es epicárdica o pericárdica (decisión 380): hipoecoica, como la del panículo. Con
  * el material brillante de la grasa visceral, entre el hígado y el corazón salía una banda blanca.
@@ -60,3 +62,30 @@ export const S0028_LUMBAR_BODY_RADIUS_MM = 22;
 export const S0028_HEART_WALL_MM = 4;
 /** Margen de unión de las dos luces junto al ostio cavoauricular [ESTIMADO]. */
 export const S0028_CAVOATRIAL_BLEND_MM = 4;
+/**
+ * Discos entre los cuerpos vertebrales (decisión 531). El TAC no los rotula y quedaban como grasa, que deja pasar el haz entero:
+ * detrás de cada uno salía una barra brillante y la columna parecía un peine. A menos de `reachMm` del hueso, la grasa que queda en
+ * la columna de los cuerpos es fibrocartílago: un cilindro que sigue a los cuerpos de T8 a L5 medidos en su TAC. De `low` a `high`
+ * retrocede `backwardMm`; de `asideLow` a `asideHigh` se desvía `asideMm` y pierde `slim` de su ancho, como los cuerpos torácicos.
+ * Acaba a `behindMm` de su eje, en el dorso de los cuerpos: el canal medular queda libre. Desde `narrowFrom` los cuerpos son más
+ * cortos y el dorso avanza `narrow` mm por mm. Termina en `floor`, bajo L5-S1: delante del sacro no hay discos. [ESTIMADO]
+ */
+export const S0028_DISC = {
+  reachMm: 7,
+  radiusMm: 18,
+  x: 12.5,
+  y: -23.5,
+  low: -180,
+  high: -20,
+  backwardMm: 28.5,
+  asideLow: -90,
+  asideHigh: 90,
+  asideMm: 16.5,
+  slim: 0.3,
+  behindMm: 9.5,
+  narrowFrom: 40,
+  narrow: 0.14,
+  floor: -228,
+} as const;
+/** Lo que un disco sustituye: solo grasa. Las paredes de los vasos, el músculo y el diafragma que lo rozan se conservan. */
+export const S0028_DISC_FATS: readonly Tissue[] = [Tissue.Fat, Tissue.MesentericFat, Tissue.PerirenalFat, Tissue.RetroperitonealFat];

@@ -15,6 +15,10 @@ interface Hit {
   point: Vec3;
 }
 const add = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => add(a, add(b, a, -1), t);
+function setNodes(v: VesselDef, nodes: TubeNode[]): void {
+  v.tube = { ...v.tube, nodes };
+}
 const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 function arcs(nodes: readonly TubeNode[]): number[] {
   let s = 0;
@@ -62,7 +66,7 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
     const old = before.get(v)!,
       length = arcs(old).at(-1)!,
       nodes = trunk[1].map(tubeNode);
-    v.tube = { ...v.tube, nodes };
+    setNodes(v, nodes);
     // Las suprahepáticas conservan el área de flujo de referencia (decisión 392): la de su TAC (3,4 mm de radio la derecha,
     // frente a 5,6) es la segmentación de una vena fina y hacía la VSH 2,7 veces más rápida, plegada a la escala de partida.
     if (!v.id.startsWith('hv')) v.refRadius = trunk[0];
@@ -89,7 +93,10 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
       });
       if (!ends[0] && !ends[1]) continue;
       const shift = (at: number): Vec3 => add(add([0, 0, 0], ends[0] ?? [0, 0, 0], 1 - at / length), ends[1] ?? [0, 0, 0], at / length);
-      v.tube = { ...v.tube, nodes: old.map((n, i) => ({ ...n, p: add(n.p, shift(s[i])) })) };
+      setNodes(
+        v,
+        old.map((n, i) => ({ ...n, p: add(n.p, shift(s[i])) })),
+      );
       followers.push([v, (hit) => shift(hit.s)]);
     }
     if (!followers.length) break;
@@ -98,15 +105,35 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
   reroute(vessels);
   accompany(vessels, 'splenicArtery', 'portalSplenic');
   addOwnBranches(vessels);
+  for (const v of vessels)
+    setNodes(
+      v,
+      v.tube.nodes.map((n) => layVein(v.id, n)),
+    );
   flareHepaticVeins(vessels);
   fitJunctions(vessels);
   continuePortalBranches(vessels);
   startRenalVeinsAtHilum(vessels);
 }
 
-/** Tramos para los calibres de s0028, bajo la suprahepática derecha y antes de la aurícula, en z material. */
+/** Avance del pedículo portal sobre la cava (mm), en el plano de la subcostal portal. */
+const PEDICLE_LIFT: Vec3 = [-0.4, 6.5, -0.9];
+/**
+ * El pedículo portal pasa por delante de la cava también cuando esta se dilata (decisión 529). Porta, arterias y vía biliar
+ * se trasladan juntas: el campo es uniforme a lo largo del tronco y conserva su forma y su ángulo Doppler. Se apaga el triple de
+ * rápido hacia la cabeza, para que la rama lateral izquierda no alcance la suprahepática izquierda, y no mueve las venas de la cava
+ * ni la aorta.
+ * [EXTRAPOLACIÓN PROPIA]
+ */
+export function liftPedicle(n: TubeNode): TubeNode {
+  const [x, y, z] = n.p,
+    away = Math.hypot(x + 10, 1.6 * y - 19, (z + 79) * (z > -79 ? 3 : 1));
+  return { ...n, p: add(n.p, PEDICLE_LIFT, (1 - smoothstep(25, 100, away)) * smoothstep(-5, 5, y)) };
+}
+
+/** Tramos para los calibres de s0028, del hilio a la suprahepática derecha y antes de la aurícula, en z material. */
 const IVC_MEASUREMENT_SPANS = [
-  [-48, -36],
+  [-95, -36],
   [-6, 5],
 ] as const;
 const IVC_PROFILE_TRANSITION_MM = 8;
@@ -133,9 +160,9 @@ function shapeIvcBetweenMeasurementSites(vessels: VesselDef[]): void {
       });
     return [n, ...anchors];
   });
-  ivc.tube = {
-    ...ivc.tube,
-    nodes: nodes.map((n) => {
+  setNodes(
+    ivc,
+    nodes.map((n) => {
       const z = n.p[2];
       const distanceToSite = Math.min(...IVC_MEASUREMENT_SPANS.map(([lo, hi]) => Math.max(0, lo - z, z - hi)));
       const weight = smoothstep(0, IVC_PROFILE_TRANSITION_MM, distanceToSite);
@@ -144,7 +171,7 @@ function shapeIvcBetweenMeasurementSites(vessels: VesselDef[]): void {
       const r = n.r + joining * (0.75 * inlet.r - n.r);
       return { ...n, r: reference + weight * (r - reference) };
     }),
-  };
+  );
 }
 
 /**
@@ -157,7 +184,7 @@ function shapeIvcBetweenMeasurementSites(vessels: VesselDef[]): void {
 function startRenalVeinsAtHilum(vessels: VesselDef[]): void {
   for (const v of vessels)
     if ((v.id === 'renalVeinRight' || v.id === 'renalVeinLeft') && v.flowFactor === undefined && v.tube.nodes.length > 2)
-      v.tube = { ...v.tube, nodes: v.tube.nodes.slice(1) };
+      setNodes(v, v.tube.nodes.slice(1));
 }
 
 /** Distancia (mm) entre el extremo de una porta y el origen de otra a partir de la cual dejan de ser una continuación. */
@@ -183,7 +210,7 @@ function continuePortalBranches(vessels: VesselDef[]): void {
       // Continuación con exceso: el origen de la rama queda cerca del extremo y por detrás de él a lo largo de la madre.
       if (Math.hypot(...beyond) > CONTINUATION_MM || beyond[0] * u[0] + beyond[1] * u[1] + beyond[2] * u[2] < 0.5) continue;
       const { i, r } = radiusAt(nodes, closest(nodes, start.p).s);
-      mother.tube = { ...mother.tube, nodes: [...nodes.slice(0, i + 1), { p: start.p, r }] };
+      setNodes(mother, [...nodes.slice(0, i + 1), { p: start.p, r }]);
       // Del origen al tercer nodo, una curva de Hermite que sale en la dirección de la madre y llega con la de la rama; sustituye al
       // segundo nodo medido, que es el que hacía la esquina.
       const old = child.tube.nodes,
@@ -203,18 +230,45 @@ function continuePortalBranches(vessels: VesselDef[]): void {
       let widest = start.r;
       const rest = old.slice(2).map((n) => ({ ...n, r: (widest = Math.min(widest, n.r)) }));
       const curve = [0.25, 0.5, 0.75].map((h) => ({ p: hermite(h), r: start.r }));
-      child.tube = { ...child.tube, nodes: [start, ...curve, ...rest] };
+      setNodes(child, [start, ...curve, ...rest]);
     }
+}
+
+/** Plano de la ventana en que se toma cada suprahepática: normal y distancia al origen (mm), de su pose de inicio. */
+const VEIN_WINDOWS: readonly [string, Vec3, number][] = [
+  ['hvMiddle', [-0.4783, 0.2288, 0.8479], -9.46],
+  ['hvRight', [0.3044, -0.9523, 0.0198], -1.76],
+];
+/**
+ * Las suprahepáticas media y derecha siguen en el plano de su ventana hasta la periferia (decisión 530). En el TAC se desvían de él
+ * (la media, hasta 10 mm; la derecha, hasta 25 en su punta, que apenas se mueve): la imagen las cortaba con todo su calibre, en una
+ * punta roma, y no llegaba a verse su división. No se mueven lo que está a más de 30 mm del plano ni la confluencia de la media y la
+ * izquierda; la rama posterior de la derecha solo cambia en su unión, porque tendida entera atravesaría la rama portal posterior.
+ * [EXTRAPOLACIÓN PROPIA]
+ */
+export function layVein(id: string, n: TubeNode): TubeNode {
+  const confluence = tubeNode(S0028_TRUNKS.hvCommonTrunk[1][0]).p;
+  for (const [family, normal, offset] of VEIN_WINDOWS)
+    if (id.startsWith(family)) {
+      const away = n.p[0] * normal[0] + n.p[1] * normal[1] + n.p[2] * normal[2] - offset,
+        laid = (1 - smoothstep(10, 30, Math.abs(away))) * smoothstep(0, 12, distance(n.p, confluence)),
+        kept = id === 'hvRightPosterior' ? 1 - smoothstep(0, 12, distance(n.p, tubeNode(S0028_TRUNKS.hvRightPosterior[1].at(-1)!).p)) : 1;
+      return { ...n, p: add(n.p, normal, -0.85 * away * laid * kept) };
+    }
+  return n;
 }
 
 /** Calibre mínimo (radio, mm) con que una suprahepática principal llega a la cava, y tramo final en que se abre hasta él. */
 const HEPATIC_MOUTH_MM = 4;
 const HEPATIC_FLARE_MM = 25;
+/** Calibre (radio, mm) con que una tributaria llega a su vena: el de dos hijas iguales de una madre de 3,6 mm (ley de Murray). */
+const TRIBUTARY_MOUTH_MM = 2.9;
 /**
  * Suprahepáticas idealizadas (decisión 365): el calibre de cada vena y de cada tributaria propia nunca disminuye hacia su
  * desembocadura, y las tres principales se abren en sus últimos 25 mm hasta 8 mm de diámetro al menos. Medido en su TAC, la
  * derecha llegaba a 7,2 mm a medio trayecto y se estrechaba a 5,6 antes de la cava: en la imagen, un palo en lugar de una vena que
- * se abre al confluir. El tronco común no es más fino que las venas que recibe. Los nodos van de la punta a la unión. El radio de
+ * se abre al confluir. Desde la decisión 530 una curva las acota por arriba: a medio trayecto quedan algo más finas que en el TAC.
+ * El tronco común no es más fino que las venas que recibe. Los nodos van de la punta a la unión. El radio de
  * referencia (el área de flujo) no cambia: el Doppler es el mismo.
  */
 function flareHepaticVeins(vessels: VesselDef[]): void {
@@ -227,18 +281,25 @@ function flareHepaticVeins(vessels: VesselDef[]): void {
       length = s[s.length - 1],
       open = main.has(v.id) && v.flowFactor === undefined;
     let widest = 0;
-    v.tube = {
-      ...v.tube,
-      nodes: nodes.map((n, k) => {
+    setNodes(
+      v,
+      nodes.map((n, k) => {
         const t = Math.min(1, (length - s[k]) / HEPATIC_FLARE_MM),
           flared = open ? HEPATIC_MOUTH_MM + (n.r - HEPATIC_MOUTH_MM) * t * t * (3 - 2 * t) : n.r;
-        return { ...n, r: (widest = Math.max(widest, n.r, flared)) };
+        widest = Math.max(widest, n.r, flared);
+        // Decrece de la desembocadura a la punta, como una vena que reparte su caudal entre sus tributarias (decisión 530).
+        const tip = nodes[0].r;
+        return { ...n, r: Math.min(widest, tip + ((open ? HEPATIC_MOUTH_MM : TRIBUTARY_MOUTH_MM) - tip) * (s[k] / length) ** 0.6) };
       }),
-    };
+    );
     if (open && v.id !== 'hvRight') mouth = Math.max(mouth, widest);
   }
   for (const v of vessels)
-    if (v.id === 'hvCommonTrunk') v.tube = { ...v.tube, nodes: v.tube.nodes.map((n) => ({ ...n, r: Math.max(n.r, mouth) })) };
+    if (v.id === 'hvCommonTrunk')
+      setNodes(
+        v,
+        v.tube.nodes.map((n) => ({ ...n, r: Math.max(n.r, mouth) })),
+      );
 }
 
 /** Radio (mm) con que se apaga la punta de una rama propia: por debajo de la resolución, sin acabar en una bola. */
@@ -292,7 +353,7 @@ function fitJunctions(vessels: VesselDef[]): void {
       }
       if (limit < nodes[end].r) nodes[end].r = limit;
     }
-    v.tube = { ...v.tube, nodes };
+    setNodes(v, nodes);
   }
 }
 
@@ -372,18 +433,15 @@ function reroute(vessels: VesselDef[]): void {
     if (!route || v.flowFactor !== undefined) continue;
     const old = v.tube.nodes,
       inner = route.nodes.map(tubeNode);
-    v.tube = {
-      ...v.tube,
-      nodes: [
-        ...(route.keep.includes('first') ? [old[0]] : []),
-        ...inner,
-        ...(route.keep.includes('last')
-          ? [old[old.length - 1]]
-          : v.id === 'portalSmv'
-            ? [{ p: [confluence[0], confluence[1], confluence[2]] as Vec3, r: 4.5 }]
-            : []),
-      ],
-    };
+    setNodes(v, [
+      ...(route.keep.includes('first') ? [old[0]] : []),
+      ...inner,
+      ...(route.keep.includes('last')
+        ? [old[old.length - 1]]
+        : v.id === 'portalSmv'
+          ? [{ p: [confluence[0], confluence[1], confluence[2]] as Vec3, r: 4.5 }]
+          : []),
+    ]);
   }
 }
 
@@ -401,10 +459,7 @@ function accompany(vessels: VesselDef[], artery: VesselDef['id'], vein: VesselDe
   if (!a || !along) return;
   const old = a.tube.nodes,
     path = [...along].reverse().slice(1, old.length);
-  a.tube = {
-    ...a.tube,
-    nodes: [old[0], ...path.map((n, i) => ({ p: add(n.p, [0, 0, COMPANION_MM]), r: old[Math.min(i + 1, old.length - 1)].r }))],
-  };
+  setNodes(a, [old[0], ...path.map((n, i) => ({ p: add(n.p, [0, 0, COMPANION_MM]), r: old[Math.min(i + 1, old.length - 1)].r }))]);
 }
 
 /** Tramos por tubo que recorre el shader de s0028 (el de la otra persona, `MAX_TUBE_SEGMENTS`). */
@@ -488,11 +543,12 @@ export function smoothAxis(nodes: readonly TubeNode[], maxSegments = S0028_TUBE_
  */
 export function smoothS0028Vessels(vessels: VesselDef[]): void {
   for (const v of vessels)
-    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con la mitad: los nodos de la escena tienen techo
+    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con diez: los nodos de la escena tienen techo
     // (`MAX_NODES`) y las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
     if (v.flowFactor === undefined && (v.id in S0028_TRUNKS || SMOOTHED.includes(v.id)))
-      v.tube = { ...v.tube, nodes: smoothAxis(v.tube.nodes, v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : S0028_TUBE_SEGMENTS / 2) };
+      setNodes(v, smoothAxis(v.tube.nodes, v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : 10));
   shapeIvcBetweenMeasurementSites(vessels);
+  for (const v of vessels) if (!/^(ivc|hv|renal)/.test(v.id)) setNodes(v, v.tube.nodes.map(liftPedicle));
 }
 
 /** Centro del cuerpo de la vesícula en ayunas de s0028 (decisión 413), en mm LAS: hacia él se busca el cístico. */
@@ -508,13 +564,10 @@ const S0028_GALLBLADDER_CENTER: Vec3 = S0028_GALLBLADDER.nodes[1].p;
 const S0028_BILE_DUCTS: Partial<Record<DuctDef['id'], readonly (readonly number[])[]>> = {
   cbd: [
     [-25, 15, -103, 2.6],
-    [-22, 22.5, -92, 2.6],
     [-19.5, 28, -84, 2.6],
     [-17.9, 29.4, -78, 2.6],
     [-25.6, 29.2, -74.8, 2.56],
-    [-34.3, 28.3, -71, 2.52],
     [-41.9, 27, -67.7, 2.48],
-    [-49.1, 25.8, -64.5, 2.44],
     [-55.1, 24.7, -61.9, 2.4],
   ],
   rightHepaticDuct: [
@@ -527,8 +580,8 @@ const S0028_BILE_DUCTS: Partial<Record<DuctDef['id'], readonly (readonly number[
     [-55.1, 24.7, -61.9, 1.5],
     [-51, 31.5, -61, 1.45],
     [-41, 35.5, -61, 1.4],
-    [-31, 40, -57.5, 1.3],
-    [-15, 40, -55.5, 1.2],
+    [-31, 38.5, -57.5, 1.3],
+    [-15, 38, -55.5, 1.2],
     [13, 44, -40, 1.1],
   ],
 };
@@ -544,9 +597,8 @@ const S0028_CBD_FLOOR_Z = -100;
  * `sourceValue` es la distancia con signo a una máscara de la fuente. Solo construcción: CPU, Worker y GPU reciben los mismos nodos.
  */
 export function placeS0028Ducts(ducts: DuctDef[], sourceValue: (p: Vec3, name: string) => { d: number }): DuctDef[] {
-  const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   const inside = (p: Vec3, name: string) => sourceValue(p, name).d < 0;
-  const own = (id: DuctDef['id']) => S0028_BILE_DUCTS[id]?.map(tubeNode);
+  const own = (id: DuctDef['id']) => S0028_BILE_DUCTS[id]?.map((n) => liftPedicle(tubeNode(n)));
   let cbd = ducts.find((d) => d.id === 'cbd')!.tube.nodes;
   if (inside(cbd[0].p, 'digestiveTract'))
     // Del extremo distal hacia el hilio, a pasos de 0,5 mm: el primer punto fuera del tubo digestivo es el nuevo extremo.

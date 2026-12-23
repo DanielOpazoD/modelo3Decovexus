@@ -122,14 +122,11 @@ export function s0028Diaphragm(
   m: Vec3,
   belowSkinMm: number,
 ): number | null {
-  // La misma regla sobre el pulmón y, donde no la cumple, sobre el corazón (decisión 380): el diafragma y el pericardio lo
-  // envuelven por debajo y por delante igual que al pulmón.
-  for (const name of ['lung', 'heart']) {
-    const d = regional.s0028SourceValue(m, name).d;
-    if (!(d >= 0 && d < DIAPHRAGM_THICKNESS_MM)) continue;
-    if (regional.s0028SourceValue([m[0], m[1], m[2] + 3], name).d < d - 1) return d;
-    if (belowSkinMm > S0028_DIAPHRAGM_DEEP_MM && regional.s0028SourceValue([m[0], m[1] - 3, m[2]], name).d < d - 1) return d;
-  }
+  // Solo el pulmón: la misma lámina en torno al corazón lo rodeaba de un anillo brillante, como una diana (decisión 532).
+  const d = regional.s0028SourceValue(m, 'lung').d;
+  if (!(d >= 0 && d < DIAPHRAGM_THICKNESS_MM)) return null;
+  if (regional.s0028SourceValue([m[0], m[1], m[2] + 3], 'lung').d < d - 1) return d;
+  if (belowSkinMm > S0028_DIAPHRAGM_DEEP_MM && regional.s0028SourceValue([m[0], m[1] - 3, m[2]], 'lung').d < d - 1) return d;
   return null;
 }
 /** A menos de `S0028_EPICARDIAL_MM` del corazón de s0028: ahí la grasa es epicárdica (decisión 380). */

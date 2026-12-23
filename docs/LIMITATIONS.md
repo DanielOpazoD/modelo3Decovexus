@@ -646,7 +646,7 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 
 - **Los calibres de la franja del modo M solo van con puntero** (`mmode-strip-calipers-pointer`, decisión 425): con el
   teclado, el diámetro de la VCI se mide con la cruz del calibrador sobre la imagen (Tab hasta la imagen, flechas e Intro)
-  y la línea M se coloca con ← →, pero los calibres sobre la franja M («VCI modo M», `#mmode`, `role="img"`) necesitan el
+  y la línea M se coloca con ← →, pero los calibres sobre la franja M («Medir» con el modo M activo, en el paso Cava; `#mmode`, `role="img"`) necesitan el
   puntero: la colapsabilidad en modo M no se mide solo con teclado.
 
 ## Adulto de referencia en revisión (`?reference=1`)
@@ -774,7 +774,8 @@ cilindro espinal de la otra persona, centro (0, −60) mm y radio 17 mm. La revi
 presión). Este fallo previo a r3 queda para P4/P7; es distinto del error de compresión B1, corregido en esta PR. Vasos procedurales de la otra persona
 cruzan sólidos s0028 (P5) y el tórax E del corazón da distancias de frontera negativas (P7). Desde la decisión 345 la aorta, el
 tronco portal, sus dos ramas y la esplénica son los de las máscaras de s0028, y desde la 349 también la cava infrahepática y las
-tres suprahepáticas (nombre E por posición). La cava suprahepática, las venas renales, las arterias viscerales y las ramas distales
+tres suprahepáticas (nombre E por posición); el pedículo portal avanza después 6,5 mm (529) y la suprahepática media y la derecha se
+acercan al plano de su ventana (530). La cava suprahepática, las venas renales, las arterias viscerales y las ramas distales
 siguen siendo de la otra persona. No es validación clínica.
 
 P0 prepara herramientas; P1 r4c carga un candidato local sólo por `?abdomen=s0028`.
@@ -789,7 +790,7 @@ La cobertura runtime de profundidad/contacto no acredita exactitud fuera del TAC
 B necesita texturas 189×256×685 y 193×139×552, por encima del mínimo WebGL 256.
 Techos exclusivos 139.921.010/60.413.664 B intactos, tórax con 0 B de margen. Ocho
 programas por variante dentro de techo; clasificación e interiores completos siguen P2–P8.
-Gas nearest no es SDF continuo; psoas/discos sin fuente siguen desconocidos, sin alias.
+Gas nearest no es SDF continuo; el psoas, sin fuente, sigue desconocido, sin alias. Los discos son cartílago estimado (531).
 Siete empates nearest del lector real (+1 lung crudo) conservan diferencia categórica
 CPU double/GPU Float32 en mitad de celda; están explicados, no borrados ni igualados
 artificialmente. Nodos y CPU/Worker exactos, distancias dentro de las cotas muestreadas.

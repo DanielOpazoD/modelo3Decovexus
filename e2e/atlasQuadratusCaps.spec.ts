@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { Tissue } from '../src/anatomy/tissues';
-import { bootWithoutErrors, budget, windowAcquired, withinFrames } from './support';
+import { bootWithoutErrors, budget, windowAcquired, withinFrames, pickWindow } from './support';
 
 const points: Array<[number, number, number]> = [];
 for (const x of [-70.36, 70.36]) for (let y = -77; y <= -65; y++) for (let z = -218; z <= -204; z++) points.push([x, y, z]);
@@ -14,7 +14,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     budget(180000);
     const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
-    await page.locator('[data-window="renal"]').click();
+    await pickWindow(page, 'renal');
     await windowAcquired(page, 'renal');
     const reports = [];
     for (const control of [null, 'Rotación', 'Inclinación', 'Basculación']) {

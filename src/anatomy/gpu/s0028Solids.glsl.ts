@@ -12,6 +12,8 @@ import {
   S0028_LUMBAR_BODY_RADIUS_MM,
   S0028_PREPERITONEAL_MM,
   S0028_DIAPHRAGM_DEEP_MM,
+  S0028_DISC,
+  S0028_DISC_FATS,
   S0028_EPICARDIAL_MM,
   S0028_SUBCUTANEOUS_REACH_MM,
   s0028FatPages,
@@ -22,11 +24,14 @@ import { s0028FieldMaskPages } from '../people/s0028/fieldMask';
 import { S0028_ABDOMINAL_FIELDS, S0028_THORACIC_FIELDS } from '../people/s0028/fieldMaskFields';
 import { S0028_FIELD_MASK as FM } from '../s0028FieldMaskData';
 import { S0028_RENAL_INTERIOR as R } from '../s0028RenalInteriorData';
+import { TISSUE_GLSL_NAME } from '../tissues';
 import { RIGID_BASE } from './anatomy.glsl';
 
 /** Campos P3 de cada atlas, en el orden de los índices GLSL: los doce dueños abdominales y los tres vasos fuente (P5). */
 const ABDOMINAL = S0028_ABDOMINAL_FIELDS;
 const THORACIC = S0028_THORACIC_FIELDS;
+/** Las constantes del disco (mm), escritas para GLSL. */
+const DISC = Object.fromEntries(Object.entries(S0028_DISC).map(([k, v]) => [k, v.toFixed(2)])) as Record<keyof typeof S0028_DISC, string>;
 const vec = (v: readonly number[]) => `vec3(${v.map((n) => n.toFixed(15)).join(',')})`;
 const table = (prefix: string, names: readonly string[]) =>
   (['originMm', 'dimensions', 'offset'] as const)
@@ -76,14 +81,14 @@ float s28PT(vec3 p,int k){return s28P(uThoracicAtlas,p,S28T_LO[k],S28T_DIM[k],S2
 // La lámina se mide en el lado positivo del campo torácico. Cubre todo su espesor y un vóxel de margen para la normal.
 float diaDist(vec3 p,int k){return s28P(uThoracicAtlas,p,S28T_LO[k],S28T_DIM[k],S28T_OFF[k],${ABDOMINAL.length}+k,DIAPHRAGM_MM+1.5);}
 // Diafragma de esta persona (decisión 348): lámina bajo la base de su pulmón y, lejos de la piel, por delante de él (375).
-// Lo que el diafragma envuelve: el pulmón o el corazón, el que quede más cerca (decisión 380). El nombre va antes de «p» en orden
+// El órgano torácico más cercano, pulmón o corazón: da la normal de la lámina (380). El nombre va antes de «p» en orden
 // alfabético: la extensión de la ABI GLSL numera los símbolos nuevos por orden.
 float chestSd(vec3 p){return min(diaDist(p,2),diaDist(p,3));}
 // La regla de la lámina sobre el campo torácico k (2 pulmón, 3 corazón): mm a él o −1.
 float diaOf(vec3 m,int k){float d=diaDist(m,k);if(!(d>=0.0&&d<DIAPHRAGM_MM))return -1.0;
   return diaDist(m+vec3(0.0,0.0,3.0),k)<d-1.0||(-torsoDepth(m)>${S0028_DIAPHRAGM_DEEP_MM.toFixed(1)}&&diaDist(m+vec3(0.0,-3.0,0.0),k)<d-1.0)?d:-1.0;}
-// El pulmón primero y, donde no cumple, el corazón (par de s0028Diaphragm).
-float s28Dia(vec3 m){float d=diaOf(m,2);return d>=0.0?d:diaOf(m,3);}
+// Solo bajo el pulmón (par de s0028Diaphragm).
+float s28Dia(vec3 m){return diaOf(m,2);}
 // Etiqueta nearest (gemela de sourceLabel): floor(q + 0,5) es Math.round para q ≥ 0.
 float s28PLA(vec3 p,int k){return texelFetch(uAbdominalAtlas,ivec3(S28A_OFF[k]+floor((p-S28A_LO[k])/1.5+0.5)),0).g;}
 float s28PLT(vec3 p,int k){return texelFetch(uThoracicAtlas,ivec3(S28T_OFF[k]+floor((p-S28T_LO[k])/1.5+0.5)),0).g;}
@@ -318,7 +323,14 @@ Cls classifyWith(vec3 m,bool withCurtain){
   // Cortical ósea vista desde el tejido blando de al lado: costillas y, desde la decisión 368, también las vértebras torácicas y
   // lumbares (antes sin cara: tras la aorta su sombra se fundía con la luz y parecía una columna negra).
   float cort=min(b.x,b.y);
-  if(cort>=0.0&&cort<1.3&&cort<c.ifd&&c.tissue!=T_LUNG&&c.tissue!=T_FLUID&&c.tissue!=T_BLOOD){
+  if(cort<0.0||c.tissue==T_LUNG||c.tissue==T_FLUID||c.tissue==T_BLOOD)return c;
+  // El disco entre dos cuerpos: fibrocartílago, no grasa que deje pasar el haz (par de s0028DiscDepth).
+  if(cort<${DISC.reachMm}&&(${S0028_DISC_FATS.map((t) => `c.tissue==${TISSUE_GLSL_NAME[t]}`).join('||')})){
+    float back=m.y-(${DISC.y})+${DISC.backwardMm}*smoothstep(${DISC.low},${DISC.high},m.z);
+    float up=clamp((m.z-(${DISC.asideLow}))/(${DISC.asideHigh}-(${DISC.asideLow})),0.0,1.0),side=(m.x-${DISC.x}+${DISC.asideMm}*up)*(1.0+${DISC.slim}*up);
+    float disc=min(min(${DISC.radiusMm}-length(vec2(side,back)),${DISC.behindMm}-${DISC.narrow}*max(0.0,m.z-${DISC.narrowFrom})+back),m.z-(${DISC.floor}));
+    if(disc>0.0){c.tissue=T_CARTILAGE;c.bd=min(cort,disc);}}
+  if(cort<1.3&&cort<c.ifd){
     c.bd=min(c.bd,cort);c.iface=IF_RIB;c.ifd=cort;
     // El cuerpo lumbar refleja como un cilindro vertical de su radio: un arco continuo, no destellos sueltos.
     if(b.x<=b.y)thoracicFrame(m,c.tangent,c.kc);else{c.tangent=vec3(0.0,0.0,1.0);c.kc=${(1 / S0028_LUMBAR_BODY_RADIUS_MM).toFixed(5)};}}

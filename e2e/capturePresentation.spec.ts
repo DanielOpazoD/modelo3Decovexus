@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, budget, measurePw, frames } from './support';
 
 async function snapshot(page: Page) {
   return page.evaluate(() => {
@@ -100,6 +100,7 @@ test('captura congelada conserva alineación al invertir, desplazar baseline, re
       return window.__vexusTest!.placeGate(['pvTrunk']);
     }),
   ).toBe(true);
+  await frames(page);
   const cineTarget = await page.evaluate(() => {
     // Arranque/controles lentos: el reloj puede preceder la adquisición por varios segundos.
     window.__vexusTest!.advance(8);
@@ -126,7 +127,8 @@ test('captura congelada conserva alineación al invertir, desplazar baseline, re
       imageHeight: image.clientHeight,
     };
   });
-  expect(atFreeze.height).toBeGreaterThan(atFreeze.liveHeight);
+  // Congelar no cambia el reparto de la pantalla (decisión 534).
+  expect(atFreeze.height).toBe(atFreeze.liveHeight);
   expect(atFreeze.rasterHeight).toBe(Math.floor(atFreeze.height * atFreeze.dpr));
   expect(atFreeze.imageRatioErrorPx).toBeLessThanOrEqual(1);
   expect(atFreeze.overlayHeight).toBe(atFreeze.imageHeight);
@@ -159,9 +161,7 @@ test('captura congelada conserva alineación al invertir, desplazar baseline, re
       stroke();
     };
   });
-  await page.getByRole('tab', { name: 'Medir' }).click();
-  await page.getByRole('button', { name: 'Porta PF', exact: true }).click();
-  await page.getByRole('button', { name: 'Capturar' }).click();
+  await measurePw(page, 'portal');
   await expect(page.locator('.result')).toContainText(/Porta: \d+\.\d\/\d+\.\d cm\/s/);
   const initial = await snapshot(page);
   expect(initial.points.length).toBeGreaterThan(30);
