@@ -589,6 +589,18 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
     expect(m.status().textContent).toContain('punto 1/2');
   });
 
+  it('otro caso desarma el calibrador: no puede marcar sobre la franja vacía del paciente nuevo', () => {
+    const m = mountMeasure('severe-congestion');
+    m.store.subscribe((st) => m.tab.applyStore(st));
+    m.tab.arm('mmode', trigger(), false);
+    m.tab.addMPoint({ t: 0, r: 50 }, [0, 1]);
+    m.load('normal-adult');
+    expect(m.store.get().tool).toBe('none');
+    expect(m.tab.captureCard.hidden).toBe(true);
+    m.tab.addMPoint({ t: 0, r: 50 }, [0, 1]);
+    expect(m.tab.mMarks).toHaveLength(0);
+  });
+
   it('la cava recién medida se anuncia con su diámetro delante del grado; el grado siguiente, solo', () => {
     const m = mountMeasure('normal-adult');
     m.tab.setIvcCaliper(18);

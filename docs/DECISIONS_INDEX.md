@@ -497,7 +497,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [491](DECISIONS.md#L13178) | La lámina diafragmática de s0028 usa la trilineal del TAC en Metal | vigente |
 | [492](DECISIONS.md#L13185) | La captura PW se revisa junto al espectro | vigente |
 | [493](DECISIONS.md#L13192) | Los calibradores PW permiten medir pausas venosas en el riñón | vigente |
-| [494](DECISIONS.md#L13199) | El modo M separa mejor las paredes y acerca la medición a la franja | vigente |
+| [494](DECISIONS.md#L13199) | El modo M separa mejor las paredes y acerca la medición a la franja | el botón «Congelar y medir VCI», retirado por la 534 |
 | [495](DECISIONS.md#L13206) | La segunda toma renal del ensayo PW integra la IQ entre cuadros | vigente |
 | [496](DECISIONS.md#L13213) | El destello de Color sigue el origen radial del convexo | vigente |
 | [497](DECISIONS.md#L13220) | La luz biliar conserva su baja retrodispersión en Color | vigente |
@@ -514,7 +514,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [508](DECISIONS.md#L13298) | La apertura recoge cada eco por su propio trayecto | vigente |
 | [509](DECISIONS.md#L13306) | La cava desemboca en la aurícula derecha del mismo latido | vigente |
 | [510](DECISIONS.md#L13314) | Un torso continuo en el navegador de s0028 | vigente |
-| [511](DECISIONS.md#L13322) | Más altura para el ECG y el espectro | vigente |
+| [511](DECISIONS.md#L13322) | Más altura para el ECG y el espectro | los tamaños, cambiados por la 534 |
 | [512](DECISIONS.md#L13330) | La banda venosa adquirida permite medir el RVSI | vigente |
 | [513](DECISIONS.md#L13338) | Pasar de localizar con Color a medir con B y PW | superada por 534 |
 | [514](DECISIONS.md#L13346) | El RVSI muestra los latidos que entraron en la medida | vigente |
@@ -535,6 +535,6 @@ Generado por `npm run docs:index` — no editar a mano.
 | [529](DECISIONS.md#L13466) | La cava dilatada no invade la porta y el eje corto mide lo que dice la fisiología | vigente |
 | [530](DECISIONS.md#L13478) | Las suprahepáticas media y derecha siguen en el plano de su ventana | vigente |
 | [531](DECISIONS.md#L13488) | Discos de fibrocartílago entre los cuerpos vertebrales | vigente |
-| [532](DECISIONS.md#L13498) | El corazón se ve como corazón y no como una diana | vigente |
-| [533](DECISIONS.md#L13507) | El lóbulo izquierdo del hígado es una cuña lisa bajo una cúpula | vigente |
-| [534](DECISIONS.md#L13517) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |
+| [532](DECISIONS.md#L13499) | El corazón se ve como corazón y no como una diana | vigente |
+| [533](DECISIONS.md#L13508) | El lóbulo izquierdo del hígado es una cuña lisa bajo una cúpula | vigente |
+| [534](DECISIONS.md#L13518) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |

@@ -327,7 +327,7 @@ Cls classifyWith(vec3 m,bool withCurtain){
   // El disco entre dos cuerpos: fibrocartílago, no grasa que deje pasar el haz (par de s0028DiscDepth).
   if(cort<${DISC.reachMm}&&(${S0028_DISC_FATS.map((t) => `c.tissue==${TISSUE_GLSL_NAME[t]}`).join('||')})){
     float back=m.y-(${DISC.y})+${DISC.backwardMm}*smoothstep(${DISC.low},${DISC.high},m.z);
-    float side=m.x-${DISC.x}+${DISC.asideMm}*clamp((m.z-(${DISC.asideLow}))/(${DISC.asideHigh}-(${DISC.asideLow})),0.0,1.0);
+    float up=clamp((m.z-(${DISC.asideLow}))/(${DISC.asideHigh}-(${DISC.asideLow})),0.0,1.0),side=(m.x-${DISC.x}+${DISC.asideMm}*up)*(1.0+${DISC.slim}*up);
     float disc=min(min(${DISC.radiusMm}-length(vec2(side,back)),${DISC.behindMm}-${DISC.narrow}*max(0.0,m.z-${DISC.narrowFrom})+back),m.z-(${DISC.floor}));
     if(disc>0.0){c.tissue=T_CARTILAGE;c.bd=min(cort,disc);}}
   if(cort<1.3&&cort<c.ifd){

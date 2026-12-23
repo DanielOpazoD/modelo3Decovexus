@@ -24,10 +24,10 @@ const BODIES = [
   [-40, 8.3, -60.3],
   [-20, 6.7, -61.6],
   [4, 4.7, -61.8],
-  [28, 3, -61.2],
-  [52, 1.6, -60.3],
-  [72, 1.1, -57.4],
-  [92, 1, -54],
+  [28, 1.7, -61.2],
+  [52, -1.2, -60.3],
+  [72, -2.8, -57.4],
+  [92, -3.5, -54],
 ] as const;
 /** Centro (x) y dorso (y) de la columna a la altura z, también en un disco: entre los dos cuerpos medidos más próximos. */
 const spine = (z: number) => {
@@ -66,6 +66,15 @@ it('los discos unen los cuerpos y dejan libre el canal medular (decisión 531)',
   expect(discs).toBeGreaterThan(40);
   expect(canal).toBeGreaterThan(300);
   expect(filled).toEqual([]);
+  // Al lado de un cuerpo no hay disco: la columna de los discos lo sigue y se estrecha con él, y solo asoma un borde.
+  for (const z of [28, 50, 70, 90]) {
+    const { x, dorsum } = spine(z);
+    for (const side of [-1, 1]) {
+      const beside = Array.from({ length: 100 }, (_, i): Vec3 => [x + side * i * 0.25, dorsum + 12, z]);
+      const mm = beside.filter((p) => tissue(p) === Tissue.Cartilage).length * 0.25;
+      expect(mm, `cartílago junto al cuerpo en z ${z}, lado ${side}`).toBeLessThan(3);
+    }
+  }
   // Bajo L5-S1 no hay cuerpos que unir: la grasa presacra sigue siendo grasa.
   const presacral = Array.from({ length: 41 * 41 }, (_, i): Vec3 => [(i % 41) - 7, Math.floor(i / 41) - 45, -240]);
   expect(presacral.filter((p) => tissue(p) === Tissue.Cartilage)).toEqual([]);

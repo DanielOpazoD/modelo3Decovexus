@@ -263,6 +263,8 @@ export class MeasureTab {
    * marcado sigue.
    */
   onSimulatorChanged(): void {
+    // Un calibrador armado marcaría sobre la franja vacía del paciente nuevo.
+    this.#ctx.store.set({ tool: 'none' });
     this.#history = [];
     this.#historyViews = [];
     this.#historyEl.innerHTML = '';

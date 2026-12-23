@@ -13196,7 +13196,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** Es una medida educativa adicional al grado. El código del editor se carga al abrir los calibradores. Los techos compartidos suben 18 KiB de JS y 1 KiB de CSS.
 **Verificación.** Coordenadas con base desplazada e inversión, marca falsa sobre flujo continuo, pausa observada, pérdida de puerta y flujo continuo de s0028 en navegador.
 
-## 494. El modo M separa mejor las paredes y acerca la medición a la franja
+## 494. El modo M separa mejor las paredes y acerca la medición a la franja [Estado: el botón «Congelar y medir VCI», retirado por la 534]
 
 **Contexto.** A 87° en s0028, el eco crudo nace en la pared de la cava. El halo intraluminal aparece en la respuesta axial y persiste con una sola mirada.
 **Decisión.** Al usar M, acortar el pulso del convexo que comparte con su imagen guía. Adoptar σ fundamental de 0,23 mm y derivar la armónica por su ancho de banda. [EXTRAPOLACIÓN PROPIA]
@@ -13319,7 +13319,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** La extensión visual de s0028 empieza por encima del área de apoyo del navegador. El contacto acústico y los hitos mantienen el campo compartido.
 **Verificación.** Vista de inicio y órbita pareadas en Metal, contraste con los cortes axiales del TAC y pruebas de registro y contacto.
 
-## 511. Más altura para el ECG y el espectro
+## 511. Más altura para el ECG y el espectro [Estado: los tamaños, cambiados por la 534]
 
 **Contexto.** El ECG ocupaba 40 px y el espectro compacto llegaba a 72 px, lo que comprimía las ondas de baja velocidad.
 **Opciones.** Abrir siempre el espectro grande quitaba espacio para poner la puerta.
@@ -13488,10 +13488,11 @@ vena; `vesselOverlap`, cruces con la porta en los ocho casos. Umbrales de `s0028
 ## 531. Discos de fibrocartílago entre los cuerpos vertebrales
 
 **Contexto.** El TAC no rotula los discos y la grasa que ocupaba su sitio dejaba pasar el haz: franjas claras entre vértebras, un peine.
-**Decisión.** A menos de 7 mm del hueso, dentro de una columna de 17 mm de radio que sigue los cuerpos medidos, la grasa es
-cartílago (`s0028DiscDepth` y su par GLSL). Acaba en su dorso, con el canal medular libre, y bajo L5-S1. [ESTIMADO]
+**Decisión.** A menos de 7 mm del hueso, dentro de una columna de 18 mm de radio que sigue los cuerpos medidos y se
+estrecha con ellos en el tórax, la grasa es cartílago (`s0028DiscDepth` y su par GLSL). Acaba en su dorso, con el canal medular
+libre, y bajo L5-S1. [ESTIMADO]
 **Consecuencias.** Tras la columna la sombra es casi continua: quedan rendijas finas donde el haz pasa entre hueso y disco. En la esplenorrenal, el haz libre
-de barreras baja de 0,610 a 0,588 porque termina en la columna, detrás del riñón: el umbral de esa ventana pasa de 0,60 a 0,58.
+de barreras baja de 0,610 a 0,587 porque termina en la columna, detrás del riñón: el umbral de esa ventana pasa de 0,60 a 0,58.
 **Verificación.** Láminas renal, hepatorrenal, esplenorrenal y aórtica; `s0028SpineLiver` exige disco entre cuerpos, canal libre y la
 pared de la aorta intacta, con sus mutantes.
 

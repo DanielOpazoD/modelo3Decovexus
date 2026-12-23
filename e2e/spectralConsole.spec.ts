@@ -22,19 +22,20 @@ async function acquired(page: Page) {
 test('una toma sin flujo dice por qué sin encoger la imagen', async ({ page }) => {
   budget(90_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
-  await page.locator('#settings-toggle').click();
-  await expect(page.locator('#settings')).toBeHidden();
-  await pickWindow(page, 'portalSubcostal');
-  await windowAcquired(page, 'portalSubcostal');
+  // El riñón con Ajustes abierto es donde menos sitio queda para el aviso, y el suyo es el más largo.
+  await expect(page.locator('#settings')).toBeVisible();
+  await pickWindow(page, 'renal');
+  await windowAcquired(page, 'renal');
   await page.locator('#measure').click();
   await expect(page.locator('#pw-placement')).toBeVisible();
-  // Parénquima hepático, sin vasos: el aviso más largo de los habituales.
+  // Parénquima hepático, sin vasos.
   await page.evaluate(() => window.__vexusTest!.placeGateAt(-0.3, 60));
   const sector = page.locator('#sector-wrap');
   const height = (await sector.boundingBox())!.height;
   await acquired(page);
   await page.locator('#measure').click();
   await expect(page.locator('#pw-review-status')).toContainText('no medible: no hay flujo en la puerta');
+  await expect(page.locator('#pw-review-status')).toHaveAttribute('title', /no hay flujo en la puerta .* pida apnea/);
   expect((await sector.boundingBox())!.height).toBe(height);
   expect(errors).toEqual([]);
 });

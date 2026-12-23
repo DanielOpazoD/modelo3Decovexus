@@ -235,8 +235,9 @@ export class SpectralConsole {
     this.#review.hidden = !this.#saved || !this.measurements.awaitingReview;
     this.#manual.hidden = st.frozen ? !(this.#draft?.beats.length || this.#span) : true;
     this.#manual.ariaExpanded = String(!!this.#editor?.visible);
-    const message = [this.#message, this.#editorFailure].filter(Boolean).join(' · ');
+    const message = [this.#editorFailure, this.#message].filter(Boolean).join(' · ');
     syncText(this.#status, message);
+    if (this.#status.title !== message) this.#status.title = message;
     this.#status.hidden = !message;
     this.#rvsiDetail.hidden = !this.#rvsi || !st.frozen;
     const expanded = st.frozen && this.#rvsiOpen;

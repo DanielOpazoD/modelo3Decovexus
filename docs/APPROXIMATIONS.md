@@ -675,7 +675,7 @@ se mueven, y la rama posterior derecha solo en su unión. Una persona real oblig
 
 ### s0028: discos intervertebrales estimados (531)
 
-El TAC no los rotula. Son cartílago donde había grasa a menos de 7 mm de las vértebras, dentro de una columna de 17 mm de radio que
+El TAC no los rotula. Son cartílago donde había grasa a menos de 7 mm de las vértebras, dentro de una columna de 18 mm de radio (14 en el tórax) que
 sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No tienen núcleo ni anillo.
 
 ### s0028: cavidades cardíacas (356 y 532)

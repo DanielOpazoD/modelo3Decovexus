@@ -740,10 +740,25 @@ button.secondary {
 #pw-progress {
   font-variant-numeric: tabular-nums;
 }
+/* La base corta deja que el texto se parta en dos líneas antes que mandar los botones a otra fila. */
+#pw-placement,
 #pw-review-status {
-  flex: 1000 1 160px;
+  flex: 1000 1 96px;
   min-width: 0;
+  max-width: max-content;
+}
+#pw-review-status {
   font-weight: 600;
+}
+/* Dos líneas caben en la fila: un aviso más largo haría crecer la consola y encoger la imagen. Entero, en su `title`. En pantallas
+   estrechas la imagen tiene altura propia y el aviso se lee completo. */
+@media (min-width: 1001px) {
+  #pw-review-status:not([hidden]) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
 }
 #pw-review-status[data-rejected] {
   color: #ffd29a;

@@ -454,7 +454,8 @@ export function createSolidsQueries(assets: PersonAssets) {
     const k = S0028_DISC;
     if (boneMm >= k.reachMm || !S0028_DISC_FATS.includes(tissue)) return 0;
     const back = y - k.y + k.backwardMm * smoothstep(k.low, k.high, z),
-      side = x - k.x + k.asideMm * clamp((z - k.asideLow) / (k.asideHigh - k.asideLow), 0, 1);
+      up = clamp((z - k.asideLow) / (k.asideHigh - k.asideLow), 0, 1),
+      side = (x - k.x + k.asideMm * up) * (1 + k.slim * up);
     return Math.min(k.radiusMm - Math.hypot(side, back), k.behindMm - k.narrow * Math.max(0, z - k.narrowFrom) + back, z - k.floor);
   }
 

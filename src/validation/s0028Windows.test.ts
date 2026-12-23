@@ -71,7 +71,7 @@ it('cada ventana de s0028 muestra su hito: dentro del sector, sin hueso ni pulm�
     // Fracción de la profundidad libre de barreras: las que miran hacia la cava ven el pulmón al fondo.
     // La esplenorrenal entra entre costillas con el receso pulmonar por encima del bazo (decisión 408).
     // Detrás de su riñón, los discos cierran los huecos por los que el haz seguía entre vértebras (531): sin ellos da 0,610 y con
-    // ellos 0,588, con el riñón igual de visible (`seen`, `centred`).
+    // ellos 0,587, con el riñón igual de visible (`seen`, `centred`).
     const least = id === 'splenorenal' ? 0.58 : ['intercostal', 'subcostal', 'subxiphoid'].includes(id) ? 0.6 : 0.75;
     expect(q.clear, tag).toBeGreaterThanOrEqual(least);
   }
