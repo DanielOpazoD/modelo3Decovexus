@@ -171,7 +171,7 @@ export class SpectralConsole {
     if (typeof observed === 'string') return;
     const { quality } = observed.observation;
     if (unconfirmedVessel(quality)) {
-      this.#liveMessage = ['Revisa la puerta y la señal', false];
+      this.#liveMessage = [s.apnea ? 'Revisa la puerta y la señal' : 'Pide apnea y revisa la puerta', false];
       return;
     }
     const { issue } = quality;
@@ -184,7 +184,7 @@ export class SpectralConsole {
           : '';
     // Respirando, el vaso entra y sale de la puerta: la apnea va antes que recolocarla
     const hint =
-      lost && s.breathing
+      lost && !s.apnea
         ? 'Pide apnea · '
         : lost || (issue === 'aliasing' ? 'Revisa la escala PW · ' : issue === 'wall-filter' ? 'Revisa el filtro de pared · ' : '');
     this.#liveMessage = [hint + usableBeatsText(quality), true];
@@ -221,7 +221,7 @@ export class SpectralConsole {
       live?.[0] ??
         (!this.#target.value
           ? 'La cava se mide en 2D o en M. Para el PW, elige otro paso del examen.'
-          : (s.breathing ? 'Pide apnea y centra la puerta ' : 'Centra la puerta ') +
+          : (s.apnea ? 'Centra la puerta ' : 'Pide apnea y centra la puerta ') +
             (this.#target.value === 'renal' ? 'sobre el par arteria-vena.' : 'en el vaso.')),
     );
     if (!pw.enabled && this.#expand.ariaPressed === 'true') this.#expand.ariaPressed = 'false';

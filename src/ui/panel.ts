@@ -198,7 +198,7 @@ export class ControlPanel implements PanelContext {
     if (s.patient.respiratoryPattern === pattern) return;
     s.patient.respiratoryPattern = pattern;
     s.beginAcquisitionEpoch();
-    this.#measure.dropMarks();
+    this.#measure.onRespiration();
     this.store.set({ tool: 'none', frozen: false });
     // Actualiza rótulos y espectro en el mismo evento, sin esperar otro cuadro GPU.
     this.sync();

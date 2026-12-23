@@ -99,3 +99,21 @@ it('al cambiar de caso con respiración activa devuelve la fuente compartida a s
       }
   }
 });
+
+it('los casos comparten los pesos respiratorios de una malla fuente: se calculan una sola vez', () => {
+  installAnatomyBundle(S0028_BUNDLE);
+  const scene = new AnatomyScene(NORMAL_ADULT);
+  const cache = new WeakMap<object, Float32Array>();
+  const counts = [0, 0].map(() => {
+    // solo el hígado: la vesícula se genera en cada caso, con otra malla
+    const organs = buildOrgans(scene, { indexed: s0028Surfaces });
+    for (const child of [...organs.children]) if (child.name === 'gallbladder') organs.remove(child);
+    let asked = 0;
+    const breathing = bindRespiratoryMotion([organs], () => (asked++, 1), cache);
+    breathing.apply(8);
+    breathing.release();
+    return asked;
+  });
+  expect(counts[0]).toBeGreaterThan(0);
+  expect(counts[1]).toBe(0);
+});

@@ -274,9 +274,9 @@ export class Simulator {
     this.syncProbeContact();
   }
 
-  /** El paciente respira; en apnea, espiratoria o inspiratoria, no. */
-  get breathing(): boolean {
-    return !this.patient.respiratoryPattern.startsWith('apnea');
+  /** Apnea al final de la espiración, la del botón «Apnea»; en la inspiratoria es falso, aunque tampoco respire. */
+  get apnea(): boolean {
+    return this.patient.respiratoryPattern === 'apnea-expiratory';
   }
 
   /** Cambia el régimen de adquisición, conservando paciente, dinámica y reloj. */

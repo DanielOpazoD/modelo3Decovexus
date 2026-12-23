@@ -1,14 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import {
-  bootWithoutErrors,
-  budget,
-  framesRendered,
-  holdBreath,
-  windowAcquired,
-  withinFrames,
-  withinSimSeconds,
-  pickWindow,
-} from './support';
+import { bootWithoutErrors, budget, framesRendered, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 /** Native keyboard activation avoids waiting two rendered GPU frames to prove pointer stability.
  * Visibility and enabled state remain required; this is not force-clicking a hidden control.
@@ -155,6 +146,18 @@ for (const reference of [false, true]) {
     ).toMatchObject({ cycling: false, phase: 0, volume: 0 });
     expect(errors).toEqual([]);
   });
+}
+
+/** Pide apnea en la barra y espera a adquirir la anatomía quieta. */
+async function holdBreath(page: Page): Promise<void> {
+  await activate(page.locator('#apnea'));
+  await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
+  await withinFrames(page, 3, 'anatomía adquirida en apnea', () =>
+    page.evaluate(() => {
+      const resp = window.__vexusTest!.sim().renderer.displayedAnatomy?.sample.resp;
+      return (resp && !resp.cycling && resp.volume === 0) || `volumen ${resp?.volume}`;
+    }),
+  );
 }
 
 test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado', async ({ page }) => {

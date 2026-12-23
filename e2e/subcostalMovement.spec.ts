@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../src/ui/cutMapWorker';
-import { bootWithoutErrors, budget, windowAcquired, withinFrames, pickWindow, holdBreath } from './support';
+import { bootWithoutErrors, budget, windowAcquired, withinFrames, pickWindow } from './support';
 
 interface WorkerWitness {
   init?: CutMapInit;
@@ -86,8 +86,7 @@ for (const [id, target] of [
 ] as const)
   test(`subcostal ${target} has a transhepatic near field and continuously acquired frames`, async ({ page }, info) => {
     budget(180000);
-    const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
-    await holdBreath(page);
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
     await pickWindow(page, id);
     await windowAcquired(page, id);
     const report = await page.evaluate((target) => {

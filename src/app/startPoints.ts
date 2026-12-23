@@ -193,7 +193,7 @@ export const START_POINTS: readonly StartPoint[] = [
     yaw: 0.123,
     rock: -0.219,
     tilt: 0.275,
-    hint: 'Bazo y riñón izquierdo en coronal desde la línea axilar posterior izquierda, entre costillas. Compara el bazo con la corteza renal y busca la interfase esplenorrenal. La inspiración profunda puede bajar el riñón.',
+    hint: 'Bazo y riñón izquierdo en coronal desde la línea axilar posterior izquierda, entre costillas. Compara el bazo con la corteza renal y busca la interfase esplenorrenal. La inspiración baja el riñón.',
   },
   {
     // Decisión 411: sagital paramediano izquierdo en el epigastrio, por debajo de la subxifoidea; búsqueda sobre la anatomía fija de s0028.
@@ -205,7 +205,7 @@ export const START_POINTS: readonly StartPoint[] = [
     yaw: -0.016,
     rock: 0.098,
     tilt: 0.084,
-    hint: 'Aorta abdominal en eje largo sobre las vértebras. Busca el tronco celíaco y, debajo, la mesentérica superior que corre paralela por delante, con la vena renal izquierda entre las dos.',
+    hint: 'Aorta abdominal en eje largo sobre las vértebras. Busca el tronco celíaco y, debajo, la mesentérica superior, paralela por delante, con la vena renal izquierda entre ambas.',
   },
 ];
 

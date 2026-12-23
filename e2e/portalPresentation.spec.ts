@@ -11,7 +11,7 @@ for (const reference of [false, true, 'atlas'] as const)
       budget(360_000);
       const errors = await bootWithoutErrors(
         page,
-        `?e2e=app&abdomen=${reference === 'atlas' ? 'atlas' : 'legacy'}${reference === true ? '&reference=1' : ''}`,
+        `?e2e=app&apnea&abdomen=${reference === 'atlas' ? 'atlas' : 'legacy'}${reference === true ? '&reference=1' : ''}`,
       );
       if (severe) await page.selectOption('#case-select', 'severe-congestion');
       await pickWindow(page, 'portal');

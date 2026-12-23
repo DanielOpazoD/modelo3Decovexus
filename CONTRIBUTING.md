@@ -111,8 +111,9 @@ e2e`; CI lo ejecuta en paralelo con `check`, en los fragmentos definidos en `ci.
   con SwiftShader un cuadro tarda de décimas a varios segundos según el corredor. Los plazos en
   milisegundos son el del arranque (`BOOT_MS`, dominado por la compilación) y el de cada prueba
   (`budget`: arranques + trabajo medido en el corredor, con margen), que solo detectan un cuelgue.
-- `?e2e=1` arranca con la pose por defecto y en fundamental (la física calibrada de las pruebas);
-  `?e2e=app`, como el usuario (subxifoidea, armónica y composición), también con los ganchos.
+- `?e2e=1` arranca con la pose por defecto, en fundamental y en apnea (la física calibrada de las pruebas);
+  `?e2e=app`, como el usuario (subxifoidea, armónica, composición y el paciente respirando), también con los ganchos.
+  Si lo que se mide depende de la fase respiratoria (posición de órganos, color, Doppler), `?e2e=app&apnea`.
 - Los umbrales de una aserción se justifican en un comentario (qué observable, de dónde sale).
 
 ## Evolución de pruebas

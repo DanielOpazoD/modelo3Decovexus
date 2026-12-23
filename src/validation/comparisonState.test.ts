@@ -78,6 +78,19 @@ describe('comparaciones visuales con estado y reloj reproducibles', () => {
     }
     expect(results[0]).toEqual(results[1]);
   });
+  it('exige la apnea desde el arranque: lo respirado antes de congelar cambiaría la muestra', () => {
+    const f = fixture();
+    f.sim.patient.respiratoryPattern = 'quiet';
+    expect(() => comparisonState({ phase: 'prepare', targetSeconds: 5 })).toThrow('&apnea');
+  });
+  it('la maniobra pedida empieza al acabar de preparar', () => {
+    const f = fixture();
+    f.step.mockImplementation(() => {
+      expect(f.sim.patient.respiratoryPattern).toBe('apnea-expiratory');
+      f.clock.advance();
+    });
+    expect(comparisonState({ phase: 'prepare', targetSeconds: 5, respiration: 'apnea-inspiratory' }).respiration).toBe('apnea-inspiratory');
+  });
   it('registra la misma historia con diferentes contadores previos sin modificar el reloj ni el contador privado', () => {
     const results = [2, 21].map((serial) => {
       const f = fixture(4, serial);

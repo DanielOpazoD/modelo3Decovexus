@@ -131,13 +131,15 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
 
     // Preview revisable: aún no sustituye el adulto por defecto sin validar todas las ventanas.
     // Con `?e2e=1`, la referencia física de las pruebas: pose por defecto, fundamental, sin filtro de moteado y en apnea. Con
-    // `?e2e=app`, la e2e carga sus ganchos y arranca como el usuario: así prueba también la configuración que se ve.
-    const e2eMode = new URLSearchParams(location.search).get('e2e');
+    // `?e2e=app`, la e2e carga sus ganchos y arranca como el usuario: así prueba también la configuración que se ve. `&apnea`
+    // arranca además en apnea: las comparaciones de imagen parten del mismo estado en cada ejecución y en cada versión.
+    const query = new URLSearchParams(location.search);
+    const e2eMode = query.get('e2e');
     const asUser = e2eMode === null || e2eMode === 'app';
     let session: SimulationSession;
     try {
       markStartup('simulation:begin');
-      session = new SimulationSession(glCanvas, CASE_IDS[0], person, !asUser);
+      session = new SimulationSession(glCanvas, CASE_IDS[0], person, !asUser || query.has('apnea'));
       markStartup('simulation:ready');
     } catch (e) {
       fatal(errorMessage(e));
@@ -507,8 +509,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const freezeBtn = $<HTMLButtonElement>('freeze');
     freezeBtn.addEventListener('click', () => store.set({ frozen: !store.get().frozen }));
     const apneaBtn = $<HTMLButtonElement>('apnea');
-    apneaBtn.addEventListener('click', () => panel.setRespiration(sim().breathing ? 'apnea-expiratory' : 'quiet'));
-    panel.track({ sync: () => setPressed(apneaBtn, !sim().breathing) });
+    apneaBtn.addEventListener('click', () => panel.setRespiration(sim().apnea ? 'quiet' : 'apnea-expiratory'));
+    panel.track({ sync: () => setPressed(apneaBtn, sim().apnea) });
     const audioBtn = $<HTMLButtonElement>('audio-toggle');
     audioBtn.addEventListener('click', () => void toggleAudio());
     async function toggleAudio(): Promise<void> {

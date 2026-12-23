@@ -41,7 +41,8 @@ export async function withWindowSession<T>(url: string, run: (session: WindowSes
       if (message.type() === 'error') errors.push(`console: ${message.text()}`);
     });
     try {
-      await page.goto(url);
+      // Todas las ventanas al final de la espiración, la fase de las láminas ya guardadas
+      await page.goto(url + (url.includes('?') ? '&' : '?') + 'apnea');
     } catch (cause) {
       throw new UsageError(`No se pudo abrir ${url}: ¿está el servidor en marcha (npm run dev)? ${String(cause)}`, { cause });
     }
@@ -54,8 +55,6 @@ export async function withWindowSession<T>(url: string, run: (session: WindowSes
         { cause },
       );
     }
-    // Todas las ventanas en la misma fase: al final de la espiración, la de las láminas ya guardadas.
-    await pressRespiration(page, 'Apnea espiratoria');
     const scene = await page.evaluate(() => {
       const gl = document.createElement('canvas').getContext('webgl2');
       const info = gl?.getExtension('WEBGL_debug_renderer_info');

@@ -92,7 +92,8 @@ test('ventana ausente: aviso de adquisición, bucle estable y recuperación sin 
   await page.evaluate(() => {
     const sim = window.__vexusTest!.sim();
     sim.patient.respiratoryPattern = 'quiet';
-    while (sim.physiology.clock.t < 8 - 1e-9) sim.physiology.step();
+    // final de la inspiración (14/min): el hígado baja 10 mm y la suprahepática sale de la ventana estándar entre 9,8 y 10,8 s
+    while (sim.physiology.clock.t < 10.3 - 1e-9) sim.physiology.step();
   });
   const open = page.getByRole('button', { name: 'Abrir comparación venosa' });
   await open.click({ force: true });
@@ -105,7 +106,7 @@ test('ventana ausente: aviso de adquisición, bucle estable y recuperación sin 
     const times = await dialog
       .locator('.venous-spectrum')
       .evaluateAll((els) => els.slice(1).map((e) => Number((e as HTMLElement).dataset.lastTime)));
-    return times.every((t) => t >= 7.85) || 'reconstruyendo las ventanas disponibles';
+    return times.every((t) => t >= 10.15) || 'reconstruyendo las ventanas disponibles';
   });
   for (const index of [1, 2]) await expect(dialog.locator('.venous-sampling').nth(index)).toContainText('FFT 128');
   const available = () =>

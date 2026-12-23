@@ -5,7 +5,6 @@ import {
   checkAfterEach,
   clockRuns,
   expectLoggedErrors,
-  holdBreath,
   windowAcquired,
   withinSimSeconds,
   pickWindow,
@@ -22,8 +21,7 @@ async function acquired(page: Page) {
 
 test('una toma sin flujo dice por qué sin encoger la imagen', async ({ page }) => {
   budget(90_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
-  await holdBreath(page);
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
   // El riñón con Ajustes abierto es donde menos sitio queda para el aviso, y el suyo es el más largo.
   await expect(page.locator('#settings')).toBeVisible();
   await pickWindow(page, 'renal');
@@ -44,8 +42,7 @@ test('una toma sin flujo dice por qué sin encoger la imagen', async ({ page }) 
 
 test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alumno', async ({ page }, info) => {
   budget(120_000, 2);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
-  await holdBreath(page);
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno');
   await pickWindow(page, 'portalSubcostal');
   await windowAcquired(page, 'portalSubcostal');
   await page.locator('#torso-toggle').click();
@@ -225,8 +222,7 @@ test.describe('PW en pantalla táctil', () => {
 
   test('la calidad avisa de una puerta en tejido y se recupera al apuntar a la porta', async ({ page }) => {
     budget(120_000);
-    const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
-    await holdBreath(page);
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno');
     await pickWindow(page, 'portalSubcostal', 'tap');
     await windowAcquired(page, 'portalSubcostal');
     await page.locator('#mode-color').tap();
@@ -348,7 +344,7 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   await page.evaluate(() => window.__vexusTest!.advance(5));
   await acquired(page);
   await page.locator('#measure').click();
-  await expect(tools.locator('#pw-review-status')).toHaveText(/La muestra no es adecuada\. Recoloca la puerta y repite/);
+  await expect(tools.locator('#pw-review-status')).toHaveText(/La muestra no es adecuada\. En apnea, recoloca la puerta y repite/);
   await expect(tools.locator('#pw-review-status')).toContainText('4 de 4 latidos adquiridos');
   await expect(tools.getByRole('button', { name: 'Guardar', exact: true })).toBeHidden();
   await expect(tools.getByRole('button', { name: 'Repetir toma', exact: true })).toBeFocused();

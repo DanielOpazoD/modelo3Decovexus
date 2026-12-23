@@ -1,12 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, holdBreath } from './support';
+import { bootWithoutErrors, budget, checkAfterEach } from './support';
 import { Interface } from '../src/anatomy/interfaces';
 import { Tissue } from '../src/anatomy/tissues';
 checkAfterEach();
 test('techo registrado y vecinos mantienen tejidos, interfaces y normales CPU/GPU', async ({ page }, info) => {
   budget(180_000);
-  await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
-  await holdBreath(page);
+  await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=atlas');
   const points = await page.evaluate(() => {
     const sim = window.__vexusTest!.sim(),
       cal = sim.anatomy.caliberFor(sim.sample),

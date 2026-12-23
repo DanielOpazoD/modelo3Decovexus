@@ -25,7 +25,7 @@ export function comparisonState(args: {
   view?: StartPoint['id'];
   frames?: number;
   historyStartFrame?: number;
-  /** Maniobra que se fija al preparar; por omisión, el final de la espiración, con el que arrancaban las versiones base. */
+  /** Maniobra que empieza al acabar de preparar; la página arranca en apnea espiratoria (`&apnea`), como las versiones base. */
   respiration?: RespiratoryPattern;
 }) {
   const hooks = window.__vexusTest!;
@@ -39,7 +39,7 @@ export function comparisonState(args: {
     button.click();
   }
   if (!sim.frozen) throw new Error('Could not freeze comparison');
-  if (args.phase === 'prepare') sim.patient.respiratoryPattern = args.respiration ?? 'apnea-expiratory';
+  if (!sim.patient.respiratoryPattern.startsWith('apnea')) throw new Error('Comparison must start in apnea: open the page with &apnea');
   const start = args.historyStartFrame;
   if (start !== undefined && (args.phase !== 'capture' || !Number.isSafeInteger(start) || start < 2 || start + frames > 4096))
     throw new RangeError('Comparison receiver phase is outside the reproducible frame domain');
@@ -88,6 +88,7 @@ export function comparisonState(args: {
     if (!sim.frozen) button.click();
   }
   if (!sim.frozen) throw new Error('Comparison did not stay frozen');
+  if (args.respiration) sim.patient.respiratoryPattern = args.respiration;
   if (Math.abs(sim.sample.t - args.targetSeconds) > 1e-9) throw new Error('Rendering changed comparison time');
   if (args.phase === 'capture') sim.renderer.cineSeal();
   const frame = args.phase === 'capture' && sim.renderer.cineCount ? sim.renderer.cineFrame(sim.renderer.cineCount - 1) : null;

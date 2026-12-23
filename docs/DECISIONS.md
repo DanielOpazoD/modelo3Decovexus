@@ -2850,7 +2850,7 @@ la S de la grave se queda en −8 cm/s), sin la entrada de volumen en la red (la
 lazo»), con la onda leída en vivo y no congelada por latido, con la rigidez de la PAD y no del llenado (en la unitaria y
 en el motor), con el límite inferior calculado con la PEEP del caso y con la holgura sobre el total neto.
 
-## 80. Cine y modo M: los cuadros adquiridos antes de la conversión de barrido y la franja M en la GPU
+## 80. Cine y modo M: los cuadros adquiridos antes de la conversión de barrido y la franja M en la GPU [Estado: el calibre 2D ya no manda sobre el modo M, superado por la 535]
 
 **Contexto.** El dueño (médico, 26-09-2026): «adelante con todas tus propuestas», que el simulador se comporte como un
 ecógrafo en dos funciones que faltaban. «Congelar» solo detenía la imagen: no se podía volver a los cuadros anteriores
@@ -13530,9 +13530,9 @@ la 528. El torso pierde los nombres de las ventanas, «cabeza» y «pies» (supe
 
 **Contexto.** Petición del responsable: parece más real respirando que quieto (95). Respirando, el adulto sano y la FA no dieron ninguna toma
 PW válida en 16 intentos por caso; en apnea, 12. El mando estaba en Ajustes y cambiarlo archivaba lo medido (273).
-**Decisión.** Todos los casos arrancan, cambian y se reinician respirando. «Apnea», junto a «Congelar», sostiene el final de la espiración; el
-espectro la pide mientras respira. Ajustes conserva las cuatro maniobras y pierde su botón de activar.
-**Consecuencias.** Otra respiración vacía el espectro y la franja M y descongela, pero conserva lo medido: la cava se mide respirando y el Doppler
-en apnea, en un mismo grado. Intervenir sigue archivando. `?e2e=1` conserva la apnea, su referencia física; `?e2e=app` respira.
-**Verificación.** `respirationUi.test` con sesión y consola reales; `respiration.spec` recorre arranque, apnea y grado. 59–60 fps respirando en 2D,
-Color y PW (M5 Max).
+**Decisión.** Los casos arrancan, cambian y se reinician respirando. «Apnea», junto a «Congelar», sostiene el final de la espiración. Otra
+respiración vacía el espectro y la franja M y descongela, pero conserva lo medido: la cava respirando y el Doppler en apnea, en un mismo grado.
+**Consecuencias.** Manda el mayor diámetro de la cava, en imagen o en modo M (80): medida en inspiración bajaría el grado. El de la apnea
+inspiratoria se retira al salir, salvo con presión positiva, que ahí la llena. `?e2e=1` y `?e2e=app&apnea` arrancan en apnea; `?e2e=app` respira.
+**Verificación.** `respirationUi.test` y `respiration.spec` recorren arranque, apnea y grado. 59–60 fps respirando (M5 Max); el 3D calcula los
+pesos respiratorios una vez: cambiar de caso bloquea 1,5 veces lo que en apnea, no 2,5.

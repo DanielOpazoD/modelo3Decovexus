@@ -63,7 +63,7 @@ test('renal and hepatorenal sweeps retain acquisition geometry with two views an
   try {
     for (const p of pages) {
       await observe(p);
-      errors.push(await bootWithoutErrors(p, '?e2e=app&abdomen=s0028'));
+      errors.push(await bootWithoutErrors(p, '?e2e=app&apnea&abdomen=s0028'));
       // A fence in the ultrasound context cannot drain the separate 3D context.
       // Its first draw follows the independent 3D startup. Observe the production fence.
       await expect

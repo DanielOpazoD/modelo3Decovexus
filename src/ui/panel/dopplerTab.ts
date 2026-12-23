@@ -57,7 +57,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   const color = element('div');
   p.appendChild(color);
   const c = ctx.section(color, 'Doppler color', {
-    info: 'Mueve la caja arrastrando o con Tab y flechas. En tríplex sigue a la puerta PW. Si el color cambia de rojo a azul, sube la escala para comprobar si hay aliasing. La profundidad y el tríplex limitan la escala. El filtro atenúa el flujo lento. El ángulo de la sonda influye en el color.',
+    info: 'Mueve la caja arrastrando o con Tab y flechas; en tríplex sigue a la puerta PW. Si el color pasa de rojo a azul, sube la escala para descartar aliasing. El filtro atenúa el flujo lento. El ángulo de la sonda influye en el color.',
   });
   ctx.track(
     slider(c, {
@@ -123,7 +123,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   const pw = element('div');
   p.appendChild(pw);
   const w = ctx.section(pw, 'Doppler pulsado', {
-    info: 'Coloca la puerta arrastrando o con Tab y flechas. La línea de base desplaza el trazado. La autoescala renal encuadra arteria y vena juntas. El RVSI mide las pausas de la vena.',
+    info: 'Coloca la puerta arrastrando o con Tab y flechas. La autoescala renal encuadra arteria y vena juntas. El RVSI mide las pausas de la vena.',
   });
   const targetField = element('label');
   targetField.className = 'field';

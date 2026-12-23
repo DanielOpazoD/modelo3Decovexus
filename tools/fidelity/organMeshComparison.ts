@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
-import { openSettings, pressRespiration } from './windowSession';
+import { openSettings } from './windowSession';
 
 const root = process.cwd(),
   sha = process.env.BASE_SHA;
@@ -67,13 +67,11 @@ try {
       });
       for (const reference of references) {
         const profile = reference ? 'reference' : 'legacy';
-        await page.goto(`http://127.0.0.1:${port}/?e2e=app&abdomen=legacy&docente=1${reference ? '&reference=1' : ''}`);
+        await page.goto(`http://127.0.0.1:${port}/?e2e=app&apnea&abdomen=legacy&docente=1${reference ? '&reference=1' : ''}`);
         await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) >= 2, undefined, { timeout: 180_000 });
         await page.locator('#nav3d canvas').waitFor({ state: 'visible', timeout: 180_000 });
         if ((await page.evaluate(() => !!window.__vexusTest!.sim().scene.torso.profile)) !== reference)
           throw new Error('El perfil corporal cargado no coincide con el solicitado');
-        await pressRespiration(page, 'Apnea espiratoria');
-        await page.waitForFunction(() => window.__vexusTest!.sim().sample.resp.volume === 0);
         await page.locator('#freeze').evaluate((button: HTMLButtonElement) => button.click());
         await openSettings(page);
         await page.locator('#debug-toggle').check();

@@ -1,4 +1,3 @@
-import { shownCaseLabel } from '../../app/blindMode';
 import type { RespiratoryPattern } from '../../physiology/patientState';
 import { PROBE_LIFT_LIMITS } from '../../probe/probe';
 import { note, slider } from '../controls';
@@ -15,7 +14,7 @@ import { buildProbePositionCopy } from './probePosition';
 export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement {
   const s = ctx.sim;
   const m = ctx.section(p, 'Modo M', {
-    info: 'Arrastra la línea M sobre la imagen, haz clic donde la quieras o, con la imagen enfocada (Tab), muévela con ← →: cada cuadro copia esa línea, con los grises de la imagen, a la franja de abajo. Para la colapsabilidad de la VCI, pulsa Medir.',
+    info: 'Arrastra la línea M, haz clic donde la quieras o, con la imagen enfocada (Tab), usa ← →. Para la colapsabilidad de la VCI, pulsa Medir.',
   });
   sweepRow(ctx, m);
 
@@ -82,16 +81,8 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
 
 /** Las cuatro maniobras; la apnea espiratoria, la del Doppler, se pide también en la barra. */
 export function buildRespirationControls(ctx: PanelContext, p: HTMLElement): void {
-  const s = ctx.sim;
   const resp = ctx.section(p, 'Respiración', {
-    info: 'La cava se mide respirando; el Doppler, en apnea espiratoria (también en la barra). El corazón, el flujo y el reloj continúan.',
-  });
-  const info = note(resp);
-  ctx.track({
-    sync: () => {
-      const { patient, breathing } = s();
-      info.textContent = `${shownCaseLabel(patient.id, ctx.store.get().debug)} · FC ${patient.heartRateBpm} lpm · ${breathing ? `resp ${patient.respiratoryRateMin}/min` : 'en apnea'}`;
-    },
+    info: 'La cava se mide respirando; el Doppler, en apnea espiratoria, también en la barra.',
   });
   ctx
     .segmented<RespiratoryPattern>(
@@ -102,7 +93,7 @@ export function buildRespirationControls(ctx: PanelContext, p: HTMLElement): voi
         ['apnea-expiratory', 'Apnea espiratoria'],
         ['apnea-inspiratory', 'Apnea inspiratoria'],
       ],
-      () => s().patient.respiratoryPattern,
+      () => ctx.sim().patient.respiratoryPattern,
       (v) => ctx.setRespiration(v),
     )
     .classList.add('grid2');

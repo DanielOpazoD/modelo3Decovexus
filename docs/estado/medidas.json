@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-23",
- "main": "f34d084d",
+ "main": "39fad4a1",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 285750
+   "actual": 285612
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -161,7 +161,7 @@
    "unit": "B",
    "decision": 505,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 21431
+   "actual": 21532
   },
   {
    "what": "`index.js`",
@@ -185,7 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 32922
+   "actual": 33032
   },
   {
    "what": "`personAssets.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 21020
+   "actual": 21086
   },
   {
    "what": "`query.js`",
@@ -233,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5229
+   "actual": 5239
   },
   {
    "what": "`retroperitoneum.js`",
@@ -297,7 +297,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 12186
+   "actual": 12159
   },
   {
    "what": "`structureIdentity.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 48015
+   "actual": 48017
   },
   {
    "what": "`testHooks.js`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1096842
+   "actual": 1096865
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1179271
+   "actual": 1179294
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -659,7 +659,7 @@
   "vitestFiles": 375,
   "slowFiles": 40,
   "e2eSpecs": 95,
-  "e2eTestCalls": 170,
+  "e2eTestCalls": 171,
   "e2eShards": 12,
   "pythonContracts": 20
  }
