@@ -11,7 +11,9 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { HALF, toHalf } from '../../src/anatomy/halfFloat';
 import { S0028_BUNDLE as B } from '../../src/anatomy/people/s0028/descriptor';
@@ -26,16 +28,20 @@ const DOME_DROP_MM = 28;
 const TAIL_FREE_MM = 6;
 const TAIL_SLOPE = 0.35;
 const TAIL_MAX_MM = 18;
-/** Tramo de x (mm) en que la cúpula se apaga hacia la punta del lóbulo. */
-const DOME_LEFT_MM = [10, 45] as const;
+/** Tramos de x (mm) en que la cúpula crece desde el lóbulo derecho y se apaga hacia la punta del izquierdo. */
+const DOME_RIGHT_MM = [-80, -30] as const;
+const DOME_LEFT_MM = [-15, 45] as const;
 /** Eje de la cava retrohepática (x, y) y distancias a él entre las que aparece la cuña: detrás queda el lóbulo caudado. */
 const CAVA = [-10, -8] as const;
-const CAUDATE_MM = [25, 65] as const;
+const CAUDATE_MM = [38, 70] as const;
 /** Radio de la unión con el borde del TAC y holgura para no tocarlo donde no hay recorte. */
 const BLEND_MM = 6;
 const CLEAR_MM = 2.5;
-/** Fuera de cada zona, el techo y el suelo se apartan esto del borde: el alisado no lima el resto del hígado. */
-const APART_MM = 60;
+/**
+ * Donde la rebaja vale menos de una décima, el techo y el suelo se apartan del borde: el alisado no lima el resto del hígado. Con
+ * más, apartarlos dejaría un escalón entre la zona recortada y la entera.
+ */
+const apart = (weight: number) => 60 * (1 - smoothstep(0, 0.1, weight));
 /** Semiancho (vóxeles) del alisado de techo, suelo y cara anterior. */
 const BLUR = 8;
 
@@ -93,8 +99,10 @@ for (let i = 0; i < NX; i++) {
   const x = field.originMm[0] + i * mm;
   // Hacia el extremo izquierdo el lóbulo adelgaza y la rama portal lateral corre pegada a sus dos caras: la cúpula se apaga antes de
   // él, para no partirlo, y no hay cuña. La cuña tampoco llega a la fosa vesicular.
-  const dome = smoothstep(-75, -45, x) * (1 - smoothstep(DOME_LEFT_MM[0], DOME_LEFT_MM[1], x)),
-    lateral = smoothstep(-38, -18, x) * (1 - smoothstep(20, 40, x));
+  const domeAt = (x: number) => smoothstep(...DOME_RIGHT_MM, x) * (1 - smoothstep(...DOME_LEFT_MM, x));
+  const dome = domeAt(x),
+    domeSlope = (domeAt(x + mm) - domeAt(x - mm)) / (2 * mm),
+    lateral = smoothstep(-38, -18, x) * (1 - smoothstep(5, 27, x));
   const domed = DOME_DROP_MM * dome;
   for (let j = 0; j < NY; j++) {
     const c = j * NX + i,
@@ -104,9 +112,9 @@ for (let i = 0; i < NX; i++) {
       wedge = lateral * smoothstep(CAUDATE_MM[0], CAUDATE_MM[1], Math.hypot(x - CAVA[0], y - CAVA[1]));
     if (Number.isNaN(top[c]) || Number.isNaN(back)) continue;
     const u = Math.min(1.3, Math.max(0, 1 - back / DOME_BACK_MM));
-    const ceiling = top[c] - domed * u * u + CLEAR_MM + APART_MM * (1 - dome),
-      ground = bottom[c] + wedge * Math.min(TAIL_MAX_MM, TAIL_SLOPE * Math.max(0, back - TAIL_FREE_MM)) - CLEAR_MM - APART_MM * (1 - wedge);
-    const ceilingCos = 1 / Math.hypot(1, (2 * domed * u) / DOME_BACK_MM),
+    const ceiling = top[c] - domed * u * u + CLEAR_MM + apart(dome),
+      ground = bottom[c] + wedge * Math.min(TAIL_MAX_MM, TAIL_SLOPE * Math.max(0, back - TAIL_FREE_MM)) - CLEAR_MM - apart(wedge);
+    const ceilingCos = 1 / Math.hypot(1, (2 * domed * u) / DOME_BACK_MM, DOME_DROP_MM * domeSlope * u * u),
       groundCos = 1 / Math.hypot(1, TAIL_SLOPE);
     for (let k = 0; k < NZ; k++) {
       const d = HALF[words[at(i, j, k)]],
@@ -121,14 +129,15 @@ for (let i = 0; i < NX; i++) {
     }
   }
 }
-// El zlib del sistema (el de Python) comprime estos campos mejor que el de Node: es el que fija el tamaño del recurso.
-const packed = new Uint8Array(
-  execFileSync(
-    'python3',
-    ['-c', 'import gzip,sys;sys.stdout.buffer.write(gzip.compress(sys.stdin.buffer.read(),compresslevel=9,mtime=0))'],
-    { input: raw, maxBuffer: 1 << 28 },
-  ),
-);
+// El zlib del sistema (el de Python) comprime estos campos mejor que el de Node: es el que fija el tamaño del recurso. Los bytes van
+// por archivo: con decenas de megas por la entrada estándar, los dos procesos pueden quedarse esperándose.
+const dir = mkdtempSync(join(tmpdir(), 'liver-lobe-')),
+  [plain, zipped] = [join(dir, 'raw'), join(dir, 'gz')];
+writeFileSync(plain, raw);
+const GZIP = 'import gzip,sys;a,b=sys.argv[1:];open(b,"wb").write(gzip.compress(open(a,"rb").read(),compresslevel=9,mtime=0))';
+execFileSync('python3', ['-c', GZIP, plain, zipped], { timeout: 60_000 });
+const packed = new Uint8Array(readFileSync(zipped));
+rmSync(dir, { recursive: true });
 console.log(`${((removed * mm ** 3) / 1000).toFixed(1)} ml menos de hígado`);
 console.log(`gzipBytes ${packed.byteLength}\n  sha256Gzip ${sha(packed)}\n  sha256Raw ${sha(raw)}`);
 if (process.argv.includes('--write')) writeFileSync(PATH, packed);

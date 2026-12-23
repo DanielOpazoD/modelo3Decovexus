@@ -25,7 +25,11 @@ const capacity = { rawBytes: raw.length, gzipBytes: compressed.length, sha256Gzi
 if (m.capacity.sha256 !== capacity.sha256Raw || m.capacity.sha256Gzip !== capacity.sha256Gzip)
   throw new Error('Capacidad distinta del manifiesto');
 // La carta P2 y su bloque derivado no cambian: mismos descriptores y mismos bytes en su sitio.
-if (JSON.stringify(m.wallP2Offline) !== JSON.stringify(B.wall) || JSON.stringify(m.wallP2Derived) !== JSON.stringify(B.wallDerived))
+const p2: Record<string, unknown> = m.wallP2Offline;
+if (
+  Object.entries(B.wall).some(([key, v]) => JSON.stringify(p2[key]) !== JSON.stringify(v)) ||
+  JSON.stringify(m.wallP2Derived) !== JSON.stringify(B.wallDerived)
+)
   throw new Error('Descriptores P2 distintos');
 const wall0 = 4096,
   derivedEnd = B.wallDerived.offsetBytes + B.wallDerived.bytes;

@@ -88,15 +88,15 @@ Medido en el candidato basado en main `f34d084d` el 2026-12-23 con `tools/docs/e
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  21.086.340 |  3.913.660 | 318      |
-| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.984.944 | 10.525.058 | 317      |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  21.116.664 |  3.883.336 | 318      |
+| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   9.002.385 | 10.507.617 | 317      |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | 317      |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | 317      |
-| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.984.944 |     64.017 | 317      |
+| `abdominal-direct.gzip.bin`                         |   9.048.961 |   9.002.385 |     46.576 | 317      |
 | `annotation-capacity.gzip.bin`                      |     856.999 |     329.489 |    527.510 | 320      |
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | 321      |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | 317      |
-| `surfaces.gzip.bin`                                 |   9.672.026 |   5.579.326 |  4.092.700 | 318      |
+| `surfaces.gzip.bin`                                 |   9.672.026 |   5.592.209 |  4.079.817 | 318      |
 | `thoracic-direct.gzip.bin`                          |   5.287.620 |   5.287.620 |          0 | 317      |
 
 <!-- fin de presupuestos s0028 -->

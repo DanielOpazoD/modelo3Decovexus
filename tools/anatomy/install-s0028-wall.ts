@@ -146,11 +146,15 @@ let pins = readFileSync(descriptorPath, 'utf8');
 for (const key of ['gzipBytes', 'sha256Gzip', 'sha256Raw'] as const)
   pins = pins.replace(String(B.abdominal[key]), String(abdominal[key])).replace(String(B.skin[key]), String(skin[key]));
 writeFileSync(descriptorPath, pins);
+// Al navegador va lo que lee `wall.ts`; el resto está en el manifiesto y las huellas de la piel, en `descriptor.ts`. `code` se
+// conserva: sus palabras («inner», «outer») reservan nombres de GLSL y, sin él, cambiarían los programas de la otra persona.
+const { pitchZMm, originZMm } = m.skin;
+const wall = Object.fromEntries(Object.entries(descriptor).filter(([key]) => !['unknown', 'surfaceGeometry'].includes(key)));
 writeFileSync(
   'src/anatomy/s0028WallData.ts',
   '/** Generado por tools/anatomy/install-s0028-wall.ts. Candidato reemplazable; revisión pendiente. */\n' +
     'export const S0028_WALL_PACKAGE = ' +
-    JSON.stringify({ capacity, manifest: manifestPin, descriptor: m.wallP2Offline, derived, skin: m.skin }, null, 2) +
+    JSON.stringify({ capacity, manifest: manifestPin, descriptor: wall, derived, skin: { pitchZMm, originZMm } }, null, 2) +
     ' as const;\n',
 );
 copyFileSync(resolve(folder, 'candidate-manifest.bin'), 'src/anatomy/s0028/candidate-manifest.bin');
@@ -158,7 +162,7 @@ copyFileSync(resolve(folder, 'annotation-capacity.gzip.bin'), 'src/anatomy/s0028
 copyFileSync(resolve(folder, abdomenFile), resolve(base, abdomenFile));
 copyFileSync(resolve(folder, skinFile), resolve(base, skinFile));
 // Las mallas de órganos conservan sus archivos. El perfil 3D de piel lee el paquete instalado.
-const bundle = { ...B, abdominal, skin, capacity, manifest: manifestPin, wall: descriptor, wallDerived: derived };
+const bundle = { ...B, abdominal, skin, capacity, manifest: manifestPin, wall, wallDerived: derived };
 const path = 'src/anatomy/s0028SurfaceData.ts';
 writeFileSync(
   path,

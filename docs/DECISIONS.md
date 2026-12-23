@@ -154,7 +154,7 @@ re eco hepático; (4) las A-lines tras gas se multiplican por T_gas^k y la cola 
 a 16 y 24 cm: hígado uniforme hasta 15 cm, gas como sombra con cola tenue, nieve gris oscura al
 fondo.
 
-## 22. Marco anatómico levógiro: espejo en el navegador 3D y rótulos de orientación
+## 22. Marco anatómico levógiro: espejo en el navegador 3D y rótulos de orientación [Estado: los rótulos «cabeza» y «pies», superados por la 534]
 
 `anatomy/scene.ts` usa x = izquierda del paciente, y anterior, z craneal, que es un marco
 LEVÓGIRO; three.js es dextrógiro, así que el avatar se veía en espejo (hígado bajo las costillas
@@ -11846,7 +11846,7 @@ paquete de s0028 sube 16 KiB (a 1.132.544 B): es la única persona con trabajo n
 dice que todo eso sea grasa.
 **Verificación.** `s0028SolidsClassify` y `s0028SolidsMotion` (lo admiten solo con su rótulo), láminas de las ocho ventanas.
 
-## 365. Las suprahepáticas de s0028 se abren hacia la cava
+## 365. Las suprahepáticas de s0028 se abren hacia la cava [Estado: el calibre, acotado por la 530]
 
 **Contexto.** En las ventanas subcostal e intercostal las suprahepáticas parecían palos: finas y de calibre casi constante.
 Medido en su TAC, la derecha llegaba a 7,2 mm a medio trayecto y se estrechaba a 5,6 antes de la cava; la media, a 4,8.
@@ -12115,7 +12115,7 @@ estira igual. El izquierdo no cambia.
 Atlas +165 KB (techo autoimpuesto declarado). El centro no se mueve: las relaciones del TAC se siguen cumpliendo.
 **Verificación.** `s0028Windows` (largo, ancho, interior, sin conflictos), Metal 3 de 3, lista de relaciones, láminas.
 
-## 388. En la intercostal de s0028 ninguna costilla cae sobre la suprahepática
+## 388. En la intercostal de s0028 ninguna costilla cae sobre la suprahepática [Estado: superada por 530]
 
 **Contexto.** Revisión de las ocho ventanas del 14-11-2026: con la pose de la decisión 383 la costilla central dejaba su sombra
 sobre el tramo alto de la vena hepática derecha (21 % de su luz en el plano), que parecía prolongarla hasta la cava. Es donde
@@ -12958,7 +12958,7 @@ Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de r
 **Consecuencias.** PSF, penumbra y refracción comparten el perfil. TS y GLSL buscan hasta 43 líneas para cubrir el cono de 41 más su margen. La prueba espectral compara a igual recepción.
 **Verificación.** A 120–140 mm la mediana de PSF B pasa de 3,37 a 3,04 mm, con Hann a 2,93 mm. Barrido pareado y bucle real de s0028 en Metal.
 
-## 464. La cava de s0028 recupera su perfil entre los sitios de medida
+## 464. La cava de s0028 recupera su perfil entre los sitios de medida [Estado: el tramo del hilio, ampliado por la 529]
 
 **Contexto.** Al respirar en la subxifoidea, el tramo de radio fijo se ve como una banda de paredes paralelas. En los cines reales se reconocen estrechamientos locales y una transición hacia las confluencias.
 **Opciones.** Recuperar el TAC completo falsea el calibre docente en dos sitios. Se conserva su perfil entre esas zonas y se compara en movimiento.
@@ -13238,7 +13238,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** La línea de base, la corrección angular PW y la escala de velocidad pertenecen a la presentación del espectro. El salto temporal usa el eje visible del ECG.
 **Verificación.** En modo alumno, cambiar la puerta y la línea M, retroceder y volver al final. Comprobar los trazos de ambas guías, los rótulos, la ausencia de guías antes de activar cada modo y la selección del cuadro desde el ECG.
 
-## 500. Caso y Ventana tienen su propia fila en pantallas estrechas
+## 500. Caso y Ventana tienen su propia fila en pantallas estrechas [Estado: el menú Ventana, retirado por la 534; la fila de Caso sigue vigente]
 
 **Contexto.** A 390 px, la cuadrícula asignaba la misma fila a los dos selectores. Ventana tapaba Caso, aunque ambos podían recibir foco por teclado.
 **Decisión.** Con hasta 600 px de ancho, la cuadrícula asigna en orden una fila de ancho completo a cada selector, con 44 px de altura táctil. La marca y el indicador de pausa comparten la primera fila.
@@ -13335,7 +13335,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** RVSI indeterminado sin cobertura, separación o resolución suficientes. Los techos JS pasan a 1.091.584 B en default y 1.173.248 B en s0028. [Definición de RVSI](https://pmc.ncbi.nlm.nih.gov/articles/PMC6898799/).
 **Verificación.** Toma excéntrica a ±21 y apoyo oblicuo a ±60 cm/s con ambos filtros. Pausa trans-R, pérdida de puerta, aliasing, FA y arteria más intensa con y sin banda venosa.
 
-## 513. Pasar de localizar con Color a medir con B y PW
+## 513. Pasar de localizar con Color a medir con B y PW [Estado: superada por 534]
 
 **Contexto.** En la ventana renal de s0028 el cuadro sigue a la sonda a 2,64 Hz en tríplex aunque el bucle ronde 60 fps.
 **Opciones.** Mantener siempre Color o dejar elegir el dúplex sin salir de la consola de captura.
@@ -13455,7 +13455,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** La PRF de Color cabe entre los pulsos de PW. Se conservan la geometría, la ganancia y el filtro de pared. Un pico que supera Nyquist aún produce aliasing.
 **Verificación.** [Mismo cuadro y puerta](fidelity/evidence/s0028-par-interlobar-color-pw.webp), abanico de ida y vuelta de 1,5° en apnea espiratoria. Ambos sentidos visibles sobre la sangre de cada vaso en 6 → 18 de 25 cuadros hepatorrenales normales, 10 → 18 graves y 16 → 21 en el plano renal normal. Fuera del par, la puerta en tejido dio cero latidos utilizables.
 
-## 528. El espectro se amplía al congelar aunque la GPU esté ocupada
+## 528. El espectro se amplía al congelar aunque la GPU esté ocupada [Estado: corregida por la 534]
 
 **Contexto.** La toma portal congelada ya mostraba el resultado mientras la curva seguía en una franja de 79 px. El cambio de tamaño esperaba al cuadro de la GPU.
 **Opciones.** El ECG, el espectro y su escala se pueden presentar en CPU con las muestras ya adquiridas.
@@ -13477,21 +13477,21 @@ da el valor de la GPU a 0,02 mm.
 
 ## 530. Las suprahepáticas media y derecha siguen en el plano de su ventana
 
-**Contexto.** En el TAC se desvían del plano entre 2 y 12 mm. La imagen las cortaba con todo su calibre: una punta roma, sin división.
-**Decisión.** `layVein` las tiende en el plano de su ventana (85 % de la desviación, nada a más de 30 mm ni en su confluencia). Las
-tributarias llegan con 2,9 mm de radio como mucho. Se reajusta la pose intercostal. [EXTRAPOLACIÓN PROPIA] La rama posterior derecha
+**Contexto.** En el TAC la media se aparta de él hasta 10 mm y la derecha hasta 25 en su punta: la imagen las cortaba romas, sin división.
+**Decisión.** `layVein` las tiende en el plano de su ventana (85 % de la desviación, nada a más de 30 mm ni en su confluencia). El
+calibre crece de la punta a la boca: 4 mm de radio en las principales y 2,9 en las tributarias. Se reajusta la pose intercostal. [EXTRAPOLACIÓN PROPIA] La rama posterior derecha
 solo se mueve en su unión: tendida entera atravesaba 4 mm la rama portal posterior.
-**Consecuencias.** Se ve la vena hasta su división. La costilla tapa ahora su punta y el arranque de sus ramas: 19 % de la luz, antes nada.
-**Verificación.** Luz a la vista en la intercostal de 383 a 557 mm²; láminas. `s0028Vessels` busca cada testigo del TAC donde lo lleva su
+**Consecuencias.** Se ve la vena hasta su división. La costilla tapa ahora su punta y el arranque de sus ramas: 18 % de la luz, antes nada.
+**Verificación.** Luz a la vista en la intercostal de 383 a 549 mm²; láminas. `s0028Vessels` busca cada testigo del TAC donde lo lleva su
 vena; `vesselOverlap`, cruces con la porta en los ocho casos. Umbrales de `s0028Windows`: sombra de 3 a 20 %, luz de 300 a 530 mm².
 
 ## 531. Discos de fibrocartílago entre los cuerpos vertebrales
 
 **Contexto.** El TAC no rotula los discos y la grasa que ocupaba su sitio dejaba pasar el haz: franjas claras entre vértebras, un peine.
-**Decisión.** A menos de 7 mm del hueso, dentro de una columna de 17 mm de radio que sigue el frente y la desviación de los cuerpos, la
-grasa es cartílago (`s0028DiscDepth` y su par GLSL). Acaba en el dorso de los cuerpos: el canal medular queda libre. [ESTIMADO]
+**Decisión.** A menos de 7 mm del hueso, dentro de una columna de 17 mm de radio que sigue los cuerpos medidos, la grasa es
+cartílago (`s0028DiscDepth` y su par GLSL). Acaba en su dorso, con el canal medular libre, y bajo L5-S1. [ESTIMADO]
 **Consecuencias.** Tras la columna la sombra es casi continua: quedan rendijas finas donde el haz pasa entre hueso y disco. En la esplenorrenal, el haz libre
-de barreras baja de 0,61 a 0,598 porque termina en la columna: el umbral de esa ventana pasa de 0,60 a 0,59.
+de barreras baja de 0,610 a 0,588 porque termina en la columna, detrás del riñón: el umbral de esa ventana pasa de 0,60 a 0,58.
 **Verificación.** Láminas renal, hepatorrenal, esplenorrenal y aórtica; `s0028SpineLiver` exige disco entre cuerpos, canal libre y la
 pared de la aorta intacta, con sus mutantes.
 
@@ -13508,11 +13508,11 @@ límites; `s0028WallRuntime` exige que no haya diafragma junto al corazón lejos
 
 **Contexto.** En la subxifoidea el hígado parecía una caja: techo plano, esquinas y un escalón heredados de los cortes del TAC.
 **Opciones.** Alisar todo el órgano limaba hasta 15 mm el lóbulo derecho, que se ve bien.
-**Decisión.** `tools/anatomy/s0028-liver-lobe.ts` redondea el techo y afila el borde inferior solo a la izquierda de x = −75 mm, con una
-transición de 30 mm. Conserva el caudado, apoyado en la cava, y la punta del lóbulo. La grasa preperitoneal estimada llega a 33 mm.
-**Consecuencias.** El hígado pierde 52,3 ml y ahí deja de seguir a su TAC (361): toca menos grasa rotulada y la línea de la cápsula sobre
-ella se recalibra en `s0028Capsule` (375 puntos sobre grasa visceral; antes, más de 500).
-**Verificación.** Lámina subxifoidea; `s0028SpineLiver` exige una sola pieza y el hígado delante de la cava; `s0028Precomputed`, la malla.
+**Decisión.** `tools/anatomy/s0028-liver-lobe.ts` redondea el techo y afila el borde inferior solo a la izquierda de x = −80 mm. La
+cúpula crece en 50 mm y se apaga en 60, sin escalón. Conserva el caudado, apoyado en la cava, y la punta del lóbulo. La grasa preperitoneal estimada llega a 33 mm.
+**Consecuencias.** El hígado pierde 59,6 ml (51 menos que su TAC) y ahí deja de seguir a su TAC (361): toca menos grasa rotulada y la línea de la cápsula sobre
+ella se recalibra en `s0028Capsule` (382 puntos sobre grasa visceral; antes, más de 500).
+**Verificación.** Lámina subxifoidea; `s0028SpineLiver` exige una sola pieza, un techo sin escalones y el hígado delante de la cava; `s0028Precomputed`, la malla.
 
 ## 534. El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge
 

@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from 'vitest';
 import { S0028_DISC as DISC } from '../anatomy/people/s0028/solidsData';
 import { S0028_TRUNKS } from '../anatomy/s0028TrunksData';
 import { Tissue } from '../anatomy/tissues';
-import { smoothstep, type Vec3 } from '../core/vec3';
+import type { Vec3 } from '../core/vec3';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { s0028SourceValue } from './support/legacyPerson/s0028Source';
 import { type AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
@@ -13,27 +13,50 @@ beforeAll(() => {
 }, 60_000);
 const tissue = (p: Vec3) => scene.classify(p, BASELINE_CALIBER).tissue;
 const bone = (p: Vec3) => Math.min(s0028SourceValue(p, 'lumbarSacralBone').d, s0028SourceValue(p, 'thoracicBone').d);
-/** Centro (x) y frente (y) de los cuerpos vertebrales a la altura z, según el disco que los une. */
+/** Cuerpos vertebrales medidos en el hueso del TAC, en su plano medio: altura, x del centro y dorso (y, mm). */
+const BODIES = [
+  [-204, 13, -34.5],
+  [-168, 13, -33],
+  [-136, 12.7, -37.8],
+  [-100, 11.8, -47],
+  [-68, 10.2, -54.3],
+  [-40, 8.3, -60.3],
+  [-20, 6.7, -61.6],
+  [4, 4.7, -61.8],
+  [28, 3, -61.2],
+  [52, 1.6, -60.3],
+  [72, 1.1, -57.4],
+  [92, 1, -54],
+] as const;
+/** Centro (x) y dorso (y) de la columna a la altura z, también en un disco: entre los dos cuerpos medidos más próximos. */
 const spine = (z: number) => {
-  const up = smoothstep(DISC.low, DISC.high, z);
-  return { x: DISC.x - DISC.asideMm * up * up, front: DISC.y + DISC.radiusMm - DISC.backwardMm * up };
+  const i = Math.max(
+      1,
+      Math.min(
+        BODIES.length - 1,
+        BODIES.findIndex((b) => b[0] >= z),
+      ),
+    ),
+    [a, b] = [BODIES[i - 1], BODIES[i]],
+    t = (z - a[0]) / (b[0] - a[0]);
+  return { x: a[1] + t * (b[1] - a[1]), dorsum: a[2] + t * (b[2] - a[2]) };
 };
 
 it('los discos unen los cuerpos y dejan libre el canal medular (decisión 531)', () => {
   let discs = 0,
     canal = 0;
   const filled: string[] = [];
-  for (let z = -210; z <= 60; z += 1) {
-    const { x, front } = spine(z);
+  for (let z = -204; z <= 92; z += 1) {
+    const { x, dorsum } = spine(z);
     // En el centro de la columna de los cuerpos no queda grasa por la que pase el haz.
-    const middle: Vec3 = [x, front - 12, z];
+    const middle: Vec3 = [x, dorsum + 12, z];
     if (bone(middle) > 0) {
       discs++;
       expect(tissue(middle), `hueco entre cuerpos en z ${z}`).toBe(Tissue.Cartilage);
     }
-    // Detrás de los cuerpos, a media altura de cualquiera de ellos o de un disco, no hay cartílago.
-    for (const behind of [29, 32, 35, 38]) {
-      const p: Vec3 = [x, front - behind, z];
+    // Detrás del dorso, a la altura de un cuerpo o de un disco, está el canal: sin cartílago.
+    for (const behind of [3, 6, 9, 12]) {
+      const p: Vec3 = [x, dorsum - behind, z];
       if (bone(p) <= 0) continue;
       canal++;
       if (tissue(p) === Tissue.Cartilage) filled.push(p.map((v) => v.toFixed(0)).join(','));
@@ -42,6 +65,9 @@ it('los discos unen los cuerpos y dejan libre el canal medular (decisión 531)',
   expect(discs).toBeGreaterThan(40);
   expect(canal).toBeGreaterThan(300);
   expect(filled).toEqual([]);
+  // Bajo L5-S1 no hay cuerpos que unir: la grasa presacra sigue siendo grasa.
+  const presacral = Array.from({ length: 41 * 41 }, (_, i): Vec3 => [(i % 41) - 7, Math.floor(i / 41) - 45, -240]);
+  expect(presacral.filter((p) => tissue(p) === Tissue.Cartilage)).toEqual([]);
 });
 
 it('la aorta conserva su pared junto a los discos (decisión 531)', () => {
@@ -68,6 +94,22 @@ it('el hígado idealizado es una sola pieza y su caudado sigue apoyado en la cav
     for (let j = 0; j < size[1]; j++)
       for (let i = 0; i < size[0]; i++)
         if (s0028SourceValue([origin[0] + i * STEP, origin[1] + j * STEP, origin[2] + k * STEP], 'liver').d < 0) cells[index(i, j, k)] = 1;
+  // Escalones del techo: columnas que cambian más de 6 mm en 6 mm de x. En el TAC, 25 a la izquierda y 134 a la derecha; apagar la
+  // cúpula de golpe hacia la punta del lóbulo dejaba 99 y 195.
+  const roof = (i: number, j: number) => {
+    let k = size[2] - 1;
+    while (k >= 0 && !cells[index(i, j, k)]) k--;
+    return k < 0 ? NaN : k * STEP;
+  };
+  const steps = (from: number, to: number) => {
+    let n = 0;
+    for (let j = 0; j < size[1]; j++)
+      for (let i = Math.ceil((from - origin[0]) / STEP); origin[0] + i * STEP < to; i++)
+        if (Math.abs(roof(i + 2, j) - roof(i - 2, j)) > 6) n++;
+    return n;
+  };
+  expect(steps(5, 42), 'escalones del lóbulo izquierdo').toBeLessThan(40);
+  expect(steps(-75, -30), 'escalones junto al lóbulo derecho').toBeLessThan(80);
   const pieces: number[] = [];
   for (let start = 0; start < cells.length; start++) {
     if (cells[start] !== 1) continue;

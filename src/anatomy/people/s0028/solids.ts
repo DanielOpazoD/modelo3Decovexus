@@ -1,4 +1,4 @@
-import { smoothstep, type Vec3 } from '../../../core/vec3';
+import { clamp, smoothstep, type Vec3 } from '../../../core/vec3';
 import { HALF } from '../../halfFloat';
 import { GALLBLADDER_WALL_MM, gallbladderPearSdf } from '../../organs/gallbladder';
 import type { PersonAssets } from '../../personAssets';
@@ -453,9 +453,9 @@ export function createSolidsQueries(assets: PersonAssets) {
   function s0028DiscDepth([x, y, z]: Vec3, boneMm: number, tissue: Tissue): number {
     const k = S0028_DISC;
     if (boneMm >= k.reachMm || !S0028_DISC_FATS.includes(tissue)) return 0;
-    const up = smoothstep(k.low, k.high, z),
-      back = y - k.y + k.backwardMm * up;
-    return Math.min(k.radiusMm - Math.hypot(x - k.x + k.asideMm * up * up, back), k.behindMm + back);
+    const back = y - k.y + k.backwardMm * smoothstep(k.low, k.high, z),
+      side = x - k.x + k.asideMm * clamp((z - k.asideLow) / (k.asideHigh - k.asideLow), 0, 1);
+    return Math.min(k.radiusMm - Math.hypot(side, back), k.behindMm - k.narrow * Math.max(0, z - k.narrowFrom) + back, z - k.floor);
   }
 
   if (assets.buffers.capacity) setS0028Solids(assets.buffers.capacity);

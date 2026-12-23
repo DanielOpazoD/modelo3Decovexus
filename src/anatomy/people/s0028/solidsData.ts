@@ -65,20 +65,26 @@ export const S0028_CAVOATRIAL_BLEND_MM = 4;
 /**
  * Discos entre los cuerpos vertebrales (decisión 531). El TAC no los rotula y quedaban como grasa, que deja pasar el haz entero:
  * detrás de cada uno salía una barra brillante y la columna parecía un peine. A menos de `reachMm` del hueso, la grasa que queda en
- * la columna de los cuerpos es fibrocartílago: un cilindro vertical que, de `low` a `high`, retrocede `backwardMm` y se desvía
- * `asideMm`, como la columna, y que acaba a `behindMm` de su eje, en el dorso de los cuerpos: el canal medular queda libre. Medido
- * en los cuerpos de T8 a L5 de su TAC. [ESTIMADO]
+ * la columna de los cuerpos es fibrocartílago: un cilindro que sigue a los cuerpos de T8 a L5 medidos en su TAC. De `low` a `high`
+ * retrocede `backwardMm`, se desvía `asideMm` y acaba a `behindMm` de su eje, en el dorso de los cuerpos: el canal medular queda
+ * libre. Desde `narrowFrom` los cuerpos torácicos son más cortos y el dorso avanza `narrow` mm por mm. Acaba en `floor`, bajo
+ * L5-S1: delante del sacro no hay discos. [ESTIMADO]
  */
 export const S0028_DISC = {
   reachMm: 7,
   radiusMm: 17,
   x: 13,
-  y: -21,
-  low: -210,
-  high: 80,
-  backwardMm: 45,
+  y: -23.5,
+  low: -200,
+  high: 0,
+  backwardMm: 28.5,
+  asideLow: -120,
+  asideHigh: 70,
   asideMm: 12,
-  behindMm: 10,
+  behindMm: 9.5,
+  narrowFrom: 40,
+  narrow: 0.14,
+  floor: -228,
 } as const;
 /** Lo que un disco sustituye: solo grasa. Las paredes de los vasos, el músculo y el diafragma que lo rozan se conservan. */
 export const S0028_DISC_FATS: readonly Tissue[] = [Tissue.Fat, Tissue.MesentericFat, Tissue.PerirenalFat, Tissue.RetroperitonealFat];

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { bootWithoutErrors, framesRendered, withinFrames } from './support';
+import { bootWithoutErrors, framesRendered, withinFrames, withinSimSeconds } from './support';
 
 /** Native keyboard activation avoids waiting two rendered GPU frames to prove pointer stability.
  * Visibility and enabled state remain required; this is not force-clicking a hidden control.
@@ -86,6 +86,9 @@ for (const reference of [false, true]) {
     await expect(page.locator('#mmode')).toBeVisible();
     await acquiredMFrame(page);
     // «Medir» congela la franja: espera a que tenga dos columnas (apagado hasta entonces).
+    await withinSimSeconds(page, 2, 'dos columnas en la franja M', () =>
+      page.evaluate(() => window.__vexusTest!.sim().renderer.mStrip.count >= 2 || 'franja vacía'),
+    );
     await expect(page.locator('#measure')).toBeEnabled();
     await activate(page.locator('#measure'));
     const box = (await page.locator('#mmode').boundingBox())!;

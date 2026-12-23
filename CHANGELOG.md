@@ -11,6 +11,8 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 - Anatomía. Al dilatarse, la cava ya no se funde con la porta en los casos de congestión, y en eje corto mide lo que dice la fisiología: el sano deja de pasar de 2 cm (529).
 
+- Bundle. El navegador ya no descarga los textos de procedencia de la pared y la piel de s0028, que siguen en su manifiesto. El techo no sube.
+
 - Doppler renal. El foco y el espesor del haz determinan el relleno de Color. Cuando la respiración desplaza la vena fuera de la puerta PW, la consola indica cómo recuperar la toma (525, 526).
 
 - Modo M. Un pulso axial más corto reduce el halo de las paredes. «Medir» abre los calibres en la franja (494).

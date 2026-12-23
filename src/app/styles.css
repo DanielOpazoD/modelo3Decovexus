@@ -741,7 +741,7 @@ button.secondary {
   font-variant-numeric: tabular-nums;
 }
 #pw-review-status {
-  flex: 1 1 160px;
+  flex: 1000 1 160px;
   min-width: 0;
   font-weight: 600;
 }

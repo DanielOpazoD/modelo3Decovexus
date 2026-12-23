@@ -186,7 +186,7 @@ hígado por marching cubes sobre el mismo SDF, grupo espejo por el marco levógi
 con `AnatomyQuery`, decisión 25), `src/ui/displays.ts` (overlay, ECG, espectrograma),
 `src/ui/panel.ts` (compone la consola; cada pestaña vive en `src/ui/panel/*` sobre la interfaz
 `PanelContext`, con secciones plegables; la pestaña Docente se carga con `import()` la primera vez que se activa el
-modo docente, así que el alumno no descarga su código), `src/ui/startPointCards.ts` (ventanas VExUS del carril izquierdo),
+modo docente, así que el alumno no descarga su código), `src/ui/startPointCards.ts` (pasos del examen con sus ventanas y su resultado, `ExamSteps`, decisión 534),
 `src/ui/disclosure.ts` (plegables y ventanas emergentes), `src/ui/navigator3d/*` (constructores de geometría puros: cuerpo, órganos, tubos,
 rótulos, sonda), `src/ui/probeInput.ts` (gestos y teclado sobre la imagen),
 `src/ui/keyRouting.ts` (qué tecla atiende quién: la imagen enfocada, la sonda, el cine o los atajos),

@@ -14,8 +14,16 @@ export const s0028Solids: MutantManifest = {
       name: 'disco-en-el-canal-medular',
       origin: 'decisión 531',
       breaks: 'El disco rellena de cartílago el canal medular a lo largo de toda la columna.',
-      from: ', k.behindMm + back);',
-      to: ');',
+      from: ' k.behindMm - k.narrow * Math.max(0, z - k.narrowFrom) + back,',
+      to: '',
+      tests: ['src/validation/s0028SpineLiver.test.ts'],
+    },
+    {
+      name: 'disco-delante-del-sacro',
+      origin: 'decisión 531',
+      breaks: 'La columna de discos sigue por debajo de L5-S1 y convierte en cartílago la grasa presacra.',
+      from: ' + back, z - k.floor);',
+      to: ' + back);',
       tests: ['src/validation/s0028SpineLiver.test.ts'],
     },
     {

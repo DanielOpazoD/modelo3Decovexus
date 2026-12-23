@@ -25,7 +25,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [19](DECISIONS.md#L120) | Fidelidad de imagen tomada de EchoTwin | vigente |
 | [20](DECISIONS.md#L133) | Prácticas de ingeniería portadas | vigente |
 | [21](DECISIONS.md#L142) | Campo profundo: techo de compensación, frecuencia efectiva y ecos de gas atenuados | vigente |
-| [22](DECISIONS.md#L157) | Marco anatómico levógiro: espejo en el navegador 3D y rótulos de orientación | vigente |
+| [22](DECISIONS.md#L157) | Marco anatómico levógiro: espejo en el navegador 3D y rótulos de orientación | los rótulos «cabeza» y «pies», superados por la 534 |
 | [23](DECISIONS.md#L169) | Anatomía de la iteración 2: hígado en cuña, vía biliar, suprahepáticas y porta de segundo orden | vigente |
 | [24](DECISIONS.md#L186) | Riñones implícitos y datos de escena en textura | vigente |
 | [25](DECISIONS.md#L207) | Corte ecográfico en un Worker con la anatomía TypeScript | vigente |
@@ -368,7 +368,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [362](DECISIONS.md#L11815) | La pleura de s0028 solo refleja como espejo en la base del pulmón | vigente |
 | [363](DECISIONS.md#L11826) | El estómago de s0028 no lleva burbuja de gas | vigente |
 | [364](DECISIONS.md#L11837) | Lo no rotulado dentro de la cavidad de s0028 se dibuja como grasa visceral | vigente |
-| [365](DECISIONS.md#L11849) | Las suprahepáticas de s0028 se abren hacia la cava | vigente |
+| [365](DECISIONS.md#L11849) | Las suprahepáticas de s0028 se abren hacia la cava | el calibre, acotado por la 530 |
 | [366](DECISIONS.md#L11860) | La pared de s0028 se lee por capas: fascias continuas y músculo más oscuro que la grasa | vigente |
 | [367](DECISIONS.md#L11872) | El páncreas de s0028 es algo más ecogénico que el hígado | vigente |
 | [368](DECISIONS.md#L11880) | La cortical de las vértebras de s0028 se dibuja, con su arco brillante y su sombra | vigente |
@@ -391,7 +391,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [385](DECISIONS.md#L12083) | La porta derecha de s0028 continúa en su rama anterior y la intrahepática la sigue | vigente |
 | [386](DECISIONS.md#L12095) | La subcostal portal de s0028 enseña la porta principal en eje largo | vigente |
 | [387](DECISIONS.md#L12106) | El riñón derecho de s0028 mide 110 mm | vigente |
-| [388](DECISIONS.md#L12118) | En la intercostal de s0028 ninguna costilla cae sobre la suprahepática | vigente |
+| [388](DECISIONS.md#L12118) | En la intercostal de s0028 ninguna costilla cae sobre la suprahepática | superada por 530 |
 | [389](DECISIONS.md#L12130) | La vena renal de s0028 nace en el hilio | vigente |
 | [390](DECISIONS.md#L12142) | El músculo de la pared de s0028 se ve oscuro y estriado, y Scarpa tenue | vigente |
 | [391](DECISIONS.md#L12154) | La subxifoidea de s0028 enseña la cava entrando en la aurícula derecha | vigente |
@@ -467,7 +467,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [461](DECISIONS.md#L12937) | El haz B ajusta la apertura de recepción según la profundidad | vigente |
 | [462](DECISIONS.md#L12946) | El banco local de rendimiento usa el M5 Max con Metal | vigente |
 | [463](DECISIONS.md#L12953) | El segundo foco DTU amplía la recepción profunda de B fundamental | vigente |
-| [464](DECISIONS.md#L12961) | La cava de s0028 recupera su perfil entre los sitios de medida | vigente |
+| [464](DECISIONS.md#L12961) | La cava de s0028 recupera su perfil entre los sitios de medida | el tramo del hilio, ampliado por la 529 |
 | [465](DECISIONS.md#L12969) | Metal interpola los mismos nodos de pared que TypeScript | vigente |
 | [466](DECISIONS.md#L12980) | La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal | vigente |
 | [467](DECISIONS.md#L12990) | El polo superior derecho acompaña al riñón al inspirar | vigente |
@@ -503,7 +503,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [497](DECISIONS.md#L13220) | La luz biliar conserva su baja retrodispersión en Color | vigente |
 | [498](DECISIONS.md#L13227) | Las escalas de s0028 se ejecutan con las matrices exhaustivas | vigente |
 | [499](DECISIONS.md#L13234) | El cine recupera la puerta PW y la línea M del cuadro adquirido | vigente |
-| [500](DECISIONS.md#L13241) | Caso y Ventana tienen su propia fila en pantallas estrechas | vigente |
+| [500](DECISIONS.md#L13241) | Caso y Ventana tienen su propia fila en pantallas estrechas | el menú Ventana, retirado por la 534; la fila de Caso sigue vigente |
 | [501](DECISIONS.md#L13248) | El sector indica el lado que pierde apoyo | vigente |
 | [502](DECISIONS.md#L13255) | El comparador congela en el segundo cuadro de arranque | vigente |
 | [503](DECISIONS.md#L13262) | El ensayo intercostal distingue apoyo y sombra costal | vigente |
@@ -516,7 +516,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [510](DECISIONS.md#L13314) | Un torso continuo en el navegador de s0028 | vigente |
 | [511](DECISIONS.md#L13322) | Más altura para el ECG y el espectro | vigente |
 | [512](DECISIONS.md#L13330) | La banda venosa adquirida permite medir el RVSI | vigente |
-| [513](DECISIONS.md#L13338) | Pasar de localizar con Color a medir con B y PW | vigente |
+| [513](DECISIONS.md#L13338) | Pasar de localizar con Color a medir con B y PW | superada por 534 |
 | [514](DECISIONS.md#L13346) | El RVSI muestra los latidos que entraron en la medida | vigente |
 | [515](DECISIONS.md#L13354) | Revisar el cine y el Doppler de cada toma guardada | vigente |
 | [516](DECISIONS.md#L13362) | Un apoyo intercostal más limpio en la ventana renal de s0028 | vigente |
@@ -531,7 +531,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [525](DECISIONS.md#L13434) | El volumen de Color sigue el foco lateral y la profundidad de la lente | vigente |
 | [526](DECISIONS.md#L13442) | La consola renal explica cuándo la puerta perdió la vena | vigente |
 | [527](DECISIONS.md#L13450) | El Color renal de s0028 conserva la escala al abrir PW sobre el par interlobar | vigente |
-| [528](DECISIONS.md#L13458) | El espectro se amplía al congelar aunque la GPU esté ocupada | vigente |
+| [528](DECISIONS.md#L13458) | El espectro se amplía al congelar aunque la GPU esté ocupada | corregida por la 534 |
 | [529](DECISIONS.md#L13466) | La cava dilatada no invade la porta y el eje corto mide lo que dice la fisiología | vigente |
 | [530](DECISIONS.md#L13478) | Las suprahepáticas media y derecha siguen en el plano de su ventana | vigente |
 | [531](DECISIONS.md#L13488) | Discos de fibrocartílago entre los cuerpos vertebrales | vigente |

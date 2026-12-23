@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startPointsFor } from '../src/app/startPoints';
-import { bootWithoutErrors, budget, withinFrames, withinSimSeconds, checkAfterEach, pickWindow } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, expectSameImage, pickWindow, withinFrames, withinSimSeconds } from './support';
 
 checkAfterEach();
 async function liverPoint(page: Page) {
@@ -58,14 +58,16 @@ for (const model of ['legacy', 'reference', 'atlas'] as const)
         const s = window.__vexusTest!.sim();
         return { gray: Array.from(s.renderer.readDisplay().gray), pose: s.pose, equipment: s.equipment, time: s.physiology.clock.t };
       });
-    const before = await snapshot(),
+    const { gray: held, ...before } = await snapshot(),
       point = (await liverPoint(page))!;
-    expect(before.gray.some((x) => x !== 0)).toBe(true);
+    expect(held.some((x) => x !== 0)).toBe(true);
     await page.mouse.click(point.x, point.y);
     await page.mouse.move(750, 25);
     await expect(page.locator('#cutmap')).toHaveAttribute('data-selected-key', 'o:1');
     await expect(page.locator('#overlay')).toHaveAttribute('data-anatomy-hover', 'Hígado');
-    expect(await snapshot()).toEqual(before);
+    const { gray: shown, ...after } = await snapshot();
+    expect(after).toEqual(before);
+    expectSameImage(shown, held);
     await page.screenshot({ path: info.outputPath('selected-liver.png') });
     await page.locator('#cutmap').press('Escape');
     await expect(page.locator('#cutmap')).not.toHaveAttribute('data-selected-key');

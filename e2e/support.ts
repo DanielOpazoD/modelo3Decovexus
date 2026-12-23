@@ -26,6 +26,18 @@ export function budget(workMs: number, boots = 1): void {
   test.setTimeout(boots * BOOT_MS + workMs);
 }
 
+/**
+ * Dos imágenes iguales, muestra a muestra. No uses `toEqual`: si difieren, calcular la diferencia de cientos de miles de números
+ * bloquea Node y el plazo de la prueba, que corre en el mismo proceso, no salta (un fragmento de la CI estuvo 33 min colgado).
+ */
+export function expectSameImage(got: readonly number[], want: readonly number[], tag = 'imagen'): void {
+  expect(got.length, `${tag}: muestras`).toBe(want.length);
+  expect(
+    got.findIndex((v, i) => v !== want[i]),
+    `${tag}: primera muestra distinta`,
+  ).toBe(-1);
+}
+
 /** Wait for the selected physical pose to be acquired, not fifty unnecessary software-rendered frames. */
 export async function windowAcquired(page: Page, id: StartPoint['id']) {
   // La pose de la persona cargada: con s0028 (E2E_ABDOMEN=s0028, el corte) son las suyas, no las de la otra persona.

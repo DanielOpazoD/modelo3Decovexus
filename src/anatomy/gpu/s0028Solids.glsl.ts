@@ -30,6 +30,8 @@ import { RIGID_BASE } from './anatomy.glsl';
 /** Campos P3 de cada atlas, en el orden de los índices GLSL: los doce dueños abdominales y los tres vasos fuente (P5). */
 const ABDOMINAL = S0028_ABDOMINAL_FIELDS;
 const THORACIC = S0028_THORACIC_FIELDS;
+/** Las constantes del disco (mm), escritas para GLSL. */
+const DISC = Object.fromEntries(Object.entries(S0028_DISC).map(([k, v]) => [k, v.toFixed(2)])) as Record<keyof typeof S0028_DISC, string>;
 const vec = (v: readonly number[]) => `vec3(${v.map((n) => n.toFixed(15)).join(',')})`;
 const table = (prefix: string, names: readonly string[]) =>
   (['originMm', 'dimensions', 'offset'] as const)
@@ -323,9 +325,10 @@ Cls classifyWith(vec3 m,bool withCurtain){
   float cort=min(b.x,b.y);
   if(cort<0.0||c.tissue==T_LUNG||c.tissue==T_FLUID||c.tissue==T_BLOOD)return c;
   // El disco entre dos cuerpos: fibrocartílago, no grasa que deje pasar el haz (par de s0028DiscDepth).
-  if(cort<${S0028_DISC.reachMm.toFixed(1)}&&(${S0028_DISC_FATS.map((t) => `c.tissue==${TISSUE_GLSL_NAME[t]}`).join('||')})){
-    float up=smoothstep(${S0028_DISC.low.toFixed(1)},${S0028_DISC.high.toFixed(1)},m.z),back=m.y+${(-S0028_DISC.y).toFixed(1)}+${S0028_DISC.backwardMm.toFixed(1)}*up;
-    float disc=min(${S0028_DISC.radiusMm.toFixed(1)}-length(vec2(m.x-${S0028_DISC.x.toFixed(1)}+${S0028_DISC.asideMm.toFixed(1)}*up*up,back)),${S0028_DISC.behindMm.toFixed(1)}+back);
+  if(cort<${DISC.reachMm}&&(${S0028_DISC_FATS.map((t) => `c.tissue==${TISSUE_GLSL_NAME[t]}`).join('||')})){
+    float back=m.y-(${DISC.y})+${DISC.backwardMm}*smoothstep(${DISC.low},${DISC.high},m.z);
+    float side=m.x-${DISC.x}+${DISC.asideMm}*clamp((m.z-(${DISC.asideLow}))/(${DISC.asideHigh}-(${DISC.asideLow})),0.0,1.0);
+    float disc=min(min(${DISC.radiusMm}-length(vec2(side,back)),${DISC.behindMm}-${DISC.narrow}*max(0.0,m.z-${DISC.narrowFrom})+back),m.z-(${DISC.floor}));
     if(disc>0.0){c.tissue=T_CARTILAGE;c.bd=min(cort,disc);}}
   if(cort<1.3&&cort<c.ifd){
     c.bd=min(c.bd,cort);c.iface=IF_RIB;c.ifd=cort;

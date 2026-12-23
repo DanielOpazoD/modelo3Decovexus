@@ -9,6 +9,7 @@ import {
   stashLoggedErrors,
   clockRuns,
   expectLoggedErrors,
+  expectSameImage,
   simTime,
   withinFrames,
   withinSimSeconds,
@@ -1429,7 +1430,7 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
     return x === end.cursorX || `cursor en ${x}, se esperaba ${end.cursorX}`;
   });
   const again = await cineShot(page);
-  expect(again.gray, tag).toEqual(end.gray);
+  expectSameImage(again.gray, end.gray, tag);
   // al descongelar el cine se va y la imagen vuelve a correr
   await page.keyboard.press(' ');
   await expect(page.locator('#cine')).toBeHidden();

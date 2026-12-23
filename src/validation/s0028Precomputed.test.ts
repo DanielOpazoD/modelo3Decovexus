@@ -10,8 +10,8 @@ it('libera al menos 4 MB de descarga sin cambiar el formato residente Float32/Ui
   expect(M.format).toBe('indexed-delta32-v1');
   const raw = new Uint8Array(gunzipSync(readFileSync('src/anatomy/s0028/surfaces.gzip.bin'))).buffer;
   const surfaces = indexedSurfaces(raw);
-  // El lóbulo izquierdo idealizado (533) quita 1.020 bytes a la malla con el antro reconstruido (478). La descodificación reutiliza el mismo buffer.
-  expect(M.rawBytes).toBe(31_990_284);
+  // El lóbulo izquierdo idealizado (533) quita 16.152 bytes a la malla con el antro reconstruido (478). La descodificación reutiliza el mismo buffer.
+  expect(M.rawBytes).toBe(31_975_152);
   for (const f of surfaces) {
     expect(f.positions).toBeInstanceOf(Float32Array);
     expect(f.indices).toBeInstanceOf(Uint32Array);
@@ -51,7 +51,7 @@ it('fija hashes, procedencia, marco, inventario y cada triángulo expandido', as
   const surfaces = indexedSurfaces(raw);
   expect(hash(new Uint8Array(raw))).toBe(M.sha256DecodedRaw);
   // Huella de la malla descodificada con los cambios hepáticos (361, 372, 474 y 533) y el tramo antral reconstruido (478).
-  expect(M.sha256DecodedRaw).toBe('0eb7b1f9cae6e538ec6de901aa7b359458d32a42a3f7093a156fece6b2dd77f6');
+  expect(M.sha256DecodedRaw).toBe('00edf83d7b12748846c29f0b30bcc1d43a48062b0f19e70f4c4297b9de18ae9e');
   expect(surfaces.map((f) => f.name)).toEqual(B.fields.map((f) => f.name));
   for (const [i, f] of surfaces.entries()) {
     const bits = new Uint32Array(f.positions.buffer, f.positions.byteOffset, f.positions.length);

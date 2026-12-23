@@ -162,6 +162,14 @@ it('cambiar de modo desarma el calibrador: su aviso pedía marcar sobre otra ima
   expect(store.get().tool).toBe('mmode');
   store.set({ mode: 'pw' });
   expect(store.get().tool).toBe('none');
+  // 2D y color muestran la misma imagen: el primer punto marcado se conserva.
+  store.set({ mode: 'B' });
+  store.set({ tool: 'caliper' });
+  store.set({ mode: 'color' });
+  store.set({ mode: 'B' });
+  expect(store.get().tool).toBe('caliper');
+  store.set({ mode: 'M' });
+  expect(store.get().tool).toBe('none');
 });
 
 describe('Cruz de teclado sobre la imagen', () => {

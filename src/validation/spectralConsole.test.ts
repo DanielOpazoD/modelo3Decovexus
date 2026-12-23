@@ -12,7 +12,7 @@ import { FakeElement, fakeDocument } from './support/fakeDom';
 beforeEach(() => vi.stubGlobal('document', fakeDocument()));
 afterEach(() => vi.unstubAllGlobals());
 
-type Fake = FakeElement & { ariaDisabled: string | null; onclick: () => void };
+type Fake = FakeElement & { ariaDisabled: string | null; onclick: (e: { detail: number }) => void };
 
 function mount() {
   const ids = new Map<string, Fake>();
@@ -116,7 +116,7 @@ describe('Consola PW: cambio de caso con la imagen congelada', () => {
     const m = mount();
     m.advance(5);
     m.view.measure();
-    m.el('pw-save').onclick();
+    m.el('pw-save').onclick({ detail: 0 });
     expect(m.status()).toMatch(/^Medida guardada · Pulsatilidad 17,1 %/);
     m.load();
     expect(m.store.get().frozen).toBe(true);
@@ -149,8 +149,12 @@ describe('Consola PW con el teclado', () => {
     m.advance(5);
     m.view.measure();
     m.view.sync();
-    m.el('pw-repeat').onclick();
+    // Con el ratón no: Espacio dejaría de congelar.
+    const before = m.focused();
+    m.el('pw-repeat').onclick({ detail: 1 });
     expect(m.store.get().frozen).toBe(false);
+    expect(m.focused()).toBe(before);
+    m.el('pw-repeat').onclick({ detail: 0 });
     expect(m.focused()).toBe(m.measure);
     expect(m.measure.disabled).toBe(false);
     expect(m.available()).toBe(false);

@@ -91,13 +91,15 @@ export class SpectralConsole {
     };
     this.#manual.onclick = () => void this.#toggleEditor();
     this.#save.onclick = () => this.#storeCapture();
-    this.#repeat.onclick = () => {
+    this.#repeat.onclick = (e) => {
       this.#clear();
       this.#after = this.sim().physiology.clock.t;
       this.#expand.ariaPressed = 'false';
       this.store.set({ frozen: false });
       this.redraw();
-      // Aún sin latidos: con el foco se queda en `aria-disabled` y sirve en cuanto haya señal.
+      // Con el ratón, Espacio debe seguir congelando: solo el teclado (`detail` 0) lleva el foco a «Medir». Aún sin latidos se queda
+      // en `aria-disabled` y sirve en cuanto haya señal.
+      if (e.detail) return;
       this.capture.disabled = false;
       this.capture.focus();
     };

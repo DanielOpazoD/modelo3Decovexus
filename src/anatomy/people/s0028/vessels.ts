@@ -15,6 +15,7 @@ interface Hit {
   point: Vec3;
 }
 const add = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => add(a, add(b, a, -1), t);
 function setNodes(v: VesselDef, nodes: TubeNode[]): void {
   v.tube = { ...v.tube, nodes };
 }
@@ -240,9 +241,10 @@ const VEIN_WINDOWS: readonly [string, Vec3, number][] = [
 ];
 /**
  * Las suprahepáticas media y derecha siguen en el plano de su ventana hasta la periferia (decisión 530). En el TAC se desvían de él
- * entre 2 y 12 mm: la imagen las cortaba con todo su calibre, en una punta roma, y no llegaba a verse su división. Lo que está a más
- * de 30 mm del plano no se mueve, ni la confluencia de la media y la izquierda; la rama posterior de la derecha solo cambia en su
- * unión, porque tendida entera atravesaría la rama portal posterior. [EXTRAPOLACIÓN PROPIA]
+ * (la media, hasta 10 mm; la derecha, hasta 25 en su punta, que apenas se mueve): la imagen las cortaba con todo su calibre, en una
+ * punta roma, y no llegaba a verse su división. No se mueven lo que está a más de 30 mm del plano ni la confluencia de la media y la
+ * izquierda; la rama posterior de la derecha solo cambia en su unión, porque tendida entera atravesaría la rama portal posterior.
+ * [EXTRAPOLACIÓN PROPIA]
  */
 export function layVein(id: string, n: TubeNode): TubeNode {
   const confluence = tubeNode(S0028_TRUNKS.hvCommonTrunk[1][0]).p;
@@ -265,7 +267,8 @@ const TRIBUTARY_MOUTH_MM = 2.9;
  * Suprahepáticas idealizadas (decisión 365): el calibre de cada vena y de cada tributaria propia nunca disminuye hacia su
  * desembocadura, y las tres principales se abren en sus últimos 25 mm hasta 8 mm de diámetro al menos. Medido en su TAC, la
  * derecha llegaba a 7,2 mm a medio trayecto y se estrechaba a 5,6 antes de la cava: en la imagen, un palo en lugar de una vena que
- * se abre al confluir. El tronco común no es más fino que las venas que recibe. Los nodos van de la punta a la unión. El radio de
+ * se abre al confluir. Desde la decisión 530 una curva las acota por arriba: a medio trayecto quedan algo más finas que en el TAC.
+ * El tronco común no es más fino que las venas que recibe. Los nodos van de la punta a la unión. El radio de
  * referencia (el área de flujo) no cambia: el Doppler es el mismo.
  */
 function flareHepaticVeins(vessels: VesselDef[]): void {
@@ -540,10 +543,10 @@ export function smoothAxis(nodes: readonly TubeNode[], maxSegments = S0028_TUBE_
  */
 export function smoothS0028Vessels(vessels: VesselDef[]): void {
   for (const v of vessels)
-    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con la mitad: los nodos de la escena tienen techo
+    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con diez: los nodos de la escena tienen techo
     // (`MAX_NODES`) y las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
     if (v.flowFactor === undefined && (v.id in S0028_TRUNKS || SMOOTHED.includes(v.id)))
-      setNodes(v, smoothAxis(v.tube.nodes, v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : S0028_TUBE_SEGMENTS / 2));
+      setNodes(v, smoothAxis(v.tube.nodes, v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : 10));
   shapeIvcBetweenMeasurementSites(vessels);
   for (const v of vessels) if (!/^(ivc|hv|renal)/.test(v.id)) setNodes(v, v.tube.nodes.map(liftPedicle));
 }
@@ -594,7 +597,6 @@ const S0028_CBD_FLOOR_Z = -100;
  * `sourceValue` es la distancia con signo a una máscara de la fuente. Solo construcción: CPU, Worker y GPU reciben los mismos nodos.
  */
 export function placeS0028Ducts(ducts: DuctDef[], sourceValue: (p: Vec3, name: string) => { d: number }): DuctDef[] {
-  const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => add(a, add(b, a, -1), t);
   const inside = (p: Vec3, name: string) => sourceValue(p, name).d < 0;
   const own = (id: DuctDef['id']) => S0028_BILE_DUCTS[id]?.map((n) => liftPedicle(tubeNode(n)));
   let cbd = ducts.find((d) => d.id === 'cbd')!.tube.nodes;

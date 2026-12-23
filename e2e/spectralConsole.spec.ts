@@ -19,6 +19,26 @@ async function acquired(page: Page) {
   });
 }
 
+test('una toma sin flujo dice por qué sin encoger la imagen', async ({ page }) => {
+  budget(90_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  await page.locator('#settings-toggle').click();
+  await expect(page.locator('#settings')).toBeHidden();
+  await pickWindow(page, 'portalSubcostal');
+  await windowAcquired(page, 'portalSubcostal');
+  await page.locator('#measure').click();
+  await expect(page.locator('#pw-placement')).toBeVisible();
+  // Parénquima hepático, sin vasos: el aviso más largo de los habituales.
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(-0.3, 60));
+  const sector = page.locator('#sector-wrap');
+  const height = (await sector.boundingBox())!.height;
+  await acquired(page);
+  await page.locator('#measure').click();
+  await expect(page.locator('#pw-review-status')).toContainText('no medible: no hay flujo en la puerta');
+  expect((await sector.boundingBox())!.height).toBe(height);
+  expect(errors).toEqual([]);
+});
+
 test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alumno', async ({ page }, info) => {
   budget(120_000, 2);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
@@ -106,6 +126,8 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
   await expect(page.locator('#measure')).toBeDisabled();
+  // Tras un clic del ratón, Espacio sigue siendo «Congelar».
+  await expect(page.locator('#measure')).not.toBeFocused();
   await page.getByRole('tab', { name: 'Adquirir', exact: true }).click();
   const depth = page.getByRole('slider', { name: 'Profundidad', exact: true });
   await depth.press('ArrowRight');

@@ -649,8 +649,9 @@ lo afirma: es la hipótesis más simple para que el fondo no muestre la rejilla 
 
 ### s0028: calibre idealizado de las suprahepáticas (365)
 
-El calibre de las suprahepáticas es el de su TAC salvo que nunca disminuye hacia la cava y las tres principales llegan a ella con
-8 mm de diámetro al menos. Los 8 mm y los 25 mm del tramo en que se abren son cifras de aspecto, no medidas.
+El calibre de las suprahepáticas crece de la punta a la cava según una curva idealizada y nunca disminuye: las tres principales llegan con
+8 mm de diámetro y sus tributarias, con 5,8 como mucho (530). A medio trayecto quedan algo más finas que en su TAC (la derecha, 2,9–3,2 mm
+de radio donde mide 3,4–3,6). La curva, los 8 mm y los 25 mm del tramo en que se abren son cifras de aspecto, no medidas.
 
 ### s0028: calibre de la VCI donde se mide (464 y 529)
 
@@ -675,7 +676,7 @@ se mueven, y la rama posterior derecha solo en su unión. Una persona real oblig
 ### s0028: discos intervertebrales estimados (531)
 
 El TAC no los rotula. Son cartílago donde había grasa a menos de 7 mm de las vértebras, dentro de una columna de 17 mm de radio que
-sigue la curva medida de los cuerpos y termina en su dorso. No tienen núcleo ni anillo.
+sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No tienen núcleo ni anillo.
 
 ### s0028: cavidades cardíacas (356 y 532)
 
@@ -684,8 +685,8 @@ El diafragma no se dibuja donde el corazón queda lejos del pulmón.
 
 ### s0028: lóbulo izquierdo del hígado idealizado (533)
 
-A la izquierda de x = −75 mm el techo es una cúpula y el borde inferior una cuña, lisos. El hígado tiene 52,3 ml menos que en su TAC. El
-lóbulo derecho, el caudado y la punta del izquierdo no cambian.
+A la izquierda de x = −80 mm el techo es una cúpula y el borde inferior una cuña, lisos. El hígado tiene 59,6 ml menos que antes, unos
+51 menos que su TAC. A la derecha de ese plano no cambia; tampoco el caudado ni la punta del izquierdo.
 
 ### s0028: interlobares hacia el borde convexo (395)
 

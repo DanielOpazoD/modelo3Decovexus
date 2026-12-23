@@ -56,7 +56,7 @@ test('el examen son cuatro pasos con diez ventanas, y Enter abre la porta subcos
     await expect(menu.locator('.win-card:visible')).toHaveText([...labels]);
     for (const label of labels) {
       const box = await menu.getByRole('button', { name: `${label} · ${name}`, exact: true }).boundingBox();
-      expect(box!.height).toBeGreaterThanOrEqual(28);
+      expect(box!.height).toBeGreaterThanOrEqual(32);
     }
   }
   // La simplificación no exige desplazarse para encontrar un paso en escritorio.
