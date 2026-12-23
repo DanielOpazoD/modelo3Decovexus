@@ -53,6 +53,22 @@ export const s0028Vessels: MutantManifest = {
       tests: ['src/validation/s0028IvcSite.test.ts'],
     },
     {
+      name: 'suprahepatica-posterior-tendida-entera',
+      origin: 'decisión 530',
+      breaks: 'La rama posterior de la suprahepática derecha atraviesa la rama portal posterior: dos luces separadas fundidas en una.',
+      from: "        kept = id === 'hvRightPosterior'",
+      to: "        kept = id === ('' as string)",
+      tests: ['src/validation/vesselOverlap.test.ts'],
+    },
+    {
+      name: 'pediculo-portal-hasta-la-suprahepatica-izquierda',
+      origin: 'decisión 529',
+      breaks: 'La rama portal lateral izquierda avanza con el pedículo y toca la suprahepática izquierda.',
+      from: '(z > -79 ? 3 : 1)',
+      to: '1',
+      tests: ['src/validation/vesselOverlap.test.ts'],
+    },
+    {
       name: 'suprahepaticas-con-area-del-tac',
       origin: 'decisión 392',
       breaks: 'Las suprahepáticas vuelven al área de flujo de su TAC: la VSH va 2,7 veces más rápida y se pliega a la escala de partida.',

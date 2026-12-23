@@ -26,6 +26,11 @@ const DOME_DROP_MM = 28;
 const TAIL_FREE_MM = 6;
 const TAIL_SLOPE = 0.35;
 const TAIL_MAX_MM = 18;
+/** Tramo de x (mm) en que la cúpula se apaga hacia la punta del lóbulo. */
+const DOME_LEFT_MM = [10, 45] as const;
+/** Eje de la cava retrohepática (x, y) y distancias a él entre las que aparece la cuña: detrás queda el lóbulo caudado. */
+const CAVA = [-10, -8] as const;
+const CAUDATE_MM = [25, 65] as const;
 /** Radio de la unión con el borde del TAC y holgura para no tocarlo donde no hay recorte. */
 const BLEND_MM = 6;
 const CLEAR_MM = 2.5;
@@ -86,14 +91,17 @@ const top = blur(roof),
 let removed = 0;
 for (let i = 0; i < NX; i++) {
   const x = field.originMm[0] + i * mm;
-  // Hacia el extremo izquierdo el lóbulo adelgaza y la rama portal lateral corre pegada a sus dos caras: la mitad de cúpula y sin
-  // cuña. La cuña tampoco llega a la fosa vesicular.
-  const dome = smoothstep(-75, -45, x),
-    wedge = smoothstep(-38, -18, x) * (1 - smoothstep(20, 40, x));
-  const domed = DOME_DROP_MM * dome * (1 - 0.5 * smoothstep(10, 35, x));
+  // Hacia el extremo izquierdo el lóbulo adelgaza y la rama portal lateral corre pegada a sus dos caras: la cúpula se apaga antes de
+  // él, para no partirlo, y no hay cuña. La cuña tampoco llega a la fosa vesicular.
+  const dome = smoothstep(-75, -45, x) * (1 - smoothstep(DOME_LEFT_MM[0], DOME_LEFT_MM[1], x)),
+    lateral = smoothstep(-38, -18, x) * (1 - smoothstep(20, 40, x));
+  const domed = DOME_DROP_MM * dome;
   for (let j = 0; j < NY; j++) {
     const c = j * NX + i,
-      back = face[i] - (field.originMm[1] + j * mm);
+      y = field.originMm[1] + j * mm,
+      back = face[i] - y,
+      // El caudado abraza la cava: la cuña empieza por delante de él.
+      wedge = lateral * smoothstep(CAUDATE_MM[0], CAUDATE_MM[1], Math.hypot(x - CAVA[0], y - CAVA[1]));
     if (Number.isNaN(top[c]) || Number.isNaN(back)) continue;
     const u = Math.min(1.3, Math.max(0, 1 - back / DOME_BACK_MM));
     const ceiling = top[c] - domed * u * u + CLEAR_MM + APART_MM * (1 - dome),

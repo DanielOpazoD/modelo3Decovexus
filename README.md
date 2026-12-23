@@ -69,9 +69,9 @@ está en **Ajustes**, que arranca cerrado, con los botones del torso y del **pla
 en modo docente).
 
 - **Examen**: al pulsar un paso, la sonda se desliza hasta su primera ventana y se despliegan las demás. La ventana hay que afinarla:
-  nada teletransporta a una vista. La tarjeta de la ventana en la que está la sonda queda resaltada, con el nombre y el color de su
-  anillo en el 3D. Al guardar una medida, su resultado queda escrito en el paso.
-- **Medir**: hace lo del paso. En la cava arma el calibrador sobre la imagen o sobre la franja M; en los demás abre el PW y, con señal
+  nada teletransporta a una vista. La tarjeta de la ventana en la que está la sonda queda resaltada con el color de su anillo en el
+  torso, que marca además los lados del paciente (D e I). Al guardar una medida, su resultado queda escrito en el paso.
+- **Medir**: hace lo del paso. En la cava arma el calibrador sobre la imagen o, en modo M, sobre su franja; en los demás abre el PW y, con señal
   de al menos un latido, congela y mide. «Guardar» lleva la toma al resultado y «Repetir toma» la descarta.
 - **Sonda (navegador 3D)**: arrastrar la piel desliza; arrastrar el marcador azul o la rueda rota;
   ⇧+arrastrar bascula; ⌥+arrastrar inclina; botón derecho orbita; ⌘/Ctrl+rueda hace zoom. También se
@@ -82,7 +82,7 @@ en modo docente).
   para rodear el tronco. Las tres rotaciones permiten vueltas completas; al deslizar se conserva la orientación del
   haz y puede hacer falta reorientar la cara para recuperar contacto. En vivo, «Poco apoyo» aparece junto al lado
   afectado del sector y se retira al recuperar el contacto.
-- **Ajustes**: _Adquirir_ (sonda, marcas de plano, respiración, imagen y foco; y, plegado,
+- **Ajustes**: _Adquirir_ (sonda, marcas de plano y respiración; y, plegado, la imagen con su foco y
   lo avanzado: rango dinámico, persistencia, composición espacial y TGC de 8 bandas), _Doppler_
   (contextual: color o PW, con lo avanzado plegado), _Resultado_ (lo medido de la VCI, la
   suprahepática, la porta y la vena interlobar, el contexto clínico y el grado), _Docente_
@@ -92,13 +92,13 @@ en modo docente).
   están detrás del ⓘ de cada sección.
 - **Modos**: `2` B, `M` modo M (clic en la imagen coloca la línea M, que también se arrastra; su franja
   profundidad × tiempo va debajo del ECG, con el barrido en la sección «Modo M» de Adquirir), `C` Color (clic en la
-  imagen centra la caja), `P` PW (clic coloca la puerta), `Espacio` congela, `H` oculta el carril izquierdo, `[ ]`
+  imagen centra la caja), `P` PW (clic coloca la puerta), `Espacio` congela, `H` oculta el torso 3D, `[ ]`
   profundidad, `− +` ganancia, `Esc` cancela una herramienta y el calibre a medio poner (la medida anterior sigue).
 - **Cine** (`src/ui/controllers/cine.ts`): con la imagen congelada, el deslizador bajo la imagen, `← →` (Inicio y Fin)
   y la rueda sobre la imagen recorren los últimos 6 s de cuadros. Pulsa el ECG congelado para saltar al cuadro más cercano.
   El cursor del ECG, la puerta PW y la línea M siguen al cuadro mostrado. El primer punto del calibrador congela la
-  imagen. Si el cuadro cambia antes del segundo, el calibre vuelve a empezar. En modo M, «Medir»
-  congela la franja: dos calibres de pared a pared (diámetro máximo y mínimo) dan la colapsabilidad. Cada control
+  imagen. Si el cuadro cambia antes del segundo, el calibre vuelve a empezar. En el paso de la cava y en
+  modo M, «Medir» congela la franja: dos calibres de pared a pared (diámetro máximo y mínimo) dan la colapsabilidad. Cada control
   actúa en su etapa física: la corrección angular solo cambia el rótulo, la línea de base solo la presentación, el
   filtro de pared elimina frecuencias bajas de la IQ.
 

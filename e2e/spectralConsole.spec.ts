@@ -72,6 +72,14 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   expect((await sector.boundingBox())!.height).toBe(liveHeight);
   await expect(page.locator('#pw-placement')).toBeHidden();
   await expect(tools.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
+  // Con Ajustes abierto en una ventana estrecha los botones bajan de línea: ninguno queda bajo el cajón.
+  const desk = page.viewportSize()!;
+  await expect(page.locator('#settings')).toBeVisible();
+  for (const width of [1024, 1001]) {
+    await page.setViewportSize({ width, height: 768 });
+    for (const name of ['Guardar', 'Repetir toma']) await tools.getByRole('button', { name, exact: true }).click({ trial: true });
+  }
+  await page.setViewportSize(desk);
   const edit = tools.getByRole('button', { name: 'Calibradores PW', exact: true });
   await edit.click();
   await expect(edit).toHaveAttribute('aria-expanded', 'true');
@@ -197,6 +205,18 @@ test.describe('PW en pantalla táctil', () => {
     await page.locator('#mode-color').tap();
     await page.locator('#mode-pw').tap();
     await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
+    // El aviso del ajuste automático no tapa la lectura de la puerta.
+    await expect(page.locator('#doppler-change')).not.toHaveText('');
+    await expect(page.locator('#hud-br')).toContainText('Puerta PW');
+    expect(
+      await page.evaluate(() => {
+        const notice = document.querySelector('#doppler-change')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.img-hud span')].filter((line) => {
+          const box = line.getBoundingClientRect();
+          return box.left < notice.right && box.right > notice.left && box.top < notice.bottom && box.bottom > notice.top;
+        }).length;
+      }),
+    ).toBe(0);
     await expect(page.locator('#pw-scale')).toBeVisible();
     await expect(page.getByRole('toolbar', { name: 'Modo y equipo' })).not.toContainText(/cm\/s|mm\/s|Puerta/);
     const target = page.locator('#pw-target');

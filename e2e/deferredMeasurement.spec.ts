@@ -29,7 +29,7 @@ test('PW diferido: no se descarga al arrancar y la toma preparada es síncrona',
   const measure = () =>
     page.evaluate(() => {
       const el = (id: string) => document.getElementById(id) as HTMLButtonElement;
-      if (el('measure').disabled) return { said: '', frozen: false };
+      if (el('measure').disabled || el('measure').ariaDisabled === 'true') return { said: '', frozen: false };
       el('measure').click();
       const taken = { said: el('pw-review-status').textContent, frozen: el('freeze').ariaPressed === 'true' };
       el('pw-repeat').click();

@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { captureBMode } from './captureBMode';
 import { comparisonState } from './comparisonState';
+import { pressRespiration } from './windowSession';
 
 const root = process.cwd(),
   sha = process.env.BASE_SHA;
@@ -81,7 +82,7 @@ try {
           // Freeze before awaiting another browser action, then apply any manoeuvre at a fixed time.
           const prepared = await page.evaluate(comparisonState, { phase: 'prepare' as const, targetSeconds: 5 });
           if (inspiration) {
-            await page.getByRole('button', { name: 'Apnea inspiratoria', exact: true }).click();
+            await pressRespiration(page, 'Apnea inspiratoria');
           }
           const acquisition = await page.evaluate(comparisonState, {
             phase: 'capture' as const,

@@ -123,6 +123,7 @@ export class ExamSteps {
         card.type = 'button';
         card.className = 'win-card';
         card.dataset.window = id;
+        card.style.setProperty('--win', sp.color);
         card.title = sp.hint;
         card.textContent = text;
         card.setAttribute('aria-label', `${text} · ${label}`);

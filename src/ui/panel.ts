@@ -188,8 +188,8 @@ export class ControlPanel implements PanelContext {
     return had;
   }
 
-  setIvcCaliper(mm: number | null, frameChanged = false): void {
-    this.#measure.setIvcCaliper(mm, frameChanged);
+  setIvcCaliper(mm: number | null, frameChanged = false): string {
+    return this.#measure.setIvcCaliper(mm, frameChanged);
   }
 
   /** Lo medido en la última captura PW, para el espectro (decisión 94). */

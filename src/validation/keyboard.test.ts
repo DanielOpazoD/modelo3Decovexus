@@ -154,6 +154,16 @@ describe('Reparto del teclado', () => {
   });
 });
 
+it('cambiar de modo desarma el calibrador: su aviso pedía marcar sobre otra imagen y el arrastre movía la sonda', () => {
+  const store = new Store(initial({ mode: 'M', frozen: true }));
+  store.set({ tool: 'mmode', frozen: true });
+  expect(store.get().tool).toBe('mmode');
+  store.set({ frozen: false });
+  expect(store.get().tool).toBe('mmode');
+  store.set({ mode: 'pw' });
+  expect(store.get().tool).toBe('none');
+});
+
 describe('Cruz de teclado sobre la imagen', () => {
   const tr = { curvatureRadius: 50, halfSector: 0.6 } as Transducer;
 

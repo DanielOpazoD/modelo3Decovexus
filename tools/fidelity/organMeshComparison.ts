@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
+import { openSettings } from './windowSession';
 
 const root = process.cwd(),
   sha = process.env.BASE_SHA;
@@ -72,7 +73,7 @@ try {
         if ((await page.evaluate(() => !!window.__vexusTest!.sim().scene.torso.profile)) !== reference)
           throw new Error('El perfil corporal cargado no coincide con el solicitado');
         await page.locator('#freeze').evaluate((button: HTMLButtonElement) => button.click());
-        await page.locator('#settings-toggle').click();
+        await openSettings(page);
         await page.locator('#debug-toggle').check();
         for (const exposed of [false, true]) {
           if (exposed) {

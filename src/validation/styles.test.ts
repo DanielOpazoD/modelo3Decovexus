@@ -93,6 +93,15 @@ describe('Pasos del examen (decisión 534)', () => {
     );
   });
 
+  it('el icono activo del torso se ve más que el inactivo sobre el fondo oscuro del 3D', () => {
+    const flat = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const on = ownRule('.nav-tools .icon-btn.on');
+    expect(on).toMatch(/color:\s*#84d8f3/);
+    expect(on).toMatch(/background:\s*rgba\(16, 25, 31/);
+    // `.icon-btn.on` va después y pesa lo mismo que `.nav-tools .icon-btn`: sin regla propia ganaba el azul de los paneles claros
+    expect(flat.indexOf('.icon-btn.on,')).toBeGreaterThan(flat.indexOf('.nav-tools .icon-btn {'));
+  });
+
   it('el texto de los pasos llega a 4,5:1 sobre el panel y sobre el tinte del paso abierto', () => {
     const root = ownRule(':root');
     const token = (name: string): string => {

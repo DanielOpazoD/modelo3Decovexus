@@ -361,16 +361,27 @@ test('elegir ventanas reinicia Doppler y M en 2D, sale del cine y adquiere el nu
     { id: 'renal', mode: 'triplex' },
     { id: 'portalSubcostal', mode: 'M' },
   ] as const) {
-    if (destination.mode === 'M') await page.locator('#mode-m').click();
-    else {
-      await page.locator('#mode-color').click();
-      if (destination.mode === 'triplex') await page.locator('#mode-pw').click();
-    }
     if (destination.mode === 'M') {
+      await page.locator('[data-step="ivc"]').click(); // la franja se mide solo en el paso de la cava
+      // Congelada antes de tener columnas no se puede medir: la pantalla dice por qué y al reanudar se llena.
+      await page.evaluate(() => {
+        for (const id of ['mode-m', 'freeze']) document.getElementById(id)!.click();
+      });
+      const measure = page.locator('#measure');
+      await expect(measure).toBeDisabled();
+      await expect(measure).toHaveAccessibleDescription('Franja M vacía: reanuda');
+      await page.locator('#freeze').click();
+      await withinSimSeconds(page, 2, 'dos columnas en la franja M', async () =>
+        page.evaluate(() => window.__vexusTest!.sim().renderer.mStrip.count >= 2 || 'franja vacía'),
+      );
       await page.locator('#freeze').click();
       await expect(page.locator('#cine-bar')).toBeVisible();
-      await page.locator('#measure').click();
+      await expect(measure).toHaveAccessibleDescription('');
+      await measure.click();
       await expect(page.locator('.measure-hint')).toBeVisible();
+    } else {
+      await page.locator('#mode-color').click();
+      if (destination.mode === 'triplex') await page.locator('#mode-pw').click();
     }
     await pickWindow(page, destination.id);
     await expect(page.locator('#mode-b')).toHaveAttribute('aria-pressed', 'true');

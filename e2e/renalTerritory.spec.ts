@@ -109,10 +109,10 @@ for (const caseId of ['normal-adult', 'severe-congestion'] as const)
     await page.locator('#debug-toggle').check({ force: true });
     await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
     await page.screenshot({ path: testInfo.outputPath(`venous-renal-arterial-spectrum-${caseId}.png`) });
-    const said = await measurePw(page, 'renal');
+    const { said, saved } = await measurePw(page, 'renal');
     // Rechazada: dice por qué y no se puede guardar, así que no llega al resultado.
     expect(said).toContain('arteria');
-    await expect(page.locator('#pw-save')).toBeHidden();
+    expect(saved).toBe(false);
     await expect(page.locator('.result')).toContainText('Renal: no evaluado');
     await page.screenshot({ path: testInfo.outputPath(`venous-renal-arterial-rejected-${caseId}.png`) });
     expect(errors).toEqual([]);

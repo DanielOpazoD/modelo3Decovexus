@@ -13,8 +13,8 @@ export interface MMark {
  * Franja del modo M (decisión 80): profundidad (de la cara, arriba, al fondo del sector) × tiempo, con el eje de
  * tiempo del ECG (`ecgX`). La dibuja la GPU en una esquina del lienzo de la imagen (`drawMStrip`), se copia aquí con
  * `drawImage` (de GPU a GPU) y la imagen vuelve a la pantalla (`represent`); solo cuando cambian las columnas, el
- * eje o el tamaño. Encima, la escala de profundidad, los calibres y el cursor del cine. `pick` convierte un clic en
- * (t, r) con la misma geometría.
+ * eje o el tamaño. Encima, la escala de profundidad, los calibres, el cursor del cine y, si no hay qué medir, por qué
+ * (`notice`). `pick` convierte un clic en (t, r) con la misma geometría.
  */
 export class MModeView {
   private readonly off = document.createElement('canvas');
@@ -27,7 +27,7 @@ export class MModeView {
     this.key = '';
   }
 
-  draw(r: UltrasoundRenderer, tRight: number, secondsVisible: number, cursorT: number | null, marks: readonly MMark[]): void {
+  draw(r: UltrasoundRenderer, tRight: number, secondsVisible: number, cursorT: number | null, marks: readonly MMark[], notice = ''): void {
     const ctx = this.canvas.getContext('2d');
     const offCtx = this.off.getContext('2d');
     if (!ctx || !offCtx) return;
@@ -57,6 +57,7 @@ export class MModeView {
     ctx.textAlign = 'right';
     for (let cm = 5; cm < depthMm / 10; cm += 5) ctx.fillText(`${cm} cm —`, W, (cm * 10 * H) / depthMm + 4 * k);
     ctx.textAlign = 'start';
+    ctx.fillText(notice, 8 * k, 16 * k);
     // calibres: una cruz por punto y la vertical de cada par
     ctx.strokeStyle = '#ffc857';
     ctx.lineWidth = 1;

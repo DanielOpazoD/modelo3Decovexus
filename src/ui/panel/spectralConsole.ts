@@ -1,4 +1,4 @@
-import { controlsById, syncText } from '../controls';
+import { controlsById, setUnavailable, syncText } from '../controls';
 import { dopplerScaleBounds, dopplerScaleCommand } from '../../app/dopplerScale';
 import type { EquipmentCommand } from '../../app/equipment';
 import { renalScaleFactor } from '../../doppler/autoBaseline';
@@ -97,7 +97,9 @@ export class SpectralConsole {
       this.#expand.ariaPressed = 'false';
       this.store.set({ frozen: false });
       this.redraw();
-      this.#target.focus();
+      // Aún sin latidos: con el foco se queda en `aria-disabled` y sirve en cuanto haya señal.
+      this.capture.disabled = false;
+      this.capture.focus();
     };
     this.#review.onclick = () => {
       this.measurements.review();
@@ -190,19 +192,15 @@ export class SpectralConsole {
     const st = this.store.get();
     const scope = [s, pw.enabled, s.acquisitionEpoch, s.pwChain.revision, s.pose, pw.theta, pw.depthMm, pw.gateMm, s.bmode.focusMm];
     if (scope.some((value, i) => value !== this.#scope[i])) {
-      const hadHistory = this.#scope.length > 0;
+      const newSim = s !== this.#scope[0];
+      const newSeries = newSim || s.acquisitionEpoch !== this.#scope[2];
       this.#scope = scope;
+      // Otro simulador trae su propio reloj: el instante del anterior no le sirve, tampoco congelado.
+      if (newSim) this.#after = -Infinity;
+      else if (!st.frozen) this.#after = s.physiology.clock.t;
       // En congelado, los mandos de sonda/VExUS pertenecen a la próxima adquisición. Una revisión
       // preparada sigue siendo válida para su espectro hasta que cambien el equipo adquirido o la serie.
-      if (!st.frozen) this.#after = hadHistory ? s.physiology.clock.t : -Infinity;
-      if (
-        !st.frozen ||
-        !pw.enabled ||
-        (this.#draft &&
-          (this.#draft.sim !== s || this.#draft.stamp.epoch !== s.acquisitionEpoch || this.#draft.stamp.revision !== s.pwChain.revision))
-      ) {
-        this.#clear();
-      }
+      if (!st.frozen || !pw.enabled || newSeries || (this.#draft && this.#draft.stamp.revision !== s.pwChain.revision)) this.#clear();
     }
     if (!st.frozen && (this.#draft || this.#saved || this.#editor?.marks || this.#message)) {
       this.#after = s.physiology.clock.t;
@@ -229,7 +227,7 @@ export class SpectralConsole {
     this.#progress.hidden = !this.#target.value || !!(this.#draft || this.#saved || live?.[1]);
     this.#target.disabled = !!this.#draft || this.#saved;
     // en modo M decide la franja; sin PW, el botón siempre arma algo
-    if (!s.mmode.enabled) this.capture.disabled = pw.enabled && (this.#target.disabled || !this.#target.value || n === 0);
+    if (!s.mmode.enabled) setUnavailable(this.capture, pw.enabled && (this.#target.disabled || !this.#target.value || n === 0));
     this.#save.hidden = !this.#draft || this.#draft.observation.quality.issue !== null;
     this.#repeat.hidden = !this.#draft && !this.#saved && !this.#message;
     this.#review.hidden = !this.#saved || !this.measurements.awaitingReview;
@@ -272,7 +270,7 @@ export class SpectralConsole {
   /** Congela y mide el vaso del paso sobre el espectro adquirido. */
   measure(): void {
     this.sync();
-    if (this.capture.disabled) return;
+    if (this.capture.ariaDisabled === 'true') return;
     this.#editor?.reset();
     const kind = this.#target.value as ProtocolVessel;
     const end = this.displayedTime();

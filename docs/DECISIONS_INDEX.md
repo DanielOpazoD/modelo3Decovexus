@@ -383,7 +383,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [377](DECISIONS.md#L11982) | La pared de s0028 se regulariza a mayor escala y los órganos se recortan contra ella | vigente |
 | [378](DECISIONS.md#L11995) | La cápsula hepática de s0028 se ve donde linda con su grasa perirrenal | vigente |
 | [379](DECISIONS.md#L12008) | En s0028 el peritoneo se dibuja sobre el hígado también donde hay grasa preperitoneal | vigente |
-| [380](DECISIONS.md#L12021) | El diafragma de s0028 envuelve también el corazón, y la grasa junto a él es hipoecoica | vigente |
+| [380](DECISIONS.md#L12021) | El diafragma de s0028 envuelve también el corazón, y la grasa junto a él es hipoecoica | la lámina, corregida por la 532; la grasa sigue vigente |
 | [381](DECISIONS.md#L12034) | La subcostal portal de s0028 corta la porta por su eje | vigente |
 | [382](DECISIONS.md#L12046) | El job principal de CI tiene un tope de 40 minutos | vigente |
 | [383](DECISIONS.md#L12057) | La hepatorrenal y la intercostal de s0028 cambian de pose tras la primera valoración | vigente |
@@ -534,7 +534,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [528](DECISIONS.md#L13458) | El espectro se amplía al congelar aunque la GPU esté ocupada | vigente |
 | [529](DECISIONS.md#L13466) | La cava dilatada no invade la porta y el eje corto mide lo que dice la fisiología | vigente |
 | [530](DECISIONS.md#L13478) | Las suprahepáticas media y derecha siguen en el plano de su ventana | vigente |
-| [531](DECISIONS.md#L13487) | Discos de fibrocartílago entre los cuerpos vertebrales | vigente |
-| [532](DECISIONS.md#L13496) | El corazón se ve como corazón y no como una diana | vigente |
-| [533](DECISIONS.md#L13505) | El lóbulo izquierdo del hígado es una cuña lisa bajo una cúpula | vigente |
-| [534](DECISIONS.md#L13515) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |
+| [531](DECISIONS.md#L13488) | Discos de fibrocartílago entre los cuerpos vertebrales | vigente |
+| [532](DECISIONS.md#L13498) | El corazón se ve como corazón y no como una diana | vigente |
+| [533](DECISIONS.md#L13507) | El lóbulo izquierdo del hígado es una cuña lisa bajo una cúpula | vigente |
+| [534](DECISIONS.md#L13517) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |

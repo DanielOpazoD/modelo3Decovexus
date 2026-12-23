@@ -70,8 +70,8 @@ it('cada ventana de s0028 muestra su hito: dentro del sector, sin hueso ni pulm�
     expect(q.coupled, tag).toBeGreaterThanOrEqual(['intercostal', 'subcostal'].includes(id) ? 0.75 : 0.9);
     // Fracción de la profundidad libre de barreras: las que miran hacia la cava ven el pulmón al fondo.
     // La esplenorrenal entra entre costillas con el receso pulmonar por encima del bazo (decisión 408).
-    // Detrás de su riñón, los discos cierran ahora los huecos por los que el haz seguía entre vértebras (531): de 0,61 a 0,59.
-    const least = id === 'splenorenal' ? 0.58 : ['intercostal', 'subcostal', 'subxiphoid'].includes(id) ? 0.6 : 0.75;
+    // Detrás de su riñón, los discos cierran ahora los huecos por los que el haz seguía entre vértebras (531): de 0,61 a 0,598.
+    const least = id === 'splenorenal' ? 0.59 : ['intercostal', 'subcostal', 'subxiphoid'].includes(id) ? 0.6 : 0.75;
     expect(q.clear, tag).toBeGreaterThanOrEqual(least);
   }
 });
@@ -229,14 +229,14 @@ it('en la intercostal la costilla no tapa la suprahepática derecha: solo alcanz
   // Revisión del 14-11-2026: con la pose de la decisión 383 la costilla central tapaba el tramo alto de la vena y esta parecía
   // prolongar su sombra hasta la cava. Es donde se coloca el Doppler de la vena hepática.
   const roi = { theta: [-0.5, 0.5] as [number, number], r: [40, 176] as [number, number] };
-  // Con la vena tendida en su ventana (decisión 530) el plano la corta entera, hasta su división. La costilla alcanza la punta (15 %)
-  // y quedan a la vista 525 mm²; con el corte que la dejaba a medias eran 400.
-  const now = shadowedLumen(person.anatomy, person.sample, poseOf('intercostal', 's0028'), roi, /^hvRight$/);
-  expect(now.lumenMm2 * (1 - now.shadowed)).toBeGreaterThan(500);
-  expect(now.shadowed).toBeLessThan(0.18);
-  // Control: la pose de la decisión 383 deja en sombra el 30 %.
+  // Con la vena tendida en su ventana (decisión 530) el plano la corta entera, hasta su división. La costilla alcanza la punta y el
+  // arranque de sus ramas (19 %) y quedan a la vista 557 mm²; con el corte que la dejaba a medias eran 383.
+  const now = shadowedLumen(person.anatomy, person.sample, poseOf('intercostal', 's0028'), roi, /^hvRight/);
+  expect(now.lumenMm2 * (1 - now.shadowed)).toBeGreaterThan(530);
+  expect(now.shadowed).toBeLessThan(0.2);
+  // Control: la pose de la decisión 383 deja en sombra el 46 %.
   const before: ProbePose = { phi: 3.475, z: -70, lift: 0, yaw: -0.05, rock: 0.075, tilt: 0.112 };
-  expect(shadowedLumen(person.anatomy, person.sample, before, roi, /^hvRight$/).shadowed).toBeGreaterThan(0.25);
+  expect(shadowedLumen(person.anatomy, person.sample, before, roi, /^hvRight/).shadowed).toBeGreaterThan(0.4);
 });
 
 it('la intrahepática sigue la porta derecha y no corta la grasa junto a la vesícula (decisión 385)', () => {

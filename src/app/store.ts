@@ -43,6 +43,8 @@ export class Store {
   set(patch: Partial<AppState>): void {
     const prev = this.state;
     const next = { ...prev, ...patch };
+    // el calibrador marca sobre la imagen o la franja de su modo: al cambiarlo se desarma
+    if (next.mode !== prev.mode) next.tool = patch.tool ?? 'none';
     let changed = false;
     for (const k of Object.keys(patch) as (keyof AppState)[]) {
       if (prev[k] !== next[k]) changed = true;

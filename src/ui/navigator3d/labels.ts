@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import { windowMenuPoints } from '../../app/windowGroups';
 import { torsoNormal, torsoSkinPoint } from '../../anatomy/primitives';
 import type { AnatomyScene } from '../../anatomy/scene';
-import { surfaceAt } from './common';
+import { CM, surfaceAt } from './common';
 
-/** Anillos de los puntos de partida sobre la piel, con el color de su ventana; sin rótulos: la lista del examen los nombra. */
+/**
+ * Anillos de los puntos de partida sobre la piel, con el color de su ventana. Sin nombres: los da la lista del examen, cuya
+ * tarjeta actual lleva el color de su anillo.
+ */
 export function buildWindowMarks(a: AnatomyScene): THREE.Group {
   const g = new THREE.Group();
   for (const m of windowMenuPoints(a.torso)) {
@@ -14,6 +17,23 @@ export function buildWindowMarks(a: AnatomyScene): THREE.Group {
     ring.position.copy(p);
     ring.lookAt(p.clone().add(n));
     g.add(ring);
+  }
+  return g;
+}
+
+/** Lados del paciente (decisión 22), junto a las caderas y con el mismo tamaño en pantalla a cualquier distancia. */
+export function buildOrientation(a: AnatomyScene): THREE.Group {
+  const g = new THREE.Group();
+  for (const [text, side] of [
+    ['D', -1],
+    ['I', 1],
+  ] as const) {
+    const sp = labelSprite(text, '#e6ebf2');
+    sp.position.set(side * (a.torso.a * CM + 11), 0, -32);
+    sp.renderOrder = 10;
+    sp.material.sizeAttenuation = false;
+    sp.scale.set(0.3, 0.075, 1);
+    g.add(sp);
   }
   return g;
 }

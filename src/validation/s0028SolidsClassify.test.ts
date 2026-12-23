@@ -7,6 +7,7 @@ import { Interface } from '../anatomy/interfaces';
 import { GALLBLADDER_WALL_MM, gallbladderPearSdf } from '../anatomy/organs/gallbladder';
 import { S0028_GALLBLADDER } from '../anatomy/people/s0028/gallbladder';
 import { S0028_RENAL_CODES, s0028RenalRunCodes } from '../anatomy/people/s0028/solids';
+import { S0028_DISC } from '../anatomy/people/s0028/solidsData';
 import { torsoDepth } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
 import { S0028_RENAL_INTERIOR as R } from '../anatomy/s0028RenalInteriorData';
@@ -471,7 +472,8 @@ it('U nunca se clasifica como tejido conocido en el compartimento posterior y re
         unknown++;
         // Los discos: fibrocartílago estimado a menos de 7 mm del hueso y dentro de la columna de los cuerpos (decisión 531).
         const boneMm = Math.min(s0028SourceValue(p, 'lumbarSacralBone').d, s0028SourceValue(p, 'thoracicBone').d);
-        const disc = c.tissue === Tissue.Cartilage && boneMm < 7 && Math.abs(x - 12) < 17;
+        const { reachMm, radiusMm, asideMm } = S0028_DISC,
+          disc = c.tissue === Tissue.Cartilage && boneMm < reachMm && x > S0028_DISC.x - asideMm - radiusMm && x < S0028_DISC.x + radiusMm;
         if (disc) discs++;
         else if (!c.vesselHit && c.interface !== Interface.DuctLumen) {
           // Vasos y conductos procedurales E fuera de los sólidos: P5. El diafragma bajo el pulmón y la grasa estimada van rotulados.

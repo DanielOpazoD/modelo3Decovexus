@@ -179,7 +179,8 @@ profundidad del espejo medida a lo largo de su rayo.
 
 ## Disposición y vistas (`src/ui`)
 
-Rejilla de tres columnas (decisión 16): `src/ui/navigator3d.ts` (three.js, procedural, malla del
+Rejilla de tres columnas (decisión 16); el recorrido del examen, en cuatro pasos con «Medir» bajo la imagen y el resto en Ajustes, es el de la
+decisión 534 (el grado se anuncia desde Examen, `liveEl`, no desde Ajustes): `src/ui/navigator3d.ts` (three.js, procedural, malla del
 hígado por marching cubes sobre el mismo SDF, grupo espejo por el marco levógiro — decisión 22),
 `src/ui/cutMapView.ts` + `src/ui/cutMapWorker.ts` (mapa de tejidos del plano calculado en un Worker
 con `AnatomyQuery`, decisión 25), `src/ui/displays.ts` (overlay, ECG, espectrograma),

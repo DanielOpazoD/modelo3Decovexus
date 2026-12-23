@@ -109,12 +109,10 @@ function mountMeasure(caseId: string, debug = false) {
     boxes,
     box,
     result: () => byClass('result')[0].innerHTML,
-    /** El anunciador del grado va en la pestaña, fuera del cuerpo de la medida (que se oculta con el calibrador armado). */
+    /** El anunciador del grado no queda en la pestaña: con los ajustes cerrados no se anunciaría. El arranque lo pone en el examen. */
     live: () => {
-      const live = findAll(host, (e) => e.classList.contains('sr-only'));
-      expect(live).toHaveLength(1);
-      expect(live[0].parentElement).toBe(host);
-      return live[0];
+      expect(findAll(host, (e) => e.classList.contains('sr-only'))).toHaveLength(0);
+      return tab.liveEl as unknown as FakeElement;
     },
     vignette: () => byClass('vignette')[0].textContent,
     /** Otro caso (la sesión reconstruye el simulador y el panel avisa a la pestaña) o el mismo reiniciado. */
@@ -181,7 +179,8 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.history().textContent).toContain('excluida del resultado actual');
     m.sim.acquisitionFrameAfter = 42;
     m.sim.renderer.displayedFrame = { n: 12 };
-    m.tab.setIvcCaliper(30);
+    // el rechazo vuelve a quien llama: el resultado puede estar cerrado y se dice sobre la imagen
+    expect(m.tab.setIvcCaliper(30)).toBe('Imagen de la serie anterior: reanuda y adquiere una imagen nueva antes de medir.');
     expect(m.result()).toContain('Imagen de la serie anterior');
     expect(m.result()).toContain('VCI: —');
     expect(m.history().children[0].children[2].innerHTML).toBe(saved);
@@ -556,11 +555,11 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
     const restarted = /La imagen cambió entre los dos puntos: este pasa a ser el primero/;
     m.tab.arm('caliper', trigger(), false);
     m.tab.applyStore(m.store.get());
-    m.tab.setIvcCaliper(null, true);
+    expect(m.tab.setIvcCaliper(null, true)).toBe('');
     expect(m.status().textContent).toMatch(restarted);
-    // ⌘/Ctrl+clic sin armarlo: el aviso está oculto
+    // ⌘/Ctrl+clic sin armarlo: el aviso está oculto y lo dice quien llama, sobre la imagen
     m.store.set({ tool: 'none' });
-    m.tab.setIvcCaliper(null, true);
+    expect(m.tab.setIvcCaliper(null, true)).toMatch(restarted);
     expect(m.result()).toMatch(restarted);
     // Esc, armar el calibrador o «Borrar» sueltan ese punto: el aviso, que lo daba por primero, se retira
     m.tab.setIvcCaliper(null);
@@ -574,6 +573,37 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
     const m = mountMeasure('normal-adult');
     m.button('Borrar mediciones').click();
     expect(m.cancelCaliper).toHaveBeenCalledTimes(1);
+  });
+
+  it('«Medir» con el calibrador ya armado empieza de nuevo: suelta el punto pendiente y el aviso vuelve al primero', () => {
+    const m = mountMeasure('normal-adult');
+    m.tab.arm('caliper', trigger(), false);
+    m.tab.arm('caliper', trigger(), false);
+    expect(m.cancelCaliper).toHaveBeenCalledTimes(2);
+    m.tab.arm('mmode', trigger(), false);
+    expect(m.status().textContent).toMatch(/^Marca las dos paredes de la cava .* Calibre 1\/2, punto 1\/2\.$/);
+    m.tab.addMPoint({ t: 0, r: 50 }, [0, 1]);
+    expect(m.status().textContent).toContain('punto 2/2');
+    m.tab.arm('mmode', trigger(), false);
+    expect(m.tab.mMarks).toHaveLength(0);
+    expect(m.status().textContent).toContain('punto 1/2');
+  });
+
+  it('la cava recién medida se anuncia con su diámetro delante del grado; el grado siguiente, solo', () => {
+    const m = mountMeasure('normal-adult');
+    m.tab.setIvcCaliper(18);
+    expect(m.live().textContent).toBe('Cava 18,0 mm. VExUS 0, completo');
+    m.button('Borrar mediciones').click();
+    expect(m.live().textContent).toBe('VExUS —, VCI no medida');
+  });
+
+  it('ver el resultado abre los ajustes en su pestaña y le da el foco: en una pantalla estrecha queda fuera de la vista', () => {
+    const m = mountMeasure('normal-adult');
+    m.store.set({ tab: 'adquirir' });
+    m.tab.showResult();
+    expect(m.store.get()).toMatchObject({ settings: true, tab: 'medir' });
+    const { activeElement } = document as unknown as { activeElement: FakeElement };
+    expect(activeElement.classList.contains('result')).toBe(true);
   });
 
   it('repetir la VCI y cancelar conserva la medida anterior: el calibre que vuelve a empezar no la borra', () => {

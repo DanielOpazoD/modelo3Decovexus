@@ -13,6 +13,7 @@ import {
   S0028_PREPERITONEAL_MM,
   S0028_DIAPHRAGM_DEEP_MM,
   S0028_DISC,
+  S0028_DISC_FATS,
   S0028_EPICARDIAL_MM,
   S0028_SUBCUTANEOUS_REACH_MM,
   s0028FatPages,
@@ -23,6 +24,7 @@ import { s0028FieldMaskPages } from '../people/s0028/fieldMask';
 import { S0028_ABDOMINAL_FIELDS, S0028_THORACIC_FIELDS } from '../people/s0028/fieldMaskFields';
 import { S0028_FIELD_MASK as FM } from '../s0028FieldMaskData';
 import { S0028_RENAL_INTERIOR as R } from '../s0028RenalInteriorData';
+import { TISSUE_GLSL_NAME } from '../tissues';
 import { RIGID_BASE } from './anatomy.glsl';
 
 /** Campos P3 de cada atlas, en el orden de los índices GLSL: los doce dueños abdominales y los tres vasos fuente (P5). */
@@ -321,9 +323,10 @@ Cls classifyWith(vec3 m,bool withCurtain){
   float cort=min(b.x,b.y);
   if(cort<0.0||c.tissue==T_LUNG||c.tissue==T_FLUID||c.tissue==T_BLOOD)return c;
   // El disco entre dos cuerpos: fibrocartílago, no grasa que deje pasar el haz (par de s0028DiscDepth).
-  float ahead=m.z+${(-S0028_DISC.z).toFixed(1)};ahead=min(${S0028_DISC.maxMm.toFixed(1)},${S0028_DISC.bend}*ahead*ahead);
-  float disc=${S0028_DISC.radiusMm.toFixed(1)}-length(vec2(m.x-${S0028_DISC.x.toFixed(1)},m.y+${(-S0028_DISC.y).toFixed(1)}+ahead));
-  if(cort<${S0028_DISC.reachMm.toFixed(1)}&&disc>0.0){c.tissue=T_CARTILAGE;c.bd=min(cort,disc);}
+  if(cort<${S0028_DISC.reachMm.toFixed(1)}&&(${S0028_DISC_FATS.map((t) => `c.tissue==${TISSUE_GLSL_NAME[t]}`).join('||')})){
+    float up=smoothstep(${S0028_DISC.low.toFixed(1)},${S0028_DISC.high.toFixed(1)},m.z),back=m.y+${(-S0028_DISC.y).toFixed(1)}+${S0028_DISC.backwardMm.toFixed(1)}*up;
+    float disc=min(${S0028_DISC.radiusMm.toFixed(1)}-length(vec2(m.x-${S0028_DISC.x.toFixed(1)}+${S0028_DISC.asideMm.toFixed(1)}*up*up,back)),${S0028_DISC.behindMm.toFixed(1)}+back);
+    if(disc>0.0){c.tissue=T_CARTILAGE;c.bd=min(cort,disc);}}
   if(cort<1.3&&cort<c.ifd){
     c.bd=min(c.bd,cort);c.iface=IF_RIB;c.ifd=cort;
     // El cuerpo lumbar refleja como un cilindro vertical de su radio: un arco continuo, no destellos sueltos.

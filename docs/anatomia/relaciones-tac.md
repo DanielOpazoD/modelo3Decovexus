@@ -172,7 +172,7 @@ La decisión 529 adelanta el pedículo portal 6,5 mm respecto del TAC para que l
 unos 25 mm por delante del eje cava en z −80.
 
 Las decisiones 530 a 533 idealizan las suprahepáticas media y derecha, los discos, las cavidades cardíacas y el lóbulo izquierdo del
-hígado. Las relaciones de esta lista no cambian: lo que se mueve es el contorno, no el vecino.
+hígado. Las relaciones de esta lista no cambian: cambia el contorno y cada órgano conserva sus vecinos (el caudado sigue apoyado en la cava).
 
 | Relación básica                                                                                       | Modelo                                                                                                                                                                                                                                                 | s0028 / s0440                                                                                                         | ¿Se cumple?                                                                                                     |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |

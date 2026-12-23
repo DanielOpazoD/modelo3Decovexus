@@ -3,7 +3,7 @@ import type { CaseId } from './index';
 
 /**
  * Lo que solo ve el docente de cada caso (decisión 82): los confusores reales (`context`, las casillas que el alumno
- * debería marcar en «Medir») y por qué el caso engaña (`trap`; `null` en los casos de referencia). Fuera del
+ * debería marcar en «Resultado») y por qué el caso engaña (`trap`; `null` en los casos de referencia). Fuera del
  * `PatientState` y de la viñeta: este módulo solo lo importa `app/teacherNotes.ts`, que solo importa la pestaña Docente,
  * cargada en su propio chunk en modo docente, así que el JS que descarga el alumno no lleva ni las trampas ni los
  * confusores reales (`codeSplitting.test.ts`; el nombre del caso y su `PatientState` sí van en él: `blind-mode-screen-only`). `cases.test.ts` exige la coherencia con la fisiología (la FA con el ritmo, la ventilación

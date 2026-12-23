@@ -318,6 +318,7 @@ button.secondary {
 .steps {
   counter-reset: step;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   margin: 0;
   padding: 0;
@@ -377,6 +378,7 @@ button.secondary {
 }
 .win-options {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 0 6px 6px;
 }
@@ -393,7 +395,7 @@ button.secondary {
   color: var(--accent);
   font-weight: 600;
   background: var(--panel);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-color: var(--win);
 }
 #exam-grade {
   justify-content: space-between;
@@ -425,6 +427,10 @@ button.secondary {
 .nav-tools .icon-btn {
   color: #d8dde5;
   background: rgba(16, 25, 31, 0.6);
+}
+.nav-tools .icon-btn.on {
+  color: #84d8f3;
+  background: rgba(16, 25, 31, 0.85);
 }
 .nav-tools {
   position: absolute;
@@ -506,12 +512,15 @@ button.secondary {
 .menu label:hover {
   background: var(--panel-3);
 }
-/* Ayuda de gestos y teclado detrás de «?» */
+/* Ayuda de gestos y teclado detrás de «?»: junto a la columna, sin tapar su botón ni salirse de una ventana baja. */
 .popover {
-  left: 8px;
+  position: fixed;
+  left: calc(var(--rail-w) + 8px);
   width: max-content;
   max-width: 340px;
-  bottom: 8px;
+  bottom: 56px;
+  max-height: calc(100dvh - 64px);
+  overflow: auto;
   padding: 8px 16px 12px;
   font-size: 12px;
   line-height: 16px;
@@ -708,14 +717,12 @@ button.secondary {
 .pw-line,
 .pw-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px 8px;
   min-height: 32px;
   font-size: 12px;
   line-height: 15px;
-}
-.pw-controls {
-  flex-wrap: wrap;
 }
 .pw-line button {
   flex: none;
@@ -734,6 +741,8 @@ button.secondary {
   font-variant-numeric: tabular-nums;
 }
 #pw-review-status {
+  flex: 1 1 160px;
+  min-width: 0;
   font-weight: 600;
 }
 #pw-review-status[data-rejected] {
@@ -1210,7 +1219,9 @@ button.secondary.on,
   margin-left: 8px;
 }
 .knobs .control {
-  width: 128px;
+  flex: 0 1 128px;
+  width: auto;
+  min-width: 0;
   font-size: 12px;
   line-height: 16px;
 }
@@ -1514,6 +1525,13 @@ button.mode.active {
     min-width: 0;
     width: 0;
   }
+  .contact-cue.doppler-change:not(:empty) {
+    position: relative;
+    inset: auto;
+    grid-row: 3;
+    align-self: end;
+    justify-self: start;
+  }
   .banner {
     max-width: calc(100% - 24px);
     overflow-wrap: anywhere;
@@ -1523,9 +1541,6 @@ button.mode.active {
     gap: 8px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--border);
-  }
-  .pw-line {
-    flex-wrap: wrap;
   }
   .modes,
   .knobs {
@@ -1540,8 +1555,6 @@ button.mode.active {
   }
   .knobs .control {
     flex: 1;
-    width: auto;
-    min-width: 0;
   }
   .modebar > .grow {
     display: none;
@@ -1578,8 +1591,10 @@ button.mode.active {
     white-space: normal;
   }
   .popover {
+    position: absolute;
     top: 36px;
     bottom: auto;
+    left: 8px;
     z-index: 6;
   }
 }

@@ -236,7 +236,9 @@ test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)
   ).toBe(true);
   await frames(page);
   await page.evaluate(() => window.__vexusTest!.advance(8));
-  expect(await measurePw(page, 'hepatic')).toContain('vaso equivocado, la puerta está en la porta');
+  const wrong = await measurePw(page, 'hepatic');
+  expect(wrong.said).toContain('vaso equivocado, la puerta está en la porta');
+  expect(wrong.saved).toBe(false);
   await expect(page.locator('.result')).toContainText('VSH: —');
   // el paso de la porta sobre el mismo vaso sí mide, y su traza queda dibujada sobre el espectro congelado
   await page.locator('#pw-repeat').click();
@@ -266,7 +268,7 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   // el HUD se escribe en cada cuadro
   await withinFrames(page, 2, 'HUD con «PW»', contains(page, '#hud-br', 'PW'));
   const capture = async () => {
-    const said = await measurePw(page, 'hepatic');
+    const { said, saved } = await measurePw(page, 'hepatic');
     // «Medir» congela: la adquisición que falló sigue entera y se adjunta sin repetirla.
     if (said.includes('la onda cambia entre latidos')) {
       const body = await page.evaluate(() => {
@@ -290,7 +292,7 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
       });
       await test.info().attach('hepatic-inconsistent-acquisition', { body, contentType: 'application/json' });
     }
-    return said;
+    return { said, saved };
   };
   // Ventana intercostal (la del protocolo) y la puerta sobre la suprahepática en un punto sin
   // sombras (técnica del operador); 7 s de espectro sin renderizar (`advance`: tiempo de simulación, no de reloj).
@@ -305,7 +307,9 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   await frames(page);
   await page.evaluate(() => window.__vexusTest!.advance(7));
   await expect(page.locator('.result')).toContainText('VSH: —');
-  expect(await capture()).toMatch(/^S -?\d+\.\d · D -?\d+\.\d/);
+  const taken = await capture();
+  expect(taken.said).toMatch(/^S -?\d+\.\d · D -?\d+\.\d/);
+  expect(taken.saved).toBe(true);
   // Un valor numérico con el visto bueno de la calidad: «VSH: —» o «no medible» no pasan
   const good = /VSH: S -?\d+\.\d · D -?\d+\.\d/;
   await expect(page.locator('.result')).toContainText(good);
@@ -317,8 +321,9 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   await page.evaluate(() => window.__vexusTest!.liftProbe(10));
   await frames(page);
   await page.evaluate(() => window.__vexusTest!.advance(7));
-  expect(await capture()).toContain('no hay flujo en la puerta');
-  await expect(page.locator('#pw-save')).toBeHidden();
+  const rejected = await capture();
+  expect(rejected.said).toContain('no hay flujo en la puerta');
+  expect(rejected.saved).toBe(false);
   await expect(page.locator('.result')).toContainText(good);
   await expect(step).toHaveText(pattern);
   // Docente: el panel de depuración existe y se actualiza, y con más de 8 s de simulación (los dos `advance` de 7 s)

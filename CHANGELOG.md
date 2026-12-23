@@ -5,7 +5,7 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
-- Pantalla. El examen es una lista de cuatro pasos con su ventana y su resultado. La imagen ocupa el 71 % de la pantalla y no encoge al congelar ni al medir. Un solo botón «Medir» sirve para la cava y el Doppler; el resto de los mandos está en Ajustes (534).
+- Pantalla. El examen es una lista de cuatro pasos con su ventana y su resultado. La imagen ocupa el 71 % de la pantalla en 2D y el 51 % con el espectro abierto (47 % en el riñón); desde ahí no encoge al congelar ni al medir. Un solo botón «Medir» sirve para la cava y el Doppler; el resto de los mandos está en Ajustes. El torso 3D ya no rotula las ventanas ni «cabeza» y «pies»; conserva D e I, y la tarjeta de la ventana actual lleva el color de su anillo. «Medir» conserva el foco del teclado, y la pantalla dice por qué se rechaza una medida o la franja M no se puede medir (534).
 
 - Imagen. El corazón, el lóbulo izquierdo del hígado, las suprahepáticas y la columna se ven como en una ecografía: sin diana, sin esquinas, sin puntas romas y con la sombra de la columna casi continua (530–533).
 

@@ -1,7 +1,6 @@
 // Run with Node 24 type stripping: tsx keepNames helpers cannot cross page.evaluate.
 // Diagnostic only: readback serializes GPU work and is not an E2E or frame-rate benchmark.
-import { chromium, devices, type BrowserServer } from '@playwright/test';
-import { openWindow } from './windowSession';
+import { chromium, devices, type BrowserServer, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -42,6 +41,13 @@ const report: {
   perDrawReadback: true,
   events: [],
   errors: [],
+};
+/** Copia de `openWindow` (windowSession.ts): esta herramienta corre con `node`, sin `tsx`, y no puede importarlo (194). */
+const openWindow = async (page: Page, id: string): Promise<void> => {
+  const card = page.locator(`[data-window="${id}"]`),
+    step = page.locator('.step', { has: card }).locator('.step-head');
+  if ((await step.getAttribute('aria-expanded')) !== 'true') await step.click();
+  await card.click();
 };
 let watchdog: ReturnType<typeof setTimeout> | undefined;
 let server: BrowserServer | undefined;

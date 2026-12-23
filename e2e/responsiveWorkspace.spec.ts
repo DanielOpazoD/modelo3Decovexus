@@ -206,6 +206,42 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
     await expect(page.locator('#nav-block')).toBeVisible();
     await layoutSettles(page, 'torso y corte restaurados sin desborde');
     expect(await acquired(page), 'los modos y la disposición no adquieren ni alteran la captura congelada').toEqual(frozen);
+
+    // Columna estrecha: las tres ventanas del riñón se reparten en filas y ninguna queda bajo la imagen.
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.locator('[data-step="renal"]').click();
+    const rail = (await page.locator('.exam').boundingBox())!;
+    const cards = await page.locator('.win-card:visible').all();
+    expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      const box = (await card.boundingBox())!;
+      expect(box.x + box.width, (await card.textContent()) ?? '').toBeLessThanOrEqual(rail.x + rail.width);
+    }
+    // La barra gana el botón de audio con el PW y el rótulo «Reanudar» al congelar: es su caso más ancho.
+    await page.setViewportSize({ width: 1201, height: 800 });
+    await page.locator('#mode-pw').click();
+    await page.locator('#freeze').click();
+    await layoutSettles(page, 'barra inferior con PW congelado a 1201 px');
+    // La ayuda cabe en una ventana baja con el plano abierto y no tapa el botón que la cierra.
+    await page.setViewportSize({ width: 1280, height: 640 });
+    const help = page.locator('#nav-help');
+    const guide = page.locator('#nav-help-pop');
+    await help.click();
+    const pop = (await guide.boundingBox())!;
+    expect(pop.y).toBeGreaterThanOrEqual(0);
+    expect(pop.y + pop.height).toBeLessThanOrEqual(640);
+    await help.click();
+    await expect(guide).toBeHidden();
+    // En el móvil el resultado queda bajo la imagen: tocar el grado lleva hasta él.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('#settings-toggle').click();
+    await page.locator('[data-step="ivc"]').click();
+    await page.locator('#measure').click();
+    const image = (await page.locator('#gl').boundingBox())!;
+    for (const dy of [0.5, 0.6]) await page.locator('#gl').click({ position: { x: image.width / 2, y: image.height * dy } });
+    await page.locator('#exam-grade').click();
+    await expect(page.locator('.result').first()).toBeFocused();
+    await expect(page.locator('.result').first()).toBeInViewport();
     expect(errors).toEqual([]);
   } finally {
     await info.attach('responsive-workspace', { body: JSON.stringify({ evidence, errors }, null, 2), contentType: 'application/json' });

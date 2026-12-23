@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { type Mesh, type MeshBasicMaterial, SRGBColorSpace, TorusGeometry } from 'three';
-import { describe, expect, it } from 'vitest';
+import { type Mesh, type MeshBasicMaterial, type Sprite, SRGBColorSpace, TorusGeometry } from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HILUM_NOTCH, kidneyLocal } from '../anatomy/organs/kidney';
 import { windowMenuPoints } from '../app/windowGroups';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { buildStaticTarget } from '../ui/navigator3d';
 import { CM } from '../ui/navigator3d/common';
-import { buildWindowMarks } from '../ui/navigator3d/labels';
+import { buildOrientation, buildWindowMarks } from '../ui/navigator3d/labels';
 import { buildKidneyMesh, buildLiverMesh } from '../ui/navigator3d/organs';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
@@ -72,6 +72,27 @@ describe('Anillos de las ventanas en el 3D', () => {
       expect(ring.material.color.getHexString()).toBe(points[i].color.slice(1).toLowerCase());
       expect(ring.position.z).toBeCloseTo(points[i].z * CM, 9);
     });
+  });
+});
+
+describe('Orientación del torso 3D (decisión 22)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('D y I quedan fuera de la piel, cada una en el lado del paciente, y no encogen con la distancia', () => {
+    const texts: string[] = [];
+    const ctx = { measureText: () => ({ width: 20 }), fillRect: () => undefined, fillText: (t: string) => texts.push(t) };
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => ctx }) });
+    const labels = buildOrientation(scene).children as Sprite[];
+    expect(texts).toEqual(['D', 'I']);
+    // x crece hacia la izquierda del paciente
+    const edge = scene.torso.a * CM;
+    expect(labels[0].position.x).toBeLessThan(-edge);
+    expect(labels[1].position.x).toBeGreaterThan(edge);
+    for (const { material, scale } of labels) {
+      expect(material.sizeAttenuation).toBe(false);
+      // alto de la letra (28 de los 64 px del lienzo) en la columna de 264 px con 35° de campo: ≥ 12 px
+      expect(((scale.y * 28) / 64) * (264 / (2 * Math.tan((35 * Math.PI) / 360)))).toBeGreaterThanOrEqual(12);
+    }
   });
 });
 

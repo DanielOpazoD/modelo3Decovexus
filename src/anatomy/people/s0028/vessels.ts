@@ -119,13 +119,15 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
 const PEDICLE_LIFT: Vec3 = [-0.4, 6.5, -0.9];
 /**
  * El pedículo portal pasa por delante de la cava también cuando esta se dilata (decisión 529). Porta, arterias y vía biliar
- * se trasladan juntas: el campo es uniforme a lo largo del tronco y conserva su forma y su ángulo Doppler. Se apaga hacia las
- * ramas izquierdas, antes de las suprahepáticas, y no mueve las venas de la cava ni la aorta.
+ * se trasladan juntas: el campo es uniforme a lo largo del tronco y conserva su forma y su ángulo Doppler. Se apaga el triple de
+ * rápido hacia la cabeza, para que la rama lateral izquierda no alcance la suprahepática izquierda, y no mueve las venas de la cava
+ * ni la aorta.
  * [EXTRAPOLACIÓN PROPIA]
  */
 export function liftPedicle(n: TubeNode): TubeNode {
-  const [x, y, z] = n.p;
-  return { ...n, p: add(n.p, PEDICLE_LIFT, (1 - smoothstep(25, 92, Math.hypot(x + 10, 1.6 * y - 19, z + 79))) * smoothstep(-5, 5, y)) };
+  const [x, y, z] = n.p,
+    away = Math.hypot(x + 10, 1.6 * y - 19, (z + 79) * (z > -79 ? 3 : 1));
+  return { ...n, p: add(n.p, PEDICLE_LIFT, (1 - smoothstep(25, 100, away)) * smoothstep(-5, 5, y)) };
 }
 
 /** Tramos para los calibres de s0028, del hilio a la suprahepática derecha y antes de la aurícula, en z material. */
@@ -239,17 +241,17 @@ const VEIN_WINDOWS: readonly [string, Vec3, number][] = [
 /**
  * Las suprahepáticas media y derecha siguen en el plano de su ventana hasta la periferia (decisión 530). En el TAC se desvían de él
  * entre 2 y 12 mm: la imagen las cortaba con todo su calibre, en una punta roma, y no llegaba a verse su división. Lo que está a más
- * de 30 mm del plano no se mueve, ni la confluencia de la media y la izquierda. [EXTRAPOLACIÓN PROPIA]
+ * de 30 mm del plano no se mueve, ni la confluencia de la media y la izquierda; la rama posterior de la derecha solo cambia en su
+ * unión, porque tendida entera atravesaría la rama portal posterior. [EXTRAPOLACIÓN PROPIA]
  */
 export function layVein(id: string, n: TubeNode): TubeNode {
   const confluence = tubeNode(S0028_TRUNKS.hvCommonTrunk[1][0]).p;
   for (const [family, normal, offset] of VEIN_WINDOWS)
     if (id.startsWith(family)) {
-      const away = n.p[0] * normal[0] + n.p[1] * normal[1] + n.p[2] * normal[2] - offset;
-      return {
-        ...n,
-        p: add(n.p, normal, -0.85 * away * (1 - smoothstep(10, 30, Math.abs(away))) * smoothstep(0, 12, distance(n.p, confluence))),
-      };
+      const away = n.p[0] * normal[0] + n.p[1] * normal[1] + n.p[2] * normal[2] - offset,
+        laid = (1 - smoothstep(10, 30, Math.abs(away))) * smoothstep(0, 12, distance(n.p, confluence)),
+        kept = id === 'hvRightPosterior' ? 1 - smoothstep(0, 12, distance(n.p, tubeNode(S0028_TRUNKS.hvRightPosterior[1].at(-1)!).p)) : 1;
+      return { ...n, p: add(n.p, normal, -0.85 * away * laid * kept) };
     }
   return n;
 }

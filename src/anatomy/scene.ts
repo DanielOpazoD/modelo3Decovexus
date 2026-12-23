@@ -658,7 +658,7 @@ export class AnatomyScene {
           ? q.d
           : -1;
       if (cortex < 0 || [Tissue.Lung, Tissue.Fluid, Tissue.Blood].includes(result.tissue)) return result;
-      const disc = s0028 ? this.person.cpu.regional!.s0028DiscDepth(m, cortex) : 0,
+      const disc = s0028 ? this.person.cpu.regional!.s0028DiscDepth(m, cortex, result.tissue) : 0,
         soft = disc > 0 ? { ...result, tissue: Tissue.Cartilage, boundaryDistance: Math.min(cortex, disc) } : result;
       return cortex < 1.3 && cortex < soft.interfaceDistance
         ? {

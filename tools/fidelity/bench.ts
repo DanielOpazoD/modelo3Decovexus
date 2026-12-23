@@ -57,6 +57,7 @@ import { contourStats, type ContourBin, type ContourStats } from '../../src/app/
 import { summarizeFaces, thinGatedBins, type FaceSummary, type WallBin } from '../../src/app/fidelity/faces';
 import type { FidelityStats } from '../../src/app/fidelity/planeStats';
 import type { PleuraStats } from '../../src/app/fidelity/pleura';
+import { CALIBRATED_VIEW, openSettings, pressRespiration } from './windowSession';
 
 // --clave valor, o --bandera sola
 const args = new Map<string, string>();
@@ -101,7 +102,7 @@ const LOOP_PATTERNS = {
 } as const;
 
 async function measureLoopFps(page: Page, pattern: keyof typeof LOOP_PATTERNS) {
-  await page.getByRole('button', { name: LOOP_PATTERNS[pattern], exact: true }).click();
+  await pressRespiration(page, LOOP_PATTERNS[pattern]);
   const cycleMs = await page.evaluate((expected) => {
     const patient = window.__vexusTest!.sim().patient;
     if (patient.respiratoryPattern !== expected) throw new Error(`maniobra no adquirida: ${patient.respiratoryPattern}`);
@@ -193,7 +194,7 @@ try {
   for (const cs of CASES) {
     for (const view of VIEWS) {
       // densidad 2, como un Mac Retina: el lienzo y la conversión de barrido pagan 4× los píxeles
-      const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+      const page = await browser.newPage(CALIBRATED_VIEW);
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(`${URL}/?e2e=1&docente=1${ABDOMEN ? `&abdomen=${encodeURIComponent(ABDOMEN)}` : ''}`);
@@ -214,10 +215,8 @@ try {
       });
       await page.selectOption('#case-select', cs);
       await page.waitForTimeout(1500);
-      await page
-        .locator('button', { hasText: /Apnea\s*esp/ })
-        .first()
-        .click();
+      await openSettings(page);
+      await pressRespiration(page, 'Apnea espiratoria');
       await page.evaluate((on) => window.__vexusTest!.setCompound(on), COMPOUND_ON);
       await page.evaluate((on) => window.__vexusTest!.setHarmonic(on), HARMONIC_ON);
       await page.evaluate((id) => window.__vexusTest!.goToStartPoint(id), view);
@@ -275,15 +274,9 @@ try {
           [view, COMPOUND_ON, SLIDING_MM] as const,
         );
         // el coste con la cortina tapando el sector: la respiración con el botón del equipo, y de vuelta
-        await page
-          .locator('button', { hasText: /Apnea\s*insp/ })
-          .first()
-          .click();
+        await pressRespiration(page, 'Apnea inspiratoria');
         const msPerFrameInspiration = await page.evaluate((id) => window.__vexusTest!.frameCostMs(20, { startPoint: id }), view);
-        await page
-          .locator('button', { hasText: /Apnea\s*esp/ })
-          .first()
-          .click();
+        await pressRespiration(page, 'Apnea espiratoria');
         const edgeMotionMm =
           expiration.edge && inspiration.edge ? Math.abs(expiration.edge.centerZMm - inspiration.edge.centerZMm) : Number.NaN;
         pleura = { expiration, inspiration, edgeMotionMm, msPerFrameInspiration };

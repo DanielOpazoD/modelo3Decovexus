@@ -1,7 +1,10 @@
 import { beforeAll, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
 import { tubeQuery, type TubeNode } from '../anatomy/primitives';
+import { AnatomyQuery } from '../anatomy/query';
+import { CASES } from '../cases';
 import { add, dist, scale, sub, type Vec3 } from '../core/vec3';
+import { PhysiologyEngine } from '../physiology/engine';
 import type { VesselId } from '../physiology/vessels';
 import { lumenOverlaps } from './support/vesselOverlap';
 
@@ -14,6 +17,17 @@ it('s0028: ningún vaso atraviesa la luz de otro en el abdomen', () => {
   // Decisión 354: la mesentérica superior atravesaba la cava (11 mm de solape), la arteria renal derecha también (5 mm) y la
   // arteria y la vena mesentéricas se pisaban (6,5 mm). En una ecografía dos luces separadas no se funden en una.
   expect(lumenOverlaps(scene)).toEqual([]);
+});
+
+it.each(CASES.map((c) => [c.id, c] as const))('s0028, %s: suprahepáticas y porta no se cruzan, tampoco en sus ramas propias', (_, base) => {
+  // Decisiones 529 y 530: al tender las venas en su ventana y avanzar la porta, la rama posterior derecha cruzaba su rama portal
+  // (de 3,6 a 5,2 mm) y la suprahepática izquierda, la portal lateral (hasta 3,5). Con las venas del caso grave dilatadas, los ejes
+  // del TAC sin mover ya se rozan: 2,1 mm.
+  const engine = new PhysiologyEngine({ ...base, respiratoryPattern: 'apnea-expiratory' }, scene.vesselAreas());
+  for (let i = 0; i < Math.round(2 / engine.clock.dt); i++) engine.step();
+  const caliber = new AnatomyQuery(scene).caliberFor(engine.sample);
+  const crossed = lumenOverlaps(scene, { minMm: 2.2, endMm: 0, branches: true, scale: (id) => caliber.radiusScale(id) });
+  expect(crossed.filter((o) => /hv.* × pv|pv.* × hv/.test(o))).toEqual([]);
 });
 
 it('el oráculo solo une vasos del mismo tipo con un extremo dentro de la luz del otro (revisión r3)', () => {

@@ -27,7 +27,7 @@ import { bindGpuLifecycle } from './ui/controllers/gpuLifecycle';
 import { HeartRateDisplay, hudImage, hudText, renderLines } from './ui/controllers/hud';
 import { bindImageClick } from './ui/controllers/imageClick';
 import { buildLayerMenu } from './ui/controllers/layerMenu';
-import { setPressed, syncText } from './ui/controls';
+import { setPressed, setUnavailable, syncText } from './ui/controls';
 import type { CutMapView } from './ui/cutMapView';
 import { bindCollapsible, bindPopover } from './ui/disclosure';
 import { SpectrogramView, drawEcg, drawOverlay } from './ui/displays';
@@ -222,6 +222,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const { captureCard } = panel.measurements;
     captureCard.addEventListener('pointerdown', (e) => e.stopPropagation());
     sectorWrap.append(captureCard);
+    $('exam-grade').before(panel.measurements.liveEl);
     session.equipment.subscribe(() => panel.sync());
     // Los gestos, las teclas y la animación PIDEN la pose (`requestPose`): cambia al instante, pero su contacto se resuelve
     // una vez por cuadro y después de enviar la ecografía (`settleContact` en `frame`). Resolverlo cuesta varios
@@ -264,7 +265,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     });
     grade.onclick = () => {
       if (panel.measurements.awaitingReview) panel.measurements.review();
-      else store.set({ tab: 'medir', settings: true });
+      else panel.measurements.showResult();
     };
     const bookmarks = $('window-bookmarks');
     const markPlane = $<HTMLButtonElement>('window-mark');
@@ -482,12 +483,18 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       });
     }
     // Un solo botón para medir lo del paso: congela y mide el espectro con PW, arma el calibrador de la cava (sobre la
-    // imagen o sobre la franja M) y, en los demás pasos, abre antes el PW.
+    // imagen o sobre la franja M) y, en los demás pasos, abre antes el PW. Tras un clic del ratón suelta el foco: Espacio
+    // sigue congelando.
     const measureBtn = $<HTMLButtonElement>('measure');
     measureBtn.addEventListener('click', (e) => {
+      if (measureBtn.ariaDisabled === 'true') return;
       const { mode, tab } = store.get();
-      if (modeHasPw(mode)) spectralConsole.measure();
-      else if (mode === 'M' || exam.step === 'ivc') panel.measurements.arm(mode === 'M' ? 'mmode' : 'caliper', measureBtn, !e.detail);
+      if (modeHasPw(mode)) {
+        spectralConsole.measure();
+        return;
+      }
+      if (e.detail) measureBtn.blur();
+      if (exam.step === 'ivc') panel.measurements.arm(mode === 'M' ? 'mmode' : 'caliper', measureBtn, !e.detail);
       else {
         const next = toggleMode(mode, 'pw');
         store.set({ mode: next, tab: tabAfterMode(next, tab), frozen: false });
@@ -552,7 +559,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       getSim: sim,
       store,
       setIvcCaliper: (mm, frameChanged) => {
-        if (!reviewedPw) panel.setIvcCaliper(mm, frameChanged);
+        const notice = reviewedPw ? '' : panel.setIvcCaliper(mm, frameChanged);
+        if (notice) banner.show(notice, 6000);
       },
       dispatch,
     });
@@ -798,9 +806,14 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         drawVelocityRuler(pwScaleCanvas, replay?.nyquist ?? s.pwNyquistCms(), baseline, pw.invert);
         if (!replay) spectralConsole.refreshPresentation();
       }
-      if (!replay && s.mmode.enabled) {
-        measureBtn.disabled = gpu.lost || s.renderer.mStrip.count < 2;
-        if (allowGpu && !gpu.lost) mview.draw(s.renderer, tRight, secondsVisible, cursorT, panel.mMarks);
+      const m = !replay && s.mmode.enabled;
+      const empty = m && s.renderer.mStrip.count < 2;
+      // Congelada antes de llenarse, la franja no se puede medir: lo dicen ella y el botón.
+      const notice = empty && s.frozen ? 'Franja M vacía: reanuda' : '';
+      measureBtn.title = exam.step === 'ivc' ? notice : '';
+      if (m) {
+        setUnavailable(measureBtn, exam.step === 'ivc' && (gpu.lost || empty));
+        if (allowGpu && !gpu.lost) mview.draw(s.renderer, tRight, secondsVisible, cursorT, panel.mMarks, notice);
       }
     }
 

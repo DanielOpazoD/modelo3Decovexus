@@ -17,10 +17,10 @@
         "rawBytes": 132572160,
         "fieldsRawBytes": 90689848,
         "paddingBytes": 29108936,
-        "gzipBytes": 8984944,
+        "gzipBytes": 8995282,
         "file": "abdominal-direct.gzip.bin",
-        "sha256Raw": "77269299dda61c7245c8550d99e2b778da64b5909013f480cad5ef34f2e4a429",
-        "sha256Gzip": "428c4bc26832481a78d150e0a92e1a03ba4f9e837c75f9eb10de4041adbdfb5f",
+        "sha256Raw": "b1f1de67b1eed0e53e8e5fcc189dd05e1885771672a38bb7ef8999b0f834e27c",
+        "sha256Gzip": "aba04cf97de1ad1eeac0dc17d95c86584c5bb99e3dcf2070eca74bb57d4e19ec",
         "rawLimitBytes": 139921010,
         "textureMarginBytes": 7348850,
         "packingSeconds": 10.180271374993026,
@@ -1072,8 +1072,8 @@
   "files": [
     {
       "file": "abdominal-direct.gzip.bin",
-      "bytes": 8984944,
-      "sha256": "428c4bc26832481a78d150e0a92e1a03ba4f9e837c75f9eb10de4041adbdfb5f"
+      "bytes": 8995282,
+      "sha256": "aba04cf97de1ad1eeac0dc17d95c86584c5bb99e3dcf2070eca74bb57d4e19ec"
     },
     {
       "file": "thoracic-direct.gzip.bin",

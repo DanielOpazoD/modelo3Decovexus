@@ -65,8 +65,8 @@ export async function frames(page: Page, n = 2): Promise<void> {
   await withinFrames(page, n + 1, `${n} cuadros`, async () => (await framesRendered(page)) >= from + n || 'pendiente');
 }
 
-/** Mide el vaso pedido con «Medir» y guarda la toma si es válida; devuelve lo que dice la línea del espectro. */
-export async function measurePw(page: Page, vessel: 'hepatic' | 'portal' | 'renal'): Promise<string> {
+/** Mide el vaso pedido con «Medir» y guarda la toma si es válida; devuelve lo que dice la línea del espectro y si guardó. */
+export async function measurePw(page: Page, vessel: 'hepatic' | 'portal' | 'renal'): Promise<{ said: string; saved: boolean }> {
   const repeat = page.locator('#pw-repeat');
   if (await repeat.isVisible()) await repeat.click();
   const target = page.locator('#pw-target');
@@ -76,8 +76,10 @@ export async function measurePw(page: Page, vessel: 'hepatic' | 'portal' | 'rena
   }
   await page.locator('#measure').click();
   const said = await page.locator('#pw-review-status').innerText();
-  if (await page.locator('#pw-save').isVisible()) await page.locator('#pw-save').click();
-  return said;
+  // «Guardar» solo se ofrece con una toma válida
+  const saved = await page.locator('#pw-save').isVisible();
+  if (saved) await page.locator('#pw-save').click();
+  return { said, saved };
 }
 
 /** Cuadros completos del bucle de la aplicación desde el arranque (no cuenta los que dibujan los ganchos). */
@@ -166,11 +168,21 @@ export async function bootWithoutErrors(page: Page, query = '?e2e=1&abdomen=lega
       const s = (await page.locator('#status').textContent()) ?? '';
       return /\d+ fps/.test(s) || `estado «${s}»`;
     });
-    if (desk)
+    if (desk) {
       await page.evaluate(() => {
         for (const id of ['settings-toggle', 'cut-toggle'])
           document.querySelector<HTMLButtonElement>(`#${id}[aria-expanded='false']`)?.click();
       });
+      // La columna de Ajustes estrecha la imagen al instante, pero el lienzo se ajusta en el cuadro siguiente, que con SwiftShader
+      // (el 3D compila entonces sus programas) tarda más que los 15 s de `expect`: sin esperarlo se mide el lienzo de antes.
+      await withinFrames(page, 3, 'lienzo ajustado con Ajustes abierto', async () =>
+        page.evaluate(() => {
+          const canvas = document.querySelector<HTMLCanvasElement>('#gl')!;
+          const width = Math.max(320, Math.floor(canvas.parentElement!.clientWidth * Math.min(2, devicePixelRatio)));
+          return canvas.width === width || `lienzo de ${canvas.width} px para ${width}`;
+        }),
+      );
+    }
     bootCompleted = true;
   } finally {
     page.off('console', collectStartup);

@@ -12,7 +12,7 @@ import { isCaseId } from '../../src/cases';
 import { acquisitionSnapshot, validateAcquisition } from './acquisitionSnapshot';
 import { comparisonHistoryStart, comparisonState } from './comparisonState';
 import { captureBMode } from './captureBMode';
-import { selectWindow } from './windowSession';
+import { pressRespiration, selectWindow } from './windowSession';
 import { buildSource } from '../build/provenance';
 import { verifyPreviewBuild, verifyPreviewEntry } from '../workspace/previewBuild';
 import { feedbackGitEnvironment } from '../workspace/feedbackPlan';
@@ -120,7 +120,7 @@ try {
         const build = await page.locator('#build-info').innerText();
         if (!build.includes(sha.slice(0, 7))) throw new Error('Server is running a different revision');
         await page.selectOption('#case-select', caseId);
-        await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+        await pressRespiration(page, 'Apnea espiratoria');
         let comparison: ReturnType<typeof comparisonState> | null = null;
         if (protocol === 'static') {
           // Fresh page, explicit clock/history protocol. These hooks do not prove UI movement.

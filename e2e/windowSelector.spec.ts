@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { START_POINTS } from '../src/app/startPoints';
 import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 checkAfterEach();
@@ -13,6 +14,28 @@ test('el examen son cuatro pasos con diez ventanas, y Enter abre la porta subcos
   // Lo que el alumno encuentra: el paso de la cava abierto, los ajustes y el plano cerrados (decisión 534).
   await expect(page.locator('#settings')).toBeHidden();
   await expect(page.locator('#cut-block')).toBeHidden();
+  await expect(page.locator('.step-head').first()).toHaveAttribute('aria-expanded', 'true');
+  // «Medir» con el ratón no se queda el foco: Espacio congela, y los dos puntos dan el diámetro en el paso.
+  const freeze = page.locator('#freeze');
+  await page.locator('#measure').click();
+  await expect(page.locator('.measure-hint')).toContainText('las dos paredes de la cava');
+  await page.keyboard.press('Space');
+  await expect(freeze).toHaveAttribute('aria-pressed', 'true');
+  const image = (await page.locator('#gl').boundingBox())!;
+  for (const dy of [0.5, 0.55]) await page.mouse.click(image.x + image.width / 2, image.y + image.height * dy);
+  const cava = page.locator('[data-step="ivc"] .step-value');
+  await expect(cava).toHaveText(/^\d+,\d mm$/);
+  // El lector de pantalla lo oye con los ajustes cerrados: el anunciador está en el examen.
+  await expect(page.locator('.exam [aria-live="polite"]')).toHaveText(new RegExp(`^Cava ${await cava.innerText()}\\. VExUS `));
+  // En M, fuera de la cava, «Medir» también hace lo del paso: abre el PW y no guarda otra cava.
+  const before = await cava.innerText();
+  await page.locator('[data-step="portal"]').click();
+  await page.locator('#mode-m').click();
+  await expect(page.locator('#measure')).toBeEnabled();
+  await page.locator('#measure').click();
+  await expect(page.locator('#mode-pw')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.measure-hint')).toBeHidden();
+  await expect(cava).toHaveText(before);
   const menu = page.locator('#start-points');
   const expected = [
     ['Cava', ['Eje largo', 'Eje corto', 'Aorta']],
@@ -23,7 +46,6 @@ test('el examen son cuatro pasos con diez ventanas, y Enter abre la porta subcos
   const steps = menu.locator('.step-head');
   await expect(steps).toHaveCount(4);
   await expect(menu.locator('.win-card')).toHaveCount(10);
-  await expect(steps.first()).toHaveAttribute('aria-expanded', 'true');
   for (const [k, [name, labels]] of expected.entries()) {
     const step = steps.nth(k);
     await expect(step.locator('.step-name')).toHaveText(name);
@@ -55,6 +77,10 @@ test('el examen son cuatro pasos con diez ventanas, y Enter abre la porta subcos
   await page.keyboard.press('Enter');
   await windowAcquired(page, 'portalSubcostal');
   await expect(subcostal).toHaveAttribute('aria-current', 'true');
+  // La tarjeta de la ventana actual lleva el color de su anillo en el torso.
+  const ring = START_POINTS.find(({ id }) => id === 'portalSubcostal')!.color;
+  expect(await subcostal.evaluate((card) => getComputedStyle(card).getPropertyValue('--win'))).toBe(ring);
+  await expect(subcostal).toHaveCSS('border-color', `rgb(${[1, 3, 5].map((i) => parseInt(ring.slice(i, i + 2), 16)).join(', ')})`);
   await expect(page.locator('#mode-b')).toHaveAttribute('aria-pressed', 'true');
   for (const mode of ['m', 'color', 'pw']) await expect(page.locator(`#mode-${mode}`)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
