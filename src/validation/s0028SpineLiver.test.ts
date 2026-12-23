@@ -1,5 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { S0028_DISC as DISC } from '../anatomy/people/s0028/solidsData';
+import { tubeQuery } from '../anatomy/primitives';
 import { S0028_TRUNKS } from '../anatomy/s0028TrunksData';
 import { Tissue } from '../anatomy/tissues';
 import type { Vec3 } from '../core/vec3';
@@ -71,15 +72,18 @@ it('los discos unen los cuerpos y dejan libre el canal medular (decisión 531)',
 });
 
 it('la aorta conserva su pared junto a los discos (decisión 531)', () => {
-  const wall: Partial<Record<Tissue, number>> = {};
-  for (const z of [-56, -60, -68, -76, -84, -90])
+  const wall: Partial<Record<Tissue, number>> = {},
+    // La luz dibujada: la de su máscara difiere hasta 1,6 mm de ella.
+    { tube } = scene.vesselById.get('aorta')!;
+  // El tramo en que la columna de los discos toca la aorta: el tórax bajo.
+  for (let z = 16; z <= 88; z += 4)
     for (let x = -10; x <= 40; x += 0.5)
       for (let y = -60; y <= -15; y += 0.5) {
         const p: Vec3 = [x, y, z],
-          d = s0028SourceValue(p, 'aorta').d;
+          { d } = tubeQuery(p, tube);
         if (d > 0.3 && d < 0.7 && bone(p) > 0 && bone(p) < DISC.reachMm) wall[tissue(p)] = (wall[tissue(p)] ?? 0) + 1;
       }
-  expect(wall[Tissue.ArteryWall]).toBeGreaterThan(100);
+  expect(wall[Tissue.ArteryWall]).toBeGreaterThan(500);
   expect(wall[Tissue.Cartilage]).toBeUndefined();
 });
 
