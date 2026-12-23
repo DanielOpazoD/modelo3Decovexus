@@ -1485,6 +1485,9 @@ for (const abdomen of ['legacy', 'atlas'] as const)
       const fr = s.frame;
       // Atlas: 20 mm caudal al tronco común (z −3). El modelo legado conserva z15.
       const targetZ = s.scene.hasAbdominalAtlas ? -23 : 15;
+      // La línea queda fija y la cava sube y baja 10 mm: el nivel se elige a media excursión, no en la fase de este instante.
+      // Elegido en espiración, al inspirar barría la desembocadura, más ancha, y la banda dejaba de seguir al diámetro.
+      const midway = { ...s.sample, resp: { ...s.sample.resp, diaphragmCaudalMm: 5 } };
       let best: { theta: number; r0: number; r1: number; dz: number } | null = null;
       for (let i = 0; i < tr.lines; i++) {
         const theta = -tr.halfSector + (2 * tr.halfSector * i) / (tr.lines - 1);
@@ -1497,7 +1500,7 @@ for (const abdomen of ['legacy', 'atlas'] as const)
           const R = tr.curvatureRadius + r;
           const q = s.anatomy.classifyWorld(
             [fr.curvatureCenter[0] + (d[0] / n) * R, fr.curvatureCenter[1] + (d[1] / n) * R, fr.curvatureCenter[2] + (d[2] / n) * R],
-            s.sample,
+            midway,
           );
           if ((q.vessel === 'ivcInfra' || q.vessel === 'ivcSupra') && q.tissue === blood) {
             if (r0 < 0) r0 = r;

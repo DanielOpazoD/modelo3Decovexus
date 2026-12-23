@@ -165,16 +165,24 @@ async function holdBreath(page: Page): Promise<void> {
   );
 }
 
+// Dos contratos, cada uno con su arranque: ver respirar un ciclo entero en el bucle real cuesta 120–160 s con SwiftShader.
+test('el paciente llega respirando: sin tocar nada, la imagen pasa por la inspiración y vuelve a la espiración', async ({ page }) => {
+  budget(120_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
+  const volume = () => page.evaluate(() => window.__vexusTest!.sim().sample.resp.volume);
+  await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
+  // un ciclo (14/min)
+  await withinSimSeconds(page, 6, 'inspiración', async () => (await volume()) > 0.9 || 'sin inspirar');
+  await withinSimSeconds(page, 6, 'espiración', async () => (await volume()) < 0.1 || 'sin espirar');
+  expect(errors).toEqual([]);
+});
+
 test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado', async ({ page }) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
   const apnea = page.locator('#apnea');
   const value = (step: string) => page.locator(`[data-step="${step}"] .step-value`);
-  const volume = () => page.evaluate(() => window.__vexusTest!.sim().sample.resp.volume);
   await expect(apnea).toHaveAttribute('aria-pressed', 'false');
-  // El paciente respira sin tocar nada: en un ciclo (14/min) la imagen pasa por la inspiración y vuelve a la espiración.
-  await withinSimSeconds(page, 6, 'inspiración', async () => (await volume()) > 0.9 || 'sin inspirar');
-  await withinSimSeconds(page, 6, 'espiración', async () => (await volume()) < 0.1 || 'sin espirar');
   // Cava: dos puntos sobre la imagen; el primero congela.
   await activate(page.locator('#measure'));
   const sector = (await page.locator('#gl').boundingBox())!;

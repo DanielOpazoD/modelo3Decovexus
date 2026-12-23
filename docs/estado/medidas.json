@@ -659,7 +659,7 @@
   "vitestFiles": 375,
   "slowFiles": 40,
   "e2eSpecs": 95,
-  "e2eTestCalls": 171,
+  "e2eTestCalls": 172,
   "e2eShards": 12,
   "pythonContracts": 20
  }
