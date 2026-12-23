@@ -4765,7 +4765,7 @@ correcta y lo que difiere es el muestreo del ritmo (`af-capture-beat-sampling`);
 los latidos medidos y da también la de 7 s. Queda: una porta invertida en toda la captura se lee como anterógrada (como
 en main).
 
-## 95. Respiración apagada al iniciar la sesión, con referencia explícita y ciclo observado para colapsabilidad (30-09-2026)
+## 95. Respiración apagada al iniciar la sesión, con referencia explícita y ciclo observado para colapsabilidad (30-09-2026) [Estado: el arranque en apnea, superado por la 535]
 
 El modo M requiere un ciclo en el último tramo continuo realmente adquirido (intervalos de columnas ≤M_MAX_GAP_S); la fase del motor por sí sola no acredita imágenes ausentes, huecos ni la historia de una línea anterior. Si el ciclo no cabe en pantalla, reducir el barrido.
 
@@ -9023,7 +9023,7 @@ comprueban los nuevos estados y PF 29,999/49,999 %. La ocultación de notas doce
 con el texto actualizado. La aceptación completa del candidato requiere check y CI; estos
 controles locales no son validación clínica ni una matriz WebGL.
 
-## 273. Separar series al cambiar respiración o intervenir
+## 273. Separar series al cambiar respiración o intervenir [Estado: archivar lo medido al cambiar la respiración, superado por la 535]
 
 **Problema.** El cambio manual de régimen respiratorio conservaba mediciones y los siete segundos de espectro anteriores. Una intervención borraba resultados, pero no la señal adquirida. Una captura podía mezclar condiciones.
 
@@ -13525,3 +13525,14 @@ Abajo, modos, profundidad, ganancia, congelar y «Medir», que hace lo del paso.
 arma en 2D o en M y solo en el paso de la cava; en los demás, «Medir» abre el PW. El espectro mide lo mismo en vivo y congelado: corrige
 la 528. El torso pierde los nombres de las ventanas, «cabeza» y «pies» (supera en eso a la 22) y conserva D e I.
 **Verificación.** A 1440 × 900, 19 controles; imagen del 71 % en 2D y del 51 % midiendo (47 % en el riñón). Recorridos de teclado, táctil y 320–1600 px en la e2e.
+
+## 535. El paciente respira al empezar y la apnea se pide en la barra
+
+**Contexto.** Petición del responsable: parece más real respirando que quieto (95). Respirando, el adulto sano y la FA no dieron ninguna toma
+PW válida en 16 intentos por caso; en apnea, 12. El mando estaba en Ajustes y cambiarlo archivaba lo medido (273).
+**Decisión.** Todos los casos arrancan, cambian y se reinician respirando. «Apnea», junto a «Congelar», sostiene el final de la espiración; el
+espectro la pide mientras respira. Ajustes conserva las cuatro maniobras y pierde su botón de activar.
+**Consecuencias.** Otra respiración vacía el espectro y la franja M y descongela, pero conserva lo medido: la cava se mide respirando y el Doppler
+en apnea, en un mismo grado. Intervenir sigue archivando. `?e2e=1` conserva la apnea, su referencia física; `?e2e=app` respira.
+**Verificación.** `respirationUi.test` con sesión y consola reales; `respiration.spec` recorre arranque, apnea y grado. 59–60 fps respirando en 2D,
+Color y PW (M5 Max).

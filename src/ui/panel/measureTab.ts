@@ -223,8 +223,13 @@ export class MeasureTab {
     this.renderResult();
   }
 
-  /** Historial de sesión: instantánea independiente, excluida del grado actual. */
-  archiveMeasurements(reason: 'respiration' | 'intervention'): boolean {
+  /** Los calibres del modo M siguen en el resultado, pero no sobre una franja que empieza de nuevo. */
+  dropMarks(): void {
+    this.#mPoints = [];
+  }
+
+  /** Historial de sesión: instantánea independiente de lo medido antes de una intervención, excluida del grado actual. */
+  archiveMeasurements(): boolean {
     const result = this.#painted;
     const record = structuredClone({
       stamps: this.#stamps,
@@ -241,7 +246,7 @@ export class MeasureTab {
       this.#history.push(record);
       const entry = element('details');
       const title = element('summary');
-      title.textContent = `Serie ${this.#history.length} · anterior a ${reason === 'respiration' ? 'cambio respiratorio' : 'intervención'} · excluida del resultado actual`;
+      title.textContent = `Serie ${this.#history.length} · anterior a intervención · excluida del resultado actual`;
       const body = element('div');
       this.#paint(body, result);
       this.#historyViews.push([body, result]);
@@ -716,7 +721,7 @@ export class MeasureTab {
       `<div>VCI: ${ivcMax !== null ? ivcDiameterText(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
       mM
         ? !mM.respiratoryCycle
-          ? '<div>VCI modo M: sin ciclo respiratorio completo. Activa la respiración y adquiere un ciclo completo; reduce el barrido si no cabe. Repite los calibres.</div>'
+          ? '<div>VCI modo M: sin ciclo respiratorio completo. Sin apnea, adquiere un ciclo completo; reduce el barrido si no cabe. Repite los calibres.</div>'
           : `<div>VCI modo M: máx ${mm(mM.maxMm)} · mín ${mm(mM.minMm)} mm → ${this.#context.positivePressureVentilation ? 'variación respiratoria' : 'colapso'} <b>${mM.ciPct.toFixed(0)} %</b>${mTruth}<div class="small">Resolución: ${mM.pixels.map((v) => v.toFixed(1).replace('.', ',')).join('–')} %; excluye pared y error físico.</div></div>`
         : '',
       line(

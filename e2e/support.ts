@@ -94,6 +94,22 @@ export async function measurePw(page: Page, vessel: 'hepatic' | 'portal' | 'rena
   return { said, saved };
 }
 
+/**
+ * Pide apnea en la barra, como el alumno antes del Doppler, y espera a adquirir la anatomía quieta. `?e2e=app` arranca con el
+ * paciente respirando (decisión 535): la usan las pruebas de una medida, un plano o una imagen que no debe moverse.
+ */
+export async function holdBreath(page: Page): Promise<void> {
+  const apnea = page.locator('#apnea');
+  await apnea.press('Enter');
+  await expect(apnea).toHaveAttribute('aria-pressed', 'true');
+  await withinFrames(page, 3, 'anatomía adquirida en apnea', () =>
+    page.evaluate(() => {
+      const resp = window.__vexusTest!.sim().renderer.displayedAnatomy?.sample.resp;
+      return (resp && !resp.cycling && resp.volume === 0) || `volumen ${resp?.volume}`;
+    }),
+  );
+}
+
 /** Cuadros completos del bucle de la aplicación desde el arranque (no cuenta los que dibujan los ganchos). */
 export const framesRendered = (page: Page): Promise<number> => page.evaluate(() => window.__vexusTest!.framesRendered());
 
@@ -103,8 +119,8 @@ export const simTime = (page: Page): Promise<number> => page.evaluate(() => wind
 const paces = new WeakMap<Page, { bootMs: number; t0: number; f0: number }>();
 
 /**
- * Arranca la aplicación con los ganchos de prueba (`?e2e=1`: pose por defecto y fundamental; `?e2e=app`: como el
- * usuario) y espera dos vueltas JS y la finalización GPU del primer cuadro. Devuelve la lista de errores de página y de consola, que cada prueba
+ * Arranca la aplicación con los ganchos de prueba (`?e2e=1`: pose por defecto, fundamental y apnea; `?e2e=app`: como el
+ * usuario, con el paciente respirando) y espera dos vueltas JS y la finalización GPU del primer cuadro. Devuelve la lista de errores de página y de consola, que cada prueba
  * exige vacía al final. Con `desk` abre además Ajustes y el plano anatómico, que el alumno encuentra cerrados (decisión 534): las
  * pruebas usan sus mandos.
  */

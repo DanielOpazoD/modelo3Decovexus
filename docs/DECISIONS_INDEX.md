@@ -98,7 +98,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [92](DECISIONS.md#L4576) | Contrato de adquisición y medición M con incertidumbre de resolución (30-09-2026) | vigente |
 | [93](DECISIONS.md#L4605) | Preparar el análisis PW al armar la medición (30-09-2026) | vigente |
 | [94](DECISIONS.md#L4631) | La medición Doppler del alumno no depende de la escala: porta en su semiplano fijo, envolvente unilateral, aliasing fuerte, identidad del vaso y lo medido a la vista | vigente |
-| [95](DECISIONS.md#L4768) | Respiración apagada al iniciar la sesión, con referencia explícita y ciclo observado para colapsabilidad (30-09-2026) | vigente |
+| [95](DECISIONS.md#L4768) | Respiración apagada al iniciar la sesión, con referencia explícita y ciclo observado para colapsabilidad (30-09-2026) | el arranque en apnea, superado por la 535 |
 | [96](DECISIONS.md#L4788) | Registro costal compartido entre anatomía acústica y navegador (01-10-2026) | vigente |
 | [97](DECISIONS.md#L4807) | Registro corporal de referencia y recalibración de ventanas — WIP (01-10-2026) | vigente |
 | [98](DECISIONS.md#L4858) | Recuperar el campo torácico como referencia opt-in y mantener el presupuesto completo | vigente |
@@ -276,7 +276,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [270](DECISIONS.md#L8910) | Identificar la puerta arterial sin prometer un trazado venoso | vigente |
 | [271](DECISIONS.md#L8948) | Presión auricular y ritmo independientes en el laboratorio docente | vigente |
 | [272](DECISIONS.md#L8992) | No inferir patrones venosos a partir de fases ausentes o entradas imposibles | vigente |
-| [273](DECISIONS.md#L9026) | Separar series al cambiar respiración o intervenir | vigente |
+| [273](DECISIONS.md#L9026) | Separar series al cambiar respiración o intervenir | archivar lo medido al cambiar la respiración, superado por la 535 |
 | [274](DECISIONS.md#L9036) | Escala renal inicial y lectura del filtro color | vigente |
 | [275](DECISIONS.md#L9048) | Repeticiones GLSL sin cambiar los programas | vigente |
 | [276](DECISIONS.md#L9058) | Ventana renal posterolateral con pareja vascular adquirible | vigente |
@@ -538,3 +538,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [532](DECISIONS.md#L13499) | El corazón se ve como corazón y no como una diana | vigente |
 | [533](DECISIONS.md#L13508) | El lóbulo izquierdo del hígado es una cuña lisa bajo una cúpula | vigente |
 | [534](DECISIONS.md#L13518) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |
+| [535](DECISIONS.md#L13529) | El paciente respira al empezar y la apnea se pide en la barra | vigente |

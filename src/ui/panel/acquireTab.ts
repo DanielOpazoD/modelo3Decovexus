@@ -1,7 +1,7 @@
 import { shownCaseLabel } from '../../app/blindMode';
 import type { RespiratoryPattern } from '../../physiology/patientState';
 import { PROBE_LIFT_LIMITS } from '../../probe/probe';
-import { button, note, row, slider } from '../controls';
+import { note, slider } from '../controls';
 import type { PanelContext } from './context';
 import { sweepRow } from './dopplerTab';
 import { buildImageAdvanced, IMAGE_ADVANCED_INFO } from './imageControls';
@@ -80,38 +80,18 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
   return m.parentElement!;
 }
 
-/** Controles respiratorios: la respuesta del panel pertenece al evento, no al próximo cuadro. */
+/** Las cuatro maniobras; la apnea espiratoria, la del Doppler, se pide también en la barra. */
 export function buildRespirationControls(ctx: PanelContext, p: HTMLElement): void {
   const s = ctx.sim;
-  const resp = ctx.section(p, 'Configurar respiración', {
-    info: 'Apagada: referencia de fin de espiración. Las maniobras cambian presiones y movimiento; el corazón, el flujo y el reloj continúan.',
-  });
-  const breathing = () => s().patient.respiratoryPattern === 'quiet' || s().patient.respiratoryPattern === 'deep';
-  const setPattern = (v: RespiratoryPattern) => {
-    if (s().patient.respiratoryPattern === v) return;
-    s().patient.respiratoryPattern = v;
-    ctx.onAcquisitionConditionsChanged?.('respiration');
-  };
-  const toggle = button(
-    row(resp),
-    'Activar respiración',
-    () => {
-      setPattern(breathing() ? 'apnea-expiratory' : 'quiet');
-      // Actualiza rótulo, estado accesible y maniobra sin esperar otro cuadro GPU.
-      ctx.sync();
-    },
-    breathing,
-  );
-  ctx.track(toggle);
-  ctx.track({
-    sync: () => {
-      toggle.el.textContent = breathing() ? 'Desactivar respiración' : 'Activar respiración';
-    },
+  const resp = ctx.section(p, 'Respiración', {
+    info: 'La cava se mide respirando; el Doppler, en apnea espiratoria (también en la barra). El corazón, el flujo y el reloj continúan.',
   });
   const info = note(resp);
   ctx.track({
-    sync: () =>
-      (info.textContent = `${shownCaseLabel(s().patient.id, ctx.store.get().debug)} · FC ${s().patient.heartRateBpm} lpm · ${breathing() ? `resp ${s().patient.respiratoryRateMin}/min` : s().patient.respiratoryPattern === 'apnea-inspiratory' ? 'pausa inspiratoria' : 'apagada · fin de espiración'}`),
+    sync: () => {
+      const { patient, breathing } = s();
+      info.textContent = `${shownCaseLabel(patient.id, ctx.store.get().debug)} · FC ${patient.heartRateBpm} lpm · ${breathing ? `resp ${patient.respiratoryRateMin}/min` : 'en apnea'}`;
+    },
   });
   ctx
     .segmented<RespiratoryPattern>(
@@ -123,7 +103,7 @@ export function buildRespirationControls(ctx: PanelContext, p: HTMLElement): voi
         ['apnea-inspiratory', 'Apnea inspiratoria'],
       ],
       () => s().patient.respiratoryPattern,
-      setPattern,
+      (v) => ctx.setRespiration(v),
     )
     .classList.add('grid2');
 }

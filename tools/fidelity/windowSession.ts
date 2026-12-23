@@ -54,6 +54,8 @@ export async function withWindowSession<T>(url: string, run: (session: WindowSes
         { cause },
       );
     }
+    // Todas las ventanas en la misma fase: al final de la espiración, la de las láminas ya guardadas.
+    await pressRespiration(page, 'Apnea espiratoria');
     const scene = await page.evaluate(() => {
       const gl = document.createElement('canvas').getContext('webgl2');
       const info = gl?.getExtension('WEBGL_debug_renderer_info');

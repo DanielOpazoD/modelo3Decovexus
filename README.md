@@ -82,7 +82,9 @@ en modo docente).
   para rodear el tronco. Las tres rotaciones permiten vueltas completas; al deslizar se conserva la orientación del
   haz y puede hacer falta reorientar la cara para recuperar contacto. En vivo, «Poco apoyo» aparece junto al lado
   afectado del sector y se retira al recuperar el contacto.
-- **Ajustes**: _Adquirir_ (sonda, marcas de plano y respiración; y, plegado, la imagen con su foco y
+- **Respiración**: el paciente respira. «Apnea», en la barra, le pide que sostenga el final de la espiración, lo habitual para el
+  Doppler; lo ya medido se conserva.
+- **Ajustes**: _Adquirir_ (sonda, marcas de plano y las cuatro maniobras respiratorias; y, plegado, la imagen con su foco y
   lo avanzado: rango dinámico, persistencia, composición espacial y TGC de 8 bandas), _Doppler_
   (contextual: color o PW, con lo avanzado plegado), _Resultado_ (lo medido de la VCI, la
   suprahepática, la porta y la vena interlobar, el contexto clínico y el grado), _Docente_

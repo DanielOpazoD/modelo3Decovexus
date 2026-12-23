@@ -8,7 +8,7 @@ const ALIASING_REASON = 'aliasing (suba la escala y vuelva a capturar)';
 export function qualityText(
   q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' | 'renalArterialDominance' | 'renalGateExit' | 'wallFilterLow'>,
 ): string {
-  if (q.renalGateExit) return 'La vena salió de la puerta · recolócala y repite';
+  if (q.renalGateExit) return 'La vena salió de la puerta · si respira, pida apnea; si no, recolóquela y repita';
   if (!q.renalArterialDominance) return primaryQualityText(q);
   // Amplíe o espere solo después de localizar la vena. El plegado sigue siendo un obstáculo físico independiente.
   const identity = primaryQualityText({ issue: 'renal-identity' });

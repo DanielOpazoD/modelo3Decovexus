@@ -60,8 +60,9 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   await expect(page.locator('.measure-hint')).toBeHidden();
   await expect(output).toHaveText('10,0 mm');
 
-  // Otra serie con la imagen anterior congelada: el calibre se rechaza y lo dice sobre la imagen
-  await page.getByRole('button', { name: 'Activar respiración', exact: true }).click();
+  // Otro paciente con la imagen anterior congelada: el calibre se rechaza y lo dice sobre la imagen
+  await page.selectOption('#case-select', 'severe-congestion');
+  await expect(freeze).toHaveAttribute('aria-pressed', 'true');
   await row.focus();
   for (const key of ['Enter', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
   await expect(page.locator('#sector-wrap .banner')).toHaveText(

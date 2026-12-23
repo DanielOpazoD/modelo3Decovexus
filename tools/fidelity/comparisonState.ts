@@ -1,4 +1,5 @@
 import type { StartPoint } from '../../src/app/startPoints';
+import type { RespiratoryPattern } from '../../src/physiology/patientState';
 
 /** Opt-in de auditoría: no reinterpreta las capturas históricas ni el protocolo de interacción. */
 export function comparisonHistoryStart(protocol: string, input: string | undefined, frames = 6): number | undefined {
@@ -24,6 +25,8 @@ export function comparisonState(args: {
   view?: StartPoint['id'];
   frames?: number;
   historyStartFrame?: number;
+  /** Maniobra que se fija al preparar; por omisión, el final de la espiración, con el que arrancaban las versiones base. */
+  respiration?: RespiratoryPattern;
 }) {
   const hooks = window.__vexusTest!;
   const sim = hooks.sim();
@@ -36,6 +39,7 @@ export function comparisonState(args: {
     button.click();
   }
   if (!sim.frozen) throw new Error('Could not freeze comparison');
+  if (args.phase === 'prepare') sim.patient.respiratoryPattern = args.respiration ?? 'apnea-expiratory';
   const start = args.historyStartFrame;
   if (start !== undefined && (args.phase !== 'capture' || !Number.isSafeInteger(start) || start < 2 || start + frames > 4096))
     throw new RangeError('Comparison receiver phase is outside the reproducible frame domain');

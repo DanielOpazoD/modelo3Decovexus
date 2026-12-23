@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, withinFrames, withinSimSeconds, pickWindow } from './support';
+import { bootWithoutErrors, budget, withinFrames, withinSimSeconds, pickWindow, holdBreath } from './support';
 
 async function pointAt(page: Page, rgb: number[]) {
   const p = await page.locator('#cutmap').evaluate((el, color) => {
@@ -22,6 +22,7 @@ async function pointAt(page: Page, rgb: number[]) {
 test('Atlas: identifica y demarca hígado/porta sin alterar señal; sale, cambia plano y revisa cine', async ({ page }, info) => {
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+  await holdBreath(page);
   await pickWindow(page, 'portal');
   await withinSimSeconds(page, 3, 'pose portal completa', async () => {
     const p = await page.evaluate(() => window.__vexusTest!.sim().pose);

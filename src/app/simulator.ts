@@ -274,6 +274,11 @@ export class Simulator {
     this.syncProbeContact();
   }
 
+  /** El paciente respira; en apnea, espiratoria o inspiratoria, no. */
+  get breathing(): boolean {
+    return !this.patient.respiratoryPattern.startsWith('apnea');
+  }
+
   /** Cambia el régimen de adquisición, conservando paciente, dinámica y reloj. */
   beginAcquisitionEpoch(): void {
     this.acquisitionEpoch++;

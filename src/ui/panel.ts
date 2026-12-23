@@ -2,6 +2,7 @@ import type { EquivalenceReport } from '../app/equivalenceCheck';
 import { errorLog, errorMessage } from '../app/errorLog';
 import type { Simulator } from '../app/simulator';
 import type { AppState, ImagingMode, PanelTab, Store } from '../app/store';
+import type { RespiratoryPattern } from '../physiology/patientState';
 import { controlId, element, note, type Syncable } from './controls';
 import { bindCollapsible } from './disclosure';
 import { buildAcquireTab } from './panel/acquireTab';
@@ -157,7 +158,7 @@ export class ControlPanel implements PanelContext {
       .then(({ TeacherTab }) => {
         const t = new TeacherTab(this, this.#panels.get('docente')!);
         // una intervención cambia al paciente: las mediciones de antes no entran en el grado de después
-        t.onIntervention = () => this.onAcquisitionConditionsChanged('intervention');
+        t.onIntervention = () => this.onIntervention();
         if (this.#exportDiagnostics) t.onExportDiagnostics = this.#exportDiagnostics;
         if (this.#resetPatient) t.onResetPatient = this.#resetPatient;
         t.equivalence = this.#equivalence;
@@ -180,12 +181,28 @@ export class ControlPanel implements PanelContext {
     this.#teacher?.onSimulatorChanged();
   }
 
-  onAcquisitionConditionsChanged(reason: 'respiration' | 'intervention'): boolean {
+  onIntervention(): boolean {
     this.sim().beginAcquisitionEpoch();
     this.store.set({ tool: 'none' });
-    const had = this.#measure.archiveMeasurements(reason);
+    const had = this.#measure.archiveMeasurements();
     this.onCapture?.();
     return had;
+  }
+
+  /**
+   * Otra respiración es otra adquisición: el espectro y la franja M empiezan de nuevo y, si estaba congelada, la imagen se
+   * reanuda. Lo ya medido se conserva: es el mismo paciente, y la cava se mide respirando y el Doppler en apnea (decisión 535).
+   */
+  setRespiration(pattern: RespiratoryPattern): void {
+    const s = this.sim();
+    if (s.patient.respiratoryPattern === pattern) return;
+    s.patient.respiratoryPattern = pattern;
+    s.beginAcquisitionEpoch();
+    this.#measure.dropMarks();
+    this.store.set({ tool: 'none', frozen: false });
+    // Actualiza rótulos y espectro en el mismo evento, sin esperar otro cuadro GPU.
+    this.sync();
+    this.onCapture?.();
   }
 
   setIvcCaliper(mm: number | null, frameChanged = false): string {

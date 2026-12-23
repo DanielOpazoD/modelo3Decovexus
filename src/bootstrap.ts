@@ -130,10 +130,14 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     }
 
     // Preview revisable: aún no sustituye el adulto por defecto sin validar todas las ventanas.
+    // Con `?e2e=1`, la referencia física de las pruebas: pose por defecto, fundamental, sin filtro de moteado y en apnea. Con
+    // `?e2e=app`, la e2e carga sus ganchos y arranca como el usuario: así prueba también la configuración que se ve.
+    const e2eMode = new URLSearchParams(location.search).get('e2e');
+    const asUser = e2eMode === null || e2eMode === 'app';
     let session: SimulationSession;
     try {
       markStartup('simulation:begin');
-      session = new SimulationSession(glCanvas, CASE_IDS[0], person);
+      session = new SimulationSession(glCanvas, CASE_IDS[0], person, !asUser);
       markStartup('simulation:ready');
     } catch (e) {
       fatal(errorMessage(e));
@@ -146,17 +150,14 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       for (const cmd of windowPreset(id, transducer.f0Doppler, !!scene.torso.profile, scene.hasAbdominalAtlas, s0028)) dispatch(cmd);
     }
     // La app arranca en la ventana subxifoidea, la primera del protocolo VExUS, y no en la pose por defecto del
-    // simulador (sobre las costillas del flanco). La e2e conserva la pose por defecto: sus pruebas la suponen.
-    // También arranca en armónica tisular (decisión 77), el modo B de un equipo abdominal moderno; la e2e sigue en
-    // fundamental, la física calibrada de sus pruebas, y prueba la armónica aparte. Con `?e2e=app`, la e2e carga sus
-    // ganchos y arranca como el usuario (subxifoidea y armónica): así prueba también la configuración que se ve.
-    const e2eMode = new URLSearchParams(location.search).get('e2e');
-    if (e2eMode === null || e2eMode === 'app') {
+    // simulador (sobre las costillas del flanco). También, en armónica tisular (decisión 77), el modo B de un equipo
+    // abdominal moderno.
+    if (asUser) {
       const first = startPointsFor(sim().scene.torso, sim().scene.identity)[0];
       sim().setPose({ ...sim().pose, phi: first.phi, z: first.z, yaw: first.yaw, rock: first.rock ?? 0, tilt: first.tilt ?? 0 });
       if (s0028) applyWindowPreset(first.id);
       dispatch({ type: 'harmonic', enabled: true });
-      // Como un equipo abdominal moderno; la e2e física sigue en 0 y prueba el filtro aparte (decisión 313)
+      // Como un equipo abdominal moderno (decisión 313)
       dispatch({ type: 'bmode', patch: { speckleReduction: 1 } });
     }
     const banner = new Banner(sectorWrap);
@@ -505,6 +506,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     settingsBtn.addEventListener('click', () => store.set({ settings: !store.get().settings }));
     const freezeBtn = $<HTMLButtonElement>('freeze');
     freezeBtn.addEventListener('click', () => store.set({ frozen: !store.get().frozen }));
+    const apneaBtn = $<HTMLButtonElement>('apnea');
+    apneaBtn.addEventListener('click', () => panel.setRespiration(sim().breathing ? 'apnea-expiratory' : 'quiet'));
+    panel.track({ sync: () => setPressed(apneaBtn, !sim().breathing) });
     const audioBtn = $<HTMLButtonElement>('audio-toggle');
     audioBtn.addEventListener('click', () => void toggleAudio());
     async function toggleAudio(): Promise<void> {

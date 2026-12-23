@@ -1618,4 +1618,12 @@ button.mode.active {
   .venous-viewer select {
     max-width: 100%;
   }
+  /* Los cuatro mandos en una fila desde 320 px: el rótulo dice lo mismo que el icono */
+  .modebar > button:not(.icon-btn) {
+    flex: 1 auto;
+    padding: 4px;
+  }
+  .modebar > button:not(.icon-btn) svg {
+    display: none;
+  }
 }

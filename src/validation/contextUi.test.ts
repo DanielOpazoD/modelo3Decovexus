@@ -43,6 +43,7 @@ function fakePanel(sim: object, debug = false) {
   });
   const ctx: PanelContext = {
     setPose: vi.fn(),
+    setRespiration: vi.fn(),
     sim: () => sim as unknown as Simulator,
     store,
     dispatch: () => undefined,
@@ -170,7 +171,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     const m = mountMeasure('normal-adult');
     m.measured({ hepatic: NORMAL_HV, portal: NORMAL_PV, renal: CONTINUOUS_RV });
     m.tab.setIvcCaliper(25);
-    expect(m.tab.archiveMeasurements('respiration')).toBe(true);
+    expect(m.tab.archiveMeasurements()).toBe(true);
     expect(m.result()).toContain('Nueva serie');
     expect(m.result()).toContain('VCI: —');
     expect(m.history().children).toHaveLength(1);
@@ -431,7 +432,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).not.toContain('verdad');
     m.store.set({ debug: true });
     expect(m.result()).toContain(truth);
-    expect(m.tab.archiveMeasurements('intervention')).toBe(true);
+    expect(m.tab.archiveMeasurements()).toBe(true);
     expect(m.history().textContent).toContain(truth);
     m.store.set({ debug: false });
     expect(m.history().textContent).not.toContain('verdad');

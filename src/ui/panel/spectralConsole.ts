@@ -174,17 +174,19 @@ export class SpectralConsole {
       this.#liveMessage = ['Revisa la puerta y la señal', false];
       return;
     }
-    const hint = quality.renalGateExit
+    const { issue } = quality;
+    const lost = quality.renalGateExit
       ? 'Recoloca la puerta · '
-      : quality.issue === 'no-signal'
+      : issue === 'no-signal'
         ? 'Buscando señal en la puerta · '
-        : quality.issue === 'aliasing'
-          ? 'Revisa la escala PW · '
-          : quality.issue === 'wall-filter'
-            ? 'Revisa el filtro de pared · '
-            : quality.issue === 'intermittent' || quality.issue === 'inconsistent'
-              ? 'Señal variable · '
-              : '';
+        : issue === 'intermittent' || issue === 'inconsistent'
+          ? 'Señal variable · '
+          : '';
+    // Respirando, el vaso entra y sale de la puerta: la apnea va antes que recolocarla
+    const hint =
+      lost && s.breathing
+        ? 'Pide apnea · '
+        : lost || (issue === 'aliasing' ? 'Revisa la escala PW · ' : issue === 'wall-filter' ? 'Revisa el filtro de pared · ' : '');
     this.#liveMessage = [hint + usableBeatsText(quality), true];
   }
 
@@ -219,9 +221,8 @@ export class SpectralConsole {
       live?.[0] ??
         (!this.#target.value
           ? 'La cava se mide en 2D o en M. Para el PW, elige otro paso del examen.'
-          : this.#target.value === 'renal'
-            ? 'Centra la puerta sobre el par arteria-vena.'
-            : 'Coloca la puerta en la imagen.'),
+          : (s.breathing ? 'Pide apnea y centra la puerta ' : 'Centra la puerta ') +
+            (this.#target.value === 'renal' ? 'sobre el par arteria-vena.' : 'en el vaso.')),
     );
     if (!pw.enabled && this.#expand.ariaPressed === 'true') this.#expand.ariaPressed = 'false';
     this.#placement.hidden = st.frozen;

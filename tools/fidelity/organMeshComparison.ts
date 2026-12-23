@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
-import { openSettings } from './windowSession';
+import { openSettings, pressRespiration } from './windowSession';
 
 const root = process.cwd(),
   sha = process.env.BASE_SHA;
@@ -72,6 +72,8 @@ try {
         await page.locator('#nav3d canvas').waitFor({ state: 'visible', timeout: 180_000 });
         if ((await page.evaluate(() => !!window.__vexusTest!.sim().scene.torso.profile)) !== reference)
           throw new Error('El perfil corporal cargado no coincide con el solicitado');
+        await pressRespiration(page, 'Apnea espiratoria');
+        await page.waitForFunction(() => window.__vexusTest!.sim().sample.resp.volume === 0);
         await page.locator('#freeze').evaluate((button: HTMLButtonElement) => button.click());
         await openSettings(page);
         await page.locator('#debug-toggle').check();
