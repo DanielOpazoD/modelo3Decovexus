@@ -7,7 +7,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import { captureBMode } from './captureBMode';
 import { comparisonState } from './comparisonState';
-import { pressRespiration } from './windowSession';
 
 const root = process.cwd(),
   sha = process.env.BASE_SHA;
@@ -75,15 +74,16 @@ try {
       for (const reference of references) {
         const profile = reference ? 'reference' : 'legacy';
         for (const id of views.filter((view) => !selectedView || view === selectedView)) {
-          await page.goto(`http://127.0.0.1:${port}/?e2e=app&abdomen=legacy${reference ? '&reference=1' : ''}`);
+          await page.goto(`http://127.0.0.1:${port}/?e2e=app&apnea&abdomen=legacy${reference ? '&reference=1' : ''}`);
           await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) >= 2, undefined, { timeout: 180_000 });
           if ((await page.evaluate(() => !!window.__vexusTest!.sim().scene.torso.profile)) !== reference)
             throw new Error('El perfil corporal cargado no coincide con el solicitado');
-          // Freeze before awaiting another browser action, then apply any manoeuvre at a fixed time.
-          const prepared = await page.evaluate(comparisonState, { phase: 'prepare' as const, targetSeconds: 5 });
-          if (inspiration) {
-            await pressRespiration(page, 'Apnea inspiratoria');
-          }
+          // Freeze before awaiting another browser action, with the manoeuvre fixed from the same time.
+          const prepared = await page.evaluate(comparisonState, {
+            phase: 'prepare' as const,
+            targetSeconds: 5,
+            respiration: inspiration ? ('apnea-inspiratory' as const) : undefined,
+          });
           const acquisition = await page.evaluate(comparisonState, {
             phase: 'capture' as const,
             targetSeconds: 30,

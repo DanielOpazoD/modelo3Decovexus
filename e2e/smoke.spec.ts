@@ -127,15 +127,15 @@ test('cambia de caso y el HUD lo refleja', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('lo que ve el usuario (?e2e=app&abdomen=s0028): subxifoidea en armónica con composición, hígado a media escala y la VCI negra', async ({
+test('lo que ve el usuario en apnea (?e2e=app&apnea&abdomen=s0028): subxifoidea en armónica con composición, hígado a media escala y la VCI negra', async ({
   page,
 }) => {
   // El resto de la e2e arranca en la pose por defecto y en fundamental (`?e2e=1&abdomen=legacy`, la física calibrada de sus pruebas);
   // la aplicación arranca en la ventana subxifoidea, en armónica y con la composición espacial (main.ts). Aquí, esa
-  // configuración con los ganchos cargados: la imagen que abre el alumno, medida como el banco (decisiones 52 y 58).
+  // configuración con los ganchos cargados y la apnea pedida (535), que fija la fase: medida como el banco (decisiones 52 y 58).
   // Con SwiftShader (local, 27-09): hígado mediana 91, desviación 15,1; luz 7.
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
   await withinFrames(page, 2, 'HUD en armónica con composición', contains(page, '#hud-tr', /THI 3,5 MHz[\s\S]*CX/));
   await withinFrames(page, 20, 'la tarjeta subxifoidea resaltada', async () => {
     const cur = await page
@@ -941,8 +941,8 @@ test('tríplex (decisión 66): el color sigue en pantalla con el PW, la puerta n
   await page.locator('#mode-pw').click();
   await expect(page.locator('#mode-color')).toHaveClass(/active/);
   await expect(page.locator('#mode-pw')).toHaveClass(/active/);
-  // el HUD se escribe en cada cuadro
-  await withinFrames(page, 2, 'HUD con «Color» y «PW»', contains(page, '#hud-br', /Color[\s\S]*PW|PW[\s\S]*Color/));
+  // el HUD se escribe con cada imagen, y en tríplex se adquiere una cada `schedule.frameS` (≈ 0,13 s): plazo en su reloj
+  await withinSimSeconds(page, 1, 'HUD con «Color» y «PW»', contains(page, '#hud-br', /Color[\s\S]*PW|PW[\s\S]*Color/));
   const r = await page.evaluate(() => {
     const T = window.__vexusTest!;
     // al abrir el PW la puerta saltó al centro de la caja
@@ -1445,8 +1445,9 @@ for (const abdomen of ['legacy', 'atlas'] as const)
     // más alto: la franja M crece (34 % del alto) y los calibres, de píxeles enteros, son más finos
     await page.setViewportSize({ width: 1280, height: 1000 });
     const errors = await bootWithoutErrors(page, `?e2e=1&abdomen=${abdomen}`);
-    // La sesión arranca con respiración apagada; este ejercicio evalúa un ciclo respiratorio adquirido.
-    await page.getByRole('button', { name: 'Activar respiración', exact: true }).click();
+    // `?e2e=1` arranca en apnea; este ejercicio evalúa un ciclo respiratorio adquirido.
+    await page.locator('#apnea').press('Enter');
+    await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
     // una mirada: con SwiftShader (≤ 4 cuadros por segundo) la composición espacial promedia 0,75 s de cuadros y
     // suaviza la anchura de la banda (con GPU real, 50 ms)
     await page.evaluate(() => {

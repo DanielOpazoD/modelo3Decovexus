@@ -1,7 +1,7 @@
 import type { InstalledPerson } from '../anatomy/person';
 import { findCase, isCaseId, type CaseId } from '../cases';
 import { C_RECONSTRUCTION_MM_S } from '../core/units';
-import { clonePatient } from '../physiology/patientState';
+import { clonePatient, type PatientState } from '../physiology/patientState';
 import { EquipmentController } from './equipment';
 import { errorLog } from './errorLog';
 import { Simulator, defaultEquipment } from './simulator';
@@ -12,13 +12,6 @@ import { Simulator, defaultEquipment } from './simulator';
  * se construye antes de tocar nada; si falla, sigue el anterior y se devuelve el error. El
  * renderizador (programas GLSL compilados) pasa al simulador nuevo con su escena.
  */
-/** La aplicación arranca en la referencia espiratoria; los casos conservan su patrón original para los bancos. */
-function sessionPatient(id: CaseId) {
-  const patient = clonePatient(findCase(id));
-  patient.respiratoryPattern = 'apnea-expiratory';
-  return patient;
-}
-
 type Listener = (next: Simulator, prev: Simulator) => void;
 
 export class SimulationSession {
@@ -30,8 +23,10 @@ export class SimulationSession {
     private readonly canvas: HTMLCanvasElement,
     firstCase: CaseId,
     private readonly person: InstalledPerson,
+    /** La e2e física (`?e2e=1`) se calibró en apnea espiratoria; el usuario encuentra al paciente respirando (decisión 535). */
+    private readonly held = false,
   ) {
-    this.current = new Simulator(sessionPatient(firstCase), canvas, undefined, undefined, person);
+    this.current = new Simulator(this.patient(firstCase), canvas, undefined, undefined, person);
     this.equipment = new EquipmentController(defaultEquipment(), {
       halfSectorRad: this.current.transducer.halfSector,
       cMmS: C_RECONSTRUCTION_MM_S,
@@ -54,18 +49,24 @@ export class SimulationSession {
 
   /**
    * «Reiniciar paciente» (decisión 79): vuelve a cargar el caso actual desde su definición, sin las intervenciones
-   * ni la respiración cambiada (vuelve a la referencia espiratoria); la sonda y el equipo se conservan, como en un cambio de caso.
+   * ni la apnea pedida (vuelve a respirar); la sonda y el equipo se conservan, como en un cambio de caso.
    */
   reloadCase(): unknown {
     const id = this.current.patient.id;
     return isCaseId(id) ? this.rebuild(id) : new Error(`caso desconocido: ${id}`);
   }
 
+  private patient(id: CaseId): PatientState {
+    const patient = clonePatient(findCase(id));
+    if (this.held) patient.respiratoryPattern = 'apnea-expiratory';
+    return patient;
+  }
+
   private rebuild(id: CaseId): unknown {
     const prev = this.current;
     let next: Simulator;
     try {
-      next = new Simulator(sessionPatient(id), this.canvas, prev.audio, prev.renderer, this.person);
+      next = new Simulator(this.patient(id), this.canvas, prev.audio, prev.renderer, this.person);
     } catch (e) {
       errorLog.report('caso', e);
       // si llegó a cambiarse la escena del renderizador compartido, vuelve a la del caso anterior; su imagen ya se borró

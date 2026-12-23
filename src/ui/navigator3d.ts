@@ -157,6 +157,7 @@ export class Navigator3D {
   }
   private lastResp = -1;
   private respiratoryMotion: ReturnType<typeof bindRespiratoryMotion> | null = null;
+  private readonly respiratoryWeights = new WeakMap<object, Float32Array>();
   private lastPoseKey = '';
   private lastDepth = -1;
   layers: NavigatorLayers = { skin: true, skeleton: true, organs: true, vessels: true, windows: true };
@@ -490,9 +491,13 @@ export class Navigator3D {
     this.poseDirty = false;
     if (redrawStatic) {
       // El mismo peso material que usa la anatomía: inserciones y región paravertebral quietas.
-      // OFF por defecto no crea los buffers; al apagar después se restauran las posiciones exactas.
+      // En apnea desde el arranque no se crean los buffers; al pedirla después se restauran las posiciones exactas.
       if (resp !== 0 && !this.respiratoryMotion)
-        this.respiratoryMotion = bindRespiratoryMotion([this.organs, this.vessels], (m) => this.anatomy.respiratoryWeight(m));
+        this.respiratoryMotion = bindRespiratoryMotion(
+          [this.organs, this.vessels],
+          (m) => this.anatomy.respiratoryWeight(m),
+          this.respiratoryWeights,
+        );
       this.respiratoryMotion?.apply(resp);
     }
     // sonda: base (lateral, elevación, axial) → (x, y, z) locales

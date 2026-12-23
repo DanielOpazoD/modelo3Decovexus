@@ -25,13 +25,15 @@ export class FakeElement {
   disabled = false;
   value = '';
   title = '';
-  htmlFor = '';
+  /** Cadena en `<label>`; lista de identificadores en `<output>`. */
+  htmlFor: string | { add(id: string): void } = '';
   private html = '';
   private readonly attrs = new Map<string, string>();
   private readonly listeners = new Map<string, Listener[]>();
 
   constructor(tag: string) {
     this.tagName = tag.toUpperCase();
+    if (this.tagName === 'OUTPUT') this.htmlFor = { add: () => undefined };
   }
 
   get children(): FakeElement[] {

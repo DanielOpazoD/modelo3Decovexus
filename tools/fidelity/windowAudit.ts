@@ -33,6 +33,7 @@ if (out === process.cwd() || out.startsWith(process.cwd() + '/')) throw new Erro
 const baseUrl = new URL(args.get('url') ?? 'http://127.0.0.1:6600');
 if (!['localhost', '127.0.0.1', '[::1]'].includes(baseUrl.hostname)) throw new Error('Audit requires a local server');
 baseUrl.searchParams.set('e2e', 'app');
+baseUrl.searchParams.set('apnea', '');
 baseUrl.searchParams.set('abdomen', anatomy!);
 const menu = WINDOW_GROUPS.flatMap(({ windows }) => windows.map<StartPoint['id']>(([id]) => id));
 const views = (args.get('views')?.split(',') ?? menu) as StartPoint['id'][];

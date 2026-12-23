@@ -4,11 +4,13 @@ import { RespiratoryDeformation } from '../../anatomy/deformation';
 import { CM } from './common';
 
 /** Rest-space weights for the same respiratory field as anatomy. Roots use LAS centimetres.
- * Does not model probe compression. Construct lazily: OFF needs no vertex work or allocation.
+ * Does not model probe compression. Construct lazily: apnea needs no vertex work or allocation.
+ * `cache` conserva los pesos de las mallas que los casos comparten: el campo es de la persona, no del caso.
  */
 export function bindRespiratoryMotion(
   roots: THREE.Group[],
   weightAt: (m: Vec3) => number,
+  cache = new WeakMap<object, Float32Array>(),
 ): { apply: (mm: number) => void; release: () => void } {
   const meshes: Array<{
     geometry: THREE.BufferGeometry;
@@ -69,9 +71,13 @@ export function bindRespiratoryMotion(
             geometry.setAttribute(name, new THREE.BufferAttribute(read(a), 3));
         }
         const rest = read(position),
-          weights = new Float32Array(position.count),
           p = new THREE.Vector3();
-        for (let i = 0; i < position.count; i++) weights[i] = checkedWeight(p.fromBufferAttribute(position, i).applyMatrix4(toMaterial));
+        let weights = cache.get(position.array);
+        if (!weights) {
+          weights = new Float32Array(position.count);
+          for (let i = 0; i < position.count; i++) weights[i] = checkedWeight(p.fromBufferAttribute(position, i).applyMatrix4(toMaterial));
+          cache.set(position.array, weights);
+        }
         const normal = geometry.getAttribute('normal');
         const d = direction(toMaterial);
         geometry.computeBoundingSphere();

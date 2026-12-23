@@ -223,8 +223,36 @@ export class MeasureTab {
     this.renderResult();
   }
 
-  /** Historial de sesión: instantánea independiente, excluida del grado actual. */
-  archiveMeasurements(reason: 'respiration' | 'intervention'): boolean {
+  /**
+   * Otra respiración conserva lo medido (decisión 535), no los calibres sobre una franja M que empieza de nuevo ni la cava de la
+   * apnea inspiratoria que termina, donde es más estrecha. Con presión positiva es al revés: ahí está su máximo y se queda.
+   * Devuelve el aviso si con ello la cava queda sin medir.
+   */
+  onRespiration(): string {
+    this.#mPoints = [];
+    const measured = this.#ivcMaxMm !== null;
+    if (this.#ctx.sim().patient.ventilation === 'spontaneous')
+      for (const key of ['ivc', 'mmode'] as const)
+        if (this.#stamps[key]?.respiration === 'apnea-inspiratory') {
+          delete this.#stamps[key];
+          if (key === 'ivc') this.#ivcCaliperMm = null;
+          else this.#ivcM = null;
+        }
+    const notice = measured && this.#ivcMaxMm === null ? 'En apnea inspiratoria la cava mide menos: repítela.' : '';
+    if (notice) this.#seriesNote = notice;
+    this.renderResult();
+    return notice;
+  }
+
+  /** Respirando, la imagen se congela en cualquier fase: manda el mayor de los diámetros medidos, en ella o en la franja M. */
+  get #ivcMaxMm(): number | null {
+    const image = this.#ivcCaliperMm,
+      strip = this.#ivcM?.maxMm ?? null;
+    return image === null || (strip !== null && strip > image) ? strip : image;
+  }
+
+  /** Historial de sesión: instantánea independiente de lo medido antes de una intervención, excluida del grado actual. */
+  archiveMeasurements(): boolean {
     const result = this.#painted;
     const record = structuredClone({
       stamps: this.#stamps,
@@ -241,7 +269,7 @@ export class MeasureTab {
       this.#history.push(record);
       const entry = element('details');
       const title = element('summary');
-      title.textContent = `Serie ${this.#history.length} · anterior a ${reason === 'respiration' ? 'cambio respiratorio' : 'intervención'} · excluida del resultado actual`;
+      title.textContent = `Serie ${this.#history.length} · anterior a intervención · excluida del resultado actual`;
       const body = element('div');
       this.#paint(body, result);
       this.#historyViews.push([body, result]);
@@ -344,7 +372,7 @@ export class MeasureTab {
   examResult(step: Territory): string {
     if (step === 'ivc') {
       const m = this.#ivcM;
-      const mm = this.#ivcCaliperMm ?? m?.maxMm ?? null;
+      const mm = this.#ivcMaxMm;
       if (mm === null) return '';
       return `${ivcDiameterText(mm, ',')} mm${m ? ` · ${m.respiratoryCycle ? `${m.ciPct.toFixed(0)} %` : 'sin ciclo respiratorio'}` : ''}`;
     }
@@ -440,11 +468,11 @@ export class MeasureTab {
   #buildContext(parent: HTMLElement): void {
     const sec = this.#ctx.section(parent, 'Contexto clínico', {
       info:
-        'Lo que sabes del paciente antes de medir. Marca los confusores que tenga: cada uno quita solo el hallazgo que ' +
-        'puede falsear, que cuenta como no evaluado (el grado pasa a intervalo): la ERC avanzada o la diálisis un riñón ' +
-        'grave, el deportista una porta grave, y la cirrosis la porta siempre y la suprahepática si no está invertida. La ' +
-        'FA, la falta de ECG y la ventilación con presión positiva solo avisan; con la presión intraabdominal alta una ' +
-        'VCI < 20 mm no cierra el grado en 0. El mVExUS es el grado sin el riñón (Martin 2025).',
+        'Marca los confusores del paciente. Cada uno deja sin evaluar solo el hallazgo que puede falsear, y el grado pasa a ' +
+        'intervalo: la ERC avanzada o la diálisis, un riñón grave; el deportista, una porta grave; la cirrosis, la porta ' +
+        'siempre y la suprahepática si no está invertida. La FA, la falta de ECG y la ventilación con presión positiva solo ' +
+        'avisan; con presión intraabdominal alta, una VCI < 20 mm no cierra el grado en 0. mVExUS: el grado sin el riñón ' +
+        '(Martin 2025).',
     });
     this.#caseId = this.#ctx.sim().patient.id;
     this.#vignetteEl = element('p');
@@ -484,7 +512,7 @@ export class MeasureTab {
     this.#captureWait = note(
       this.captureCard,
       tool === 'caliper'
-        ? 'Marca las dos paredes de la cava, perpendicular a su eje. Con teclado, flechas e Intro.'
+        ? 'Marca las dos paredes de la cava cuando es más ancha, perpendicular a su eje. Con teclado, flechas e Intro.'
         : `Marca las dos paredes de la cava en el tramo más ancho y en el más estrecho. Calibre ${(this.#mPoints.length >> 1) + 1}/2, punto ${(this.#mPoints.length % 2) + 1}/2.`,
     );
     this.#captureWait.setAttribute('role', 'status');
@@ -530,7 +558,7 @@ export class MeasureTab {
 
   pwQuality(quality: MeasurementQuality): string {
     if (this.#blind && !this.#ctx.store.get().debug && unconfirmedVessel(quality))
-      return 'La muestra no es adecuada. Recoloca la puerta y repite.';
+      return 'La muestra no es adecuada. En apnea, recoloca la puerta y repite.';
     return this.#observations?.qualityText(quality) ?? 'No se pudo verificar la calidad de la toma.';
   }
 
@@ -671,8 +699,7 @@ export class MeasureTab {
       k?.pattern === 'indeterminate'
         ? 'Prueba a bajar el filtro de pared. Reduce la escala PW si la onda D cabe completa y sin plegamiento. Vuelve a capturar.'
         : '';
-    // sin calibrador en la imagen, el diámetro máximo del modo M
-    const ivcMax = this.#ivcCaliperMm ?? this.#ivcM?.maxMm ?? null;
+    const ivcMax = this.#ivcMaxMm;
     // el contexto marcado entra en el grado: un territorio poco fiable cuenta como no evaluado (decisión 82)
     const veins = {
       ivcMaxDiameterMm: ivcMax,
@@ -716,7 +743,7 @@ export class MeasureTab {
       `<div>VCI: ${ivcMax !== null ? ivcDiameterText(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
       mM
         ? !mM.respiratoryCycle
-          ? '<div>VCI modo M: sin ciclo respiratorio completo. Activa la respiración y adquiere un ciclo completo; reduce el barrido si no cabe. Repite los calibres.</div>'
+          ? '<div>VCI modo M: sin ciclo respiratorio completo. Sin apnea, reanuda y espera un ciclo; si no cabe, reduce el barrido.</div>'
           : `<div>VCI modo M: máx ${mm(mM.maxMm)} · mín ${mm(mM.minMm)} mm → ${this.#context.positivePressureVentilation ? 'variación respiratoria' : 'colapso'} <b>${mM.ciPct.toFixed(0)} %</b>${mTruth}<div class="small">Resolución: ${mM.pixels.map((v) => v.toFixed(1).replace('.', ',')).join('–')} %; excluye pared y error físico.</div></div>`
         : '',
       line(

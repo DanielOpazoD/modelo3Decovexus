@@ -4,7 +4,7 @@ import { Interface } from '../src/anatomy/interfaces';
 
 test('el adulto de referencia carga el mismo campo corporal para imagen y consulta TS/GPU', async ({ page }, info) => {
   budget(180_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=legacy&reference=1');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=legacy&reference=1');
   const result = await page.evaluate(() => {
     const T = window.__vexusTest!;
     const sim = T.sim();

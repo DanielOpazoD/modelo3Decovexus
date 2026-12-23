@@ -274,6 +274,11 @@ export class Simulator {
     this.syncProbeContact();
   }
 
+  /** Apnea al final de la espiración, la del botón «Apnea»; en la inspiratoria es falso, aunque tampoco respire. */
+  get apnea(): boolean {
+    return this.patient.respiratoryPattern === 'apnea-expiratory';
+  }
+
   /** Cambia el régimen de adquisición, conservando paciente, dinámica y reloj. */
   beginAcquisitionEpoch(): void {
     this.acquisitionEpoch++;

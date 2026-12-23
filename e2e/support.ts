@@ -103,8 +103,8 @@ export const simTime = (page: Page): Promise<number> => page.evaluate(() => wind
 const paces = new WeakMap<Page, { bootMs: number; t0: number; f0: number }>();
 
 /**
- * Arranca la aplicación con los ganchos de prueba (`?e2e=1`: pose por defecto y fundamental; `?e2e=app`: como el
- * usuario) y espera dos vueltas JS y la finalización GPU del primer cuadro. Devuelve la lista de errores de página y de consola, que cada prueba
+ * Arranca la aplicación con los ganchos de prueba (`?e2e=1`: pose por defecto, fundamental y apnea; `?e2e=app`: como el
+ * usuario, con el paciente respirando; `?e2e=app&apnea`, quieto, si lo que se mide depende de la fase respiratoria) y espera dos vueltas JS y la finalización GPU del primer cuadro. Devuelve la lista de errores de página y de consola, que cada prueba
  * exige vacía al final. Con `desk` abre además Ajustes y el plano anatómico, que el alumno encuentra cerrados (decisión 534): las
  * pruebas usan sus mandos.
  */

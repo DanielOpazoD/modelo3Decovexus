@@ -109,7 +109,7 @@ test('la hepatorrenal avisa en el lado con poco apoyo y retira el aviso al recup
 
 test('la intercostal distingue la pérdida de apoyo de la sombra costal', async ({ page }) => {
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno');
   await pickWindow(page, 'intercostal');
   await windowAcquired(page, 'intercostal');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();

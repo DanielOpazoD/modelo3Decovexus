@@ -1,6 +1,7 @@
 import type { EquipmentCommand } from '../../app/equipment';
 import type { Simulator } from '../../app/simulator';
 import type { Store } from '../../app/store';
+import type { RespiratoryPattern } from '../../physiology/patientState';
 import type { Syncable } from '../controls';
 import type { SavedPw } from './measureTab';
 
@@ -32,7 +33,8 @@ export interface PanelContext {
   /** Publica el espectro anotado en el mismo evento que el resultado, sin esperar otra pasada GPU. */
   onCapture?: () => void;
   onReviewPw?: (capture: SavedPw | null, trigger?: HTMLButtonElement) => void;
-  onAcquisitionConditionsChanged?: (reason: 'respiration' | 'intervention') => boolean;
+  /** Pide otra respiración al paciente, desde la barra o desde Ajustes. */
+  setRespiration(pattern: RespiratoryPattern): void;
   /** La imagen enfocable: Medir le pasa el foco al armar el calibrador, que se mide con el teclado sobre ella. */
   measureImage?: HTMLElement;
   /** Suelta el punto pendiente del calibrador (`bindImageClick`). */

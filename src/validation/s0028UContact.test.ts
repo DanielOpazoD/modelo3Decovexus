@@ -5,6 +5,7 @@ import { torsoDepth, torsoDepthGradient, torsoSkinPoint } from '../anatomy/primi
 import { respiratoryWeightGradient } from '../anatomy/respiratoryNormals';
 import { indexedSurfaces } from '../anatomy/s0028Surface';
 import { startPointsFor } from '../app/startPoints';
+import { CASE_IDS, findCase } from '../cases';
 import { smoothstep, type Vec3 } from '../core/vec3';
 import { CONTACT, probeContact, type ProbeContact } from '../probe/contact';
 import { CONVEX_C35, type ProbePose } from '../probe/probe';
@@ -19,7 +20,7 @@ import {
   s0028WallUploads,
   setS0028Wall,
 } from './support/legacyPerson/s0028Wall';
-import { type AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
+import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
 
 // Ronda r2b-U (decisiones del propietario 04-11-2026): la sonda acopla por la piel en todo el dominio; un nodo U comprime
 // contra la cara interna E del nodo conocido más cercano a ≤12 mm (rotulada) o, sin él, sólo por la piel; la respiración de
@@ -510,4 +511,12 @@ it('la normal respiratoria sigue la pendiente del apoyo lumbar en su flanco y en
       expect(gradient[axis]).toBeCloseTo((scene.respiratoryWeight(right) - scene.respiratoryWeight(left)) / 0.02, 6);
     }
   }
+});
+
+it('el peso respiratorio es de la persona: ningún caso lo cambia y el 3D lo guarda por malla', () => {
+  const points = [-90, -45, 0, 45, 90].flatMap((x) => [-60, 0, 60].flatMap((y) => [-60, 0, 60].map((z): Vec3 => [x, y, z])));
+  const weights = (s: AnatomyScene) => points.map((p) => s.respiratoryWeight(p));
+  const healthy = weights(scene);
+  expect(new Set(healthy).size).toBeGreaterThan(5);
+  for (const id of CASE_IDS) expect(weights(new AnatomyScene(findCase(id))), id).toEqual(healthy);
 });

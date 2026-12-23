@@ -6,7 +6,7 @@ import { Tissue } from '../src/anatomy/tissues';
 checkAfterEach();
 test('adquisición renal reportada y unión hepatobiliar registrada conservan paridad CPU/GPU', async ({ page }, info) => {
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=atlas');
   await page
     .getByRole('button', { name: /Apnea\s*esp/ })
     .first()

@@ -6,11 +6,10 @@ import type { PanelContext } from './context';
 
 /** Explicación de los mandos avanzados (el ⓘ de su sección). */
 export const IMAGE_ADVANCED_INFO =
-  `Composición espacial: tres miradas intercaladas (0° y ±${COMPOUND.steerDeg}°) promediadas; el moteado pierde contraste ` +
+  `Composición espacial: promedia tres miradas (0° y ±${COMPOUND.steerDeg}°); el moteado pierde contraste ` +
   'con el mismo grano y las sombras se acortan; se apaga con el color. Armónica (THI): emite a 1,75 MHz y forma la imagen con ' +
-  'el armónico de 3,5 MHz que genera el propio tejido; menos neblina junto a las paredes y menos reverberación y transitorio ' +
-  'en el campo cercano, a cambio de algo más de ruido en profundidad; el color y el PW siguen en fundamental. TGC, de ' +
-  'superficial a profundo: amplifica ecos y ruido por igual; no recupera lo que la atenuación extinguió.';
+  'el armónico de 3,5 MHz del propio tejido: menos neblina y reverberación, algo más de ruido en profundidad; el color y el PW ' +
+  'siguen en fundamental. TGC, de superficial a profundo: amplifica ecos y ruido por igual; no recupera lo que la atenuación extinguió.';
 
 /** Profundidad y ganancia, siempre a la vista en la barra inferior. */
 export function buildImageKnobs(ctx: PanelContext, sec: HTMLElement): void {

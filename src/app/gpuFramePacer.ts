@@ -44,6 +44,11 @@ export class GpuFramePacer {
         waiting = true;
         continue;
       }
+      // Perdido y restaurado entre dos consultas: la valla es del contexto anterior y su cuadro ya no existe.
+      if (status === gl.WAIT_FAILED && !gl.isSync(sync)) {
+        this.#pending.splice(i, 1);
+        continue;
+      }
       pending.sync = null;
       gl.deleteSync(sync);
       if (status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED) {

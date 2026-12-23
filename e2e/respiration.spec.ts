@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { bootWithoutErrors, framesRendered, withinFrames, withinSimSeconds } from './support';
+import { bootWithoutErrors, budget, framesRendered, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 /** Native keyboard activation avoids waiting two rendered GPU frames to prove pointer stability.
  * Visibility and enabled state remain required; this is not force-clicking a hidden control.
@@ -33,10 +33,10 @@ async function acquiredMFrame(page: Page): Promise<void> {
 // Dos contratos independientes: fisiología/PW y el ciclo de configuración/medición M.
 // Conserva todas las aserciones y el plazo original; evita acumular ambos flujos en180s.
 for (const reference of [false, true]) {
-  test(`respiración apagada: corazón y PW activos (${reference ? 'referencia' : 'legacy'})`, async ({ page }) => {
+  test(`en apnea, corazón y PW activos (${reference ? 'referencia' : 'legacy'})`, async ({ page }) => {
     test.setTimeout(180_000);
     const errors = await bootWithoutErrors(page, reference ? '?e2e=1&abdomen=legacy&reference=1' : '?e2e=1&abdomen=legacy');
-    await expect(page.getByRole('button', { name: 'Activar respiración', exact: true })).toBeVisible();
+    await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
     const held = await page.evaluate(() => {
       const s = window.__vexusTest!.sim();
       const start = s.physiology.clock.t;
@@ -77,10 +77,10 @@ for (const reference of [false, true]) {
     expect(pw).toMatchObject({ cycling: false, phase: 0 });
     expect(errors).toEqual([]);
   });
-  test(`respiración y M: activar, medir y volver a apagar (${reference ? 'referencia' : 's0028'})`, async ({ page }, info) => {
+  test(`respiración y M: respirar, medir y volver a la apnea (${reference ? 'referencia' : 's0028'})`, async ({ page }, info) => {
     test.setTimeout(180_000);
     const errors = await bootWithoutErrors(page, reference ? '?e2e=1&abdomen=legacy&reference=1' : '?e2e=1&abdomen=s0028');
-    await expect(page.getByRole('button', { name: 'Activar respiración', exact: true })).toBeVisible();
+    await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
     await page.evaluate(() => window.__vexusTest!.goToStartPoint('subxiphoid'));
     await activate(page.locator('#mode-m'));
     await expect(page.locator('#mmode')).toBeVisible();
@@ -98,9 +98,8 @@ for (const reference of [false, true]) {
     await expect(page.locator('.result')).toContainText('sin ciclo respiratorio completo');
     await expect(page.locator('.result')).not.toContainText('colapso');
     await activate(page.locator('#freeze'));
-    await activate(page.getByRole('tab', { name: 'Adquirir' }));
-    await activate(page.getByRole('button', { name: 'Activar respiración', exact: true }));
-    await expect(page.getByRole('button', { name: 'Desactivar respiración', exact: true })).toBeVisible();
+    await activate(page.locator('#apnea'));
+    await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
     const gapSnapshot = await page.evaluate(() => {
       const s = window.__vexusTest!.sim();
       const values = [];
@@ -137,9 +136,8 @@ for (const reference of [false, true]) {
     await expect(page.locator('.result')).not.toContainText('colapso');
     expect(await page.evaluate(() => window.__vexusTest!.sim().physiology.clock.t)).toBe(gapSnapshot.t);
     await activate(page.locator('#freeze'));
-    await activate(page.getByRole('tab', { name: 'Adquirir' }));
-    await activate(page.getByRole('button', { name: 'Desactivar respiración', exact: true }));
-    await expect(page.getByRole('button', { name: 'Activar respiración', exact: true })).toBeVisible();
+    await activate(page.locator('#apnea'));
+    await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
     expect(
       await page.evaluate(() => {
         window.__vexusTest!.advance(0.1);
@@ -149,3 +147,61 @@ for (const reference of [false, true]) {
     expect(errors).toEqual([]);
   });
 }
+
+/**
+ * Pide apnea en la barra y espera a adquirir la anatomía quieta. El plazo va en el reloj de la simulación, no en cuadros del
+ * bucle: con Doppler la imagen se adquiere cada `schedule.frameS` (≈ 0,13 s en tríplex), ocho cuadros en una GPU a 60 fps.
+ */
+async function holdBreath(page: Page): Promise<void> {
+  await activate(page.locator('#apnea'));
+  await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
+  await withinSimSeconds(page, 1, 'anatomía adquirida en apnea', () =>
+    page.evaluate(() => {
+      const resp = window.__vexusTest!.sim().renderer.displayedAnatomy?.sample.resp;
+      return (resp && !resp.cycling && resp.volume === 0) || `volumen ${resp?.volume}`;
+    }),
+  );
+}
+
+test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado', async ({ page }) => {
+  budget(120_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
+  const apnea = page.locator('#apnea');
+  const value = (step: string) => page.locator(`[data-step="${step}"] .step-value`);
+  const volume = () => page.evaluate(() => window.__vexusTest!.sim().sample.resp.volume);
+  await expect(apnea).toHaveAttribute('aria-pressed', 'false');
+  // El paciente respira sin tocar nada: en un ciclo (14/min) la imagen pasa por la inspiración y vuelve a la espiración.
+  await withinSimSeconds(page, 6, 'inspiración', async () => (await volume()) > 0.9 || 'sin inspirar');
+  await withinSimSeconds(page, 6, 'espiración', async () => (await volume()) < 0.1 || 'sin espirar');
+  // Cava: dos puntos sobre la imagen; el primero congela.
+  await activate(page.locator('#measure'));
+  const sector = (await page.locator('#gl').boundingBox())!;
+  for (const y of [0.45, 0.55]) await page.mouse.click(sector.x + sector.width / 2, sector.y + sector.height * y);
+  await expect(value('ivc')).toHaveText(/^[\d,]+ mm$/);
+  const ivc = await value('ivc').innerText();
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+  // Suprahepática: la consola pide la apnea; el botón reanuda la imagen congelada y la cava sigue medida.
+  await holdBreath(page);
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
+  await expect(value('ivc')).toHaveText(ivc);
+  await activate(apnea);
+  await pickWindow(page, 'subcostal');
+  await windowAcquired(page, 'subcostal');
+  await activate(page.locator('#measure'));
+  await expect(page.locator('#pw-placement')).toHaveText(/^Pide apnea/);
+  await holdBreath(page);
+  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvMiddle']))).toBe(true);
+  await withinSimSeconds(page, 8, 'cuatro latidos en apnea', async () => {
+    const said = await page.locator('#pw-placement').innerText();
+    return said === '4 de 4 latidos utilizables' || said;
+  });
+  await activate(page.locator('#measure'));
+  await activate(page.locator('#pw-save'));
+  await expect(value('hepatic')).not.toHaveText('');
+  await expect(value('ivc')).toHaveText(ivc);
+  // Otro paciente llega respirando.
+  await page.selectOption('#case-select', 'severe-congestion');
+  await expect(apnea).toHaveAttribute('aria-pressed', 'false');
+  await expect(value('ivc')).toHaveText('');
+  expect(errors).toEqual([]);
+});

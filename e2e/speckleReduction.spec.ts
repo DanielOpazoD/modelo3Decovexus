@@ -10,7 +10,7 @@ import { GREY_CURVE } from '../src/ultrasound/greyMap';
  */
 test('la reducción de moteado cambia solo la presentación del modo B', async ({ page }, info) => {
   budget(180000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=atlas');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
   await pickWindow(page, 'intercostal');
   await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) > 3);
@@ -120,7 +120,7 @@ test('la reducción de moteado cambia solo la presentación del modo B', async (
 
 test('cambiar de nivel arranca la persistencia con el cuadro nuevo, sin mezclar niveles', async ({ page }) => {
   budget(120000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
   await pickWindow(page, 'intercostal');
   await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) > 3);

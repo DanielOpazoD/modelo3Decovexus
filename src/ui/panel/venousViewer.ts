@@ -559,7 +559,8 @@ export class VenousViewer {
           try {
             const acquisition = new VenousSpectralAcquisition(
               this.#experiment?.anatomy ?? sim.anatomy,
-              this.#rawSamples[0],
+              // la puerta va donde está el vaso ahora: la muestra más antigua puede ser de otra respiración
+              this.#rawSamples.at(-1)!,
               this.#experiment?.patient.seed ?? sim.patient.seed,
               this.#experiment?.patient ?? sim.patient,
               sim.bmode,
@@ -764,7 +765,7 @@ export class VenousViewer {
       this.#status.textContent += ` · Ventana PW no disponible (${this.#unavailable
         .filter(Boolean)
         .map((e) => e!.window)
-        .join(', ')}). Cada fila se evalúa por separado; cambia ventana o respiración.`;
+        .join(', ')}). Cada fila se evalúa por separado; cambia ventana o pide apnea.`;
     this.#showCursor();
   }
 

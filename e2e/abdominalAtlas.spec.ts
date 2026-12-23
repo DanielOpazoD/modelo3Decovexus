@@ -28,7 +28,7 @@ for (const [field, f] of ABDOMINAL_FIELDS.entries()) {
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`abdomen de producción: todos los campos y velocidades CPU/GPU (${caseId})`, async ({ page }, info) => {
     budget(180_000);
-    const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=atlas');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
     await page.locator('#freeze').click();
     const result = await page.evaluate((points) => {
@@ -120,7 +120,7 @@ const organSlices = [
 for (const slice of organSlices)
   test(`abdomen displayed acquisition: ${slice.name}`, async ({ page }, info) => {
     budget(120_000);
-    const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=atlas');
     const frame = await page.evaluate((pose) => {
       const t = window.__vexusTest!;
       t.setPose({ ...pose, lift: 0 });

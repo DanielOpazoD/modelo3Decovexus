@@ -86,7 +86,7 @@ for (const [id, target] of [
 ] as const)
   test(`subcostal ${target} has a transhepatic near field and continuously acquired frames`, async ({ page }, info) => {
     budget(180000);
-    const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
     await pickWindow(page, id);
     await windowAcquired(page, id);
     const report = await page.evaluate((target) => {

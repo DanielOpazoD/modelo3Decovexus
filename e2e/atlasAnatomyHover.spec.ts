@@ -21,7 +21,7 @@ async function pointAt(page: Page, rgb: number[]) {
 
 test('Atlas: identifica y demarca hígado/porta sin alterar señal; sale, cambia plano y revisa cine', async ({ page }, info) => {
   budget(180_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=atlas');
   await pickWindow(page, 'portal');
   await withinSimSeconds(page, 3, 'pose portal completa', async () => {
     const p = await page.evaluate(() => window.__vexusTest!.sim().pose);

@@ -1,7 +1,7 @@
 # Respiración 3D con el campo material compartido
 
-La respiración sigue apagada por defecto. Esta corrección afecta al navegador anatómico cuando
-el usuario la activa o selecciona una maniobra. No altera presiones, flujos ni el motor B-mode.
+El paciente respira al empezar (decisión 535) y el navegador anatómico lo sigue desde el primer cuadro; en apnea espiratoria
+está quieto. Este movimiento no altera presiones, flujos ni el motor B-mode.
 
 ## Problema y solución
 
@@ -13,7 +13,8 @@ Ahora los vértices usan `m + D*w(m)*dir`, con exactamente la función de peso y
 utilizadas por `RespiratoryDeformation`. Se evalúa el peso en reposo, en milímetros LAS; las
 matrices anidadas, escalas no uniformes y la reflexión de presentación no cambian ese marco.
 
-Los buffers se crean solo en la primera excursión no nula. Cada actualización parte de las
+Los buffers se crean en la primera excursión no nula de cada caso. Los pesos de las mallas del TAC, iguales en todos los casos,
+se calculan una vez y se guardan por malla. Cada actualización parte de las
 posiciones originales. Las normales se recalculan sobre la malla deformada y las cotas espaciales
 se actualizan. Al volver a OFF se restauran posiciones y normales originales, incluidos ceros
 con signo, sin deriva acumulativa. Los rótulos se mueven por su anclaje; no se deforma el quad
@@ -40,8 +41,8 @@ mover la malla. Tampoco se modifica la inversa respiratoria de dos iteraciones d
 se incorpora la compresión de la sonda al navegador. La correspondencia con el campo directo
 no demuestra exactitud de toda la cadena ecográfica.
 
-La actualización activa pasa de mover dos grupos a recorrer vértices, normales y cotas. OFF
-inicial conserva la ruta sin buffers; las actualizaciones repetidas con idéntica excursión no
+La actualización activa pasa de mover dos grupos a recorrer vértices, normales y cotas. Arrancar en apnea
+(`&apnea`) conserva la ruta sin buffers; las actualizaciones repetidas con idéntica excursión no
 recalculan nada. Se conserva el umbral de redibujado existente de 0,3 mm y la liberación de
 geometrías retiradas después del primer render del caso nuevo. No se declara un FPS de Metal,
 móvil ni navegador real a partir de pruebas CPU o SwiftShader.

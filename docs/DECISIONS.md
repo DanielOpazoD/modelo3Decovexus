@@ -2850,7 +2850,7 @@ la S de la grave se queda en −8 cm/s), sin la entrada de volumen en la red (la
 lazo»), con la onda leída en vivo y no congelada por latido, con la rigidez de la PAD y no del llenado (en la unitaria y
 en el motor), con el límite inferior calculado con la PEEP del caso y con la holgura sobre el total neto.
 
-## 80. Cine y modo M: los cuadros adquiridos antes de la conversión de barrido y la franja M en la GPU
+## 80. Cine y modo M: los cuadros adquiridos antes de la conversión de barrido y la franja M en la GPU [Estado: el calibre 2D ya no manda sobre el modo M, superado por la 535]
 
 **Contexto.** El dueño (médico, 26-09-2026): «adelante con todas tus propuestas», que el simulador se comporte como un
 ecógrafo en dos funciones que faltaban. «Congelar» solo detenía la imagen: no se podía volver a los cuadros anteriores
@@ -4765,7 +4765,7 @@ correcta y lo que difiere es el muestreo del ritmo (`af-capture-beat-sampling`);
 los latidos medidos y da también la de 7 s. Queda: una porta invertida en toda la captura se lee como anterógrada (como
 en main).
 
-## 95. Respiración apagada al iniciar la sesión, con referencia explícita y ciclo observado para colapsabilidad (30-09-2026)
+## 95. Respiración apagada al iniciar la sesión, con referencia explícita y ciclo observado para colapsabilidad (30-09-2026) [Estado: el arranque en apnea, superado por la 535]
 
 El modo M requiere un ciclo en el último tramo continuo realmente adquirido (intervalos de columnas ≤M_MAX_GAP_S); la fase del motor por sí sola no acredita imágenes ausentes, huecos ni la historia de una línea anterior. Si el ciclo no cabe en pantalla, reducir el barrido.
 
@@ -9023,7 +9023,7 @@ comprueban los nuevos estados y PF 29,999/49,999 %. La ocultación de notas doce
 con el texto actualizado. La aceptación completa del candidato requiere check y CI; estos
 controles locales no son validación clínica ni una matriz WebGL.
 
-## 273. Separar series al cambiar respiración o intervenir
+## 273. Separar series al cambiar respiración o intervenir [Estado: archivar lo medido al cambiar la respiración, superado por la 535]
 
 **Problema.** El cambio manual de régimen respiratorio conservaba mediciones y los siete segundos de espectro anteriores. Una intervención borraba resultados, pero no la señal adquirida. Una captura podía mezclar condiciones.
 
@@ -13525,3 +13525,14 @@ Abajo, modos, profundidad, ganancia, congelar y «Medir», que hace lo del paso.
 arma en 2D o en M y solo en el paso de la cava; en los demás, «Medir» abre el PW. El espectro mide lo mismo en vivo y congelado: corrige
 la 528. El torso pierde los nombres de las ventanas, «cabeza» y «pies» (supera en eso a la 22) y conserva D e I.
 **Verificación.** A 1440 × 900, 19 controles; imagen del 71 % en 2D y del 51 % midiendo (47 % en el riñón). Recorridos de teclado, táctil y 320–1600 px en la e2e.
+
+## 535. El paciente respira al empezar y la apnea se pide en la barra
+
+**Contexto.** Petición del responsable: parece más real respirando que quieto (95). Respirando, el adulto sano y la FA no dieron ninguna toma
+PW válida en 16 intentos por caso; en apnea, 12. El mando estaba en Ajustes y cambiarlo archivaba lo medido (273).
+**Decisión.** Los casos arrancan, cambian y se reinician respirando. «Apnea», junto a «Congelar», sostiene el final de la espiración. Otra
+respiración vacía el espectro y la franja M y descongela, pero conserva lo medido: la cava respirando y el Doppler en apnea, en un mismo grado.
+**Consecuencias.** Manda el mayor diámetro de la cava, en imagen o en modo M (80): medida en inspiración bajaría el grado. El de la apnea
+inspiratoria se retira al salir, salvo con presión positiva, que ahí la llena. `?e2e=1` y `?e2e=app&apnea` arrancan en apnea; `?e2e=app` respira.
+**Verificación.** `respirationUi.test` y `respiration.spec` recorren arranque, apnea y grado. 59–60 fps respirando (M5 Max); el 3D calcula los
+pesos respiratorios una vez: cambiar de caso bloquea 1,5 veces lo que en apnea, no 2,5.

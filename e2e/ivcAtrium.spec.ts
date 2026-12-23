@@ -20,7 +20,8 @@ test('VCI–AD: la ventana adquiere el B de su pose central', async ({ page }) =
 
 test('bloque cardíaco registrado conserva paridad CPU/GPU con suelo y vecinos', async ({ page }, info) => {
   budget(180_000);
-  await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  // `classify` responde en coordenadas materiales, sin la cortina del pulmón: la referencia es el final de la espiración.
+  await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
   const report = await page.evaluate(() => {
     const s = window.__vexusTest!.sim(),
       cal = s.anatomy.caliberFor(s.sample),

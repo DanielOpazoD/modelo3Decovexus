@@ -7,7 +7,7 @@ import { startPointsFor } from '../src/app/startPoints';
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`${caseId}: B adquirido y paridad aórtica en diástole y sístole`, async ({ page }, info) => {
     budget(120_000);
-    const errors = await bootWithoutErrors(page, '?e2e=app');
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
     await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().patient.id)).toBe(caseId);
     // Banco offline de lecturas GPU síncronas: cerrar el corte interactivo evita
@@ -159,7 +159,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
         Reflect.apply(original, this, [message, transfer]);
       };
     });
-    const errors = await bootWithoutErrors(page, '?e2e=app');
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
     await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().patient.id)).toBe(caseId);
     const { torso, person } = await page.evaluate(() => {

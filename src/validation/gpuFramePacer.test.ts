@@ -12,6 +12,7 @@ function fixture() {
     fenceSync: vi.fn<() => WebGLSync | null>(() => sync),
     clientWaitSync: vi.fn(() => 0x911b),
     isContextLost: vi.fn(() => false),
+    isSync: vi.fn(() => true),
     deleteSync: vi.fn(),
     flush: vi.fn(),
   };
@@ -58,6 +59,17 @@ describe('Adquisiciones sin cola de cuadros GPU', () => {
     expect(gl.deleteSync).toHaveBeenCalledExactlyOnceWith(sync);
     expect(gl.fenceSync).toHaveBeenCalledOnce();
     gl.isContextLost.mockReturnValue(false);
+    pacer.submit(context);
+    expect(gl.fenceSync).toHaveBeenCalledTimes(2);
+  });
+
+  it('perdido y restaurado entre dos consultas: suelta la valla del contexto anterior sin inventar un error', () => {
+    const { pacer, gl, context } = fixture();
+    pacer.submit(context);
+    gl.clientWaitSync.mockReturnValue(gl.WAIT_FAILED);
+    gl.isSync.mockReturnValue(false);
+    expect(pacer.ready()).toBe(true);
+    expect(gl.deleteSync).not.toHaveBeenCalled();
     pacer.submit(context);
     expect(gl.fenceSync).toHaveBeenCalledTimes(2);
   });
