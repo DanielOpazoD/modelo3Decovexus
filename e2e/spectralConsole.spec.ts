@@ -289,7 +289,7 @@ test.describe('PW en pantalla táctil', () => {
 
 test('consola PW renal: índice manual, cambio de latido y rechazo técnico', async ({ page }, info) => {
   budget(150_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno');
   await pickWindow(page, 'renal');
   await windowAcquired(page, 'renal');
   await page

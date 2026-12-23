@@ -36,7 +36,7 @@ test('el foco electrónico cambia el volumen de Color en el par interlobar de s0
 
 test('en el par interlobar una sola puerta recoge las dos bandas que localiza el Color', async ({ page }) => {
   budget(180_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&alumno');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno');
   await page.selectOption('#case-select', 'normal-adult');
   await pickWindow(page, 'hepatorenal');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).first().click();
