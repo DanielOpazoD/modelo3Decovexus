@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-23",
- "main": "39fad4a1",
+ "main": "5b63f0e8",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -41,7 +41,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 22529
+   "actual": 22524
   },
   {
    "what": "`anatomyScene.js`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17377
+   "actual": 17230
   },
   {
    "what": "`annotation-capacity.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 285695
+   "actual": 285633
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 62911
+   "actual": 62913
   },
   {
    "what": "`cpu.js`",
@@ -145,7 +145,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 27960
+   "actual": 27961
   },
   {
    "what": "`highPass.js`",
@@ -185,7 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 33032
+   "actual": 33043
   },
   {
    "what": "`personAssets.js`",
@@ -345,7 +345,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68740
+   "actual": 68874
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -401,7 +401,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 111095
+   "actual": 111086
   },
   {
    "what": "JS clausura default (Workers y ganchos incluidos)",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1096922
+   "actual": 1096845
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1179351
+   "actual": 1179276
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

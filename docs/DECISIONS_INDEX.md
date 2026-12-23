@@ -539,3 +539,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [533](DECISIONS.md#L13508) | El lóbulo izquierdo del hígado es una cuña lisa bajo una cúpula | vigente |
 | [534](DECISIONS.md#L13518) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |
 | [535](DECISIONS.md#L13529) | El paciente respira al empezar y la apnea se pide en la barra | vigente |
+| [536](DECISIONS.md#L13540) | Toda maniobra respiratoria empieza al final de una espiración | vigente |

@@ -206,7 +206,9 @@ export class SpectralConsole {
       // preparada sigue siendo válida para su espectro hasta que cambien el equipo adquirido o la serie.
       if (!st.frozen || !pw.enabled || newSeries || (this.#draft && this.#draft.stamp.revision !== s.pwChain.revision)) this.#clear();
     }
-    if (!st.frozen && (this.#draft || this.#saved || this.#editor?.marks || this.#message)) {
+    // Pedida una maniobra, la toma empieza cuando el paciente termina de moverse hasta ella (decisión 536).
+    const { cycling, volumeRate } = s.sample.resp;
+    if (!st.frozen && ((!cycling && volumeRate) || this.#draft || this.#saved || this.#editor?.marks || this.#message)) {
       this.#after = s.physiology.clock.t;
       this.#clear();
     }

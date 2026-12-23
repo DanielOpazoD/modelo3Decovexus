@@ -480,8 +480,9 @@ export class Navigator3D {
       this.lastDepth = depth;
       this.poseDirty = true;
     }
-    // La respiración mueve órganos y vasos: eso sí cambia la escena estática.
-    if (Math.abs(resp - this.lastResp) > 0.3) {
+    // La respiración mueve órganos y vasos: eso sí cambia la escena estática. Las dos apneas
+    // (0 y 30 mm), a las que se llega frenando, son exactas.
+    if (Math.abs(resp - this.lastResp) > (resp % 30 && 0.3)) {
       this.lastResp = resp;
       this.dirty = true;
     }

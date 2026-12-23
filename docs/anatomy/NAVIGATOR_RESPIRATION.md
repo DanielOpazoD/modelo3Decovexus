@@ -43,6 +43,6 @@ no demuestra exactitud de toda la cadena ecográfica.
 
 La actualización activa pasa de mover dos grupos a recorrer vértices, normales y cotas. Arrancar en apnea
 (`&apnea`) conserva la ruta sin buffers; las actualizaciones repetidas con idéntica excursión no
-recalculan nada. Se conserva el umbral de redibujado existente de 0,3 mm y la liberación de
+recalculan nada. Se conserva el umbral de redibujado existente de 0,3 mm, salvo al llegar a una apnea, que se dibuja exacta (536), y la liberación de
 geometrías retiradas después del primer render del caso nuevo. No se declara un FPS de Metal,
 móvil ni navegador real a partir de pruebas CPU o SwiftShader.

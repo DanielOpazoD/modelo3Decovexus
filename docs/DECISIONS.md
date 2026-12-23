@@ -13536,3 +13536,16 @@ respiración vacía el espectro y la franja M y descongela, pero conserva lo med
 inspiratoria se retira al salir, salvo con presión positiva, que ahí la llena. `?e2e=1` y `?e2e=app&apnea` arrancan en apnea; `?e2e=app` respira.
 **Verificación.** `respirationUi.test` y `respiration.spec` recorren arranque, apnea y grado. 59–60 fps respirando (M5 Max); el 3D calcula los
 pesos respiratorios una vez: cambiar de caso bloquea 1,5 veces lo que en apnea, no 2,5.
+
+## 536. Toda maniobra respiratoria empieza al final de una espiración
+
+**Contexto.** Aprobado por el responsable. La fase salía del reloj y del patrón: pedir la apnea (535), soltarla o pasar a otra maniobra
+movía el diafragma hasta 30 mm en un paso de 4 ms. **Opciones.** Acabar el ciclo en curso hacía esperar hasta 0,9 ciclos (3,9 s).
+**Decisión.** `RespiratoryModel` suelta el aire desde la posición y la velocidad que tenía (cúbica, ≤ 0,4 ciclos) y empieza la maniobra desde
+ahí. Esa espiración no acredita un ciclo de colapsabilidad, y la toma PW empieza al llegar a la maniobra: esos latidos hacían culpar a una
+puerta bien puesta. La fase deja de ser la del reloj. Sin cambios de maniobra, todo es idéntico.
+**Consecuencias.** La apnea llega en ≤ 1,7 s a 14/min; la inspiratoria toma aire antes de sostener. La población PW tras respirar no cambia:
+0,890 frente a 0,904 con el salto (16 semillas). Para que quepa se retiran campos y copias sin lector.
+**Verificación.** `respirationControls.test`: posición y velocidad continuas en las 12 transiciones, también con varios cambios seguidos; falla
+con el modelo anterior. `spectralConsole.test` y `navigator3dContext.test`: la toma y las apneas exactas del 3D. De tranquila a apnea, 0,24 mm por
+cuadro (M5 Max); desde la profunda, 0,73 en el modelo.
