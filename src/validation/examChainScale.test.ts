@@ -170,7 +170,7 @@ describe('PF portal del alumno a las escalas del equipo (decisión 94)', () => {
 
   // Un valle en la línea de base (PF ≈ 100 %: el grave tras un bolo de 150 mL) cae en la banda del filtro de pared aunque el
   // filtro esté bajo (el del preajuste, 20 Hz, o el mínimo del mando, 10 Hz): la traza no baja del primer bin de la
-  // envolvente. En main 70e3691 las 6 capturas a 20 Hz eran «no medible: baje el filtro de pared» y a 10 Hz la misma
+  // envolvente. En main 70e3691 las 6 capturas a 20 Hz eran «no medible: baja el filtro de pared» y a 10 Hz la misma
   // fisiología salía «exacta» a 82–86 % con la verdad en 100–103 %. Ahora todas se aceptan como cota inferior grave.
   it.each([10, 20])(
     `${SEVERE_CONGESTION.label} tras un bolo de 150 mL, en apnea, con el filtro a %i Hz: el valle en la línea de base es una cota inferior grave`,

@@ -15,6 +15,8 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
       for (const id of windows) {
         await pickWindow(page, id);
+        // La ventana del riñón entra con Color (decisión 540); aquí se guarda su 2D.
+        if (id === 'renal') await page.locator('#mode-b').click();
         await windowAcquired(page, id);
         if (id === 'intercostal' || id === 'subcostal') {
           expect(await page.evaluate((id) => window.__vexusTest!.placeGate([id === 'intercostal' ? 'hvRight' : 'hvMiddle']), id)).toBe(

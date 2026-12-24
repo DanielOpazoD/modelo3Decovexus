@@ -25,44 +25,29 @@ describe('HUD', () => {
     transducerMHz: 3.5,
     depthMm: 180,
     gainDb: 0,
-    dynamicRangeDb: 60,
-    compound: false,
-    speckleReduction: 0,
     harmonic: false,
-    color: { enabled: false, wallFilterHz: 60, frameHz: 8.2 },
-    respVolume: 0.42,
+    color: { enabled: false, frameHz: 8.2 },
   };
-  it('esquinas con la frecuencia del transductor y los ajustes de la señal visible', () => {
-    const b = hudText(base);
-    expect(b.topRight).toEqual(['FC 70 lpm · Sinusal', '18 cm · 3,5 MHz · G 0 dB · RD 60']);
-    expect(b.bottomRight).toEqual(['resp 0.42']);
-    const color = { ...base.color, enabled: true };
-    const c = hudText({ ...base, color });
-    expect(c.bottomRight).toEqual(['Color · WF 60 Hz · 8 Hz']);
+  it('solo lo que se mira al explorar: caso, frecuencia, profundidad, sonda y ganancia (decisión 541)', () => {
+    expect(hudText(base)).toEqual({
+      topLeft: ['Adulto sano'],
+      topRight: ['FC 70 lpm · Sinusal', '18 cm · 3,5 MHz · G 0 dB'],
+      bottomRight: [],
+    });
     const p = hudText({ ...base, gate: { depthMm: 95, gateMm: 4 }, frozen: true, atrialFibrillation: true });
     expect(p.topLeft[0]).toBe('Adulto sano · congelada');
     expect(p.topRight[0]).toContain('FA');
     expect(p.bottomRight).toEqual(['Puerta PW 9.5 cm · 4.0 mm']);
   });
-  it('reducción de moteado (decisión 313): «RM n» en la línea de la imagen solo si actúa', () => {
-    expect(hudText(base).topRight[1]).not.toContain('RM');
-    expect(hudText({ ...base, speckleReduction: 2 }).topRight[1]).toBe('18 cm · 3,5 MHz · G 0 dB · RD 60 · RM 2');
-    expect(hudText({ ...base, compound: true, speckleReduction: 1 }).topRight[1]).toMatch(/ · CX · RM 1$/);
-  });
-  it('tríplex (decisión 66): el filtro y la cadencia del color acompañan a la geometría de la puerta', () => {
+  it('tríplex (decisión 66): la cadencia del color acompaña a la geometría de la puerta', () => {
     const t = hudText({ ...base, color: { ...base.color, enabled: true }, gate: { depthMm: 95, gateMm: 4 }, frozen: true });
-    expect(t.bottomRight).toEqual(['Color · WF 60 Hz · 8 Hz', 'Puerta PW 9.5 cm · 4.0 mm']);
+    expect(t.bottomRight).toEqual(['Color · 8 Hz', 'Puerta PW 9.5 cm · 4.0 mm']);
   });
   it('modo M (decisión 80): su barrido se lee en la esquina del sector', () => {
-    const m = hudText({ ...base, mSweepMmS: 50 });
-    expect(m.bottomRight).toEqual(['M 50 mm/s · resp 0.42']);
-  });
-  it('«CX» cuando la composición espacial se forma (decisión 58), y solo entonces', () => {
-    expect(hudText({ ...base, compound: true }).topRight[1]).toBe('18 cm · 3,5 MHz · G 0 dB · RD 60 · CX');
-    expect(hudText({ ...base, compound: false }).topRight[1]).not.toContain('CX');
+    expect(hudText({ ...base, mSweepMmS: 50 }).bottomRight).toEqual(['M 50 mm/s']);
   });
   it('«THI» delante de la frecuencia con la armónica tisular (decisión 77)', () => {
-    expect(hudText({ ...base, harmonic: true, compound: true }).topRight[1]).toBe('18 cm · THI 3,5 MHz · G 0 dB · RD 60 · CX');
+    expect(hudText({ ...base, harmonic: true }).topRight[1]).toBe('18 cm · THI 3,5 MHz · G 0 dB');
     expect(hudText(base).topRight[1]).not.toContain('THI');
   });
   it('la FC mostrada se suaviza (media móvil) y arranca en el primer valor', () => {

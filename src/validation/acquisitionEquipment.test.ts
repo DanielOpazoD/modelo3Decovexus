@@ -296,11 +296,8 @@ describe('estado solicitado y relojes efectivos', () => {
     const shown = (frameHz: number) => ({
       depthMm: bmode.depthMm,
       gainDb: bmode.gainDb,
-      dynamicRangeDb: bmode.dynamicRangeDb,
-      compound: false,
-      speckleReduction: 0,
       harmonic: bmode.harmonic,
-      color: { enabled: true, wallFilterHz: color.wallFilterHz, frameHz },
+      color: { enabled: true, frameHz },
     });
     const liveHz = sim.colorTiming.frameHz;
     expect(hudImage(sim)).toEqual(shown(liveHz));
@@ -326,8 +323,6 @@ describe('estado solicitado y relojes efectivos', () => {
     expect(hudImage(sim)).toMatchObject({
       depthMm: bmode.depthMm + 10,
       gainDb: bmode.gainDb + 6,
-      dynamicRangeDb: bmode.dynamicRangeDb - 10,
-      compound: bmode.compound,
       harmonic: !bmode.harmonic,
       color: { enabled: false },
     });
@@ -354,11 +349,11 @@ describe('estado solicitado y relojes efectivos', () => {
     sim.render();
     expect(renderer.displayedFrame).not.toBe(first);
     expect(hudImage(sim).color.frameHz).toBe(wideHz);
-    // Congelada, el cine vuelve al filtro y a la cadencia del primer cuadro. La leyenda Color lee su PRF.
+    // Congelada, el cine vuelve a la cadencia del primer cuadro. La leyenda Color lee su PRF.
     sim.frozen = true;
     renderer.displayedFrame = first;
     expect(sim.displayed.color.prfHz).toBe(first.color.prfHz);
-    expect(hudImage(sim).color).toEqual({ enabled: true, wallFilterHz: first.color.wallFilterHz, frameHz: hz });
+    expect(hudImage(sim).color).toEqual({ enabled: true, frameHz: hz });
   });
 
   it('adquiere el primer cuadro aunque el periodo Color sea mayor que un segundo', () => {

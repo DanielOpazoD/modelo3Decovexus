@@ -77,7 +77,7 @@ export async function frames(page: Page, n = 2): Promise<void> {
   await withinFrames(page, n + 1, `${n} cuadros`, async () => (await framesRendered(page)) >= from + n || 'pendiente');
 }
 
-/** Mide el vaso pedido con «Medir» y guarda la toma si es válida; devuelve lo que dice la línea del espectro y si guardó. */
+/** Mide el vaso pedido con «Medir», que guarda la toma si es válida; devuelve lo que dice la línea del espectro y si guardó. */
 export async function measurePw(page: Page, vessel: 'hepatic' | 'portal' | 'renal'): Promise<{ said: string; saved: boolean }> {
   const repeat = page.locator('#pw-repeat');
   if (await repeat.isVisible()) await repeat.click();
@@ -87,11 +87,10 @@ export async function measurePw(page: Page, vessel: 'hepatic' | 'portal' | 'rena
     await target.selectOption(vessel);
   }
   await page.locator('#measure').click();
-  const said = await page.locator('#pw-review-status').innerText();
-  // «Guardar» solo se ofrece con una toma válida
-  const saved = await page.locator('#pw-save').isVisible();
-  if (saved) await page.locator('#pw-save').click();
-  return { said, saved };
+  // Una toma no válida deja la imagen viva y el motivo donde estaba la guía; congelada de antes, lo dice el resultado (decisión 540).
+  const status = page.locator('#pw-review-status');
+  if (!(await status.isVisible())) return { said: await page.locator('#pw-placement').innerText(), saved: false };
+  return { said: await status.innerText(), saved: (await status.getAttribute('data-rejected')) === null };
 }
 
 /** Cuadros completos del bucle de la aplicación desde el arranque (no cuenta los que dibujan los ganchos). */

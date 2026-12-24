@@ -83,15 +83,15 @@ it('compresión rígida s0028: vértebras y sacro quietos en todo el sector de l
       counts[`${pose.id} D${D}`] = axial;
     }
   }
-  // Con dientes: la columna está en el sector de diez ventanas (la aorta sagital la tiene debajo, decisión 411); en el flanco,
+  // Con dientes: la columna está en el sector de nueve ventanas (la aorta sagital la tiene debajo, decisión 411); en el flanco,
   // en su borde profundo, entre los dos riñones. El tronco portal, intercostal lateral, no la alcanza; tampoco la intercostal
-  // desde la decisión 383, que mira a la unión de la suprahepática con la cava y deja la columna fuera del sector (0 muestras).
+  // desde la decisión 383, que mira a la unión de la suprahepática con la cava y deja la columna fuera del sector (0 muestras), ni
+  // la porta intrahepática desde la 542, que apoya entre costillas como ellas.
   for (const id of [
     'subxiphoid',
     'epigastric',
     'subcostal',
     'flank',
-    'portal',
     'renal',
     'hepatorenal',
     'portalSubcostal',

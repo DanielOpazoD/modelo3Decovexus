@@ -353,7 +353,7 @@ test('PW, Color y tríplex se arrastran antes de soltar sin mover la sonda; se c
   expect(errors).toEqual([]);
 });
 
-test('elegir ventanas reinicia Doppler y M en 2D, sale del cine y adquiere el nuevo destino', async ({ page }) => {
+test('elegir ventanas reinicia Doppler y M, sale del cine y adquiere el nuevo destino', async ({ page }) => {
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
   for (const destination of [
@@ -384,15 +384,18 @@ test('elegir ventanas reinicia Doppler y M en 2D, sale del cine y adquiere el nu
       if (destination.mode === 'triplex') await page.locator('#mode-pw').click();
     }
     await pickWindow(page, destination.id);
-    await expect(page.locator('#mode-b')).toHaveAttribute('aria-pressed', 'true');
-    for (const mode of ['m', 'color', 'pw']) await expect(page.locator(`#mode-${mode}`)).toHaveAttribute('aria-pressed', 'false');
+    // Todas entran en 2D salvo la del riñón, que entra con Color: sus venas no se ven sin él (decisión 540).
+    const entry = destination.id === 'renal' ? 'color' : 'b';
+    for (const mode of ['b', 'm', 'color', 'pw'])
+      await expect(page.locator(`#mode-${mode}`)).toHaveAttribute('aria-pressed', String(mode === entry));
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#cine-bar')).toBeHidden();
     await expect(page.locator('.measure-hint')).toBeHidden();
     await windowAcquired(page, destination.id);
-    expect(await page.evaluate(() => window.__vexusTest!.sim().renderer.displayedFrame!.color.enabled)).toBe(false);
+    expect(await page.evaluate(() => window.__vexusTest!.sim().renderer.displayedFrame!.color.enabled)).toBe(entry === 'color');
     const s = await state(page);
-    expect(s.pw.enabled || s.color.enabled || s.mmode.enabled).toBe(false);
+    expect(s.pw.enabled || s.mmode.enabled).toBe(false);
+    expect(s.color.enabled).toBe(entry === 'color');
   }
   expect(errors).toEqual([]);
 });

@@ -197,6 +197,18 @@ function buildGallbladderMesh(a: AnatomyScene): THREE.Mesh {
   );
 }
 
+/** Lo que se busca en el examen, con su color: hígado, riñones, bazo, corazón, cava, porta y aorta. */
+const S0028_ORGAN_COLORS: Partial<Record<string, number>> = {
+  liver: 0x995d49,
+  spleen: 0x8a5a86,
+  kidneyRight: 0xb0574c,
+  kidneyLeft: 0xb0574c,
+  heart: 0xb04848,
+  inferior_vena_cava: 0x3f7fd0,
+  portal_vein_and_splenic_vein: 0x7a63c8,
+  aorta: 0xd0483f,
+};
+
 export function buildOrgans(a: AnatomyScene, surfaces: PersonSurfaces = {}): THREE.Group {
   const abdominalSurface = surfaces.abdominal;
   const g = new THREE.Group();
@@ -217,7 +229,7 @@ export function buildOrgans(a: AnatomyScene, surfaces: PersonSurfaces = {}): THR
       const mesh = new THREE.Mesh(
         geometry,
         new THREE.MeshStandardMaterial({
-          color: f.name === 'liver' ? 0x995d49 : 0xcda08b,
+          color: S0028_ORGAN_COLORS[f.name] ?? 0xcda08b,
           flatShading: true,
           roughness: 0.8,
           transparent: true,

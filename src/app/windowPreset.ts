@@ -5,20 +5,21 @@ import { portalPreset } from './portalPreset';
 import { renalPreset } from './renalPreset';
 import type { StartPoint } from './startPoints';
 
-// El objetivo y su contexto posterior deben caber al respirar y abanicar la sonda.
-const S0028_FRAMING: Record<StartPoint['id'], readonly [depthMm: number, focusMm: number, territory?: 'portal' | 'renal']> = {
-  subxiphoid: [190, 85],
-  epigastric: [205, 115],
+// El objetivo y su contexto posterior deben caber al respirar y abanicar la sonda. La caja de Color ciñe su órgano (decisión 542).
+type Framing = readonly [depthMm: number, focusMm: number, territory?: 'portal' | 'renal', box?: readonly number[]];
+const S0028_FRAMING: Record<StartPoint['id'], Framing> = {
+  subxiphoid: [165, 85],
+  epigastric: [180, 115],
   flank: [205, 120],
   intercostal: [200, 125],
   subcostal: [190, 110],
-  portal: [160, 100, 'portal'],
+  portal: [160, 100, 'portal', [-0.28, 0.12, 55, 115]],
   portalTrunk: [180, 130, 'portal'],
   portalSubcostal: [190, 100, 'portal'],
-  renal: [170, 90, 'renal'],
-  hepatorenal: [165, 90, 'renal'],
-  splenorenal: [160, 90, 'renal'],
-  aortaSagittal: [240, 120],
+  renal: [170, 90, 'renal', [-0.42, 0.22, 58, 120]],
+  hepatorenal: [165, 90, 'renal', [-0.18, 0.46, 57, 113]],
+  splenorenal: [160, 90, 'renal', [-0.34, 0.24, 63, 116]],
+  aortaSagittal: [170, 90],
 };
 
 /** Explicit starting equipment per window, independent of case/diagnosis and prior window.
@@ -33,7 +34,7 @@ export function windowPreset(
   atlas: boolean,
   s0028 = false,
 ): readonly EquipmentCommand[] {
-  const [depthMm, focusMm, territory] = S0028_FRAMING[id];
+  const [depthMm, focusMm, territory, box] = S0028_FRAMING[id];
   const commands: EquipmentCommand[] = [
     {
       type: 'bmode',
@@ -81,6 +82,9 @@ export function windowPreset(
   ];
   if (territory === 'portal') commands.push(...portalPreset(reference, f0Hz, atlas, id === 'portalTrunk', id === 'portalSubcostal'));
   if (territory === 'renal') commands.push(...renalPreset(f0Hz, atlas, s0028));
-  if (s0028) commands.push({ type: 'bmode', patch: { depthMm, focusMm } });
+  if (s0028) {
+    commands.push({ type: 'bmode', patch: { depthMm, focusMm } });
+    if (box) commands.push({ type: 'color', patch: { theta0: box[0], theta1: box[1], r0: box[2], r1: box[3] } });
+  }
   return commands;
 }

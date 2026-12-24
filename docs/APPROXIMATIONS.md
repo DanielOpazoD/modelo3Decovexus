@@ -603,7 +603,7 @@ de esta persona están llenos; no dice cómo suena ese contenido.
 ### s0028: corazón de cuatro elipsoides (356)
 
 El corazón de s0028 es el esquema de cuatro cavidades elipsoidales con sus paredes y tabiques, colocado y dimensionado a ojo sobre
-los cortes de su TAC. La máscara `heart` limita el conjunto; dentro de ella, lo que no es cavidad se dibuja como miocardio, así que
+los cortes de su TAC. La máscara `heart`, cerrada y alisada (537: de 439 a 455 ml), limita el conjunto; dentro de ella, lo que no es cavidad se dibuja como miocardio, así que
 donde el elipsoide se queda corto la pared sale más gruesa que la real. No hay válvulas, ni movimiento de las cavidades, ni saco
 pericárdico. Sirve para que la cava termine en una aurícula; no para evaluar el corazón.
 
@@ -683,10 +683,10 @@ sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No
 Cuatro elipsoides colocados sobre los cortes del TAC, con el ventrículo derecho mayor que en ellos para que se asome bajo el esternón.
 El diafragma no se dibuja donde el corazón queda lejos del pulmón.
 
-### s0028: lóbulo izquierdo del hígado idealizado (533)
+### s0028: lóbulo izquierdo del hígado idealizado (533 y 539)
 
-A la izquierda de x = −80 mm el techo es una cúpula y el borde inferior una cuña, lisos. El hígado tiene 59,6 ml menos que antes, unos
-51 menos que su TAC. A la derecha de ese plano no cambia; tampoco el caudado ni la punta del izquierdo.
+El hígado llena la grasa que lo separaba del diafragma, el corazón y la pared, y su borde inferior es una cuña lisa. Gana 104,6 ml sobre
+el atlas de partida: es un lóbulo de adulto apoyado en sus vecinos, no el de este TAC. No cambian el caudado ni ningún otro órgano.
 
 ### s0028: interlobares hacia el borde convexo (395)
 

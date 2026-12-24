@@ -206,7 +206,6 @@ test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado
     return said === '4 de 4 latidos utilizables' || said;
   });
   await activate(page.locator('#measure'));
-  await activate(page.locator('#pw-save'));
   await expect(value('hepatic')).not.toHaveText('');
   await expect(value('ivc')).toHaveText(ivc);
   // Otro paciente llega respirando.

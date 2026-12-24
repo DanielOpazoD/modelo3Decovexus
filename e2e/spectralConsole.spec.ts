@@ -34,9 +34,13 @@ test('una toma sin flujo dice por qué sin encoger la imagen', async ({ page }) 
   const height = (await sector.boundingBox())!.height;
   await acquired(page);
   await page.locator('#measure').click();
-  await expect(page.locator('#pw-review-status')).toContainText('no medible: no hay flujo en la puerta');
-  await expect(page.locator('#pw-review-status')).toHaveAttribute('title', /no hay flujo en la puerta .* pida apnea/);
+  await expect(page.locator('#pw-placement')).toContainText(/no medible: no hay flujo en la puerta .* pide apnea/);
   expect((await sector.boundingBox())!.height).toBe(height);
+  // Nada que descartar: la imagen sigue viva y basta con mover la puerta (decisión 540).
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#pw-repeat')).toBeHidden();
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(-0.28, 62));
+  await expect(page.locator('#pw-placement')).toHaveText('Pulsa sobre el par arteria-vena');
   expect(errors).toEqual([]);
 });
 
@@ -93,12 +97,14 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   expect((await sector.boundingBox())!.height).toBe(liveHeight);
   await expect(page.locator('#pw-placement')).toBeHidden();
   await expect(tools.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
+  // Válida, queda guardada: «Guardar» solo vuelve para una lectura a mano (decisión 540).
+  await expect(tools.getByRole('button', { name: 'Guardar', exact: true })).toBeHidden();
   // Con Ajustes abierto en una ventana estrecha los botones bajan de línea: ninguno queda bajo el cajón.
   const desk = page.viewportSize()!;
   await expect(page.locator('#settings')).toBeVisible();
   for (const width of [1024, 1001]) {
     await page.setViewportSize({ width, height: 768 });
-    for (const name of ['Guardar', 'Repetir toma']) await tools.getByRole('button', { name, exact: true }).click({ trial: true });
+    for (const name of ['Calibradores PW', 'Repetir toma']) await tools.getByRole('button', { name, exact: true }).click({ trial: true });
   }
   await page.setViewportSize(desk);
   const edit = tools.getByRole('button', { name: 'Calibradores PW', exact: true });
@@ -119,7 +125,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   const original = await shownFrame();
   const originalScale = await page.locator('#pw-scale').getAttribute('aria-label');
   await tools.getByRole('button', { name: 'Guardar', exact: true }).click();
-  await expect(tools.locator('#pw-review-status')).toContainText(/Medida guardada.*Manual PW/);
+  await expect(tools.locator('#pw-review-status')).toContainText(/latidos utilizables · Manual PW/);
   await expect(page.locator('.result').first()).toHaveText('La interpretación está disponible al revisar el intento.');
   await tools.getByRole('button', { name: 'Revisar intento', exact: true }).click();
   await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
@@ -188,7 +194,8 @@ test('de Color a tríplex, a B + PW y vuelta, con la misma puerta', async ({ pag
   await windowAcquired(page, 'renal');
   const color = page.locator('#mode-color');
   const pw = page.locator('#mode-pw');
-  await color.click();
+  // Las venas del riñón no se ven en 2D: su ventana entra con Color (decisión 540).
+  await expect(color).toHaveAttribute('aria-pressed', 'true');
   const expectFrame = (enabled: boolean) =>
     withinSimSeconds(page, 2, 'cuadro adquirido en el modo pedido', () =>
       page.evaluate((enabled) => {
@@ -271,7 +278,7 @@ test.describe('PW en pantalla táctil', () => {
     await placeGate(Math.PI / 6, 125);
     await withinSimSeconds(page, 4, 'la puerta en tejido avisa durante la adquisición', async () => {
       const value = await quality.innerText();
-      return /Buscando señal en la puerta · 0 de [1-4] latidos utilizables/.test(value) || value;
+      return value === 'Pulsa sobre la vena' || value;
     });
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
     await placeGate(0, 90);
@@ -282,7 +289,7 @@ test.describe('PW en pantalla táctil', () => {
     await expect(page.locator('#pw-progress')).toBeHidden();
     await page.locator('#measure').tap();
     await expect(page.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
-    await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeVisible();
+    await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
 });
@@ -292,10 +299,8 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno');
   await pickWindow(page, 'renal');
   await windowAcquired(page, 'renal');
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  // La ventana entra con Color (decisión 540); aquí se mide sin él.
+  await page.locator('#mode-color').click();
   await page.locator('#mode-pw').click();
   await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
   const scale = page.getByRole('slider', { name: 'Escala', exact: true });
@@ -316,10 +321,7 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   await acquired(page);
   const tools = page.locator('#pw-capture');
   await page.locator('#measure').click();
-  await expect(
-    tools.getByRole('button', { name: 'Guardar', exact: true }),
-    await tools.locator('#pw-review-status').innerText(),
-  ).toBeVisible();
+  await expect(page.locator('#freeze'), await tools.locator('#pw-placement').innerText()).toHaveAttribute('aria-pressed', 'true');
   const rvsi = tools.getByRole('button', { name: 'RVSI 0 %', exact: true });
   await rvsi.press('Enter');
   await expect(rvsi).toHaveAttribute('aria-expanded', 'true');
@@ -344,9 +346,8 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   await page.evaluate(() => window.__vexusTest!.advance(5));
   await acquired(page);
   await page.locator('#measure').click();
-  await expect(tools.locator('#pw-review-status')).toHaveText(/La muestra no es adecuada\. En apnea, recoloca la puerta y repite/);
-  await expect(tools.locator('#pw-review-status')).toContainText('4 de 4 latidos adquiridos');
-  await expect(tools.getByRole('button', { name: 'Guardar', exact: true })).toBeHidden();
-  await expect(tools.getByRole('button', { name: 'Repetir toma', exact: true })).toBeFocused();
+  await expect(tools.locator('#pw-placement')).toHaveText(/La muestra no es adecuada\. En apnea, recoloca la puerta y repite/);
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
+  await expect(tools.getByRole('button', { name: 'Repetir toma', exact: true })).toBeHidden();
   expect(errors).toEqual([]);
 });

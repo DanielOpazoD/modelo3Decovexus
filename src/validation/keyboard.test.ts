@@ -26,6 +26,8 @@ interface KeyInit {
   clientX?: number;
   clientY?: number;
   button?: number;
+  pointerId?: number;
+  pointerType?: string;
 }
 
 function keyEvent(init: KeyInit) {
@@ -51,6 +53,7 @@ function listeners() {
       addEventListener: (type: string, fn: (e: unknown) => void) => on.set(type, [...(on.get(type) ?? []), fn]),
       removeEventListener: () => undefined,
       setPointerCapture: () => undefined,
+      focus: vi.fn(),
     },
     fire: (type: string, init: KeyInit) => {
       const e = keyEvent(init);
@@ -154,6 +157,44 @@ describe('Reparto del teclado', () => {
   });
 });
 
+it('con dos dedos la sonda bascula, se inclina y gira, también si el primero estaba colocando la caja de Color', async () => {
+  const win = listeners(),
+    image = listeners();
+  vi.stubGlobal('window', win.target);
+  const { ProbeInput } = await import('../ui/probeInput');
+  const start = defaultPose();
+  let pose = start,
+    slides = 0;
+  const el = Object.assign(image.target, { setPointerCapture: () => {} }) as unknown as HTMLElement;
+  new ProbeInput(
+    el,
+    () => pose,
+    (p) => (pose = p),
+    () => true,
+    undefined,
+    (p) => (slides++, p),
+  );
+  const move = (pointerId: number, clientX: number, clientY: number, target: object = el) =>
+    win.fire('pointermove', { key: '', pointerId, pointerType: 'touch', clientX, clientY, target });
+  // El primer dedo lo tenía la caja: solo el segundo se apoya para la sonda. Uno en otra parte de la pantalla no cuenta.
+  move(1, 100, 100);
+  image.fire('pointerdown', { key: '', pointerId: 2, pointerType: 'touch', clientX: 200, clientY: 100 });
+  move(3, 5, 5, {});
+  move(1, 100, 100);
+  for (const [id, x] of [
+    [1, 100],
+    [2, 200],
+  ])
+    move(id, x + 10, 125);
+  expect(slides).toBe(0);
+  expect(pose.rock - start.rock).toBeCloseTo(0.08, 9);
+  expect(pose.tilt - start.tilt).toBeCloseTo(0.2, 9);
+  expect(pose.yaw).toBeCloseTo(start.yaw, 9);
+  // El segundo da un cuarto de vuelta alrededor del primero.
+  move(2, 110, 225);
+  expect(pose.yaw - start.yaw).toBeCloseTo(Math.PI / 2, 9);
+});
+
 it('cambiar de modo desarma el calibrador: su aviso pedía marcar sobre otra imagen y el arrastre movía la sonda', () => {
   const store = new Store(initial({ mode: 'M', frozen: true }));
   store.set({ tool: 'mmode', frozen: true });
@@ -232,6 +273,12 @@ describe('Cruz de teclado sobre la imagen', () => {
       show,
       display: () => renderer.display,
       press: (key: string, init: Partial<KeyInit> = {}) => image.fire('keydown', { key, ...init }),
+      /** Evento de puntero en el eje de la imagen a `r` mm de la cara. */
+      pointer: (type: string, r: number, init: { pointerId: number; pointerType: string }) => {
+        const p = beamToPixel(renderer.display, tr, 0, r);
+        return host.fire(type, { key: '', type, clientX: p.x, clientY: p.y, button: 0, ...init } as KeyInit);
+      },
+      focused: () => image.target.focus.mock.calls.length > 0,
       /** Clic del ratón en el eje de la imagen a `r` mm de la cara (con ⌘ o Ctrl, el calibrador sin armar la fila). */
       clickAt: (r: number, init: Partial<KeyInit> = {}) => {
         const p = beamToPixel(renderer.display, tr, 0, r);
@@ -421,7 +468,67 @@ describe('Cruz de teclado sobre la imagen', () => {
     expect(drawn()).toEqual([]);
     renderer.displayedFrame = null;
     clickAt(80, { metaKey: true });
+    // Medido, el calibre sigue a la vista con sus dos cruces, solo sobre su cuadro, hasta marcar otro.
+    const [done] = drawn();
+    const round = (path: number[][]) => path.map((p) => p.map((v) => +v.toFixed(6)));
+    for (const r of [60, 80]) expect(round(done.path)).toEqual(expect.arrayContaining(round(arms(beamToPixel(display(), tr, 0, r), 12))));
+    renderer.displayedFrame = { n: 3, anatomy: { transducer: tr } };
     expect(drawn()).toEqual([]);
+    renderer.displayedFrame = null;
+    clickAt(100, { metaKey: true });
+    expect(round(drawn()[0].path)).not.toEqual(expect.arrayContaining(round(arms(beamToPixel(display(), tr, 0, 60), 12))));
+  });
+
+  it('con el calibrador, la cruz va con el dedo apoyado y el punto queda donde se levanta, tarde lo que tarde', async () => {
+    const { store, calipers, pointer } = await mount({ tool: 'caliper', frozen: true });
+    const touch = { pointerId: 7, pointerType: 'touch' };
+    for (const [from, to] of [
+      [50, 60],
+      [90, 75],
+    ]) {
+      pointer('pointerdown', from, touch);
+      pointer('pointermove', to, touch);
+      pointer('pointerup', to, touch);
+    }
+    expect(calipers).toHaveLength(1);
+    expect(calipers[0]).toBeCloseTo(15, 9);
+    expect(store.get().tool).toBe('none');
+    // un gesto que el sistema interrumpe no fija nada
+    store.set({ tool: 'caliper' });
+    pointer('pointerdown', 50, touch);
+    pointer('pointercancel', 50, touch);
+    expect(calipers).toHaveLength(1);
+  });
+
+  const gates = (cmds: EquipmentCommand[]) => cmds.map((c) => (c.type === 'placeGate' ? Math.round(c.r) : c.type));
+
+  it('con PW, arrastrar con el dedo mueve la puerta como con el ratón y deja las flechas en ella', async () => {
+    for (const [pointerType, placed] of [
+      ['touch', [80]],
+      ['mouse', [60, 80]],
+    ] as const) {
+      const { cmds, pointer, focused } = await mount({ mode: 'pw' }, { pw: true });
+      const e = pointer('pointerdown', 60, { pointerId: 7, pointerType });
+      expect(e.stopPropagation).toHaveBeenCalled(); // la sonda no se mueve
+      pointer('pointermove', 80, { pointerId: 7, pointerType });
+      pointer('pointerup', 80, { pointerId: 7, pointerType });
+      expect(gates(cmds)).toEqual(placed);
+      expect(focused()).toBe(true);
+    }
+  });
+
+  it('con PW, un toque pone la puerta al soltar; si llega otro dedo, la puerta no se mueve y los dos llevan la sonda', async () => {
+    const touch = (pointerId: number) => ({ pointerId, pointerType: 'touch' });
+    const { cmds, pointer } = await mount({ mode: 'pw' }, { pw: true });
+    pointer('pointerdown', 60, touch(7));
+    expect(cmds).toEqual([]);
+    pointer('pointerup', 60, touch(7));
+    expect(gates(cmds)).toEqual([60]);
+    pointer('pointerdown', 70, touch(7));
+    expect(pointer('pointerdown', 100, touch(8)).stopPropagation).not.toHaveBeenCalled();
+    pointer('pointermove', 90, touch(7));
+    pointer('pointerup', 90, touch(7));
+    expect(gates(cmds)).toEqual([60]);
   });
 
   it('en vivo con el modo M: ← → llevan la línea; ↑ ↓ no la mueven y siguen siendo de la sonda', async () => {

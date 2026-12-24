@@ -165,7 +165,7 @@ describe('identidad renal: un espectro arterial fuerte no demuestra continuidad 
   it.each(['intermittent', 'inconsistent'] as const)('ante %s y una arteria dominante pide primero recolocar la puerta', (issue) => {
     const text = qualityText({ issue, renalArterialDominance: true });
     expect(text).toMatch(/^no medible automáticamente: domina la arteria/);
-    expect(text).not.toContain('amplíe la puerta');
+    expect(text).not.toContain('amplía la puerta');
   });
   it('un lado venoso vacío no se presenta como ausencia de flujo en una puerta arterial', () => {
     const text = qualityText({ issue: 'no-signal', renalArterialDominance: true });

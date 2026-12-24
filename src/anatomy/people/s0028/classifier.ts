@@ -25,7 +25,7 @@ export function classifyWall(
   scene: AnatomyScene,
   m: Vec3,
   d: number,
-): { final: true; cls: Classification } | { final: false; wallMm: number; solids?: S0028Ownership } {
+): { final: true; layer?: boolean; cls: Classification } | { final: false; wallMm: number; solids?: S0028Ownership } {
   if (d < 1.5)
     return {
       final: true,
@@ -95,6 +95,7 @@ export function classifyWall(
   }
   return {
     final: true,
+    layer: true,
     cls: {
       ...NONE,
       tissue: fat ? Tissue.Fat : Tissue.Muscle,

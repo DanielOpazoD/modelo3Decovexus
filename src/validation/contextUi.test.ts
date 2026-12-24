@@ -345,7 +345,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     const m = mountMeasure('abdominal-hypertension');
     m.measured({ hepatic: SEVERE_HV, portal: NORMAL_PV, renal: CONTINUOUS_RV });
     m.tab.setIvcCaliper(14.5);
-    expect(m.result()).toContain('VExUS 0 <span class="small">completo</span>');
+    expect(m.result()).toContain('VExUS 0 <span class="small">cava < 2 cm</span>');
     m.box('Presión intraabdominal alta').click();
     const r = m.result();
     expect(r).toContain('VExUS 0–2 <span class="small">intervalo por el contexto</span>');
@@ -605,7 +605,7 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
   it('la cava recién medida se anuncia con su diámetro delante del grado; el grado siguiente, solo', () => {
     const m = mountMeasure('normal-adult');
     m.tab.setIvcCaliper(18);
-    expect(m.live().textContent).toBe('Cava 18,0 mm. VExUS 0, completo');
+    expect(m.live().textContent).toBe('Cava 18,0 mm. VExUS 0, cava < 2 cm');
     m.button('Borrar mediciones').click();
     expect(m.live().textContent).toBe('VExUS —, VCI no medida');
   });

@@ -620,8 +620,9 @@ button.secondary {
   left: 8px;
   top: 8px;
 }
+/* A la derecha, el sitio de la regla de profundidad. */
 .hud-tr {
-  right: 8px;
+  right: 36px;
   top: 8px;
   justify-items: end;
 }
@@ -1317,11 +1318,8 @@ button.mode.active {
   height: 90px;
   overflow: hidden;
 }
-.venous-marker-row svg {
+.venous-marker-row:not(.venous-pressure-row) svg {
   height: 48px;
-}
-.venous-pressure-row svg {
-  height: 90px;
 }
 .venous-row path {
   fill: none;
@@ -1348,6 +1346,47 @@ button.mode.active {
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 600px) {
+  /* Sin esquinas libres, el HUD, el aviso y el cine van en filas propias bajo la imagen. */
+  .display-wrap {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto auto auto / minmax(0, 1fr);
+    gap: 4px;
+    padding: 8px;
+  }
+  .img-hud > div,
+  .img-hud,
+  .cine-bar,
+  #doppler-change {
+    position: relative;
+    inset: auto;
+  }
+  .img-hud {
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .img-hud > div {
+    justify-items: start;
+  }
+  .img-hud > div > span {
+    width: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .cine-bar {
+    grid-row: 4;
+    transform: none;
+    width: 100%;
+  }
+  .cine-bar input {
+    min-width: 0;
+    width: 0;
+  }
+  #doppler-change {
+    grid-row: 3;
+    justify-self: start;
+  }
   .venous-viewer {
     padding: 12px;
   }
@@ -1489,91 +1528,72 @@ button.mode.active {
   .window-bookmarks button {
     min-height: 44px;
   }
-  .display-wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    gap: 4px;
-    height: clamp(400px, 70vw, 560px);
-    padding: 8px;
+  /* Los cuatro pasos en una fila y, debajo, las ventanas del activo: la imagen queda a la vista. */
+  .steps {
+    display: flex;
   }
-  /* El HUD tiene filas propias sobre el lienzo: al envolver texto no invade la otra esquina. */
-  .img-hud {
+  .step {
     display: contents;
   }
-  .img-hud > div {
-    position: relative;
-    inset: auto;
-    min-width: 0;
+  .step-head {
+    flex: auto;
+    justify-content: center;
+    width: auto;
+    padding: 4px;
+    gap: 0 4px;
   }
-  .img-hud > div > span {
-    width: fit-content;
-    max-width: 100%;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  .step-name {
+    font-size: 13px;
   }
-  .hud-tl {
-    grid-row: 1;
-    justify-items: start;
+  .step-value {
+    text-align: center;
   }
-  .hud-tr {
-    grid-row: 2;
-    text-align: right;
+  .step.active .step-head {
+    background: var(--accent-soft);
   }
-  .hud-br {
-    grid-row: 4;
-    text-align: right;
+  .win-options {
+    order: 1;
+    padding: 0;
   }
-  .frozen .hud-br {
-    bottom: auto;
+  .step-value,
+  .win-options,
+  .modes,
+  .knobs {
+    flex: 1 1 100%;
   }
-  .cine-bar {
-    position: relative;
-    inset: auto;
-    grid-row: 5;
-    justify-self: center;
-    transform: none;
-    width: 100%;
-    max-width: 420px;
+  .step:not(.done) .step-head::before,
+  .step-value:empty,
+  .modebar > .grow {
+    display: none;
   }
-  .cine-bar input {
-    min-width: 0;
-    width: 0;
+  /* El título de la columna sobra con los pasos en fila; sigue para el lector de pantalla. */
+  .exam .rail-title {
+    padding: 0;
+    font-size: 0;
   }
-  .contact-cue.doppler-change:not(:empty) {
-    position: relative;
-    inset: auto;
-    grid-row: 3;
-    align-self: end;
-    justify-self: start;
+  .torso-3d canvas {
+    touch-action: pan-y !important;
+  }
+  .display-wrap {
+    height: clamp(400px, 70vw, 560px);
   }
   .banner {
     max-width: calc(100% - 24px);
     overflow-wrap: anywhere;
   }
   .modebar {
-    flex-wrap: wrap;
     gap: 8px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--border);
   }
   .modes,
   .knobs {
-    flex: 1 1 100%;
     margin: 0;
-  }
-  .modes button.mode {
-    flex: 1;
-    min-width: 0;
-    height: 40px;
-    padding: 0 8px;
   }
   .knobs .control {
     flex: 1;
   }
-  .modebar > .grow {
-    display: none;
-  }
+  .modes button.mode,
   .modebar > button:not(.icon-btn) {
     flex: 1;
     justify-content: center;
@@ -1589,6 +1609,9 @@ button.mode.active {
   .seg {
     min-width: 0;
   }
+  .steps,
+  .step-head,
+  .modebar,
   .field-row,
   .seg {
     flex-wrap: wrap;
@@ -1615,6 +1638,9 @@ button.mode.active {
 }
 
 @media (max-width: 600px) {
+  #pw-review-status {
+    flex: 1 1 100%;
+  }
   .venous-viewer select {
     max-width: 100%;
   }

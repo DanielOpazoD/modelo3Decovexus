@@ -900,8 +900,9 @@ it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue sie
         else if (owned) seen.epicardialD++;
         else seen.epicardialU++;
       }
-  // En un nodo de cada tres, 164 de grasa D junto al corazón y fuera de la preperitoneal, que con la 533 llega a 33 mm (309 con 15).
-  expect(seen.epicardialD).toBeGreaterThan(130);
+  // En un nodo de cada tres, 54 de grasa D junto al corazón y fuera de la preperitoneal. Eran 164 cuando el hígado quedaba suelto en
+  // esa grasa: ahora la ocupa hasta el diafragma (decisión 539).
+  expect(seen.epicardialD).toBeGreaterThan(45);
   expect(seen.epicardialU).toBeGreaterThan(1800);
   expect(seen.beyond).toBeGreaterThan(1200);
 });

@@ -716,10 +716,12 @@ export class MeasureTab {
     this.#badge.hidden = n === 0;
     this.#examGrade = !n ? '' : this.awaitingReview ? 'Revisar intento' : `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
     this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#historyViews.length || Object.keys(this.#context).length);
+    const status = `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
+    const literalStatus = `VExUS ${gradeValueText(literal)} · ${resultStatusText(literal)}`;
     const lines = [
-      `<div class="small">Cálculo literal: VExUS ${gradeValueText(literal)} · ${resultStatusText(literal)}</div>`,
-      '<div class="small">Interpretación contextual · adaptación local</div>',
       `<div class="grade">VExUS ${gradeValueText(res)} <span class="small">${resultStatusText(res)}</span></div>`,
+      // solo si el contexto marcado cambia el resultado (decisión 541)
+      literalStatus === status ? '' : `<div class="small">Sin contar el contexto: ${literalStatus}</div>`,
       this.#seriesNote ? `<div class="small">${this.#seriesNote}</div>` : '',
       `<div>VCI: ${ivcMax !== null ? ivcDiameterText(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
       mM
@@ -746,7 +748,7 @@ export class MeasureTab {
         rejected(this.lastRenal, 'Renal') ??
           (k
             ? `Renal: máx. sist. ${velocityText(k.sPeak)} · diást. ${velocityText(k.dPeak)} · mín ${velocityText(k.vMin)} cm/s → <b>${renalText(k.pattern)}</b> <span class="small">(${k.beats} latidos)${k.rvsi ? ` · ${rvsiText(k.rvsi)}` : ''}</span>`
-            : '<span class="small">Renal: no evaluado; el clasificador devuelve el intervalo compatible.</span>'),
+            : 'Renal: —'),
       ),
       renalHint ? `<div class="small">${renalHint}</div>` : '',
       ...Object.values(this.#manualNotes).map((text) => `<div class="small">${text}</div>`),

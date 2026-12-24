@@ -7,7 +7,7 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('190');
+  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('165');
   const acquiredScales = () =>
     page.evaluate(() => {
       const s = window.__vexusTest!.sim();
@@ -28,13 +28,13 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
     expect((settings.color.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(20);
     expect((settings.pw.prfHz * 1540000) / (4 * settings.f0 * 10)).toBeCloseTo(40);
     expect(settings.pw.baselineAuto).toBe(true);
-    await page
-      .locator('button', { hasText: /Apnea\s*esp/ })
-      .first()
-      .click();
+    // Otro paciente llega respirando.
+    const apnea = page.locator('#apnea');
+    if ((await apnea.getAttribute('aria-pressed')) !== 'true') await apnea.click();
     await page.evaluate(() => window.__vexusTest!.advance(30));
-    if (caseId === 'severe-congestion') {
-      await page.locator('#mode-color').click();
+    // La ventana renal entra con Color (decisión 540): el sano se mide sin él.
+    if (caseId === 'normal-adult') await page.locator('#mode-color').click();
+    else {
       const colorOnly = await acquiredScales();
       expect(colorOnly.color).toBeCloseTo(20);
       expect(colorOnly.pw).toBeNull();

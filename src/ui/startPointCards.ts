@@ -84,7 +84,14 @@ export interface ExamStepsDeps {
  */
 export class ExamSteps {
   readonly #cards = new Map<StartPointId, HTMLButtonElement>();
-  readonly #steps: Array<{ id: Territory; row: HTMLElement; head: HTMLButtonElement; options: HTMLElement; value: HTMLElement }> = [];
+  readonly #steps: Array<{
+    id: Territory;
+    windows: StartPointId[];
+    row: HTMLElement;
+    head: HTMLButtonElement;
+    options: HTMLElement;
+    value: HTMLElement;
+  }> = [];
   #target: StartPoint;
   #step: Territory = WINDOW_GROUPS[0].id;
 
@@ -136,13 +143,18 @@ export class ExamSteps {
       head.addEventListener('click', () => pick(own.includes(this.#target) ? this.#target : own[0]));
       row.append(head, options);
       host.append(row);
-      this.#steps.push({ id: step, row, head, options, value });
+      this.#steps.push({ id: step, windows: own.map(({ id }) => id), row, head, options, value });
     }
     this.sync();
   }
 
   get home(): StartPoint {
     return this.#target;
+  }
+
+  /** Las ventanas del paso activo. */
+  get windows(): readonly StartPointId[] {
+    return this.#steps.find(({ id }) => id === this.#step)!.windows;
   }
 
   get step(): Territory {

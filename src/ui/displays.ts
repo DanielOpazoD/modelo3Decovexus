@@ -24,26 +24,24 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator, angleCorr
   const tr = sim.renderer.displayedFrame?.anatomy.transducer ?? sim.transducer;
   const shown = sim.displayed;
   const depth = shown.bmode.depthMm;
-  // Regla de profundidad (cada cm) en el borde derecho del sector; marcas, texto y longitudes en px CSS (los grosores no)
+  // Regla de profundidad (cada cm) de la línea central, recta a la derecha del sector como en un equipo (decisión 541); marcas,
+  // texto y longitudes en px CSS (los grosores no)
   const k = cssScale(canvas);
   ctx.strokeStyle = '#9aa7b4';
   ctx.fillStyle = '#9aa7b4';
   ctx.lineWidth = 1;
   ctx.font = labelFont(k);
-  const edgeTheta = -tr.halfSector;
+  const edge = Math.min(W - 34 * k, sim.renderer.beamToPixel(-tr.halfSector, depth, tr).x);
+  const rulerY = (r: number) => sim.renderer.beamToPixel(0, r, tr).y;
   for (let cm = 0; cm <= depth / 10; cm++) {
-    const r = cm * 10;
-    const p = sim.renderer.beamToPixel(edgeTheta, r, tr);
+    const y = rulerY(cm * 10);
     const big = cm % 5 === 0;
     ctx.beginPath();
-    ctx.moveTo(p.x + 6 * k, p.y);
-    ctx.lineTo(p.x + (big ? 14 : 10) * k, p.y);
+    ctx.moveTo(edge + 6 * k, y);
+    ctx.lineTo(edge + (big ? 14 : 10) * k, y);
     ctx.stroke();
     if (!big) continue;
-    // sector limitado por el ancho: la cifra que no cabe a la derecha se apoya en el borde del lienzo, sobre su marca
-    const w = ctx.measureText(`${cm}`).width;
-    if (p.x + 17 * k + w <= W) ctx.fillText(`${cm}`, p.x + 17 * k, p.y + 4 * k);
-    else ctx.fillText(`${cm}`, W - 2 * k - w, p.y - 4 * k);
+    ctx.fillText(`${cm}`, edge + 17 * k, y + 4 * k);
   }
   // Marcador de orientación (izquierda de pantalla)
   const mk = sim.renderer.beamToPixel(tr.halfSector, 0, tr);
@@ -52,12 +50,12 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator, angleCorr
   ctx.arc(mk.x - 10 * k, mk.y - 6 * k, 5 * k, 0, Math.PI * 2);
   ctx.fill();
   // Foco
-  const fp = sim.renderer.beamToPixel(edgeTheta, shown.bmode.focusMm, tr);
+  const focusY = rulerY(shown.bmode.focusMm);
   ctx.fillStyle = '#e0a33b';
   ctx.beginPath();
-  ctx.moveTo(fp.x + 2 * k, fp.y);
-  ctx.lineTo(fp.x - 5 * k, fp.y - 4 * k);
-  ctx.lineTo(fp.x - 5 * k, fp.y + 4 * k);
+  ctx.moveTo(edge + 2 * k, focusY);
+  ctx.lineTo(edge - 5 * k, focusY - 4 * k);
+  ctx.lineTo(edge - 5 * k, focusY + 4 * k);
   ctx.closePath();
   ctx.fill();
   // El contorno responde al equipo sin esperar a la GPU; los píxeles y la escala siguen siendo los adquiridos.

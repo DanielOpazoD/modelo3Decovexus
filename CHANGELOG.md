@@ -5,6 +5,8 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Imagen. Las costillas tienen su línea brillante y su sombra. El corazón y el hígado ya no muestran mellas ni huecos entre ellos, y el diafragma no se corta. La porta sigue a la vista al inspirar, el riñón izquierdo se ve entero y las ventanas se ajustan a la profundidad de lo que enseñan (537, 539, 542, 543).
+- Navegación. Al arrastrar la imagen, el tejido va con el cursor, y con dos dedos se bascula, se inclina y se rota. «Medir» guarda la toma si vale; si no, la imagen sigue viva y dice qué corregir. El riñón entra con Color. Sobre la imagen quedan solo los rótulos que se miran, con la regla recta, y el torso gira hacia donde se apoya la sonda (538, 540, 541).
 - Respiración. Al pulsar «Apnea», soltarla o cambiar de maniobra, el paciente termina de soltar el aire y la imagen ya no salta (536).
 - Respiración. El paciente respira desde el arranque. «Apnea», en la barra, le pide que sostenga el final de la espiración para el Doppler, y lo ya medido se conserva: la cava medida respirando y el Doppler en apnea entran en el mismo grado. De la cava cuenta el mayor diámetro, en la imagen o en modo M (535).
 

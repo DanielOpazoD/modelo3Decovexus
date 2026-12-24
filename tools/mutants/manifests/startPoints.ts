@@ -48,7 +48,7 @@ export const startPoints: MutantManifest = {
       name: 'intrahepatica-con-grasa-al-borde',
       origin: 'decisión 385',
       breaks: 'La intrahepática vuelve a la pose que corta la grasa junto a la vesícula y pierde la rama anterior de la porta.',
-      from: '  portal: { phi: 2.73806, z: -58.1282, yaw: -0.98558, rock: 0.19247, tilt: 0.06925 },',
+      from: '  portal: { phi: 3.16735, z: -64.2629, yaw: -0.165, rock: 0.0482, tilt: 0.26739 },',
       to: '  portal: { phi: 2.8, z: -65, yaw: -0.996, rock: 0.097, tilt: 0.067 },',
       tests: ['src/validation/s0028Windows.test.ts'],
     },

@@ -65,9 +65,9 @@ it.each([
 it.each([
   ['portal', 160, 100],
   ['portalSubcostal', 190, 100],
-  ['subxiphoid', 190, 85],
+  ['subxiphoid', 165, 85],
   ['hepatorenal', 165, 90],
-  ['aortaSagittal', 240, 120],
+  ['aortaSagittal', 170, 90],
 ] as const)('encuadra %s con espacio posterior al objetivo', (id, depthMm, focusMm) => {
   const equipment = windowPreset(id, CONVEX_C35.f0Doppler, true, true, true).reduce(
     (current, command) => reduceEquipment(current, command, ctx),

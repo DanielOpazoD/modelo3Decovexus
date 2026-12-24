@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, withinSimSeconds } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, withinSimSeconds, windowAcquired } from './support';
 
 checkAfterEach();
 
@@ -72,6 +72,7 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
 
   // «Medir» abre el PW del paso y conserva el foco hasta que hay latidos: el segundo Espacio mide
   await page.locator('[data-step="hepatic"]').press('Enter');
+  await windowAcquired(page, 'intercostal');
   await row.focus();
   await page.keyboard.press('Space');
   await expect.poll(async () => (await live(page)).pw.enabled).toBe(true);
@@ -79,8 +80,20 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   await expect(row).toBeFocused();
   await page.keyboard.press('Space');
   await expect(freeze).toHaveAttribute('aria-pressed', 'false');
-  await withinSimSeconds(page, 8, 'un latido completo con la puerta quieta', async () => (await row.isEnabled()) || 'sin latidos');
-  await expect(row).toBeFocused();
+  // Quien mide con el teclado pide la apnea y vuelve al botón; la puerta, sobre la vena para que la toma valga (decisión 540).
+  await page.locator('#apnea').press('Enter');
+  await withinSimSeconds(page, 3, 'anatomía adquirida en apnea', () =>
+    page.evaluate(() => {
+      const resp = window.__vexusTest!.sim().renderer.displayedAnatomy?.sample.resp;
+      return (resp && !resp.cycling && resp.volume === 0) || `volumen ${resp?.volume}`;
+    }),
+  );
+  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvMiddle', 'hvRight']))).toBe(true);
+  await withinSimSeconds(page, 10, 'cuatro latidos con la puerta quieta', async () => {
+    const said = await page.locator('#pw-placement').innerText();
+    return said === '4 de 4 latidos utilizables' || said;
+  });
+  await row.focus();
   await page.keyboard.press('Space');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#pw-review-status')).not.toHaveText('');

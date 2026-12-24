@@ -540,3 +540,10 @@ Generado por `npm run docs:index` — no editar a mano.
 | [534](DECISIONS.md#L13518) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |
 | [535](DECISIONS.md#L13529) | El paciente respira al empezar y la apnea se pide en la barra | vigente |
 | [536](DECISIONS.md#L13540) | Toda maniobra respiratoria empieza al final de una espiración | vigente |
+| [537](DECISIONS.md#L13553) | El contorno del corazón se alisa y se cierra | vigente |
+| [538](DECISIONS.md#L13563) | Al arrastrar la imagen, el tejido va con el cursor | vigente |
+| [539](DECISIONS.md#L13572) | El hígado llena su hueco y el torso solo dibuja lo que ayuda | vigente |
+| [540](DECISIONS.md#L13582) | «Medir» guarda la toma válida y no congela la que no lo es | vigente |
+| [541](DECISIONS.md#L13590) | Sobre la imagen, solo lo que se mira | vigente |
+| [542](DECISIONS.md#L13599) | Ventanas encuadradas como en una exploración real | vigente |
+| [543](DECISIONS.md#L13608) | La costilla enseña su cortical también desde el músculo | vigente |

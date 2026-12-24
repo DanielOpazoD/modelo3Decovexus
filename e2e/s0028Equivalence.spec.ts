@@ -101,7 +101,8 @@ for (const id of CASES)
         const sim = window.__vexusTest!.sim();
         const { anatomy, sample, scene } = sim;
         const mouth = scene.vesselById.get('ivcSupra')!.tube.nodes.at(-1)!.p;
-        const material: [number, number, number][] = [[-9.55, 2.04, 27.85], [-10.5, -1.28, 34.48], mouth];
+        // El centro del tabique interauricular (alisado, decisión 537), la luz izquierda y la boca de la cava.
+        const material: [number, number, number][] = [[-16, 7, 28], [-10.5, -1.28, 34.48], mouth];
         const world = material.map((p) => anatomy.deformation.toWorld(p, sample.resp));
         const gpu = sim.gpuQuery(new Float32Array(world.flat()), sim.frame, true);
         return world.map((p, i) => {

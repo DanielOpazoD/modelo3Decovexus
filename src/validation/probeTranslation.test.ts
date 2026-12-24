@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it } from 'vitest';
+import { loadS0028 } from '../../tools/anatomy/s0028Windows';
 import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { clampPose, CONVEX_C35, pointOnLine, probeFrame } from '../probe/probe';
-import { translateProbe } from '../probe/translation';
+import { slideProbe, translateProbe } from '../probe/translation';
 import { setReferenceBody } from './support/legacyPerson/referenceBody';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
@@ -46,3 +47,28 @@ it('reaches the full large slide beyond the former angle stop without rotating t
   for (const axis of ['axial', 'lateral', 'elevation'] as const)
     for (let i = 0; i < 3; i++) expect(now[axis][i]).toBeCloseTo(old[axis][i], 10);
 });
+
+it('al arrastrar la imagen el tejido va con el cursor, en el plano y a través de él, desde cualquier ventana', () => {
+  const { torso } = loadS0028().scene;
+  for (const sp of startPointsFor(torso, { person: 's0028' })) {
+    const start = { phi: sp.phi, z: sp.z, lift: 0, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
+    const from = probeFrame(start, torso, CONVEX_C35);
+    for (const [along, across] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      let pose = start;
+      for (let i = 0; i < 10; i++) pose = slideProbe(pose, along, across, torso, CONVEX_C35);
+      const to = probeFrame(pose, torso, CONVEX_C35);
+      const moved = (axis: 'lateral' | 'elevation') => to.face.reduce((sum, v, i) => sum + (v - from.face[i]) * from[axis][i], 0);
+      // Lo que falta hasta 10 mm es la inclinación de la sonda respecto a la piel; lo que se sale del eje, la curva del tronco.
+      const [wanted, other] = along ? [moved('lateral') * along, moved('elevation')] : [moved('elevation') * across, moved('lateral')];
+      expect(wanted, `${sp.id} ${along} ${across}`).toBeGreaterThan(8);
+      expect(wanted, `${sp.id} ${along} ${across}`).toBeLessThan(11.5);
+      expect(Math.abs(other), `${sp.id} ${along} ${across}`).toBeLessThan(2.5);
+      for (let i = 0; i < 3; i++) expect(to.axial[i]).toBeCloseTo(from.axial[i], 10);
+    }
+  }
+}, 60_000);

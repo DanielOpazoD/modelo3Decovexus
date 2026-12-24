@@ -72,10 +72,12 @@ en modo docente).
   nada teletransporta a una vista. La tarjeta de la ventana en la que está la sonda queda resaltada con el color de su anillo en el
   torso, que marca además los lados del paciente (D e I). Al guardar una medida, su resultado queda escrito en el paso.
 - **Medir**: hace lo del paso. En la cava arma el calibrador sobre la imagen o, en modo M, sobre su franja; en los demás abre el PW y, con señal
-  de al menos un latido, congela y mide. «Guardar» lleva la toma al resultado y «Repetir toma» la descarta.
+  de al menos un latido, mide. Una toma válida congela y queda guardada; si no vale, la imagen sigue viva y se lee por qué. «Repetir toma»
+  vuelve a adquirir.
 - **Sonda (navegador 3D)**: arrastrar la piel desliza; arrastrar el marcador azul o la rueda rota;
   ⇧+arrastrar bascula; ⌥+arrastrar inclina; botón derecho orbita; ⌘/Ctrl+rueda hace zoom. También se
-  puede arrastrar sobre la imagen y con el teclado (`W A S D` deslizar, `Q E` rotar, `← →` bascular,
+  puede arrastrar la imagen, y el tejido va con el cursor (dos dedos basculan, inclinan y rotan; en Color y PW, el arrastre coloca la caja o
+  la puerta), y con el teclado (`W A S D` deslizar, `Q E` rotar, `← →` bascular,
   `↑ ↓` inclinar, `R F` presión, `⇧` fino). Con la imagen enfocada (`Tab`), las flechas mueven la cruz del
   calibrador (`Intro` fija cada punto) o, en vivo, la puerta PW, la caja de color o (`← →`) la línea M. La chuleta de
   gestos y teclado está detrás del «?» del navegador. El arrastre iniciado en la piel continúa fuera de la silueta

@@ -6,7 +6,7 @@ import { CM, surfaceAt } from './common';
 
 /**
  * Anillos de los puntos de partida sobre la piel, con el color de su ventana. Sin nombres: los da la lista del examen, cuya
- * tarjeta actual lleva el color de su anillo.
+ * tarjeta actual lleva el color de su anillo; el navegador enseña solo los del paso activo.
  */
 export function buildWindowMarks(a: AnatomyScene): THREE.Group {
   const g = new THREE.Group();
@@ -14,6 +14,7 @@ export function buildWindowMarks(a: AnatomyScene): THREE.Group {
     const p = surfaceAt(a, m.phi, m.z, 1.01);
     const n = new THREE.Vector3(...torsoNormal(torsoSkinPoint(m.phi, m.z, a.torso), a.torso));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.12, 8, 24), new THREE.MeshBasicMaterial({ color: m.color }));
+    ring.name = m.id;
     ring.position.copy(p);
     ring.lookAt(p.clone().add(n));
     g.add(ring);
@@ -29,7 +30,7 @@ export function buildOrientation(a: AnatomyScene): THREE.Group {
     ['I', 1],
   ] as const) {
     const sp = labelSprite(text, '#e6ebf2');
-    sp.position.set(side * (a.torso.a * CM + 11), 0, -32);
+    sp.position.set(side * (a.torso.a * CM + 5), 0, -33);
     sp.renderOrder = 10;
     sp.material.sizeAttenuation = false;
     sp.scale.set(0.3, 0.075, 1);

@@ -543,12 +543,17 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
           const resumed = await state();
           await end();
           records.push({ device, mode, before, liveMove, paused, afterIgnoredMove, resumed });
-          for (const key of keys)
+          for (const key of keys) {
             // Compare equal physical cursor increments with an observed live control;
             // no copy of the implementation's pixel-to-pose gains.
-            expect
-              .soft(resumed.pose[key] - paused.pose[key], `${device}/${mode}: resumed ${key} only follows the last 2px`)
-              .toBeCloseTo(liveMove.pose[key] - before.pose[key], 10);
+            const after = resumed.pose[key] - paused.pose[key],
+              control = liveMove.pose[key] - before.pose[key],
+              what = `${device}/${mode}: resumed ${key} only follows the last 2px`;
+            // Angles have a fixed gain. Sliding follows millimetres of skin (decision 538), so its angle and height per pixel change
+            // with the local curve of the body: 2 % here, against the 30 to 50 increments that the ignored move would add.
+            if (mode === 'angle') expect.soft(after, what).toBeCloseTo(control, 10);
+            else expect.soft(Math.abs(after / control - 1), what).toBeLessThan(0.05);
+          }
           const coherent = await parity(page);
           records.push({ device, mode, coherent });
           // A new gesture begun while frozen remains ignored even after resume.

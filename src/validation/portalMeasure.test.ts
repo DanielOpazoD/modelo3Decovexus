@@ -265,7 +265,7 @@ describe('La porta que la escala o el filtro de pared no dejan medir (revisión 
     const high = measureObservedPortal(cols, beats, { ...opts, wallFilterHz: 150 })!;
     expect(high.quality.issue).toBe('wall-filter');
     expect(high.pulsatilityLowerBound).toBeUndefined();
-    expect(qualityText(high.quality)).toBe('no medible: el valle cae en el filtro de pared (baje el filtro de pared)');
+    expect(qualityText(high.quality)).toBe('no medible: el valle cae en el filtro de pared (baja el filtro de pared)');
     expect(measureObservedPortal(cols, beats, opts)!.quality.issue).toBeNull();
   });
 
@@ -276,8 +276,8 @@ describe('La porta que la escala o el filtro de pared no dejan medir (revisión 
     const m = measureObservedPortal(cols, beats, { ...opts, wallFilterHz })!;
     expect(m.quality.issue).toBe('wall-filter');
     expect(m.quality.wallFilterLow).toBe(true);
-    expect(qualityText(m.quality)).not.toContain('baje');
-    expect(qualityText(m.quality)).toContain('repita la captura');
+    expect(qualityText(m.quality)).not.toContain('baja el');
+    expect(qualityText(m.quality)).toContain('repite la captura');
   });
 
   it.each([10, 20])(
@@ -410,7 +410,7 @@ describe('La porta que la escala o el filtro de pared no dejan medir (revisión 
       if (tau >= 0.3 && tau < 0.34) for (let k = 3; k <= 4; k++) c.powerDb[N / 2 + k] = NOISE_DB + 25;
     }
     const m = measureObservedPortal(cols, beats, opts)!;
-    // el latido se traza (se juzga su valle) pero le falta la sangre: antes, «baje el filtro de pared»
+    // el latido se traza (se juzga su valle) pero le falta la sangre: antes, «baja el filtro de pared»
     expect(m.measuredBeats).toContainEqual(b);
     expect(m.quality.issue).toBe('intermittent');
   });

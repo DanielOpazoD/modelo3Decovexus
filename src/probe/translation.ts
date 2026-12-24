@@ -1,4 +1,4 @@
-import type { Torso } from '../anatomy/primitives';
+import { torsoSkinPoint, type Torso } from '../anatomy/primitives';
 import { clamp, cross, dot, rotateAxis, type Vec3 } from '../core/vec3';
 import { clampPose, probeFrame, type ProbeFrame, type ProbePose, type Transducer } from './probe';
 
@@ -40,4 +40,39 @@ export function translateProbe(pose: ProbePose, phi: number, z: number, torso: T
   const target = probeFrame(pose, torso, tr);
   const destination = clampPose({ ...pose, phi, z }, torso);
   return orientationAt(destination, target, torso, tr);
+}
+
+/**
+ * Desliza la sonda por la piel en los ejes de la imagen (decisión 538): `lateralMm` hacia el marcador, dentro del plano, y
+ * `elevationMm` a través de él. Al arrastrar la imagen, el tejido va con el cursor en cualquier orientación de la sonda.
+ */
+export function slideProbe(pose: ProbePose, lateralMm: number, elevationMm: number, torso: Torso, tr: Transducer): ProbePose {
+  const { lateral, elevation } = probeFrame(pose, torso, tr);
+  // Cuerdas de unos 12 mm, como el apoyo de la sonda: con menos, el paso cambiaba en cada celda de la piel muestreada.
+  const turn = 0.05,
+    rise = 6,
+    skin = (phi: number, z: number) => torsoSkinPoint(phi, z, torso);
+  const slope = (a: Vec3, b: Vec3, h: number) => a.map((v, i) => (v - b[i]) / (2 * h)) as Vec3;
+  const u = slope(skin(pose.phi + turn, pose.z), skin(pose.phi - turn, pose.z), turn),
+    v = slope(skin(pose.phi, pose.z + rise), skin(pose.phi, pose.z - rise), rise);
+  const uu = dot(u, u),
+    uv = dot(u, v),
+    vv = dot(v, v),
+    det = uu * vv - uv * uv;
+  let { phi, z } = pose;
+  for (const [axis, mm] of [
+    [lateral, lateralMm],
+    [elevation, elevationMm],
+  ] as const) {
+    // El eje proyectado sobre la piel, en (φ, z), y su longitud: los mm se recorren sobre la piel.
+    const p = dot(u, axis),
+      q = dot(v, axis),
+      dPhi = (p * vv - q * uv) / det,
+      dZ = (q * uu - p * uv) / det,
+      length = Math.sqrt(dPhi * p + dZ * q);
+    if (!(length > 1e-3)) continue;
+    phi += (dPhi / length) * mm;
+    z += (dZ / length) * mm;
+  }
+  return translateProbe(pose, phi, z, torso, tr);
 }

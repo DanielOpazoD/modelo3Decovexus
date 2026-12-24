@@ -317,10 +317,8 @@ Cls classifyWith(vec3 m,bool withCurtain){
     s28WallLayer(q,c);
     // Pegada al hígado, la línea del peritoneo va en la superficie hepática, sobre su cápsula: una sola línea, no dos.
     if(c.iface==IF_PERITONEUM){float lv=s28PA(m,0);if(lv<${S0028_LIVER_SEAM_MM.toFixed(1)})c.ifd=max(lv,0.0);}
-    return c;
-  }
-  classifyInside(m,k,od,vec3(e,valid?q.w-q.z:1e3),c);
-  // Cortical ósea vista desde el tejido blando de al lado: costillas y, desde la decisión 368, también las vértebras torácicas y
+  }else classifyInside(m,k,od,vec3(e,valid?q.w-q.z:1e3),c);
+  // Cortical ósea vista desde el tejido blando de al lado, también el músculo de la pared (decisión 543): costillas y, desde la decisión 368, también las vértebras torácicas y
   // lumbares (antes sin cara: tras la aorta su sombra se fundía con la luz y parecía una columna negra).
   float cort=min(b.x,b.y);
   if(cort<0.0||c.tissue==T_LUNG||c.tissue==T_FLUID||c.tissue==T_BLOOD)return c;

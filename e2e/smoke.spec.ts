@@ -136,7 +136,8 @@ test('lo que ve el usuario en apnea (?e2e=app&apnea&abdomen=s0028): subxifoidea 
   // Con SwiftShader (local, 27-09): hígado mediana 91, desviación 15,1; luz 7.
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
-  await withinFrames(page, 2, 'HUD en armónica con composición', contains(page, '#hud-tr', /THI 3,5 MHz[\s\S]*CX/));
+  await withinFrames(page, 2, 'HUD en armónica', contains(page, '#hud-tr', 'THI 3,5 MHz'));
+  expect(await page.evaluate(() => window.__vexusTest!.sim().displayed.bmode.compound)).toBe(true);
   await withinFrames(page, 20, 'la tarjeta subxifoidea resaltada', async () => {
     const cur = await page
       .locator('.win-card[aria-current="true"]')
@@ -242,7 +243,6 @@ test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)
   expect(wrong.saved).toBe(false);
   await expect(page.locator('.result')).toContainText('VSH: —');
   // el paso de la porta sobre el mismo vaso sí mide, y su traza queda dibujada sobre el espectro congelado
-  await page.locator('#pw-repeat').click();
   await frames(page);
   await page.evaluate(() => window.__vexusTest!.advance(8));
   await measurePw(page, 'portal');
@@ -270,7 +270,7 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   await withinFrames(page, 2, 'HUD con «PW»', contains(page, '#hud-br', 'PW'));
   const capture = async () => {
     const { said, saved } = await measurePw(page, 'hepatic');
-    // «Medir» congela: la adquisición que falló sigue entera y se adjunta sin repetirla.
+    // La adquisición que falló sigue entera en el espectro y se adjunta sin repetirla.
     if (said.includes('la onda cambia entre latidos')) {
       const body = await page.evaluate(() => {
         const sim = window.__vexusTest!.sim();
