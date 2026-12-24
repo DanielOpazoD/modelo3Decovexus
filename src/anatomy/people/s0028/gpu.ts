@@ -14,6 +14,8 @@ import { S0028_TUBE_SEGMENTS } from './vessels';
  */
 export const S0028_INTERFACE_LOOK = Object.freeze({
   [Interface.RibCortex]: { slopeRms: 0.5 },
+  // El diafragma con el pulmón detrás, igual (decisión 542): de refilón desaparecía y el hígado seguía sin borde en su espejo.
+  [Interface.Pleura]: { slopeRms: 0.5 },
   // La fascia de Scarpa, más tenue que la fascia profunda y el peritoneo: las caras de la pared no brillan todas igual (decisión
   // 390, criterio del responsable). −9 dB; con 0,5 apenas cambiaba y con 0 desaparecía [EXTRAPOLACIÓN PROPIA].
   [Interface.Scarpa]: { gain: 0.35 },

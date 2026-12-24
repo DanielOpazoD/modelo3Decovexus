@@ -15,6 +15,9 @@ import type { MeasureTab, PreparedPw } from './measureTab';
 import type { CaliperLayer } from '../spectralCalipers';
 import type { SpectralEditor } from './spectralEditor';
 
+/** Lo que dura en pantalla el motivo de una toma rechazada en vivo, salvo que antes se mueva la puerta. */
+const REFUSAL_SECONDS = 4;
+
 function acquiredBeatsText(count: number): string {
   return `${count} de ${CAPTURE_BEATS} latidos adquiridos`;
 }
@@ -24,8 +27,9 @@ function usableBeatsText(q: MeasurementQuality): string {
 }
 
 /**
- * Captura PW en una línea bajo la imagen: qué falta, lo medido y qué hacer con ello. La toma el botón «Medir» de la barra; el
- * vaso lo fija el paso del examen y se puede cambiar en Ajustes › Doppler.
+ * Captura PW en una línea bajo la imagen: qué falta y lo medido. La toma el botón «Medir» de la barra: si vale, congela y queda
+ * guardada; si no, la imagen sigue viva y la línea dice qué corregir hasta que se mueve la puerta (decisión 540). El vaso lo fija el
+ * paso del examen y se puede cambiar en Ajustes › Doppler.
  */
 export class SpectralConsole {
   #draft: PreparedPw | null = null;
@@ -37,7 +41,6 @@ export class SpectralConsole {
   #message = '';
   #editor: SpectralEditor | null = null;
   #editorFailure = '';
-  #saved = false;
   #rvsi: Extract<AutomaticRenalStasis, { beats: number }> | null = null;
   #rvsiOpen = false;
   #savedMarks: CaliperLayer | null = null;
@@ -90,7 +93,11 @@ export class SpectralConsole {
       this.redraw();
     };
     this.#manual.onclick = () => void this.#toggleEditor();
-    this.#save.onclick = () => this.#storeCapture();
+    this.#save.onclick = () => {
+      this.#store();
+      this.sync();
+      this.redraw();
+    };
     this.#repeat.onclick = (e) => {
       this.#clear();
       this.#after = this.sim().physiology.clock.t;
@@ -137,7 +144,6 @@ export class SpectralConsole {
     this.#draft = null;
     this.#message = '';
     this.#editorFailure = '';
-    this.#saved = false;
     this.#rvsi = null;
     this.#rvsiOpen = false;
     this.#savedMarks = null;
@@ -145,9 +151,15 @@ export class SpectralConsole {
     this.#liveMessage = null;
   }
 
+  /** Dónde poner la puerta, con el gesto que la pone. */
+  #aim(): string {
+    const vein = this.#target.value === 'renal' ? 'el par arteria-vena' : 'la vena';
+    return this.sim().apnea ? `Pulsa sobre ${vein}` : `Pide apnea y pulsa sobre ${vein}`;
+  }
+
   #liveQuality(beat: number, end: number, count: number): void {
     const kind = this.#target.value as ProtocolVessel | '';
-    if (!kind || beat === this.#liveBeat) return;
+    if (!kind || beat <= this.#liveBeat) return;
     this.#liveBeat = beat;
     const s = this.sim();
     if (kind === 'renal' && s.pw.scaleAuto !== false && count >= 3) {
@@ -175,18 +187,12 @@ export class SpectralConsole {
       return;
     }
     const { issue } = quality;
-    const lost = quality.renalGateExit
-      ? 'Recoloca la puerta · '
-      : issue === 'no-signal'
-        ? 'Buscando señal en la puerta · '
-        : issue === 'intermittent' || issue === 'inconsistent'
-          ? 'Señal variable · '
-          : '';
-    // Respirando, el vaso entra y sale de la puerta: la apnea va antes que recolocarla
-    const hint =
-      lost && !s.apnea
-        ? 'Pide apnea · '
-        : lost || (issue === 'aliasing' ? 'Revisa la escala PW · ' : issue === 'wall-filter' ? 'Revisa el filtro de pared · ' : '');
+    // Sin señal estable se repite el gesto, no un recuento que no sube.
+    if (quality.renalGateExit || issue === 'no-signal' || issue === 'intermittent' || issue === 'inconsistent') {
+      this.#liveMessage = [this.#aim(), true];
+      return;
+    }
+    const hint = issue === 'aliasing' ? 'Revisa la escala PW · ' : issue === 'wall-filter' ? 'Revisa el filtro de pared · ' : '';
     this.#liveMessage = [hint + usableBeatsText(quality), true];
   }
 
@@ -208,34 +214,31 @@ export class SpectralConsole {
     }
     // Pedida una maniobra, la toma empieza cuando el paciente termina de moverse hasta ella (decisión 536).
     const { cycling, volumeRate } = s.sample.resp;
-    if (!st.frozen && ((!cycling && volumeRate) || this.#draft || this.#saved || this.#editor?.marks || this.#message)) {
+    if (!st.frozen && ((!cycling && volumeRate) || this.#draft || this.#editor?.marks || this.#message)) {
       this.#after = s.physiology.clock.t;
       this.#clear();
     }
     const end = this.displayedTime();
-    this.#span = pw.enabled && !this.#draft && !this.#saved ? s.pwChain.captureSpan(this.#after, end) : null;
+    this.#span = pw.enabled && !this.#draft ? s.pwChain.captureSpan(this.#after, end) : null;
     const beats = this.#span && s.physiology.rhythm.beatsBetween(...this.#span);
     const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
     if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end, n);
     const live = !st.frozen && n ? this.#liveMessage : null;
     syncText(
       this.#placement,
-      live?.[0] ??
-        (!this.#target.value
-          ? 'La cava se mide en 2D o en M. Para el PW, elige otro paso del examen.'
-          : (s.apnea ? 'Centra la puerta ' : 'Pide apnea y centra la puerta ') +
-            (this.#target.value === 'renal' ? 'sobre el par arteria-vena.' : 'en el vaso.')),
+      live?.[0] ?? (!this.#target.value ? 'La cava se mide en 2D o en M. Para el PW, elige otro paso del examen.' : this.#aim()),
     );
     if (!pw.enabled && this.#expand.ariaPressed === 'true') this.#expand.ariaPressed = 'false';
     this.#placement.hidden = st.frozen;
     syncText(this.#progress, acquiredBeatsText(n));
-    this.#progress.hidden = !this.#target.value || !!(this.#draft || this.#saved || live?.[1]);
-    this.#target.disabled = !!this.#draft || this.#saved;
+    this.#progress.hidden = !this.#target.value || !!(this.#draft || live?.[1]);
+    this.#target.disabled = !!this.#draft;
     // en modo M decide la franja; sin PW, el botón siempre arma algo
     if (!s.mmode.enabled) setUnavailable(this.capture, pw.enabled && (this.#target.disabled || !this.#target.value || n === 0));
-    this.#save.hidden = !this.#draft || this.#draft.observation.quality.issue !== null;
-    this.#repeat.hidden = !this.#draft && !this.#saved && !this.#message;
-    this.#review.hidden = !this.#saved || !this.measurements.awaitingReview;
+    this.#save.hidden = !this.#draft || !this.#editor?.annotation;
+    // Congelada y sin latidos que medir (lo medido, o la señal que borró un ajuste), queda adquirir de nuevo.
+    this.#repeat.hidden = !this.#message && !(st.frozen && !n);
+    this.#review.hidden = !this.#draft || !this.measurements.awaitingReview;
     this.#manual.hidden = st.frozen ? !(this.#draft?.beats.length || this.#span) : true;
     this.#manual.ariaExpanded = String(!!this.#editor?.visible);
     const message = [this.#editorFailure, this.#message].filter(Boolean).join(' · ');
@@ -246,10 +249,7 @@ export class SpectralConsole {
     const expanded = st.frozen && this.#rvsiOpen;
     this.#rvsiDetail.ariaExpanded = String(expanded);
     this.#rvsiSpan.hidden = !expanded;
-    this.#status.toggleAttribute(
-      'data-rejected',
-      !!this.#message && !this.#saved && (!this.#draft || !!this.#draft.observation.quality.issue),
-    );
+    this.#status.toggleAttribute('data-rejected', !!this.#message && !this.#draft);
   }
 
   async #toggleEditor(): Promise<void> {
@@ -273,55 +273,58 @@ export class SpectralConsole {
     }
   }
 
-  /** Congela y mide el vaso del paso sobre el espectro adquirido. */
+  /** Mide el vaso del paso sobre el espectro adquirido. Una toma válida congela y se guarda; si no, se sigue adquiriendo. */
   measure(): void {
     this.sync();
     if (this.capture.ariaDisabled === 'true') return;
-    this.#editor?.reset();
-    const kind = this.#target.value as ProtocolVessel;
     const end = this.displayedTime();
-    this.store.set({ frozen: true, tool: 'none' });
-    const draft = this.measurements.preparePw(kind, this.#after, end);
-    if (typeof draft === 'string') this.#message = draft;
+    const draft = this.measurements.preparePw(this.#target.value as ProtocolVessel, this.#after, end);
+    this.#editor?.reset();
+    if (typeof draft === 'string') this.#refuse(draft);
+    else if (draft.observation.quality.issue) this.#refuse(this.measurements.pwQuality(draft.observation.quality), end + REFUSAL_SECONDS);
     else {
+      this.store.set({ frozen: true, tool: 'none' });
       this.#draft = draft;
-      const m = draft.observation;
-      const beats = unconfirmedVessel(m.quality) ? acquiredBeatsText(m.quality.beats) : usableBeatsText(m.quality);
-      const value =
-        m.kind === 'portal'
-          ? `Pulsatilidad ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}`
-          : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`;
-      this.#message = m.quality.issue ? `${this.measurements.pwQuality(m.quality)} · ${beats}` : `${value} · ${beats}`;
-      if (m.kind === 'renal' && m.rvsi) {
-        if ('issue' in m.rvsi) this.#message += ` · ${m.quality.issue ? 'RVSI indeterminado' : rvsiText(m.rvsi)}`;
-        else {
-          this.#rvsi = m.rvsi;
-          this.#rvsiDetail.textContent = rvsiPercentText(m.rvsi.fraction);
-          this.#rvsiSpan.textContent = `${m.rvsi.beats === 1 ? 'Latido índice' : '3 latidos'} · ${m.rvsi.cycles.some(({ pauses }) => pauses.length) ? 'pausas marcadas' : 'flujo continuo'}`;
-        }
-      }
+      this.#store();
     }
     this.sync();
     this.redraw();
-    (this.#save.hidden ? this.#repeat : this.#save).focus();
   }
 
-  #storeCapture(): void {
-    const draft = this.#draft;
-    if (!draft || draft.observation.quality.issue || !this.sim().frozen) return;
+  /** Por qué no vale la toma. En vivo se sigue adquiriendo y el motivo espera a `until` antes de volver a la guía. */
+  #refuse(reason: string, until = this.#liveBeat): void {
+    if (this.sim().frozen) this.#message = reason;
+    else {
+      this.#liveMessage = [reason, true];
+      this.#liveBeat = until;
+    }
+  }
+
+  /** Guarda la toma con lo que midan los calibradores a mano, si los hay, y la resume en la línea. */
+  #store(): void {
+    const draft = this.#draft!;
     const manual = this.#editor?.annotation;
     if (!this.measurements.savePw(draft, manual)) {
       this.#clear();
       this.#message = 'La adquisición cambió. Repite la toma.';
-    } else {
-      this.#savedMarks = manual ? (this.#editor?.marks ?? null) : null;
-      this.#editor?.reset();
-      this.#draft = null;
-      this.#saved = true;
-      this.#message = `Medida guardada · ${this.#message}${manual ? ` · ${manual}` : ''}`;
+      return;
     }
-    this.sync();
-    this.redraw();
-    (this.#review.hidden ? this.#repeat : this.#review).focus();
+    this.#savedMarks = manual ? (this.#editor?.marks ?? null) : null;
+    this.#editor?.reset();
+    const m = draft.observation;
+    const value =
+      m.kind === 'portal'
+        ? `Pulsatilidad ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}`
+        : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`;
+    this.#message = `${value} · ${usableBeatsText(m.quality)}`;
+    if (m.kind === 'renal' && m.rvsi) {
+      if ('issue' in m.rvsi) this.#message += ` · ${rvsiText(m.rvsi)}`;
+      else {
+        this.#rvsi = m.rvsi;
+        this.#rvsiDetail.textContent = rvsiPercentText(m.rvsi.fraction);
+        this.#rvsiSpan.textContent = `${m.rvsi.beats === 1 ? 'Latido índice' : '3 latidos'} · ${m.rvsi.cycles.some(({ pauses }) => pauses.length) ? 'pausas marcadas' : 'flujo continuo'}`;
+      }
+    }
+    if (manual) this.#message += ` · ${manual}`;
   }
 }

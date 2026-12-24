@@ -543,10 +543,10 @@ export function smoothAxis(nodes: readonly TubeNode[], maxSegments = S0028_TUBE_
  */
 export function smoothS0028Vessels(vessels: VesselDef[]): void {
   for (const v of vessels)
-    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con diez: los nodos de la escena tienen techo
-    // (`MAX_NODES`) y las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
+    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con diez (la arteria esplénica, con nueve): los
+    // nodos de la escena tienen techo (`MAX_NODES`) y las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
     if (v.flowFactor === undefined && (v.id in S0028_TRUNKS || SMOOTHED.includes(v.id)))
-      setNodes(v, smoothAxis(v.tube.nodes, v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : 10));
+      setNodes(v, smoothAxis(v.tube.nodes, v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : v.id === 'splenicArtery' ? 9 : 10));
   shapeIvcBetweenMeasurementSites(vessels);
   for (const v of vessels) if (!/^(ivc|hv|renal)/.test(v.id)) setNodes(v, v.tube.nodes.map(liftPedicle));
 }

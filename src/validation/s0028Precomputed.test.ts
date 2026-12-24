@@ -3,15 +3,15 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { expect, it } from 'vitest';
 import { indexedSurfaces, verifySurfaceProvenance } from '../anatomy/s0028Surface';
-import { S0028_SURFACE as M } from '../anatomy/s0028SurfaceData';
+import { S0028_SURFACE as M, S0028_SURFACE_SHA256 as SHA } from '../anatomy/s0028SurfaceData';
 import { S0028_BUNDLE as B } from './support/legacyPerson/anatomyBundle';
 it('libera al menos 4 MB de descarga sin cambiar el formato residente Float32/Uint32', () => {
   expect(M.gzipBytes).toBeLessThanOrEqual(9_672_026 - 4_000_000);
   expect(M.format).toBe('indexed-delta32-v1');
   const raw = new Uint8Array(gunzipSync(readFileSync('src/anatomy/s0028/surfaces.gzip.bin'))).buffer;
   const surfaces = indexedSurfaces(raw);
-  // El lóbulo izquierdo idealizado (533) quita 16.152 bytes a la malla con el antro reconstruido (478). La descodificación reutiliza el mismo buffer.
-  expect(M.rawBytes).toBe(31_975_152);
+  // Sin los cuatro campos que el torso no dibuja (539) la malla pasa de 31,8 a 16,5 MB. La descodificación reutiliza el mismo buffer.
+  expect(M.rawBytes).toBe(16_524_636);
   for (const f of surfaces) {
     expect(f.positions).toBeInstanceOf(Float32Array);
     expect(f.indices).toBeInstanceOf(Uint32Array);
@@ -19,9 +19,9 @@ it('libera al menos 4 MB de descarga sin cambiar el formato residente Float32/Ui
     expect(f.indices.buffer).toBe(raw);
   }
   // La descodificación es in situ: una segunda pasada corrompería las vistas ya entregadas.
-  expect(createHash('sha256').update(new Uint8Array(raw)).digest('hex')).toBe(M.sha256DecodedRaw);
+  expect(createHash('sha256').update(new Uint8Array(raw)).digest('hex')).toBe(SHA.decodedRaw);
   expect(() => indexedSurfaces(raw)).toThrow(/ya descodificadas/);
-  expect(createHash('sha256').update(new Uint8Array(raw)).digest('hex')).toBe(M.sha256DecodedRaw);
+  expect(createHash('sha256').update(new Uint8Array(raw)).digest('hex')).toBe(SHA.decodedRaw);
 });
 it('el primer cuadro s0028 carga superficies offline sin extracción Worker', () => {
   const loader = readFileSync('src/anatomy/people/s0028/surfaces.ts', 'utf8');
@@ -49,18 +49,20 @@ it('fija hashes, procedencia, marco, inventario y cada triángulo expandido', as
   expect(hash(bytes)).toBe(M.sha256Raw);
   const raw = new Uint8Array(bytes).buffer;
   const surfaces = indexedSurfaces(raw);
-  expect(hash(new Uint8Array(raw))).toBe(M.sha256DecodedRaw);
-  // Huella de la malla descodificada con los cambios hepáticos (361, 372, 474 y 533) y el tramo antral reconstruido (478).
-  expect(M.sha256DecodedRaw).toBe('00edf83d7b12748846c29f0b30bcc1d43a48062b0f19e70f4c4297b9de18ae9e');
-  expect(surfaces.map((f) => f.name)).toEqual(B.fields.map((f) => f.name));
-  for (const [i, f] of surfaces.entries()) {
+  expect(hash(new Uint8Array(raw))).toBe(SHA.decodedRaw);
+  // Huella de la malla descodificada con los cambios hepáticos (361, 372, 474, 533 y 539), el corazón alisado (537) y sin los campos omitidos (539).
+  expect(SHA.decodedRaw).toBe('b0aef52a57d31c137de47908f89c4bd42460ef92a35481f557f0ea3db03d246f');
+  // Lo que el torso no dibuja no viaja (539): el resto del inventario, completo y en su orden.
+  expect(M.omitted).toEqual(['bladder', 'digestiveTract', 'posteriorMuscle', 'lung']);
+  expect(surfaces.map((f) => f.name)).toEqual(B.fields.map((f) => f.name).filter((n) => !(M.omitted as readonly string[]).includes(n)));
+  for (const f of surfaces) {
     const bits = new Uint32Array(f.positions.buffer, f.positions.byteOffset, f.positions.length);
     const expanded = new Uint32Array(f.indices.length * 3);
     for (let v = 0; v < f.indices.length; v++) {
       if (f.indices[v] >= f.positions.length / 3) throw new Error('Índice fuera de malla');
       for (let a = 0; a < 3; a++) expanded[3 * v + a] = bits[3 * f.indices[v] + a];
     }
-    expect(hash(new Uint8Array(expanded.buffer))).toBe(M.fields[i].expandedSha256);
+    expect(hash(new Uint8Array(expanded.buffer))).toBe(SHA.expanded[f.name as keyof typeof SHA.expanded]);
     expect(f.indices.length % 3).toBe(0);
   }
   const corrupt = gzip.slice();

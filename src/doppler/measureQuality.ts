@@ -374,7 +374,7 @@ export function assessQuality(
   if (coveredBeats === 0) issue = 'few-beats';
   // con ventana de fase (vena renal), el plegado se dice antes que la intermitencia: la onda D del
   // grave roza el Nyquist a 2600 Hz, se pliega al otro lado, deja su ventana sin sangre y se leía
-  // «el vaso entra y sale de la puerta» (en apnea) en vez de «suba la escala»
+  // «el vaso entra y sale de la puerta» (en apnea) en vez de «sube la escala»
   else if (validBeats === 0 && opts.phaseWindow !== undefined && aliased && bloodColumns >= MIN_BLOOD_COLUMNS) issue = 'aliasing';
   else if (validBeats === 0) issue = bloodColumns >= MIN_BLOOD_COLUMNS ? 'intermittent' : 'no-signal';
   else if (aliased) issue = 'aliasing';

@@ -89,12 +89,19 @@ const positions = (vertices: number): THREE.BufferGeometry =>
 export function buildFan(): { fan: THREE.Mesh; edges: THREE.LineSegments } {
   const fan = new THREE.Mesh(
     positions(FAN_SEGMENTS * 6),
-    new THREE.MeshBasicMaterial({ color: 0x3fb6a8, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }),
+    new THREE.MeshBasicMaterial({
+      color: 0x3fb6a8,
+      transparent: true,
+      opacity: 0.3,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      depthTest: false,
+    }),
   );
   fan.renderOrder = 4;
   const edges = new THREE.LineSegments(
     positions(FAN_SEGMENTS * 2 + 4),
-    new THREE.LineBasicMaterial({ color: 0x5cc8ff, transparent: true, opacity: 0.7 }),
+    new THREE.LineBasicMaterial({ color: 0x5cc8ff, transparent: true, opacity: 0.9, depthTest: false }),
   );
   edges.renderOrder = 5;
   return { fan, edges };

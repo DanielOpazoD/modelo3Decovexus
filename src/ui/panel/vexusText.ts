@@ -128,6 +128,8 @@ export function hepaticPeaksText(s: number, d: number): [string, string] {
  * un grado (no «incompleto»: no falta ninguna medida). `withRenal: false` para el mVExUS, que no usa el riñón.
  */
 export function resultStatusText(r: VexusResult, withRenal = true): string {
+  // Con la cava por debajo del corte el grado es 0 sin más medidas: se dice por qué, no «completo».
+  if (r.status === 'complete' && !r.ivcDilated) return `cava < ${IVC_THRESHOLD_MM / 10} cm`;
   if (r.status !== 'incomplete') return statusText(r.status);
   const unmeasured =
     r.hepaticClass === 'not-assessed' ||

@@ -6,6 +6,7 @@ import { Tissue } from '../anatomy/tissues';
 import type { Vec3 } from '../core/vec3';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { s0028SourceValue } from './support/legacyPerson/s0028Source';
+import { s0028InsideWall } from './support/legacyPerson/s0028Wall';
 import { type AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
 
 let scene: AnatomyScene;
@@ -114,11 +115,18 @@ it('el hígado idealizado es una sola pieza y su caudado sigue apoyado en la cav
     while (k >= 0 && !cells[index(i, j, k)]) k--;
     return k < 0 ? NaN : k * STEP;
   };
+  // Desde la decisión 539 el lóbulo llega hasta la pared y su techo baja con ella: ahí la pendiente es la del reborde costal.
+  const alongWall = (i: number, j: number) => {
+    const [left, right] = [roof(i - 2, j), roof(i + 2, j)],
+      low = left < right ? i - 2 : i + 2,
+      insideMm = s0028InsideWall([origin[0] + low * STEP, origin[1] + j * STEP, origin[2] + (left + right) / 2]);
+    return insideMm !== null && insideMm < 10;
+  };
   const steps = (from: number, to: number) => {
     let n = 0;
     for (let j = 0; j < size[1]; j++)
       for (let i = Math.ceil((from - origin[0]) / STEP); origin[0] + i * STEP < to; i++)
-        if (Math.abs(roof(i + 2, j) - roof(i - 2, j)) > 6) n++;
+        if (Math.abs(roof(i + 2, j) - roof(i - 2, j)) > 6 && !alongWall(i, j)) n++;
     return n;
   };
   expect(steps(5, 42), 'escalones del lóbulo izquierdo').toBeLessThan(40);

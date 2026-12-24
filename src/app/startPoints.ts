@@ -323,11 +323,11 @@ const ABDOMINAL_POINTS: readonly StartPoint[] = START_POINTS.map((sp) => ({
       : sp.id === 'intercostal'
         ? 'Intercostal derecha, marcador hacia la axila posterior. Rota o abanica para adquirir la suprahepática entre costillas.'
         : sp.id === 'portal'
-          ? 'Rama portal intrahepática desde lateral. 13 cm, foco a 10 cm, Color ±35 cm/s y ganancia 6 dB. Para medir VExUS, usa el tronco principal.'
+          ? 'Rama portal intrahepática desde lateral. Para medir VExUS, usa el tronco principal.'
           : sp.id === 'portalTrunk'
-            ? 'Tronco portal desde lateral: 16 cm, foco 13 cm. Afina el hilio y sitúa la puerta en el tronco.'
+            ? 'Tronco portal desde lateral. Afina el hilio y sitúa la puerta en el tronco.'
             : sp.id === 'renal'
-              ? 'Riñón derecho entero: eje largo axilar anterior. Distingue vena y arteria interlobares. Color ±15 cm/s; PW ±40 cm/s. Ajusta a la señal.'
+              ? 'Riñón derecho entero: eje largo axilar anterior. Distingue vena y arteria interlobares.'
               : sp.hint,
 }));
 // Decisiones 329 y 330: con el riñón derecho por defecto inclinado y subido bajo el hígado, su eje largo desde la axilar
@@ -357,8 +357,9 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   epigastric: { phi: 1.54968, z: -37.1716, yaw: -1.54573, rock: -0.07517, tilt: 0.06332 },
   // Decisión 385 (valoración del responsable): el plano sigue la porta derecha hasta su rama anterior (luz continua de 54 a 81 mm)
   // y sale de la grasa junto a la vesícula que dibujaba una concavidad en el borde del hígado.
-  // Decisión 529: sigue la porta avanzada sobre la cava (luz continua de 88 mm).
-  portal: { phi: 2.73806, z: -58.1282, yaw: -0.98558, rock: 0.19247, tilt: 0.06925 },
+  // Decisión 542: entre dos costillas, la rama derecha y el tronco van a lo largo del haz (118 mm de luz negra, y al inspirar no se
+  // pierden; la pose de la 529 bajaba de 77 a 15 mm). La puerta queda a 14° del vaso; antes, a 46°.
+  portal: { phi: 3.16735, z: -64.2629, yaw: -0.165, rock: 0.0482, tilt: 0.26739 },
   // El protocolo adquiere el tronco en su tramo largo con señal incluso si el flujo se enlentece (decisiones 294 y 489).
   portalTrunk: { phi: 3.23889, z: -79.8315, yaw: 0.08775, rock: 0.08815, tilt: 0.25638 },
   // Decisión 386 (valoración del responsable: «con dudas», 3 de 5): oblicua subcostal clásica, con la porta principal y su rama
@@ -379,8 +380,8 @@ const S0028_POSES: typeof DEFAULT_POSES = {
   subxiphoid: { phi: 1.48239, z: -53.3991, yaw: -0.05599, rock: 0.45221, tilt: -0.16346 },
   // Decisión 466: desde más posterior, la sombra del colon queda en el borde caudal y se ven los dos polos en ambas apneas.
   hepatorenal: { phi: 3.31368, z: -107.547, yaw: -0.48515, rock: -0.31897, tilt: -0.16215 },
-  // Decisiones 408 y 468: bazo craneal y riñón izquierdo debajo. Apoyo más caudal y giro entre costillas para despejar el riñón.
-  splenorenal: { phi: -0.09704, z: -81.5336, yaw: 0.30149, rock: 0.19476, tilt: 0.28842 },
+  // Decisiones 408 y 542: bazo craneal y riñón izquierdo debajo, entero. El apoyo baja 43 mm y la costilla sale del centro del sector.
+  splenorenal: { phi: -0.00498, z: -124.6066, yaw: 0.30087, rock: 0.23333, tilt: 0.07731 },
   // Decisión 411: aorta en eje largo con el origen del tronco celíaco y la mesentérica superior en el plano, y la renal izquierda
   // entre las dos (a ≤ 3 mm del plano); búsqueda con su hito en s0028Windows.
   aortaSagittal: { phi: 1.69357, z: -123.1817, yaw: -0.01684, rock: 0.11072, tilt: 0.08861 },
@@ -389,12 +390,14 @@ const S0028_POSES: typeof DEFAULT_POSES = {
 };
 // Indicaciones propias de s0028 donde la heredada describía la pose de la otra persona.
 const S0028_HINTS: Partial<Record<StartPoint['id'], string>> = {
+  portal:
+    'Intercostal derecha, marcador craneal. La porta sube hacia la sonda: PW en la rama derecha o, más hondo, en el tronco principal.',
   portalSubcostal:
     'Oblicua subcostal: porta principal y rama derecha en eje largo sobre la cava. PW en el tronco, lejos de la bifurcación.',
   intercostal:
     'Intercostal derecha, coronal con el marcador craneal. Afina entre costillas hasta la unión de la suprahepática derecha con la cava.',
   subcostal:
-    'Oblicua subcostal derecha. Marcador hacia la izquierda del paciente, al xifoides. Al final de la espiración, sigue la suprahepática media hasta la cava y coloca la puerta 1–2 cm antes de la unión.',
+    'Oblicua subcostal derecha. Marcador hacia la izquierda del paciente, al xifoides. En espiración, sigue la suprahepática media y coloca la puerta 1–2 cm antes de la cava.',
   renal:
     'Riñón derecho en eje largo, coronal desde la línea axilar media. Sigue el par en Color y centra la puerta PW entre arteria y vena.',
 };

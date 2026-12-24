@@ -121,7 +121,7 @@ export class Navigator3D {
   private world = new THREE.Group();
   private camera: THREE.PerspectiveCamera;
   /** Vista por defecto: anterior oblicua desde la derecha del paciente, cabeza arriba (convención clínica: su derecha a la izquierda de pantalla). */
-  private orbit = { azimuth: 0.6, elevation: 0.2, distance: 77, target: new THREE.Vector3(4.5, 0, -5) };
+  private orbit = { azimuth: 0.6, elevation: 0.2, distance: 66, target: new THREE.Vector3(1.5, 0, -8) };
   private skin: THREE.Mesh;
   private skeleton: THREE.Group;
   private organs: THREE.Group;
@@ -279,6 +279,20 @@ export class Navigator3D {
     this.setLayers({});
   }
 
+  /** Ventanas del paso activo: sus anillos son los que se ven. */
+  private shownWindows: readonly string[] = [];
+
+  /**
+   * Al elegir una ventana se ven los anillos de su paso y la cámara pasa, si hace falta, al lado del cuerpo en que se apoya la sonda
+   * (decisión 541): la esplenorrenal quedaba detrás del tronco.
+   */
+  showWindow({ phi }: Pick<ProbePose, 'phi'>, shown: readonly string[]): void {
+    this.shownWindows = shown;
+    const front = phi - Math.PI / 2;
+    this.orbit.azimuth = THREE.MathUtils.clamp(0.6, front - 1, front + 1);
+    this.setLayers({});
+  }
+
   setLayers(l: Partial<NavigatorLayers>): void {
     this.layers = { ...this.layers, ...l };
     this.skin.visible = this.layers.skin;
@@ -286,8 +300,9 @@ export class Navigator3D {
     this.organs.visible = this.layers.organs;
     this.vessels.visible = this.layers.vessels && !this.studentMode;
     this.windows.visible = this.layers.windows;
+    for (const ring of this.windows.children) ring.visible = !ring.name || this.shownWindows.includes(ring.name);
     (this.skin.material as THREE.MeshStandardMaterial).opacity =
-      this.layers.organs || this.layers.vessels || this.layers.skeleton ? 0.42 : 0.85;
+      this.layers.organs || this.layers.vessels || this.layers.skeleton ? 0.34 : 0.85;
     this.dirty = true;
   }
 

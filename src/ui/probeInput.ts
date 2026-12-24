@@ -13,18 +13,19 @@ const MOVE_KEYS: ReadonlySet<string> = new Set(['a', 'd', 'w', 's', 'q', 'e', 'a
  * producen la misma pose. No hay botones de «vista»: el alumno debe encontrar
  * la ventana desplazando, rotando, basculando e inclinando.
  *
- *  Arrastre izq.        deslizar (φ alrededor del tronco, z craneocaudal)
+ *  Arrastre izq.        deslizar en los ejes de la imagen: el tejido va con el cursor (decisión 538)
  *  Arrastre der./⌥      basculación (horizontal) e inclinación (vertical)
  *  Rueda                rotación (yaw); ⇧+rueda: presión/separación
- *  Teclas: A/D W/S deslizar · Q/E rotar · ←/→ bascular · ↑/↓ inclinar · R/F presión
+ *  Dos dedos            juntos, basculación e inclinación; girándolos, rotación
+ *  Teclas: A/D W/S deslizar por el tronco (φ, z) · Q/E rotar · ←/→ bascular · ↑/↓ inclinar · R/F presión
  * Con la imagen congelada (`live` falso) no mueve la sonda: la rueda y ← → recorren el cine (decisión 80).
  */
 export class ProbeInput {
-  private dragging: 'slide' | 'angle' | null = null;
-  private lastX = 0;
-  private lastY = 0;
+  /** El ratón bascula e inclina (botón derecho o ⌥) en vez de deslizar. */
+  private angle = false;
   private keys = new Set<string>();
-  private touches = new Map<number, { x: number; y: number }>();
+  /** Dónde va el ratón o cada dedo apoyado sobre la imagen. */
+  private pointers = new Map<number, { x: number; y: number }>();
 
   constructor(
     private readonly el: HTMLElement,
@@ -32,6 +33,8 @@ export class ProbeInput {
     private readonly setPose: (p: ProbePose) => void,
     private readonly live: () => boolean = () => true,
     private readonly translate: (pose: ProbePose, phi: number, z: number) => ProbePose = (pose, phi, z) => ({ ...pose, phi, z }),
+    /** Arrastre de la imagen, en píxeles CSS. */
+    private readonly slide: (pose: ProbePose, dx: number, dy: number) => ProbePose = (pose) => pose,
   ) {
     el.addEventListener('pointerdown', this.onDown);
     window.addEventListener('pointermove', this.onMove);
@@ -57,67 +60,45 @@ export class ProbeInput {
 
   private onDown = (e: PointerEvent): void => {
     if (!this.live()) return;
-    if (e.pointerType === 'touch') {
-      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      this.el.setPointerCapture(e.pointerId);
-      return;
-    }
-    this.dragging = e.button === 2 || e.altKey ? 'angle' : 'slide';
-    this.lastX = e.clientX;
-    this.lastY = e.clientY;
+    this.angle = e.button === 2 || e.altKey;
+    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     this.el.setPointerCapture(e.pointerId);
   };
 
   private onMove = (e: PointerEvent): void => {
+    const prev = this.pointers.get(e.pointerId);
+    // Un dedo sin registrar colocaba la caja o la puerta: al llegar el segundo, los dos llevan la sonda.
+    if (!prev && !(this.pointers.size && e.pointerType === 'touch' && e.target === this.el)) return;
+    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     // Congelar no mueve la sonda; consume solo el cursor de un gesto ya activo.
     // Al reanudar, los movimientos ignorados no se convierten en un salto.
-    if (!this.live()) {
-      if (e.pointerType === 'touch') {
-        if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      } else if (this.dragging) {
-        this.lastX = e.clientX;
-        this.lastY = e.clientY;
-      }
-      return;
-    }
-    if (e.pointerType === 'touch') {
-      const prev = this.touches.get(e.pointerId);
-      if (!prev) return;
-      const dx = e.clientX - prev.x;
-      const dy = e.clientY - prev.y;
-      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      const p = this.getPose();
-      if (this.touches.size === 1) this.setPose(this.translate(p, p.phi - dx * 0.004, p.z - dy * 0.35));
-      else this.setPose({ ...p, rock: p.rock + dx * 0.004, tilt: p.tilt + dy * 0.004 });
-      return;
-    }
-    if (!this.dragging) return;
-    const dx = e.clientX - this.lastX;
-    const dy = e.clientY - this.lastY;
-    this.lastX = e.clientX;
-    this.lastY = e.clientY;
-    const fine = e.shiftKey ? 0.3 : 1;
+    if (!prev || !this.live()) return;
+    const fine = e.shiftKey ? 0.3 : 1,
+      dx = (e.clientX - prev.x) * fine,
+      dy = (e.clientY - prev.y) * fine;
     const p = this.getPose();
-    if (this.dragging === 'slide') {
-      // A la derecha de la pantalla → hacia el marcador (craneal por defecto) no:
-      // deslizar en pantalla mueve la sonda sobre la piel en el mismo sentido visual.
-      this.setPose(this.translate(p, p.phi - dx * 0.0035 * fine, p.z - dy * 0.3 * fine));
-    } else {
-      this.setPose({ ...p, rock: p.rock + dx * 0.004 * fine, tilt: p.tilt + dy * 0.004 * fine });
+    const other = [...this.pointers].find(([id]) => id !== e.pointerId)?.[1];
+    if (!other && !this.angle) return this.setPose(this.slide(p, dx, dy));
+    let { yaw } = p;
+    if (other) {
+      // Dos dedos: juntos basculan e inclinan; girados uno alrededor del otro, giran la sonda lo mismo.
+      const ax = prev.x - other.x,
+        ay = prev.y - other.y,
+        bx = ax + dx,
+        by = ay + dy;
+      yaw += Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
     }
+    this.setPose({ ...p, yaw, rock: p.rock + dx * 0.004, tilt: p.tilt + dy * 0.004 });
   };
 
-  private onUp = (e: PointerEvent): void => {
-    this.touches.delete(e.pointerId);
-    this.dragging = null;
-  };
+  private onUp = (e: PointerEvent): void => void this.pointers.delete(e.pointerId);
 
   private onWheel = (e: WheelEvent): void => {
     if (!this.live()) return;
     e.preventDefault();
     const p = this.getPose();
     if (e.shiftKey) this.setPose({ ...p, lift: p.lift + e.deltaY * 0.01 });
-    else this.setPose({ ...p, yaw: p.yaw + e.deltaY * 0.0015 });
+    else this.setPose({ ...p, yaw: p.yaw + e.deltaY * 0.0005 });
   };
 
   /** Integra las teclas mantenidas (llamar cada cuadro con dt en segundos); sin una tecla de movimiento no toca la pose. */

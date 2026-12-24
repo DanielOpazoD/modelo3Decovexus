@@ -13549,3 +13549,65 @@ puerta bien puesta. La fase deja de ser la del reloj. Sin cambios de maniobra, t
 **Verificación.** `respirationControls.test`: posición y velocidad continuas en las 12 transiciones, también con varios cambios seguidos; falla
 con el modelo anterior. `spectralConsole.test` y `navigator3dContext.test`: la toma y las apneas exactas del 3D. De tranquila a apnea, 0,24 mm por
 cuadro (M5 Max); desde la profunda, 0,73 en el modelo.
+
+## 537. El contorno del corazón se alisa y se cierra
+
+**Contexto.** La máscara del TAC tenía un hueco en el ventrículo derecho y mellas en los surcos. La pared, a 4 mm de ese contorno, las copiaba:
+en la subxifoidea, la aurícula derecha era una pieza de puzle.
+**Decisión.** `tools/anatomy/s0028-heart-smooth.ts` llena el hueco, cierra las mellas de menos de 24 mm y alisa el campo (3,5 mm), sin meter el
+corazón en el hígado de su TAC. Fija la entrada por hash y es repetible. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** De 439 a 455 ml; el borde se mueve 13,8 mm como mucho, en el hueco. La cara libre de la aurícula sobre la cava queda 2 mm más alta.
+**Verificación.** Lámina subxifoidea. `s0028Heart`: el paso de la cava a la aurícula sigue abierto y el tabique mide al menos 4 mm entre z 26 y 44;
+antes solo se miraba un punto.
+
+## 538. Al arrastrar la imagen, el tejido va con el cursor
+
+**Contexto.** Arrastrar movía ángulo y altura del torso: con la sonda girada, la imagen se iba hacia otro lado y a otra velocidad.
+**Decisión.** `slideProbe` desliza la sonda sobre la piel en los ejes de la imagen, en milímetros. Dos dedos basculan e inclinan, y al girarlos
+rotan la sonda. En Color y PW, un dedo coloca la caja o la puerta, como el ratón; al llegar el segundo, los dos llevan la sonda.
+**Consecuencias.** El paso por píxel depende de la curva del cuerpo y de la escala de la imagen, no de una ganancia fija.
+**Verificación.** `probeTranslation.test`: desde las doce ventanas y en los cuatro sentidos, 10 mm de cursor mueven la cara de 8 a 11,5 mm por su
+eje y menos de 2,5 por el otro. `probeFreeNavigation.spec` compara dos pasos iguales con un 5 % de margen; los ángulos, exactos.
+
+## 539. El hígado llena su hueco y el torso solo dibuja lo que ayuda
+
+**Contexto.** El lóbulo izquierdo quedaba suelto en 1–3 cm de grasa y la 533 lo recortaba aún más. El torso cargaba vejiga, intestino, músculo
+posterior y pulmón sin dibujarlos.
+**Decisión.** `s0028-liver-lobe.ts` cierra el hueco entre hígado, corazón, pulmón y pared con una esfera y conserva la cuña inferior; sustituye la
+cúpula de la 533. Solo ocupa grasa o tejido sin rotular. Las mallas de esos cuatro campos dejan de viajar. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El hígado gana 104,6 ml sobre el atlas de partida. Las mallas bajan de 5,6 a 3,2 MB comprimidas. La arteria esplénica pierde un
+tramo de eje para que las ramas hepáticas quepan. Queda menos grasa junto al corazón: la muestra de `s0028SolidsClassify` pasa de 164 a 54 nodos.
+**Verificación.** `s0028SpineLiver`: una sola pieza, techo sin escalones (no cuenta la pendiente que sigue la pared) y `s0028Precomputed`.
+
+## 540. «Medir» guarda la toma válida y no congela la que no lo es
+
+**Contexto.** Desde 2D, un vaso pedía tres pulsaciones (abrir el PW, medir y guardar; ahora, dos), y una toma mala congelaba la imagen justo cuando había que mover la puerta.
+**Decisión.** Una toma válida congela y queda guardada. Si no vale, la imagen sigue viva y la línea dice por qué durante 4 s, o hasta que se mueve
+la puerta. «Guardar» solo aparece para una lectura a mano. La ventana del riñón entra con Color: sus venas no se ven en 2D.
+**Consecuencias.** Corrige la 534. Los avisos tutean como el resto de la pantalla. Congelada y sin latidos que medir se ofrece «Repetir toma».
+**Verificación.** `spectralConsole.test`, y en la e2e `spectralConsole`, `keyboardMeasurement`, `deferredMeasurement` y `pwAcquisitionTransition`.
+
+## 541. Sobre la imagen, solo lo que se mira
+
+**Contexto.** Los rótulos daban filtro, composición, reducción de moteado, rango y volumen respiratorio; la regla seguía el borde inclinado del sector.
+**Decisión.** Quedan caso, frecuencia cardíaca, profundidad, frecuencia y ganancia, más la cadencia del Color y la puerta. La regla es recta y
+va a la derecha. «Completo» pasa a «cava < 2 cm» cuando la cava decide el grado. El torso enseña los anillos del paso, gira hacia el lado
+donde se apoya la sonda y da color propio a cada órgano del examen.
+**Consecuencias.** Lo retirado se lee en su mando de Ajustes. En tableta los rótulos van en las esquinas, como en el escritorio.
+**Verificación.** `controllers.test`, `contextUi.test` y `responsiveWorkspace.spec` (320 a 1600 px); láminas de escritorio, tableta y móvil.
+
+## 542. Ventanas encuadradas como en una exploración real
+
+**Contexto.** Al inspirar, la porta pasaba de 77 a 15 mm de luz a la vista; en la esplenorrenal una costilla tapaba el riñón; la subxifoidea, la
+epigástrica y la aorta dejaban media pantalla de sombra de la columna.
+**Decisión.** La porta se busca entre dos costillas, a lo largo del haz, y la esplenorrenal baja 43 mm, con `s0028Windows` como criterio. Profundidades
+de 165, 180 y 170 mm, cajas de Color ceñidas a su órgano y diafragma con pendiente de rugosidad 0,5, que ya no se corta de refilón.
+**Consecuencias.** La porta conserva de 115 a 118 mm de luz en toda la respiración y su puerta queda a 14° del vaso (antes, 46°). La columna sale del sector de la porta, como en la intercostal (383).
+**Verificación.** `s0028Windows` sin cambiar umbrales, `s0028RigidSector`, `windowPreset.test`; láminas en espiración e inspiración.
+
+## 543. La costilla enseña su cortical también desde el músculo
+
+**Contexto.** La pared medida se resolvía antes que el hueso: donde el músculo toca la costilla no había línea brillante y la sombra nacía de la nada.
+**Decisión.** Una capa de la pared sigue hasta la regla de la cortical (`layer` en `classifyWall` y su par en `s0028Solids.glsl.ts`).
+**Consecuencias.** Cada costilla tiene un arco brillante con su sombra. Cambian los programas de s0028 que clasifican tejido; los demás, no.
+**Verificación.** `s0028SolidsClassify`, `personShaders` y la paridad TS = GLSL de `s0028SolidsGpu.spec`; láminas intercostal y portal.

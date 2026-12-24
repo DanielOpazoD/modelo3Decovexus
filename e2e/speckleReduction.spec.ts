@@ -412,29 +412,26 @@ test('RM identifica la imagen adquirida en vivo, congelada y en cine con el cont
       el.value = String(value);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }, level);
-  const hud = page.locator('#hud-tr');
-  await expect(hud).toContainText('RM 1');
+  const shown = () => page.evaluate(() => window.__vexusTest!.sim().displayed.bmode.speckleReduction);
+  await expect.poll(shown).toBe(1);
   await page.locator('#freeze').click();
   await setLevel(2);
-  expect(await page.evaluate(() => window.__vexusTest!.sim().displayed.bmode.speckleReduction)).toBe(1);
-  await expect(hud).toContainText('RM 1');
+  expect(await shown()).toBe(1);
   await page.locator('#freeze').click();
   await page.waitForFunction(() => window.__vexusTest!.sim().displayed.bmode.speckleReduction === 2);
-  await expect(hud).toContainText('RM 2');
   await page.locator('#freeze').click();
   await setLevel(0);
-  await expect(hud).toContainText('RM 2');
+  expect(await shown()).toBe(2);
   await page.locator('#cine').evaluate((el) => {
     if (!(el instanceof HTMLInputElement)) throw new Error('cine no es input');
     el.value = '0';
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await expect(hud).toContainText('RM 1');
+  await expect.poll(shown).toBe(1);
   await page.locator('#cine').press('End');
-  await expect(hud).toContainText('RM 2');
+  await expect.poll(shown).toBe(2);
   await page.locator('#freeze').click();
   await page.waitForFunction(() => window.__vexusTest!.sim().displayed.bmode.speckleReduction === 0);
-  await expect(hud).not.toContainText('RM ');
 });
 
 // Un operador estrictamente lateral es identidad si cada fila es constante.

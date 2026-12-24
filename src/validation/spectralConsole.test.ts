@@ -48,17 +48,25 @@ function mount() {
     settings: false,
     tool: 'none',
   });
+  let issue: string | null = null;
+  const savePw = vi.fn(() => true);
   const preparePw = vi.fn(
     (): PreparedPw =>
       ({
         sim,
         stamp: { epoch: sim.acquisitionEpoch, revision: sim.pwChain.revision },
-        observation: { kind: 'portal', pulsatilityFraction: 17.1, quality: { issue: null, validBeats: 4, beats: 4 } },
+        observation: { kind: 'portal', pulsatilityFraction: 17.1, quality: { issue, validBeats: 4, beats: 4 } },
         beats: [],
         overlay: {},
       }) as unknown as PreparedPw,
   );
-  const measurements = { observePw: () => 'Preparando medición…', preparePw, savePw: () => true, awaitingReview: false };
+  const measurements = {
+    observePw: () => 'Preparando medición…',
+    preparePw,
+    savePw,
+    pwQuality: () => `motivo ${issue}`,
+    awaitingReview: false,
+  };
   const measure = Object.assign(new FakeElement('button'), { ariaDisabled: null }) as unknown as HTMLButtonElement;
   const view = new SpectralConsole(
     measure,
@@ -81,6 +89,9 @@ function mount() {
     view,
     measure,
     preparePw,
+    savePw,
+    /** El motivo por el que las tomas siguientes no valen; null, valen. */
+    reject: (reason: string | null) => (issue = reason),
     advance: (dt: number) => {
       sim.physiology.clock.t += dt;
       view.sync();
@@ -103,8 +114,8 @@ function mount() {
 
 describe('Consola PW: la toma en apnea', () => {
   it.each([
-    ['espiratoria', true, 'Centra la puerta en el vaso.'],
-    ['inspiratoria', false, 'Pide apnea y centra la puerta en el vaso.'],
+    ['espiratoria', true, 'Pulsa sobre la vena'],
+    ['inspiratoria', false, 'Pide apnea y pulsa sobre la vena'],
   ])('no cuenta los latidos de camino a la apnea %s; respirando sí los cuenta', (_, apnea, hint) => {
     const m = mount();
     m.breathe(false, true, 0.6);
@@ -119,6 +130,35 @@ describe('Consola PW: la toma en apnea', () => {
     m.advance(2);
     expect(m.el('pw-progress').textContent).toBe('2 de 4 latidos adquiridos');
     expect(m.available()).toBe(true);
+  });
+});
+
+describe('Consola PW: una toma que no vale', () => {
+  it('no congela ni se guarda: dice por qué, deja medir otra vez y vuelve a la guía al mover la puerta', () => {
+    const m = mount();
+    m.advance(3);
+    m.reject('no-signal');
+    m.view.measure();
+    expect(m.store.get().frozen).toBe(false);
+    expect(m.savePw).not.toHaveBeenCalled();
+    expect(m.el('pw-placement').textContent).toBe('motivo no-signal');
+    expect(m.available()).toBe(true);
+    m.advance(1); // el latido siguiente no borra el motivo
+    expect(m.el('pw-placement').textContent).toBe('motivo no-signal');
+    m.moveGate();
+    expect(m.el('pw-placement').textContent).toBe('Pide apnea y pulsa sobre la vena');
+    // congelada a mano, el motivo queda en la línea de la toma y se puede repetir
+    m.advance(3);
+    m.store.set({ frozen: true });
+    m.view.measure();
+    expect(m.status()).toBe('motivo no-signal');
+    expect(m.el('pw-repeat').hidden).toBe(false);
+    m.reject(null);
+    m.el('pw-repeat').onclick({ detail: 1 });
+    m.advance(3);
+    m.view.measure();
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+    expect(m.store.get().frozen).toBe(true);
   });
 });
 
@@ -141,8 +181,7 @@ describe('Consola PW: cambio de caso con la imagen congelada', () => {
     const m = mount();
     m.advance(5);
     m.view.measure();
-    m.el('pw-save').onclick({ detail: 0 });
-    expect(m.status()).toMatch(/^Medida guardada · Pulsatilidad 17,1 %/);
+    expect(m.status()).toMatch(/^Pulsatilidad 17,1 %/);
     m.load();
     expect(m.store.get().frozen).toBe(true);
     expect(m.status()).toBe('');
@@ -163,10 +202,11 @@ describe('Consola PW con el teclado', () => {
     expect(m.available()).toBe(true);
     m.view.measure();
     expect(m.preparePw).toHaveBeenCalledTimes(1);
-    expect(m.focused()).toBe(m.el('pw-save'));
-    // sin el foco, el estado es el nativo
-    m.view.sync();
-    expect(m.measure.disabled).toBe(true);
+    // La toma válida se guarda sola; el foco sigue en «Medir», que ya no mide hasta repetir.
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+    expect(m.el('pw-save').hidden).toBe(true);
+    expect(m.focused()).toBe(m.measure);
+    expect(m.available()).toBe(false);
   });
 
   it('«Repetir toma» deja el foco en «Medir», a la vista: el selector del vaso está en los ajustes', () => {

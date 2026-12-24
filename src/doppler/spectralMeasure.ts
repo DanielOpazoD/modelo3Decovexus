@@ -785,7 +785,7 @@ export function measureObservedPortal(columns: readonly SpectralColumn[], beats:
   const wrapped = trace.some((p) => inEffective(p) && p.vScreen * anterogradeSign < -PORTAL_WRAP_NYQUIST * nyquistCms);
   const present = new Set(trace.filter((p) => Number.isFinite(p.vScreen)).map((p) => p.t));
   // la calidad juzga lo mismo que se trazó: una columna vale si tiene traza (el clutter simétrico no es flujo). Sin ningún
-  // latido trazable la captura se devuelve igual, con su motivo (con aliasing fuerte, «suba la escala»), no en blanco
+  // latido trazable la captura se devuelve igual, con su motivo (con aliasing fuerte, «sube la escala»), no en blanco
   const quality = qualityOf(
     smoothedSpectrum(columns.filter(inEffective), opts.spectrumCache),
     effective,

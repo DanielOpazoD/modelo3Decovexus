@@ -630,16 +630,18 @@ export class AnatomyScene {
     const depth = torsoDepth(m, torso);
     if (m[2] < torso.zMin || m[2] > torso.zMax || depth > 0) return NONE;
     const wall = this.classifyWall(m, -depth);
-    if (wall.final) return wall.cls;
+    // Una capa medida de la pared sigue: el músculo pegado a una costilla también enseña su cortical (decisión 543).
+    if (wall.final && !wall.layer) return wall.cls;
     // la columna (PR119; recuperación provisional de la decisión 103): el hueso de los cuerpos y del arco, el disco entre dos cuerpos y, en el tejido blando de
     // alrededor, la cara de su cortical
     const d = this.identity.person === 's0028' ? { bone: 1e3, disc: 1e3, body: 1e3 } : spineDistances(m, this.spine);
     if (d.bone < 0) return { ...NONE, tissue: Tissue.Vertebra, boundaryDistance: -d.bone };
-    const c: Classification =
-      d.disc < 0
+    const c: Classification = wall.final
+      ? wall.cls
+      : d.disc < 0
         ? { ...NONE, tissue: Tissue.Cartilage, boundaryDistance: -d.disc }
         : this.classifyInside(m, caliber, withCurtain, depth, wall.wallMm, d.bone, wall.solids);
-    const result = wall.solids ? { ...c, solids: wall.solids } : withSpineFace(c, d.bone, d.body, d.disc);
+    const result = wall.final ? c : wall.solids ? { ...c, solids: wall.solids } : withSpineFace(c, d.bone, d.body, d.disc);
     if (this.hasAbdominalAtlas && this.person?.assets.buffers.thoracic) {
       const q = (this.person?.cpu.atlas ?? EMPTY_ATLAS).thoracicValue(m);
       // Cortex belongs to adjacent soft tissue even when the registered rib
@@ -890,7 +892,10 @@ export class AnatomyScene {
    * dibuja la cara de la capa más cercana (`wallFace`); junto a una costilla ósea, su cortical; el cartílago,
    * su pericondrio. El hueso no dibuja cara (su cortical la dibuja el tejido blando de fuera).
    */
-  classifyWall(m: Vec3, d: number): { final: true; cls: Classification } | { final: false; wallMm: number; solids?: S0028Ownership } {
+  classifyWall(
+    m: Vec3,
+    d: number,
+  ): { final: true; layer?: boolean; cls: Classification } | { final: false; wallMm: number; solids?: S0028Ownership } {
     return this.person.cpu.classifyWall(this, m, d);
   }
 

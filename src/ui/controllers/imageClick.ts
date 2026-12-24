@@ -12,8 +12,9 @@ const ARROWS: Partial<Record<string, [number, number]>> = { ArrowLeft: [-1, 0], 
 const CALIPER_COLOR = '#a6f05a';
 
 /**
- * Clic para medir; arrastre primario del ratón para colocar Doppler en vivo (caja y puerta juntas en tríplex).
- * La línea M se arrastra desde su asa. Los otros gestos siguen moviendo la sonda. Congelada, la imagen solo mide.
+ * Clic o toque para medir; el arrastre con ratón o dedo coloca Doppler en vivo (caja y puerta juntas en tríplex) y, armado el
+ * calibrador, su cruz, que fija el punto al soltar. La línea M se arrastra desde su asa. Los otros gestos siguen moviendo la sonda.
+ * Congelada, la imagen solo mide.
  * Con teclado, sobre `keys` (la imagen enfocable; reparto en `keyRouting.ts`): con el calibrador, las flechas mueven su
  * cruz 1 mm en pantalla e Intro fija cada punto, como el cursor de un ecógrafo; en vivo con PW o Color, llevan la
  * puerta o la caja 0,5° y 1 mm por el haz, como un clic, y ← → la línea M. ⇧ las afina a un quinto.
@@ -34,13 +35,14 @@ export function bindImageClick(opts: {
   const { host, canvas, keys, getSim, store, setIvcCaliper, dispatch } = opts;
   /**
    * Calibrador: su primer punto y su cruz, en coordenadas del haz como la puerta: no dependen del tamaño del lienzo ni de
-   * la profundidad. Cada cambio es un objeto nuevo: la capa se redibuja.
+   * la profundidad. Cada cambio es un objeto nuevo: la capa se redibuja. Medido (`done`), el calibre sigue a la vista sobre su cuadro.
    */
-  let marks: { a: Beam | null; cross: Beam | null } = { a: null, cross: null };
+  let marks: { a: Beam | null; cross: Beam | null; done?: boolean } = { a: null, cross: null };
   /** Cuadro mostrado al fijar el primer punto: los dos puntos de un calibre son del mismo. */
   let aFrame: Simulator['renderer']['displayedFrame'] = null;
   let downAt: { x: number; y: number; t: number } | null = null;
-  let drag: { id: number; mode: string } | null = null;
+  /** `tap`: un toque que aún no se ha movido; coloca al soltar, por si llega el segundo dedo. */
+  let drag: { id: number; mode: string; tap: boolean } | null = null;
   /**
    * Punto del evento en píxeles del lienzo, cada eje con su escala: si el contenedor cambia (aparece la franja M) antes
    * del cuadro siguiente, el lienzo se ve estirado y el punto debe caer sobre la imagen que se ve.
@@ -64,6 +66,10 @@ export function bindImageClick(opts: {
   const pixel = (b: Beam) => getSim().renderer.beamToPixel(b.theta, b.r, transducer());
   /** El punto del haz bajo el píxel, o null fuera del sector que se ve. */
   const beamAt = (px: number, py: number) => getSim().renderer.pixelToBeam(px, py, transducer(), getSim().displayed.bmode.depthMm);
+  const beamUnder = (e: MouseEvent) => {
+    const { px, py } = at(e);
+    return beamAt(px, py);
+  };
   /** La cruz del calibrador, dentro del sector que se ve (la profundidad pudo bajar): donde quedó o, recién armado, en el centro. */
   const cross = (): Beam => {
     const depth = getSim().displayed.bmode.depthMm;
@@ -79,7 +85,7 @@ export function bindImageClick(opts: {
   const caliperAt = (b: Beam): void => {
     if (!store.get().frozen) store.set({ frozen: true });
     const frame = getSim().renderer.displayedFrame;
-    const a = marks.a;
+    const a = marks.done ? null : marks.a;
     const frameChanged = !!a && frame !== aFrame;
     if (!a || frameChanged) {
       marks = { a: b, cross: b };
@@ -87,7 +93,7 @@ export function bindImageClick(opts: {
       if (frameChanged) setIvcCaliper(null, true);
       return;
     }
-    marks = { a: null, cross: null };
+    marks = { a, cross: b, done: true };
     const p = pixel(a),
       q = pixel(b);
     setIvcCaliper(Math.hypot(q.x - p.x, q.y - p.y) / getSim().renderer.display.scale);
@@ -102,15 +108,23 @@ export function bindImageClick(opts: {
     else if (sim.color.enabled) dispatch({ type: 'centerColorBox', theta, r });
     return true;
   };
+  /** La cruz del calibrador sigue al ratón o al dedo apoyado; fuera del sector se queda donde estaba. */
+  const moveCross = (e: MouseEvent): boolean => {
+    const beam = beamUnder(e);
+    if (beam) marks = { a: marks.done ? null : marks.a, cross: beam };
+    return !!beam;
+  };
   const place = (e: MouseEvent, coupled = false): boolean => {
-    const { px, py } = at(e);
-    const beam = beamAt(px, py);
+    const beam = beamUnder(e);
     if (!beam) return false;
     if (!coupled && (store.get().tool === 'caliper' || e.metaKey || e.ctrlKey)) {
       caliperAt(beam);
       return true;
     }
-    return steer(beam.theta, beam.r, coupled);
+    const live = steer(beam.theta, beam.r, coupled);
+    // Las flechas afinan lo recién colocado en vez de mover la sonda.
+    if (coupled && live) keys.focus({ preventScroll: true });
+    return live;
   };
   /** Una tecla sobre la imagen enfocada; true si la atiende. */
   const imageKey = (e: KeyboardEvent): boolean => {
@@ -152,8 +166,18 @@ export function bindImageClick(opts: {
     'pointerdown',
     (e) => {
       const s = getSim();
-      if (s.frozen || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || onControl(e) || store.get().tool !== 'none') return;
-      if (s.mmode.enabled) {
+      const { tool } = store.get();
+      const tap = e.pointerType === 'touch';
+      // El segundo dedo suelta lo que llevaba el primero: con dos se mueve la sonda.
+      if (tap && drag) {
+        drag = null;
+        return;
+      }
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || onControl(e) || tool === 'mmode') return;
+      if (tool === 'caliper') {
+        if (!moveCross(e)) return;
+      } else if (s.frozen) return;
+      else if (s.mmode.enabled) {
         const { px, py, dpr } = at(e);
         const tr = transducer();
         const a = s.renderer.beamToPixel(s.mmode.theta, 0, tr);
@@ -163,27 +187,34 @@ export function bindImageClick(opts: {
         const L2 = dx ** 2 + dy ** 2 || 1;
         const u = Math.min(1, Math.max(0, ((px - a.x) * dx + (py - a.y) * dy) / L2));
         if (Math.hypot(px - a.x - u * dx, py - a.y - u * dy) > 10 * dpr) return;
-      } else if (e.pointerType !== 'mouse' || !(s.pw.enabled || s.color.enabled) || !place(e, true)) return;
+      } else if (!(s.pw.enabled || s.color.enabled) || !(tap ? beamUnder(e) : place(e, true))) return;
       e.stopPropagation();
       host.setPointerCapture(e.pointerId);
-      drag = { id: e.pointerId, mode: store.get().mode };
+      drag = { id: e.pointerId, mode: tool === 'caliper' ? tool : store.get().mode, tap };
       downAt = null;
     },
     { capture: true },
   );
   host.addEventListener('pointermove', (e) => {
     if (drag?.id !== e.pointerId) return;
-    if (getSim().frozen || store.get().tool !== 'none' || store.get().mode !== drag.mode) {
+    drag.tap = false;
+    if (drag.mode === 'caliper') moveCross(e);
+    else if (getSim().frozen || store.get().tool !== 'none' || store.get().mode !== drag.mode) {
       drag = null;
-      return;
-    }
-    if (drag.mode === 'M') {
+    } else if (drag.mode === 'M') {
       const { px, py } = at(e);
       dispatch({ type: 'placeMLine', theta: lineTheta(px, py) });
     } else place(e, true);
   });
   const endDrag = (e: PointerEvent) => {
-    if (drag?.id === e.pointerId) drag = null;
+    if (drag?.id !== e.pointerId) return;
+    const { mode, tap } = drag;
+    const { tool } = store.get();
+    drag = null;
+    if (e.type !== 'pointerup') return;
+    if (mode === 'caliper') {
+      if (tool === mode) caliperAt(cross());
+    } else if (tap && tool === 'none') place(e, true);
   };
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) host.addEventListener(event, endDrag);
   host.addEventListener('pointerdown', (e) => (downAt = { x: e.clientX, y: e.clientY, t: performance.now() }));
@@ -192,12 +223,12 @@ export function bindImageClick(opts: {
     place(e);
   });
   const cancelCaliper = () => {
-    if (marks.a) setIvcCaliper(null);
+    if (marks.a && !marks.done) setIvcCaliper(null);
     marks = { a: null, cross: null };
   };
   // cualquier cambio de herramienta suelta el punto pendiente, también armar el calibrador tras un ⌘/Ctrl+clic
   store.subscribe((st, prev) => {
-    if (st.tool !== prev.tool) cancelCaliper();
+    if (st.tool !== prev.tool && !(marks.done && prev.tool === 'caliper')) cancelCaliper();
   });
   return {
     /** Suelta el punto pendiente aunque la herramienta no cambie (Esc tras ⌘/Ctrl+clic, otra ventana, «Borrar»). */
@@ -206,8 +237,8 @@ export function bindImageClick(opts: {
       return marks;
     },
     /**
-     * Con el calibrador armado, su cruz y, desde el primer punto, el segmento que mide; sin armar, la cruz sobre el punto
-     * pendiente de ⌘/Ctrl+clic. Un primer punto de otro cuadro no se une con la cruz ni se ve.
+     * Con el calibrador armado, su cruz y, desde el primer punto, el segmento que mide; sin armar, el calibre medido o la cruz sobre
+     * el punto pendiente de ⌘/Ctrl+clic. Un primer punto de otro cuadro no se une con la cruz ni se ve.
      */
     drawMarks: (overlay) => {
       const first = marks.a && aFrame === getSim().renderer.displayedFrame ? marks.a : null;
@@ -222,10 +253,12 @@ export function bindImageClick(opts: {
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(c.x, c.y);
-      ctx.moveTo(c.x - arm, c.y);
-      ctx.lineTo(c.x + arm, c.y);
-      ctx.moveTo(c.x, c.y - arm);
-      ctx.lineTo(c.x, c.y + arm);
+      for (const { x, y } of [a, c]) {
+        ctx.moveTo(x - arm, y);
+        ctx.lineTo(x + arm, y);
+        ctx.moveTo(x, y - arm);
+        ctx.lineTo(x, y + arm);
+      }
       ctx.stroke();
     },
   };

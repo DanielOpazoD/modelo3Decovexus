@@ -55,10 +55,10 @@ it('s0028: la cava llega a la aurícula derecha sin tapón: su eje es sangre has
   const end = scene.vesselById.get('ivcSupra')!.tube.nodes.at(-1)!.p;
   // El extremo del tubo está dentro de la cavidad de la AD (índice 2), y sobre él sigue habiendo sangre de la aurícula.
   expect(heartChambers(end, scene.person.cpu)[2]).toBeLessThan(0);
-  // 12 mm por encima, a 8 mm del contorno de la máscara: sangre. A 18 mm quedan menos de 4 mm de contorno, que ya es pared
-  // libre de la aurícula (decisión 369), no un tapón: el paso desde la cava sigue abierto.
+  // 12 mm por encima, a 8 mm del contorno: sangre. A 20 mm quedan menos de 4 mm de contorno (alisado, decisión 537), que ya es
+  // pared libre de la aurícula (decisión 369), no un tapón: el paso desde la cava sigue abierto.
   expect(scene.classify([end[0] - 4, end[1] + 5.3, end[2] + 12], BASELINE_CALIBER)).toMatchObject({ tissue: Tissue.Blood, vessel: null });
-  expect(scene.classify([end[0] - 6, end[1] + 8, end[2] + 18], BASELINE_CALIBER).tissue).toBe(Tissue.Myocardium);
+  expect(scene.classify([end[0] - 6.7, end[1] + 8.8, end[2] + 20], BASELINE_CALIBER).tissue).toBe(Tissue.Myocardium);
   // La forma es la de esta persona, no la del esquema.
   expect(scene.person.cpu.heart).toBe(S0028_HEART);
 });
@@ -66,8 +66,7 @@ it('s0028: la cava llega a la aurícula derecha sin tapón: su eje es sangre has
 it('s0028: la cava dilatada deja libres el tabique y la luz de la aurícula izquierda vistos en subxifoidea', () => {
   const { scene } = person;
   const ref = scene.vesselById.get('ivcSupra')!.refRadius;
-  // Coordenadas materiales de la toma subxifoidea, caso grave, cuadro 130 del latido 33.
-  const septum: Vec3 = [-9.55, 2.04, 27.85];
+  // Luz de la aurícula izquierda en la toma subxifoidea del caso grave (cuadro 130 del latido 33).
   const leftAtrium: Vec3 = [-10.5, -1.28, 34.48];
   for (const lv of [0, 0.5, 1]) {
     const caliber = {
@@ -78,8 +77,22 @@ it('s0028: la cava dilatada deja libres el tabique y la luz de la aurícula izqu
       ivcSupraApScale: 1,
       heartBeat: heartBeatOf({ lv, rv: 0.35 * lv }),
     };
-    expect(scene.classify(septum, caliber)).toMatchObject({ tissue: Tissue.Myocardium, vessel: null });
     expect(scene.classify(leftAtrium, caliber)).toMatchObject({ tissue: Tissue.Blood, vessel: null });
+    // En cada corte, lo más cerca que quedan la sangre de la cava o la aurícula derecha y la de la izquierda: el tabique, de 4 mm.
+    for (let z = 26; z <= 44; z += 6) {
+      const right: number[][] = [],
+        left: number[][] = [];
+      for (let x = -40; x <= 20; x++)
+        for (let y = -20; y <= 30; y++) {
+          const c = scene.classify([x, y, z], caliber);
+          if (c.tissue !== Tissue.Blood) continue;
+          const [lvD, , , laD] = heartChambers([x, y, z], scene.person.cpu, caliber.heartBeat);
+          (!c.vessel && Math.min(lvD, laD) < 0 ? left : right).push([x, y]);
+        }
+      expect(Math.min(right.length, left.length), `z ${z}`).toBeGreaterThan(100);
+      const septum = Math.min(...right.map(([x, y]) => Math.min(...left.map(([u, v]) => Math.hypot(x - u, y - v)))));
+      expect(septum, `tabique a z ${z}`).toBeGreaterThanOrEqual(4);
+    }
   }
 });
 

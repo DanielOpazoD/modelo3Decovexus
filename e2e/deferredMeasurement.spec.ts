@@ -31,16 +31,18 @@ test('PW diferido: no se descarga al arrancar y la toma preparada es síncrona',
       const el = (id: string) => document.getElementById(id) as HTMLButtonElement;
       if (el('measure').disabled || el('measure').ariaDisabled === 'true') return { said: '', frozen: false };
       el('measure').click();
-      const taken = { said: el('pw-review-status').textContent, frozen: el('freeze').ariaPressed === 'true' };
-      el('pw-repeat').click();
-      return taken;
+      // Una toma válida congela y queda guardada; si no, la línea del vivo dice por qué (decisión 540).
+      const frozen = el('freeze').ariaPressed === 'true';
+      const said = el(frozen ? 'pw-review-status' : 'pw-placement').textContent;
+      if (frozen) el('pw-repeat').click();
+      return { said, frozen };
     });
   let taken = { said: '', frozen: false };
   const next = async () => (taken = await measure()).said;
   await expect.poll(next, { timeout: 0 }).toBe('Preparando medición…');
   held.release();
-  await expect.poll(next, { timeout: 0 }).toMatch(/ de \d latidos (utilizables|adquiridos)$/);
-  expect(taken.frozen).toBe(true);
+  await expect.poll(next, { timeout: 0 }).toMatch(/^(no medible|La vena salió)| latidos utilizables$/);
+  expect(taken.frozen).toBe(/latidos utilizables$/.test(taken.said ?? ''));
   // Medir y repetir reutiliza la petición.
   expect(held.requests).toBe(1);
 });

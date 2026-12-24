@@ -217,5 +217,5 @@ export function wrongVesselText(kind: ProtocolVessel, found: VesselSystem): stri
   // El primer sistema es el vaso venoso del protocolo; los siguientes son
   // acompañantes admitidos en la puerta. Compartir esta definición evita que
   // el mensaje y la validación discrepen al modificar el protocolo.
-  return `no medible: vaso equivocado, la puerta está en ${VESSEL_SYSTEM_TEXT[found]} (esta fila mide ${VESSEL_SYSTEM_TEXT[EXPECTED[kind][0]]}: en apnea, recoloque la puerta)`;
+  return `no medible: vaso equivocado, la puerta está en ${VESSEL_SYSTEM_TEXT[found]} (esta fila mide ${VESSEL_SYSTEM_TEXT[EXPECTED[kind][0]]}: en apnea, recoloca la puerta)`;
 }

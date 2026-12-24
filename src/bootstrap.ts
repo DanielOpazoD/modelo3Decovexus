@@ -20,7 +20,7 @@ import { CASES, CASE_IDS, isCaseId } from './cases';
 import { nyquistVelocityCms } from './core/units';
 import { NonFiniteStateError } from './physiology/engine';
 import type { ProbePose } from './probe/probe';
-import { translateProbe } from './probe/translation';
+import { slideProbe, translateProbe } from './probe/translation';
 import { Banner } from './ui/controllers/banner';
 import { bindCine } from './ui/controllers/cine';
 import { bindGpuLifecycle } from './ui/controllers/gpuLifecycle';
@@ -248,10 +248,14 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         // El paso pide una adquisición 2D nueva: sale de cine y cancela la medición pendiente.
         // Los gestos libres no pasan por esta ruta y conservan el modo.
         spectralConsole.selectStep(exam.step);
-        store.set({ mode: 'B', tab: tabAfterMode('B', store.get().tab), frozen: false, tool: 'none' });
+        // Las venas del riñón no se ven en 2D: su ventana entra con Color (decisión 540). La hepatorrenal y la esplenorrenal, en 2D.
+        const mode = sp.id === 'renal' ? 'color' : 'B';
+        // Elegir ventana es mover la sonda: Ajustes sigue en sus mandos, también si entra con Color.
+        store.set({ mode, tab: tabAfterMode('B', store.get().tab), frozen: false, tool: 'none' });
         imageClick.cancelCaliper();
         applyWindowPreset(sp.id);
         probeAnimator.goTo(sp);
+        nav?.showWindow(sp, exam.windows);
         syncBookmarks();
       },
       getPose: () => sim().pose,
@@ -337,6 +341,11 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       setPoseManual,
       () => !store.get().frozen,
       (p, phi, z) => translateProbe(p, phi, z, sim().scene.torso, sim().transducer),
+      (p, dx, dy) => {
+        // mm de paciente por píxel CSS de la imagen que se ve
+        const mm = glCanvas.width / glCanvas.clientWidth / sim().renderer.display.scale;
+        return slideProbe(p, dx * mm, dy * mm, sim().scene.torso, sim().transducer);
+      },
     );
     let nav: Navigator3D | null = null;
     let mountNavigator: (() => WebGL2RenderingContext | undefined) | undefined;
@@ -390,6 +399,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
               );
               context = nav.gpuContext;
               nav.setStudentMode(!store.get().debug);
+              nav.showWindow(exam.home, exam.windows);
               markStartup('navigator:draw');
               nav.draw();
               markStartup('navigator:drawn');
@@ -486,18 +496,18 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         store.set({ mode, tab: tabAfterMode(mode, store.get().tab) });
       });
     }
-    // Un solo botón para medir lo del paso: congela y mide el espectro con PW, arma el calibrador de la cava (sobre la
+    // Un solo botón para medir lo del paso: mide y guarda el espectro con PW, arma el calibrador de la cava (sobre la
     // imagen o sobre la franja M) y, en los demás pasos, abre antes el PW. Tras un clic del ratón suelta el foco: Espacio
     // sigue congelando.
     const measureBtn = $<HTMLButtonElement>('measure');
     measureBtn.addEventListener('click', (e) => {
       if (measureBtn.ariaDisabled === 'true') return;
       const { mode, tab } = store.get();
+      if (e.detail) measureBtn.blur();
       if (modeHasPw(mode)) {
         spectralConsole.measure();
         return;
       }
-      if (e.detail) measureBtn.blur();
       if (exam.step === 'ivc') panel.measurements.arm(mode === 'M' ? 'mmode' : 'caliper', measureBtn, !e.detail);
       else {
         const next = toggleMode(mode, 'pw');
@@ -928,7 +938,6 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         ...hudImage(s),
         gate: s.displayedPwCursor,
         mSweepMmS: s.displayedMLine === undefined ? undefined : s.pw.sweepMmS,
-        respVolume: (s.renderer.displayedAnatomy?.sample ?? s.sample).resp.volume,
       });
       renderLines(hud.tl, h.topLeft);
       renderLines(hud.tr, h.topRight);

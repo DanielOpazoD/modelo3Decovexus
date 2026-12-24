@@ -176,12 +176,12 @@ test('la línea de base PW se encuadra en ambos sentidos y cede al mando manual'
       const s = window.__vexusTest!.sim();
       return { shift: s.pwDisplayBaseline, prf: s.pw.prfHz, acquired: s.spectral.columns.at(-1)?.prfHz, vessel: s.gateInfo?.vessel };
     });
-  await page.evaluate(() => window.__vexusTest!.placeGateAt(-0.1933, 75.7));
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(0.078, 79.5));
   await withinSimSeconds(page, 8, 'base desplazada para la arteria', async () => {
     const q = await state();
     return (q.vessel === 'interlobarArteryLeft' && q.shift > 0.04 && q.acquired === q.prf) || JSON.stringify(q);
   });
-  await page.evaluate(() => window.__vexusTest!.placeGateAt(-0.2135, 76.2));
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(0.07, 75));
   await withinSimSeconds(page, 8, 'base desplazada para la vena', async () => {
     const q = await state();
     return (q.vessel === 'interlobarVeinLeft' && q.shift < -0.04 && q.acquired === q.prf) || JSON.stringify(q);

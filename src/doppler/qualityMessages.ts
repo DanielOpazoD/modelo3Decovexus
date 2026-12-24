@@ -1,14 +1,14 @@
 import type { MeasurementQuality } from './measureQuality';
 import { wrongVesselText } from './vesselIdentity';
 
-const RENAL_IDENTITY_REASON = 'domina la arteria y no se identifica la vena con seguridad (en apnea, ajuste la puerta)';
-const ALIASING_REASON = 'aliasing (suba la escala y vuelva a capturar)';
+const RENAL_IDENTITY_REASON = 'domina la arteria y no se identifica la vena con seguridad (en apnea, ajusta la puerta)';
+const ALIASING_REASON = 'aliasing (sube la escala y vuelve a capturar)';
 
 /** Texto para el alumno: qué pasó y cómo corregirlo. */
 export function qualityText(
   q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' | 'renalArterialDominance' | 'renalGateExit' | 'wallFilterLow'>,
 ): string {
-  if (q.renalGateExit) return 'La vena salió de la puerta · si respira, pida apnea; si no, recolóquela y repita';
+  if (q.renalGateExit) return 'La vena salió de la puerta · si respira, pide apnea; si no, recolócala y repite';
   if (!q.renalArterialDominance) return primaryQualityText(q);
   // Amplíe o espere solo después de localizar la vena. El plegado sigue siendo un obstáculo físico independiente.
   const identity = primaryQualityText({ issue: 'renal-identity' });
@@ -22,22 +22,22 @@ function primaryQualityText(q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' 
     case 'wrong-vessel':
       return q.wrongVessel
         ? wrongVesselText(q.wrongVessel.kind, q.wrongVessel.found)
-        : 'no medible: vaso equivocado (en apnea, recoloque la puerta)';
+        : 'no medible: vaso equivocado (en apnea, recoloca la puerta)';
     case 'renal-identity':
       return `no medible automáticamente: ${RENAL_IDENTITY_REASON}`;
     case 'no-signal':
-      return 'no medible: no hay flujo en la puerta (¿está sobre el vaso? ¿hay sombra o poco contacto? si respira, pida apnea)';
+      return 'no medible: no hay flujo en la puerta (¿está sobre el vaso? si respira, pide apnea)';
     case 'intermittent':
-      return 'no medible: señal irregular entre latidos (si respira, pida apnea; si no, amplíe la puerta)';
+      return 'no medible: señal irregular entre latidos (si respira, pide apnea; si no, recoloca la puerta)';
     case 'inconsistent':
-      return 'no medible: la onda cambia entre latidos (revise la puerta; si respira, pida apnea)';
+      return 'no medible: la onda cambia entre latidos (revisa la puerta; si respira, pide apnea)';
     case 'aliasing':
       return `no medible: ${ALIASING_REASON}`;
     case 'wall-filter':
       // con el filtro bajo el suelo lo fijan el margen y la rejilla de la FFT (`flowBandMinHz`): bajarlo no lo mueve
       return q.wallFilterLow
-        ? 'no medible: el valle llega a la línea de base y la PF no se cuantifica (el filtro ya está bajo: repita la captura en apnea)'
-        : 'no medible: el valle cae en el filtro de pared (baje el filtro de pared)';
+        ? 'no medible: el valle llega a la línea de base y la PF no se cuantifica (el filtro ya está bajo: repite la captura en apnea)'
+        : 'no medible: el valle cae en el filtro de pared (baja el filtro de pared)';
     case 'few-beats':
       return 'no medible: pocos latidos (espere 4 latidos completos con la puerta quieta; si está congelada, reanude el PW)';
   }

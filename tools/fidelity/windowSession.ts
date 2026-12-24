@@ -123,6 +123,8 @@ export async function selectWindow({ page, windows }: Pick<WindowSession, 'page'
   const start = startPointsFor({ a: loaded.a, b: loaded.b, profile }, { person: loaded.person }).find((point) => point.id === id);
   if (!start) throw new Error(`La ventana ${id} está en el menú pero no entre las poses de inicio de ${loaded.person}`);
   await openWindow(page, id);
+  // Las láminas son en 2D y la ventana del riñón entra con Color (decisión 540).
+  if (id === 'renal') await page.locator('#mode-b').click();
   // El puntero sale de la tarjeta y queda sobre la imagen, como al explorar.
   await page.locator('#gl').hover();
   await page.waitForFunction(

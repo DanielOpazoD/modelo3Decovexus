@@ -8,7 +8,7 @@ export interface IndexedSourceSurface {
   positions: Float32Array;
   indices: Uint32Array;
 }
-/** B includes CT, frame, units via pitch/origins, full inventory and both source hashes. */
+/** B includes CT, frame, units via pitch/origins, full inventory and both source hashes. `omitted`: lo que el torso no dibuja (539). */
 export async function verifySurfaceProvenance(
   meta: {
     person: string;
@@ -17,9 +17,11 @@ export async function verifySurfaceProvenance(
     units: string;
     format: string;
     sourceBundleSha256: string;
+    omitted: readonly string[];
     fields: readonly { name: string; asset: string }[];
   } = M,
 ): Promise<void> {
+  const inventory = B.fields.filter((f) => !meta.omitted.includes(f.name));
   if (
     meta.person !== B.person ||
     meta.frameId !== B.frameId ||
@@ -27,8 +29,8 @@ export async function verifySurfaceProvenance(
     meta.units !== 'mm' ||
     meta.format !== 'indexed-delta32-v1' ||
     meta.sourceBundleSha256 !== (await sha256(new TextEncoder().encode(JSON.stringify(B)))) ||
-    meta.fields.length !== B.fields.length ||
-    meta.fields.some((f, i) => f.name !== B.fields[i].name || f.asset !== B.fields[i].asset)
+    meta.fields.length !== inventory.length ||
+    meta.fields.some((f, i) => f.name !== inventory[i].name || f.asset !== inventory[i].asset)
   )
     throw new Error('Superficies s0028: procedencia, marco o inventario alterados');
 }
