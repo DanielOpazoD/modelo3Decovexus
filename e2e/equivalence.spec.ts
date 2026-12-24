@@ -41,6 +41,7 @@ for (const reference of [false, true])
         'portalSubcostal',
         'splenorenal',
         'aortaSagittal',
+        'heart4c',
       ]);
       for (const r of report) {
         const tag = `${id}/${r.id}: ${JSON.stringify(r)}`;

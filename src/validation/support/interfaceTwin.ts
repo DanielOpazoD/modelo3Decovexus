@@ -42,6 +42,7 @@ import {
   facetTilt,
   faceProfile,
   interfaceEchoField,
+  obliqueShape,
 } from '../../ultrasound/interfaceEcho';
 import { anchoredSliceField, hash13, type SpeckleAnchor } from '../../ultrasound/speckleField';
 import { mirrorCrossing } from '../../ultrasound/transmission';
@@ -255,7 +256,7 @@ export function simulate(scene: Scene, o: SimOpts): SimOut {
         // pleura: centrada en el cruce exacto del espejo, con el coseno de la reflexión
         if (mirrorHit >= 0 && !o.unitS) {
           const cm = Math.sqrt(Math.max(0, 0.5 * (1 - (d0[0] * dRefl[0] + d0[1] * dRefl[1]))));
-          re += interfaceEchoField(Interface.Pleura, cm, 1, r - mirrorHit, K0, o.kDb ?? IFACE_K_DB);
+          re += interfaceEchoField(Interface.Pleura, cm, 1, 0, K0, o.kDb ?? IFACE_K_DB) * obliqueShape(r - mirrorHit, cm, linePitch(r, L));
         }
       }
       const i = (v - v0) * L + u;

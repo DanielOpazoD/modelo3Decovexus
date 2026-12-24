@@ -79,6 +79,7 @@ export class AnatomyQuery {
       ivcSupraApScale: supra.dApMm / supra.dLatMm,
       diaphragmCaudalMm: s.resp.diaphragmCaudalMm,
       heartBeat: heartBeatOf(s.ventricles),
+      ventricles: s.ventricles,
     };
     this.lastSample = s;
     this.lastCaliber = caliber;

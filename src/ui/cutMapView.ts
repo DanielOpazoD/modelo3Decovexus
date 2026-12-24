@@ -352,6 +352,13 @@ export class CutMapView {
     return Math.abs(a.hvRadiusScale - b.hvRadiusScale) * 40 <= 0.5 && Math.abs(a.pvRadiusScale - b.pvRadiusScale) * 40 <= 0.5;
   }
 
+  /** El contorno de una cámara o del miocardio solo vale en su instante del latido: con la imagen en marcha el mapa va por detrás. */
+  private beatMatches(sim: Simulator): boolean {
+    // «c…», una cámara; t:30, el miocardio (`Tissue.Myocardium`)
+    const lv = (inputs?: { sample: PhysiologySample }) => inputs?.sample.ventricles?.lv ?? 0;
+    return !/^c|^t:30$/.test(this.selected!.key) || Math.abs(lv(sim.renderer.displayedFrame?.anatomy) - lv(this.drawn?.inputs)) < 0.12;
+  }
+
   private updateSelection(sim: Simulator): void {
     const previous = this.selected;
     // La identidad fijada sobrevive a la espera; el overlay solo se pinta
@@ -423,7 +430,7 @@ export class CutMapView {
     if (!this.selected || !this.matchesShown(sim)) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    this.paintContour(ctx, sim, true);
+    if (this.beatMatches(sim)) this.paintContour(ctx, sim, true);
     canvas.dataset.anatomyHover = this.selected.label;
   }
 

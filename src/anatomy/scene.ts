@@ -1,5 +1,6 @@
 import { scale, smoothstep, type Vec3 } from '../core/vec3';
 import type { PatientState } from '../physiology/patientState';
+import type { VentricularEmptying } from '../physiology/ventricles';
 import { ABDOMINAL_VESSEL_RADII, type VesselAreas, type VesselId } from '../physiology/vessels';
 import { type AnatomyIdentity } from './anatomyBundle';
 import { EMPTY_ATLAS } from './emptyAtlas';
@@ -121,6 +122,12 @@ export interface Classification {
   vesselHit: TubeHit | null;
   /** Velocidad relativa a la del vaso `vessel` (ramas procedurales < 1). */
   flowFactor: number;
+}
+
+/** Cara sin curvatura a partir del gradiente de su distancia. */
+function flatFace(gradient: Vec3): FaceGradient {
+  const norm = Math.hypot(...gradient);
+  return { normal: norm > 0 ? scale(gradient, 1 / norm) : [0, 1, 0], norm: norm || 1, curvature: 0 };
 }
 
 /**
@@ -774,22 +781,24 @@ export class AnatomyScene {
   faceGradient(m: Vec3, caliber: VesselCaliber, face?: FaceGeometry | null): FaceGradient | null {
     if (face === undefined) {
       // las caras de la pared y de las costillas (decisión 62) no tienen geometría de faceSdf
-      const iface = this.classify(m, caliber).interface;
+      const own = this.classify(m, caliber),
+        iface = own.interface;
+      // El corazón de s0028 trae la normal de su cara en la clasificación (decisión 545), como `Cls.n` en la GPU; un tubo trae su impacto.
+      if (
+        this.identity.person === 's0028' &&
+        !own.vesselHit &&
+        (iface === Interface.Pericardium || iface === Interface.VeinLumen || iface === Interface.ArteryLumen)
+      )
+        return flatFace(own.boundaryNormal);
       if (this.hasAbdominalAtlas && (isBowelInterface(iface) || (iface >= Interface.PancreasCapsule && iface <= Interface.BladderLumen))) {
         const q = abdomenQuery(m, this.person?.cpu);
-        if (q) {
-          const n = q.boundaryNormal,
-            norm = Math.hypot(...n);
-          return { normal: norm > 0 ? scale(n, 1 / norm) : [0, 1, 0], norm: norm || 1, curvature: 0 };
-        }
+        if (q) return flatFace(q.boundaryNormal);
       }
       if (isBowelInterface(iface)) {
         const q = bowelQuery(m, this.bowelRadii),
-          n = iface === Interface.BowelSerosa ? q.normal : q.lumenNormal,
-          norm = Math.hypot(...n);
+          n = iface === Interface.BowelSerosa ? q.normal : q.lumenNormal;
         return {
-          normal: n.map((x) => x / norm) as Vec3,
-          norm,
+          ...flatFace(n),
           axis: q.axis,
           curvature: 1 / (iface === Interface.BowelSerosa ? q.radius : q.radius - BOWEL_WALL_MM),
         };
@@ -799,7 +808,7 @@ export class AnatomyScene {
         const g = wallFaceGradient(m, iface, this.torso);
         const l = Math.hypot(g[0], g[1], g[2]);
         if (this.identity.person === 's0028' && (!Number.isFinite(l) || l === 0)) return null;
-        return { normal: [g[0] / l, g[1] / l, g[2] / l], norm: l, curvature: 0 };
+        return flatFace(g);
       }
       if (isRibInterface(iface)) {
         if (this.identity.person === 's0028' && iface === Interface.Perichondrium)
@@ -827,17 +836,12 @@ export class AnatomyScene {
       face = faceGeometryOf(iface);
     }
     if (face === null) return null;
-    if (face === 'gallbladder') {
-      const g = gallbladderGradient(m, this.gallbladder);
-      const norm = Math.hypot(...g);
-      return { normal: norm > 0 ? scale(g, 1 / norm) : [0, 1, 0], norm: norm || 1, curvature: 0 };
-    }
+    if (face === 'gallbladder') return flatFace(gallbladderGradient(m, this.gallbladder));
     if (face === 'tube') {
       const best = this.bestTube(m, caliber);
       if (!best) return null;
       const { gradient, curvature } = tubeFaceGradient(m, best.tube, best.scale, best.hit);
-      const norm = Math.hypot(gradient[0], gradient[1], gradient[2]);
-      return { normal: [gradient[0] / norm, gradient[1] / norm, gradient[2] / norm], norm, curvature, axis: best.hit.tangent };
+      return { ...flatFace(gradient), curvature, axis: best.hit.tangent };
     }
     const geometry = face;
     // la columna (PR119; recuperación provisional de la decisión 103): el costado de los cuerpos es un cilindro en z, con la curvatura de su elipse
@@ -881,8 +885,7 @@ export class AnatomyScene {
       g[a] = sd(plus) - sd(minus);
     }
     const l = Math.hypot(g[0], g[1], g[2]);
-    if (l === 0) return { normal: [0, 1, 0], norm: 1, curvature };
-    return { normal: [g[0] / l, g[1] / l, g[2] / l], norm: l / (2 * h), curvature };
+    return { ...flatFace(g), norm: l ? l / (2 * h) : 1, curvature };
   }
 
   /**
@@ -1100,6 +1103,8 @@ export interface VesselCaliber {
   diaphragmCaudalMm: number;
   /** Ventrículos en este instante del latido (decisión 410); sin él, en reposo. */
   heartBeat?: HeartBeat;
+  /** El mismo instante sin convertir a semiejes: lo lee el corazón segmentado de s0028 (decisión 545). */
+  ventricles?: VentricularEmptying;
 }
 
 export const BASELINE_CALIBER: VesselCaliber = {

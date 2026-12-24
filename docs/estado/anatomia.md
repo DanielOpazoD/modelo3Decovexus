@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-12-24 sobre main `5ece0375`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-12-24 sobre main `7de07cce`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -43,7 +43,7 @@ que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
 | P8 (1)   | seis ventanas de inicio propias, por búsqueda sobre su anatomía                                        | 346                     | fusionada                                  |
 | P4       | digestivo y gas: máscaras fuente y reconstrucción local del antro poco distendido                      | 321, 363, 478           | fusionada                                  |
 | P6       | árbol portal, tributarias suprahepáticas y tríada del hilio                                            | 357, 358, 365, 479–480  | fusionada                                  |
-| P7       | tórax del caso: diafragma, corazón con la cava en la aurícula, pulmón apartado de la cava              | 348, 356, 369, 375, 380 | fusionada                                  |
+| P7       | tórax del caso: diafragma, corazón con la cava en la aurícula, pulmón apartado de la cava              | 348, 375, 380, 509, 545 | fusionada                                  |
 | P8 (2)   | ocho ventanas con pose propia; lista de relaciones medida sobre s0028 (21 de 21 filas)                 | 359, 381                | medida; falta la revisión del responsable  |
 | Corte    | s0028 como única anatomía; retirar `default` y `legacy` (plan: `docs/anatomia/corte-s0028.md`)         | 340, 401                | aprobado: s0028 por defecto; falta retirar |
 
@@ -73,7 +73,7 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
 - El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341), 16 pares interlobares (402) y ocho pirámides estimadas (482). Dos pares secundarios derechos discurren por las columnas vecinas (522). Un par izquierdo conecta una columna cortical con el hilio (486).
   Seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
-- La cava lleva el radio de la fisiología del hilio a la suprahepática derecha y el pedículo portal pasa 6,5 mm por delante del TAC: las dos luces no se funden al dilatarse (529). Las suprahepáticas media y derecha siguen el plano de su ventana (530), los discos intervertebrales son cartílago estimado (531), el diafragma ya no rodea el corazón (532), el contorno del corazón está alisado (537) y el lóbulo izquierdo del hígado llena su hueco y acaba en cuña (533, 539). El perfil retrohepático reaparece entre los sitios de medida (464). En subxifoidea, la entrada de la cava sigue la aurícula derecha del latido. La pared libre cambia de anchura y el techo sigue parte del descenso tricuspídeo (509, de EKO-neon). El tabique interauricular separa la cava de la aurícula izquierda.
+- La cava lleva el radio de la fisiología del hilio a la suprahepática derecha y el pedículo portal pasa 6,5 mm por delante del TAC: las dos luces no se funden al dilatarse (529). Las suprahepáticas media y derecha siguen el plano de su ventana (530), los discos intervertebrales son cartílago estimado (531), el diafragma ya no rodea el corazón (532), el contorno de su saco está alisado (537) y el lóbulo izquierdo del hígado llena su hueco y acaba en cuña (533, 539). El perfil retrohepático reaparece entre los sitios de medida (464). El corazón es el promedio de 19 adultos sanos llevado a las cámaras de esta persona, con valvas, papilares y un latido propio (545): se ve entero en la ventana «Corazón». La entrada de la cava sigue la aurícula derecha del latido (509) y el tabique interauricular la separa de la izquierda. Sin flujo dentro de las cámaras.
 - La silueta del navegador continúa la piel abdominal hacia los hombros registrados y una base de cuello idealizada. La sonda se apoya en el tramo compartido con el campo acústico (510).
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).
   Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto. Las ventanas portal e intercostal altas con pulmón se difieren a P7–P8.
@@ -84,11 +84,11 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `5ece0375` el 2026-12-24 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `7de07cce` el 2026-12-24 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  18.594.173 |  6.405.827 | 318      |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  19.359.576 |  5.640.424 | 318      |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.901.441 | 10.608.561 | 317      |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | 317      |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | 317      |
@@ -97,7 +97,7 @@ Medido en el candidato basado en main `5ece0375` el 2026-12-24 con `tools/docs/e
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | 321      |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | 317      |
 | `surfaces.gzip.bin`                                 |   9.672.026 |   3.203.498 |  6.468.528 | 318      |
-| `thoracic-direct.gzip.bin`                          |   5.287.620 |   5.254.784 |     32.836 | 317      |
+| `thoracic-direct.gzip.bin`                          |   6.020.187 |   6.020.187 |          0 | 317      |
 
 <!-- fin de presupuestos s0028 -->
 

@@ -36,6 +36,7 @@ for (const id of CASES)
       'portalSubcostal',
       'splenorenal',
       'aortaSagittal',
+      'heart4c',
     ]);
     for (const r of report) {
       const tag = `${id}/${r.id}: ${JSON.stringify(r)}`;
@@ -46,8 +47,9 @@ for (const id of CASES)
     // el gate tiene dientes: las ventanas vasculares contienen sangre que comparar (medido en el sano: 57–875 celdas)
     for (const w of ['subxiphoid', 'epigastric', 'intercostal', 'subcostal', 'portal', 'portalSubcostal', 'renal'])
       expect(report.find((r) => r.id === w)!.bloodCells, `${id}/${w}`).toBeGreaterThan(40);
-    // Volumen: s0028 tiene más aire y pulmón que la otra persona; con 90 000 puntos pasan de 40 000 los interiores.
-    const vol = await page.evaluate(() => window.__vexusTest!.volumeEquivalence(90_000));
+    // Volumen: s0028 tiene más aire y pulmón que la otra persona; con 120 000 puntos pasan de 40 000 los interiores, y de 300 los
+    // de miocardio, cuya pared es fina (decisión 545).
+    const vol = await page.evaluate(() => window.__vexusTest!.volumeEquivalence(120_000));
     const vtag = `${id}/volumen: ${JSON.stringify(vol)}`;
     expect(vol.interiorPoints, vtag).toBeGreaterThan(40_000);
     expect(vol.tissueAgreement, vtag).toBe(1);
@@ -101,8 +103,16 @@ for (const id of CASES)
         const sim = window.__vexusTest!.sim();
         const { anatomy, sample, scene } = sim;
         const mouth = scene.vesselById.get('ivcSupra')!.tube.nodes.at(-1)!.p;
-        // El centro del tabique interauricular (alisado, decisión 537), la luz izquierda y la boca de la cava.
-        const material: [number, number, number][] = [[-16, 7, 28], [-10.5, -1.28, 34.48], mouth];
+        // El centro del tabique interauricular en este instante (se mueve con el latido, decisión 545): sobre su eje, lo más lejos
+        // de la sangre. Después, la luz izquierda y la boca de la cava.
+        const { heartField } = scene.person.cpu.regional!;
+        const across = Array.from({ length: 17 }, (_, i): [number, number, number] => {
+          const t = (i - 8) / 2;
+          return [-7.5 + 0.6234 * t, 9.5 - 0.7596 * t, 32.5 + 0.1855 * t];
+        });
+        const depth = across.map((p) => heartField(p, sample.ventricles!).blood);
+        const septum = across[depth.indexOf(Math.max(...depth))];
+        const material: [number, number, number][] = [septum, [-10.5, -1.28, 34.48], mouth];
         const world = material.map((p) => anatomy.deformation.toWorld(p, sample.resp));
         const gpu = sim.gpuQuery(new Float32Array(world.flat()), sim.frame, true);
         return world.map((p, i) => {

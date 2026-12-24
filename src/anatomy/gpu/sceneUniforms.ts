@@ -200,13 +200,13 @@ export const SCENE_UNIFORMS: readonly UniformSpec[] = [
     value: (_s, c) => [c.sample.resp.diaphragmCaudalMm, ...RespiratoryDeformation.direction],
   },
   /**
-   * velocidad del diafragma (mm/s) y vaciado del VI y del VD en este instante del latido (decisión 410), en la misma ranura que
-   * ocupaba la velocidad sola: el presupuesto de ranuras de B no crece
+   * velocidad del diafragma (mm/s), vaciado del VI y del VD en este instante del latido (decisión 410) y apertura de sus válvulas (545),
+   * en la misma ranura que ocupaba la velocidad sola: el presupuesto de ranuras de B no crece
    */
   {
     name: 'uMotion',
-    type: 'vec3',
-    value: (_s, c) => [c.sample.resp.diaphragmVelocityMmS, c.sample.ventricles?.lv ?? 0, c.sample.ventricles?.rv ?? 0],
+    type: 'vec4',
+    value: (_s, { sample: { resp, ventricles: v } }) => [resp.diaphragmVelocityMmS, v?.lv ?? 0, v?.rv ?? 0, v?.valves ?? 0],
   },
   {
     name: 'uCompC',

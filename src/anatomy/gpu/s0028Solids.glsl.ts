@@ -1,11 +1,9 @@
 import { GALLBLADDER_NODES, GALLBLADDER_WALL_MM } from '../organs/gallbladder';
-import { HEART_WALLS } from '../organs/heart';
 import { S0028_BUNDLE as B } from '../people/s0028/descriptor';
 import {
   S0028_RENAL_FACE_MM,
   S0028_SINUS_FAT_GAIN,
   S0028_SINUS_OTHER_GAIN,
-  S0028_HEART_WALL_MM,
   S0028_CAVOATRIAL_BLEND_MM,
   S0028_LIVER_GAP_KIDNEY_MM,
   S0028_LIVER_SEAM_MM,
@@ -26,6 +24,7 @@ import { S0028_FIELD_MASK as FM } from '../s0028FieldMaskData';
 import { S0028_RENAL_INTERIOR as R } from '../s0028RenalInteriorData';
 import { TISSUE_GLSL_NAME } from '../tissues';
 import { RIGID_BASE } from './anatomy.glsl';
+import { BEHIND_HEART_GLSL, S0028_HEART_GLSL } from './s0028Heart.glsl';
 
 /** Campos P3 de cada atlas, en el orden de los índices GLSL: los doce dueños abdominales y los tres vasos fuente (P5). */
 const ABDOMINAL = S0028_ABDOMINAL_FIELDS;
@@ -243,18 +242,17 @@ void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
   // Con la normal fija el reflejo salía en una dirección sin relación con el diafragma: raya saturada y cuñas negras.
   // La normal es la media de la superficie a 4,5 mm (cuatro lecturas en tetraedro, como la cara renal): con la diferencia de un
   // vóxel el espejo cambiaba de dirección de vóxel en vóxel y la imagen reflejada salía en bloques (decisión 362).
+  // Detrás del corazón la normal sale con longitud 2: la pasada de impactos la lee sin otra consulta dentro de su bucle (decisión 545).
   if(k==14){c.tissue=T_LUNG;c.bd=-od;vec2 t=vec2(4.5,-4.5);
-    c.n=normalize(t.xyy*s28PT(m+t.xyy,2)+t.yyx*s28PT(m+t.yyx,2)+t.yxy*s28PT(m+t.yxy,2)+t.xxx*s28PT(m+t.xxx,2)+vec3(0.0,0.0,1e-4));return;}
+    c.n=normalize(t.xyy*s28PT(m+t.xyy,2)+t.yyx*s28PT(m+t.yyx,2)+t.yxy*s28PT(m+t.yxy,2)+t.xxx*s28PT(m+t.xxx,2)+vec3(0.0,0.0,1e-4))*(1.0+step(0.5,${BEHIND_HEART_GLSL}));return;}
   bool renal=k==3||k==4||k==13;
-  vec4 s28H;
-  if(k==15)s28H=heartChambersAt(m,vec4(1.0)-HEART_SHORTENING*uMotion.yyzz,1.0-RA_SHORTENING*(1.0-uMotion.y));
+  // El corazón de esta persona: dentro de su saco y, donde nadie reclama el punto, la pared que no cabe en él y la raíz de los grandes vasos (decisión 545).
+  vec3 s28Q=m;
+  vec2 s28H=vec2(16.0);
+  if(k==15||((k<0||k==17)&&nearGreatVessels(m))){s28Q=heartMaterial(m);s28H=heartRest(s28Q);}
   vec3 gn;float dGb=e.x;
   ${tubes}
-  // El TAC limita el miocardio. La misma cavidad que decide el ostio da el eco del corazón.
-  if(k==15){
-    float d=max(min(min(s28H.x,s28H.y),min(s28H.z,s28H.w)),od+${S0028_HEART_WALL_MM.toFixed(1)});
-    c.tissue=d<0.0?T_BLOOD:T_MYOCARDIUM;c.bd=d<0.0?-d:-od;
-    c.n=vec3(0.0,1.0,0.0);return;}
+  if((k==15||min(s28H.x,s28H.y)<0.0)&&heartAt(m,s28Q,s28H,k==15?od:1.0,c))return;
   if(dGb<0.0||dGb<uGbExtra.y)s28GbPear(m,gn);
   if(dGb<0.0){c.tissue=T_FLUID;c.bd=-dGb;c.n=gn;c.iface=IF_GALLBLADDER;c.ifd=-dGb;return;}
   if(dGb<uGbExtra.y){c.tissue=T_BILEWALL;c.bd=min(dGb,uGbExtra.y-dGb);c.n=gn;c.iface=IF_GALLBLADDER;c.ifd=dGb;return;}
@@ -390,7 +388,7 @@ export function s0028SolidsShader(source: string, replace: Replace): string {
     // Ostio y tabique en la misma fase que las cámaras. El nombre de la variable viene de la fuente, que el build acorta.
     .replace(
       /(\w+)\s*=\s*\w+\(m,\s*dDome\s*\*\s*max\(1\.0,\s*-0\.5\s*\/\s*dn\.z\)\);/,
-      /* glsl */ `{if(k==15){float sep=min(${HEART_WALLS.ias.toFixed(1)}-s28H.w,-od),ra=max(s28H.z,od+${S0028_HEART_WALL_MM.toFixed(1)});float ostium=max(max(ra-${k},smoothMin(ra,${best[1]},${k})),sep);$1=vec3(ostium,float(ostium>=0.0&&(sep>0.0||${best[1]}>=0.0)),-sep);}}`,
+      /* glsl */ `{if(k==15){float sep=min(beyondAtrialSeptum(s28Q),-od),ra=s28H.x;float ostium=max(max(ra-${k},smoothMin(ra,${best[1]},${k})),sep);$1=vec3(ostium,float(ostium>=0.0&&(sep>0.0||${best[1]}>=0.0)),-sep);}}`,
     );
   // El tramo lleva también la lista de candidatos de la rejilla de tubos y el hueco con los vecinos (decisión 418).
   if (!tubes.includes('dDome=1000.0')) throw new Error('Tubos s0028 sin cúpula');
@@ -411,7 +409,7 @@ export function s0028SolidsShader(source: string, replace: Replace): string {
     `bool s28PAbdomen(vec3 ${abdomen[1]},int s28f,float s28d,inout Cls ${abdomen[2]})` +
     query.replace(loop, `$4=s28f;$3=s28d;$5=s28f==1?mod(s28PLA(${abdomen[1]},7),128.0):0.0;`);
   open = source.search(/void\s+classifyInside\s*\(/);
-  let changed = source.slice(0, open) + S0028_SOLIDS_GLSL + s28Abdomen + '\n' + source.slice(open);
+  let changed = source.slice(0, open) + S0028_SOLIDS_GLSL + S0028_HEART_GLSL + s28Abdomen + '\n' + source.slice(open);
   changed = replace(changed, 'void', 'classifyInside', '');
   changed = replace(changed, 'Cls', 'classifyWith', S0028_CLASSIFY_GLSL(tubes));
   // La cara renal es el borde O de la máscara de esta persona: su gradiente analítico, no el del riñón de la otra.

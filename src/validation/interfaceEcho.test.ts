@@ -52,6 +52,7 @@ import {
   wallDiffuseLobe,
   interfaceEchoField,
   interfaceUniforms,
+  obliqueShape,
   reflectionCosine,
   roughnessCoherence,
 } from '../ultrasound/interfaceEcho';
@@ -295,8 +296,35 @@ describe('Pleura desde el espejo', () => {
     // (los uniforms van en float32: acuerdo relativo 1e-6)
     const want = interfaceAmplitude(Interface.Pleura) * roughnessCoherence(1, p.roughnessMm, K0) * faceProfile(0, true);
     expect(at(0) / want).toBeCloseTo(1, 6);
-    expect(INTERFACE_ECHO_GLSL).toContain('float pleuraEcho(float delta, vec3 d0, vec3 dR)');
-    expect(INTERFACE_ECHO_GLSL).toContain('interfaceProfileEcho(IF_PLEURA, sqrt(max(0.0, 0.5 * (1.0 - dot(d0, dR)))), 1.0, delta)');
+    expect(INTERFACE_ECHO_GLSL).toContain('float pleuraEcho(float delta, vec3 d0, vec3 dR, float r)');
+    expect(INTERFACE_ECHO_GLSL).toContain('float c = sqrt(max(0.0, 0.5 * (1.0 - dot(d0, dR))));');
+    expect(INTERFACE_ECHO_GLSL).toContain('return faceEcho(IF_PLEURA, c, 1.0, c, 1.0, obliqueShape(delta, c, r));');
+  });
+
+  it('una cara empinada no se ve a rayas: su pulso llega hasta el de la línea vecina y conserva la energía (decisión 546)', () => {
+    const gapMm = 1;
+    for (const deg of [0, 30, 60, 75, 85]) {
+      const cosI = Math.cos((deg * Math.PI) / 180);
+      const jump = gapMm * Math.tan((deg * Math.PI) / 180);
+      const reach = 6 * Math.max(IFACE_SIGMA_H_MM, jump);
+      let energy = 0;
+      for (let d = -reach; d <= reach; d += 0.01) energy += 0.01 * obliqueShape(d, cosI, gapMm);
+      expect(energy / (IFACE_SIGMA_H_MM * Math.sqrt(2 * Math.PI)), `${deg}°`).toBeCloseTo(1, 3);
+      if (deg < 45) continue;
+      // La suma de las líneas a lo largo de la pared: sin reparto cae a cero entre dos cruces.
+      const wall = Array.from({ length: 50 }, (_, i) => {
+        let sum = 0;
+        for (let line = -8; line <= 8; line++) sum += obliqueShape((i / 50 + line) * jump, cosI, gapMm);
+        return sum;
+      });
+      expect(Math.min(...wall) / Math.max(...wall), `${deg}°`).toBeGreaterThan(0.85);
+    }
+    // De frente no cambia nada.
+    expect(obliqueShape(0.1, 1, gapMm) / obliqueShape(0, 1, gapMm)).toBeCloseTo(faceProfile(0.1, true) / faceProfile(0, true), 9);
+    const echo = FRAG_RAWFIELD;
+    expect(echo).toContain('float s = 0.8400 * (uCurvR + r) * uHalfSector / float(textureSize(uCoupling, 0).x);');
+    expect(echo).toContain('float w = mix(s * s, IFACE_SIGMA_H * IFACE_SIGMA_H, cosI * cosI);');
+    expect(echo).toContain('return IFACE_SIGMA_H * cosI * inversesqrt(w) * exp(-0.5 * delta * delta / w);');
   });
 });
 
@@ -699,6 +727,6 @@ describe('Facetas y componente difusa de las caras (decisión 65)', () => {
     // el programa dirigido lleva las dos (mediumField del preludio y mediumFieldPh de su rama), la mirada 0 una
     expect(FRAG_RAWFIELD_STEERED.split('vec2 e = interfaceEcho(c, m, dir, r, se, w, withCurtain);').length - 1).toBe(2);
     expect(FRAG_RAWFIELD.split('vec2 e = interfaceEcho(c, m, dir, r, se, w, withCurtain);').length - 1).toBe(1);
-    expect(echo).toContain('return interfaceProfileEcho(IF_PLEURA, sqrt(max(0.0, 0.5 * (1.0 - dot(d0, dR)))), 1.0, delta);');
+    expect(echo).toContain('return faceEcho(IF_PLEURA, c, 1.0, c, 1.0, obliqueShape(delta, c, r));');
   });
 });

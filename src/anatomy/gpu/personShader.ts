@@ -1,9 +1,9 @@
 import { ABDOMINAL_FIELDS } from '../abdominalAtlasData';
 import type { PersonDescriptors } from '../anatomyBundle';
 import { gastricGlsl, GASTRIC_WALL } from '../organs/abdomen';
-import { HEART_SHAPE, heartShapeGlsl } from '../organs/heart';
-import { GASTRIC_312, S0028_HEART } from '../people/s0028/cpu';
+import { GASTRIC_312 } from '../people/s0028/cpu';
 import { S0028_DEPTH_TEXTURE_WIDTH } from '../people/s0028/depthTexture';
+import { S0028_HEART_FACE_GLSL, S0028_MIRROR_GLSL, S0028_MYOCARDIUM_GLSL } from './s0028Heart.glsl';
 import { S0028_READER_GLSL } from './s0028Solids.glsl';
 import { s0028WallShader } from './s0028Wall.glsl';
 import { APERTURE_PATH_POLICY_GLSL } from './anatomy.glsl';
@@ -166,15 +166,12 @@ vec2 thoracicValue(vec3 p){
   // s0028 está en pausa (decisión 327): su pared conserva la difusa de Lambert
   if (/float\s+wallDiffuseLobe\s*\(/.test(changed))
     changed = replaceFunction(changed, 'float', 'wallDiffuseLobe', 'float wallDiffuseLobe(float c){return 1.0;}');
-  // Corazón s0028: registro del TAC y movimiento propio de la aurícula derecha.
-  const schematic = heartShapeGlsl(HEART_SHAPE),
-    own = heartShapeGlsl(S0028_HEART);
-  if (changed.includes(schematic.vectors)) {
-    // El visor y los bancos reciben tanto la fuente como el texto ya compactado.
-    const atrium = new RegExp(schematic.atrium.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'));
-    if (!atrium.test(changed)) throw new Error('Falta la AD en el shader');
-    changed = changed.replace(schematic.vectors, own.vectors).replace(atrium, own.atrium);
+  // Solo los programas del eco declaran estas funciones.
+  if (/float\s+heartLook\s*\(/.test(changed)) {
+    changed = replaceFunction(changed, 'float', 'heartFace', S0028_HEART_FACE_GLSL);
+    changed = replaceFunction(changed, 'float', 'heartLook', S0028_MYOCARDIUM_GLSL);
   }
+  if (/float\s+mirrorDb\s*\(/.test(changed)) changed = replaceFunction(changed, 'float', 'mirrorDb', S0028_MIRROR_GLSL);
   return s0028WallShader(changed, replaceFunction);
 }
 

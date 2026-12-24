@@ -4,9 +4,7 @@
  * búsqueda (`find-s0028-poses.ts`) y la prueba (`s0028Windows.test.ts`): la misma medida decide la pose y la vigila.
  */
 import { uncompress } from '../../src/anatomy/compression';
-import { HEART_ATLAS_SHIFT } from '../../src/anatomy/organs/heart';
 import { heartChamber } from '../../src/anatomy/organs/heartChamber';
-import { S0028_HEART } from '../../src/anatomy/people/s0028/cpu';
 import { AnatomyQuery } from '../../src/anatomy/query';
 import { Tissue } from '../../src/anatomy/tissues';
 import { NORMAL_ADULT } from '../../src/cases';
@@ -18,8 +16,8 @@ import { CONVEX_C35 as TR, pointOnLine, type ProbePose } from '../../src/probe/p
 import { loadS0028Fixture } from '../../src/validation/support/legacyPerson/loadS0028Fixture';
 import type { AnatomyScene } from '../../src/validation/support/legacyPerson/scene';
 
-/** Centro de la aurícula derecha de s0028 en el marco del modelo, leído en su TAC (decisión 356): (−24, 27, 32) mm. */
-export const S0028_RA_CENTER = S0028_HEART.cavities.ra.c.map((x, i) => x + HEART_ATLAS_SHIFT[i]) as Vec3;
+/** Centro de la aurícula derecha de s0028 en el marco del modelo, en telediástole (corazón de la decisión 545). */
+export const S0028_RA_CENTER: Vec3 = [-16.9, 29.6, 31.4];
 
 /** La persona s0028 completa en Node (`loadS0028Fixture`), con la fisiología del adulto sano en apnea espiratoria. */
 export function loadS0028(): { scene: AnatomyScene; anatomy: AnatomyQuery; sample: PhysiologySample } {

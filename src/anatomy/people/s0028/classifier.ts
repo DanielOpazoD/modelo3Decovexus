@@ -4,11 +4,10 @@ import { EMPTY_ATLAS } from '../../emptyAtlas';
 import { Interface } from '../../interfaces';
 import { abdomenQuery } from '../../organs/abdomen';
 import { gallbladderSdf } from '../../organs/gallbladder';
-import { HEART_WALLS, heartChambers } from '../../organs/heart';
 import { smoothMin } from '../../primitives';
 import type { S0028Ownership } from '../../people/s0028/solids';
+import { beyondAtrialSeptum, HEART_DIASTOLE, nearGreatVessels, type HeartPoint } from './heart';
 import {
-  S0028_HEART_WALL_MM,
   S0028_CAVOATRIAL_BLEND_MM,
   S0028_LIVER_GAP_KIDNEY_MM,
   S0028_LIVER_SEAM_MM,
@@ -156,12 +155,11 @@ export function classifyInside(
   if (tube && tube.interface !== Interface.IvcLumen) return tube;
   const heart = regional.s0028SourceValue(m, 'heart').d;
   const dDome = 1e3;
+  const beat = caliber.ventricles ?? HEART_DIASTOLE;
   if (heart < 0) {
-    const chambers = heartChambers(m, scene.person.cpu, caliber.heartBeat);
-    const wall = heart + S0028_HEART_WALL_MM;
     if (tube) {
-      const atrium = Math.max(chambers[2], wall);
-      const septum = Math.min(HEART_WALLS.ias - chambers[3], -heart);
+      const atrium = regional.heartField(m, beat).blood;
+      const septum = Math.min(beyondAtrialSeptum(regional.heartMaterial(m, beat)), -heart);
       const blood = tube.tissue === Tissue.Blood;
       const distance = blood ? -tube.interfaceDistance : tube.interfaceDistance;
       const k = S0028_CAVOATRIAL_BLEND_MM;
@@ -179,12 +177,15 @@ export function classifyInside(
       }
       if (septum <= 0 && blood) return { ...tube, boundaryDistance: Math.min(tube.boundaryDistance, -septum) };
     }
-    const cavity = Math.max(Math.min(...chambers), wall);
-    return cavity < 0
-      ? { ...NONE, tissue: Tissue.Blood, boundaryDistance: -cavity }
-      : { ...NONE, tissue: Tissue.Myocardium, boundaryDistance: -heart };
+    return heartClass(regional.heartAt(m, beat, heart)!);
   }
   if (tube) return tube;
+  // El corazón sano no cabe entero en el saco del TAC: fuera siguen hasta 3 mm de pared y las raíces de la aorta y la pulmonar, donde
+  // ningún otro órgano reclama el punto (decisión 545).
+  if ((owner === undefined || owner === 'compatible_fat') && nearGreatVessels(m)) {
+    const vessel = regional.heartAt(m, beat, 1);
+    if (vessel) return heartClass(vessel);
+  }
   const dGb = gallbladderSdf(m, scene.gallbladder);
   if (dGb < 0)
     return { ...NONE, tissue: Tissue.Fluid, boundaryDistance: -dGb, interface: Interface.GallbladderLumen, interfaceDistance: -dGb };
@@ -272,6 +273,14 @@ export function classifyInside(
     return renalFace({ ...NONE, tissue: SINUS_TISSUE[interior] ?? Tissue.UnsegmentedSoftTissue, boundaryDistance: 0, wall: 'U' }, solids!);
   }
 }
+const heartClass = (h: HeartPoint): Classification => ({
+  ...NONE,
+  tissue: h.tissue,
+  boundaryDistance: h.bd,
+  boundaryNormal: h.normal,
+  interface: h.face,
+  interfaceDistance: h.faceMm,
+});
 function peritonealFace(liverMm: number) {
   return liverMm < S0028_LIVER_SEAM_MM ? { interface: Interface.Peritoneum, interfaceDistance: Math.max(liverMm, 0) } : {};
 }

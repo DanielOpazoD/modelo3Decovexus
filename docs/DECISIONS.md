@@ -11735,7 +11735,7 @@ su aspecto; se elige lo segundo: la retrodispersión, la agrupación y la atenua
 la tabla común. Valores [EXTRAPOLACIÓN PROPIA], sin calibración clínica.
 **Verificación.** Láminas de las ocho ventanas con su plano de TAC al lado; `s0028TissueLook.test.ts`.
 
-## 356. s0028 tiene corazón: cavidades encajadas a su TAC y la cava llega a la aurícula
+## 356. s0028 tiene corazón: cavidades encajadas a su TAC y la cava llega a la aurícula [Estado: las cavidades, superadas por la 545]
 
 **Contexto.** En la cava en eje largo, la vista de VExUS, la cava acababa en un bloque: dentro de la máscara cardíaca de s0028 se
 usaba el corazón esquemático recortado por la cúpula de la otra persona, más alta, y casi todo quedaba como «mediastino».
@@ -11890,7 +11890,7 @@ rugosidad de la cortical sube a 0,5 en s0028 (`interfaceLook`, dato nuevo por pe
 Valores de aspecto. El sacro sigue sin cortical.
 **Verificación.** Mapa de caras alrededor de la vértebra; láminas de las ocho ventanas; `personShaders`, `glslMangle`.
 
-## 369. El corazón de s0028 lleva pared libre y miocardio de gris medio
+## 369. El corazón de s0028 lleva pared libre y miocardio de gris medio [Estado: superada por la 545]
 
 **Contexto.** En la subcostal el corazón eran dos manchas grises: las cavidades del esquema llegaban hasta el contorno de la
 máscara, así que la sangre tocaba la grasa de fuera, y el miocardio era casi tan oscuro como la sangre.
@@ -13303,7 +13303,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** B central y compuesto usan la misma regla en s0028. El techo JS de s0028 sube 512 B, de 1.167.872 a 1.168.384 B, para especializar las dos miradas. [Espejo hepático en ecografía](https://pmc.ncbi.nlm.nih.gov/articles/PMC11531003/) · [Ventana transhepática, figura 2](https://pocusjournal.com/article/18823/).
 **Verificación.** Cono sintético a ambos lados del espejo, paridad entre TypeScript y WebGL y cines pareados con el mismo haz durante la respiración.
 
-## 509. La cava desemboca en la aurícula derecha del mismo latido
+## 509. La cava desemboca en la aurícula derecha del mismo latido [Estado: la pared y el techo de la aurícula, superados por la 545]
 
 **Contexto.** En subxifoidea grave, la tapa de la cava abdominal convertía el tabique y parte de la aurícula izquierda en luz venosa. La pared libre de la aurícula derecha apenas cambiaba en el plano.
 **Opciones.** El recorte al tabique quitaba el puente, pero dejaba una punta junto a la transición de calibre.
@@ -13496,7 +13496,7 @@ de barreras baja de 0,610 a 0,587 porque termina en la columna, detrás del riñ
 **Verificación.** Láminas renal, hepatorrenal, esplenorrenal y aórtica; `s0028SpineLiver` exige disco entre cuerpos, canal libre y la
 pared de la aorta intacta, con sus mutantes.
 
-## 532. El corazón se ve como corazón y no como una diana
+## 532. El corazón se ve como corazón y no como una diana [Estado: las cavidades y el brillo del miocardio, superados por la 545]
 
 **Contexto.** En la subcostal, la lámina del diafragma rodeaba el corazón entero (380) y dentro había una cavidad pequeña y centrada.
 **Decisión.** El diafragma se dibuja solo bajo el pulmón. El ventrículo derecho gana tamaño y se asoma por delante; el miocardio baja de
@@ -13620,3 +13620,23 @@ la pide y la toma se guarda sola cuando valen los cuatro últimos latidos, aunqu
 del PW o empezar otra serie. Congelada o en la apnea inspiratoria elegida a mano, mide sin tocar la respiración.
 **Consecuencias.** Completa la 535 y la 540. Los avisos ya no mandan pedir la apnea: si la señal falla respirando, lo dicen. Se sostiene hasta soltar «Apnea».
 **Verificación.** `spectralConsole.test`, `respiration.spec`, `keyboardMeasurement.spec` y `venousViewer.spec`; en Metal, cinco ventanas con la puerta puesta en cuatro fases respiratorias.
+
+## 545. El corazón de s0028 es un corazón sano con válvulas que se mueven
+
+**Contexto.** Eran cuatro elipsoides sin válvulas, con la pared igual en todas las cámaras. El responsable pidió rehacerlo desde cero, sano y en 2D.
+**Decisión.** Su forma es la del corazón promedio de 19 adultos sanos (Rodero 2021), llevada a las cámaras de esta persona. Se añaden papilares,
+trabéculas, valvas, cuerdas y fosa oval. En sístole la base baja, la pared se engruesa y las aurículas se llenan. El miocardio tiene láminas,
+grano y caras a trozos; tras el pulmón que toca el corazón queda negro. «Corazón» entra en el menú «Cava», sin paso propio en el examen:
+desde ahí o desde la aorta, «Medir» lleva antes la sonda al eje largo de la cava, para no guardar otra luz como suya.
+**Consecuencias.** Sustituye en s0028 a la 356, la 369, la 509 y la 532, salvo el ostio y la lámina del diafragma. En el caso sano, VI de 78 a 31 ml y VD de 79 a 35. Ocupa
+texeles vacíos del atlas: misma memoria de GPU, 0,77 MB más de descarga y 10 KiB de JS. Sin flujo dentro de las cámaras.
+**Verificación.** `s0028Heart.test`, nueve mutantes, `windowSelector.spec`, paridad TS = GLSL en cuatro fases en `s0028SolidsGpu` y `s0028Equivalence`; láminas junto a ecografías reales.
+
+## 546. Una cara casi paralela al haz es una línea continua, no una cremallera
+
+**Contexto.** El pulso de una cara mide 0,14 mm a lo largo del rayo. Donde la pared corre casi junto al haz, dos líneas vecinas la cruzan con 2 mm de
+diferencia y quedaba un guion por línea: el lado de las cámaras, la pleura y el diafragma se veían en peldaños.
+**Decisión.** `obliqueShape` ensancha el pulso con la oblicuidad y la separación entre líneas y baja su altura en la misma proporción: la energía no
+cambia. Se aplica a la pleura de las dos personas y a las caras del corazón de s0028, que además se dibujan por sus dos lados.
+**Consecuencias.** Las caras de frente al haz quedan igual. Las demás paredes (vasos, riñón, cápsula) siguen con el pulso de siempre.
+**Verificación.** `interfaceEcho.test`, el mutante `paredes-empinadas-a-rayas` y láminas de las doce ventanas antes y después.

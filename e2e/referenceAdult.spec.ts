@@ -44,6 +44,7 @@ test('el adulto de referencia carga el mismo campo corporal para imagen y consul
     'portalSubcostal',
     'splenorenal',
     'aortaSagittal',
+    'heart4c',
   ]);
   for (const row of result.windows) {
     expect(row.interiorAgreement, row.id).toBe(1);

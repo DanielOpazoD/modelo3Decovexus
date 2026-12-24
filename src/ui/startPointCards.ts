@@ -8,7 +8,7 @@ import { element, syncText } from './controls';
 
 type StartPointId = StartPoint['id'];
 
-/** Radio (mm, sobre la piel) dentro del cual la sonda «está» en una ventana; las dos más próximas distan 24 mm. */
+/** Radio (mm, sobre la piel) dentro del cual la sonda «está» en una ventana. */
 export const CURRENT_WINDOW_MM = 20;
 
 /**
@@ -17,6 +17,12 @@ export const CURRENT_WINDOW_MM = 20;
  * se marcaba «Epigástrico».
  */
 export const CURRENT_WINDOW_YAW = Math.PI / 4;
+
+/**
+ * Inclinación (rad) desde la que la sonda está en la ventana del corazón y no en la epigástrica, que se apoya a 3 mm con casi el mismo
+ * giro (decisión 545): la que mete la sangre de las cámaras en el plano. Las demás ventanas no miran la inclinación: abanicar no saca de ellas.
+ */
+export const HEART_WINDOW_TILT = 0.7;
 
 /**
  * Diferencia de giro (rad, 0 … π) por el arco corto. Girar π no da la misma ventana: el marcador queda al otro lado (la
@@ -45,10 +51,10 @@ export function startPointDistanceMm(
 
 /**
  * La ventana en la que está la sonda: el punto de partida más cercano a ≤ `maxMm` cuyo giro difiere del de la sonda
- * menos de `CURRENT_WINDOW_YAW`, o ninguno.
+ * menos de `CURRENT_WINDOW_YAW`, o ninguno. La del corazón manda sobre la epigástrica desde `HEART_WINDOW_TILT`.
  */
 export function currentStartPoint(
-  pose: Pick<ProbePose, 'phi' | 'z' | 'yaw'>,
+  pose: Pick<ProbePose, 'phi' | 'z' | 'yaw' | 'tilt'>,
   torso: Pick<Torso, 'a' | 'b' | 'profile' | 'person'>,
   maxMm = CURRENT_WINDOW_MM,
 ): StartPointId | null {
@@ -58,6 +64,10 @@ export function currentStartPoint(
     // escrito para que un giro NaN no cuente como ventana
     if (!(yawDelta(pose.yaw, sp.yaw) < CURRENT_WINDOW_YAW)) continue;
     const d = startPointDistanceMm(pose, sp, torso);
+    if (sp.id === 'heart4c') {
+      if (pose.tilt > HEART_WINDOW_TILT && d <= maxMm) return sp.id;
+      continue;
+    }
     if (d <= bestMm) {
       best = sp.id;
       bestMm = d;
@@ -150,6 +160,10 @@ export class ExamSteps {
 
   get home(): StartPoint {
     return this.#target;
+  }
+
+  open(id: StartPointId): void {
+    this.#cards.get(id)!.click();
   }
 
   /** Las ventanas del paso activo. */

@@ -12,5 +12,13 @@ export const cutMapWorker: MutantManifest = {
       to: "if (msg.identity.person === 's0028') {\n    const {S0028_BUNDLE: bundle} = await import('../anatomy/people/s0028/descriptor');\n    const capacity = msg.buffers.capacity!.slice(0);\n    new Uint8Array(capacity, 4096 + bundle.solids.offsetBytes, bundle.solids.encodedBytes).fill(0);\n    return (await import('../anatomy/people/s0028/cpu')).installS0028Cpu({...msg.buffers, capacity});\n  }",
       tests: ['src/validation/s0028SolidsClassify.test.ts'],
     },
+    {
+      name: 'camaras-del-corte-en-telediastole',
+      origin: 'decisión 545',
+      breaks: 'El corte rotula las cámaras de un corazón lleno sobre el tejido de uno vacío.',
+      from: 'sc.person?.cpu, at);',
+      to: 'sc.person?.cpu);',
+      tests: ['src/validation/s0028Heart.test.ts'],
+    },
   ],
 };

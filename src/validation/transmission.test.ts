@@ -126,7 +126,7 @@ describe('Atenuación a lo largo del rayo', () => {
     expect(FRAG_TRANSMISSION).toContain('o2 = vec4(single, 0.0, clamp(Tap / max(noBone, 1e-30), 0.0, 1.0), spec);');
     expect(FRAG_TRANSMISSION_STEERED).toContain('float TkAp = steeredApertureTransmission(line, k, s, singleK, specK);');
     expect(FRAG_TRANSMISSION_STEERED).toContain('o2.zw = vec2(clamp(TkAp / max(noBone, 1e-30), 0.0, 1.0), specK);');
-    expect(FRAG_RAWFIELD).toContain('spec += pleuraEcho(r - mirrorHit, dir0, normalize(t1.xyz));');
+    expect(FRAG_RAWFIELD).toContain('spec += pleuraEcho(r - mirrorHit, dir0, normalize(t1.xyz), r);');
     // la pleura parietal de la cortina, también: tD, a lo sumo la del rayo central
     expect(FRAG_RAWFIELD).toContain(
       'float tD = curtain ? min(texture(uTrans0, vec2(vUv.x, rCap / uDepth)).x, texture(uTrans2, vec2(vUv.x, rCap / uDepth)).x) : 0.0;',
@@ -191,7 +191,7 @@ describe('Espejo en el cruce exacto con el pulmón', () => {
     expect(FRAG_TRANS_PREFIX).toContain(`h1.w < (kf + 1.0) * step + ${IFACE_REACH_MM.toFixed(4)} ? h1.w : -1.0`);
     expect(FRAG_TRANS_PREFIX).toContain('(h0.y == h0.x ? h1.w : (h0.y + 0.5) * step)');
     expect(FRAG_RAWFIELD).toContain('if (mirrorHit >= 0.0 && r > mirrorHit)');
-    expect(FRAG_RAWFIELD).toContain('pleuraEcho(r - mirrorHit, dir0, normalize(t1.xyz))');
+    expect(FRAG_RAWFIELD).toContain('pleuraEcho(r - mirrorHit, dir0, normalize(t1.xyz), r)');
   });
 });
 

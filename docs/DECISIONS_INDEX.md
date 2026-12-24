@@ -359,7 +359,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [353](DECISIONS.md#L11696) | Los ejes de los troncos de s0028 reparten el giro entre sus nodos | vigente |
 | [354](DECISIONS.md#L11710) | Los vasos de s0028 son curvas y sus luces no se atraviesan | vigente |
 | [355](DECISIONS.md#L11725) | Aspecto propio de los tejidos de s0028: la grasa visceral separa los órganos | vigente |
-| [356](DECISIONS.md#L11738) | s0028 tiene corazón: cavidades encajadas a su TAC y la cava llega a la aurícula | vigente |
+| [356](DECISIONS.md#L11738) | s0028 tiene corazón: cavidades encajadas a su TAC y la cava llega a la aurícula | las cavidades, superadas por la 545 |
 | [357](DECISIONS.md#L11751) | El árbol portal de s0028 sale de su TAC y su pared se ve | vigente |
 | [358](DECISIONS.md#L11764) | Tributarias suprahepáticas del TAC, uniones sin nudo y ramas repartidas entre todas las venas | vigente |
 | [359](DECISIONS.md#L11778) | La ventana hepatorrenal de s0028 gira a lo largo del espacio intercostal | vigente |
@@ -372,7 +372,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [366](DECISIONS.md#L11860) | La pared de s0028 se lee por capas: fascias continuas y músculo más oscuro que la grasa | vigente |
 | [367](DECISIONS.md#L11872) | El páncreas de s0028 es algo más ecogénico que el hígado | vigente |
 | [368](DECISIONS.md#L11880) | La cortical de las vértebras de s0028 se dibuja, con su arco brillante y su sombra | vigente |
-| [369](DECISIONS.md#L11893) | El corazón de s0028 lleva pared libre y miocardio de gris medio | vigente |
+| [369](DECISIONS.md#L11893) | El corazón de s0028 lleva pared libre y miocardio de gris medio | superada por la 545 |
 | [370](DECISIONS.md#L11904) | La pared arterial de s0028 es ecogénica | vigente |
 | [371](DECISIONS.md#L11912) | Lo no rotulado en la pared de s0028 se dibuja como su grasa | vigente |
 | [372](DECISIONS.md#L11922) | Toda la superficie del hígado de s0028 se alisa | vigente |
@@ -512,7 +512,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [506](DECISIONS.md#L13284) | Cada escala Doppler se lee junto a su señal | vigente |
 | [507](DECISIONS.md#L13291) | La persistencia B conserva el color del cuadro seleccionado | vigente |
 | [508](DECISIONS.md#L13298) | La apertura recoge cada eco por su propio trayecto | vigente |
-| [509](DECISIONS.md#L13306) | La cava desemboca en la aurícula derecha del mismo latido | vigente |
+| [509](DECISIONS.md#L13306) | La cava desemboca en la aurícula derecha del mismo latido | la pared y el techo de la aurícula, superados por la 545 |
 | [510](DECISIONS.md#L13314) | Un torso continuo en el navegador de s0028 | vigente |
 | [511](DECISIONS.md#L13322) | Más altura para el ECG y el espectro | los tamaños, cambiados por la 534 |
 | [512](DECISIONS.md#L13330) | La banda venosa adquirida permite medir el RVSI | vigente |
@@ -535,7 +535,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [529](DECISIONS.md#L13466) | La cava dilatada no invade la porta y el eje corto mide lo que dice la fisiología | vigente |
 | [530](DECISIONS.md#L13478) | Las suprahepáticas media y derecha siguen en el plano de su ventana | vigente |
 | [531](DECISIONS.md#L13488) | Discos de fibrocartílago entre los cuerpos vertebrales | vigente |
-| [532](DECISIONS.md#L13499) | El corazón se ve como corazón y no como una diana | vigente |
+| [532](DECISIONS.md#L13499) | El corazón se ve como corazón y no como una diana | las cavidades y el brillo del miocardio, superados por la 545 |
 | [533](DECISIONS.md#L13508) | El lóbulo izquierdo del hígado es una cuña lisa bajo una cúpula | vigente |
 | [534](DECISIONS.md#L13518) | El examen en cuatro pasos, un solo «Medir» y la imagen que no encoge | vigente |
 | [535](DECISIONS.md#L13529) | El paciente respira al empezar y la apnea se pide en la barra | vigente |
@@ -548,3 +548,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [542](DECISIONS.md#L13599) | Ventanas encuadradas como en una exploración real | vigente |
 | [543](DECISIONS.md#L13608) | La costilla enseña su cortical también desde el músculo | vigente |
 | [544](DECISIONS.md#L13615) | «Medir» un vaso pide la apnea | vigente |
+| [545](DECISIONS.md#L13624) | El corazón de s0028 es un corazón sano con válvulas que se mueven | vigente |
+| [546](DECISIONS.md#L13635) | Una cara casi paralela al haz es una línea continua, no una cremallera | vigente |

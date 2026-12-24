@@ -1,6 +1,6 @@
-import { smoothstep, type Vec3 } from '../../core/vec3';
+import type { Vec3 } from '../../core/vec3';
 import type { AnatomyPerson } from '../person';
-import { sdDiaphragmSlope, sdEllipsoidLocal, smoothMax, smoothMin, type Diaphragm, type Torso } from '../primitives';
+import { sdDiaphragmSlope, sdEllipsoidLocal, smoothMin, type Diaphragm, type Torso } from '../primitives';
 import { Tissue } from '../tissues';
 
 /**
@@ -70,25 +70,6 @@ export const HEART_WALLS = { lv: 8, rv: 4, ra: 2, la: 2.5, ivs: 9, ias: 4, avs: 
  */
 export const IVC_ORIFICE_MM = HEART_WALLS.pericardium + HEART_WALLS.ra + 1.5;
 /**
- * Forma del corazón de una persona: marco de los ventrículos y sus cuatro cavidades, con las mismas paredes y tabiques. Sin ella
- * (`AnatomyPerson.heart`) vale la esquemática de arriba. Las coordenadas son anteriores al registro (`heartShift`).
- */
-export interface HeartShape {
-  readonly origin: Vec3;
-  readonly axes: readonly [Vec3, Vec3, Vec3];
-  /** AD según EKO-neon: excursión radial, aplanamiento posterior y fracción del descenso tricuspídeo que sigue el techo. */
-  readonly atrialReservoir?: Vec3;
-  readonly cavities: {
-    readonly lv: { readonly c: Vec3; readonly r: Vec3 };
-    readonly rv: { readonly c: Vec3; readonly r: Vec3 };
-    readonly ra: { readonly c: Vec3; readonly r: Vec3 };
-    readonly la: { readonly c: Vec3; readonly r: Vec3 };
-  };
-}
-export const HEART_SHAPE: HeartShape = { origin: HEART_ORIGIN, axes: HEART_AXES, cavities: HEART_CAVITIES };
-const RA_POSTERIOR_BLEND_MM = 6;
-
-/**
  * Latido del corazón (decisión 410): escala de los semiejes de sus cavidades, [VI largo, VI corto, VD largo, VD corto, AD].
  * Los ventrículos se encogen alrededor de su centro; los tabiques y el epicardio se quedan en su sitio (los del reposo), de modo
  * que la pared se engruesa en sístole. [ESTIMADO] Telesístole de un adulto sano: el VI acorta 10 % su eje largo y 33 % el corto
@@ -106,11 +87,9 @@ export function heartBeatOf(ventricles?: { lv: number; rv: number }): HeartBeat 
     { lv, rv } = ventricles;
   return [1 - k.lvLong * lv, 1 - k.lvShort * lv, 1 - k.rvLong * rv, 1 - k.rvShort * rv, 1 - k.ra * (1 - lv)];
 }
-const shapeOf = (person?: AnatomyPerson): HeartShape => person?.heart ?? HEART_SHAPE;
 /** Estimated inferior approach lip, derived from the existing atrium and orifice thickness. */
-export const raApproachTopZ = (shape: HeartShape): number =>
-  shape.cavities.ra.c[2] - Math.hypot(shape.cavities.ra.r[1] * RA_TILT[1], shape.cavities.ra.r[2] * RA_TILT[0]) + IVC_ORIFICE_MM;
-export const RA_APPROACH_TOP_Z = raApproachTopZ(HEART_SHAPE);
+export const RA_APPROACH_TOP_Z =
+  HEART_CAVITIES.ra.c[2] - Math.hypot(HEART_CAVITIES.ra.r[1] * RA_TILT[1], HEART_CAVITIES.ra.r[2] * RA_TILT[0]) + IVC_ORIFICE_MM;
 
 /**
  * Mediastino: grasa alrededor del saco (mm), unión suave con la columna (mm), grasa de los ángulos cardiofrénicos (en la
@@ -178,8 +157,8 @@ export function domeFloor(m: Vec3, d: Diaphragm, torso: Torso): number {
 /** Coordenadas de un punto en el marco de los ventrículos. */
 export function heartFrame(m: Vec3, person?: AnatomyPerson): Vec3 {
   m = registeredHeartPoint(m, person);
-  const { origin, axes: a } = shapeOf(person);
-  const d: Vec3 = [m[0] - origin[0], m[1] - origin[1], m[2] - origin[2]];
+  const a = HEART_AXES;
+  const d: Vec3 = [m[0] - HEART_ORIGIN[0], m[1] - HEART_ORIGIN[1], m[2] - HEART_ORIGIN[2]];
   return [
     d[0] * a[0][0] + d[1] * a[0][1] + d[2] * a[0][2],
     d[0] * a[1][0] + d[1] * a[1][1] + d[2] * a[1][2],
@@ -191,7 +170,7 @@ export function heartFrame(m: Vec3, person?: AnatomyPerson): Vec3 {
 export function raFrame(m: Vec3, person?: AnatomyPerson): Vec3 {
   m = registeredHeartPoint(m, person);
   const [c, s] = RA_TILT,
-    ra = shapeOf(person).cavities.ra.c;
+    ra = HEART_CAVITIES.ra.c;
   const y = m[1] - ra[1];
   const z = m[2] - ra[2];
   return [m[0] - ra[0], y * c - z * s, y * s + z * c];
@@ -199,7 +178,7 @@ export function raFrame(m: Vec3, person?: AnatomyPerson): Vec3 {
 
 /** Elipsoide de la AD sin los tabiques (mm, negativa dentro): la VCI que entra en ella. */
 export function raSdf(m: Vec3, person?: AnatomyPerson): number {
-  return sdEllipsoidLocal(raFrame(m, person), shapeOf(person).cavities.ra.r);
+  return sdEllipsoidLocal(raFrame(m, person), HEART_CAVITIES.ra.r);
 }
 
 /** Inferior crossing of the statically registered tilted RA at this XY.
@@ -209,7 +188,7 @@ export function raInferiorZ(x: number, y: number, person?: AnatomyPerson): numbe
   const shift = heartShift(person);
   x -= shift[0];
   y -= shift[1];
-  const ra = shapeOf(person).cavities.ra;
+  const ra = HEART_CAVITIES.ra;
   const [c, s] = RA_TILT,
     [rx, ry, rz] = ra.r,
     dx = x - ra.c[0],
@@ -230,7 +209,7 @@ export function raInferiorZ(x: number, y: number, person?: AnatomyPerson): numbe
 export function ivcAtrium(m: Vec3, floor: number, person?: AnatomyPerson): { cavity: number; outside: boolean; cut: number } {
   const ra = heartChambers(m, person)[2];
   const cavity = Math.max(ra, floor + W.pericardium + W.ra);
-  const approach = Math.min(raInferiorZ(m[0], m[1], person), raApproachTopZ(shapeOf(person)) + heartShift(person)[2]) - m[2];
+  const approach = Math.min(raInferiorZ(m[0], m[1], person), RA_APPROACH_TOP_Z + heartShift(person)[2]) - m[2];
   // A diaphragm below the inherited atrium must not delete the intervening cava.
   // Above the actual atrial entry, the original septal/outer exclusion remains.
   return {
@@ -252,7 +231,7 @@ export function heartChambers(m: Vec3, person?: AnatomyPerson, beat: HeartBeat =
 /** `heartChambers` en un instante del latido. @twin organo-corazon */
 export function heartChambersAt(m: Vec3, person: AnatomyPerson | undefined, beat: HeartBeat): [number, number, number, number] {
   const q = heartFrame(m, person);
-  const { cavities: cav, atrialReservoir } = shapeOf(person);
+  const cav = HEART_CAVITIES;
   const lv0 = sdEllipsoidLocal(q, cav.lv.r);
   const lv = sdEllipsoidLocal(q, [cav.lv.r[0] * beat[0], cav.lv.r[1] * beat[1], cav.lv.r[2] * beat[1]]);
   const rvR: Vec3 = [cav.rv.r[0] * beat[2], cav.rv.r[1] * beat[3], cav.rv.r[2] * beat[3]];
@@ -263,15 +242,7 @@ export function heartChambersAt(m: Vec3, person: AnatomyPerson | undefined, beat
   const f = raFrame(m, person),
     r = cav.ra.r,
     s = beat[4];
-  let radial = 1,
-    z = f[2] + (1 - s) * r[2];
-  if (atrialReservoir) {
-    // La pared libre cambia de anchura lejos del ostio. El techo sigue parte del descenso tricuspídeo, con el polo de la cava fijo.
-    radial -= (1 - s) * atrialReservoir[0] * smoothstep(-0.85 * r[2], -0.15 * r[2], f[2]);
-    z += atrialReservoir[2] * (1 - beat[2]) * cav.rv.r[0] * smoothstep(0, r[2], f[2]);
-  }
-  const ell = sdEllipsoidLocal([f[0], f[1], z], [r[0] * radial, r[1] * radial, r[2] * s]);
-  const free = atrialReservoir ? smoothMax(ell, -f[1] - atrialReservoir[1] * r[1] * radial, RA_POSTERIOR_BLEND_MM) : ell;
+  const free = sdEllipsoidLocal([f[0], f[1], f[2] + (1 - s) * r[2]], [r[0], r[1], r[2] * s]);
   const ra = Math.max(free, Math.max(W.ias - la, W.avs - lv0));
   return [lv, rv, ra, la];
 }
@@ -333,23 +304,8 @@ export function heartOuterSdf(m: Vec3, floor: number, person?: AnatomyPerson): n
 
 const vec = (v: readonly number[]): string => `vec${v.length}(${v.map((x) => x.toFixed(4)).join(',')})`;
 /** vec3 del shader: origen y ejes del marco de los ventrículos; semiejes del VI; centro y semiejes del VD, de la AD y de la AI. */
-const vectorsOf = ({ origin, axes, cavities: c }: HeartShape) => [origin, ...axes, c.lv.r, c.rv.c, c.rv.r, c.ra.c, c.ra.r, c.la.c, c.la.r];
-const V3 = vectorsOf(HEART_SHAPE);
-const ATRIAL_GLSL = /* glsl */ `float ra = sdEllipsoidLocal(raFrame(m) + vec3(0.0, 0.0, (1.0 - s) * HV[8].z), HV[8] * vec3(1.0, 1.0, s));`;
-const atrialReservoirGlsl = ([freeWall, posterior, roof]: Vec3) => /* glsl */ `
-  vec3 f=raFrame(m),r=HV[8];
-  float radial=1.0-(1.0-s)*${freeWall.toFixed(2)}*smoothstep(-0.85*r.z,-0.15*r.z,f.z);
-  float z=f.z+(1.0-s)*r.z+${roof.toFixed(2)}*(1.0-b.z)*HV[6].x*smoothstep(0.0,r.z,f.z);
-  float ra=sdEllipsoidLocal(vec3(f.xy,z),r*vec3(radial,radial,s));
-  ra=-smoothMin(-ra,f.y+${posterior.toFixed(2)}*r.y*radial,${RA_POSTERIOR_BLEND_MM.toFixed(1)});
-`;
-/**
- * Textos de `HEART_GLSL` que dependen de la forma. Una persona con forma propia los sustituye por los suyos en su shader.
- */
-export const heartShapeGlsl = (shape: HeartShape) => ({
-  vectors: vectorsOf(shape).map(vec).join(','),
-  atrium: shape.atrialReservoir ? atrialReservoirGlsl(shape.atrialReservoir) : ATRIAL_GLSL,
-});
+const C = HEART_CAVITIES;
+const V3 = [HEART_ORIGIN, ...HEART_AXES, C.lv.r, C.rv.c, C.rv.r, C.ra.c, C.ra.r, C.la.c, C.la.r];
 /**
  * vec4 del shader: paredes; tabiques y pericardio; grasa, unión, grasa de la cúpula y su altura; columna (x, y, semiejes);
  * esfera envolvente; tope de la columna, suelo de la AD e inclinación de la AD; columna con el atlas (decisión 331).
@@ -397,7 +353,7 @@ vec4 heartChambersAt(vec3 m, vec4 b, float s) {
   float lv0 = sdEllipsoidLocal(q, HV[4]);
   float lv = sdEllipsoidLocal(q, HV[4] * b.xyy);
   float la = sdEllipsoidLocal(m - heartShift() - HV[9], HV[10]);
-  ${ATRIAL_GLSL}
+  float ra = sdEllipsoidLocal(raFrame(m) + vec3(0.0, 0.0, (1.0 - s) * HV[8].z), HV[8] * vec3(1.0, 1.0, s));
   return vec4(lv, max(sdEllipsoidLocal(q - HV[5], HV[6] * b.zww), HW[1].x - lv0), max(ra, max(HW[1].y - la, HW[1].z - lv0)), la);
 }
 vec4 heartChambers(vec3 m) { return heartChambersAt(m, vec4(1.0), 1.0); }

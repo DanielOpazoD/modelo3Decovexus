@@ -14,6 +14,7 @@ export const WINDOW_GROUPS = [
     windows: [
       ['subxiphoid', 'Eje largo'],
       ['epigastric', 'Eje corto'],
+      ['heart4c', 'Corazón'],
       ['aortaSagittal', 'Aorta'],
     ],
   },
@@ -44,7 +45,7 @@ export const WINDOW_GROUPS = [
   },
 ] as const satisfies readonly { id: Territory; label: string; windows: readonly (readonly [StartPoint['id'], string])[] }[];
 
-/** La lista y las marcas 3D comparten las mismas diez posiciones; no son límites al movimiento libre. */
+/** La lista y las marcas 3D comparten las mismas once posiciones; no son límites al movimiento libre. */
 export function windowMenuPoints(torso: Pick<Torso, 'a' | 'b' | 'profile' | 'person'>): readonly StartPoint[] {
   const points = startPointsFor(torso, torso.person?.assets.identity ?? CURRENT_BUNDLE);
   return WINDOW_GROUPS.flatMap(({ windows }) => windows.map(([id]) => points.find((sp) => sp.id === id)!));

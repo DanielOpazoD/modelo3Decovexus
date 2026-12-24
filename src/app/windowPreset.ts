@@ -20,6 +20,7 @@ const S0028_FRAMING: Record<StartPoint['id'], Framing> = {
   hepatorenal: [165, 90, 'renal', [-0.18, 0.46, 57, 113]],
   splenorenal: [160, 90, 'renal', [-0.34, 0.24, 63, 116]],
   aortaSagittal: [170, 90],
+  heart4c: [165, 100],
 };
 
 /** Explicit starting equipment per window, independent of case/diagnosis and prior window.

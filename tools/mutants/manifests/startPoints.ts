@@ -52,5 +52,13 @@ export const startPoints: MutantManifest = {
       to: '  portal: { phi: 2.8, z: -65, yaw: -0.996, rock: 0.097, tilt: 0.067 },',
       tests: ['src/validation/s0028Windows.test.ts'],
     },
+    {
+      name: 'corazon-sin-inclinar',
+      origin: 'decisión 545',
+      breaks: 'La ventana del corazón mira hacia atrás en vez de hacia la cabeza y no ve las cuatro cámaras.',
+      from: '    tilt: 0.9356,',
+      to: '    tilt: 0.0633,',
+      tests: ['src/validation/s0028Heart.test.ts'],
+    },
   ],
 };

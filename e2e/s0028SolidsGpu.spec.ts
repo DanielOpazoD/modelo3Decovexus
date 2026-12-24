@@ -24,6 +24,9 @@ interface Row {
   normalMin: number;
   ties: number;
   analyticGpu: number;
+  /** Caras del corazón con la misma cara en CPU y GPU, y cuántas con la misma normal (a menos de 8°). */
+  heartFaces: number;
+  heartNormals: number;
   labelled: [number, number];
   classes: Record<string, [number, number]>;
   worst: string[];
@@ -48,6 +51,7 @@ const ARGS = {
   analytic: ANALYTIC.map(Number),
   labelled: LABELLED.map(Number),
   renal: Number(Interface.RenalCapsule),
+  heart: [Interface.VeinLumen, Interface.ArteryLumen, Interface.Pericardium].map(Number),
   names: {
     tissue: Object.fromEntries(
       Object.entries(Tissue)
@@ -84,9 +88,14 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
       reachMm: 0,
       contact: [],
     } as unknown as NonNullable<typeof sim.anatomy.probeCompression>;
-    const compare = (id: string, D: number, k: typeof NO, pts: number[], grid?: number): Row => {
+    type Beat = NonNullable<typeof sim.sample.ventricles>;
+    const compare = (id: string, D: number, k: typeof NO, pts: number[], grid?: number, beat?: Beat): Row => {
       const n = pts.length / 3,
-        sample = { ...sim.sample, resp: { ...sim.sample.resp, diaphragmCaudalMm: D } },
+        sample = {
+          ...sim.sample,
+          resp: { ...sim.sample.resp, diaphragmCaudalMm: D },
+          ventricles: beat ?? sim.sample.ventricles,
+        },
         saved = sim.anatomy.probeCompression;
       sim.anatomy.setProbeCompression(k);
       const gpu = sim.renderer.queryPoints(
@@ -119,6 +128,8 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
         normalMin: 1,
         ties: 0,
         analyticGpu: 0,
+        heartFaces: 0,
+        heartNormals: 0,
         labelled: [0, 0],
         classes: {},
         worst: [],
@@ -164,6 +175,13 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
                   Math.abs(g.normal[0] * gn[3 * i] + g.normal[1] * gn[3 * i + 1] + g.normal[2] * gn[3 * i + 2]),
                 );
             }
+          }
+          // Caras del corazón (decisión 545): la misma normal en CPU y GPU, que es la que da brillo a la pared y a las valvas.
+          if (beat && a.heart.includes(ci) && !c.vessel && ct === gpu.tissue[i] && ci === gpu.iface[i]) {
+            const g = sim.scene.faceGradient(c.material, sim.anatomy.caliberFor(sample)),
+              gn = gpu.normal!;
+            row.heartFaces++;
+            if (g && g.normal[0] * gn[3 * i] + g.normal[1] * gn[3 * i + 1] + g.normal[2] * gn[3 * i + 2] > 0.99) row.heartNormals++;
           }
           if (ct === gpu.tissue[i]) {
             r[1]++;
@@ -247,7 +265,14 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
             const p: [number, number, number] = [x + 0.31, y + 0.23, z + 0.17];
             if (sim.scene.person.cpu.regional!.s0028SourceValue(p, 'heart').d < 4) pts.push(...p);
           }
-      out.push(compare('corazón', 0, NO, pts));
+      // Cuatro instantes fijos del latido: lleno, media eyección con las semilunares abiertas, vacío y llenado con las auriculoventriculares.
+      for (const [phase, lv, valves] of [
+        ['diástole', 0, 0],
+        ['eyección', 0.5, -1],
+        ['telesístole', 1, 0],
+        ['llenado', 0.55, 1],
+      ] as const)
+        out.push(compare(`corazón ${phase}`, 0, NO, pts, undefined, { lv, rv: lv, valves }));
     }
     // Testigos de conflicto (seis pares del censo, fuera de las mitades de celda): U con los dos dueños, sin elegir material.
     out.push(compare('conflictos', 0, NO, a.conflicts));
@@ -363,9 +388,15 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
   // El diafragma de la persona llega a la GPU: cientos de puntos de la lámina bajo el pulmón, con sus controles.
   expect(rows.find((r) => r.id === 'diafragma D=0')!.points).toBeGreaterThan(400);
   // El corazón llega a la GPU: miles de puntos de su caja (sangre de las cavidades, miocardio, pulmón, cava) con el mismo tejido.
-  const heart = rows.find((r) => r.id === 'corazón D=0')!;
-  expect(heart.points, tag(heart)).toBeGreaterThan(3000);
-  expect(heart.same / heart.points, tag(heart)).toBeGreaterThanOrEqual(0.99);
+  // En cuatro instantes del latido, y sus caras con la misma normal.
+  const beats = rows.filter((r) => r.id.startsWith('corazón '));
+  expect(beats).toHaveLength(4);
+  for (const heart of beats) {
+    expect(heart.points, tag(heart)).toBeGreaterThan(3000);
+    expect(heart.same / heart.points, tag(heart)).toBeGreaterThanOrEqual(0.99);
+    expect(heart.heartFaces, tag(heart)).toBeGreaterThan(200);
+    expect(heart.heartNormals / heart.heartFaces, tag(heart)).toBeGreaterThanOrEqual(0.98);
+  }
   // La grasa amplia llega a la GPU: miles de celdas de grasa D fuera de las cajas renales con el mismo tejido que la CPU.
   const wide = rows.find((r) => r.id === 'grasa amplia D=0')!;
   expect(wide.classes.fatD[0], tag(wide)).toBeGreaterThan(2000);

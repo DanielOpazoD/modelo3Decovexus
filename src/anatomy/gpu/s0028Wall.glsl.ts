@@ -186,10 +186,12 @@ vec4 muscleStriation(vec3 m){
 /**
  * Pleura de s0028 (decisión 362): solo la base del pulmón, apoyada en el diafragma (su normal mira hacia los pies), refleja como
  * un espejo. Sus otras caras son pequeñas y convexas: tras ellas hay sombra sucia con reverberaciones, como tras cualquier gas, no
- * un duplicado nítido de lo que tienen delante (la cava junto al corazón salía repetida en negro detrás de la pleura).
+ * un duplicado nítido de lo que tienen delante (la cava junto al corazón salía repetida en negro detrás de la pleura). El pulmón pegado
+ * al corazón, que `classifyInside` marca con una normal de longitud 2, va por la rama del espejo, que ahí pierde casi todo (`mirrorDb`,
+ * decisión 545): tras la pared del VI el eco real es negro.
  */
 const S0028_PLEURA_GLSL = /* glsl */ `
-      if (c.tissue == T_LUNG && mirrorSeg < 0.0 && c.n.z > -0.5) { if (gasSeg < 0.0) { gasSeg = float(s); gasKind = 2.0; } continue; }
+      if (c.tissue == T_LUNG && mirrorSeg < 0.0 && c.n.z > -0.5 && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0) { gasSeg = float(s); gasKind = 2.0; } continue; }
       `;
 
 /**

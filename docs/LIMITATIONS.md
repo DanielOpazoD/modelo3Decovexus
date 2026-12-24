@@ -99,10 +99,13 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **Área regional de cava superior estimada** (`ivc-regional-area-estimated`, 172): la cava abdominal conserva un único compartimento de volumen; la unión/entrada auricular usa una sección propia, dependiente de presión de unión menos pleural y retrasada 0,2 s. Q/A, CPU, GPU y 3D comparten esa elipse. La ley regional y la transición gruesa por el hiato requieren calibración/registro independientes; no existe un volumen torácico adicional ni waterfall completo.
 - **Sin movimiento cardíaco transmitido a hígado/cava** (`no-cardiac-tissue-motion`); la
   respiración es el único movimiento tisular. Desde la decisión 410 laten las cavidades del corazón (ventrículos y AD), pero su
-  contorno no se mueve y no empuja al hígado ni a la cava.
+  contorno no se mueve y no empuja al hígado ni a la cava. En s0028 se mueve el corazón entero (545), también sin empujar a sus vecinos.
 - **Sin bazo en legacy** (`no-spleen`): el atlas añade un bazo estimado; no es una segmentación fuente.
 - **Esqueleto torácico procedural estimado** (`thoracic-skeleton-estimated`, decisión 166; alternativa sin atlas): existen doce pares funcionales y esternón compartidos en CPU, GPU y 3D. Las costillas 11/12 terminan libremente; sus recorridos se ajustan al diseño LUS (errores máximos de ajuste 2,66 y 0,80 mm, no errores clínicos). Los arcos 5–10 y sus inserciones aproximadas se preservan. Falta registrar el conjunto con un mismo adulto, estrechamiento superior, asimetrías, articulaciones, clavículas/escápulas acústicas y región diafragmática completa. Las superficies costales no tienen tapas ni articulaciones detalladas. Manubrio/cuerpo son hueso y xifoides cartílago estimado; no representa variabilidad de osificación. Ninguna validación clínica independiente está cerrada.
-- **Corazón de geometría aproximada** (`schematic-static-heart`, decisión 85): cuatro cavidades con su miocardio, los
+- **Corazón de geometría aproximada** (`schematic-static-heart`, decisión 85). En s0028 es un corazón sano con válvulas y movimiento (545), con la misma
+  forma en todos los casos, sin dilatarse: solo cambian cuánto se vacía el VD, según su función sistólica, y la contracción auricular, que falta en la
+  fibrilación. Sin flujo en sus cámaras, sin seno coronario ni venas pulmonares que lleguen a la aurícula y sin más tronco pulmonar
+  que sus primeros 3 cm. En las otras anatomías: cuatro cavidades con su miocardio, los
   tabiques y los orificios auriculoventriculares abiertos, sin valvas, sin grandes vasos de la base (vena cava superior,
   raíz aórtica, tronco pulmonar), sin seno coronario ni venas pulmonares; el pericardio es la capa de 1,5 mm del tejido del
   mediastino que dibuja su cara (no un tejido propio: el 33.º tejido costaría dos ranuras de uniforms de la pasada B), y el
@@ -120,9 +123,8 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   límite inferior de la ASE.
   Con atlas, la decisión 315 registra el conjunto 2 mm anterior y 25 mm caudal, curvando la cava con sus nodos
   existentes y conservando `heartFloor`. El apoyo y el acceso transhepático se comprueban en centro y cuatro poses
-  vecinas sano/grave. En s0028 la pared libre de la AD cambia de anchura, el techo acompaña parte del descenso tricuspídeo y
-  la cava se une a la cavidad del mismo latido (509). El contorno exterior viene de la máscara conjunta del TAC.
-  La forma del ostio y la excursión son estimadas. Sigue pendiente modelar la dilatación auricular por caso y el flujo
+  vecinas sano/grave. En s0028 el corazón es otro, el de la decisión 545, y la cava se une a la aurícula del mismo
+  latido (509); la forma del ostio es estimada. Sigue pendiente modelar la dilatación auricular por caso y el flujo
   dentro de las cavidades fuera de la luz tubular de la cava.
 - **El espejo del pulmón junto al mediastino tiene una normal aproximada** (`mediastinal-mirror-normal-approx`, decisión 85):
   donde el haz llega al pulmón desde el mediastino (detrás de la aorta en la epigástrica abanicada, detrás de la AD en la
@@ -772,7 +774,7 @@ respiración vigente no conserva la forma renal (peso de superficie 0,044–1). 
 cilindro espinal de la otra persona, centro (0, −60) mm y radio 17 mm. La revisión independiente midió pesos de
 0,17/0,38/0,52/0,56/0,31 en L1–L5 y 0,77–0,92 en el flanco (desplazamiento respiratorio = peso × D, incluso sin
 presión). Este fallo previo a r3 queda para P4/P7; es distinto del error de compresión B1, corregido en esta PR. Vasos procedurales de la otra persona
-cruzan sólidos s0028 (P5) y el tórax E del corazón da distancias de frontera negativas (P7). Desde la decisión 345 la aorta, el
+cruzan sólidos s0028 (P5). Desde la decisión 345 la aorta, el
 tronco portal, sus dos ramas y la esplénica son los de las máscaras de s0028, y desde la 349 también la cava infrahepática y las
 tres suprahepáticas (nombre E por posición); el pedículo portal avanza después 6,5 mm (529) y la suprahepática media y la derecha se
 acercan al plano de su ventana (530). La cava suprahepática, las venas renales, las arterias viscerales y las ramas distales

@@ -22,7 +22,7 @@ it('uses cranial longitudinal, posterior intercostal and right-patient transvers
     points = startPointsFor(torso, { person: 'current' });
   for (const p of points) {
     const fr = probeFrame({ ...p, lift: 0, rock: p.rock ?? 0, tilt: p.tilt ?? 0 }, torso, CONVEX_C35);
-    if (p.id === 'epigastric') expect(fr.lateral[0]).toBeLessThan(-0.9);
+    if (p.id === 'epigastric' || p.id === 'heart4c') expect(fr.lateral[0], p.id).toBeLessThan(-0.9);
     else if (p.id === 'intercostal' || p.id === 'portal')
       expect(fr.lateral[1], 'oblique intercostal marker toward the posterior axilla (ACEP)').toBeLessThan(-0.5);
     else expect(fr.lateral[2], p.id).toBeGreaterThan(0.5);

@@ -7,7 +7,7 @@ import { RESPIRATORY_DIRECTION as DIR } from '../anatomy/respiratoryDirection';
 import { respiratoryWeightGradient } from '../anatomy/respiratoryNormals';
 import { structureIdentity } from '../anatomy/structureIdentity';
 import { Tissue } from '../anatomy/tissues';
-import { ABDOMINAL_POSES, startPointsFor } from '../app/startPoints';
+import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { add, dot, length, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
@@ -16,6 +16,7 @@ import { CONVEX_C35 } from '../probe/probe';
 import { cutMapDirections, cutMapPoint } from '../ui/cutMapGeometry';
 import type { CutMapInit, CutMapRequest, CutMapResponse } from '../ui/cutMapWorker';
 import flankAnchors from './fixtures/s0028-hepatic-flank.json' with { type: 'json' };
+import { ABDOMINAL_POSES } from './support/abdominalPoses';
 import { abdominalAtlas } from './support/legacyPerson/abdominalAtlas';
 import { S0028_BUNDLE as B } from './support/legacyPerson/anatomyBundle';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
@@ -31,11 +32,11 @@ beforeAll(() => {
 }, 60_000);
 // Planos de referencia fijos de P2 y P3 (las poses que s0028 heredaba), no las ventanas de inicio del producto: las huellas y
 // los recuentos de esta prueba se midieron sobre ellos, y una ventana puede moverse sin que cambie la mecánica del contacto.
-// La esplenorrenal (decisión 408) y la aorta sagital (411) no son de ellos: no tienen plano heredado.
+// La esplenorrenal (decisión 408), la aorta sagital (411) y el corazón (545) no son de ellos: no tienen plano heredado.
 const poses = () =>
   startPointsFor(scene.torso, B)
-    .filter((p) => p.id !== 'splenorenal' && p.id !== 'aortaSagittal')
-    .map((p) => ({ ...p, ...ABDOMINAL_POSES[p.id] }));
+    .filter((p) => p.id !== 'splenorenal' && p.id !== 'aortaSagittal' && p.id !== 'heart4c')
+    .map((p) => ({ ...p, ...ABDOMINAL_POSES[p.id as keyof typeof ABDOMINAL_POSES] }));
 
 it('contacto: P3 conserva la carta P2 y su U; los 30 contactos s0028 quedan fijados, con la grasa que cede (decisión 360)', () => {
   const values = [];
@@ -82,15 +83,20 @@ it('reposo y compresión: dueños evaluados en el material, invariantes de lími
           expect(w.solids, `${id} ${i},${j}`).toEqual(c.solids);
           if (!c.solids) continue;
           const { state, owners } = c.solids;
-          // Hallazgo heredado de P7 (igual en main 3c50b18): el tórax E del corazón da distancias negativas.
-          if (owners[0]?.id !== 'heart')
-            expect(Number.isFinite(c.boundaryDistance) && c.boundaryDistance >= 0, `${id} ${i},${j}`).toBe(true);
+          expect(Number.isFinite(c.boundaryDistance) && c.boundaryDistance >= 0, `${id} ${i},${j}`).toBe(true);
           expect(state).toBe(owners.length > 1 ? 'conflict' : owners.length ? 'known' : 'U');
           for (const o of owners) expect(o.id === 'compatible_fat' ? o.d === 0 : o.d < 0, `${id} ${o.id}`).toBe(true);
           const tube = c.vesselHit || c.interface === Interface.DuctLumen;
           if (state === 'conflict') expect(c.tissue).toBe(Tissue.UnsegmentedSoftTissue);
           // Sin dueño, U, seno o pelvis en el hueco del hilio (341), diafragma o grasa estimada.
-          else if (state === 'U' && !tube && c.tissue !== Tissue.Diaphragm && c.approximation !== 'grasa-estimada')
+          // Tampoco la raíz de los grandes vasos y la pared que asoman del saco del corazón (decisión 545).
+          else if (
+            state === 'U' &&
+            !tube &&
+            c.tissue !== Tissue.Diaphragm &&
+            c.approximation !== 'grasa-estimada' &&
+            !(s0028SourceValue(query.deformation.toMaterial(p, sample.resp), 'heart').d < 16 && c.tissue === Tissue.Myocardium)
+          )
             expect([Tissue.UnsegmentedSoftTissue, Tissue.RenalSinus, Tissue.RenalPelvis]).toContain(c.tissue);
           else if (owners[0]?.id.startsWith('kidney_r')) {
             kidney++;
