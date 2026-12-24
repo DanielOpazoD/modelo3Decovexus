@@ -38,7 +38,7 @@ const outlet = (v: { axis: Vec3; radius: number }) => `${vec(v.axis)},${f(v.radi
 
 /**
  * Corazón de s0028 en el shader (decisión 545): gemelo de `people/s0028/heart.ts`, con las mismas constantes. Las lecturas usan el
- * filtro del hardware: su peso de 8 bits yerra menos de 0,01 mm, y los ocho nodos de los demás campos doblaban aquí la compilación en
+ * filtro del hardware: su peso de 8 bits yerra hasta 0,024 mm en Metal, y los ocho nodos de los demás campos doblaban aquí la compilación en
  * SwiftShader. Por lo mismo se llama una sola vez al gradiente y el punto del reposo llega calculado.
  * @twin s0028-corazon
  */

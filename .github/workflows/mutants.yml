@@ -50,6 +50,8 @@ on:
       - 'src/validation/blindMode.test.ts'
       - 'src/validation/s0028IvcSite.test.ts'
       - 'src/ultrasound/pleura.ts'
+      - 'src/ultrasound/shaders/passes.glsl.ts'
+      - 'src/validation/colorWallFilter.test.ts'
       - 'src/validation/elevationShare.test.ts'
       - 'src/validation/s0028SidePlaneTubes.test.ts'
       - 'src/anatomy/gpu/tubeGrid.ts'

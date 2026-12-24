@@ -4,6 +4,7 @@ import { blindMode, cases } from './cases';
 import { contact } from './contact';
 import { cutMapWorker } from './cutMapWorker';
 import { elevationShare } from './elevationShare';
+import { passes } from './passes';
 import { s0028Classifier } from './s0028Classifier';
 import { s0028Gallbladder } from './s0028Gallbladder';
 import { heartTiming, heartWindow, obliqueFaces, s0028Heart } from './s0028Heart';
@@ -38,4 +39,5 @@ export const MANIFESTS: readonly MutantManifest[] = [
   blindMode,
   elevationShare,
   tubeGrid,
+  passes,
 ];

@@ -13669,3 +13669,14 @@ peritoneo la normal del riñón; la CPU, la suya. La e2e de normales solo miraba
 **Consecuencias.** El hueso rozado es un arco fino con su sombra. La peor coincidencia CPU–GPU de las caras medidas sube de 0,07 a 1,000. Las demás ventanas
 no cambian a la vista. La otra persona conserva su fuente.
 **Verificación.** `s0028WallGpu`, `personShaders`, la e2e `atlasWallNormals` (ahora exige el mínimo en los dos pacientes) y el mutante `hueso-con-la-normal-del-rinon`.
+
+## 550. El filtro de Color sigue al tejido que respira
+
+**Contexto.** En las subcostales, media respiración llenaba el hígado de moteado rojo y azul que tapaba la vena: en congestión grave, hasta el 90 % del tejido
+de la caja. El filtro de pared se centraba en cero, aunque el eco del tejido, 41 dB sobre el de la sangre, venía desplazado.
+**Decisión.** Como en los equipos con filtro adaptado al movimiento ([Bjaerum 2002](https://doi.org/10.1109/tuffc.2002.1009328)): la señal se desplaza según la
+velocidad media del tejido en la celda, se filtra y recupera su fase. Se centra a mitad de camino [ESTIMADO], para que un gesto brusco de la sonda siga dando destello.
+**Consecuencias.** Tejido pintado, media del ciclo en congestión grave: subcostal, del 28 al 4 %; porta subcostal, del 33 al 0,4 %. La sangre visible cambia menos de
+2 puntos. Vale para las dos personas; el PW no cambia.
+**Verificación.** `colorWallFilter`; la e2e `lowFilterAcquisition`, que ahora compara cortes en la porta subcostal, donde el tejido se mueve a lo largo del haz,
+y exige hígado limpio al respirar y destello al apretar; el mutante `color-sin-seguir-al-tejido`.

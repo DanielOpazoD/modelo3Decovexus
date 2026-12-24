@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 286638
+   "actual": 286716
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 68331
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68331
+   "actual": 14410
   },
   {
    "what": "`cutMapView.js`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097347
+   "actual": 1097425
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1189018
+   "actual": 1189096
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -639,18 +639,18 @@
    "tokenLimit": 248000,
    "branchLimit": 2160,
    "current": {
-    "tokens": 228095,
-    "branches": 2001,
+    "tokens": 228141,
+    "branches": 2002,
     "slots": 111,
     "samplers": 7,
-    "sourceSha256": "fe1ff76998226c65fec56d5684500e4b0cf72fd9d460c7a621ba2f2fe6b8be05"
+    "sourceSha256": "1a9bb4ba40c3591ac5e81311ccdd8aba11dd7c5b3cf2ec6d421b52c1578c9210"
    },
    "s0028": {
-    "tokens": 81046,
-    "branches": 632,
+    "tokens": 81092,
+    "branches": 633,
     "slots": 111,
     "samplers": 7,
-    "sourceSha256": "86dd2911104e026b634ca5e3e83a356a7396ad924ca1b3848926e2cf546fe80a"
+    "sourceSha256": "0883cd2a724f591da61da4886d58379e93bdb8d3fe1bd74e9d1aebe40462e7b3"
    }
   }
  ],

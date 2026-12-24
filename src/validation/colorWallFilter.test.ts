@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WallFilter } from '../doppler/wallFilter';
 import { colorWallResponseHz } from '../ultrasound/colorWallFilter';
+import { FRAG_COLOR } from '../ultrasound/shaders/passes.glsl';
 
 describe('color wall response in sampled frequency', () => {
   it('agrees with an independent sampled-IQ phase oracle, including aliases', () => {
@@ -35,6 +36,21 @@ describe('color wall response in sampled frequency', () => {
     // Two cascaded biquads give −6.02 dB of power at their shared cutoff.
     // The previous Color model gave −12.04 dB and erased more slow blood.
     expect(colorWallResponseHz(60, 60, prf)).toBeCloseTo(0.25, 12);
+  });
+
+  it('el corte sigue al tejido que respira: atenúa su eco otros 18 dB y deja la sangre (550)', () => {
+    const hz = (mmS: number) => (2 * 2.5e6 * mmS) / 1.54e6;
+    const [prf, cutoff] = [2000, 50];
+    // El hígado se mueve hasta unos 15 mm/s al respirar tranquilo; el corte se centra a mitad de camino.
+    const tissue = hz(15);
+    expect(colorWallResponseHz(tissue - tissue / 2, cutoff, prf) / colorWallResponseHz(tissue, cutoff, prf)).toBeLessThan(10 ** -1.8);
+    for (const flow of [60, 150, -60, -150]) expect(colorWallResponseHz(hz(flow) - tissue / 2, cutoff, prf)).toBeGreaterThan(0.95);
+    // El programa toma la velocidad del tejido antes de sumar la de la sangre, filtra desplazado y devuelve la fase.
+    expect(FRAG_COLOR).toMatch(/vtis = tissueVelocity\(m\) - uProbeVel;\s*drift \+= vtis;[\s\S]*vtis \+= bloodVelocity\(c\);/);
+    expect(FRAG_COLOR).toMatch(
+      /shift = uF0 \* dot\(drift, bhat\) \/ \(float\(COLOR_SAMPLES\) \* 1540000\.0\);\s*for [^;]*;[^;]*;[^)]*\) frequency\[i\] -= shift;/,
+    );
+    expect(FRAG_COLOR).toMatch(/sigPh \* g \+ 6\.2831853 \* shift \/ uPrf;/);
   });
 
   it('rechaza frecuencias no finitas y PRF inválida', () => {

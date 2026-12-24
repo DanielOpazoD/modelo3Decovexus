@@ -553,3 +553,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [547](DECISIONS.md#L13644) | La suprahepática subcostal se ve en toda la respiración | vigente |
 | [548](DECISIONS.md#L13654) | El eje largo de la cava enseña dónde se mide | vigente |
 | [549](DECISIONS.md#L13664) | Cada cara refleja con su propia normal | vigente |
+| [550](DECISIONS.md#L13673) | El filtro de Color sigue al tejido que respira | vigente |

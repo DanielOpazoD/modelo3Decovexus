@@ -1593,6 +1593,7 @@ void main() {
   float frequency[COLOR_SAMPLES];
   float backscatter[COLOR_SAMPLES];
   bool blood[COLOR_SAMPLES];
+  vec3 drift = vec3(0.0);
   vec3 lat = normalize(cross(uElev, dir));
   // El color suma potencias incoherentes. En una retícula 3×3 de igual peso,
   // 2·d²/3 = σ²/2, la varianza de potencia de una gaussiana de amplitud PW σ.
@@ -1613,6 +1614,7 @@ void main() {
     Cls c = classify(m);
     backscatter[i] = tissueBack(c.tissue);
     vec3 vtis = tissueVelocity(m) - uProbeVel;
+    drift += vtis;
     blood[i] = c.tissue == T_BLOOD && c.vessel >= 0;
     if (blood[i]) {
       bf += 1.0;
@@ -1620,6 +1622,10 @@ void main() {
     }
     frequency[i] = 2.0 * uF0 * dot(vtis, bhat) / ${C_RECONSTRUCTION_MM_S}.0;
   }
+  // Filtro de pared adaptado al movimiento del tejido (decisión 550): el equipo estima esa velocidad con el eco que domina la celda y
+  // centra el corte a mitad de camino. La señal se desplaza, se filtra y recupera su fase; el destello queda para los movimientos bruscos.
+  float shift = uF0 * dot(drift, bhat) / (float(COLOR_SAMPLES) * ${C_RECONSTRUCTION_MM_S}.0);
+  for (int i = 0; i < COLOR_SAMPLES; i++) frequency[i] -= shift;
   bf /= float(COLOR_SAMPLES);
   // Ensanchamiento espectral de la sangre en la celda: dispersión angular de la
   // apertura (σθ = D_rx/4r, como en el PW), tiempo de tránsito y gradiente del
@@ -1645,15 +1651,14 @@ void main() {
   float P0 = Pb + Pc + Pn;
   // Ruido del estimador: ∝ sqrt(P_total·P_n / ensemble), complejo gaussiano correlado a la celda de resolución
   float sigma = sqrt(P0 * Pn / uEnsemble);
-  R1 += sigma * colorGauss(grid, uFrame * 1.0 + 3.0);
+  R1 += sigma * colorGauss(grid, uFrame + 3.0);
   // Varianza de fase de Kasai con N pares: σφ² ≈ (1 − ρ²) / (2·N·ρ²), ponderada por
   // la fracción de sangre (el clutter residual es coherente). Es el moteado de
   // velocidad dentro del vaso y el mosaico en el borde del aliasing.
   float wB = coherentBlood / max(1e-9, coherentBlood + Pc);
   float sigPh = wB * sqrt((1.0 - rho * rho) / (2.0 * uEnsemble * max(1e-3, rho * rho)));
   float g = colorGauss(grid, uFrame + 29.0).x;
-  float ph = atan(R1.y, R1.x) + sigPh * g;
-  ph = mod(ph + 3.14159265, 6.2831853) - 3.14159265;
+  float ph = atan(R1.y, R1.x) + sigPh * g + 6.2831853 * shift / uPrf;
   float power = length(R1) * uColorGain;
   // A low speckle draw can borrow support up to the cell's mean filtered blood power.
   oColor = vec4(power * vec2(cos(ph), sin(ph)), bf, (max(Pb, mixture.z) + Pc + Pn) * uColorGain);
