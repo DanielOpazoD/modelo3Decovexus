@@ -105,6 +105,7 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
   reroute(vessels);
   accompany(vessels, 'splenicArtery', 'portalSplenic');
   addOwnBranches(vessels);
+  bendBeforeConfluence(vessels);
   for (const v of vessels)
     setNodes(
       v,
@@ -238,15 +239,18 @@ function continuePortalBranches(vessels: VesselDef[]): void {
 const VEIN_WINDOWS: readonly [string, Vec3, number][] = [
   ['hvMiddle', [-0.4783, 0.2288, 0.8479], -9.46],
   ['hvRight', [0.3044, -0.9523, 0.0198], -1.76],
+  ['hvLeft', [0.9992, 0.0403, 0.0037], -4.19],
 ];
 /**
- * Las suprahepáticas media y derecha siguen en el plano de su ventana hasta la periferia (decisión 530). En el TAC se desvían de él
+ * Las suprahepáticas siguen en el plano de su ventana hasta la periferia (decisiones 530 y 547). En el TAC se desvían de él
  * (la media, hasta 10 mm; la derecha, hasta 25 en su punta, que apenas se mueve): la imagen las cortaba con todo su calibre, en una
  * punta roma, y no llegaba a verse su división. No se mueven lo que está a más de 30 mm del plano ni la confluencia de la media y la
- * izquierda; la rama posterior de la derecha solo cambia en su unión, porque tendida entera atravesaría la rama portal posterior.
+ * izquierda; la rama posterior de la derecha solo cambia en su unión, porque tendida entera atravesaría la rama portal posterior. La
+ * tributaria de la izquierda no cambia: corre fuera del plano y tendida cruzaría la rama portal lateral.
  * [EXTRAPOLACIÓN PROPIA]
  */
 export function layVein(id: string, n: TubeNode): TubeNode {
+  if (id === 'hvLeftTributary') return n;
   const confluence = tubeNode(S0028_TRUNKS.hvCommonTrunk[1][0]).p;
   for (const [family, normal, offset] of VEIN_WINDOWS)
     if (id.startsWith(family)) {
@@ -256,6 +260,17 @@ export function layVein(id: string, n: TubeNode): TubeNode {
       return { ...n, p: add(n.p, normal, -0.85 * away * laid * kept) };
     }
   return n;
+}
+
+/**
+ * La izquierda llega a la confluencia en línea recta desde 28 mm antes. Un nodo a 13 mm deja que `layVein` la tienda hasta ahí: sin él,
+ * salía de su plano en ese tramo y la desembocadura se veía estrangulada (decisión 547).
+ */
+function bendBeforeConfluence(vessels: VesselDef[]): void {
+  const left = vessels.find((v) => v.id === 'hvLeft' && v.flowFactor === undefined)!,
+    [a, b] = left.tube.nodes.slice(-2),
+    t = 1 - 13 / distance(a.p, b.p);
+  setNodes(left, [...left.tube.nodes.slice(0, -1), { p: add(a.p, add(b.p, a.p, -1), t), r: a.r + (b.r - a.r) * t }, b]);
 }
 
 /** Calibre mínimo (radio, mm) con que una suprahepática principal llega a la cava, y tramo final en que se abre hasta él. */

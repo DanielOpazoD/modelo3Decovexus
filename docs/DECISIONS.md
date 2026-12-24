@@ -13640,3 +13640,13 @@ diferencia y quedaba un guion por línea: el lado de las cámaras, la pleura y e
 cambia. Se aplica a la pleura de las dos personas y a las caras del corazón de s0028, que además se dibujan por sus dos lados.
 **Consecuencias.** Las caras de frente al haz quedan igual. Las demás paredes (vasos, riñón, cápsula) siguen con el pulso de siempre.
 **Verificación.** `interfaceEcho.test`, el mutante `paredes-empinadas-a-rayas` y láminas de las doce ventanas antes y después.
+
+## 547. La suprahepática subcostal se ve en toda la respiración
+
+**Contexto.** La oblicua de la 469 cortaba la suprahepática media: al inspirar, el hígado baja y la vena desaparecía en seis de cada diez fases.
+**Decisión.** La subcostal es ahora sagital bajo el xifoides y sigue la suprahepática izquierda, que corre en el mismo plano en que se mueve el hígado.
+La vena se tiende en ese plano como las otras dos (530), menos su tributaria. La cara del pulmón que no hace espejo es una línea lisa con el brillo del
+diafragma, no la cara a tramos del gas intestinal, y se apaga donde el haz la roza.
+**Consecuencias.** De 42 a 46 mm de vena y su unión con la cava en las cinco fases medidas; antes, ninguna en tres. Sustituye a la 469. En la esplenorrenal
+el diafragma llega a la pared posterior y, entre costillas, el pulmón tiene línea pleural.
+**Verificación.** `s0028Windows`, `s0028ExamChain`, `vesselOverlap` y `s0028WallGpu`; tres mutantes; láminas en 2D, Color y PW, en el sano y en congestión grave.

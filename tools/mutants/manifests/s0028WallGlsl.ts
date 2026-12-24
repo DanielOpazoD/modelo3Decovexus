@@ -21,6 +21,14 @@ export const s0028WallGlsl: MutantManifest = {
       tests: ['src/validation/s0028WallGpu.test.ts', 'src/validation/shaderLimits.test.ts'],
     },
     {
+      name: 'pleura-a-trozos',
+      origin: 'decisión 547',
+      breaks: 'La cara del pulmón vuelve a dibujarse como gas intestinal: el diafragma se corta antes de la pared posterior.',
+      from: 'if(lungGapMm<1.0){',
+      to: 'if(lungGapMm<-99.0){',
+      tests: ['src/validation/s0028WallGpu.test.ts'],
+    },
+    {
       name: 'musculo-de-la-pared-claro',
       origin: 'decisión 390',
       breaks: 'El músculo de s0028 vuelve al fondo de la decisión 366: tan claro como la grasa, sin que destaquen sus estrías.',

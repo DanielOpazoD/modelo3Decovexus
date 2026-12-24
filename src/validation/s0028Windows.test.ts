@@ -195,16 +195,30 @@ it('la intercostal muestra la suprahepática derecha entrando en la cava: una so
   expect(lumen(old, /^(hvRight|ivc)/).areaMm2).toBeLessThan(lumen(old, /^ivc/).areaMm2 + 0.5 * lumen(old, /^hvRight/).areaMm2);
 });
 
-it('la subcostal deja seguir la suprahepática media y su tronco común hasta la cava en apnea espiratoria', () => {
+it('la subcostal enseña la suprahepática izquierda hasta la cava en toda la respiración, no solo en espiración (decisión 547)', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  const period = 60 / patient.respiratoryRateMin;
+  const roi = { theta: [-0.5, 0.5] as [number, number], r: [30, 150] as [number, number] };
+  const lumen = (pose: ProbePose, vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 2, vessels);
   const pose = poseOf('subcostal', 's0028');
-  const roi = { theta: [-0.5, 0.5] as [number, number], r: [38, 176] as [number, number] };
-  const lumen = (vessels: RegExp) => portalDarkLumen(person.anatomy, person.sample, pose, roi, 1.5, vessels);
-  const cava = lumen(/^ivc/);
-  const middle = lumen(/^(hvMiddle|hvCommonTrunk)$/);
-  const joined = lumen(/^(hvMiddle$|hvCommonTrunk$|ivc)/);
-
-  expect(joined.lengthMm).toBeGreaterThan(40);
-  expect(joined.areaMm2).toBeGreaterThan(cava.areaMm2 + 0.75 * middle.areaMm2);
+  const oblique: ProbePose = { phi: 2.18829, z: -80.6185, lift: 0, yaw: 1.28966, rock: 0.35968, tilt: -0.3463 };
+  let lost = 0;
+  // Cinco fases del segundo ciclo, con el diafragma entre 0 y 10 mm.
+  for (const phase of [0, 0.2, 0.4, 0.6, 0.8]) {
+    while (engine.clock.t < period * (1 + phase)) engine.step();
+    const vein = lumen(pose, /^(hvLeft|hvCommonTrunk)$/),
+      cava = lumen(pose, /^ivc/),
+      // En la confluencia el dueño de la sangre puede ser la media, que llega al mismo tronco.
+      joined = lumen(pose, /^(hv|ivc)/),
+      tag = `fase ${phase}, diafragma a ${engine.sample.resp.diaphragmCaudalMm.toFixed(1)} mm`;
+    // Medido el 24-12-2026: de 38 a 43 mm.
+    expect(vein.lengthMm, tag).toBeGreaterThan(35);
+    expect(joined.areaMm2, tag).toBeGreaterThan(cava.areaMm2 + 0.75 * vein.areaMm2);
+    // Control: la oblicua de la decisión 469 no enseña ninguna suprahepática fuera de la espiración.
+    if (lumen(oblique, /^hv/).lengthMm < 10) lost++;
+  }
+  expect(lost).toBeGreaterThanOrEqual(3);
 });
 
 it('la intercostal conserva la unión de la suprahepática derecha con la cava en inspiración tranquila', () => {
@@ -357,11 +371,10 @@ it('las indicaciones de las tarjetas de s0028 describen sus propias poses, no la
   expect(Math.abs(frame('intercostal').elevation[1])).toBeGreaterThan(0.9);
   expect(frame('intercostal').lateral[2]).toBeGreaterThan(0.9);
   expect(sp('intercostal').hint).toMatch(/marcador craneal/);
-  // Subcostal (decisión 349): oblicua, con la normal del plano hacia la cabeza y el marcador hacia la izquierda del paciente; la
-  // heredada describía la variante sagital de la otra persona, con el marcador craneal.
-  expect(frame('subcostal').elevation[2]).toBeGreaterThan(0.7);
-  expect(frame('subcostal').lateral[0]).toBeGreaterThan(0.5);
-  expect(sp('subcostal').hint).toMatch(/Marcador hacia la izquierda del paciente/);
+  // Subcostal (decisión 547): sagital, con la normal del plano de lado a lado y el marcador craneal.
+  expect(Math.abs(frame('subcostal').elevation[0])).toBeGreaterThan(0.95);
+  expect(frame('subcostal').lateral[2]).toBeGreaterThan(0.9);
+  expect(sp('subcostal').hint).toMatch(/marcador craneal/);
 });
 
 it('cada tarjeta con Doppler enmarca en su caja de color el sitio de la puerta sobre su vaso', () => {
@@ -370,7 +383,7 @@ it('cada tarjeta con Doppler enmarca en su caja de color el sitio de la puerta s
   // subcostal (69), intrahepática en la rama derecha (77, a 42°), subcostal portal (96) y renal (86), todas dentro.
   for (const [id, vessels] of [
     ['intercostal', ['hvRight']],
-    ['subcostal', ['hvMiddle', 'hvRight']],
+    ['subcostal', ['hvLeft']],
     ['portal', ['pvRight']],
     ['portalSubcostal', ['pvTrunk']],
     ['renal', ['interlobarVein1', 'interlobarVein2', 'interlobarVein3']],

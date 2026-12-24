@@ -37,6 +37,14 @@ export const startPoints: MutantManifest = {
       tests: ['src/validation/s0028Windows.test.ts'],
     },
     {
+      name: 'suprahepatica-subcostal-se-pierde-al-respirar',
+      origin: 'decisión 547',
+      breaks: 'La subcostal vuelve a la oblicua que solo enseña la suprahepática al final de la espiración.',
+      from: '  subcostal: { phi: 1.6477, z: -69.4756, yaw: 0.0048, rock: 0.3078, tilt: -0.0391 },',
+      to: '  subcostal: { phi: 2.18829, z: -80.6185, yaw: 1.28966, rock: 0.35968, tilt: -0.3463 },',
+      tests: ['src/validation/s0028Windows.test.ts'],
+    },
+    {
       name: 'subxifoidea-sin-auricula',
       origin: 'decisión 391',
       breaks: 'La subxifoidea vuelve a la pose en que la entrada de la cava queda en el borde del sector y la aurícula fuera.',

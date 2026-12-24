@@ -550,3 +550,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [544](DECISIONS.md#L13615) | «Medir» un vaso pide la apnea | vigente |
 | [545](DECISIONS.md#L13624) | El corazón de s0028 es un corazón sano con válvulas que se mueven | vigente |
 | [546](DECISIONS.md#L13635) | Una cara casi paralela al haz es una línea continua, no una cremallera | vigente |
+| [547](DECISIONS.md#L13644) | La suprahepática subcostal se ve en toda la respiración | vigente |

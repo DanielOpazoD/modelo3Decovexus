@@ -195,6 +195,17 @@ const S0028_PLEURA_GLSL = /* glsl */ `
       `;
 
 /**
+ * Cara del pulmón que no hace espejo (decisión 547): línea lisa a la profundidad en que empieza el pulmón, con el brillo de la cara
+ * hepática del diafragma que continúa. Con la cara a tramos del gas intestinal, 9 veces más débil, el diafragma de la esplenorrenal
+ * desaparecía 16 mm antes de la pared posterior. Se apaga cuando el haz la roza: ahí daba un escalón por línea. [EXTRAPOLACIÓN PROPIA]
+ */
+const pleuraFace = (point: string, step: string): string => /* glsl */ `float lungGapMm=s28PT(toMaterial(${point}),2);
+  if(lungGapMm<1.0){
+    float beamCos=0.5*(s28PT(toMaterial(${point}-2.0*normalize(${point}-uCurvC)),2)-lungGapMm);
+    return vec3(clamp(-lungGapMm/max(beamCos,0.3),0.0,${step}),8.0*smoothstep(0.35,0.85,beamCos),0.0);
+  }`;
+
+/**
  * Normal de la cortical ósea de s0028 (decisión 368): la media de la superficie a 3 mm, no la del vóxel. Con la local, la cortical
  * de una vértebra reflejaba en destellos sueltos, uno por faceta de la distancia; con la media, como un arco continuo. Escalada
  * para que la norma que deduce `faceGradient` sea la de la diferencia a 3 mm. En la CPU, `numericGradient` con h = 3 (`scene.ts`).
@@ -348,6 +359,12 @@ bool classifyWall(vec3 m,out Cls c,out float depth,out vec3 tn){
   if (/bool\s+inLungRecess\s*\(/.test(changed))
     changed = replace(changed, 'bool', 'inLungRecess', 'bool inLungRecess(vec3 m,float insideWall){return s28PT(m,2)<0.0;}');
   changed = changed.replace(/if\s*\(\s*c\.tissue\s*==\s*T_LUNG\s*&&\s*\w+\s*<\s*0\.0\s*\)\s*\{/g, (guard) => S0028_PLEURA_GLSL + guard);
+  // La pleura es lisa: su cara no lleva los tramos y huecos del gas intestinal ni sus colas de cometa, y cae en el borde del pulmón (547).
+  // El nombre va en una cadena para que el build no lo renombre.
+  changed = changed.replace(
+    new RegExp('vec3\\s+' + 'bowelGas' + '\\s*\\(\\s*vec3\\s+(\\w+)\\s*,\\s*float\\s+(\\w+)\\s*\\)\\s*\\{'),
+    (head, point: string, step: string) => head + pleuraFace(point, step),
+  );
   // Fascias continuas (decisión 366): sin la variación de reflectividad a lo largo de la cara, que las dibujaba a trazos sueltos.
   // La función se localiza por su firma y su primera guarda, sin nombrarla (el build renombra el GLSL).
   changed = changed.replace(

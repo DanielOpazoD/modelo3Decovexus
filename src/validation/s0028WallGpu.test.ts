@@ -62,6 +62,19 @@ it('s0028 dibuja las fascias de la pared con reflectividad uniforme y solo refle
   expect(PASSES.FRAG_TRANS_HITS).not.toMatch(/c\.n\.z > -0\.5/);
 });
 
+it('la cara del pulmón que no hace espejo es una línea lisa, en las dos miradas y también compactada (547)', () => {
+  // Antes de los tres ruidos del gas intestinal: donde empieza el pulmón, con ganancia según la incidencia y sin colas de cometa.
+  const pleura =
+    /vec3\s+bowelGas\([^)]*\)\s*\{\s*float lungGapMm=s28PT\(toMaterial\(p\),2\);\s*if\(lungGapMm<1\.0\)\{[^}]*smoothstep\(0\.35,0\.85,beamCos\),0\.0\);\s*\}/;
+  const sources = [PASSES.FRAG_RAWFIELD, PASSES.FRAG_RAWFIELD_STEERED];
+  for (const source of sources) {
+    expect(personShader(source, { person: 's0028', bundle })).toMatch(pleura);
+    expect(personShader(minifyGlslBody([source], [], undefined, 'join'), { person: 's0028', bundle })).toMatch(pleura);
+    // La otra persona no cambia.
+    expect(source).not.toMatch(/lungGapMm/);
+  }
+});
+
 it('rechaza el sampler 17 en ECHO usando el contrato real intacto', () => {
   const rows = shaderCosts((source) => {
     const changed = personShader(source, { person: 's0028', bundle });

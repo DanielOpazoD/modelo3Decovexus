@@ -82,7 +82,7 @@ test('the anatomical worker receives the exact acquisition wall and costal atlas
 
 for (const [id, target] of [
   ['subxiphoid', 'ivcInfra'],
-  ['subcostal', 'hvMiddle'],
+  ['subcostal', 'hvLeft'],
 ] as const)
   test(`subcostal ${target} has a transhepatic near field and continuously acquired frames`, async ({ page }, info) => {
     budget(180000);

@@ -46,8 +46,8 @@ const HEPATIC = [
 const inside = (s: AnatomyScene, points: number[][], ids: readonly string[]) =>
   points.filter((p) => ids.includes(s.classify(p as Vec3, BASELINE_CALIBER).vessel ?? '')).length / points.length;
 /**
- * Posición de un punto del TAC en la escena: el pedículo portal avanza sobre la cava (decisión 529) y las suprahepáticas media y
- * derecha se tienden en el plano de su ventana (decisión 530); lo demás no se mueve.
+ * Posición de un punto del TAC en la escena: el pedículo portal avanza sobre la cava (decisión 529) y las suprahepáticas se tienden
+ * en el plano de su ventana (decisiones 530 y 547); lo demás no se mueve.
  */
 const placed = (id: string, p: readonly number[]): Vec3 => {
   const n = { p: [p[0], p[1], p[2]] as Vec3, r: 0 };
