@@ -29,6 +29,8 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       expect(n.points, tag).toBeGreaterThan(300);
       expect(n.mismatched / (n.points + n.mismatched), tag).toBeLessThan(0.01);
       expect(n.p05, tag).toBeGreaterThan(0.98);
+      // Ninguna cara toma la normal de un órgano vecino (decisión 549): el percentil no veía ese puñado de puntos.
+      expect(n.min, tag).toBeGreaterThan(0.98);
       expect(n.normErrP95, tag).toBeLessThan(0.01);
       rows.push({ startPoint, ...n });
     }

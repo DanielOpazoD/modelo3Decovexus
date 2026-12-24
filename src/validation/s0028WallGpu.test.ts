@@ -75,6 +75,21 @@ it('la cara del pulmón que no hace espejo es una línea lisa, en las dos mirada
   }
 });
 
+it('cada cara usa su propia normal en la grasa perirrenal: ni el hueso ni el peritoneo toman la del riñón (549)', () => {
+  // El hueso va antes que las ramas por tejido, y la normal del riñón solo sirve a las caras del riñón.
+  const boneFirst = /vec3 g;\s*if\(c\.iface==IF_RIB\)\{\s*vec2 t=vec2\(3\.0,0\.0\);/;
+  const perirenalTissue = /c\.iface\s*==\s*IF_RENAL_CAPSULE\s*\|\|\s*c\.tissue\s*==\s*T_PERIRENAL/;
+  for (const source of [PASSES.FRAG_RAWFIELD, PASSES.FRAG_RAWFIELD_STEERED, PASSES.FRAG_QUERY]) {
+    // Control: la fuente común sí decide por el tejido.
+    expect(source).toMatch(perirenalTissue);
+    for (const variant of [source, minifyGlslBody([source], [], undefined, 'join')]) {
+      const own = personShader(variant, { person: 's0028', bundle });
+      expect(own).toMatch(boneFirst);
+      expect(own).not.toMatch(perirenalTissue);
+    }
+  }
+});
+
 it('rechaza el sampler 17 en ECHO usando el contrato real intacto', () => {
   const rows = shaderCosts((source) => {
     const changed = personShader(source, { person: 's0028', bundle });

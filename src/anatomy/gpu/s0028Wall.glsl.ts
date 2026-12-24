@@ -383,11 +383,15 @@ bool classifyWall(vec3 m,out Cls c,out float depth,out vec3 tn){
   changed = replace(changed, 'float', 'ribSd', 'float ribSd(vec3 m,int k){return min(thoracicSdf(m),abdominalAtlasValue(m,8).x);}');
   // El pericondrio pertenece al campo de cartílago, no al SDF óseo.
   changed = changed.replace(
-    /}\s*else\s+if\s*\(c\.iface\s*==\s*IF_RIB\s*\|\|\s*c\.iface\s*==\s*IF_PERICHONDRIUM\)\s*\{/,
-    `} else if(c.iface==IF_PERICHONDRIUM){
+    /(IF_PERICHONDRIUM\)\s*\{)[^}]*/,
+    `$1
     g=vec3(s28PT(m+h.xyy,1)-s28PT(m-h.xyy,1),s28PT(m+h.yxy,1)-s28PT(m-h.yxy,1),s28PT(m+h.yyx,1)-s28PT(m-h.yyx,1));
-  } else if(c.iface==IF_RIB){${S0028_CORTEX_GLSL}} else if(false){`,
+  `,
   );
+  // Cada cara, con su propia normal (decisión 549): en la grasa perirrenal, el hueso y el peritoneo tomaban la del riñón.
+  changed = changed
+    .replace(/if\s*\(c\.iface\s*==\s*IF_VERTEBRAL_CORTEX\)/, `if(c.iface==IF_RIB){${S0028_CORTEX_GLSL}} else $&`)
+    .replace(/\|\|\s*c\.tissue\s*==\s*T_PERIRENAL/g, '');
   changed = changed.replace(/float\s+lg\s*=\s*length\(g\);/, 'if(any(isnan(g)))return vec4(0.0);\n  float lg = length(g);');
   if (/uWall\.x\s*\+\s*uWall\.y\s*\+\s*uWall\.z|skin\s*\+\s*uWall\.y\s*\+\s*uWall\.z/.test(changed))
     throw new Error('Consumidor s0028 conserva W global');

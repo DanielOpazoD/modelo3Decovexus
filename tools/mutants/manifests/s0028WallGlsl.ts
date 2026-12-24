@@ -29,6 +29,15 @@ export const s0028WallGlsl: MutantManifest = {
       tests: ['src/validation/s0028WallGpu.test.ts'],
     },
     {
+      name: 'hueso-con-la-normal-del-rinon',
+      origin: 'decisión 549',
+      breaks:
+        'En la grasa perirrenal, el peritoneo y el hueso reflejan con la normal del riñón: una vértebra rozada sale como una mancha blanca.',
+      from: "T_PERIRENAL/g, '')",
+      to: "T_PERIRENAL/g, '$&')",
+      tests: ['src/validation/s0028WallGpu.test.ts'],
+    },
+    {
       name: 'musculo-de-la-pared-claro',
       origin: 'decisión 390',
       breaks: 'El músculo de s0028 vuelve al fondo de la decisión 366: tan claro como la grasa, sin que destaquen sus estrías.',

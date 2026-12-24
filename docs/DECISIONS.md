@@ -13660,3 +13660,12 @@ allá, con su tributaria. Las dos poses se reajustan a él. Las etiquetas de la 
 **Consecuencias.** En la cava, de 30 a 35 mm de vena en toda la respiración (antes, 6) y la aurícula igual de visible; en la subcostal, de 52 a 57 mm,
 con la cava a menos de 3 mm de su centro. Las dos vistas se parecen más, como en un examen real. Sustituye la pose de la 471.
 **Verificación.** `s0028Windows` (centro, longitud y unión en dos fases), `s0028Vessels`, `vesselOverlap`; el mutante `cava-cortada-fuera-de-su-centro`; láminas.
+
+## 549. Cada cara refleja con su propia normal
+
+**Contexto.** Al rozar el costado de una vértebra salía una mancha blanca maciza en lugar de una línea. En la grasa perirrenal, la GPU daba al hueso y al
+peritoneo la normal del riñón; la CPU, la suya. La e2e de normales solo miraba el percentil 5 y no veía ese puñado de puntos.
+**Decisión.** En s0028 el hueso se resuelve antes que las ramas por tejido, y la normal del riñón queda solo para las caras del riñón.
+**Consecuencias.** El hueso rozado es un arco fino con su sombra. La peor coincidencia CPU–GPU de las caras medidas sube de 0,07 a 1,000. Las demás ventanas
+no cambian a la vista. La otra persona conserva su fuente.
+**Verificación.** `s0028WallGpu`, `personShaders`, la e2e `atlasWallNormals` (ahora exige el mínimo en los dos pacientes) y el mutante `hueso-con-la-normal-del-rinon`.
