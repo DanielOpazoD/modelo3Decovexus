@@ -1,7 +1,7 @@
-import { toggleM, toggleMode, type EquipmentCommand } from '../app/equipment';
+import type { EquipmentCommand } from '../app/equipment';
 import type { Store } from '../app/store';
 import { appKey } from './keyRouting';
-import { tabAfterMode } from './panel';
+import { pressMode } from './panel';
 
 /**
  * Atajos de teclado (misma familia que EchoTwin): 2 / M / C / P modos (C y P alternan su función y
@@ -15,22 +15,20 @@ export function bindKeyboardShortcuts(store: Store, dispatch: (cmd: EquipmentCom
     if (!appKey(e)) return;
     switch (e.key) {
       case '2':
-        store.set({ mode: 'B', tab: tabAfterMode('B', store.get().tab) });
+        pressMode(store, 'B');
         break;
       case 'm':
-      case 'M': {
-        const mode = toggleM(store.get().mode);
-        store.set({ mode, tab: tabAfterMode(mode, store.get().tab) });
+      case 'M':
+        pressMode(store, 'M');
         break;
-      }
       case 'c':
       case 'C':
-      case 'p':
-      case 'P': {
-        const mode = toggleMode(store.get().mode, e.key.toLowerCase() === 'c' ? 'color' : 'pw');
-        store.set({ mode, tab: tabAfterMode(mode, store.get().tab) });
+        pressMode(store, 'color');
         break;
-      }
+      case 'p':
+      case 'P':
+        pressMode(store, 'pw');
+        break;
       case ' ':
         store.set({ frozen: !store.get().frozen });
         e.preventDefault();

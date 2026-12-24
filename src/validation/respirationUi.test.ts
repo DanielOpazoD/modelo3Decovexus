@@ -90,6 +90,8 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
       expect(pattern()).toBe(value);
       // el botón «Apnea» de la barra es la del final de la espiración, no la pausa inspiratoria
       expect(session.sim.apnea).toBe(value === 'apnea-expiratory');
+      // y solo se la pide a quien respira: la inspiratoria elegida aquí se respeta (decisión 544)
+      expect(session.sim.breathing).toBe(value === 'quiet' || value === 'deep');
       for (const other of Object.values(labels)) expect(control(other).getAttribute('aria-pressed')).toBe(String(other === label));
     }
   });

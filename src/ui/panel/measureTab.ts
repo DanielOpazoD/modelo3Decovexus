@@ -74,6 +74,8 @@ const PW_LINKS = { hepatic: 'Ver toma suprahepática', portal: 'Ver toma de la p
 
 const OLD_SERIES = 'Imagen de la serie anterior: reanuda y adquiere una imagen nueva antes de medir.';
 /** Aviso del calibrador que volvió a empezar: da por primero el punto pendiente, así que se retira cuando se suelta. */
+const NO_BEAT =
+  'Adquiere señal nueva: aún no hay un latido completo. Espera 4 latidos con la puerta quieta; si está congelada, reanuda el PW.';
 const CALIPER_RESTARTED = 'La imagen cambió entre los dos puntos: este pasa a ser el primero. Marca las dos paredes en el mismo cuadro.';
 
 function acquisitionStamp(sim: Simulator, image = false): AcquisitionStamp {
@@ -539,7 +541,7 @@ export class MeasureTab {
 
   pwQuality(quality: MeasurementQuality): string {
     if (this.#blind && !this.#ctx.store.get().debug && unconfirmedVessel(quality))
-      return 'La muestra no es adecuada. En apnea, recoloca la puerta y repite.';
+      return 'La muestra no es adecuada. En apnea, recoloca la puerta.';
     return this.#observations?.qualityText(quality) ?? 'No se pudo verificar la calidad de la toma.';
   }
 
@@ -547,11 +549,7 @@ export class MeasureTab {
     if (!this.#observations) return this.#loadFailed ? 'Medición no disponible. Recarga la aplicación.' : 'Preparando medición…';
     const sim = this.#ctx.sim();
     const source = sim.pwChain.readCapture(after);
-    if (source.kind === 'waiting') {
-      return source.reason === 'samples'
-        ? 'Adquiere señal nueva antes de capturar. Si está congelada, reanuda el PW.'
-        : 'Estabilizando señal nueva. Espera antes de capturar.';
-    }
+    if (source.kind === 'waiting') return NO_BEAT;
     const display = { angleCorrectionRad: sim.pw.angleCorrection, invert: sim.pw.invert };
     const acquired = end < sim.physiology.clock.t ? { ...source, columns: source.columns.filter(({ t }) => t <= end) } : source;
     this.#spectrumCache ??= { smooth: new WeakMap(), noise: new WeakMap() };
@@ -565,8 +563,7 @@ export class MeasureTab {
       this.#spectrumCache,
     );
     // sin un latido completo de señal nueva no hay captura: como la espera, conserva la medición guardada (decisión 292)
-    if (!observation)
-      return 'Adquiere señal nueva: aún no hay un latido completo. Espera 4 latidos con la puerta quieta; si está congelada, reanuda el PW.';
+    if (!observation) return NO_BEAT;
     return { observation, source, display };
   }
 

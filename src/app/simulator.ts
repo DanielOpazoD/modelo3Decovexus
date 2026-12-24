@@ -279,6 +279,11 @@ export class Simulator {
     return this.patient.respiratoryPattern === 'apnea-expiratory';
   }
 
+  /** Respira, tranquilo o profundo: ninguna de las dos apneas. */
+  get breathing(): boolean {
+    return !this.patient.respiratoryPattern.startsWith('apnea');
+  }
+
   /** Cambia el régimen de adquisición, conservando paciente, dinámica y reloj. */
   beginAcquisitionEpoch(): void {
     this.acquisitionEpoch++;

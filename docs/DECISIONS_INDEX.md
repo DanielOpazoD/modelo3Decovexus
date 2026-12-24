@@ -547,3 +547,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [541](DECISIONS.md#L13590) | Sobre la imagen, solo lo que se mira | vigente |
 | [542](DECISIONS.md#L13599) | Ventanas encuadradas como en una exploración real | vigente |
 | [543](DECISIONS.md#L13608) | La costilla enseña su cortical también desde el músculo | vigente |
+| [544](DECISIONS.md#L13615) | «Medir» un vaso pide la apnea | vigente |

@@ -2,7 +2,7 @@ import type { InstalledPerson, PersonSurfaces } from './anatomy/person';
 import { shownCaseLabel, teacherToggleAllowed } from './app/blindMode';
 import { registerDevtools } from './app/devtools';
 import { buildDiagnostics, buildLabel, diagnosticsFileName, gpuInfo } from './app/diagnostics';
-import { modeHasColor, modeHasPw, toggleM, toggleMode } from './app/equipment';
+import { modeHasColor, modeHasPw } from './app/equipment';
 import { compareTissueGrids } from './app/equivalenceCheck';
 import { ErrorBudget } from './app/errorBudget';
 import { errorLog, errorMessage } from './app/errorLog';
@@ -34,7 +34,7 @@ import { SpectrogramView, drawEcg, drawOverlay } from './ui/displays';
 import { bindKeyboardShortcuts } from './ui/keyboardShortcuts';
 import { MModeView } from './ui/mModeView';
 import type { Navigator3D } from './ui/navigator3d';
-import { ControlPanel, tabAfterMode } from './ui/panel';
+import { ControlPanel, pressMode, tabAfterMode } from './ui/panel';
 import { buildImageKnobs } from './ui/panel/imageControls';
 import type { SavedPw } from './ui/panel/measureTab';
 import { SpectralConsole } from './ui/panel/spectralConsole';
@@ -484,25 +484,15 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       if (wasPw && on.pw && pw !== oldPw) changed.push(`PW ±${pw} cm/s`);
       showDopplerChange(changed.length ? `Ajuste automático · ${changed.join(' · ')}` : '');
     }
-    // 2D apaga todo; Color y PW alternan su función y conservan la otra (tríplex, decisión 66); M, el modo M (80)
-    modeButtons.B.addEventListener('click', () => store.set({ mode: 'B', tab: tabAfterMode('B', store.get().tab) }));
-    modeButtons.M.addEventListener('click', () => {
-      const mode = toggleM(store.get().mode);
-      store.set({ mode, tab: tabAfterMode(mode, store.get().tab) });
-    });
-    for (const key of ['color', 'pw'] as const) {
-      modeButtons[key].addEventListener('click', () => {
-        const mode = toggleMode(store.get().mode, key);
-        store.set({ mode, tab: tabAfterMode(mode, store.get().tab) });
-      });
-    }
+    for (const key of ['B', 'M', 'color', 'pw'] as const) modeButtons[key].addEventListener('click', () => pressMode(store, key));
     // Un solo botón para medir lo del paso: mide y guarda el espectro con PW, arma el calibrador de la cava (sobre la
     // imagen o sobre la franja M) y, en los demás pasos, abre antes el PW. Tras un clic del ratón suelta el foco: Espacio
     // sigue congelando.
     const measureBtn = $<HTMLButtonElement>('measure');
+    const holdBreath = () => panel.setRespiration('apnea-expiratory');
     measureBtn.addEventListener('click', (e) => {
       if (measureBtn.ariaDisabled === 'true') return;
-      const { mode, tab } = store.get();
+      const { mode } = store.get();
       if (e.detail) measureBtn.blur();
       if (modeHasPw(mode)) {
         spectralConsole.measure();
@@ -510,8 +500,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       }
       if (exam.step === 'ivc') panel.measurements.arm(mode === 'M' ? 'mmode' : 'caliper', measureBtn, !e.detail);
       else {
-        const next = toggleMode(mode, 'pw');
-        store.set({ mode: next, tab: tabAfterMode(next, tab), frozen: false });
+        // En apnea desde ya: la puerta se pone sobre una vena quieta (decisión 544).
+        if (sim().breathing) holdBreath();
+        pressMode(store, 'pw', { frozen: false });
       }
     });
     const settings = $('settings');
@@ -520,7 +511,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const freezeBtn = $<HTMLButtonElement>('freeze');
     freezeBtn.addEventListener('click', () => store.set({ frozen: !store.get().frozen }));
     const apneaBtn = $<HTMLButtonElement>('apnea');
-    apneaBtn.addEventListener('click', () => panel.setRespiration(sim().apnea ? 'quiet' : 'apnea-expiratory'));
+    apneaBtn.addEventListener('click', () => (sim().apnea ? panel.setRespiration('quiet') : holdBreath()));
     panel.track({ sync: () => setPressed(apneaBtn, sim().apnea) });
     const audioBtn = $<HTMLButtonElement>('audio-toggle');
     audioBtn.addEventListener('click', () => void toggleAudio());
@@ -647,6 +638,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       dispatch,
       () => (cineSlider.value !== cineSlider.max ? cine.cursorT() : null) ?? sim().physiology.clock.t,
       () => drawTraces(sim()),
+      holdBreath,
       async () => {
         const { SpectralEditor } = await import('./ui/panel/spectralEditor');
         return new SpectralEditor(
@@ -964,7 +956,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         }
         panel.renderDebug();
         panel.sync(); // la pose y el acoplamiento cambian con el ratón; el equipo avisa por su cuenta
-        if (s.pw.enabled) spectralConsole.sync();
+        // Una toma pendiente espera a que se vuelva a ver la imagen que congela.
+        if (s.pw.enabled) spectralConsole.tick(!comparisonOpen && !gpu.lost);
         markPlane.disabled = !s.renderer.displayedAnatomy;
         exam.sync();
       }

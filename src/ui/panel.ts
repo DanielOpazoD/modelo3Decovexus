@@ -6,7 +6,7 @@ import type { RespiratoryPattern } from '../physiology/patientState';
 import { controlId, element, note, type Syncable } from './controls';
 import { bindCollapsible } from './disclosure';
 import { buildAcquireTab } from './panel/acquireTab';
-import { modeHasColor, modeHasPw, type EquipmentCommand } from '../app/equipment';
+import { modeHasColor, modeHasPw, toggleM, toggleMode, type EquipmentCommand } from '../app/equipment';
 import type { PanelContext, SectionOptions } from './panel/context';
 import { buildDopplerTab, type DopplerPanels } from './panel/dopplerTab';
 import { MeasureTab } from './panel/measureTab';
@@ -30,6 +30,16 @@ const TAB_ORDER: PanelTab[] = ['adquirir', 'doppler', 'medir', 'docente'];
  */
 export function tabAfterMode(mode: ImagingMode, tab: PanelTab): PanelTab {
   return modeHasColor(mode) || modeHasPw(mode) ? 'doppler' : tab === 'doppler' ? 'adquirir' : tab;
+}
+
+/**
+ * Los cuatro modos, con su botón o su tecla: 2D apaga todo; Color y PW alternan su función y conservan la otra (tríplex, decisión 66);
+ * M, el modo M (80).
+ */
+export function pressMode(store: Store, key: 'B' | 'M' | 'color' | 'pw', patch?: Partial<AppState>): void {
+  const st = store.get();
+  const mode = key === 'B' ? 'B' : key === 'M' ? toggleM(st.mode) : toggleMode(st.mode, key);
+  store.set({ mode, tab: tabAfterMode(mode, st.tab), ...patch });
 }
 
 /**
