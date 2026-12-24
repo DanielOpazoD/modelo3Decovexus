@@ -19,9 +19,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
         if (id === 'renal') await page.locator('#mode-b').click();
         await windowAcquired(page, id);
         if (id === 'intercostal' || id === 'subcostal') {
-          expect(await page.evaluate((id) => window.__vexusTest!.placeGate([id === 'intercostal' ? 'hvRight' : 'hvMiddle']), id)).toBe(
-            true,
-          );
+          expect(await page.evaluate((id) => window.__vexusTest!.placeGate([id === 'intercostal' ? 'hvRight' : 'hvLeft']), id)).toBe(true);
         }
         await page.locator('#freeze').click();
         const state = await page.evaluate(() => {

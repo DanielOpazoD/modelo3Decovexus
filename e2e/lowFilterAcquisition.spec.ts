@@ -9,7 +9,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     budget(180_000);
     const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
-    for (const id of ['renal', 'portal'] as const) {
+    for (const id of ['renal', 'portalSubcostal'] as const) {
       await page.evaluate((id) => {
         const h = window.__vexusTest!;
         h.sim().frozen = false;
@@ -103,9 +103,14 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
         expect(r.nonfinite).toBe(0);
         expect(r.nt).toBeGreaterThan(100);
         // Con la respiración, en la ventana renal puede no haber ninguna celda de Color entera en sangre (decisión 309); sí la hay parcial
-        if (id === 'portal') expect(r.nb).toBeGreaterThan(0);
+        if (id === 'portalSubcostal') expect(r.nb).toBeGreaterThan(0);
         expect(r.partial).toBeGreaterThan(0);
         if (r.cutoff === 20) expect(r.partialPower).toBeGreaterThan(0);
+        // Con el corte de fábrica, el hígado que respira queda bajo el umbral que se pinta y la sangre, por encima (decisión 550).
+        if (id === 'portalSubcostal' && r.cutoff === 50) {
+          expect(r.tissuePower).toBeLessThan(0.0035);
+          expect(r.bloodPower).toBeGreaterThan(0.0035);
+        }
       }
       await info.attach(`${id}-paired-filter.json`, {
         body: JSON.stringify(observations.map(({ image: _image, ...r }) => r)),
@@ -116,8 +121,9 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       const still = observations.find((r) => r.phase === 1 && r.cutoff === 20)!;
       expect(Math.abs(still.velocity)).toBeLessThan(0.1);
       const moving = observations.filter((r) => r.cutoff === 20 && Math.abs(r.velocity) > 1 && r.tissuePower > still.tissuePower);
-      // Desde la ventana renal de la decisión 309 el riñón se mueve casi perpendicular al haz: apenas hay destello de tejido que comparar
-      if (id === 'portal') expect(moving.length).toBeGreaterThan(0);
+      // El destello se compara donde el tejido se mueve a lo largo del haz, la porta subcostal. En la renal (309) y en la porta intercostal se
+      // mueve casi de través, y el filtro que sigue al tejido (550) no deja nada que comparar ni con el corte más bajo.
+      if (id === 'portalSubcostal') expect(moving.length).toBeGreaterThan(0);
       for (const low of moving) {
         const high = observations.find((r) => r.phase === low.phase && r.cutoff === 200)!;
         expect(high.tissuePower - still.tissuePower).toBeLessThan((low.tissuePower - still.tissuePower) / 2);

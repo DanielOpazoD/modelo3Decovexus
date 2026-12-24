@@ -24,7 +24,7 @@ import { NORMAL_ADULT } from '../cases';
 import { add, dot, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
-import { CONVEX_C35, probeFrame, type ProbePose } from '../probe/probe';
+import { CONVEX_C35, pointOnLine, probeFrame, type ProbePose } from '../probe/probe';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
 
 let person: ReturnType<typeof loadS0028>;
@@ -195,16 +195,30 @@ it('la intercostal muestra la suprahepática derecha entrando en la cava: una so
   expect(lumen(old, /^(hvRight|ivc)/).areaMm2).toBeLessThan(lumen(old, /^ivc/).areaMm2 + 0.5 * lumen(old, /^hvRight/).areaMm2);
 });
 
-it('la subcostal deja seguir la suprahepática media y su tronco común hasta la cava en apnea espiratoria', () => {
+it('la subcostal enseña la suprahepática izquierda hasta la cava en toda la respiración, no solo en espiración (decisión 547)', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  const period = 60 / patient.respiratoryRateMin;
+  const roi = { theta: [-0.5, 0.5] as [number, number], r: [30, 150] as [number, number] };
+  const lumen = (pose: ProbePose, vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 2, vessels);
   const pose = poseOf('subcostal', 's0028');
-  const roi = { theta: [-0.5, 0.5] as [number, number], r: [38, 176] as [number, number] };
-  const lumen = (vessels: RegExp) => portalDarkLumen(person.anatomy, person.sample, pose, roi, 1.5, vessels);
-  const cava = lumen(/^ivc/);
-  const middle = lumen(/^(hvMiddle|hvCommonTrunk)$/);
-  const joined = lumen(/^(hvMiddle$|hvCommonTrunk$|ivc)/);
-
-  expect(joined.lengthMm).toBeGreaterThan(40);
-  expect(joined.areaMm2).toBeGreaterThan(cava.areaMm2 + 0.75 * middle.areaMm2);
+  const oblique: ProbePose = { phi: 2.18829, z: -80.6185, lift: 0, yaw: 1.28966, rock: 0.35968, tilt: -0.3463 };
+  let lost = 0;
+  // Cinco fases del segundo ciclo, con el diafragma entre 0 y 10 mm.
+  for (const phase of [0, 0.2, 0.4, 0.6, 0.8]) {
+    while (engine.clock.t < period * (1 + phase)) engine.step();
+    const vein = lumen(pose, /^(hvLeft|hvCommonTrunk)$/),
+      cava = lumen(pose, /^ivc/),
+      // En la confluencia el dueño de la sangre puede ser la media, que llega al mismo tronco.
+      joined = lumen(pose, /^(hv|ivc)/),
+      tag = `fase ${phase}, diafragma a ${engine.sample.resp.diaphragmCaudalMm.toFixed(1)} mm`;
+    // Medido el 24-12-2026: de 38 a 43 mm.
+    expect(vein.lengthMm, tag).toBeGreaterThan(35);
+    expect(joined.areaMm2, tag).toBeGreaterThan(cava.areaMm2 + 0.75 * vein.areaMm2);
+    // Control: la oblicua de la decisión 469 no enseña ninguna suprahepática fuera de la espiración.
+    if (lumen(oblique, /^hv/).lengthMm < 10) lost++;
+  }
+  expect(lost).toBeGreaterThanOrEqual(3);
 });
 
 it('la intercostal conserva la unión de la suprahepática derecha con la cava en inspiración tranquila', () => {
@@ -275,6 +289,50 @@ it('la subxifoidea enseña la cava entrando en la aurícula derecha, en el centr
   // Control: la pose anterior (decisión 351) dejaba la entrada a 30° de un sector de ±34° y la aurícula fuera.
   const before = { phi: 1.65, z: -65, lift: 0, yaw: -0.037, rock: 0.063, tilt: -0.115 };
   expect(s0028AtriumWindow(person.anatomy, person.sample, before).longestRun).toBe(0);
+});
+
+it('el eje largo de la cava la corta por su centro y enseña la suprahepática que marca dónde medirla (decisión 548)', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  const period = 60 / patient.respiratoryRateMin;
+  const roi = { theta: [-0.5, 0.5] as [number, number], r: [30, 150] as [number, number] };
+  /** Distancia media (mm) del plano al centro de la cava, entre la unión con las suprahepáticas y el borde caudal del hígado. */
+  const offCentre = (pose: ProbePose) => {
+    const contact = probeContact(pose, CONVEX_C35, person.scene.torso);
+    person.anatomy.setProbeCompression(contact);
+    const isCava = (p: Vec3) => {
+      const c = person.anatomy.classifyWorld(p, engine.sample);
+      return c.tissue === Tissue.Blood && !!c.vessel?.startsWith('ivc');
+    };
+    const means = [0, -0.1, -0.2].map((theta) => {
+      let sum = 0,
+        n = 0;
+      for (let r = 70; r < 135; r += 2)
+        for (let e = -16; e <= 16; e++)
+          if (isCava(pointOnLine(contact.frame, CONVEX_C35, theta, r).map((x, i) => x + e * contact.frame.elevation[i]) as Vec3)) {
+            sum += e;
+            n++;
+          }
+      return Math.abs(sum / n);
+    });
+    return Math.max(...means);
+  };
+  const lumen = (pose: ProbePose, vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 2, vessels);
+  const pose = poseOf('subxiphoid', 's0028');
+  for (const phase of [0, 0.5]) {
+    while (engine.clock.t < period * (1 + phase)) engine.step();
+    const vein = lumen(pose, /^hv(Left|Middle|CommonTrunk)$/),
+      cava = lumen(pose, /^ivc/),
+      joined = lumen(pose, /^(hv|ivc)/),
+      tag = `fase ${phase}, diafragma a ${engine.sample.resp.diaphragmCaudalMm.toFixed(1)} mm`;
+    expect(offCentre(pose), tag).toBeLessThan(2.5);
+    expect(vein.lengthMm, tag).toBeGreaterThan(26);
+    expect(joined.areaMm2, tag).toBeGreaterThan(cava.areaMm2 + 0.75 * vein.areaMm2);
+  }
+  // Controles: la pose anterior no enseñaba la vena, y la primera de la suprahepática (547) cortaba la cava a 6 mm de su centro.
+  expect(lumen({ phi: 1.48239, z: -53.3991, lift: 0, yaw: -0.05599, rock: 0.45221, tilt: -0.16346 }, /^hvLeft$/).lengthMm).toBeLessThan(12);
+  expect(offCentre({ phi: 1.6477, z: -69.4756, lift: 0, yaw: 0.0048, rock: 0.3078, tilt: -0.0391 })).toBeGreaterThan(4);
+  expect(offCentre(poseOf('subcostal', 's0028'))).toBeLessThan(3.5);
 });
 
 it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiración tranquila', () => {
@@ -357,11 +415,10 @@ it('las indicaciones de las tarjetas de s0028 describen sus propias poses, no la
   expect(Math.abs(frame('intercostal').elevation[1])).toBeGreaterThan(0.9);
   expect(frame('intercostal').lateral[2]).toBeGreaterThan(0.9);
   expect(sp('intercostal').hint).toMatch(/marcador craneal/);
-  // Subcostal (decisión 349): oblicua, con la normal del plano hacia la cabeza y el marcador hacia la izquierda del paciente; la
-  // heredada describía la variante sagital de la otra persona, con el marcador craneal.
-  expect(frame('subcostal').elevation[2]).toBeGreaterThan(0.7);
-  expect(frame('subcostal').lateral[0]).toBeGreaterThan(0.5);
-  expect(sp('subcostal').hint).toMatch(/Marcador hacia la izquierda del paciente/);
+  // Subcostal (decisión 547): sagital, con la normal del plano de lado a lado y el marcador craneal.
+  expect(Math.abs(frame('subcostal').elevation[0])).toBeGreaterThan(0.95);
+  expect(frame('subcostal').lateral[2]).toBeGreaterThan(0.9);
+  expect(sp('subcostal').hint).toMatch(/marcador craneal/);
 });
 
 it('cada tarjeta con Doppler enmarca en su caja de color el sitio de la puerta sobre su vaso', () => {
@@ -370,7 +427,7 @@ it('cada tarjeta con Doppler enmarca en su caja de color el sitio de la puerta s
   // subcostal (69), intrahepática en la rama derecha (77, a 42°), subcostal portal (96) y renal (86), todas dentro.
   for (const [id, vessels] of [
     ['intercostal', ['hvRight']],
-    ['subcostal', ['hvMiddle', 'hvRight']],
+    ['subcostal', ['hvLeft']],
     ['portal', ['pvRight']],
     ['portalSubcostal', ['pvTrunk']],
     ['renal', ['interlobarVein1', 'interlobarVein2', 'interlobarVein3']],

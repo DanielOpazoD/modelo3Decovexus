@@ -129,7 +129,7 @@ Renal (274, 276, 281, 284, 527). En s0028, Color ±20 cm/s (filtro 50 Hz) y PW �
 
 Cava superior (172): ley regional D=28·sigmoid((P_unión−P_pleural−4)/6) mm, residual 3 mm y área de pared con τ=0,2 s. ESTIMADA para el adulto sintético; requiere validación independiente de diámetros/velocidades y registro de la transición por el hiato. El volumen abdominal y las ondas de la red permanecen iguales.
 
-- Decisiones 173 y 234: Color aplica la respuesta estacionaria de potencia de los dos biquads digitales PW, con frecuencia plegada y corte limitado al 45 % de la PRF. Conserva −6,02 dB en el corte y ganancia unidad en Nyquist. El corte cero es identidad. Esta coincidencia interna no equivale a filtrar un ensemble IQ temporal real ni a calibrar un filtro comercial; su orden/corte siguen siendo estimados.
+- Decisiones 173 y 234: Color aplica la respuesta estacionaria de potencia de los dos biquads digitales PW, con frecuencia plegada y corte limitado al 45 % de la PRF. Conserva −6,02 dB en el corte y ganancia unidad en Nyquist. El corte cero es identidad. El corte se centra a mitad de camino de la velocidad media del tejido en la celda (550), con movimiento uniforme durante el paquete. Esta coincidencia interna no equivale a filtrar un ensemble IQ temporal real ni a calibrar un filtro comercial; su orden/corte siguen siendo estimados.
 
 ## Abdomen de referencia (decisión 178)
 

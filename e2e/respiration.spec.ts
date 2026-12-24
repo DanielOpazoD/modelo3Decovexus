@@ -206,7 +206,7 @@ test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado
   await activate(page.locator('#measure'));
   await expect(page.locator('#pw-placement')).toHaveText('Pulsa sobre la vena');
   await breathHeld(page);
-  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvMiddle']))).toBe(true);
+  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvLeft']))).toBe(true);
   await withinSimSeconds(page, 8, 'cuatro latidos en apnea', async () => {
     const said = await page.locator('#pw-placement').innerText();
     return said === '4 de 4 latidos utilizables' || said;
@@ -233,7 +233,7 @@ test('con el PW abierto y el paciente respirando, un solo «Medir» pide la apne
   await activate(page.locator('#measure'));
   await breathHeld(page);
   // Lo que estaba bajo la puerta se movió al soltar el aire: recolocarla no cancela lo pedido.
-  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvMiddle']))).toBe(true);
+  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvLeft']))).toBe(true);
   await expect(freeze).toHaveAttribute('aria-pressed', 'false');
   await withinSimSeconds(page, 10, 'toma guardada sin volver a pulsar', async () => {
     if ((await freeze.getAttribute('aria-pressed')) === 'true') return true;

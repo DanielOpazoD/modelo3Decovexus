@@ -47,6 +47,8 @@ function radiusAt(nodes: readonly TubeNode[], at: number): { i: number; r: numbe
     t = s[i + 1] > s[i] ? Math.min(1, Math.max(0, (at - s[i]) / (s[i + 1] - s[i]))) : 0;
   return { i, r: nodes[i].r + (nodes[i + 1].r - nodes[i].r) * t };
 }
+/** El vaso que da nombre al id, no sus ramas procedurales, que lo comparten. */
+const trunkOf = (vessels: readonly VesselDef[], id: string) => vessels.find((v) => v.id === id && v.flowFactor === undefined);
 /** Nodo de tubo de una fila [x, y, z, r] de las tablas. */
 const tubeNode = ([x, y, z, r]: readonly number[]): TubeNode => ({ p: [x, y, z], r });
 
@@ -105,6 +107,7 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
   reroute(vessels);
   accompany(vessels, 'splenicArtery', 'portalSplenic');
   addOwnBranches(vessels);
+  bendBeforeConfluence(vessels);
   for (const v of vessels)
     setNodes(
       v,
@@ -143,8 +146,8 @@ const IVC_PROFILE_TRANSITION_MM = 8;
  * tras el alisado y la interpolación `smoothRadius` une la transición en CPU y GPU.
  */
 function shapeIvcBetweenMeasurementSites(vessels: VesselDef[]): void {
-  const supra = vessels.find((v) => v.id === 'ivcSupra' && v.flowFactor === undefined);
-  const ivc = vessels.find((v) => v.id === 'ivcInfra' && v.flowFactor === undefined);
+  const supra = trunkOf(vessels, 'ivcSupra');
+  const ivc = trunkOf(vessels, 'ivcInfra');
   if (!supra || !ivc) return;
   const reference = supra.refRadius;
   const inlet = supra.tube.nodes[0];
@@ -215,7 +218,7 @@ function continuePortalBranches(vessels: VesselDef[]): void {
       // segundo nodo medido, que es el que hacía la esquina.
       const old = child.tube.nodes,
         target = old[2].p,
-        span = Math.hypot(...add(target, start.p, -1)),
+        span = distance(target, start.p),
         arrive = add(old[3].p, old[1].p, -1),
         arriveNorm = Math.hypot(...arrive),
         hermite = (h: number): Vec3 => {
@@ -238,15 +241,18 @@ function continuePortalBranches(vessels: VesselDef[]): void {
 const VEIN_WINDOWS: readonly [string, Vec3, number][] = [
   ['hvMiddle', [-0.4783, 0.2288, 0.8479], -9.46],
   ['hvRight', [0.3044, -0.9523, 0.0198], -1.76],
+  ['hvLeft', [0.9992, 0.0403, 0.0037], -6.2],
 ];
 /**
- * Las suprahepáticas media y derecha siguen en el plano de su ventana hasta la periferia (decisión 530). En el TAC se desvían de él
+ * Las suprahepáticas siguen en el plano de su ventana hasta la periferia (decisiones 530 y 547). En el TAC se desvían de él
  * (la media, hasta 10 mm; la derecha, hasta 25 en su punta, que apenas se mueve): la imagen las cortaba con todo su calibre, en una
  * punta roma, y no llegaba a verse su división. No se mueven lo que está a más de 30 mm del plano ni la confluencia de la media y la
- * izquierda; la rama posterior de la derecha solo cambia en su unión, porque tendida entera atravesaría la rama portal posterior.
+ * izquierda; la rama posterior de la derecha solo cambia en su unión, porque tendida entera atravesaría la rama portal posterior. La
+ * tributaria de la izquierda no cambia: corre fuera del plano y tendida cruzaría la rama portal lateral.
  * [EXTRAPOLACIÓN PROPIA]
  */
 export function layVein(id: string, n: TubeNode): TubeNode {
+  if (id === 'hvLeftTributary') return n;
   const confluence = tubeNode(S0028_TRUNKS.hvCommonTrunk[1][0]).p;
   for (const [family, normal, offset] of VEIN_WINDOWS)
     if (id.startsWith(family)) {
@@ -256,6 +262,23 @@ export function layVein(id: string, n: TubeNode): TubeNode {
       return { ...n, p: add(n.p, normal, -0.85 * away * laid * kept) };
     }
   return n;
+}
+
+/**
+ * La izquierda llega a la confluencia en línea recta desde 28 mm antes. Un nodo a 13 mm deja que `layVein` la tienda hasta ahí: sin él,
+ * salía de su plano en ese tramo y la desembocadura se veía estrangulada (decisión 547). Entra en el tronco común 7 mm después que la
+ * media: así la cortan a la vez su ventana y la del eje largo de la cava, que pasa por el centro de esta (548). Su tributaria la sigue
+ * en la unión.
+ */
+function bendBeforeConfluence(vessels: VesselDef[]): void {
+  const [left, trunk, tributary] = ['hvLeft', 'hvCommonTrunk', 'hvLeftTributary'].map((id) => trunkOf(vessels, id)!.tube.nodes),
+    p = lerp(trunk[0].p, trunk[1].p, 7 / distance(trunk[0].p, trunk[1].p)),
+    b = left.pop()!,
+    a = left.at(-1)!,
+    t = 1 - 13 / distance(a.p, p),
+    end = tributary.at(-1)!;
+  left.push({ p: lerp(a.p, p, t), r: a.r + (b.r - a.r) * t }, { ...b, p });
+  end.p = closest(left, end.p).point;
 }
 
 /** Calibre mínimo (radio, mm) con que una suprahepática principal llega a la cava, y tramo final en que se abre hasta él. */
@@ -312,7 +335,7 @@ const BRANCH_TIP_MM = 0.6;
  */
 function addOwnBranches(vessels: VesselDef[]): void {
   const add = (mother: string, nodes: readonly (readonly number[])[], tip: number) => {
-    const parent = vessels.find((v) => v.id === mother && v.flowFactor === undefined);
+    const parent = trunkOf(vessels, mother);
     if (!parent) return;
     vessels.push({
       id: parent.id,

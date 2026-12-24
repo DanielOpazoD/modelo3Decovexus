@@ -13,6 +13,14 @@ export const s0028Vessels: MutantManifest = {
       tests: ['src/validation/s0028Vessels.test.ts'],
     },
     {
+      name: 'suprahepatica-izquierda-fuera-de-su-ventana',
+      origin: 'decisión 547',
+      breaks: 'La suprahepática izquierda llega a la cava en línea recta, sale del plano de la subcostal y su boca se ve estrangulada.',
+      from: '  bendBeforeConfluence(vessels);\n  for',
+      to: '  for',
+      tests: ['src/validation/s0028Windows.test.ts'],
+    },
+    {
       name: 'triada-con-la-arteria-cruzando',
       origin: 'decisión 412',
       breaks: 'La hepática propia cruza por detrás del colédoco y la subcostal portal pierde el tramo común en eje largo.',

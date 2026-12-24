@@ -13640,3 +13640,43 @@ diferencia y quedaba un guion por línea: el lado de las cámaras, la pleura y e
 cambia. Se aplica a la pleura de las dos personas y a las caras del corazón de s0028, que además se dibujan por sus dos lados.
 **Consecuencias.** Las caras de frente al haz quedan igual. Las demás paredes (vasos, riñón, cápsula) siguen con el pulso de siempre.
 **Verificación.** `interfaceEcho.test`, el mutante `paredes-empinadas-a-rayas` y láminas de las doce ventanas antes y después.
+
+## 547. La suprahepática subcostal se ve en toda la respiración
+
+**Contexto.** La oblicua de la 469 cortaba la suprahepática media: al inspirar, el hígado baja y la vena desaparecía en seis de cada diez fases.
+**Decisión.** La subcostal es ahora sagital bajo el xifoides y sigue la suprahepática izquierda, que corre en el mismo plano en que se mueve el hígado.
+La vena se tiende en ese plano como las otras dos (530), menos su tributaria. La cara del pulmón que no hace espejo es una línea lisa con el brillo del
+diafragma, no la cara a tramos del gas intestinal, y se apaga donde el haz la roza.
+**Consecuencias.** De 42 a 46 mm de vena y su unión con la cava en las cinco fases medidas; antes, ninguna en tres. Sustituye a la 469. En la esplenorrenal
+el diafragma llega a la pared posterior y, entre costillas, el pulmón tiene línea pleural.
+**Verificación.** `s0028Windows`, `s0028ExamChain`, `vesselOverlap` y `s0028WallGpu`; tres mutantes; láminas en 2D, Color y PW, en el sano y en congestión grave.
+
+## 548. El eje largo de la cava enseña dónde se mide
+
+**Contexto.** La cava se mide 1–2 cm antes de la desembocadura de las suprahepáticas, y su ventana (471) solo dejaba un punto negro de esa vena. La
+subcostal de la 547, en cambio, cortaba la cava a 6 mm de su centro: 12 mm de los 15 que mide.
+**Decisión.** Un mismo tendido sirve a las dos ventanas: la suprahepática izquierda va 2 mm más a la derecha y entra en el tronco común 7 mm más
+allá, con su tributaria. Las dos poses se reajustan a él. Las etiquetas de la escala del espectro dejan 22 px a los extremos.
+**Consecuencias.** En la cava, de 30 a 35 mm de vena en toda la respiración (antes, 6) y la aurícula igual de visible; en la subcostal, de 52 a 57 mm,
+con la cava a menos de 3 mm de su centro. Las dos vistas se parecen más, como en un examen real. Sustituye la pose de la 471.
+**Verificación.** `s0028Windows` (centro, longitud y unión en dos fases), `s0028Vessels`, `vesselOverlap`; el mutante `cava-cortada-fuera-de-su-centro`; láminas.
+
+## 549. Cada cara refleja con su propia normal
+
+**Contexto.** Al rozar el costado de una vértebra salía una mancha blanca maciza en lugar de una línea. En la grasa perirrenal, la GPU daba al hueso y al
+peritoneo la normal del riñón; la CPU, la suya. La e2e de normales solo miraba el percentil 5 y no veía ese puñado de puntos.
+**Decisión.** En s0028 el hueso se resuelve antes que las ramas por tejido, y la normal del riñón queda solo para las caras del riñón.
+**Consecuencias.** El hueso rozado es un arco fino con su sombra. La peor coincidencia CPU–GPU de las caras medidas sube de 0,07 a 1,000. Las demás ventanas
+no cambian a la vista. La otra persona conserva su fuente.
+**Verificación.** `s0028WallGpu`, `personShaders`, la e2e `atlasWallNormals` (ahora exige el mínimo en los dos pacientes) y el mutante `hueso-con-la-normal-del-rinon`.
+
+## 550. El filtro de Color sigue al tejido que respira
+
+**Contexto.** En las subcostales, media respiración llenaba el hígado de moteado rojo y azul que tapaba la vena: en congestión grave, hasta el 90 % del tejido
+de la caja. El filtro de pared se centraba en cero, aunque el eco del tejido, 41 dB sobre el de la sangre, venía desplazado.
+**Decisión.** Como en los equipos con filtro adaptado al movimiento ([Bjaerum 2002](https://doi.org/10.1109/tuffc.2002.1009328)): la señal se desplaza según la
+velocidad media del tejido en la celda, se filtra y recupera su fase. Se centra a mitad de camino [ESTIMADO], para que un gesto brusco de la sonda siga dando destello.
+**Consecuencias.** Tejido pintado, media del ciclo en congestión grave: subcostal, del 28 al 4 %; porta subcostal, del 33 al 0,4 %. La sangre visible cambia menos de
+2 puntos. Vale para las dos personas; el PW no cambia.
+**Verificación.** `colorWallFilter`; la e2e `lowFilterAcquisition`, que ahora compara cortes en la porta subcostal, donde el tejido se mueve a lo largo del haz,
+y exige hígado limpio al respirar y destello al apretar; el mutante `color-sin-seguir-al-tejido`.

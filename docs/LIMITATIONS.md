@@ -525,7 +525,7 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   la porta, débil, no llega a llenar el resto (tampoco la suprahepática del sano a ±4): la captura dice «no hay flujo en
   la puerta» en vez de «suba la escala». Nunca da un valor.
 - **Con respiración profunda, el clutter del tejido tapa el flujo venoso lento cerca de la línea de base**
-  (`respiratory-clutter-masks-slow-flow`, decisión 295): en la suprahepática media desde la subcostal, en el tercio más rápido de la
+  (`respiratory-clutter-masks-slow-flow`, decisión 295; medido en la oblicua anterior a la 547): en la suprahepática media desde la subcostal, en el tercio más rápido de la
   respiración profunda, el tejido queda 57–61 dB sobre el ruido hasta 25 Hz, por encima de un filtro de pared de 25 Hz, y su falda,
   la de la ventana de Hann, sigue a 16–20 dB en 100–150 Hz y a 4–7 dB en 200–300 Hz; desde 450 Hz no se separa del ruido. Con
   respiración tranquila, a ≤ 4 dB en 100–150 Hz y a < 1 dB desde 150 Hz. Es lo que pasa en un equipo real (por eso se
@@ -776,8 +776,8 @@ cilindro espinal de la otra persona, centro (0, −60) mm y radio 17 mm. La revi
 presión). Este fallo previo a r3 queda para P4/P7; es distinto del error de compresión B1, corregido en esta PR. Vasos procedurales de la otra persona
 cruzan sólidos s0028 (P5). Desde la decisión 345 la aorta, el
 tronco portal, sus dos ramas y la esplénica son los de las máscaras de s0028, y desde la 349 también la cava infrahepática y las
-tres suprahepáticas (nombre E por posición); el pedículo portal avanza después 6,5 mm (529) y la suprahepática media y la derecha se
-acercan al plano de su ventana (530). La cava suprahepática, las venas renales, las arterias viscerales y las ramas distales
+tres suprahepáticas (nombre E por posición); el pedículo portal avanza después 6,5 mm (529) y las tres suprahepáticas se
+acercan al plano de su ventana (530 y 547). La cava suprahepática, las venas renales, las arterias viscerales y las ramas distales
 siguen siendo de la otra persona. No es validación clínica.
 
 P0 prepara herramientas; P1 r4c carga un candidato local sólo por `?abdomen=s0028`.

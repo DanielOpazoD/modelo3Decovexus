@@ -12,7 +12,7 @@ const S0028_FRAMING: Record<StartPoint['id'], Framing> = {
   epigastric: [180, 115],
   flank: [205, 120],
   intercostal: [200, 125],
-  subcostal: [190, 110],
+  subcostal: [165, 85, undefined, [-0.14, 0.34, 46, 112]],
   portal: [160, 100, 'portal', [-0.28, 0.12, 55, 115]],
   portalTrunk: [180, 130, 'portal'],
   portalSubcostal: [190, 100, 'portal'],

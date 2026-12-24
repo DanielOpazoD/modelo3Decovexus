@@ -469,7 +469,6 @@ export function s0028WindowTargets(scene: AnatomyScene): WindowTarget[] {
   const trunk = tube('pvTrunk'),
     right = tube('pvRight'),
     hv = tube('hvRight'),
-    // Confluencia: los últimos 40 mm de la derecha y de la media, que llegan a la cava por un lado y por otro.
     // El tramo interlobar de la vena media: sus tres últimos nodos (desde la decisión 402 la madre empieza en su arcuata).
     interlobar = scene.vesselById
       .get('interlobarVein2')!
@@ -481,8 +480,8 @@ export function s0028WindowTargets(scene: AnatomyScene): WindowTarget[] {
     cava = tube('ivcInfra').filter((p) => p[2] >= -90),
     atrium = S0028_RA_CENTER,
     cavaAtJunction = tube('ivcInfra').reduce((best, p) => (Math.abs(p[2] - hv.at(-1)![2]) < Math.abs(best[2] - hv.at(-1)![2]) ? p : best)),
-    rightEnd = hv.slice(-9),
-    middleEnd = tube('hvMiddle').slice(-9);
+    left = tube('hvLeft'),
+    cavaAtLeftJunction = tube('ivcInfra').reduce((best, p) => (length(sub(p, left.at(-1)!)) < length(sub(best, left.at(-1)!)) ? p : best));
   const liver = Tissue.Liver;
   return [
     {
@@ -529,15 +528,16 @@ export function s0028WindowTargets(scene: AnatomyScene): WindowTarget[] {
       through: liver,
     },
     {
+      // Decisión 547: la suprahepática izquierda, en su tramo final, y la cava a la altura de la unión. Es la única cuyo plano contiene a la
+      // vez la vena y el recorrido del hígado al respirar.
       id: 'subcostal',
-      phi: [1.5, 2.5],
-      z: [-140, -75],
-      depthMm: 180,
-      points: [...rightEnd, ...middleEnd],
-      pivot: rightEnd.at(-1)!,
-      long: sub(middleEnd[0], rightEnd[0]),
+      phi: [1.4, 1.9],
+      z: [-100, -55],
+      depthMm: 160,
+      points: [...left.slice(-10), cavaAtLeftJunction],
+      pivot: left.at(-5)!,
+      long: sub(left.at(-1)!, left.at(-10)!),
       through: liver,
-      maxAngle: 1,
     },
     {
       id: 'subxiphoid',

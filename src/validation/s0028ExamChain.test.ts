@@ -148,13 +148,13 @@ describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)',
       if (base === NORMAL_ADULT) expect(hepatic!.sPeak).toBeLessThan(43);
     });
 
-  // La otra ventana hepática del protocolo: la VSH media desde la subcostal. Con el área del TAC el sano se leía «grave» y la
+  // La otra ventana hepática del protocolo: la VSH izquierda desde la subcostal (decisión 547; hasta entonces, la media). Con el área del TAC el sano se leía «grave» y la
   // congestión grave «leve», ambos con aliasing; con la de referencia, el patrón de la verdad en los tres casos.
   for (const base of [NORMAL_ADULT, SEVERE_CONGESTION, AF_MODERATE_CONGESTION])
-    it(`${base.label}: la VSH media desde la subcostal, en apnea, da el patrón de la verdad sin plegado`, () => {
+    it(`${base.label}: la VSH izquierda desde la subcostal, en apnea, da el patrón de la verdad sin plegado`, () => {
       const session = openSession(base, 'apnea-expiratory');
       const contact = probeAt(session, 'subcostal');
-      const best = placeGate(session, contact, ['hvMiddle'], { acoustic: false, maxDepthMm: 170 })!;
+      const best = placeGate(session, contact, ['hvLeft'], { acoustic: false, maxDepthMm: 170 })!;
       expect(best).not.toBeNull();
       const prfHz = Math.min(prfFromNyquistCms(40, CONVEX_C35.f0Doppler), Math.floor((0.9 * 1_540_000) / (2 * best.r)));
       const { captures } = acquire(session, contact, best, 'hepatic', { prfHz, seconds: 8.5, gateMm: Math.min(4, 2 * best.bd) });
