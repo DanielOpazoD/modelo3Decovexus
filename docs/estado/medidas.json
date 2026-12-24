@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-24",
- "main": "bfa2951a",
+ "main": "5ece0375",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 285617
+   "actual": 285845
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -105,7 +105,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17061
+   "actual": 17062
   },
   {
    "what": "`cutMapWorker.js`",
@@ -185,7 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 33462
+   "actual": 33463
   },
   {
    "what": "`personAssets.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 21055
+   "actual": 20957
   },
   {
    "what": "`query.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47991
+   "actual": 48031
   },
   {
    "what": "`testHooks.js`",
@@ -345,7 +345,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68874
+   "actual": 68876
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097235
+   "actual": 1097409
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1177691
+   "actual": 1177865
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -659,7 +659,7 @@
   "vitestFiles": 375,
   "slowFiles": 40,
   "e2eSpecs": 95,
-  "e2eTestCalls": 172,
+  "e2eTestCalls": 174,
   "e2eShards": 12,
   "pythonContracts": 20
  }

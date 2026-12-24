@@ -12,7 +12,7 @@ const live = (page: Page) =>
 /**
  * El protocolo con el teclado (objetivo 6), sin ratón ni ganchos de posición: en vivo, las flechas sobre la imagen enfocada
  * llevan la puerta PW; en el paso de la cava, «Medir» pasa el foco a la imagen, flechas e Intro miden y el foco vuelve al botón.
- * En los demás pasos el foco no sale de «Medir» entre abrir el PW y tomar la medida.
+ * En los demás pasos el foco no sale de «Medir» entre abrir el PW, que pide la apnea, y tomar la medida.
  */
 test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la imagen enfocada', async ({ page }) => {
   budget(120_000);
@@ -80,8 +80,8 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   await expect(row).toBeFocused();
   await page.keyboard.press('Space');
   await expect(freeze).toHaveAttribute('aria-pressed', 'false');
-  // Quien mide con el teclado pide la apnea y vuelve al botón; la puerta, sobre la vena para que la toma valga (decisión 540).
-  await page.locator('#apnea').press('Enter');
+  // La apnea la pidió «Medir» al abrir el PW (decisión 544); la puerta, sobre la vena para que la toma valga (decisión 540).
+  await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
   await withinSimSeconds(page, 3, 'anatomía adquirida en apnea', () =>
     page.evaluate(() => {
       const resp = window.__vexusTest!.sim().renderer.displayedAnatomy?.sample.resp;
@@ -93,7 +93,7 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
     const said = await page.locator('#pw-placement').innerText();
     return said === '4 de 4 latidos utilizables' || said;
   });
-  await row.focus();
+  await expect(row).toBeFocused();
   await page.keyboard.press('Space');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#pw-review-status')).not.toHaveText('');

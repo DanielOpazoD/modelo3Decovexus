@@ -7,7 +7,8 @@ import { FakeElement, fakeDocument } from './support/fakeDom';
 
 /**
  * Consola PW bajo la imagen: cuándo se puede medir, qué dice la línea y dónde queda el foco, con un DOM falso. La señal es
- * una ventana desde el último cambio de la puerta con un latido por segundo; la medida, una toma portal ya aceptada.
+ * una ventana desde el último cambio de la puerta con un latido por segundo; la medida, una toma portal ya aceptada. El paciente
+ * sostiene la apnea espiratoria salvo que la prueba lo ponga a respirar.
  */
 beforeEach(() => vi.stubGlobal('document', fakeDocument()));
 afterEach(() => vi.unstubAllGlobals());
@@ -24,8 +25,9 @@ function mount() {
   const patient = (t: number) => ({
     acquisitionEpoch: 0,
     frozen: false,
-    apnea: false,
-    sample: { resp: { cycling: true, volumeRate: 0 } },
+    apnea: true,
+    breathing: false,
+    sample: { resp: { cycling: false, volumeRate: 0 } },
     pose: {},
     bmode: { focusMm: 90 },
     mmode: { enabled: false },
@@ -49,24 +51,35 @@ function mount() {
     tool: 'none',
   });
   let issue: string | null = null;
+  let loaded = false;
   const savePw = vi.fn(() => true);
+  /** Como la real: los cuatro últimos latidos, y menos de tres válidos no bastan. */
+  const qualityOf = (after: number, end: number) => {
+    const beats = Math.min(4, Math.floor(end - Math.max(after, 0)));
+    return { issue: issue ?? (beats < 3 ? 'few-beats' : null), validBeats: issue ? 0 : beats, beats };
+  };
   const preparePw = vi.fn(
-    (): PreparedPw =>
+    (_: string, after: number, end: number): PreparedPw =>
       ({
         sim,
         stamp: { epoch: sim.acquisitionEpoch, revision: sim.pwChain.revision },
-        observation: { kind: 'portal', pulsatilityFraction: 17.1, quality: { issue, validBeats: 4, beats: 4 } },
+        observation: { kind: 'portal', pulsatilityFraction: 17.1, quality: qualityOf(after, end) },
         beats: [],
         overlay: {},
       }) as unknown as PreparedPw,
   );
   const measurements = {
-    observePw: () => 'Preparando medición…',
+    observePw: (_: string, after: number, end: number) =>
+      loaded ? { observation: { quality: qualityOf(after, end) } } : 'Preparando medición…',
     preparePw,
     savePw,
-    pwQuality: () => `motivo ${issue}`,
+    pwQuality: ({ issue }: { issue: string }, breathed = false) => `motivo ${issue}${breathed ? ' respirando' : ''}`,
     awaitingReview: false,
   };
+  const holdBreath = vi.fn(() => {
+    Object.assign(sim, { apnea: true, breathing: false, acquisitionEpoch: sim.acquisitionEpoch + 1 });
+    sim.sample.resp = { cycling: false, volumeRate: -0.6 };
+  });
   const measure = Object.assign(new FakeElement('button'), { ariaDisabled: null }) as unknown as HTMLButtonElement;
   const view = new SpectralConsole(
     measure,
@@ -76,6 +89,7 @@ function mount() {
     () => undefined,
     () => sim.physiology.clock.t,
     () => undefined,
+    holdBreath,
     () => Promise.reject(new Error('sin calibradores en esta prueba')),
   );
   store.subscribe((st) => {
@@ -90,19 +104,31 @@ function mount() {
     measure,
     preparePw,
     savePw,
+    holdBreath,
+    /** Llega el análisis de la toma, que se descarga al abrir el PW. */
+    load: () => (loaded = true),
     /** El motivo por el que las tomas siguientes no valen; null, valen. */
     reject: (reason: string | null) => (issue = reason),
     advance: (dt: number) => {
       sim.physiology.clock.t += dt;
       view.sync();
     },
-    breathe: (apnea: boolean, cycling: boolean, volumeRate: number) =>
-      Object.assign(sim, { apnea, sample: { resp: { cycling, volumeRate } } }),
+    breathe: (apnea: boolean, breathing: boolean, volumeRate: number) =>
+      Object.assign(sim, { apnea, breathing, sample: { resp: { cycling: breathing, volumeRate } } }),
+    /** Otro cuarto de segundo del bucle, con el paciente ya quieto. */
+    tick: (dt: number, visible = true) => {
+      sim.sample.resp.volumeRate = 0;
+      sim.physiology.clock.t += dt;
+      view.tick(visible);
+    },
+    /** Otra serie del mismo paciente: un bolo, por ejemplo. */
+    intervene: () => sim.acquisitionEpoch++,
+    setPw: (enabled: boolean) => (sim.pw.enabled = enabled),
     moveGate: () => {
       sim.pw.depthMm++;
       view.sync();
     },
-    load: () => {
+    nextPatient: () => {
       sim = { ...patient(0), frozen: store.get().frozen };
       view.sync();
     },
@@ -121,6 +147,7 @@ describe('Consola PW: la toma en apnea', () => {
     m.breathe(false, true, 0.6);
     m.advance(3);
     expect(m.el('pw-progress').textContent).toBe('3 de 4 latidos adquiridos');
+    expect(m.el('pw-placement').textContent).toBe('Pulsa sobre la vena');
     m.breathe(apnea, false, -0.6);
     m.advance(1);
     expect(m.el('pw-progress').textContent).toBe('0 de 4 latidos adquiridos');
@@ -133,9 +160,189 @@ describe('Consola PW: la toma en apnea', () => {
   });
 });
 
+describe('Consola PW: «Medir» con el paciente respirando', () => {
+  function breathing() {
+    const m = mount();
+    m.load();
+    m.breathe(false, true, 0.6);
+    m.view.sync();
+    return m;
+  }
+
+  it('pide la apnea, espera a que el paciente se quede quieto y toma la medida al cuarto latido', () => {
+    const m = breathing();
+    m.moveGate();
+    expect(m.available()).toBe(true); // aún sin latidos: lo que hace es pedir la apnea
+    m.view.measure();
+    expect(m.holdBreath).toHaveBeenCalledTimes(1);
+    expect(m.preparePw).not.toHaveBeenCalled();
+    expect(m.el('pw-placement').textContent).toBe('Midiendo en apnea');
+    expect(m.available()).toBe(false);
+    m.view.measure(); // un doble clic no pierde la toma pedida ni mide sin latidos
+    m.advance(1.5); // suelta el aire
+    expect(m.el('pw-progress').textContent).toBe('0 de 4 latidos adquiridos');
+    m.tick(3);
+    expect(m.el('pw-placement').textContent).toBe('Midiendo en apnea · 3 de 3 latidos utilizables');
+    expect(m.preparePw).not.toHaveBeenCalled();
+    m.tick(1);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+    expect(m.store.get().frozen).toBe(true);
+    expect(m.status()).toMatch(/^Pulsatilidad 17,1 %/);
+    m.tick(5);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+    expect(m.holdBreath).toHaveBeenCalledTimes(1);
+  });
+
+  it('si se recoloca la puerta mientras espera, cuenta otra vez y mide donde quedó', () => {
+    const m = breathing();
+    m.view.measure();
+    m.tick(3);
+    m.moveGate();
+    m.tick(3);
+    expect(m.preparePw).not.toHaveBeenCalled();
+    m.tick(1);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+  });
+
+  it('si la puerta no vale, sigue pendiente y guía: basta recolocarla', () => {
+    const m = breathing();
+    m.reject('no-signal');
+    m.view.measure();
+    for (let i = 0; i < 6; i++) m.tick(1);
+    expect(m.preparePw).not.toHaveBeenCalled();
+    expect(m.el('pw-placement').textContent).toBe('Pulsa sobre la vena');
+    m.reject(null);
+    m.moveGate();
+    expect(m.el('pw-placement').textContent).toBe('Midiendo en apnea');
+    m.tick(3);
+    expect(m.preparePw).not.toHaveBeenCalled();
+    m.tick(1);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+  });
+
+  it('sobre otro vaso dice cuál es el motivo a quien ya pidió medir; antes, solo que revise la puerta', () => {
+    const m = mount();
+    m.load();
+    m.reject('wrong-vessel');
+    m.tick(2);
+    expect(m.el('pw-placement').textContent).toBe('Revisa la puerta y la señal');
+    m.breathe(false, true, 0.6);
+    m.view.measure();
+    for (let i = 0; i < 5; i++) m.tick(1);
+    expect(m.el('pw-placement').textContent).toBe('motivo wrong-vessel');
+    expect(m.preparePw).not.toHaveBeenCalled();
+    m.reject(null);
+    m.moveGate();
+    m.tick(4);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+  });
+
+  it('pulsado otra vez antes de tiempo, dice por qué aún no vale y la toma sigue pendiente', () => {
+    const m = breathing();
+    m.view.measure();
+    m.tick(1);
+    m.view.measure();
+    expect(m.el('pw-placement').textContent).toBe('motivo few-beats');
+    // El motivo no retrasa la toma: la guía vuelve con el latido siguiente y se guarda en el cuarto.
+    m.tick(1);
+    m.tick(1);
+    expect(m.el('pw-placement').textContent).toBe('Midiendo en apnea · 3 de 3 latidos utilizables');
+    expect(m.savePw).not.toHaveBeenCalled();
+    m.tick(1);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+    expect(m.holdBreath).toHaveBeenCalledTimes(1);
+  });
+
+  it('espera también a que termine de descargarse el análisis', () => {
+    const m = mount();
+    m.breathe(false, true, 0.6);
+    m.view.measure();
+    for (let i = 0; i < 5; i++) m.tick(1);
+    expect(m.preparePw).not.toHaveBeenCalled();
+    // Lo que falta no son latidos: dice que se está preparando, o que no se pudo y hay que recargar.
+    expect(m.el('pw-placement').textContent).toBe('Preparando medición…');
+    m.load();
+    m.tick(1);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+  });
+
+  it('pulsado otra vez con latidos bastantes, mide ya, y una sola vez', () => {
+    const m = breathing();
+    m.view.measure();
+    m.tick(3);
+    m.view.measure();
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+    m.store.set({ frozen: false });
+    m.tick(6);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[string, (m: ReturnType<typeof mount>) => void, (m: ReturnType<typeof mount>) => void]>([
+    ['congelar', (m) => m.store.set({ frozen: true }), (m) => m.store.set({ frozen: false })],
+    ['soltar la apnea', (m) => m.breathe(false, true, 0.6), (m) => m.breathe(true, false, 0)],
+    ['salir del PW', (m) => m.setPw(false), (m) => m.setPw(true)],
+    ['empezar otra serie', (m) => m.intervene(), () => undefined],
+  ])('%s la cancela, aunque después se deshaga', (_, leave, back) => {
+    const m = breathing();
+    m.view.measure();
+    m.tick(2);
+    leave(m);
+    m.view.sync();
+    back(m);
+    m.view.sync();
+    m.tick(8);
+    expect(m.preparePw).not.toHaveBeenCalled();
+    expect(m.store.get().frozen).toBe(false);
+  });
+
+  it.each([
+    ['congelada, mide lo adquirido', true, true],
+    ['en la apnea inspiratoria que se eligió, mide en ella', false, false],
+  ])('%s', (_, respira, frozen) => {
+    const m = mount();
+    m.breathe(false, respira, 0);
+    m.advance(3);
+    m.store.set({ frozen });
+    m.view.measure();
+    expect(m.holdBreath).not.toHaveBeenCalled();
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+  });
+
+  it('con la imagen tapada por un visor o sin GPU, la toma espera a que se vea', () => {
+    const m = breathing();
+    m.view.measure();
+    m.tick(5, false);
+    expect(m.preparePw).not.toHaveBeenCalled();
+    m.tick(1);
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+  });
+
+  it('respirando y con la señal inestable, manda a «Medir»; congelada, el motivo sabe que respiraba', () => {
+    const m = breathing();
+    expect(m.el('pw-placement').textContent).toBe('Pulsa sobre la vena');
+    m.reject('intermittent');
+    m.advance(4);
+    expect(m.el('pw-placement').textContent).toBe('El paciente respira: pulsa «Medir»');
+    m.store.set({ frozen: true });
+    m.view.measure();
+    expect(m.status()).toBe('motivo intermittent respirando');
+    expect(m.el('pw-repeat').hidden).toBe(false);
+  });
+
+  it('congelada y sin latidos no se puede pulsar: no reanuda por su cuenta', () => {
+    const m = breathing();
+    m.moveGate();
+    m.store.set({ frozen: true });
+    expect(m.available()).toBe(false);
+    m.view.measure();
+    expect(m.holdBreath).not.toHaveBeenCalled();
+  });
+});
+
 describe('Consola PW: una toma que no vale', () => {
   it('no congela ni se guarda: dice por qué, deja medir otra vez y vuelve a la guía al mover la puerta', () => {
     const m = mount();
+    m.load();
     m.advance(3);
     m.reject('no-signal');
     m.view.measure();
@@ -146,7 +353,7 @@ describe('Consola PW: una toma que no vale', () => {
     m.advance(1); // el latido siguiente no borra el motivo
     expect(m.el('pw-placement').textContent).toBe('motivo no-signal');
     m.moveGate();
-    expect(m.el('pw-placement').textContent).toBe('Pide apnea y pulsa sobre la vena');
+    expect(m.el('pw-placement').textContent).toBe('Pulsa sobre la vena');
     // congelada a mano, el motivo queda en la línea de la toma y se puede repetir
     m.advance(3);
     m.store.set({ frozen: true });
@@ -169,7 +376,7 @@ describe('Consola PW: cambio de caso con la imagen congelada', () => {
     m.moveGate();
     m.advance(5);
     m.store.set({ frozen: true });
-    m.load();
+    m.nextPatient();
     m.store.set({ frozen: false });
     expect(m.available()).toBe(false);
     m.advance(2);
@@ -182,7 +389,7 @@ describe('Consola PW: cambio de caso con la imagen congelada', () => {
     m.advance(5);
     m.view.measure();
     expect(m.status()).toMatch(/^Pulsatilidad 17,1 %/);
-    m.load();
+    m.nextPatient();
     expect(m.store.get().frozen).toBe(true);
     expect(m.status()).toBe('');
   });

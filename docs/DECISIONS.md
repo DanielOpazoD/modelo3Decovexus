@@ -13611,3 +13611,12 @@ de 165, 180 y 170 mm, cajas de Color ceñidas a su órgano y diafragma con pendi
 **Decisión.** Una capa de la pared sigue hasta la regla de la cortical (`layer` en `classifyWall` y su par en `s0028Solids.glsl.ts`).
 **Consecuencias.** Cada costilla tiene un arco brillante con su sombra. Cambian los programas de s0028 que clasifican tejido; los demás, no.
 **Verificación.** `s0028SolidsClassify`, `personShaders` y la paridad TS = GLSL de `s0028SolidsGpu.spec`; láminas intercostal y portal.
+
+## 544. «Medir» un vaso pide la apnea
+
+**Contexto.** El paciente respira (535) y la línea mandaba pedir la apnea antes de medir: una pulsación más en cada vaso. El responsable pidió que la pida «Medir».
+**Decisión.** Al abrir el PW, «Medir» pide la apnea espiratoria, y la puerta se pone sobre una vena quieta. Con el PW ya abierto y el paciente respirando,
+la pide y la toma se guarda sola cuando valen los cuatro últimos latidos, aunque se recoloque la puerta. La cancelan congelar, soltar la apnea, salir
+del PW o empezar otra serie. Congelada o en la apnea inspiratoria elegida a mano, mide sin tocar la respiración.
+**Consecuencias.** Completa la 535 y la 540. Los avisos ya no mandan pedir la apnea: si la señal falla respirando, lo dicen. Se sostiene hasta soltar «Apnea».
+**Verificación.** `spectralConsole.test`, `respiration.spec`, `keyboardMeasurement.spec` y `venousViewer.spec`; en Metal, cinco ventanas con la puerta puesta en cuatro fases respiratorias.

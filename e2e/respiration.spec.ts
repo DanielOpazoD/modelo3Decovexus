@@ -156,6 +156,10 @@ for (const reference of [false, true]) {
  */
 async function holdBreath(page: Page): Promise<void> {
   await activate(page.locator('#apnea'));
+  await breathHeld(page);
+}
+
+async function breathHeld(page: Page): Promise<void> {
   await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
   await withinSimSeconds(page, 2.7, 'anatomía adquirida en apnea', () =>
     page.evaluate(() => {
@@ -165,7 +169,7 @@ async function holdBreath(page: Page): Promise<void> {
   );
 }
 
-// Dos contratos, cada uno con su arranque: ver respirar un ciclo entero en el bucle real cuesta 120–160 s con SwiftShader.
+// Tres contratos, cada uno con su arranque: ver respirar un ciclo entero en el bucle real cuesta 120–160 s con SwiftShader.
 test('el paciente llega respirando: sin tocar nada, la imagen pasa por la inspiración y vuelve a la espiración', async ({ page }) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
@@ -190,16 +194,18 @@ test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado
   await expect(value('ivc')).toHaveText(/^[\d,]+ mm$/);
   const ivc = await value('ivc').innerText();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
-  // Suprahepática: la consola pide la apnea; el botón reanuda la imagen congelada y la cava sigue medida.
+  // «Apnea» reanuda la imagen congelada y la cava sigue medida.
   await holdBreath(page);
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(value('ivc')).toHaveText(ivc);
   await activate(apnea);
   await pickWindow(page, 'subcostal');
   await windowAcquired(page, 'subcostal');
+  // Suprahepática: «Medir» abre el PW y pide la apnea a la vez, y la puerta se pone sobre una vena quieta (decisión 544).
+  await expect(apnea).toHaveAttribute('aria-pressed', 'false');
   await activate(page.locator('#measure'));
-  await expect(page.locator('#pw-placement')).toHaveText(/^Pide apnea/);
-  await holdBreath(page);
+  await expect(page.locator('#pw-placement')).toHaveText('Pulsa sobre la vena');
+  await breathHeld(page);
   expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvMiddle']))).toBe(true);
   await withinSimSeconds(page, 8, 'cuatro latidos en apnea', async () => {
     const said = await page.locator('#pw-placement').innerText();
@@ -212,5 +218,28 @@ test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado
   await page.selectOption('#case-select', 'severe-congestion');
   await expect(apnea).toHaveAttribute('aria-pressed', 'false');
   await expect(value('ivc')).toHaveText('');
+  expect(errors).toEqual([]);
+});
+
+test('con el PW abierto y el paciente respirando, un solo «Medir» pide la apnea y guarda la toma en cuanto vale', async ({ page }) => {
+  budget(120_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
+  const apnea = page.locator('#apnea');
+  const freeze = page.locator('#freeze');
+  await pickWindow(page, 'subcostal');
+  await windowAcquired(page, 'subcostal');
+  await activate(page.locator('#mode-pw'));
+  await expect(apnea).toHaveAttribute('aria-pressed', 'false');
+  await activate(page.locator('#measure'));
+  await breathHeld(page);
+  // Lo que estaba bajo la puerta se movió al soltar el aire: recolocarla no cancela lo pedido.
+  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvMiddle']))).toBe(true);
+  await expect(freeze).toHaveAttribute('aria-pressed', 'false');
+  await withinSimSeconds(page, 10, 'toma guardada sin volver a pulsar', async () => {
+    if ((await freeze.getAttribute('aria-pressed')) === 'true') return true;
+    return page.locator('#pw-placement').innerText();
+  });
+  await expect(page.locator('#pw-review-status')).toHaveText(/^S [\d.]+ · D [\d.]+ cm\/s · \d de 4 latidos utilizables$/);
+  await expect(page.locator('[data-step="hepatic"] .step-value')).not.toHaveText('');
   expect(errors).toEqual([]);
 });

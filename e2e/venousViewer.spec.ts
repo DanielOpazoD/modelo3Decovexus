@@ -447,6 +447,34 @@ test('PW comparado: calidad visible sin marcas y recuperación al ampliar escala
   expect(errors).toEqual([]);
 });
 
+test('PW comparado con el paciente respirando: el motivo nombra la respiración, no una puerta que aquí no se mueve', async ({ page }) => {
+  budget(120_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&docente=1');
+  await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
+  // Congelado en la primera espiración completa desde los 12 s: el visor pone la puerta sobre cada vena, y las tres filas miden
+  // siempre los mismos latidos, adquiridos respirando.
+  await page.evaluate(() => {
+    const sim = window.__vexusTest!.sim();
+    const { physiology } = sim;
+    while (physiology.clock.t < 12 || physiology.samples.at(-1)!.resp.volume > 0.001) physiology.step();
+    sim.render();
+    document.querySelector<HTMLButtonElement>('#freeze')!.click();
+  });
+  await page.locator('#debug-toggle').check({ force: true });
+  await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
+  await page.getByRole('button', { name: 'Abrir comparación venosa' }).click({ force: true });
+  const dialog = page.getByRole('dialog', { name: 'Comparación venosa' });
+  const reasons = dialog.locator('.venous-limits');
+  await withinFrames(page, 150, 'las tres filas dicen si se pudo medir', async () => {
+    const status = await dialog.locator('.venous-status').innerText();
+    const texts = await reasons.allInnerTexts();
+    return (!status.includes('Reconstruyendo') && !texts.some((t) => t.includes('Esperando'))) || texts.join(' | ');
+  });
+  await expect(reasons.nth(2)).toContainText('no medible: la respiración mueve el vaso (mide en apnea)');
+  for (const text of await reasons.allInnerTexts()) expect(text).not.toMatch(/recolo|revisa la puerta|sobre el vaso/);
+  expect(errors).toEqual([]);
+});
+
 test('laboratorio venoso: parámetros físicos, progresión calculada y aislamiento del paciente', async ({ page }, info) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&docente=1');

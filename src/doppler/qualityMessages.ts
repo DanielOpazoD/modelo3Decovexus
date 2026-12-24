@@ -1,14 +1,20 @@
 import type { MeasurementQuality } from './measureQuality';
+import { unsteady } from './qualityIssue';
 import { wrongVesselText } from './vesselIdentity';
 
 const RENAL_IDENTITY_REASON = 'domina la arteria y no se identifica la vena con seguridad (en apnea, ajusta la puerta)';
 const ALIASING_REASON = 'aliasing (sube la escala y vuelve a capturar)';
 
-/** Texto para el alumno: qué pasó y cómo corregirlo. */
+/**
+ * Texto para el alumno: qué pasó y cómo corregirlo. Si lo adquirido fue respirando (`breathed`), una señal inestable no acusa a la
+ * puerta, que puede estar bien puesta (decisión 544).
+ */
 export function qualityText(
   q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' | 'renalArterialDominance' | 'renalGateExit' | 'wallFilterLow'>,
+  breathed = false,
 ): string {
-  if (q.renalGateExit) return 'La vena salió de la puerta · si respira, pide apnea; si no, recolócala y repite';
+  if (breathed && unsteady(q.issue)) return 'no medible: la respiración mueve el vaso (mide en apnea)';
+  if (q.renalGateExit) return 'La vena salió de la puerta · recolócala y repite';
   if (!q.renalArterialDominance) return primaryQualityText(q);
   // Amplíe o espere solo después de localizar la vena. El plegado sigue siendo un obstáculo físico independiente.
   const identity = primaryQualityText({ issue: 'renal-identity' });
@@ -26,11 +32,11 @@ function primaryQualityText(q: Pick<MeasurementQuality, 'issue' | 'wrongVessel' 
     case 'renal-identity':
       return `no medible automáticamente: ${RENAL_IDENTITY_REASON}`;
     case 'no-signal':
-      return 'no medible: no hay flujo en la puerta (¿está sobre el vaso? si respira, pide apnea)';
+      return 'no medible: no hay flujo en la puerta (¿está sobre el vaso?)';
     case 'intermittent':
-      return 'no medible: señal irregular entre latidos (si respira, pide apnea; si no, recoloca la puerta)';
+      return 'no medible: señal irregular entre latidos (recoloca la puerta)';
     case 'inconsistent':
-      return 'no medible: la onda cambia entre latidos (revisa la puerta; si respira, pide apnea)';
+      return 'no medible: la onda cambia entre latidos (revisa la puerta)';
     case 'aliasing':
       return `no medible: ${ALIASING_REASON}`;
     case 'wall-filter':

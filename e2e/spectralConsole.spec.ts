@@ -34,7 +34,7 @@ test('una toma sin flujo dice por qué sin encoger la imagen', async ({ page }) 
   const height = (await sector.boundingBox())!.height;
   await acquired(page);
   await page.locator('#measure').click();
-  await expect(page.locator('#pw-placement')).toContainText(/no medible: no hay flujo en la puerta .* pide apnea/);
+  await expect(page.locator('#pw-placement')).toHaveText('no medible: no hay flujo en la puerta (¿está sobre el vaso?)');
   expect((await sector.boundingBox())!.height).toBe(height);
   // Nada que descartar: la imagen sigue viva y basta con mover la puerta (decisión 540).
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
@@ -346,7 +346,7 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   await page.evaluate(() => window.__vexusTest!.advance(5));
   await acquired(page);
   await page.locator('#measure').click();
-  await expect(tools.locator('#pw-placement')).toHaveText(/La muestra no es adecuada\. En apnea, recoloca la puerta y repite/);
+  await expect(tools.locator('#pw-placement')).toHaveText('La muestra no es adecuada. En apnea, recoloca la puerta.');
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(tools.getByRole('button', { name: 'Repetir toma', exact: true })).toBeHidden();
   expect(errors).toEqual([]);

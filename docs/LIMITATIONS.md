@@ -565,7 +565,7 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **Con respiración tranquila la puerta pierde el vaso** (`gate-lost-with-quiet-breathing`): es
   físico solo para vasos finos (el hígado se desplaza 10 mm y una interlobar de 3 mm sale de una
   puerta de 4 mm); el operador debe usar apnea espiratoria o un segmento más grueso, como en la
-  práctica. El paciente respira al empezar (535): la consola pide la apnea y el botón está en la barra. Hasta la 0.5.0 también lo sufrían vasos más gruesos que la puerta (tronco portal: PF
+  práctica. El paciente respira al empezar (535); «Medir» un vaso le pide la apnea (544). Hasta la 0.5.0 también lo sufrían vasos más gruesos que la puerta (tronco portal: PF
   167 % en el sano) por un defecto del volumen de muestra, ya corregido.
 - **La traza de la porta está ajustada sobre la propia cadena** (`portal-trace-tuned-on-chain`, decisión 94): el promedio
   móvil de 60 ms, los cuantiles 0,03/0,97 de Vmín/Vmáx y el hueco de 60 Hz de la banda se eligieron en una rejilla sobre
