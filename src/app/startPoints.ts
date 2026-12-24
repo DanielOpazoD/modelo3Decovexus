@@ -366,11 +366,10 @@ const S0028_POSES: Poses = {
   intercostal: { phi: 3.47509, z: -55.8642, yaw: 0.02767, rock: -0.09365, tilt: 0.06186 },
   // Decisión 547: sagital bajo el xifoides, con la VSH izquierda casi a lo largo del haz hasta la cava. El hígado baja dentro del plano y la
   // vena no se pierde al respirar; la oblicua de la 469 cortaba la media y la perdía en seis de cada diez fases.
-  subcostal: { phi: 1.6477, z: -69.4756, yaw: 0.0048, rock: 0.3078, tilt: -0.0391 },
-  // Decisión 391: bajo el xifoides y abanicada 23° hacia la cabeza, la cava entra en la aurícula derecha dentro del sector (13
-  // rayos claros y 31 mm de aurícula); antes la entrada quedaba en el borde y la aurícula, fuera.
-  // Decisión 471. Este giro abre el corte de la aurícula junto a la cava durante la inspiración tranquila.
-  subxiphoid: { phi: 1.48239, z: -53.3991, yaw: -0.05599, rock: 0.45221, tilt: -0.16346 },
+  subcostal: { phi: 1.629, z: -69.4447, yaw: 0.0336, rock: 0.3435, tilt: -0.0597 },
+  // Decisión 548: la cava por su centro hasta la aurícula derecha (391), con la suprahepática izquierda desembocando justo antes, que es la
+  // referencia para medirla. La pose de la 471 cortaba la cava por su centro, pero de la vena solo dejaba un punto.
+  subxiphoid: { phi: 1.6117, z: -60.5624, yaw: 0.0093, rock: 0.3913, tilt: -0.0668 },
   // Decisión 466: desde más posterior, la sombra del colon queda en el borde caudal y se ven los dos polos en ambas apneas.
   hepatorenal: { phi: 3.31368, z: -107.547, yaw: -0.48515, rock: -0.31897, tilt: -0.16215 },
   // Decisiones 408 y 542: bazo craneal y riñón izquierdo debajo, entero. El apoyo baja 43 mm y la costilla sale del centro del sector.

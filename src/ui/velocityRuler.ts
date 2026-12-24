@@ -18,7 +18,7 @@ export function velocityRuler(nyquistCms: number, baselineShift: number, invert:
   // PRF is rounded to integer Hz: bounds seldom coincide exactly with nice ticks.
   // Keep truthful positions, label both bounds, and avoid crowding the zero label.
   const zeroRow = (top / (2 * nyquistCms)) * height;
-  for (const tick of ticks) if (tick.value !== 0 && (tick.row < 18 || tick.row > height - 18)) tick.major = false;
+  for (const tick of ticks) if (tick.value !== 0 && (tick.row < 22 || tick.row > height - 22)) tick.major = false;
   if (ticks.every((t) => t.row > 1e-6)) ticks.push({ value: top, row: 0, major: zeroRow > 18 });
   else ticks.find((t) => t.row <= 1e-6)!.major = zeroRow > 18;
   if (ticks.every((t) => t.row < height - 1e-6)) ticks.push({ value: bottom, row: height, major: height - zeroRow > 18 });

@@ -91,9 +91,16 @@ it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y den
     const continued = CONTINUED[id],
       end = continued ? S0028_TRUNKS[continued][1][0] : nodes.at(-1)!,
       // …y su rama sale en su dirección: el segundo nodo medido de la rama, el de la esquina, cede a una curva.
-      measured = continued ? nodes.slice(0, -1) : Object.values(CONTINUED).includes(id as never) ? [nodes[0], ...nodes.slice(2)] : nodes;
+      // La suprahepática izquierda acaba sobre el eje del tronco común, no en su origen (decisión 548): se comprueba más abajo.
+      joinsTrunk = id === 'hvLeft',
+      measured =
+        continued || joinsTrunk
+          ? nodes.slice(0, -1)
+          : Object.values(CONTINUED).includes(id as never)
+            ? [nodes[0], ...nodes.slice(2)]
+            : nodes;
     expect(drawn[0].p, id).toEqual(placed(id, nodes[0]));
-    expect(drawn.at(-1)!.p, id).toEqual(placed(id, end));
+    if (!joinsTrunk) expect(drawn.at(-1)!.p, id).toEqual(placed(id, end));
     for (const n of measured) expect(toAxis(drawn, placed(id, n)), id).toBeLessThan(0.5);
     expect(drawn.length - 1, id).toBeLessThanOrEqual(S0028_TUBE_SEGMENTS);
     expect(maxTurnDeg(drawn), id).toBeLessThan(12);
@@ -133,10 +140,13 @@ it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y den
   expect(axis(scene, 'portalSplenic').at(-1)!.p).toEqual(axis(scene, 'pvTrunk')[0].p);
   expect(axis(scene, 'pvRight')[0].p).toEqual(axis(scene, 'pvTrunk').at(-1)!.p);
   expect(axis(scene, 'pvLeft')[0].p).toEqual(axis(scene, 'pvTrunk').at(-1)!.p);
-  // Las suprahepáticas drenan hacia la cava: la media y la izquierda mueren donde nace el tronco común, y este y la derecha, en la
-  // luz de la cava; las ramas de la derecha y la tributaria de la media, sobre el eje de su tronco.
+  // Las suprahepáticas drenan hacia la cava: la media muere donde nace el tronco común; la izquierda, 7 mm más allá y sobre su
+  // eje (decisión 548); el tronco y la derecha, en la luz de la cava; las ramas de la derecha y la tributaria de la media, sobre el eje de su tronco.
   expect(axis(scene, 'hvMiddle').at(-1)!.p).toEqual(axis(scene, 'hvCommonTrunk')[0].p);
-  expect(axis(scene, 'hvLeft').at(-1)!.p).toEqual(axis(scene, 'hvCommonTrunk')[0].p);
+  const leftEnd = axis(scene, 'hvLeft').at(-1)!.p,
+    trunk = axis(scene, 'hvCommonTrunk');
+  expect(toAxis(trunk, leftEnd)).toBeLessThan(0.5);
+  expect(Math.hypot(...leftEnd.map((x, i) => x - trunk[0].p[i]))).toBeCloseTo(7, 0);
   for (const id of ['hvRight', 'hvCommonTrunk']) expect(toAxis(axis(scene, 'ivcInfra'), axis(scene, id).at(-1)!.p), id).toBeLessThan(3);
   for (const [child, parent] of [
     ['hvRightAnterior', 'hvRight'],

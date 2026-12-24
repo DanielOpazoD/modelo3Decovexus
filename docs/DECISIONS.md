@@ -13650,3 +13650,13 @@ diafragma, no la cara a tramos del gas intestinal, y se apaga donde el haz la ro
 **Consecuencias.** De 42 a 46 mm de vena y su unión con la cava en las cinco fases medidas; antes, ninguna en tres. Sustituye a la 469. En la esplenorrenal
 el diafragma llega a la pared posterior y, entre costillas, el pulmón tiene línea pleural.
 **Verificación.** `s0028Windows`, `s0028ExamChain`, `vesselOverlap` y `s0028WallGpu`; tres mutantes; láminas en 2D, Color y PW, en el sano y en congestión grave.
+
+## 548. El eje largo de la cava enseña dónde se mide
+
+**Contexto.** La cava se mide 1–2 cm antes de la desembocadura de las suprahepáticas, y su ventana (471) solo dejaba un punto negro de esa vena. La
+subcostal de la 547, en cambio, cortaba la cava a 6 mm de su centro: 12 mm de los 15 que mide.
+**Decisión.** Un mismo tendido sirve a las dos ventanas: la suprahepática izquierda va 2 mm más a la derecha y entra en el tronco común 7 mm más
+allá, con su tributaria. Las dos poses se reajustan a él. Las etiquetas de la escala del espectro dejan 22 px a los extremos.
+**Consecuencias.** En la cava, de 30 a 35 mm de vena en toda la respiración (antes, 6) y la aurícula igual de visible; en la subcostal, de 52 a 57 mm,
+con la cava a menos de 3 mm de su centro. Las dos vistas se parecen más, como en un examen real. Sustituye la pose de la 471.
+**Verificación.** `s0028Windows` (centro, longitud y unión en dos fases), `s0028Vessels`, `vesselOverlap`; el mutante `cava-cortada-fuera-de-su-centro`; láminas.

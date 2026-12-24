@@ -24,7 +24,7 @@ import { NORMAL_ADULT } from '../cases';
 import { add, dot, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
-import { CONVEX_C35, probeFrame, type ProbePose } from '../probe/probe';
+import { CONVEX_C35, pointOnLine, probeFrame, type ProbePose } from '../probe/probe';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
 
 let person: ReturnType<typeof loadS0028>;
@@ -289,6 +289,50 @@ it('la subxifoidea enseña la cava entrando en la aurícula derecha, en el centr
   // Control: la pose anterior (decisión 351) dejaba la entrada a 30° de un sector de ±34° y la aurícula fuera.
   const before = { phi: 1.65, z: -65, lift: 0, yaw: -0.037, rock: 0.063, tilt: -0.115 };
   expect(s0028AtriumWindow(person.anatomy, person.sample, before).longestRun).toBe(0);
+});
+
+it('el eje largo de la cava la corta por su centro y enseña la suprahepática que marca dónde medirla (decisión 548)', () => {
+  const patient = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
+  const engine = new PhysiologyEngine(patient, person.scene.vesselAreas());
+  const period = 60 / patient.respiratoryRateMin;
+  const roi = { theta: [-0.5, 0.5] as [number, number], r: [30, 150] as [number, number] };
+  /** Distancia media (mm) del plano al centro de la cava, entre la unión con las suprahepáticas y el borde caudal del hígado. */
+  const offCentre = (pose: ProbePose) => {
+    const contact = probeContact(pose, CONVEX_C35, person.scene.torso);
+    person.anatomy.setProbeCompression(contact);
+    const isCava = (p: Vec3) => {
+      const c = person.anatomy.classifyWorld(p, engine.sample);
+      return c.tissue === Tissue.Blood && !!c.vessel?.startsWith('ivc');
+    };
+    const means = [0, -0.1, -0.2].map((theta) => {
+      let sum = 0,
+        n = 0;
+      for (let r = 70; r < 135; r += 2)
+        for (let e = -16; e <= 16; e++)
+          if (isCava(pointOnLine(contact.frame, CONVEX_C35, theta, r).map((x, i) => x + e * contact.frame.elevation[i]) as Vec3)) {
+            sum += e;
+            n++;
+          }
+      return Math.abs(sum / n);
+    });
+    return Math.max(...means);
+  };
+  const lumen = (pose: ProbePose, vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 2, vessels);
+  const pose = poseOf('subxiphoid', 's0028');
+  for (const phase of [0, 0.5]) {
+    while (engine.clock.t < period * (1 + phase)) engine.step();
+    const vein = lumen(pose, /^hv(Left|Middle|CommonTrunk)$/),
+      cava = lumen(pose, /^ivc/),
+      joined = lumen(pose, /^(hv|ivc)/),
+      tag = `fase ${phase}, diafragma a ${engine.sample.resp.diaphragmCaudalMm.toFixed(1)} mm`;
+    expect(offCentre(pose), tag).toBeLessThan(2.5);
+    expect(vein.lengthMm, tag).toBeGreaterThan(26);
+    expect(joined.areaMm2, tag).toBeGreaterThan(cava.areaMm2 + 0.75 * vein.areaMm2);
+  }
+  // Controles: la pose anterior no enseñaba la vena, y la primera de la suprahepática (547) cortaba la cava a 6 mm de su centro.
+  expect(lumen({ phi: 1.48239, z: -53.3991, lift: 0, yaw: -0.05599, rock: 0.45221, tilt: -0.16346 }, /^hvLeft$/).lengthMm).toBeLessThan(12);
+  expect(offCentre({ phi: 1.6477, z: -69.4756, lift: 0, yaw: 0.0048, rock: 0.3078, tilt: -0.0391 })).toBeGreaterThan(4);
+  expect(offCentre(poseOf('subcostal', 's0028'))).toBeLessThan(3.5);
 });
 
 it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiración tranquila', () => {

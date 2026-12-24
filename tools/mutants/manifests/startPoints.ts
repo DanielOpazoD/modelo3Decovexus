@@ -40,7 +40,7 @@ export const startPoints: MutantManifest = {
       name: 'suprahepatica-subcostal-se-pierde-al-respirar',
       origin: 'decisión 547',
       breaks: 'La subcostal vuelve a la oblicua que solo enseña la suprahepática al final de la espiración.',
-      from: '  subcostal: { phi: 1.6477, z: -69.4756, yaw: 0.0048, rock: 0.3078, tilt: -0.0391 },',
+      from: '  subcostal: { phi: 1.629, z: -69.4447, yaw: 0.0336, rock: 0.3435, tilt: -0.0597 },',
       to: '  subcostal: { phi: 2.18829, z: -80.6185, yaw: 1.28966, rock: 0.35968, tilt: -0.3463 },',
       tests: ['src/validation/s0028Windows.test.ts'],
     },
@@ -48,8 +48,17 @@ export const startPoints: MutantManifest = {
       name: 'subxifoidea-sin-auricula',
       origin: 'decisión 391',
       breaks: 'La subxifoidea vuelve a la pose en que la entrada de la cava queda en el borde del sector y la aurícula fuera.',
-      from: '  subxiphoid: { phi: 1.48239, z: -53.3991, yaw: -0.05599, rock: 0.45221, tilt: -0.16346 },',
+      from: '  subxiphoid: { phi: 1.6117, z: -60.5624, yaw: 0.0093, rock: 0.3913, tilt: -0.0668 },',
       to: '  subxiphoid: { phi: 1.65, z: -65, yaw: -0.037, rock: 0.063, tilt: -0.115 },',
+      tests: ['src/validation/s0028Windows.test.ts'],
+    },
+    {
+      name: 'cava-cortada-fuera-de-su-centro',
+      origin: 'decisión 548',
+      breaks:
+        'El eje largo de la cava usa el plano de la suprahepática, 6 mm a un lado de su centro: la cava se ve más estrecha de lo que es.',
+      from: '  subxiphoid: { phi: 1.6117, z: -60.5624, yaw: 0.0093, rock: 0.3913, tilt: -0.0668 },',
+      to: '  subxiphoid: { phi: 1.6477, z: -69.4756, yaw: 0.0048, rock: 0.3078, tilt: -0.0391 },',
       tests: ['src/validation/s0028Windows.test.ts'],
     },
     {
