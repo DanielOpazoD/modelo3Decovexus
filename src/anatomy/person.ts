@@ -1,8 +1,9 @@
 import type { Vec3 } from '../core/vec3';
+import type { VentricularEmptying } from '../physiology/ventricles';
 import type { GastricWall } from './organs/abdomen';
 import type { GallbladderShape } from './organs/gallbladder';
-import type { HeartShape } from './organs/heart';
 import type { createSourceQueries } from './people/s0028/atlas';
+import type { createHeartQueries } from './people/s0028/heart';
 import type { createSolidsQueries } from './people/s0028/solids';
 import type { createWallQueries } from './people/s0028/wall';
 import type { PersonAssets, PersonIdentity } from './personAssets';
@@ -55,7 +56,8 @@ export interface AnatomyPerson {
   };
   readonly regional?: ReturnType<typeof createSourceQueries> &
     ReturnType<typeof createWallQueries> &
-    ReturnType<typeof createSolidsQueries>;
+    ReturnType<typeof createSolidsQueries> &
+    ReturnType<typeof createHeartQueries>;
   readonly fitBody: (profile: Float32Array, wallMm: number, skinMm: number) => Float32Array;
   readonly digestiveWallMm: (label: number) => number;
   readonly digestiveGas: (point: Vec3, label: number) => number;
@@ -64,9 +66,9 @@ export interface AnatomyPerson {
   readonly smallBowelContents?: Tissue;
   /** Capas del estómago cuando la persona conserva otras (s0028, decisión 332); sin ellas, `GASTRIC_WALL`. */
   readonly gastricWall?: GastricWall;
+  /** Cámara cardíaca de un punto material, en ese instante del latido (telediástole por defecto), en el corazón de esta persona; sin ella, la del esquema de `organs/heart.ts`. */
+  readonly heartChamber?: (m: Vec3, at?: VentricularEmptying) => 'lv' | 'rv' | 'la' | 'ra' | null;
   /** Marco nuevo (copia propia) del riñón del atlas (0 derecho, 1 izquierdo) cuando la persona lo mueve (decisiones 329 y 330); sin él, el de la escena. */
-  /** Forma del corazón de esta persona (marco ventricular y cavidades); sin ella, la esquemática de `organs/heart.ts`. */
-  readonly heart?: HeartShape;
   readonly kidneyFrame?: (side: number) => { center: Vec3; u: Vec3; v: Vec3; w: Vec3; sinusRadii?: Vec3 };
 }
 

@@ -4,7 +4,7 @@ import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames
 
 checkAfterEach();
 
-test('el examen son cuatro pasos con diez ventanas, y Enter abre la porta subcostal en 2D', async ({ page }, info) => {
+test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcostal en 2D', async ({ page }, info) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
   await expect(page.getByRole('heading', { name: 'Examen', exact: true })).toBeVisible();
@@ -38,14 +38,14 @@ test('el examen son cuatro pasos con diez ventanas, y Enter abre la porta subcos
   await expect(cava).toHaveText(before);
   const menu = page.locator('#start-points');
   const expected = [
-    ['Cava', ['Eje largo', 'Eje corto', 'Aorta']],
+    ['Cava', ['Eje largo', 'Eje corto', 'Corazón', 'Aorta']],
     ['Suprahepática', ['Intercostal', 'Subcostal']],
     ['Porta', ['Intrahepática', 'Subcostal']],
     ['Riñón', ['Focalizada', 'Hepatorrenal', 'Esplenorrenal']],
   ] as const;
   const steps = menu.locator('.step-head');
   await expect(steps).toHaveCount(4);
-  await expect(menu.locator('.win-card')).toHaveCount(10);
+  await expect(menu.locator('.win-card')).toHaveCount(11);
   for (const [k, [name, labels]] of expected.entries()) {
     const step = steps.nth(k);
     await expect(step.locator('.step-name')).toHaveText(name);

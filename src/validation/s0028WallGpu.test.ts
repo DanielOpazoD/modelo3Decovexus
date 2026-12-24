@@ -4,9 +4,8 @@ import { expect, it } from 'vitest';
 import { shaderCosts } from '../../tools/anatomy/s0028-shader-metrics';
 import { minifyGlslBody } from '../../tools/build/glslMinify';
 import { RIGID_BASE } from '../anatomy/gpu/anatomy.glsl';
+import { BEHIND_HEART_GLSL } from '../anatomy/gpu/s0028Heart.glsl';
 import { personShader } from '../anatomy/gpu/personShader';
-import { HEART_SHAPE, heartShapeGlsl } from '../anatomy/organs/heart';
-import { S0028_HEART } from '../anatomy/people/s0028/cpu';
 import { S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../anatomy/people/s0028/respiratorySupport';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
 import baseline from './fixtures/s0028-shader-default.json';
@@ -57,7 +56,9 @@ it('s0028 dibuja las fascias de la pared con reflectividad uniforme y solo refle
   expect(PASSES.FRAG_RAWFIELD).toMatch(/\(vec3 m,\s*int face\)\s*\{\s*if \(face </);
   // El espejo pleural queda detrás de una guarda propia: una cara que no mira hacia los pies se trata como gas.
   const hits = personShader(PASSES.FRAG_TRANS_HITS, { person: 's0028', bundle });
-  expect(hits).toMatch(/c\.n\.z > -0\.5\) \{ if \(gasSeg < 0\.0\)/);
+  // y el pulmón pegado al corazón, cuyo espejo `mirrorDb` casi apaga: la sombra sucia dibujaba gris donde el eco real es negro (545)
+  expect(hits).toContain('c.n.z > -0.5 && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0)');
+  expect(hits).toContain('*(1.0+step(0.5,' + BEHIND_HEART_GLSL);
   expect(PASSES.FRAG_TRANS_HITS).not.toMatch(/c\.n\.z > -0\.5/);
 });
 
@@ -87,26 +88,25 @@ it('especializa los programas s0028 después de compactar GLSL para producción'
   }
 });
 
-it('el corazón s0028 no se recorta por la cúpula de la otra persona y lleva sus propias cavidades (decisión 356)', () => {
-  // Antes: `thorax(m, sdDome(m, …))` dentro de la máscara; la cúpula ajena, más alta, dejaba casi todo como mediastino.
+it('el corazón s0028 sale de sus propios campos y no del esquema ni de la cúpula de la otra persona (decisiones 356 y 545)', () => {
   const source = personShader(PASSES.FRAG_RAWFIELD_CLASS, { person: 's0028', bundle });
-  // El latido y la pared de 4 mm del TAC deciden la luz, sin recortarla por la cúpula de otra persona.
-  expect(source).toContain('if(k==15)s28H=heartChambersAt(m,vec4(1.0)-HEART_SHORTENING*uMotion.yyzz');
-  expect(source).toContain('float d=max(min(min(s28H.x,s28H.y),min(s28H.z,s28H.w)),od+4.0);');
-  expect(source).toContain('c.tissue=d<0.0?T_BLOOD:T_MYOCARDIUM;');
+  // Las distancias se leen una vez, en el punto del reposo: deciden la cavidad, la pared y el ostio de la cava.
+  expect(source).toContain('if(k==15||((k<0||k==17)&&nearGreatVessels(m))){s28Q=heartMaterial(m);s28H=heartRest(s28Q);}');
+  expect(source).toContain('if((k==15||min(s28H.x,s28H.y)<0.0)&&heartAt(m,s28Q,s28H,k==15?od:1.0,c))return;');
   expect(source).not.toMatch(/float dome=sdDome\(m,c\.n\)/);
   // El ostio comparte esa cavidad y respeta el tabique interauricular, incluso si el tubo geométrico lo alcanza.
-  expect(source).toContain('float sep=min(4.0-s28H.w,-od),ra=max(s28H.z,od+4.0);');
+  expect(source).toContain('float sep=min(beyondAtrialSeptum(s28Q),-od),ra=s28H.x;');
   expect(source).toContain('float ostium=max(max(ra-4.0,smoothMin(ra,bestD,4.0)),sep);');
   expect(source).toContain('ivc=vec3(ostium,float(ostium>=0.0&&(sep>0.0||bestD>=0.0)),-sep);');
-  // Las constantes de forma son las de esta persona; las de la esquemática quedan en el programa por defecto.
-  const own = heartShapeGlsl(S0028_HEART).vectors,
-    schematic = heartShapeGlsl(HEART_SHAPE).vectors;
-  expect(source).toContain(own);
-  expect(source).toContain(heartShapeGlsl(S0028_HEART).atrium);
-  expect(source).not.toContain(heartShapeGlsl(HEART_SHAPE).atrium);
-  expect(source).not.toContain(schematic);
-  expect(PASSES.FRAG_RAWFIELD_CLASS).toContain(schematic);
+  // El grano, las caras y el espejo del corazón son solo de esta persona.
+  expect(PASSES.FRAG_RAWFIELD_ECHO).toContain('float heartLook(inout vec3 m, vec3 beam) { return 1.0; }');
+  expect(personShader(PASSES.FRAG_RAWFIELD_ECHO, { person: 's0028', bundle })).toContain('p=heartMaterial(p);');
+  expect(personShader(PASSES.FRAG_RAWFIELD_ECHO, { person: 'current' })).toContain(
+    'float heartLook(inout vec3 m, vec3 beam) { return 1.0; }',
+  );
+  expect(personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 's0028', bundle })).toContain(
+    'float mirrorDb(vec3 m){return mix(0.5,35.00000,' + BEHIND_HEART_GLSL,
+  );
 });
 
 it('sin cortina pulmonar procedural en s0028: A0 no toma la pared regional por pleura ni B pone aire bajo ella', () => {

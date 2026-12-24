@@ -65,7 +65,8 @@ it('al arrastrar la imagen el tejido va con el cursor, en el plano y a través d
       const moved = (axis: 'lateral' | 'elevation') => to.face.reduce((sum, v, i) => sum + (v - from.face[i]) * from[axis][i], 0);
       // Lo que falta hasta 10 mm es la inclinación de la sonda respecto a la piel; lo que se sale del eje, la curva del tronco.
       const [wanted, other] = along ? [moved('lateral') * along, moved('elevation')] : [moved('elevation') * across, moved('lateral')];
-      expect(wanted, `${sp.id} ${along} ${across}`).toBeGreaterThan(8);
+      // La subcostal del corazón va casi tendida (54°, decisión 545): a través del plano avanza el coseno de lo que recorre en la piel.
+      expect(wanted, `${sp.id} ${along} ${across}`).toBeGreaterThan(across ? Math.min(8, 10 * Math.cos(start.tilt)) : 8);
       expect(wanted, `${sp.id} ${along} ${across}`).toBeLessThan(11.5);
       expect(Math.abs(other), `${sp.id} ${along} ${across}`).toBeLessThan(2.5);
       for (let i = 0; i < 3; i++) expect(to.axial[i]).toBeCloseTo(from.axial[i], 10);

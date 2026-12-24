@@ -21,7 +21,8 @@ export interface StartPoint {
     | 'hepatorenal'
     | 'portalSubcostal'
     | 'splenorenal'
-    | 'aortaSagittal';
+    | 'aortaSagittal'
+    | 'heart4c';
   label: string;
   phi: number;
   z: number;
@@ -34,6 +35,12 @@ export interface StartPoint {
   color: string;
   hint: string;
 }
+
+/**
+ * Decisión 545: cuatro cámaras subcostal, bajo el xifoides y casi tendida, con el marcador a la derecha del paciente, como en el resto
+ * del abdomen: la imagen es la del ecocardiograma, que invierte a la vez el marcador y la pantalla. Buscada en s0028.
+ */
+const HEART_POSE = { phi: 1.57, z: -35, yaw: -1.291, rock: -0.1453, tilt: 0.9356 };
 
 export const START_POINTS: readonly StartPoint[] = [
   {
@@ -207,6 +214,13 @@ export const START_POINTS: readonly StartPoint[] = [
     tilt: 0.084,
     hint: 'Aorta abdominal en eje largo sobre las vértebras. Busca el tronco celíaco y, debajo, la mesentérica superior, paralela por delante, con la vena renal izquierda entre ambas.',
   },
+  {
+    id: 'heart4c',
+    label: 'Subcostal · corazón',
+    color: '#f0806e',
+    ...HEART_POSE,
+    hint: 'Cuatro cámaras bajo el xifoides, con la sonda casi tendida hacia la cabeza.',
+  },
 ];
 
 type PoseFields = Pick<StartPoint, 'phi' | 'z' | 'yaw' | 'rock' | 'tilt'>;
@@ -275,6 +289,8 @@ const REFERENCE_POSES = {
   splenorenal: { phi: -0.2, z: -70, yaw: 0.123, rock: -0.219, tilt: 0.275 },
   // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 411): sin búsqueda en este torso
   aortaSagittal: { phi: 1.7, z: -125, yaw: -0.016, rock: 0.098, tilt: 0.084 },
+  // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 545): sin búsqueda en este torso
+  heart4c: HEART_POSE,
 } satisfies Record<StartPoint['id'], PoseFields>;
 const REFERENCE_POINTS: readonly StartPoint[] = START_POINTS.map((sp) => ({
   ...sp,
@@ -313,6 +329,8 @@ export const ABDOMINAL_POSES = {
   splenorenal: { phi: -0.2, z: -70, yaw: 0.123, rock: -0.219, tilt: 0.275 },
   // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 411): sin búsqueda en el abdomen registrado
   aortaSagittal: { phi: 1.7, z: -125, yaw: -0.016, rock: 0.098, tilt: 0.084 },
+  // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 545): sin búsqueda en el abdomen registrado
+  heart4c: HEART_POSE,
 } as const;
 const ABDOMINAL_POINTS: readonly StartPoint[] = START_POINTS.map((sp) => ({
   ...sp,

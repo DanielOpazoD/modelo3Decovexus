@@ -12,6 +12,7 @@ import {
   LUNG_DOPPLER_ENTRY_DB,
   GAS_DB_PER_CM,
   MIRROR_BISECTION_STEPS,
+  MIRROR_DB,
   MIRROR_DIRECTION_GLSL,
   STEERED_PREFIX_GLSL,
   TRANSMISSION_LERP_GLSL,
@@ -546,6 +547,8 @@ in vec2 vUv;
 // (dB ida y vuelta del segmento, negativo en el aire; camino de más en una luz líquida, decisión 86; es hueso; tipo de
 // etiqueta: gas (0 no, 1 pulmón, 2 otro, 3 cortina) + 4·tejido)
 out vec4 oSeg;
+// pérdida del espejo; una persona puede cambiarla donde su pulmón no toca el diafragma (personShader.ts)
+float mirrorDb(vec3 m) { return ${glslFloat(MIRROR_DB)}; }
 void main() {
   int line = int(gl_FragCoord.x);
   int s = int(gl_FragCoord.y);
@@ -564,7 +567,7 @@ void main() {
   Cls c = classify(toMaterial(p));
   float flag = tissueFlag(c.tissue);
   float db;
-  if (float(s) == h0.x) db = 0.5;                                  // el espejo: 0,5 dB y sigue
+  if (float(s) == h0.x) db = mirrorDb(toMaterial(p));              // el espejo, y sigue
   else if (flag > 0.5 && flag < 1.5) db = 60.0 * step / 10.0;      // gas (o aire tras la piel)
   else db = 2.0 * tissueAlpha(c.tissue) * (step / 10.0);
   // .w: marca de gas para el prefijo dirigido (decisión 58), como A0: 1 pulmón, 2 otro gas, 3 cortina (61)
@@ -773,9 +776,10 @@ function fieldForGlsl(phased = false): string {
   const phase = phased ? 'ph0, g, ' : '';
   const direction = phased ? 'normalize(b0 + g / lookK2)' : 'dir';
   return /* glsl */ `vec2 ${base}(vec3 m, float se, int tissue, ${parameters}Warp w) {
+  // el corazón segmentado lleva el grano pegado a la pared que se mueve, con sus fibras (decisión 545)
+  float het = tissue == T_MYOCARDIUM ? heartLook(m, ${direction}) : 1.0;
   vec2 f = ${speckle}(m, uLattice, se, float(tissue) * TISSUE_SALT_STEP, ${phase}strongScatter(tissue));
   // Heterogeneidad lenta y continua del parénquima (desviación 1,15 dB a ~1,6 ciclos/cm) [EXTRAPOLACIÓN PROPIA]
-  float het = 1.0;
   if (tissue == T_LIVER || tissue == T_MUSCLE || tissue == T_BOWEL || tissue == T_RENAL_CORTEX || tissue == T_PSOAS || tissue == T_QUADRATUS) het = hetGain(m);
   // Textura de la pared (decisión 62, wallTexture.ts): septos de la grasa y estrías del músculo, anclados al
   // material; dir, la dirección del haz de la mirada 0 en el punto del mundo (la radial desde el centro de

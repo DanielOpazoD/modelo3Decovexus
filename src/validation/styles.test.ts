@@ -76,9 +76,9 @@ function px(decls: string, prop: string): number {
 }
 
 describe('Pasos del examen (decisión 534)', () => {
-  it('cuatro pasos y sus diez ventanas, con texto y área de pulsación suficientes, dejan sitio al torso en una pantalla baja', () => {
+  it('cuatro pasos y sus once ventanas, con texto y área de pulsación suficientes, dejan sitio al torso en una pantalla baja', () => {
     expect(WINDOW_GROUPS).toHaveLength(4);
-    expect(WINDOW_GROUPS.reduce((n, group) => n + group.windows.length, 0)).toBe(10);
+    expect(WINDOW_GROUPS.reduce((n, group) => n + group.windows.length, 0)).toBe(11);
     const head = px(ownRule('.step-head'), 'min-height');
     const card = px(ownRule('.win-card'), 'min-height');
     expect(head).toBeGreaterThanOrEqual(40);

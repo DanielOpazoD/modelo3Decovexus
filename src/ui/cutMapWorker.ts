@@ -24,9 +24,9 @@ function sameIdentity(a: Pick<InstalledCpuPerson, 'assetKey' | 'identity'>, msg:
     Object.entries(a.identity).every(([key, value]) => msg.identity[key as keyof typeof msg.identity] === value)
   );
 }
-function chamberCode(m: Vec3, query: AnatomyQuery): number {
+function chamberCode(m: Vec3, query: AnatomyQuery, at: PhysiologySample['ventricles']): number {
   const sc = query.scene;
-  const ch = heartChamber(m, domeFloor(m, sc.diaphragm, sc.torso), sc.person?.cpu);
+  const ch = heartChamber(m, domeFloor(m, sc.diaphragm, sc.torso), sc.person?.cpu, at);
   return ch ? -2 - HEART_CHAMBER_IDS.indexOf(ch) : -1;
 }
 /** One local installation, newest pending map only; late imports can never publish another identity. @twin trabajador-corte */
@@ -103,7 +103,11 @@ export function createCutMapWorker(post: (message: CutMapReply, transfer?: Trans
           const i = v * width + u;
           tissue[i] = c.tissue;
           structure[i] = structureIdentity(material, c.tissue, c.interface, activeQuery.scene, c.solids);
-          vessel[i] = c.vessel ? (indices.get(c.vessel) ?? -1) : c.tissue === Tissue.Blood ? chamberCode(material, activeQuery) : -1;
+          vessel[i] = c.vessel
+            ? (indices.get(c.vessel) ?? -1)
+            : c.tissue === Tissue.Blood
+              ? chamberCode(material, activeQuery, sample.ventricles)
+              : -1;
         }
         // Report completed rows, never a timer-only heartbeat. Yield so a new
         // patient can abandon this slice without terminating/reloading the worker.

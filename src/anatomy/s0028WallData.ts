@@ -8,7 +8,7 @@ export const S0028_WALL_PACKAGE = {
   },
   manifest: {
     bytes: 38381,
-    sha256: '29fbfffe59372a14540e4d3d65a9958e48c520ef7ada7dc02f530d2efd6d3c65',
+    sha256: '74814023672021f2fa7ea30e03f3bff916a3c394de1ac12cb27aefc525e79cf5',
   },
   descriptor: {
     format: 's0028-wall-regional-v1',

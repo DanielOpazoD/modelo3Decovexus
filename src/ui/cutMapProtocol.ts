@@ -14,7 +14,10 @@ export interface CutMapRequest {
   compression: ProbeCompression | null;
   depthMm: number;
   /** Subconjunto de la muestra fisiológica que la clasificación necesita. */
-  sample: Pick<PhysiologySample, 'resp' | 'ivc' | 'ivcSupra' | 'hvRadiusScale' | 'pvRadiusScale' | 'aortaRadiusScale' | 'velocities'>;
+  sample: Pick<
+    PhysiologySample,
+    'resp' | 'ivc' | 'ivcSupra' | 'hvRadiusScale' | 'pvRadiusScale' | 'aortaRadiusScale' | 'velocities' | 'ventricles'
+  >;
   width: number;
   height: number;
 }

@@ -68,6 +68,7 @@ it.each([
   ['subxiphoid', 165, 85],
   ['hepatorenal', 165, 90],
   ['aortaSagittal', 170, 90],
+  ['heart4c', 165, 100],
 ] as const)('encuadra %s con espacio posterior al objetivo', (id, depthMm, focusMm) => {
   const equipment = windowPreset(id, CONVEX_C35.f0Doppler, true, true, true).reduce(
     (current, command) => reduceEquipment(current, command, ctx),

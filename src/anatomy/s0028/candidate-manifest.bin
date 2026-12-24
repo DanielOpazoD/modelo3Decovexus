@@ -683,10 +683,10 @@
         "rawBytes": 59234016,
         "fieldsRawBytes": 46570968,
         "paddingBytes": 12663048,
-        "gzipBytes": 5254784,
+        "gzipBytes": 6020187,
         "file": "thoracic-direct.gzip.bin",
-        "sha256Raw": "42161f5c05b593927119c8eee95551b4057cf05af339f1b97ae9eda0630da265",
-        "sha256Gzip": "fa4f6da0da022234fc2723bee71673eb7c228c87b6a078feb847c4f18a820b67",
+        "sha256Raw": "bcd97f9ec40efb45344ea331f7883a23105509efc5be53f9de68023504813845",
+        "sha256Gzip": "c89ad0f4c05ec07abd0f3d5f3f50121c1725b576e0ff4173dc4c40b531b2b5d9",
         "rawLimitBytes": 60413664,
         "textureMarginBytes": 1179648,
         "packingSeconds": 3.523445333004929,
@@ -1077,8 +1077,8 @@
     },
     {
       "file": "thoracic-direct.gzip.bin",
-      "bytes": 5254784,
-      "sha256": "fa4f6da0da022234fc2723bee71673eb7c228c87b6a078feb847c4f18a820b67"
+      "bytes": 6020187,
+      "sha256": "c89ad0f4c05ec07abd0f3d5f3f50121c1725b576e0ff4173dc4c40b531b2b5d9"
     },
     {
       "file": "annotation-capacity.gzip.bin",

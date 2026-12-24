@@ -34,8 +34,8 @@ export const S0028_TISSUE_LOOK = Object.freeze({
   // El músculo de la pared se ve más oscuro que su grasa, como una lente hipoecoica entre fascias (decisión 366), y estriado: fondo
   // 12 dB más oscuro con las estrías del mismo brillo (decisión 390).
   [Tissue.Muscle]: { backscatter: S0028_MUSCLE_BACKSCATTER },
-  // Miocardio de gris medio: la pared se distingue de la sangre de su cavidad (decisión 369).
-  [Tissue.Myocardium]: { backscatter: 0.35 },
+  // Nivel del miocardio antes de las caídas por fibra, lámina y profundidad de `heartLook` (decisión 545).
+  [Tissue.Myocardium]: { backscatter: 2.2 },
   // Páncreas algo más ecogénico que el hígado y menos que la grasa que lo rodea: se distingue de los dos (decisión 367).
   [Tissue.Pancreas]: { backscatter: 1.9 },
   [Tissue.GastricContents]: { backscatter: 0.45, speckleClump: 3, attenuation: 2.5 },

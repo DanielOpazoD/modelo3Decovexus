@@ -578,6 +578,55 @@ export const TWINS: readonly TwinPair[] = [
     ],
   },
   {
+    id: 's0028-corazon',
+    what: 'Corazón sano de s0028: punto del reposo que ocupa cada punto en este instante, cámaras, pared, valvas, cuerdas y sus caras.',
+    kind: 'cpu-glsl',
+    cpu: [
+      {
+        file: 'src/anatomy/people/s0028/heart.ts',
+        symbols: [
+          'heartMaterial',
+          'heartRest',
+          'heartGradient',
+          'leaflet',
+          'atrioventricular',
+          'semilunar',
+          'chordae',
+          'heartValves',
+          'nearGreatVessels',
+          'beyondAtrialSeptum',
+          'heartAt',
+        ],
+      },
+    ],
+    gpu: [
+      {
+        file: 'src/anatomy/gpu/s0028Heart.glsl.ts',
+        symbols: [
+          'heartMaterial',
+          'heartRest',
+          'heartGradient',
+          'leaflet',
+          'heartInlet',
+          'heartOutlet',
+          'heartChorda',
+          'leafTip',
+          'heartValves',
+          'nearGreatVessels',
+          'beyondAtrialSeptum',
+          'heartAt',
+        ],
+        templates: ['S0028_HEART_GLSL'],
+      },
+    ],
+    evidence: [
+      { ...E.s0028Solids, scope: 'tejido y cara en la caja del corazón, a menos de 4 mm de su saco, en cuatro fases del latido' },
+      { ...E.s0028Equivalence, scope: 'plano de cuatro cámaras y las demás ventanas que cruzan el corazón' },
+      { ...E.s0028HeartTubes, scope: 'cava y aorta dentro del saco' },
+    ],
+    gap: 'Desplazamiento, distancias y valvas se comparan por su resultado en la clasificación (tejido, cara y distancia), no valor a valor.',
+  },
+  {
     id: 's0028-digestivo',
     what: 'Espesor digestivo y gas de la máscara s0028.',
     kind: 'cpu-glsl',
@@ -1762,6 +1811,7 @@ export const SIN_PARIDAD_ACEPTADA: readonly string[] = [
  * `node --import tsx tools/twins/constants.ts`.
  */
 export const CONSTANTES_COPIADAS: Readonly<Record<string, readonly string[]>> = {
+  'src/anatomy/gpu/s0028Heart.glsl.ts': ['heartGradient', 'leaflet'],
   'src/anatomy/gpu/anatomy.glsl.ts': [
     'tubeHash',
     'spineFaceCurvature',
@@ -1819,6 +1869,7 @@ export const CONSTANTES_COPIADAS: Readonly<Record<string, readonly string[]>> = 
  * otro signo en un solo lado las saca de su clase; un intercambio entre literales que ya están en los dos lados, no.
  */
 export const CONSTANTES_REORDENADAS: Readonly<Record<string, readonly string[]>> = {
+  'src/anatomy/gpu/s0028Heart.glsl.ts': ['heartAt'],
   'src/anatomy/gpu/anatomy.glsl.ts': ['spineArchSd'],
   'src/anatomy/abdominalAtlas.ts': ['registeredDomeSample'],
   'src/anatomy/thoracicAtlas.ts': ['thoracicGradient', 'boneSurfaceFrame'],

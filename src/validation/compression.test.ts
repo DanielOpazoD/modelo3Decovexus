@@ -55,12 +55,12 @@ function view(id: StartPoint['id'], extra: Partial<ProbePose> = {}): { pose: Pro
  * corta vasos (el ligamento venoso) y la de la transversa epigástrica pasa entre la VCI y la aorta hasta la vértebra.
  */
 /**
- * La esplenorrenal (decisión 408) y la aorta sagital (411) son solo de s0028: el torso procedural de estas pruebas no tiene bazo
- * y su pose de aorta no se buscó en él.
+ * La esplenorrenal (decisión 408), la aorta sagital (411) y el corazón (545) son solo de s0028: el torso procedural de estas
+ * pruebas no tiene bazo y sus poses de aorta y de corazón no se buscaron en él.
  */
-type LegacyId = Exclude<StartPoint['id'], 'splenorenal' | 'aortaSagittal'>;
+type LegacyId = Exclude<StartPoint['id'], 'splenorenal' | 'aortaSagittal' | 'heart4c'>;
 const LEGACY_POINTS = START_POINTS.filter(
-  (sp): sp is StartPoint & { id: LegacyId } => sp.id !== 'splenorenal' && sp.id !== 'aortaSagittal',
+  (sp): sp is StartPoint & { id: LegacyId } => sp.id !== 'splenorenal' && sp.id !== 'aortaSagittal' && sp.id !== 'heart4c',
 );
 const CENTRAL_LANDMARK: Record<LegacyId, { landmark: Tissue; vessel?: RegExp; approach: 'full' | 'half' | 'none' }> = {
   subxiphoid: { landmark: Tissue.Blood, vessel: /^ivc/, approach: 'full' },

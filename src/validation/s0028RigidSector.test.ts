@@ -15,7 +15,7 @@ import type { AnatomyScene } from './support/legacyPerson/scene';
 
 /**
  * Compresión rígida s0028 (r3) en líneas radiales de todo el sector, no en una rejilla cartesiana de ±100 mm, que no llega
- * al borde del sector en profundidad. En las diez ventanas y con D = 0/10/20 mm, ninguna vértebra ni el sacro se desplazan
+ * al borde del sector en profundidad. En las once ventanas y con D = 0/10/20 mm, ninguna vértebra ni el sacro se desplazan
  * bajo la cara interna de la pared. Con la reserva antigua (primera entrada y última salida renales de la línea), la L2
  * del flanco, entre los dos riñones, se trasladaba entera 9–11 mm. Las costillas y cartílagos bajo la cara siguen el
  * contacto P2 (P8) y sólo se mueven en las ventanas que apoyan entre costillas, sobre el reborde costal o sobre el xifoides. Con
@@ -25,7 +25,8 @@ import type { AnatomyScene } from './support/legacyPerson/scene';
  * acompañaba a la pared (12,9 mm con la carta anterior), pero quedaba entera por encima de la profundidad comprimida D y esta
  * prueba, que mira desde D, no la veía; con la pared 1 mm más fina asoman 0,4 mm por debajo. Desde la decisión 383 también la
  * hepatorrenal (11,1 mm): su pose nueva apoya entre costillas y, con el diafragma 10 mm más bajo, una queda bajo el borde de la cara.
- * Desde la decisión 408, la esplenorrenal (5,1 mm): apoya entre costillas en la línea axilar posterior izquierda.
+ * Desde la decisión 408, la esplenorrenal (5,1 mm): apoya entre costillas en la línea axilar posterior izquierda. Desde la 545, la
+ * del corazón (9,2 mm): se apoya bajo el xifoides e, inclinada hacia la cabeza, tiene los cartílagos del reborde bajo el borde de la cara.
  */
 const RIBS_UNDER_FACE = new Set([
   'subcostal',
@@ -37,6 +38,7 @@ const RIBS_UNDER_FACE = new Set([
   'flank',
   'hepatorenal',
   'splenorenal',
+  'heart4c',
 ]);
 let scene: AnatomyScene, sample: PhysiologySample;
 beforeAll(() => {
@@ -44,7 +46,7 @@ beforeAll(() => {
   sample = new PhysiologyEngine(NORMAL_ADULT, scene.vesselAreas()).sample;
 }, 60_000);
 
-it('compresión rígida s0028: vértebras y sacro quietos en todo el sector de las diez ventanas, con D = 0/10/20 mm', () => {
+it('compresión rígida s0028: vértebras y sacro quietos en todo el sector de las once ventanas, con D = 0/10/20 mm', () => {
   const tr = CONVEX_C35,
     query = new AnatomyQuery(scene);
   const counts: Record<string, number> = {};
@@ -83,7 +85,7 @@ it('compresión rígida s0028: vértebras y sacro quietos en todo el sector de l
       counts[`${pose.id} D${D}`] = axial;
     }
   }
-  // Con dientes: la columna está en el sector de nueve ventanas (la aorta sagital la tiene debajo, decisión 411); en el flanco,
+  // Con dientes: la columna está en el sector de diez ventanas (la aorta sagital la tiene debajo, decisión 411); en el flanco,
   // en su borde profundo, entre los dos riñones. El tronco portal, intercostal lateral, no la alcanza; tampoco la intercostal
   // desde la decisión 383, que mira a la unión de la suprahepática con la cava y deja la columna fuera del sector (0 muestras), ni
   // la porta intrahepática desde la 542, que apoya entre costillas como ellas.
@@ -97,6 +99,7 @@ it('compresión rígida s0028: vértebras y sacro quietos en todo el sector de l
     'portalSubcostal',
     'splenorenal',
     'aortaSagittal',
+    'heart4c',
   ])
     for (const D of [0, 10, 20]) expect(counts[`${id} D${D}`], `${id} D${D}`).toBeGreaterThan(id === 'flank' ? 50 : 10);
 });

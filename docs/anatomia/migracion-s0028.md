@@ -621,6 +621,9 @@ fijada con Python 3.12. `posterior_source_test.py` no aparece en los workflows a
 El manifiesto `tools/anatomy/s0028-case.json` fija CT y las 117 máscaras por SHA256, rejilla,
 affine, unidades y persona. TotalSegmentator v3, Jakob Wasserthal / University Hospital Basel,
 [DOI 10.5281/zenodo.22688904](https://doi.org/10.5281/zenodo.22688904), CC BY 4.0.
+El corazón (545) suma el promedio de 19 adultos sanos de Rodero y otros,
+[DOI 10.5281/zenodo.4593739](https://doi.org/10.5281/zenodo.4593739), y las cámaras de este caso en TotalSegmentator v1,
+[DOI 10.5281/zenodo.6802614](https://doi.org/10.5281/zenodo.6802614), los dos CC BY 4.0.
 El header no declara unidades espaciales: la procedencia del release y el affine isotrópico de
 1,5 mm son la evidencia de milímetros, no una unidad inferida del tamaño de un órgano.
 Se aplica una única reflexión RAS→LAS y traslación

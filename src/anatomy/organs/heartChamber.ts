@@ -1,3 +1,4 @@
+import type { VentricularEmptying } from '../../physiology/ventricles';
 import type { AnatomyPerson } from '../person';
 import { HEART_WALLS, heartChambers } from './heart';
 
@@ -13,7 +14,13 @@ const WALL4 = [W.lv, W.rv, W.ra, W.la] as const;
  * la de menor distancia donde dos se solapan (los orificios). Solo TS, fuera del módulo de órgano para no viajar en el chunk
  * principal: pruebas y corte ecográfico (la GPU no la necesita: la sangre de una cavidad no tiene vaso).
  */
-export function heartChamber(m: readonly [number, number, number], floor: number, person?: AnatomyPerson): HeartChamber | null {
+export function heartChamber(
+  m: readonly [number, number, number],
+  floor: number,
+  person?: AnatomyPerson,
+  at?: VentricularEmptying,
+): HeartChamber | null {
+  if (person?.heartChamber) return person.heartChamber([m[0], m[1], m[2]], at);
   const c = heartChambers([m[0], m[1], m[2]], person);
   let best = -1;
   let bestD = 0;

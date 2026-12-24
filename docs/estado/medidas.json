@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-24",
- "main": "5ece0375",
+ "main": "7de07cce",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -41,7 +41,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 22524
+   "actual": 22518
   },
   {
    "what": "`anatomyScene.js`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17264
+   "actual": 17140
   },
   {
    "what": "`annotation-capacity.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 285845
+   "actual": 286397
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 62947
+   "actual": 68006
   },
   {
    "what": "`cpu.js`",
@@ -105,7 +105,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17062
+   "actual": 17253
   },
   {
    "what": "`cutMapWorker.js`",
@@ -113,7 +113,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3844
+   "actual": 3924
   },
   {
    "what": "`deformation.js`",
@@ -145,7 +145,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 27961
+   "actual": 27998
   },
   {
    "what": "`highPass.js`",
@@ -185,7 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 33463
+   "actual": 33461
   },
   {
    "what": "`personAssets.js`",
@@ -217,7 +217,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3727
+   "actual": 3751
   },
   {
    "what": "`reference-body.bin`",
@@ -249,7 +249,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 30336
+   "actual": 1631
   },
   {
    "what": "`runtime.js`",
@@ -257,7 +257,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1631
+   "actual": 35588
   },
   {
    "what": "`series.js`",
@@ -281,7 +281,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2152
+   "actual": 2158
   },
   {
    "what": "`spectralEditor.js`",
@@ -297,7 +297,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 12144
+   "actual": 12423
   },
   {
    "what": "`structureIdentity.js`",
@@ -321,7 +321,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3699
+   "actual": 485
   },
   {
    "what": "`surfaces.js`",
@@ -329,7 +329,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 485
+   "actual": 3699
   },
   {
    "what": "`teacherTab.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 48031
+   "actual": 48026
   },
   {
    "what": "`testHooks.js`",
@@ -345,7 +345,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68876
+   "actual": 68879
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -357,11 +357,11 @@
   },
   {
    "what": "`thoracic-direct.gzip.bin`",
-   "limit": 5287620,
+   "limit": 6020187,
    "unit": "B",
    "decision": 317,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5254784
+   "actual": 6020187
   },
   {
    "what": "`thoracic-surface.gzip.bin`",
@@ -401,7 +401,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 111086
+   "actual": 110237
   },
   {
    "what": "JS clausura default (Workers y ganchos incluidos)",
@@ -409,15 +409,15 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097409
+   "actual": 1097595
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1179392,
+   "limit": 1189120,
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1177865
+   "actual": 1188362
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -425,7 +425,7 @@
    "unit": "B",
    "decision": 318,
    "source": "src/anatomy/people/s0028/surfaces.ts",
-   "actual": 18594173
+   "actual": 19359576
   },
   {
    "what": "Cada `.gzip` fijado del paquete s0028 (por archivo)",
@@ -506,18 +506,18 @@
    "tokenLimit": 1385000,
    "branchLimit": 11060,
    "current": {
-    "tokens": 1273396,
-    "branches": 10195,
+    "tokens": 1273481,
+    "branches": 10199,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "df36962e6d338b0fc20e993b3f286f2c938a83bd2113fec5ecdd57db957835de"
+    "sourceSha256": "d60849fc751489e3a6077c7137a09dbbf3902c31a380a122cd673657b45181a0"
    },
    "s0028": {
-    "tokens": 427182,
-    "branches": 3071,
+    "tokens": 453729,
+    "branches": 3185,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "1ddbb349719f1f0310df37c08eef0bee117bce6f81e99900e9a0d4ca7b634e5b"
+    "sourceSha256": "51e45b328d8eb57f252384b56831d3d0aa726334cdad9fccf34fe4f39a1109b0"
    }
   },
   {
@@ -525,18 +525,18 @@
    "tokenLimit": 577000,
    "branchLimit": 4640,
    "current": {
-    "tokens": 530414,
-    "branches": 4263,
+    "tokens": 530448,
+    "branches": 4264,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "08b1de32632eedb0c8f4b83c1ecf60b883317322a3875919eb86db76eb80f531"
+    "sourceSha256": "1332a8d0c6768813a535f57261c419596047059b2c0a6a9410df3279b9659a14"
    },
    "s0028": {
-    "tokens": 176702,
-    "branches": 1237,
+    "tokens": 185735,
+    "branches": 1279,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "a9057cadc1b40889e225b79e2a09e59370e4ac4e060e31699153b16079013a63"
+    "sourceSha256": "e9c4102b6276b019c2d3a4f1d6a8ea1c3432c77126c9b59bc1c263bb6014896b"
    }
   },
   {
@@ -544,18 +544,18 @@
    "tokenLimit": 455000,
    "branchLimit": 3830,
    "current": {
-    "tokens": 420291,
-    "branches": 3543,
+    "tokens": 420308,
+    "branches": 3544,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "42cc4272a2079d44f6439885bf0070a44e2cb0fde71c2068db89ab46522e9a07"
+    "sourceSha256": "f113ee629873a11e086c10225f4ae3c82c95c64bd740b9f2828a693e18b8915b"
    },
    "s0028": {
-    "tokens": 137232,
-    "branches": 949,
+    "tokens": 144721,
+    "branches": 984,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "41089ccf836c15abe9e1043ee31f23215351e80e9216b3f896a42bb07bd1a665"
+    "sourceSha256": "e0d82a62b61a2f5e8c44f6a5b55dbe73b699e1c7b2a5d7095a67e16e05cda286"
    }
   },
   {
@@ -563,18 +563,18 @@
    "tokenLimit": 455000,
    "branchLimit": 3830,
    "current": {
-    "tokens": 419082,
-    "branches": 3528,
+    "tokens": 419099,
+    "branches": 3529,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "eaf4b883b5f76a607ab6fc93c9b99194c98a768a21a1dd25192a026f512ebc51"
+    "sourceSha256": "0ea61d7623dbaf1bc0e2c4c28fd688d8f9002e6fca2789448761c64028c17f48"
    },
    "s0028": {
-    "tokens": 136023,
-    "branches": 934,
+    "tokens": 143512,
+    "branches": 969,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "cde435ccb530922823f3742deaafe68474bd36e7ce7149fbd049a9618c5cfd6e"
+    "sourceSha256": "e63143fdd558408383e0eebf7a3b62dd81e3733e96707d27e36fa2c6db141bc5"
    }
   },
   {
@@ -582,18 +582,18 @@
    "tokenLimit": 351000,
    "branchLimit": 2760,
    "current": {
-    "tokens": 321839,
-    "branches": 2510,
+    "tokens": 321856,
+    "branches": 2511,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "885332e4ba38b888b1b21ba410b1d2b1d0275fa6b05d9f4fd97b420b2d20d7ef"
+    "sourceSha256": "07783e4a381e0a0ad42ee4394385826ad38ae0730a3984c1f9e7a5969737d25a"
    },
    "s0028": {
-    "tokens": 112759,
-    "branches": 701,
+    "tokens": 115295,
+    "branches": 703,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "8b8e72134af43e99ca2a62fb4b361897ba410e043b1a822089861f623c409392"
+    "sourceSha256": "fe5b1b7e12186bcef7a2d646f350ba055279d9543a0fa60a1e320011cce6f200"
    }
   },
   {
@@ -605,14 +605,14 @@
     "branches": 4132,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "07f84b47e173ab2c3327b133ceabade389d36f54fccd314a4c5ec2ae82a8fb28"
+    "sourceSha256": "110fa0380279b1b6e11a480aa449ce258af12591adbb3c1cfc0b52063b85b081"
    },
    "s0028": {
-    "tokens": 180184,
-    "branches": 1372,
+    "tokens": 190106,
+    "branches": 1438,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "2319877510f24323d6b4cdba32beca33a1733006483a90ae41413dc74b2ca6be"
+    "sourceSha256": "2c30feb7b59a9790ddf55a8b662b1a3b593e500ba6a0959fbefffeebe67917b7"
    }
   },
   {
@@ -624,14 +624,14 @@
     "branches": 2044,
     "slots": 102,
     "samplers": 11,
-    "sourceSha256": "cd066e23fe798854032cbc3d3969fa4d073742726b4bd8f313cbff4a558fe6da"
+    "sourceSha256": "dbdf28f6c5bbd0f25941e01ddfb01f1c26435bc938301511e3a346dc3d6d24e8"
    },
    "s0028": {
-    "tokens": 83471,
-    "branches": 663,
+    "tokens": 88424,
+    "branches": 696,
     "slots": 102,
     "samplers": 11,
-    "sourceSha256": "b4e67870fbeb1a894652602893525e755deaadda3d36c33c8a88bd26a7d8e591"
+    "sourceSha256": "003deb7e63ebc5f05395ba24feb29b6ba2349f0f826967ec1d69f95f7744e25c"
    }
   },
   {
@@ -643,18 +643,18 @@
     "branches": 2001,
     "slots": 111,
     "samplers": 7,
-    "sourceSha256": "465df515c83a8589d9588d2b03ff17cda68cd2aab16ca7a44917c66bca95a17f"
+    "sourceSha256": "fe1ff76998226c65fec56d5684500e4b0cf72fd9d460c7a621ba2f2fe6b8be05"
    },
    "s0028": {
-    "tokens": 76073,
-    "branches": 599,
+    "tokens": 81026,
+    "branches": 632,
     "slots": 111,
     "samplers": 7,
-    "sourceSha256": "4590e8b86da4521eaa895e92564b87f071242b355e4bbf99e7620f94b682e35c"
+    "sourceSha256": "78a48341f8b146fb615028f8a5037b08e19c4fd63abb8ab19a31ee910689bd3a"
    }
   }
  ],
- "s0028DescriptorSha256": "04404f3c0ad5c7bc4aa28927c6f095b4e7681863668ecd4b44c31b8b7349423b",
+ "s0028DescriptorSha256": "e90918fcfe62c2089854b64c4fa00ba5ea18f1ce32e12d9930e3d95d08736a1c",
  "tests": {
   "vitestFiles": 375,
   "slowFiles": 40,

@@ -44,6 +44,7 @@ test('el adulto de referencia carga el mismo campo corporal para imagen y consul
     'portalSubcostal',
     'splenorenal',
     'aortaSagittal',
+    'heart4c',
   ]);
   for (const row of result.windows) {
     expect(row.interiorAgreement, row.id).toBe(1);
@@ -132,7 +133,7 @@ test('la referencia conserva normales costales bilaterales y sombra tras el prim
   });
   await info.attach('reference-costal-acquisition.json', { body: JSON.stringify(report, null, 2), contentType: 'application/json' });
   expect(report.interfaces.every((f) => f === Interface.RibCortex)).toBe(true);
-  expect(report.dots).toHaveLength(10);
+  expect(report.dots).toHaveLength(11);
   expect(Math.min(...report.dots)).toBeGreaterThan(0.98);
   expect(Math.max(...report.mirrorError)).toBeLessThan(0.01);
   expect(report.gradNorm.every((n) => Number.isFinite(n) && n > 0.5)).toBe(true);

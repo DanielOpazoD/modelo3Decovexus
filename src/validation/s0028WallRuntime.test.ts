@@ -481,6 +481,8 @@ it('el diafragma de s0028 es la lámina bajo la base de su pulmón, no la cúpul
         const d = lung(p),
           below = lung([x, y, z + 3]) < d - 1;
         if (!(d >= 0.2 && d < DIAPHRAGM_THICKNESS_MM - 0.2) || !below || c.solids?.state !== 'U' || c.vesselHit) continue;
+        // El corazón sano (decisión 545) sale hasta 2,7 mm del saco del TAC junto a la base: ahí gana su pared.
+        if (c.tissue === Tissue.Myocardium && s0028SourceValue(p, 'heart').d < 2.7) continue;
         sheet++;
         expect(c, p.join(',')).toMatchObject({ tissue: Tissue.Diaphragm, approximation: 'diaphragm-lung-base' });
         // La mitad abdominal dibuja la cara hepática, a su distancia de la superficie de nivel, salvo que otra cara quede más cerca.

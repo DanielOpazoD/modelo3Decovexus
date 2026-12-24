@@ -600,12 +600,25 @@ Los valores de `S0028_TISSUE_LOOK` (grasa perirrenal y visceral, contenido del e
 mirando las ventanas para que los órganos se separen como en una ecografía, no se midieron. El TAC dice que el estómago y el colon
 de esta persona están llenos; no dice cómo suena ese contenido.
 
-### s0028: corazón de cuatro elipsoides (356)
+### s0028: corazón sano (545)
 
-El corazón de s0028 es el esquema de cuatro cavidades elipsoidales con sus paredes y tabiques, colocado y dimensionado a ojo sobre
-los cortes de su TAC. La máscara `heart`, cerrada y alisada (537: de 439 a 455 ml), limita el conjunto; dentro de ella, lo que no es cavidad se dibuja como miocardio, así que
-donde el elipsoide se queda corto la pared sale más gruesa que la real. No hay válvulas, ni movimiento de las cavidades, ni saco
-pericárdico. Sirve para que la cava termine en una aurícula; no para evaluar el corazón.
+La forma es la del corazón promedio de 19 adultos sanos de Rodero y otros (2021, [Zenodo 4593739](https://doi.org/10.5281/zenodo.4593739),
+CC BY 4.0), deformada hasta las cámaras que TotalSegmentator v1 rotula en el TAC de esta persona
+([Zenodo 6802614](https://doi.org/10.5281/zenodo.6802614), CC BY 4.0). La cavidad del VI gana 1,5 mm sobre la pared:
+sin eso quedaba como un remodelado concéntrico. Lo que esa malla no trae es idealizado y no se midió en ella: papilares, trabéculas,
+banda moderadora, fosa oval, tres centímetros de tronco pulmonar, valvas, cúspides y cuerdas (dos por papilar). Sus tamaños son los de
+un adulto sano.
+
+El latido es un solo desplazamiento, de telediástole a telesístole, recorrido según la curva de vaciado: el anillo mitral baja 12 mm y el
+tricuspídeo 17, la pared pierde un 3 % de volumen y la punta se mueve 4 mm. Las valvas giran sobre su anillo con tiempos
+fijos, no con las presiones. La torsión es de 8° en la punta y 3° en la base. El corazón no empuja al hígado ni al pulmón. **[EXTRAPOLACIÓN PROPIA]**
+
+El corazón sano no cabe entero en la máscara del TAC: unos 50 ml, hasta 3 mm de pared y las raíces de los grandes vasos, quedan fuera de
+ella, en grasa y en la lámina del diafragma, que por eso cambia algo con el latido. Nunca entra en hígado, pulmón ni hueso.
+
+El aspecto del miocardio (láminas, grano, manchas y caras a trozos) y la atenuación del espejo del pulmón junto al corazón se eligieron
+mirando ecocardiogramas reales, no se midieron. Tras el pulmón pegado al corazón tampoco hay sombra sucia: el eco real
+ahí es negro. Dentro del saco, lo que no es corazón se dibuja como grasa.
 
 ### s0028: cuánto cede la pared bajo la sonda (360)
 
@@ -678,11 +691,6 @@ se mueven, y la rama posterior derecha solo en su unión. Una persona real oblig
 El TAC no los rotula. Son cartílago donde había grasa a menos de 7 mm de las vértebras, dentro de una columna de 18 mm de radio (14 en el tórax) que
 sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No tienen núcleo ni anillo.
 
-### s0028: cavidades cardíacas (356 y 532)
-
-Cuatro elipsoides colocados sobre los cortes del TAC, con el ventrículo derecho mayor que en ellos para que se asome bajo el esternón.
-El diafragma no se dibuja donde el corazón queda lejos del pulmón.
-
 ### s0028: lóbulo izquierdo del hígado idealizado (533 y 539)
 
 El hígado llena la grasa que lo separaba del diafragma, el corazón y la pared, y su borde inferior es una cuña lisa. Gana 104,6 ml sobre
@@ -710,11 +718,6 @@ músculo con retrodispersión 0,24. Son valores de aspecto, elegidos mirando las
 
 La cortical de costillas y vértebras se dibuja con pendiente de rugosidad 0,5 y, en el cuerpo lumbar, como un cilindro de 22 mm
 de radio. Son valores de aspecto para que se vea como un arco continuo; no salen de una medida.
-
-### s0028: pared libre del corazón (369)
-
-Dentro de la máscara del corazón, los 4 mm junto a su contorno son miocardio, con el mismo grosor en las cuatro cavidades. Es una
-cifra de aspecto: los ventrículos reales tienen paredes más gruesas que las aurículas.
 
 ### s0028: grasa de pared donde no hay carta (371)
 
