@@ -613,8 +613,9 @@ El latido es un solo desplazamiento, de telediástole a telesístole, recorrido 
 tricuspídeo 17, la pared pierde un 3 % de volumen y la punta se mueve 4 mm. Las valvas giran sobre su anillo con tiempos
 fijos, no con las presiones. La torsión es de 8° en la punta y 3° en la base. El corazón no empuja al hígado ni al pulmón. **[EXTRAPOLACIÓN PROPIA]**
 
-El corazón sano no cabe entero en la máscara del TAC: unos 50 ml, hasta 3 mm de pared y las raíces de los grandes vasos, quedan fuera de
-ella, en grasa y en la lámina del diafragma, que por eso cambia algo con el latido. Nunca entra en hígado, pulmón ni hueso.
+El corazón sano no cabe entero en la máscara del TAC: unos 50 ml quedan fuera de ella, en grasa y en la
+lámina del diafragma, que por eso cambia algo con el latido: las raíces de los grandes vasos y hasta 3 mm de pared en telediástole; en telesístole,
+hasta 9 mm en algunos puntos y algo de la aurícula derecha. Nunca entra en hígado, pulmón ni hueso.
 
 El aspecto del miocardio (láminas, grano, manchas y caras a trozos) y la atenuación del espejo del pulmón junto al corazón se eligieron
 mirando ecocardiogramas reales, no se midieron. Tras el pulmón pegado al corazón tampoco hay sombra sucia: el eco real

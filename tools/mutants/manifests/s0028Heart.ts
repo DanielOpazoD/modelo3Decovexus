@@ -34,9 +34,32 @@ export const s0028Heart: MutantManifest = {
       name: 'cava-dilatada-cruza-el-tabique',
       origin: 'decisión 545',
       breaks: 'La cava dilatada entra en la aurícula izquierda.',
-      from: 'dot(sub(p, ATRIAL_SEPTUM), ATRIAL_AXIS) + ATRIAL_SEPTUM_MM;',
-      to: 'dot(sub(p, ATRIAL_SEPTUM), ATRIAL_AXIS) - 12;',
+      from: 'dot(sub(p, ATRIAL_SEPTUM), ATRIAL_AXIS) + ATRIAL_SEPTUM_MM,',
+      to: 'dot(sub(p, ATRIAL_SEPTUM), ATRIAL_AXIS) - 12,',
       tests,
+    },
+    {
+      name: 'cava-recortada-bajo-el-tabique',
+      origin: 'decisión 545',
+      breaks: 'El plano del tabique corta la cava antes de llegar a la aurícula: una lengüeta suelta con un hueco negro detrás.',
+      from: 'p[2] - ATRIAL_SEPTUM_FROM_Z);',
+      to: 'Infinity);',
+      tests,
+    },
+  ],
+};
+
+/** Las paredes empinadas, continuas entre las líneas del haz. */
+export const obliqueFaces: MutantManifest = {
+  module: 'src/ultrasound/interfaceEcho.ts',
+  mutants: [
+    {
+      name: 'paredes-empinadas-a-rayas',
+      origin: 'decisión 546',
+      breaks: 'El pulso de una cara oblicua no llega a la línea vecina: la pared se ve como una cremallera.',
+      from: 'export const LINE_SPREAD = 0.42;',
+      to: 'export const LINE_SPREAD = 0.05;',
+      tests: ['src/validation/interfaceEcho.test.ts'],
     },
   ],
 };

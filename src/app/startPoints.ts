@@ -36,12 +36,6 @@ export interface StartPoint {
   hint: string;
 }
 
-/**
- * Decisión 545: cuatro cámaras subcostal, bajo el xifoides y casi tendida, con el marcador a la derecha del paciente, como en el resto
- * del abdomen: la imagen es la del ecocardiograma, que invierte a la vez el marcador y la pantalla. Buscada en s0028.
- */
-const HEART_POSE = { phi: 1.57, z: -35, yaw: -1.291, rock: -0.1453, tilt: 0.9356 };
-
 export const START_POINTS: readonly StartPoint[] = [
   {
     id: 'subxiphoid',
@@ -215,17 +209,25 @@ export const START_POINTS: readonly StartPoint[] = [
     hint: 'Aorta abdominal en eje largo sobre las vértebras. Busca el tronco celíaco y, debajo, la mesentérica superior, paralela por delante, con la vena renal izquierda entre ambas.',
   },
   {
+    // Decisión 545: subcostal, bajo el xifoides y casi tendida, con el marcador a la derecha del paciente, como en el resto del abdomen: la
+    // imagen es la del ecocardiograma, que invierte a la vez el marcador y la pantalla. Buscada en s0028.
     id: 'heart4c',
     label: 'Subcostal · corazón',
-    color: '#f0806e',
-    ...HEART_POSE,
-    hint: 'Cuatro cámaras bajo el xifoides, con la sonda casi tendida hacia la cabeza.',
+    color: '#ff7ad1',
+    phi: 1.57,
+    z: -35,
+    yaw: -1.291,
+    rock: -0.1453,
+    tilt: 0.9356,
+    hint: 'Las cuatro cámaras, vistas a través del hígado: sonda bajo el xifoides, casi tendida y apuntando a la cabeza. Solo 2D.',
   },
 ];
 
-type PoseFields = Pick<StartPoint, 'phi' | 'z' | 'yaw' | 'rock' | 'tilt'>;
+/** Lo que un torso cambia de cada ventana. Las que no nombra (esplenorrenal, aorta y corazón, sin búsqueda en él) siguen con la pose común. */
+type Poses = Partial<Record<StartPoint['id'], Pick<StartPoint, 'phi' | 'z' | 'yaw' | 'rock' | 'tilt'>>>;
+const PORTAL_SUBCOSTAL_HINT = 'Rama portal derecha desde subcostal derecho. PW en la luz, lejos de bifurcaciones. 15 cm; foco 10 cm.';
 /** Offline landmark/ray calibration of the shared BodyParts3D-derived torso; see REFERENCE_TORSO.md. */
-const REFERENCE_POSES = {
+const REFERENCE_POSES: Poses = {
   hepatorenal: { phi: 3.2, z: -80, yaw: 0, tilt: -0.4, rock: -0.2 },
   subxiphoid: {
     phi: 1.65,
@@ -285,68 +287,18 @@ const REFERENCE_POSES = {
     tilt: -0.41084,
   },
   portalSubcostal: { phi: 1.6, z: -95, yaw: -0.509852, rock: 0.39367, tilt: -0.007846 },
-  // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 408): sin búsqueda en este torso
-  splenorenal: { phi: -0.2, z: -70, yaw: 0.123, rock: -0.219, tilt: 0.275 },
-  // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 411): sin búsqueda en este torso
-  aortaSagittal: { phi: 1.7, z: -125, yaw: -0.016, rock: 0.098, tilt: 0.084 },
-  // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 545): sin búsqueda en este torso
-  heart4c: HEART_POSE,
-} satisfies Record<StartPoint['id'], PoseFields>;
+};
 const REFERENCE_POINTS: readonly StartPoint[] = START_POINTS.map((sp) => ({
   ...sp,
   ...REFERENCE_POSES[sp.id],
   hint:
     sp.id === 'portalSubcostal'
-      ? 'Rama portal derecha desde subcostal derecho. PW en la luz, lejos de bifurcaciones. 15 cm; foco 10 cm.'
+      ? PORTAL_SUBCOSTAL_HINT
       : sp.id === 'intercostal'
         ? 'Intercostal derecha: marcador hacia la axila posterior. Afina entre costillas hasta la suprahepática derecha.'
         : sp.id === 'renal'
           ? 'Desde el flanco derecho, afina el eje largo renal y una vena interlobar para PW.'
           : sp.hint,
-}));
-/** Poses del abdomen registrado. s0028 las heredó hasta la decisión 346: siguen siendo los planos de referencia de sus pruebas de contacto. */
-export const ABDOMINAL_POSES = {
-  // 315: encuadre tras reconciliar cava y bloque cardíaco; cara caudal para
-  // alcanzar AD por el hígado, con margen angular en poses vecinas.
-  subxiphoid: { phi: 1.6, z: -60, yaw: -0.02516291680704072, rock: 0.3, tilt: -0.1 },
-  // Transverse hepatic window above the bowel-gas barrier, without relocating any organ.
-  // The previous caudal plane hid both posterior vessels; contract and native trials precede this adjustment.
-  epigastric: { phi: 1.55, z: -35, yaw: -Math.PI / 2, rock: 0, tilt: 0.15 },
-  intercostal: { phi: 2.5, z: -35, yaw: -1.2, rock: 0.08958884100807597, tilt: 0.15439831127567974 },
-  subcostal: { phi: 2, z: -80, yaw: 0.6280025227578521, rock: 0.3259201915316282, tilt: -0.03886141881794285 },
-  flank: { phi: 3.1, z: -75, yaw: 0.1767952406260464, rock: 0.4707775613505776, tilt: -0.04687503959831865 },
-  // Pose de rótulos redondeados elegida por Daniel en esta misma versión.
-  portal: { phi: (173 * Math.PI) / 180, z: -40, yaw: (-72 * Math.PI) / 180, rock: (-6 * Math.PI) / 180, tilt: (-2 * Math.PI) / 180 },
-  // [EXTRAPOLACIÓN PROPIA] Línea axilar anterior: el riñón entero, con su eje largo en el plano y el hígado arriba a la izquierda, sin costilla delante ni
-  // pérdida de contacto. Verificado por la captura completa de la vena interlobar (309).
-  renal: { phi: 2.627, z: -142.6, yaw: -0.006, rock: 0.089, tilt: -0.363 },
-  portalTrunk: { phi: 3.05, z: -80, yaw: 0.22135021897142884, rock: -0.13225461110004316, tilt: 0.11100678455374574 },
-  // Riñón en eje largo con el hígado delante y todo el sector en contacto; la sombra costal cae sobre el hígado (300).
-  hepatorenal: { phi: 2.96, z: -115.333, yaw: -0.008, rock: -0.114, tilt: -0.253 },
-  // [EXTRAPOLACIÓN PROPIA] Reborde derecho registrado; rama portal derecha, no tronco (213).
-  portalSubcostal: { phi: 2.85, z: -95, yaw: -0.622104, rock: 0.080718, tilt: 0.136272 },
-  // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 408): sin búsqueda en el abdomen registrado
-  splenorenal: { phi: -0.2, z: -70, yaw: 0.123, rock: -0.219, tilt: 0.275 },
-  // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 411): sin búsqueda en el abdomen registrado
-  aortaSagittal: { phi: 1.7, z: -125, yaw: -0.016, rock: 0.098, tilt: 0.084 },
-  // [EXTRAPOLACIÓN PROPIA] la de s0028 (decisión 545): sin búsqueda en el abdomen registrado
-  heart4c: HEART_POSE,
-} as const;
-const ABDOMINAL_POINTS: readonly StartPoint[] = START_POINTS.map((sp) => ({
-  ...sp,
-  ...ABDOMINAL_POSES[sp.id],
-  hint:
-    sp.id === 'portalSubcostal'
-      ? 'Rama portal derecha desde subcostal derecho. PW en la luz, lejos de bifurcaciones. 15 cm; foco 10 cm.'
-      : sp.id === 'intercostal'
-        ? 'Intercostal derecha, marcador hacia la axila posterior. Rota o abanica para adquirir la suprahepática entre costillas.'
-        : sp.id === 'portal'
-          ? 'Rama portal intrahepática desde lateral. Para medir VExUS, usa el tronco principal.'
-          : sp.id === 'portalTrunk'
-            ? 'Tronco portal desde lateral. Afina el hilio y sitúa la puerta en el tronco.'
-            : sp.id === 'renal'
-              ? 'Riñón derecho entero: eje largo axilar anterior. Distingue vena y arteria interlobares.'
-              : sp.hint,
 }));
 // Decisiones 329 y 330: con el riñón derecho por defecto inclinado y subido bajo el hígado, su eje largo desde la axilar
 // anterior (renal, con puertas PW en vena y arteria interlobares) y desde la media, con el hígado delante (hepatorrenal), por
@@ -357,20 +309,42 @@ const ABDOMINAL_POINTS: readonly StartPoint[] = START_POINTS.map((sp) => ({
 // La ventana hepatorrenal entra entre costillas: conserva el eje largo y el seno renal,
 // y deja visible el parénquima hepático que antes quedaba detrás de la sombra costal.
 // Decisión 336: encuadres de VCI transversal y suprahepáticas revisados sobre la misma anatomía.
-const DEFAULT_POSES: Partial<Record<StartPoint['id'], PoseFields>> = {
+const DEFAULT_POSES: Poses = {
   renal: { phi: 2.804, z: -120.3, yaw: 0.113, rock: -0.154, tilt: -0.368 },
   hepatorenal: { phi: 2.8, z: -115, yaw: -0.12, rock: -0.163, tilt: -0.431 },
-  subxiphoid: { ...ABDOMINAL_POSES.subxiphoid, z: -45, tilt: -0.13 },
+  // Decisión 315: encuadre tras reconciliar cava y bloque cardíaco; cara caudal para alcanzar AD por el hígado, con margen en poses vecinas.
+  subxiphoid: { phi: 1.6, z: -45, yaw: -0.02516291680704072, rock: 0.3, tilt: -0.13 },
   epigastric: { phi: 1.5, z: -20, yaw: -1.750796, rock: 0, tilt: 0.1 },
   intercostal: { phi: 2.25, z: -60, yaw: -1.6, rock: 0.089589, tilt: 0.354398 },
   subcostal: { phi: 1.95, z: -100, yaw: 0.688003, rock: 0.07592, tilt: -0.188861 },
+  flank: { phi: 3.1, z: -75, yaw: 0.1767952406260464, rock: 0.4707775613505776, tilt: -0.04687503959831865 },
+  // Pose de rótulos redondeados elegida por Daniel en esta misma versión.
+  portal: { phi: (173 * Math.PI) / 180, z: -40, yaw: (-72 * Math.PI) / 180, rock: (-6 * Math.PI) / 180, tilt: (-2 * Math.PI) / 180 },
+  portalTrunk: { phi: 3.05, z: -80, yaw: 0.22135021897142884, rock: -0.13225461110004316, tilt: 0.11100678455374574 },
+  // [EXTRAPOLACIÓN PROPIA] Reborde derecho registrado; rama portal derecha, no tronco (213).
+  portalSubcostal: { phi: 2.85, z: -95, yaw: -0.622104, rock: 0.080718, tilt: 0.136272 },
 };
-const DEFAULT_POINTS: readonly StartPoint[] = ABDOMINAL_POINTS.map((sp) => ({ ...sp, ...DEFAULT_POSES[sp.id] }));
+const DEFAULT_POINTS: readonly StartPoint[] = START_POINTS.map((sp) => ({
+  ...sp,
+  ...DEFAULT_POSES[sp.id],
+  hint:
+    sp.id === 'portalSubcostal'
+      ? PORTAL_SUBCOSTAL_HINT
+      : sp.id === 'intercostal'
+        ? 'Intercostal derecha, marcador hacia la axila posterior. Rota o abanica para adquirir la suprahepática entre costillas.'
+        : sp.id === 'portal'
+          ? 'Rama portal intrahepática desde lateral. Para medir VExUS, usa el tronco principal.'
+          : sp.id === 'portalTrunk'
+            ? 'Tronco portal desde lateral. Afina el hilio y sitúa la puerta en el tronco.'
+            : sp.id === 'renal'
+              ? 'Riñón derecho entero: eje largo axilar anterior. Distingue vena y arteria interlobares.'
+              : sp.hint,
+}));
 // Decisión 346: s0028 tiene sus propias poses, halladas sobre su anatomía (`tools/anatomy/find-s0028-poses.ts`): con las de la otra
 // persona, «portal» e «intercostal» caían sobre el pulmón y la hepatorrenal perdía contacto. Apuntan a la porta de sus máscaras y a
 // su riñón. Decisión 349: con la cava y las suprahepáticas de su TAC, la intercostal sigue la derecha en eje largo, la subcostal
 // muestra la confluencia de la derecha y la media, y la subxifoidea vuelve al eje de la cava. La epigástrica ya mostraba su hito.
-const S0028_POSES: typeof DEFAULT_POSES = {
+const S0028_POSES: Poses = {
   flank: { phi: 3.10064, z: -73.1148, yaw: 0.14194, rock: 0.41677, tilt: 0.04343 },
   epigastric: { phi: 1.54968, z: -37.1716, yaw: -1.54573, rock: -0.07517, tilt: 0.06332 },
   // Decisión 385 (valoración del responsable): el plano sigue la porta derecha hasta su rama anterior (luz continua de 54 a 81 mm)
@@ -419,7 +393,7 @@ const S0028_HINTS: Partial<Record<StartPoint['id'], string>> = {
   renal:
     'Riñón derecho en eje largo, coronal desde la línea axilar media. Sigue el par en Color y centra la puerta PW entre arteria y vena.',
 };
-const S0028_POINTS: readonly StartPoint[] = ABDOMINAL_POINTS.map((sp) => ({
+const S0028_POINTS: readonly StartPoint[] = DEFAULT_POINTS.map((sp) => ({
   ...sp,
   ...S0028_POSES[sp.id],
   hint: S0028_HINTS[sp.id] ?? sp.hint,

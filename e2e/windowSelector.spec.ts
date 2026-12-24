@@ -59,6 +59,14 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
       expect(box!.height).toBeGreaterThanOrEqual(32);
     }
   }
+  // En «Corazón» no hay cava que medir: «Medir» lleva antes la sonda a su eje largo y no guarda una cámara como cava.
+  await steps.first().click();
+  await menu.getByRole('button', { name: 'Corazón · Cava', exact: true }).click();
+  await windowAcquired(page, 'heart4c');
+  await page.locator('#measure').click();
+  await windowAcquired(page, 'subxiphoid');
+  await expect(page.locator('.measure-hint')).toContainText('las dos paredes de la cava');
+  await expect(cava).toHaveText(before);
   // La simplificación no exige desplazarse para encontrar un paso en escritorio.
   expect(await menu.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
   await steps.nth(2).focus();

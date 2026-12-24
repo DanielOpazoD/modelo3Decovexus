@@ -32,6 +32,8 @@ export const LV_BASE: Vec3 = [29.38, 9.34, 28.95];
 export const ATRIAL_SEPTUM: Vec3 = [-6.28, 8.98, 32.99];
 export const ATRIAL_AXIS: Vec3 = [0.6234, -0.7596, 0.1855];
 export const ATRIAL_SEPTUM_MM = 3.5;
+/** Altura (z, mm) desde la que hay tabique entre la cava y la AI: más abajo, la cava pasa sola y no se recorta. */
+export const ATRIAL_SEPTUM_FROM_Z = 22;
 
 /** Válvula auriculoventricular: centro del anillo, eje hacia el ventrículo, dirección de la bisagra de la valva mayor y semiejes. */
 export interface CuspValve {
@@ -74,8 +76,8 @@ export const PAPILLARY_TIPS: readonly [Vec3, Vec3] = [
   [55.66, 18.91, 28.59],
   [42.84, 21.98, 8.34],
 ];
-/** Las distancias del reposo se acortan al deformarse: la cota de la frontera más cercana (los planos laterales del haz). */
-export const HEART_BOUND = 0.6;
+/** Las distancias del reposo se acortan al deformarse: cota de la frontera más cercana, que solo pasa de ella el 0,5 % del corazón vacío. */
+export const HEART_BOUND = 0.5;
 /** Caja del corazón en el modelo (mm). */
 export const HEART_BOX = [
   [-42, 86],
@@ -85,6 +87,8 @@ export const HEART_BOX = [
 /** Alcance (mm) de las caras del corazón y paso del tetraedro de su normal. */
 export const HEART_FACE_MM = 1.2;
 export const HEART_NORMAL_MM = 1;
+/** Centro del pulso de una cara, dentro de quien la dibuja (mm): el `IFACE_SHIFT_MM` de la pasada B. */
+export const HEART_FACE_SHIFT_MM = 0.35;
 
 /**
  * Aspecto del miocardio en modo B. La hélice gira unos 9° por milímetro de pared y el eco cae cuando el haz corre a lo largo de la
@@ -97,7 +101,7 @@ export const MYOCARDIUM_LOOK = {
   helixDepthMm: 10,
   fiberDb: 8,
   /** Caída con el haz paralelo a las láminas de la pared (dB), y elipsoide que da su normal: aspecto y centro sobre el eje (mm). */
-  sheetDb: 30,
+  sheetDb: 12,
   wallAspect: 3.2,
   wallCenterMm: 12,
   /** El brillo crece desde el endocardio (dB) hasta esa profundidad de pared (mm): el borde de la sangre no es un corte neto. */
@@ -112,15 +116,19 @@ export const MYOCARDIUM_LOOK = {
   patchDb: 26,
   /** Las paredes auriculares, finas y sin hélice, bajo el miocardio ventricular. */
   atrialDb: -6,
+  /** Tope de esas tres caídas y la de las láminas juntas (dB): la pared se apaga según el haz, pero nunca tanto como la sangre. */
+  lossDb: -16,
   /** Nivel de las caras frente a la tabla común y sus trozos. */
-  endocardiumDb: -9,
+  endocardiumDb: -15,
   valveDb: -12,
-  /** El epicardio que toca el saco, la línea más brillante de la pared; y el que tiene grasa por fuera, casi sin línea. */
-  pericardiumDb: 6,
+  /** El epicardio que toca el saco, la línea más viva de la pared sin llegar a la pleura; y el que tiene grasa por fuera, casi sin línea. */
+  pericardiumDb: -4,
   epicardiumDb: -12,
   facePatchMm: 5,
   facePatchDb: 14,
-  /** Pulmón pegado al corazón (mm hasta su saco: entero y nada) y lo que pierde el haz al rebotar en él (dB, ida y vuelta). */
+  /** Pulmón pegado al corazón: mm hasta su saco (entero y nada) y altura desde la que lo está (z; por debajo, el hígado y la cava). */
   lungGapMm: [12, 16],
+  lungFromZ: [18, 30],
+  /** Lo que pierde el haz al rebotar en él (dB, ida y vuelta). */
   lungMirrorDb: 35,
 } as const;

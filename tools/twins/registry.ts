@@ -1455,13 +1455,23 @@ export const TWINS: readonly TwinPair[] = [
           'faceLitFromProbe',
           'fatAcrossWall',
           'wallDiffuseLobe',
+          'obliqueShape',
         ],
       },
     ],
     gpu: [
       {
         file: 'src/ultrasound/interfaceEcho.ts',
-        symbols: ['interfaceProfileEcho', 'facetTilt', 'faceEcho', 'faceShape', 'cachedFaceGradient', 'interfaceEcho', 'wallDiffuseLobe'],
+        symbols: [
+          'interfaceProfileEcho',
+          'facetTilt',
+          'faceEcho',
+          'faceShape',
+          'obliqueShape',
+          'cachedFaceGradient',
+          'interfaceEcho',
+          'wallDiffuseLobe',
+        ],
         templates: ['INTERFACE_ECHO_GLSL'],
       },
       // s0028 está en pausa: su especialización devuelve 1 (Lambert, decisión 327)

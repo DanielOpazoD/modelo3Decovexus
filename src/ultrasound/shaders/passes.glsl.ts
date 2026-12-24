@@ -776,9 +776,8 @@ function fieldForGlsl(phased = false): string {
   const phase = phased ? 'ph0, g, ' : '';
   const direction = phased ? 'normalize(b0 + g / lookK2)' : 'dir';
   return /* glsl */ `vec2 ${base}(vec3 m, float se, int tissue, ${parameters}Warp w) {
-  // el corazón segmentado lleva el grano pegado a la pared que se mueve, con sus fibras (decisión 545)
-  float het = tissue == T_MYOCARDIUM ? heartLook(m, ${direction}) : 1.0;
   vec2 f = ${speckle}(m, uLattice, se, float(tissue) * TISSUE_SALT_STEP, ${phase}strongScatter(tissue));
+  float het = 1.0;
   // Heterogeneidad lenta y continua del parénquima (desviación 1,15 dB a ~1,6 ciclos/cm) [EXTRAPOLACIÓN PROPIA]
   if (tissue == T_LIVER || tissue == T_MUSCLE || tissue == T_BOWEL || tissue == T_RENAL_CORTEX || tissue == T_PSOAS || tissue == T_QUADRATUS) het = hetGain(m);
   // Textura de la pared (decisión 62, wallTexture.ts): septos de la grasa y estrías del músculo, anclados al
@@ -796,7 +795,9 @@ function fieldForGlsl(phased = false): string {
 // y sus planos de elevación. La pared que copia la serie de la pleura (wallField, en un bucle) usa ${base}: allí no
 // hay músculos retroperitoneales y el JIT de SwiftShader se dispara con código pesado en un bucle
 vec2 ${field}(vec3 m, float se, int tissue, ${parameters}Warp w) {
-  return ${base}(m, se, tissue, ${arguments_}w) * retroTexture(m, tissue, ${direction}, w);
+  // el corazón segmentado lleva el grano pegado a la pared que se mueve, con sus fibras (decisión 545): m pasa a su reposo
+  float gain = heartLook(m, tissue, ${direction});
+  return ${base}(m, se, tissue, ${arguments_}w) * retroTexture(m, tissue, ${direction}, w) * gain;
 }`;
 }
 
@@ -926,7 +927,7 @@ vec2 steeredField() {
   }
   vec2 out2 = vec2(0.0);
   if (wTissue >= CURTAIN_MIN_AIR) {
-    if (sMirror >= 0.0) spec += pleuraEcho(s - sMirror, dirK, dReflK);
+    if (sMirror >= 0.0) spec += pleuraEcho(s - sMirror, dirK, dReflK, s);
     float dr = uDepth / 1024.0;
     float gain = pow(10.0, h2.z / 20.0);
     // la transmisión de la mirada 0 (arriba): el moteado y la difusa con la de la apertura; los especulares, a lo sumo
@@ -1261,7 +1262,7 @@ ${init ? `  ${init}\n` : ''}  float theta = lineTheta(vUv.x);
   vec2 out2 = vec2(0.0);
   if (wTissue >= CURTAIN_MIN_AIR) {
     // la pleura del diafragma, desde el cruce exacto del espejo
-    if (mirrorHit >= 0.0) spec += pleuraEcho(r - mirrorHit, dir0, normalize(t1.xyz));
+    if (mirrorHit >= 0.0) spec += pleuraEcho(r - mirrorHit, dir0, normalize(t1.xyz), r);
     float dr = uDepth / 1024.0;
     // cortina: sobre la pleura, sin el gas de su fila; bajo ella, sin el de la lámina (ΔL de la línea), con el
     // rayo único de la línea por tope (el cono de la apertura mezcla líneas con otra lámina) y ≤ la de la pleura.

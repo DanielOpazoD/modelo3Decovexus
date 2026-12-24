@@ -563,8 +563,8 @@ float valueNoise(vec3 q, float salt) {
   return mix(mix(x00, x10, s.y), mix(x01, x11, s.y), s.z);
 }
 // aspecto del miocardio de una persona con corazón segmentado: mueve m al punto del reposo y da su ganancia (personShader.ts)
-float heartLook(inout vec3 m, vec3 beam) { return 1.0; }
-float heartFace(inout vec3 m, int face) { return 1.0; }
+float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }
+float heartFace(inout vec3 m, int face, vec3 at, float g) { return g; }
 float hetGain(vec3 m) {
   return pow(10.0, (valueNoise(m / HET_CELL_MM, uSeed + 11.0) - 0.5) * HET_SCALE_DB / 20.0);
 }

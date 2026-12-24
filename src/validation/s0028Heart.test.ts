@@ -68,7 +68,7 @@ it('s0028: las cuatro cámaras tienen el volumen y la expulsión de un adulto sa
   // Sin cortocircuito ni insuficiencia, los dos expulsan lo mismo.
   expect(Math.abs((full.rv - empty.rv) / (full.lv - empty.lv) - 1)).toBeLessThan(0.1);
   // El miocardio apenas se comprime: su volumen no cambia más de una décima parte.
-  expect(Math.abs(empty.wall / full.wall - 1)).toBeLessThan(0.15);
+  expect(Math.abs(empty.wall / full.wall - 1)).toBeLessThan(0.1);
   expect(empty.la).toBeGreaterThan(1.3 * full.la);
   expect(empty.ra).toBeGreaterThan(1.3 * full.ra);
 });
@@ -110,6 +110,14 @@ it('s0028: la cava llega a la aurícula derecha sin tapón en todo el latido', (
           expect(scene.classify(p, caliber(at)).tissue, `${name} ${id} ${p.map((v) => v.toFixed(0)).join(',')}`).toBe(Tissue.Blood);
         }
     }
+    // Y a 3/4 de su radio en todo el contorno, por debajo del tabique: ahí no lo recorta la prolongación de su plano.
+    const { nodes } = scene.vesselById.get('ivcSupra')!.tube;
+    for (const { p, r } of nodes.filter((n) => n.p[2] > 0 && n.p[2] < 18))
+      for (let k = 0; k < 24; k++) {
+        const a = (k * Math.PI) / 12,
+          q: Vec3 = [p[0] + 0.75 * r * Math.cos(a), p[1] + 0.75 * r * Math.sin(a), p[2]];
+        expect(scene.classify(q, caliber(at)).tissue, `${name} contorno ${q.map((v) => v.toFixed(0)).join(',')}`).toBe(Tissue.Blood);
+      }
     // El extremo del tubo está dentro de la aurícula, y 12 mm más arriba sigue habiendo sangre suya.
     expect(regional().heartChamberOf(end, at), name).toBe('ra');
     expect(scene.classify([end[0] - 4, end[1] + 5.3, end[2] + 12], caliber(at)), name).toMatchObject({

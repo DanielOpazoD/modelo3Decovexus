@@ -721,7 +721,8 @@
     ["nearGreatVessels", "_ki"],
     ["open", "_kj"],
     ["pick", "_kk"],
-    ["valve", "_kl"]
+    ["valve", "_kl"],
+    ["obliqueShape", "_km"]
   ],
   "afterDot": [
     "COMP_NODES",

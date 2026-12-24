@@ -99,10 +99,10 @@ it('el corazón s0028 sale de sus propios campos y no del esquema ni de la cúpu
   expect(source).toContain('float ostium=max(max(ra-4.0,smoothMin(ra,bestD,4.0)),sep);');
   expect(source).toContain('ivc=vec3(ostium,float(ostium>=0.0&&(sep>0.0||bestD>=0.0)),-sep);');
   // El grano, las caras y el espejo del corazón son solo de esta persona.
-  expect(PASSES.FRAG_RAWFIELD_ECHO).toContain('float heartLook(inout vec3 m, vec3 beam) { return 1.0; }');
+  expect(PASSES.FRAG_RAWFIELD_ECHO).toContain('float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }');
   expect(personShader(PASSES.FRAG_RAWFIELD_ECHO, { person: 's0028', bundle })).toContain('p=heartMaterial(p);');
   expect(personShader(PASSES.FRAG_RAWFIELD_ECHO, { person: 'current' })).toContain(
-    'float heartLook(inout vec3 m, vec3 beam) { return 1.0; }',
+    'float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }',
   );
   expect(personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 's0028', bundle })).toContain(
     'float mirrorDb(vec3 m){return mix(0.5,35.00000,' + BEHIND_HEART_GLSL,

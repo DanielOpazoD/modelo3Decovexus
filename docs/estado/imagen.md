@@ -56,7 +56,7 @@ Medido en el candidato basado en main `7de07cce` el 2026-12-24 con `tools/docs/e
 | ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
 | `FRAG_RAWFIELD`           |                  10 / 10 |               136 / 136 |                         92 % |         92 % |
 | `FRAG_RAWFIELD_ECHO`      |                  16 / 16 |               137 / 137 |                         92 % |         92 % |
-| `FRAG_RAWFIELD_CLASS`     |                  10 / 10 |               136 / 136 |                         92 % |         93 % |
+| `FRAG_RAWFIELD_CLASS`     |                  10 / 10 |               136 / 136 |                         92 % |         92 % |
 | `FRAG_RAWFIELD_ELEVATION` |                  15 / 15 |               137 / 137 |                         92 % |         92 % |
 | `FRAG_RAWFIELD_GRADIENT`  |                  15 / 15 |               138 / 138 |                         92 % |         91 % |
 | `FRAG_TRANS_HITS`         |                    6 / 6 |               101 / 101 |                         92 % |         92 % |

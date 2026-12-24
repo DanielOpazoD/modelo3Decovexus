@@ -13626,7 +13626,17 @@ del PW o empezar otra serie. Congelada o en la apnea inspiratoria elegida a mano
 **Contexto.** Eran cuatro elipsoides sin válvulas, con la pared igual en todas las cámaras. El responsable pidió rehacerlo desde cero, sano y en 2D.
 **Decisión.** Su forma es la del corazón promedio de 19 adultos sanos (Rodero 2021), llevada a las cámaras de esta persona. Se añaden papilares,
 trabéculas, valvas, cuerdas y fosa oval. En sístole la base baja, la pared se engruesa y las aurículas se llenan. El miocardio tiene láminas,
-grano y caras a trozos; tras el pulmón que toca el corazón queda negro. «Corazón» entra en el menú «Cava», sin paso propio en el examen.
-**Consecuencias.** Sustituye en s0028 a la 356, la 369, la 509 y la 532, salvo el ostio y la lámina del diafragma. VI de 78 a 31 ml y VD de 79 a 35. Ocupa
+grano y caras a trozos; tras el pulmón que toca el corazón queda negro. «Corazón» entra en el menú «Cava», sin paso propio en el examen:
+desde ahí o desde la aorta, «Medir» lleva antes la sonda al eje largo de la cava, para no guardar otra luz como suya.
+**Consecuencias.** Sustituye en s0028 a la 356, la 369, la 509 y la 532, salvo el ostio y la lámina del diafragma. En el caso sano, VI de 78 a 31 ml y VD de 79 a 35. Ocupa
 texeles vacíos del atlas: misma memoria de GPU, 0,77 MB más de descarga y 10 KiB de JS. Sin flujo dentro de las cámaras.
-**Verificación.** `s0028Heart.test`, ocho mutantes, paridad TS = GLSL en cuatro fases en `s0028SolidsGpu` y `s0028Equivalence`; láminas junto a ecografías reales.
+**Verificación.** `s0028Heart.test`, nueve mutantes, `windowSelector.spec`, paridad TS = GLSL en cuatro fases en `s0028SolidsGpu` y `s0028Equivalence`; láminas junto a ecografías reales.
+
+## 546. Una cara casi paralela al haz es una línea continua, no una cremallera
+
+**Contexto.** El pulso de una cara mide 0,14 mm a lo largo del rayo. Donde la pared corre casi junto al haz, dos líneas vecinas la cruzan con 2 mm de
+diferencia y quedaba un guion por línea: el lado de las cámaras, la pleura y el diafragma se veían en peldaños.
+**Decisión.** `obliqueShape` ensancha el pulso con la oblicuidad y la separación entre líneas y baja su altura en la misma proporción: la energía no
+cambia. Se aplica a la pleura de las dos personas y a las caras del corazón de s0028, que además se dibujan por sus dos lados.
+**Consecuencias.** Las caras de frente al haz quedan igual. Las demás paredes (vasos, riñón, cápsula) siguen con el pulso de siempre.
+**Verificación.** `interfaceEcho.test`, el mutante `paredes-empinadas-a-rayas` y láminas de las doce ventanas antes y después.

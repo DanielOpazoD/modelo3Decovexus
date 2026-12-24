@@ -51,6 +51,7 @@ const ARGS = {
   analytic: ANALYTIC.map(Number),
   labelled: LABELLED.map(Number),
   renal: Number(Interface.RenalCapsule),
+  heart: [Interface.VeinLumen, Interface.ArteryLumen, Interface.Pericardium].map(Number),
   names: {
     tissue: Object.fromEntries(
       Object.entries(Tissue)
@@ -176,7 +177,7 @@ test('la GPU s0028 clasifica los sólidos con la política P3 de la CPU: dueños
             }
           }
           // Caras del corazón (decisión 545): la misma normal en CPU y GPU, que es la que da brillo a la pared y a las valvas.
-          if (beat && ci !== 0 && !c.vessel && ct === gpu.tissue[i] && ci === gpu.iface[i]) {
+          if (beat && a.heart.includes(ci) && !c.vessel && ct === gpu.tissue[i] && ci === gpu.iface[i]) {
             const g = sim.scene.faceGradient(c.material, sim.anatomy.caliberFor(sample)),
               gn = gpu.normal!;
             row.heartFaces++;

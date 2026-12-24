@@ -39,7 +39,7 @@ import { buildImageKnobs } from './ui/panel/imageControls';
 import type { SavedPw } from './ui/panel/measureTab';
 import { SpectralConsole } from './ui/panel/spectralConsole';
 import { ProbeInput } from './ui/probeInput';
-import { ExamSteps } from './ui/startPointCards';
+import { currentStartPoint, ExamSteps } from './ui/startPointCards';
 import { ecgT, traceRight } from './ui/sweep';
 import { drawVelocityRuler } from './ui/velocityRuler';
 
@@ -482,7 +482,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const changed = [];
       if (wasColor && on.color && color !== oldColor) changed.push(`Color ±${color} cm/s`);
       if (wasPw && on.pw && pw !== oldPw) changed.push(`PW ±${pw} cm/s`);
-      showDopplerChange(changed.length ? `Ajuste automático · ${changed.join(' · ')}` : '');
+      if (exam.home.id === 'heart4c' && (on.color || on.pw)) showDopplerChange('Dentro del corazón no se simula flujo');
+      else showDopplerChange(changed.length ? `Ajuste automático · ${changed.join(' · ')}` : '');
     }
     for (const key of ['B', 'M', 'color', 'pw'] as const) modeButtons[key].addEventListener('click', () => pressMode(store, key));
     // Un solo botón para medir lo del paso: mide y guarda el espectro con PW, arma el calibrador de la cava (sobre la
@@ -498,8 +499,12 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         spectralConsole.measure();
         return;
       }
-      if (exam.step === 'ivc') panel.measurements.arm(mode === 'M' ? 'mmode' : 'caliper', measureBtn, !e.detail);
-      else {
+      if (exam.step === 'ivc') {
+        // El corazón y la aorta no enseñan la cava: el calibrador guardaría otra luz como suya. Antes, a su eje largo.
+        const away = /^(heart4c|aorta)/.test(currentStartPoint(sim().pose, sim().scene.torso) ?? '');
+        if (away) exam.open('subxiphoid');
+        panel.measurements.arm(mode === 'M' && !away ? 'mmode' : 'caliper', measureBtn, !e.detail);
+      } else {
         // En apnea desde ya: la puerta se pone sobre una vena quieta (decisión 544).
         if (sim().breathing) holdBreath();
         pressMode(store, 'pw', { frozen: false });

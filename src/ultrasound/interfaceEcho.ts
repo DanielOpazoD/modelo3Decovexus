@@ -282,6 +282,21 @@ export function faceProfile(delta: number, twoSided: boolean): number {
   return Math.exp(-0.5 * (d / IFACE_SIGMA_H_MM) ** 2) / (IFACE_SIGMA_H_MM * Math.sqrt(2 * Math.PI));
 }
 
+/** Reparto entre líneas del pulso de una cara oblicua, en separaciones de línea: por debajo de ~0,4 vuelven los huecos. */
+export const LINE_SPREAD = 0.42;
+
+/**
+ * Perfil de una cara oblicua, 1 en el cruce de una cara de frente y con la misma integral. Una pared empinada cruza dos líneas vecinas
+ * con más separación en profundidad que su pulso y se veía a rayas; el pulso se ensancha hasta cubrir ese salto (decisión 546).
+ * `gapMm`: separación de las líneas a esa profundidad.
+ * @twin eco-interfaz
+ */
+export function obliqueShape(delta: number, cosI: number, gapMm: number): number {
+  const s = LINE_SPREAD * gapMm;
+  const w = s * s + (IFACE_SIGMA_H_MM * IFACE_SIGMA_H_MM - s * s) * cosI * cosI;
+  return ((IFACE_SIGMA_H_MM * cosI) / Math.sqrt(w)) * Math.exp((-0.5 * (delta * cosI) ** 2) / w);
+}
+
 /** Amplitud de incidencia normal de la cara en el campo de la pasada B: β·10^(K/20)·R_ef·s_ref/s. */
 export function interfaceAmplitude(id: Interface, kDb = IFACE_K_DB): number {
   if (id === Interface.None) return 0;
@@ -576,6 +591,13 @@ float faceShape(int id, float delta) {
   float d = delta - (uIface[id].w > 0.5 ? 0.0 : IFACE_SHIFT);
   return abs(d) > IFACE_REACH ? 0.0 : exp(-0.5 * d * d / (IFACE_SIGMA_H * IFACE_SIGMA_H));
 }
+// Perfil de una cara oblicua: reparte el pulso hasta la línea vecina (decisión 546)
+float obliqueShape(float delta, float cosI, float r) {
+  float s = ${(2 * LINE_SPREAD).toFixed(4)} * (uCurvR + r) * uHalfSector / float(textureSize(uCoupling, 0).x);
+  float w = mix(s * s, IFACE_SIGMA_H * IFACE_SIGMA_H, cosI * cosI);
+  delta *= cosI;
+  return IFACE_SIGMA_H * cosI * inversesqrt(w) * exp(-0.5 * delta * delta / w);
+}
 // Especular de la cara id con el perfil g, de integral unidad (muestreado como el moteado, el cociente eco/moteado no
 // depende de dr, decisión 57): Kirchhoff en amplitud, sec²θ·exp(−tan²θ/4s²), en la incidencia cosL con 1/(4s²) = P.z/kf
 // y la amplitud que conserva la energía (P.x/√kf, decisión 65), por la rugosidad fina exp(−2(k0·σz·cosX)²)
@@ -650,7 +672,7 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
   if (c.iface == IF_PERITONEUM && retroFatSdf(m) < 0.0 && liverSdf(m, dB) > IFACE_ACROSS && domeSd(m) > DIAPHRAGM_MM + IFACE_ACROSS && quadratusSdf(m, 0.0, 1e3) > 0.0) gain *= IFACE_RETRO_PERITONEUM;
   // perfil en la distancia por la normal (faceDelta): integra 1 a lo largo del rayo aunque |∇| ≠ 1
   float g = faceShape(c.iface, c.ifd / (fg.w * cosI)) * gain;
-  g *= heartFace(m, c.iface);
+  g = heartFace(m, c.iface, vec3(c.ifd / (fg.w * cosI), cosI, r), g);
   // la faceta (decisión 65): la normal inclinada por el campo anclado, sin su componente normal
   vec4 P = uIface[c.iface];
   vec3 t = facetTilt(m, c.iface, sqrt(max(FACET_TILT2, 0.25 * FACET_RHO2 / P.z)));
@@ -675,8 +697,9 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
 }
 // Pleura: su eco se centra en el cruce exacto del espejo de la pasada A (no sale de classify), una vez
 // por línea; el coseno sale de la reflexión (reflectionCosine)
-float pleuraEcho(float delta, vec3 d0, vec3 dR) {
-  return interfaceProfileEcho(IF_PLEURA, sqrt(max(0.0, 0.5 * (1.0 - dot(d0, dR)))), 1.0, delta);
+float pleuraEcho(float delta, vec3 d0, vec3 dR, float r) {
+  float c = sqrt(max(0.0, 0.5 * (1.0 - dot(d0, dR))));
+  return faceEcho(IF_PLEURA, c, 1.0, c, 1.0, obliqueShape(delta, c, r));
 }
 `;
 }

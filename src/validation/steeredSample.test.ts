@@ -303,7 +303,7 @@ describe('rama dirigida de la pasada B: geometría (decisión 58)', () => {
       'vec3 dn = dRefl - dMirror;',
       'vec3 dReflK = ln > 1e-6 ? reflect(dirK, dn / ln) : dirK;',
       'dir = dReflK;',
-      'if (sMirror >= 0.0) spec += pleuraEcho(s - sMirror, dirK, dReflK);',
+      'if (sMirror >= 0.0) spec += pleuraEcho(s - sMirror, dirK, dReflK, s);',
       'float tAp = transLerp(uTrans3, 0, tc.x, r);',
       'float tRay = transLerp(uTrans2, 1, tc.x, r);',
       'float tSpec = transLerp(uTrans2, 3, tc.x, r);',

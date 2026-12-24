@@ -103,11 +103,12 @@ export function createCutMapWorker(post: (message: CutMapReply, transfer?: Trans
           const i = v * width + u;
           tissue[i] = c.tissue;
           structure[i] = structureIdentity(material, c.tissue, c.interface, activeQuery.scene, c.solids);
-          vessel[i] = c.vessel
-            ? (indices.get(c.vessel) ?? -1)
-            : c.tissue === Tissue.Blood
+          // El tubo de la cava sigue dentro de la aurícula: allí la luz lleva el nombre de la cámara.
+          const chamber =
+            c.tissue === Tissue.Blood && (!c.vessel || c.vessel === 'ivcSupra')
               ? chamberCode(material, activeQuery, sample.ventricles)
               : -1;
+          vessel[i] = chamber < -1 || !c.vessel ? chamber : (indices.get(c.vessel) ?? -1);
         }
         // Report completed rows, never a timer-only heartbeat. Yield so a new
         // patient can abandon this slice without terminating/reloading the worker.

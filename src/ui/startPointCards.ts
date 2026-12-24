@@ -162,6 +162,10 @@ export class ExamSteps {
     return this.#target;
   }
 
+  open(id: StartPointId): void {
+    this.#cards.get(id)!.click();
+  }
+
   /** Las ventanas del paso activo. */
   get windows(): readonly StartPointId[] {
     return this.#steps.find(({ id }) => id === this.#step)!.windows;

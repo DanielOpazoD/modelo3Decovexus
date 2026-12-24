@@ -47,8 +47,9 @@ for (const id of CASES)
     // el gate tiene dientes: las ventanas vasculares contienen sangre que comparar (medido en el sano: 57–875 celdas)
     for (const w of ['subxiphoid', 'epigastric', 'intercostal', 'subcostal', 'portal', 'portalSubcostal', 'renal'])
       expect(report.find((r) => r.id === w)!.bloodCells, `${id}/${w}`).toBeGreaterThan(40);
-    // Volumen: s0028 tiene más aire y pulmón que la otra persona; con 90 000 puntos pasan de 40 000 los interiores.
-    const vol = await page.evaluate(() => window.__vexusTest!.volumeEquivalence(90_000));
+    // Volumen: s0028 tiene más aire y pulmón que la otra persona; con 120 000 puntos pasan de 40 000 los interiores, y de 300 los
+    // de miocardio, cuya pared es fina (decisión 545).
+    const vol = await page.evaluate(() => window.__vexusTest!.volumeEquivalence(120_000));
     const vtag = `${id}/volumen: ${JSON.stringify(vol)}`;
     expect(vol.interiorPoints, vtag).toBeGreaterThan(40_000);
     expect(vol.tissueAgreement, vtag).toBe(1);

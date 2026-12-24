@@ -4,12 +4,14 @@ import {
   AORTIC,
   ATRIAL_AXIS,
   ATRIAL_SEPTUM,
+  ATRIAL_SEPTUM_FROM_Z,
   ATRIAL_SEPTUM_MM,
   CHORDA_MM,
   CUSP_HALF_MM,
   HEART_BOUND,
   HEART_BOX,
   HEART_FACE_MM,
+  HEART_FACE_SHIFT_MM,
   HEART_FIELDS,
   HEART_MOTION,
   HEART_NORMAL_MM,
@@ -119,7 +121,7 @@ vec4 heartValves(vec3 p,float state){
 }
 bool nearGreatVessels(vec3 m){return all(greaterThan(m,${vec(HEART_BOX.map(([lo]) => lo))}))&&all(lessThan(m,${vec(HEART_BOX.map(([, hi]) => hi))}));}
 // Cuánto se ha pasado un punto del reposo del tabique interauricular hacia la AI
-float beyondAtrialSeptum(vec3 p){return dot(p-${vec(ATRIAL_SEPTUM)},${vec(ATRIAL_AXIS)})+${f(ATRIAL_SEPTUM_MM)};}
+float beyondAtrialSeptum(vec3 p){return min(dot(p-${vec(ATRIAL_SEPTUM)},${vec(ATRIAL_AXIS)})+${f(ATRIAL_SEPTUM_MM)},p.z-${f(ATRIAL_SEPTUM_FROM_Z)});}
 // Sangre, valva, pared o grasa del saco en m, con su punto del reposo p y sus distancias d (sac, al saco); falso si no hay corazón
 bool heartAt(vec3 m,vec3 p,vec2 d,float sac,inout Cls c){
   float near=abs(d.x);
@@ -151,7 +153,8 @@ bool heartAt(vec3 m,vec3 p,vec2 d,float sac,inout Cls c){
  */
 export const S0028_MYOCARDIUM_GLSL = /* glsl */ `
 float heartNoise(vec3 q, float salt) { return valueNoise(q, uSeed + salt) - 0.5; }
-float heartLook(inout vec3 p,vec3 beam){
+float heartLook(inout vec3 p,int tissue,vec3 beam){
+  if(tissue!=T_MYOCARDIUM)return 1.0;
   p=heartMaterial(p);
   vec3 r=p-${vec(LV_BASE)};
   float low=dot(r,${vec(LV_AXIS)});
@@ -163,28 +166,35 @@ float heartLook(inout vec3 p,vec3 beam){
   float across=dot(beam,normalize(${f(LOOK.wallAspect)}*r+${vec(LV_AXIS)}*(low-${f(LOOK.wallCenterMm)})));
   float slow = ${f(LOOK.laminaDb)} * heartNoise(p / ${f(LOOK.laminaMm[1])} + depth / ${f(LOOK.laminaMm[0])}, 53.0)
     + ${f(LOOK.grainDb)} * heartNoise(p / ${f(LOOK.grainMm)}, 59.0) + ${f(LOOK.patchDb)} * heartNoise(p / ${f(LOOK.patchMm)}, 61.0);
-  return pow(10.0,(slow-${f(LOOK.fiberDb)}*along*along-${f(LOOK.sheetDb)}*(1.0-across*across)+${f(LOOK.depthDb)}*(1.0-smoothstep(0.0,${f(LOOK.depthMm)},depth))*smoothstep(-6.0,4.0,low)+${f(LOOK.atrialDb)}*(1.0-smoothstep(-6.0,4.0,low)))/20.0);
+  float atrial=1.0-smoothstep(-6.0,4.0,low);
+  float loss=${f(LOOK.depthDb)}*(1.0-smoothstep(0.0,${f(LOOK.depthMm)},depth))*(1.0-atrial)+${f(LOOK.atrialDb)}*atrial-${f(LOOK.fiberDb)}*along*along-${f(LOOK.sheetDb)}*(1.0-across*across);
+  return pow(10.0,(slow+max(loss,${f(LOOK.lossDb)}))/20.0);
 }
 `;
 /**
  * Brillo de las caras del corazón: el del endocardio y el de las valvas, menos que el de una vena o una arteria con la misma cara, y a
  * trozos, como en un ecocardiograma; las facetas viajan con la pared. Las demás caras no cambian. Va detrás de
- * `S0028_MYOCARDIUM_GLSL`, que declara `heartNoise`.
+ * `S0028_MYOCARDIUM_GLSL`, que declara `heartNoise`. Sus paredes corren a menudo junto al haz: el pulso llega hasta la línea vecina
+ * (decisión 546) y, como cada cara se dibuja por sus dos lados, la suma conserva la energía. `at`: distancia a lo largo del rayo, coseno
+ * y profundidad; `g`, el perfil que ya tenía la cara.
  */
 export const S0028_HEART_FACE_GLSL = /* glsl */ `
-float heartFace(inout vec3 m,int face){
-  if(!(face==IF_VEIN||face==IF_ARTERY||face==IF_PERICARDIUM)||!nearGreatVessels(m))return 1.0;
+float obliqueShape(float delta,float cosI,float r);
+float heartFace(inout vec3 m,int face,vec3 at,float g){
+  if(!(face==IF_VEIN||face==IF_ARTERY||face==IF_PERICARDIUM)||!nearGreatVessels(m))return g;
   float contact=smoothstep(-3.0,-1.0,s28PT(m,3));
   vec3 p=heartMaterial(m);
   vec2 d=heartRest(p);
-  if(min(abs(d.x),abs(d.y))>2.0&&d.x>0.0)return 1.0;
+  if(min(abs(d.x),abs(d.y))>2.0&&d.x>0.0)return g;
   m=p;
   float db=face==IF_VEIN?${f(LOOK.endocardiumDb)}:face==IF_ARTERY?${f(LOOK.valveDb)}:mix(${f(LOOK.epicardiumDb)},${f(LOOK.pericardiumDb)},contact);
-  return pow(10.0, (db + ${f(LOOK.facePatchDb)} * heartNoise(p / ${f(LOOK.facePatchMm)}, 67.0)) / 20.0);
+  const float shift=${f(HEART_FACE_SHIFT_MM)};
+  g=obliqueShape(at.x-shift,at.y,at.z)+obliqueShape(at.x+shift,at.y,at.z);
+  return g * pow(10.0, (db + ${f(LOOK.facePatchDb)} * heartNoise(p / ${f(LOOK.facePatchMm)}, 67.0)) / 20.0);
 }
 `;
 /** Cuánto está un punto m de la pleura detrás del corazón (0 a 1): cerca de su saco o en el pulmón izquierdo anterior, junto a la punta. */
-export const BEHIND_HEART_GLSL = `max(1.0-smoothstep(${f(LOOK.lungGapMm[0])},${f(LOOK.lungGapMm[1])},s28PT(m,3)),smoothstep(5.0,20.0,min(m.x,m.y)))`;
+export const BEHIND_HEART_GLSL = `max((1.0-smoothstep(${f(LOOK.lungGapMm[0])},${f(LOOK.lungGapMm[1])},s28PT(m,3)))*smoothstep(${f(LOOK.lungFromZ[0])},${f(LOOK.lungFromZ[1])},m.z),smoothstep(5.0,20.0,min(m.x,m.y)))`;
 /**
  * Detrás del corazón, el pulmón casi no hace de espejo: su cara es curva, late y tiene grasa delante. El eco de detrás se apaga en vez
  * de repetir el tejido de delante, como bajo la cúpula del hígado.

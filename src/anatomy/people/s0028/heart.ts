@@ -9,6 +9,7 @@ import {
   AORTIC,
   ATRIAL_AXIS,
   ATRIAL_SEPTUM,
+  ATRIAL_SEPTUM_FROM_Z,
   ATRIAL_SEPTUM_MM,
   CHORDA_MM,
   CUSP_HALF_MM,
@@ -145,7 +146,8 @@ export function heartValves(p: Vec3, state: number): Nearest {
   return best;
 }
 /** Cuánto se ha pasado un punto del reposo del tabique interauricular hacia la AI (mm). @twin s0028-corazon */
-export const beyondAtrialSeptum = (p: Vec3): number => dot(sub(p, ATRIAL_SEPTUM), ATRIAL_AXIS) + ATRIAL_SEPTUM_MM;
+export const beyondAtrialSeptum = (p: Vec3): number =>
+  Math.min(dot(sub(p, ATRIAL_SEPTUM), ATRIAL_AXIS) + ATRIAL_SEPTUM_MM, p[2] - ATRIAL_SEPTUM_FROM_Z);
 
 /** Caja (mm) donde el corazón asoma fuera de su saco: ahí se buscan las raíces de los grandes vasos. @twin s0028-corazon */
 export const nearGreatVessels = (m: Vec3): boolean => HEART_BOX.every(([lo, hi], i) => m[i] > lo && m[i] < hi);

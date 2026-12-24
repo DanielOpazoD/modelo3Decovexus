@@ -120,7 +120,7 @@ describe('Textura de los músculos retroperitoneales (decisión 81)', () => {
       // después de la textura de la pared (usa wallOrientation)
       expect(src.indexOf('float wallOrientation(')).toBeLessThan(src.indexOf('float retroTexture('));
     }
-    expect(FRAG_RAWFIELD).toContain('return fieldForBase(m, se, tissue, dir, w) * retroTexture(m, tissue, dir, w);');
+    expect(FRAG_RAWFIELD).toContain('return fieldForBase(m, se, tissue, dir, w) * retroTexture(m, tissue, dir, w) * gain;');
     // la dirección de la mirada con el k2 con que se formó su fase (a la frecuencia del eco, decisión 84)
     expect(FRAG_RAWFIELD_STEERED).toContain('retroTexture(m, tissue, normalize(b0 + g / lookK2), w)');
     // la pared de la serie de la pleura (en un bucle) usa la base, sin la textura del retroperitoneo

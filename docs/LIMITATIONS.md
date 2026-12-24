@@ -102,8 +102,9 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   contorno no se mueve y no empuja al hígado ni a la cava. En s0028 se mueve el corazón entero (545), también sin empujar a sus vecinos.
 - **Sin bazo en legacy** (`no-spleen`): el atlas añade un bazo estimado; no es una segmentación fuente.
 - **Esqueleto torácico procedural estimado** (`thoracic-skeleton-estimated`, decisión 166; alternativa sin atlas): existen doce pares funcionales y esternón compartidos en CPU, GPU y 3D. Las costillas 11/12 terminan libremente; sus recorridos se ajustan al diseño LUS (errores máximos de ajuste 2,66 y 0,80 mm, no errores clínicos). Los arcos 5–10 y sus inserciones aproximadas se preservan. Falta registrar el conjunto con un mismo adulto, estrechamiento superior, asimetrías, articulaciones, clavículas/escápulas acústicas y región diafragmática completa. Las superficies costales no tienen tapas ni articulaciones detalladas. Manubrio/cuerpo son hueso y xifoides cartílago estimado; no representa variabilidad de osificación. Ninguna validación clínica independiente está cerrada.
-- **Corazón de geometría aproximada** (`schematic-static-heart`, decisión 85). En s0028 es un corazón sano con válvulas y movimiento (545): el mismo en
-  todos los casos, sin patología, sin flujo en sus cámaras, sin seno coronario ni venas pulmonares que lleguen a la aurícula y sin más tronco pulmonar
+- **Corazón de geometría aproximada** (`schematic-static-heart`, decisión 85). En s0028 es un corazón sano con válvulas y movimiento (545), con la misma
+  forma en todos los casos, sin dilatarse: solo cambian cuánto se vacía el VD, según su función sistólica, y la contracción auricular, que falta en la
+  fibrilación. Sin flujo en sus cámaras, sin seno coronario ni venas pulmonares que lleguen a la aurícula y sin más tronco pulmonar
   que sus primeros 3 cm. En las otras anatomías: cuatro cavidades con su miocardio, los
   tabiques y los orificios auriculoventriculares abiertos, sin valvas, sin grandes vasos de la base (vena cava superior,
   raíz aórtica, tronco pulmonar), sin seno coronario ni venas pulmonares; el pericardio es la capa de 1,5 mm del tejido del

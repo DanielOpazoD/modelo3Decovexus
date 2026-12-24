@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 286397
+   "actual": 286614
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68006
+   "actual": 68070
   },
   {
    "what": "`cpu.js`",
@@ -113,7 +113,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3924
+   "actual": 3975
   },
   {
    "what": "`deformation.js`",
@@ -145,7 +145,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 27998
+   "actual": 28222
   },
   {
    "what": "`highPass.js`",
@@ -257,7 +257,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 35588
+   "actual": 35834
   },
   {
    "what": "`series.js`",
@@ -297,7 +297,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 12423
+   "actual": 11683
   },
   {
    "what": "`structureIdentity.js`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097595
+   "actual": 1097347
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1188362
+   "actual": 1188424
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -506,18 +506,18 @@
    "tokenLimit": 1385000,
    "branchLimit": 11060,
    "current": {
-    "tokens": 1273481,
-    "branches": 10199,
+    "tokens": 1273505,
+    "branches": 10193,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "d60849fc751489e3a6077c7137a09dbbf3902c31a380a122cd673657b45181a0"
+    "sourceSha256": "5d658bfea9798b24aa5502c5fa9aa4930bdfeaef1c43c5d3c281931595ee5b40"
    },
    "s0028": {
-    "tokens": 453729,
-    "branches": 3185,
+    "tokens": 451577,
+    "branches": 3181,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "51e45b328d8eb57f252384b56831d3d0aa726334cdad9fccf34fe4f39a1109b0"
+    "sourceSha256": "4c72fcc3270130060227b401e1c9ed3c39fde0b830a299f50716f5da05d93f30"
    }
   },
   {
@@ -525,18 +525,18 @@
    "tokenLimit": 577000,
    "branchLimit": 4640,
    "current": {
-    "tokens": 530448,
-    "branches": 4264,
+    "tokens": 530466,
+    "branches": 4261,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "1332a8d0c6768813a535f57261c419596047059b2c0a6a9410df3279b9659a14"
+    "sourceSha256": "0801a55efcb8cb8ed2afb1a8083543ca198b2874300d8a88a9d7ff5c0dee4fcd"
    },
    "s0028": {
-    "tokens": 185735,
-    "branches": 1279,
+    "tokens": 183455,
+    "branches": 1275,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "e9c4102b6276b019c2d3a4f1d6a8ea1c3432c77126c9b59bc1c263bb6014896b"
+    "sourceSha256": "218bfb6351a62cfe06df1a6247fcf4d03f6942e1d7483ee24b0057d0aa5fbb3f"
    }
   },
   {
@@ -545,17 +545,17 @@
    "branchLimit": 3830,
    "current": {
     "tokens": 420308,
-    "branches": 3544,
+    "branches": 3541,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "f113ee629873a11e086c10225f4ae3c82c95c64bd740b9f2828a693e18b8915b"
+    "sourceSha256": "18d78b7bf7de5aa5b01d4d65538c3af941a3c3e00543e85fbaa2dd419d486f8b"
    },
    "s0028": {
-    "tokens": 144721,
-    "branches": 984,
+    "tokens": 142230,
+    "branches": 980,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "e0d82a62b61a2f5e8c44f6a5b55dbe73b699e1c7b2a5d7095a67e16e05cda286"
+    "sourceSha256": "208445b5da3d42ec57c26c2a342f42d5b3247fe7b841e7896e1296b984281634"
    }
   },
   {
@@ -564,17 +564,17 @@
    "branchLimit": 3830,
    "current": {
     "tokens": 419099,
-    "branches": 3529,
+    "branches": 3526,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "0ea61d7623dbaf1bc0e2c4c28fd688d8f9002e6fca2789448761c64028c17f48"
+    "sourceSha256": "9e1b6dba17cc578cbe9826d87932f93a73fce5e08abad301b9848469f88ef059"
    },
    "s0028": {
-    "tokens": 143512,
-    "branches": 969,
+    "tokens": 141021,
+    "branches": 965,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "e63143fdd558408383e0eebf7a3b62dd81e3733e96707d27e36fa2c6db141bc5"
+    "sourceSha256": "6828a6bf8e905971521db3a1b97aae9d48dd32426633ce9b723bb3c131a227db"
    }
   },
   {
@@ -583,17 +583,17 @@
    "branchLimit": 2760,
    "current": {
     "tokens": 321856,
-    "branches": 2511,
+    "branches": 2508,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "07783e4a381e0a0ad42ee4394385826ad38ae0730a3984c1f9e7a5969737d25a"
+    "sourceSha256": "c0bb3decc787c1154879f2fb5e6fe9c0cb8709a37cfc19c1cfc7be005b30657d"
    },
    "s0028": {
-    "tokens": 115295,
-    "branches": 703,
+    "tokens": 112776,
+    "branches": 699,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "fe5b1b7e12186bcef7a2d646f350ba055279d9543a0fa60a1e320011cce6f200"
+    "sourceSha256": "4ae7d8bfb59a6fa2b1e5d793d4724b510d1ac1853897cf939318b89fb73deaba"
    }
   },
   {
@@ -608,11 +608,11 @@
     "sourceSha256": "110fa0380279b1b6e11a480aa449ce258af12591adbb3c1cfc0b52063b85b081"
    },
    "s0028": {
-    "tokens": 190106,
+    "tokens": 190162,
     "branches": 1438,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "2c30feb7b59a9790ddf55a8b662b1a3b593e500ba6a0959fbefffeebe67917b7"
+    "sourceSha256": "8d9f9a822bb98c97d5780dc94ad09bfdb0e268ba76b78c48aaa86850cd89508e"
    }
   },
   {
@@ -627,11 +627,11 @@
     "sourceSha256": "dbdf28f6c5bbd0f25941e01ddfb01f1c26435bc938301511e3a346dc3d6d24e8"
    },
    "s0028": {
-    "tokens": 88424,
+    "tokens": 88452,
     "branches": 696,
     "slots": 102,
     "samplers": 11,
-    "sourceSha256": "003deb7e63ebc5f05395ba24feb29b6ba2349f0f826967ec1d69f95f7744e25c"
+    "sourceSha256": "e10ce29d28d8df2f289fe4b2044fe88d568d815c2cb844b899d2b4c121ab7819"
    }
   },
   {
@@ -646,11 +646,11 @@
     "sourceSha256": "fe1ff76998226c65fec56d5684500e4b0cf72fd9d460c7a621ba2f2fe6b8be05"
    },
    "s0028": {
-    "tokens": 81026,
+    "tokens": 81054,
     "branches": 632,
     "slots": 111,
     "samplers": 7,
-    "sourceSha256": "78a48341f8b146fb615028f8a5037b08e19c4fd63abb8ab19a31ee910689bd3a"
+    "sourceSha256": "92a1f7bcc3e33815fdd627f47f842e4f63e280f872ec00e62e1cff20267fe6f4"
    }
   }
  ],
