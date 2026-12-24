@@ -6,6 +6,7 @@ import { errorLog } from '../../app/errorLog';
 import type { Simulator } from '../../app/simulator';
 import type { Store } from '../../app/store';
 import type { MeasurementQuality } from '../../doppler/measureQuality';
+import { unsteady } from '../../doppler/qualityIssue';
 import { CAPTURE_BEATS } from '../../doppler/spectral';
 import type { AutomaticRenalStasis, RenalStasisCycle, SpectralInterval } from '../../doppler/renalStasis';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
@@ -24,11 +25,6 @@ function acquiredBeatsText(count: number): string {
 
 function usableBeatsText(q: MeasurementQuality): string {
   return `${q.validBeats} de ${q.beats} latidos utilizables`;
-}
-
-/** Señal que va y viene: la puerta no está sobre el vaso, o el vaso se mueve al respirar. */
-function unsteady({ renalGateExit, issue }: MeasurementQuality): boolean {
-  return renalGateExit || issue === 'no-signal' || issue === 'intermittent' || issue === 'inconsistent';
 }
 
 /**
@@ -206,7 +202,7 @@ export class SpectralConsole {
       return;
     }
     // Sin señal estable se repite el gesto, no un recuento que no sube.
-    if (unsteady(quality)) {
+    if (unsteady(quality.issue)) {
       this.#liveMessage = [s.breathing ? 'El paciente respira: pulsa «Medir»' : this.#aim(), true];
       return;
     }
@@ -329,15 +325,10 @@ export class SpectralConsole {
     const draft = this.measurements.preparePw(this.#target.value as ProtocolVessel, this.#after, end);
     this.#editor?.reset();
     if (typeof draft === 'string') this.#refuse(draft);
-    else if (draft.observation.quality.issue) {
-      const { quality } = draft.observation;
-      // Solo una imagen congelada se mide con lo adquirido respirando: la puerta puede estar bien puesta.
-      const breathed = s.breathing && unsteady(quality);
-      this.#refuse(
-        breathed ? 'no medible: el paciente respiraba (repite la toma)' : this.measurements.pwQuality(quality),
-        end + REFUSAL_SECONDS,
-      );
-    } else {
+    // Aquí solo se llega respirando con la imagen congelada: lo adquirido fue respirando.
+    else if (draft.observation.quality.issue)
+      this.#refuse(this.measurements.pwQuality(draft.observation.quality, s.breathing), end + REFUSAL_SECONDS);
+    else {
       this.store.set({ frozen: true, tool: 'none' });
       this.#draft = draft;
       this.#store();
@@ -346,12 +337,15 @@ export class SpectralConsole {
     this.redraw();
   }
 
-  /** Por qué no vale la toma. En vivo se sigue adquiriendo y el motivo espera a `until` antes de volver a la guía. */
+  /**
+   * Por qué no vale la toma. En vivo se sigue adquiriendo y el motivo espera a `until` antes de volver a la guía; con una toma
+   * pendiente no espera: retrasaría la que está por llegar.
+   */
   #refuse(reason: string, until = this.#liveBeat): void {
     if (this.sim().frozen) this.#message = reason;
     else {
       this.#liveMessage = [reason, true];
-      this.#liveBeat = until;
+      if (!this.#waiting) this.#liveBeat = until;
     }
   }
 

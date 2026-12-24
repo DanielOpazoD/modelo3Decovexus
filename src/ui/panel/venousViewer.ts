@@ -630,7 +630,9 @@ export class VenousViewer {
           acquisition.gateTracks[0],
         );
         this.#velocitySummaries[i] = observedVelocitySummary(m, this.#inverted[i]);
-        this.#measurementIssues[i] = m ? (m.quality.issue ? qualityText(m.quality) : '') : 'Esperando cuatro latidos';
+        // El historial en pantalla contiene los latidos medidos.
+        const breathed = this.#rawSamples.some(({ resp }) => resp.cycling);
+        this.#measurementIssues[i] = m ? (m.quality.issue ? qualityText(m.quality, breathed) : '') : 'Esperando cuatro latidos';
         this.#marks[i] = m?.quality.issue === null ? m.marks : [];
         this.#marksT[i] = this.#processedT[i];
       }

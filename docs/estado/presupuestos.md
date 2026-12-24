@@ -33,12 +33,12 @@ Medido en el candidato basado en main `5ece0375` el 2026-12-24 con `tools/docs/e
 | `anatomy.glsl.js`                                   |     122.880 |      22.524 |    100.356 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `anatomyScene.js`                                   |     122.880 |      17.264 |    105.616 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `annotation-capacity.gzip.bin`                      |     856.999 |     329.489 |    527.510 | B        | 320      | `tools/ci/bundleBudgets.ts`            |
-| `bootstrap.js`                                      |     343.040 |     285.943 |     57.097 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `bootstrap.js`                                      |     343.040 |     285.845 |     57.195 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | B        | 321      | `tools/ci/bundleBudgets.ts`            |
 | `canvasText.js`                                     |     122.880 |         348 |    122.532 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cpu.js`                                            |     122.880 |      62.947 |     59.933 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cpu.js`                                            |     122.880 |      14.410 |    108.470 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `cutMapView.js`                                     |     122.880 |      17.061 |    105.819 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `cutMapView.js`                                     |     122.880 |      17.062 |    105.818 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cutMapWorker.js`                                   |     122.880 |        3844 |    119.036 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `deformation.js`                                    |     122.880 |        1559 |    121.321 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `doppler-worklet.js`                                |     122.880 |        2829 |    120.051 | B        | —        | `tools/ci/bundleBudgets.ts`            |
@@ -48,10 +48,10 @@ Medido en el candidato basado en main `5ece0375` el 2026-12-24 con `tools/docs/e
 | `index.css`                                         |      21.760 |      21.742 |         18 | B        | 505      | `tools/ci/bundleBudgets.ts`            |
 | `index.js`                                          |     343.040 |        2946 |    340.094 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `loadPinnedAsset.js`                                |     122.880 |        1081 |    121.799 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `navigator3d.js`                                    |     122.880 |      33.462 |     89.418 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `navigator3d.js`                                    |     122.880 |      33.463 |     89.417 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `personAssets.js`                                   |     122.880 |        4287 |    118.593 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `preload-helper.js`                                 |     122.880 |        1417 |    121.463 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `pwMeasurements.js`                                 |     122.880 |      20.946 |    101.934 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `pwMeasurements.js`                                 |     122.880 |      20.957 |    101.923 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `query.js`                                          |     122.880 |        3727 |    119.153 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `reference-body.bin`                                |        2080 |        2080 |          0 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `renalStasis.js`                                    |     122.880 |        5238 |    117.642 | B        | —        | `tools/ci/bundleBudgets.ts`            |
@@ -67,8 +67,8 @@ Medido en el candidato basado en main `5ece0375` el 2026-12-24 con `tools/docs/e
 | `surfaces.gzip.bin`                                 |   9.672.026 |   3.203.498 |  6.468.528 | B        | 318      | `tools/ci/bundleBudgets.ts`            |
 | `surfaces.js`                                       |     122.880 |        3699 |    119.181 | B        | 318      | `tools/ci/bundleBudgets.ts`            |
 | `surfaces.js`                                       |     122.880 |         485 |    122.395 | B        | 318      | `tools/ci/bundleBudgets.ts`            |
-| `teacherTab.js`                                     |     122.880 |      47.991 |     74.889 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `testHooks.js`                                      |     122.880 |      68.874 |     54.006 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `teacherTab.js`                                     |     122.880 |      48.031 |     74.849 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `testHooks.js`                                      |     122.880 |      68.876 |     54.004 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `thoracic-atlas.gzip.bin`                           |   6.291.456 |   4.444.037 |  1.847.419 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `thoracic-direct.gzip.bin`                          |   5.287.620 |   5.254.784 |     32.836 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
 | `thoracic-surface.gzip.bin`                         |   6.291.456 |   3.341.604 |  2.949.852 | B        | —        | `tools/ci/bundleBudgets.ts`            |
@@ -76,8 +76,8 @@ Medido en el candidato basado en main `5ece0375` el 2026-12-24 con `tools/docs/e
 | `three.js`                                          |     385.024 |     366.937 |     18.087 | B        | 307      | `tools/ci/bundleBudgets.ts`            |
 | `units.js`                                          |     122.880 |         400 |    122.480 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `vesselTree.js`                                     |     122.880 |     111.086 |     11.794 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| JS clausura default (Workers y ganchos incluidos)   |   1.097.728 |   1.097.452 |        276 | B        | 515      | `tools/ci/personBundles.ts`            |
-| JS clausura s0028 (Workers y ganchos incluidos)     |   1.179.392 |   1.177.908 |       1484 | B        | 515      | `tools/ci/personBundles.ts`            |
+| JS clausura default (Workers y ganchos incluidos)   |   1.097.728 |   1.097.409 |        319 | B        | 515      | `tools/ci/personBundles.ts`            |
+| JS clausura s0028 (Workers y ganchos incluidos)     |   1.179.392 |   1.177.865 |       1527 | B        | 515      | `tools/ci/personBundles.ts`            |
 | Descarga del paquete s0028 (gzip)                   |  25.000.000 |  18.594.173 |  6.405.827 | B        | 318      | `src/anatomy/people/s0028/surfaces.ts` |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.901.441 | 10.608.561 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |

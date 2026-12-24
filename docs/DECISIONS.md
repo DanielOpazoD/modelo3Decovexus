@@ -13619,4 +13619,4 @@ de 165, 180 y 170 mm, cajas de Color ceñidas a su órgano y diafragma con pendi
 la pide y la toma se guarda sola cuando valen los cuatro últimos latidos, aunque se recoloque la puerta. La cancelan congelar, soltar la apnea, salir
 del PW o empezar otra serie. Congelada o en la apnea inspiratoria elegida a mano, mide sin tocar la respiración.
 **Consecuencias.** Completa la 535 y la 540. Los avisos ya no mandan pedir la apnea: si la señal falla respirando, lo dicen. Se sostiene hasta soltar «Apnea».
-**Verificación.** `spectralConsole.test`, `respiration.spec` y `keyboardMeasurement.spec`; en Metal, cinco ventanas con la puerta puesta en cuatro fases respiratorias.
+**Verificación.** `spectralConsole.test`, `respiration.spec`, `keyboardMeasurement.spec` y `venousViewer.spec`; en Metal, cinco ventanas con la puerta puesta en cuatro fases respiratorias.

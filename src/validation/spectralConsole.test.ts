@@ -73,7 +73,7 @@ function mount() {
       loaded ? { observation: { quality: qualityOf(after, end) } } : 'Preparando medición…',
     preparePw,
     savePw,
-    pwQuality: ({ issue }: { issue: string }) => `motivo ${issue}`,
+    pwQuality: ({ issue }: { issue: string }, breathed = false) => `motivo ${issue}${breathed ? ' respirando' : ''}`,
     awaitingReview: false,
   };
   const holdBreath = vi.fn(() => {
@@ -243,8 +243,12 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
     m.tick(1);
     m.view.measure();
     expect(m.el('pw-placement').textContent).toBe('motivo few-beats');
+    // El motivo no retrasa la toma: la guía vuelve con el latido siguiente y se guarda en el cuarto.
+    m.tick(1);
+    m.tick(1);
+    expect(m.el('pw-placement').textContent).toBe('Midiendo en apnea · 3 de 3 latidos utilizables');
     expect(m.savePw).not.toHaveBeenCalled();
-    for (let i = 0; i < 6; i++) m.tick(1);
+    m.tick(1);
     expect(m.savePw).toHaveBeenCalledTimes(1);
     expect(m.holdBreath).toHaveBeenCalledTimes(1);
   });
@@ -313,7 +317,7 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
     expect(m.savePw).toHaveBeenCalledTimes(1);
   });
 
-  it('respirando y con la señal inestable, manda a «Medir»; congelada, dice que respiraba y no culpa a la puerta', () => {
+  it('respirando y con la señal inestable, manda a «Medir»; congelada, el motivo sabe que respiraba', () => {
     const m = breathing();
     expect(m.el('pw-placement').textContent).toBe('Pulsa sobre la vena');
     m.reject('intermittent');
@@ -321,12 +325,8 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
     expect(m.el('pw-placement').textContent).toBe('El paciente respira: pulsa «Medir»');
     m.store.set({ frozen: true });
     m.view.measure();
-    expect(m.status()).toBe('no medible: el paciente respiraba (repite la toma)');
+    expect(m.status()).toBe('motivo intermittent respirando');
     expect(m.el('pw-repeat').hidden).toBe(false);
-    // Un motivo que no depende de la respiración se dice igual.
-    m.reject('aliasing');
-    m.view.measure();
-    expect(m.status()).toBe('motivo aliasing');
   });
 
   it('congelada y sin latidos no se puede pulsar: no reanuda por su cuenta', () => {
@@ -342,6 +342,7 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
 describe('Consola PW: una toma que no vale', () => {
   it('no congela ni se guarda: dice por qué, deja medir otra vez y vuelve a la guía al mover la puerta', () => {
     const m = mount();
+    m.load();
     m.advance(3);
     m.reject('no-signal');
     m.view.measure();

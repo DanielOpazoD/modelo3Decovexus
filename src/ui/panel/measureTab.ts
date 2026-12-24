@@ -539,10 +539,10 @@ export class MeasureTab {
     this.#resultEl.focus();
   }
 
-  pwQuality(quality: MeasurementQuality): string {
+  pwQuality(quality: MeasurementQuality, breathed = false): string {
     if (this.#blind && !this.#ctx.store.get().debug && unconfirmedVessel(quality))
       return 'La muestra no es adecuada. En apnea, recoloca la puerta.';
-    return this.#observations?.qualityText(quality) ?? 'No se pudo verificar la calidad de la toma.';
+    return this.#observations?.qualityText(quality, breathed) ?? 'No se pudo verificar la calidad de la toma.';
   }
 
   observePw(kind: ProtocolVessel, after: number, end: number) {

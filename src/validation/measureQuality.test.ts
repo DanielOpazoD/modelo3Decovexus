@@ -215,6 +215,17 @@ describe('Calidad de la captura PW', () => {
     expect(qualityText({ issue: 'few-beats' })).toContain('si está congelada, reanude el PW');
   });
 
+  it('adquirida respirando, una señal inestable no acusa a la puerta; los demás motivos se dicen igual', () => {
+    const moved = 'no medible: la respiración mueve el vaso (mide en apnea)';
+    for (const issue of ['no-signal', 'intermittent', 'inconsistent'] as const) {
+      expect(qualityText({ issue }, true)).toBe(moved);
+      expect(qualityText({ issue })).toMatch(/puerta/);
+    }
+    expect(qualityText({ issue: 'intermittent', renalGateExit: true }, true)).toBe(moved);
+    for (const issue of ['aliasing', 'few-beats', 'wall-filter', 'wrong-vessel'] as const)
+      expect(qualityText({ issue }, true)).toBe(qualityText({ issue }));
+  });
+
   // Picos por latido (cm/s, orientados) medidos en capturas reales de la cadena del alumno
   it('la S de la suprahepática cambia de dirección entre latidos: inconsistente', () => {
     // sano con respiración tranquila: la puerta fija mezcla la vena con otro vaso

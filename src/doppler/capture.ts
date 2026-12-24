@@ -2,6 +2,7 @@ export { qualityText } from './qualityMessages';
 export { automaticRenalStasis } from './renalStasis';
 import type { Beat } from '../physiology/rhythm';
 import { CAPTURE_BEATS, type MeasurementQuality } from './measureQuality';
+import { unsteady } from './qualityIssue';
 import { SPECTRAL_CAPTURE_SECONDS, WALL_SETTLE_S, contiguousSpectralColumns, type SpectralColumn } from './spectral';
 export { WALL_SETTLE_S } from './spectral';
 import type { PwCaptureSource, PwPresentation } from './pwChain';
@@ -99,7 +100,7 @@ export function captureProtocolVessel<K extends ProtocolVessel>(
   if (
     !arterialGate &&
     renalEnd &&
-    (m.quality.issue === 'intermittent' || m.quality.issue === 'inconsistent' || m.quality.issue === 'no-signal') &&
+    unsteady(m.quality.issue) &&
     renalGateExit(gateTrack, renalBeats[0].tR, renalEnd.tR + renalEnd.rr, opts.fftSize / opts.prfHz)
   )
     return { ...m, quality: { ...m.quality, renalGateExit: true } };
