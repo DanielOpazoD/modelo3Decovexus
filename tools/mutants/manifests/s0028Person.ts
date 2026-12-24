@@ -80,9 +80,18 @@ export const s0028Vessels: MutantManifest = {
       name: 'suprahepaticas-con-area-del-tac',
       origin: 'decisión 392',
       breaks: 'Las suprahepáticas vuelven al área de flujo de su TAC: la VSH va 2,7 veces más rápida y se pliega a la escala de partida.',
-      from: "    if (!v.id.startsWith('hv')) v.refRadius = trunk[0];",
-      to: '    v.refRadius = trunk[0];',
+      from: '    if (!/^hv|^pvRight$/.test(v.id)) v.refRadius = trunk[0];',
+      to: '    if (v.id !== "pvRight") v.refRadius = trunk[0];',
       tests: ['src/validation/s0028ExamChain.test.ts'],
+    },
+    {
+      name: 'porta-derecha-con-area-del-tac',
+      origin: 'decisión 551',
+      breaks:
+        'La porta derecha vuelve al área de su TAC: corre más que el tronco y, con el flujo invertido, no cabe en ninguna escala alcanzable.',
+      from: '    if (!/^hv|^pvRight$/.test(v.id)) v.refRadius = trunk[0];',
+      to: '    if (!/^hv/.test(v.id)) v.refRadius = trunk[0];',
+      tests: ['src/validation/s0028Vessels.test.ts'],
     },
   ],
 };

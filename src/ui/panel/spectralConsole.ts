@@ -1,7 +1,8 @@
 import { controlsById, setUnavailable, syncText } from '../controls';
-import { dopplerScaleBounds, dopplerScaleCommand } from '../../app/dopplerScale';
+import { dopplerScaleBounds, dopplerScaleCommand, windowPwPrfHz } from '../../app/dopplerScale';
 import type { EquipmentCommand } from '../../app/equipment';
-import { renalScaleFactor } from '../../doppler/autoBaseline';
+import { clamp } from '../../core/vec3';
+import { autoScaleFactor } from '../../doppler/autoBaseline';
 import { errorLog } from '../../app/errorLog';
 import type { Simulator } from '../../app/simulator';
 import type { Store } from '../../app/store';
@@ -171,15 +172,21 @@ export class SpectralConsole {
     if (!kind || beat <= this.#liveBeat) return;
     this.#liveBeat = beat;
     const s = this.sim();
-    if (kind === 'renal' && s.pw.scaleAuto !== false && count >= 3) {
+    if (s.pw.scaleAuto !== false) {
       // El encuadre también funciona cuando el componente venoso todavía no es medible.
       const start = Math.max(this.#after, end - 3.5);
       const columns = s.spectral.columns.filter((c) => c.t >= start && c.t <= end && c.prfHz === s.pw.prfHz);
-      const factor = renalScaleFactor(columns, s.pw.prfHz, s.pw.wallFilterHz);
+      const factor = autoScaleFactor(
+        columns,
+        s.pw.prfHz,
+        s.pw.wallFilterHz,
+        kind === 'renal' ? undefined : windowPwPrfHz(s.transducer.f0Doppler),
+      );
       const scale = Math.round(s.pwNyquistCms());
       const [min, max] = dopplerScaleBounds('pw', s.pw.angleCorrection);
-      const target = Math.max(min, Math.min(max, Math.round(scale * factor)));
-      if (factor !== 1 && (target - scale) * (factor - 1) > 0) {
+      const target = clamp(Math.round(scale * factor), min, max);
+      // Un latido plegado basta para ampliar; reducir exige tres, por si falta el pico de alguno.
+      if (target !== scale && (factor > 1 || count >= 3)) {
         const command = dopplerScaleCommand(s.equipment, s.profile, 'pw', target);
         if (command.type === 'pw' && command.patch.prfHz !== s.equipment.pw.prfHz) {
           this.dispatch({ type: 'pw', patch: { ...command.patch, scaleAuto: true } });
@@ -208,7 +215,10 @@ export class SpectralConsole {
     }
     const hint =
       quality.issue === 'aliasing'
-        ? 'Revisa la escala PW · '
+        ? // Con la autoescala en su tope, solo un eco que vuelva antes deja subir la PRF (decisión 551).
+          s.pw.scaleAuto === false
+          ? 'Revisa la escala PW · '
+          : 'Reduce la profundidad · '
         : quality.issue === 'wall-filter'
           ? 'Revisa el filtro de pared · '
           : this.#waiting

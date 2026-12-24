@@ -10,6 +10,9 @@ export function dopplerScaleBounds(mode: 'color' | 'pw', angleCorrectionRad = 0)
   return (mode === 'color' ? [4, 60] : [5, 120]).map((v) => Math.round(v * k));
 }
 
+/** PRF con que se abre el PW en todas las ventanas: ±40 cm/s sin corrección angular. */
+export const windowPwPrfHz = (f0Hz: number): number => prfFromNyquistCms(40, f0Hz);
+
 /** A scale gesture starts at the displayed value, then snaps across physical plateaus.
  * The value is the labelled scale (PW: angle corrected, like the footer and the ruler).
  * Bounded by the slider range; never changes the other requested mode.

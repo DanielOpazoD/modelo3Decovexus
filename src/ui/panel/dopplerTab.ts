@@ -1,7 +1,7 @@
 import { EQUIPMENT_LIMITS } from '../../app/equipment';
 import { PW_WALL_FILTER_MIN_HZ } from '../../core/highPass';
-import { nyquistVelocityCms, prfFromNyquistCms, velocityFromShiftMmS } from '../../core/units';
-import { dopplerScaleBounds, dopplerScaleCommand } from '../../app/dopplerScale';
+import { nyquistVelocityCms, velocityFromShiftMmS } from '../../core/units';
+import { dopplerScaleBounds, dopplerScaleCommand, windowPwPrfHz } from '../../app/dopplerScale';
 import { button, controlId, element, note, row, slider } from '../controls';
 import type { PanelContext } from './context';
 
@@ -123,7 +123,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   const pw = element('div');
   p.appendChild(pw);
   const w = ctx.section(pw, 'Doppler pulsado', {
-    info: 'Coloca la puerta arrastrando o con Tab y flechas. La autoescala renal encuadra arteria y vena juntas. El RVSI mide las pausas de la vena.',
+    info: 'Coloca la puerta arrastrando o con Tab y flechas. La autoescala encuadra el trazado. El RVSI mide las pausas de la vena.',
   });
   const targetField = element('label');
   targetField.className = 'field';
@@ -146,23 +146,18 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       format: (v) => `±${v} cm/s`,
     }),
   );
-  const autoScale = button(
-    w,
-    'Autoescala renal',
-    () => {
-      const enable = s().pw.scaleAuto === false;
-      // Una señal ya plegada puede parecer lenta. Reabrir el rango del preajuste permite observar ambos sentidos.
-      const survey = enable ? { prfHz: prfFromNyquistCms(40, s().transducer.f0Doppler) } : {};
-      ctx.dispatch({ type: 'pw', patch: { ...survey, scaleAuto: enable } });
-    },
-    () => s().pw.scaleAuto !== false,
+  ctx.track(
+    button(
+      w,
+      'Autoescala',
+      () => {
+        const enable = s().pw.scaleAuto === false;
+        // Una señal ya plegada puede parecer lenta. Reabrir el rango del preajuste permite observar ambos sentidos.
+        ctx.dispatch({ type: 'pw', patch: { ...(enable && { prfHz: windowPwPrfHz(s().transducer.f0Doppler) }), scaleAuto: enable } });
+      },
+      () => s().pw.scaleAuto !== false,
+    ),
   );
-  ctx.track({
-    sync: () => {
-      autoScale.el.hidden = target.value !== 'renal';
-      autoScale.sync();
-    },
-  });
   ctx.track(
     slider(w, {
       label: 'Línea de base',

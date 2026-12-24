@@ -554,3 +554,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [548](DECISIONS.md#L13654) | El eje largo de la cava enseña dónde se mide | vigente |
 | [549](DECISIONS.md#L13664) | Cada cara refleja con su propia normal | vigente |
 | [550](DECISIONS.md#L13673) | El filtro de Color sigue al tejido que respira | vigente |
+| [551](DECISIONS.md#L13684) | La escala PW acompaña a la vena y la porta derecha no corre más que el tronco | vigente |

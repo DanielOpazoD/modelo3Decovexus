@@ -3,7 +3,7 @@ import { unsteady } from './qualityIssue';
 import { wrongVesselText } from './vesselIdentity';
 
 const RENAL_IDENTITY_REASON = 'domina la arteria y no se identifica la vena con seguridad (en apnea, ajusta la puerta)';
-const ALIASING_REASON = 'aliasing (sube la escala y vuelve a capturar)';
+const ALIASING_REASON = 'aliasing (sube la escala o reduce la profundidad)';
 
 /**
  * Texto para el alumno: qué pasó y cómo corregirlo. Si lo adquirido fue respirando (`breathed`), una señal inestable no acusa a la

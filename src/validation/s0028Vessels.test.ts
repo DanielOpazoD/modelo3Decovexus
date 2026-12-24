@@ -11,6 +11,7 @@ import { buildVesselTree, wallThicknessMm } from '../anatomy/vesselTree';
 import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
+import { portalFlowShares } from '../physiology/vessels';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
 import witnesses from './fixtures/s0028-trunk-witnesses.json';
@@ -131,9 +132,9 @@ it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y den
         expect(drawn.at(-1)!.r).toBeLessThan(axis(scene, 'ivcSupra')[0].r);
       } else expect(drawn.at(-1)!.r, id).toBe(radii.at(-1));
     }
-    // El área de flujo es la medida, salvo en las suprahepáticas: la de referencia del adulto (decisión 392).
+    // El área de flujo es la medida, salvo en las suprahepáticas y la porta derecha: la de referencia del adulto (decisiones 392 y 551).
     expect(v.refRadius, id).toBe(
-      id.startsWith('hv') ? reference.find((r) => r.id === id && r.flowFactor === undefined)!.refRadius : refRadius,
+      id.startsWith('hv') || id === 'pvRight' ? reference.find((r) => r.id === id && r.flowFactor === undefined)!.refRadius : refRadius,
     );
   }
   // Una sola máscara portal: la esplénica muere donde nace el tronco, y de su final nacen las dos ramas.
@@ -504,4 +505,18 @@ it('la vena renal de s0028 nace en el hilio, sin una cuña en mitad del seno (de
     // Control: sin la colocación de s0028 la vena nace 15 mm dentro del seno con 2 mm de radio.
     expect(deepest(foreign, id, k), id).toBeLessThan(15);
   }
+});
+
+it('la porta no acelera del tronco a sus ramas, como en los sanos medidos (decisiones 296 y 551)', () => {
+  // Máximos de 30 controles (Verma 2023): tronco 25,4 cm/s, derecha 20,7 e izquierda 18,2.
+  const areas = scene.vesselAreas();
+  const shares = portalFlowShares(areas);
+  const relative = (id: 'pvRight' | 'pvLeft' | 'pvRightAnterior') => (shares[id] / areas[id]) * areas.pvTrunk;
+  for (const id of ['pvRight', 'pvLeft'] as const) {
+    expect(relative(id), id).toBeGreaterThan(0.7);
+    expect(relative(id), id).toBeLessThan(1);
+  }
+  expect(relative('pvRightAnterior')).toBeLessThan(relative('pvRight'));
+  // Las dos ramas siguen repartiéndose todo el caudal.
+  expect(shares.pvRight + shares.pvLeft).toBeCloseTo(1, 9);
 });

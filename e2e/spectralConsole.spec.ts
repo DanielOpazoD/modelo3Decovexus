@@ -304,7 +304,7 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   await page.locator('#mode-pw').click();
   await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
   const scale = page.getByRole('slider', { name: 'Escala', exact: true });
-  const automatic = page.getByRole('button', { name: 'Autoescala renal', exact: true });
+  const automatic = page.getByRole('button', { name: 'Autoescala', exact: true });
   await scale.press('Home');
   await expect(automatic).toHaveAttribute('aria-pressed', 'false');
   const narrow = await page.evaluate(() => window.__vexusTest!.sim().pw.prfHz);
