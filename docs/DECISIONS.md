@@ -13770,8 +13770,8 @@ riñón quedan en leve. El recurso torácico no crece. En el sano quedan unos 7 
 19,9 MB de atlas. **Opciones.** Un aviso para los enlaces antiguos: descartado, el programa nunca los ofreció y la dirección abre lo mismo sin ellos.
 **Decisión.** Se retiran del producto `default` (atlas de BodyParts3D y `?reference=1`) y `legacy`. `?abdomen=` y `?reference=` no se leen. Las trece ventanas
 van escritas enteras en `S0028_POINTS`. La escena procedural queda en `src/validation/support/legacyPerson` para las pruebas del motor (399).
-**Consecuencias.** La imagen, las medidas y las ventanas no cambian. El JS baja de 1.184.461 a 1.156.972 B; el techo no se toca aún. Se borran los cuatro atlas
+**Consecuencias.** La imagen, las medidas y las ventanas no cambian. El JS baja de 1.184.461 a 1.156.818 B; el techo no se toca aún. Se borran los cuatro atlas
 y `reference-body.bin`, y los segmentos de Couinaud del torso 3D, que solo tenía el hígado procedural. Pendiente: el GLSL de la otra persona, que aún viaja en
 la fuente común, y sus ramas en `scene.ts` y `renderer.ts`.
-**Verificación.** Los 78 textos GLSL de s0028 y 269 resultados de CPU y mallas, idénticos a los de antes. `s0028StartPoints.test`, `personShaders.test`,
+**Verificación.** Los textos GLSL de s0028, los resultados de CPU y mallas y los lienzos en Metal, idénticos. `s0028StartPoints.test`, `personShaders.test`,
 `personBundles.test`, `personBoundary` y el gate `s0028Equivalence.spec`.
