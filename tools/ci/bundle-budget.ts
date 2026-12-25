@@ -22,7 +22,8 @@ for (const { file, size } of files) {
   if (f.endsWith('.js')) totalJs += size;
   const budget = BUDGETS.find(([re]) => re.test(f));
   const max = budget ? budget[1] : Infinity;
-  const ok = size <= max;
+  // Un binario sin techo es un dato que nadie ha declarado: así no vuelve un atlas retirado (decisión 565).
+  const ok = size <= max && (!!budget || !f.endsWith('.bin'));
   if (!ok) over = true;
   rows.push([
     TEST_ONLY.test(f) ? `${file} (solo pruebas)` : file,
@@ -48,6 +49,6 @@ const { s0028 } = measurePersonBundles(graph);
 console.log(`s0028: ${s0028.bytes} B / ${s0028.ceiling} B; margen ${s0028.margin} B`);
 console.log(`Unión de todo dist: ${totalJs} B`);
 if (over) {
-  console.error('bundle-budget: presupuesto por archivo superado');
+  console.error('bundle-budget: presupuesto por archivo superado o binario sin techo');
   process.exit(1);
 }

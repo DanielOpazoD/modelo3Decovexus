@@ -52,6 +52,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
 import { median } from '../../src/core/series';
+import { S0028_BUNDLE } from '../../src/anatomy/people/s0028/descriptor';
 import { contourStats, type ContourBin, type ContourStats } from '../../src/app/fidelity/contour';
 import { summarizeFaces, thinGatedBins, type FaceSummary, type WallBin } from '../../src/app/fidelity/faces';
 import type { FidelityStats } from '../../src/app/fidelity/planeStats';
@@ -401,6 +402,6 @@ const provenance = {
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(
   OUT,
-  `${JSON.stringify({ ...provenance, fecha: new Date().toISOString().slice(0, 10), gpu, browserVersion, url: URL, compuesto: COMPOUND_ON, armonica: HARMONIC_ON, escenas: roundDeep(LOOP_FPS ? loopResults : results) }, null, 1)}\n`,
+  `${JSON.stringify({ ...provenance, fecha: new Date().toISOString().slice(0, 10), gpu, browserVersion, url: URL, abdomen: S0028_BUNDLE.person, compuesto: COMPOUND_ON, armonica: HARMONIC_ON, escenas: roundDeep(LOOP_FPS ? loopResults : results) }, null, 1)}\n`,
 );
 console.log(`línea base → ${OUT}`);
