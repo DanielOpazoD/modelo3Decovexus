@@ -1,4 +1,4 @@
-import type { EnvelopeFrame } from '../speckle';
+import { insidePatches, type EnvelopeFrame } from '../speckle';
 
 /**
  * Banco de fidelidad, primer nivel (decisión 52): la textura de la envolvente antes de la compresión, la física del
@@ -81,49 +81,33 @@ export function envelopeTexture(
   let snrSum = 0;
   let depthSum = 0;
   let spacingSum = 0;
-  for (let u0 = 0; u0 + LAT <= env.lines; u0 += LAT) {
-    for (let v0 = 0; v0 + AX <= env.samples; v0 += AX) {
-      let ok = true;
-      for (let u = u0; ok && u < u0 + LAT; u++) for (let v = v0; ok && v < v0 + AX; v++) if (!inside(u, v)) ok = false;
-      if (!ok) continue;
-      let m = 0;
-      let m2 = 0;
+  for (const { u0, v0, m, variance } of insidePatches(env, inside, AX, LAT)) {
+    if (!(variance > 0)) continue;
+    for (let l = 0; l <= lagAx; l++) {
+      let c = 0;
+      let k = 0;
       for (let u = u0; u < u0 + LAT; u++)
-        for (let v = v0; v < v0 + AX; v++) {
-          const x = at(u, v);
-          m += x;
-          m2 += x * x;
+        for (let v = v0; v + l < v0 + AX; v++) {
+          c += (at(u, v) - m) * (at(u, v + l) - m);
+          k++;
         }
-      const n = AX * LAT;
-      m /= n;
-      const variance = m2 / n - m * m;
-      if (!(variance > 0)) continue;
-      for (let l = 0; l <= lagAx; l++) {
-        let c = 0;
-        let k = 0;
-        for (let u = u0; u < u0 + LAT; u++)
-          for (let v = v0; v + l < v0 + AX; v++) {
-            c += (at(u, v) - m) * (at(u, v + l) - m);
-            k++;
-          }
-        accAx[l] += c / k / variance;
-      }
-      for (let l = 0; l <= lagLat; l++) {
-        let c = 0;
-        let k = 0;
-        for (let u = u0; u + l < u0 + LAT; u++)
-          for (let v = v0; v < v0 + AX; v++) {
-            c += (at(u, v) - m) * (at(u + l, v) - m);
-            k++;
-          }
-        accLat[l] += c / k / variance;
-      }
-      snrSum += m / Math.sqrt(variance);
-      const rMid = (v0 + AX / 2) * dr;
-      depthSum += rMid;
-      spacingSum += (geom.curvatureRadius + rMid) * dTheta;
-      chosen.push({ u0, v0, mean: m });
+      accAx[l] += c / k / variance;
     }
+    for (let l = 0; l <= lagLat; l++) {
+      let c = 0;
+      let k = 0;
+      for (let u = u0; u + l < u0 + LAT; u++)
+        for (let v = v0; v < v0 + AX; v++) {
+          c += (at(u, v) - m) * (at(u + l, v) - m);
+          k++;
+        }
+      accLat[l] += c / k / variance;
+    }
+    snrSum += m / Math.sqrt(variance);
+    const rMid = (v0 + AX / 2) * dr;
+    depthSum += rMid;
+    spacingSum += (geom.curvatureRadius + rMid) * dTheta;
+    chosen.push({ u0, v0, mean: m });
   }
   const P = chosen.length;
   if (!P) return { ...EMPTY_TEXTURE };

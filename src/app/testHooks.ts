@@ -991,7 +991,7 @@ function fillRing(sim: Simulator): void {
     throw new Error(`el anillo no se llena en ${n} cuadros: ${JSON.stringify(sim.renderer.compoundState())}`);
 }
 
-/** La apertura del modo B vigente, tal como la usa la GPU, para sus gemelos. */
+/** La apertura del modo B vigente, tal como la usa la GPU. */
 function apertureGeometry(sim: Simulator, lines: number): ApertureGeometry {
   const beam = bmodeBeam(sim.profile, sim.bmode);
   return {
