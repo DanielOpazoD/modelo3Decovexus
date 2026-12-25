@@ -15,7 +15,7 @@ import {
   perirenalThicknessMm,
   sdRoundCone,
 } from '../anatomy/organs/kidney';
-import { kidneyQuery, kidneySinusSdf } from '../anatomy/people/default/kidneyInterior';
+import { kidneyQuery, kidneySinusSdf } from './support/legacyPerson/default/kidneyInterior';
 import { sdEllipsoidLocal, sdSpine, tubeQuery } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
 import { TISSUES, Tissue } from '../anatomy/tissues';

@@ -1,4 +1,4 @@
-import type { Vec3 } from '../../../core/vec3';
+import type { Vec3 } from '../../../../core/vec3';
 
 /**
  * Marcos de los dos riñones del atlas por defecto (0 derecho, 1 izquierdo), movidos con su campo (decisiones 329 y 330), y

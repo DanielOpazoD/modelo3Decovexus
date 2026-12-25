@@ -10,8 +10,8 @@ import {
   kidneyWorld,
   type Kidney,
 } from '../anatomy/organs/kidney';
-import { classifyKidneys } from '../anatomy/people/default/classifier';
-import { kidneyQuery } from '../anatomy/people/default/kidneyInterior';
+import { classifyKidneys } from './support/legacyPerson/default/classifier';
+import { kidneyQuery } from './support/legacyPerson/default/kidneyInterior';
 import { sdEllipsoidLocal } from '../anatomy/primitives';
 import { Tissue } from '../anatomy/tissues';
 import { CASES } from '../cases';

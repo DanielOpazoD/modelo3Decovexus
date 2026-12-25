@@ -134,7 +134,7 @@ export const TWINS: readonly TwinPair[] = [
     kind: 'cpu-glsl',
     cpu: [
       { file: 'src/anatomy/scene.ts', symbols: ['classify'] },
-      { file: 'src/anatomy/people/default/classifier.ts', symbols: ['classifyWall', 'classifyInside'] },
+      { file: 'src/validation/support/legacyPerson/default/classifier.ts', symbols: ['classifyWall', 'classifyInside'] },
       { file: 'src/anatomy/people/s0028/classifier.ts', symbols: ['classifyWall', 'classifyInside'] },
     ],
     gpu: [
@@ -156,7 +156,7 @@ export const TWINS: readonly TwinPair[] = [
         title: 'la GLSL: classify es classifyWith(m, true) y la cortina solo se mira con withCurtain',
       },
     ],
-    gap: '`classifyInside` y `classifyWall` de `people/default` y las de `anatomyGlsl` no corren en s0028: ya no se comparan en la GPU.',
+    gap: '`classifyInside` y `classifyWall` de la escena de apoyo y las de `anatomyGlsl` no corren en s0028: ya no se comparan en la GPU.',
   },
   {
     id: 'cara-gradiente',
@@ -751,7 +751,10 @@ export const TWINS: readonly TwinPair[] = [
           'interiorPoint',
         ],
       },
-      { file: 'src/anatomy/people/default/kidneyInterior.ts', symbols: ['kidneySinusSdf', 'atlasDepthScale', 'kidneyQuery'] },
+      {
+        file: 'src/validation/support/legacyPerson/default/kidneyInterior.ts',
+        symbols: ['kidneySinusSdf', 'atlasDepthScale', 'kidneyQuery'],
+      },
     ],
     gpu: [
       {
@@ -893,7 +896,7 @@ export const TWINS: readonly TwinPair[] = [
         file: 'src/anatomy/organs/retroperitoneum.ts',
         symbols: ['psoasSdf', 'quadratusSdf', 'retroFrontY', 'retroFatSdf', 'retroperitoneum'],
       },
-      { file: 'src/anatomy/people/default/paravertebral.ts', symbols: ['paravertebralSdf', 'withParavertebral'] },
+      { file: 'src/validation/support/legacyPerson/default/paravertebral.ts', symbols: ['paravertebralSdf', 'withParavertebral'] },
     ],
     gpu: [
       {

@@ -1,7 +1,7 @@
-import type { Vec3 } from '../../../core/vec3';
-import { psoasSdf, quadratusSdf } from '../../organs/retroperitoneum';
-import type { AnatomyPerson } from '../../person';
-import { Tissue } from '../../tissues';
+import type { Vec3 } from '../../../../core/vec3';
+import { psoasSdf, quadratusSdf } from '../../../../anatomy/organs/retroperitoneum';
+import type { AnatomyPerson } from '../../../../anatomy/person';
+import { Tissue } from '../../../../anatomy/tissues';
 
 /**
  * Masa paravertebral (decisión 328): erectores de la columna y transversoespinosos de cada lado, de la

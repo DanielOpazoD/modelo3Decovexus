@@ -1,7 +1,7 @@
-import { smoothstep, type Vec3 } from '../core/vec3';
-import { EMPTY_ATLAS } from './emptyAtlas';
-import type { AnatomyPerson } from './person';
-import { BODY_ROWS, BODY_STRIDE, COSTAL_BODY_BLEND_Z, COSTAL_BODY_ROWS, COSTAL_BODY_STRIDE } from './referenceBody';
+import { smoothstep, type Vec3 } from '../../../../core/vec3';
+import { EMPTY_ATLAS } from '../../../../anatomy/emptyAtlas';
+import type { AnatomyPerson } from '../../../../anatomy/person';
+import { BODY_ROWS, BODY_STRIDE, COSTAL_BODY_BLEND_Z, COSTAL_BODY_ROWS, COSTAL_BODY_STRIDE } from '../../../../anatomy/referenceBody';
 
 /** Estimated patient-specific parietal apposition, NOT a new skin segmentation.
  * Registered viscera/bone remain fixed. Outside the hepatic/right-flank territory,

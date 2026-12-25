@@ -1,12 +1,11 @@
-import type { LEGACY_BUNDLE } from '../../../anatomy/anatomyBundle';
-import { CURRENT_BUNDLE } from '../../../anatomy/anatomyBundle';
-import { DEFAULT_ASSETS, LEGACY_ASSETS } from '../../../anatomy/people/default/assets';
-import { createDefaultCpu } from '../../../anatomy/people/default/cpu';
 import { S0028_ASSETS } from '../../../anatomy/people/s0028/assets';
 import { createS0028Cpu } from '../../../anatomy/people/s0028/cpu';
 import type { S0028_BUNDLE } from '../../../anatomy/people/s0028/descriptor';
 import type { InstalledCpuPerson, InstalledPerson } from '../../../anatomy/person';
 import { installPersonAssets, type PersonAssetDescriptor, type PersonBuffers } from '../../../anatomy/personAssets';
+import { CURRENT_BUNDLE, type LEGACY_BUNDLE } from './bundles';
+import { DEFAULT_ASSETS, LEGACY_ASSETS } from './default/assets';
+import { createDefaultCpu } from './default/cpu';
 export let anatomyBundle: typeof CURRENT_BUNDLE | typeof LEGACY_BUNDLE | typeof S0028_BUNDLE = CURRENT_BUNDLE;
 export let buffers: PersonBuffers = {};
 let cached: InstalledCpuPerson | undefined;

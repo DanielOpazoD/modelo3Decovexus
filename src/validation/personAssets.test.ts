@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { installDefaultCpu } from '../anatomy/people/default/cpu';
+import { installDefaultCpu } from './support/legacyPerson/default/cpu';
 import { installS0028Cpu } from '../anatomy/people/s0028/cpu';
 import { installPersonAssets, type PersonAssetDescriptor } from '../anatomy/personAssets';
 import { createAbdominalQueries, createThoracicQueries } from '../anatomy/personAtlas';

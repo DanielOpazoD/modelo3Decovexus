@@ -1,6 +1,6 @@
-import { ABDOMINAL_ATLAS, ABDOMINAL_BODY, ABDOMINAL_FIELDS } from '../../abdominalAtlasData';
-import { freezeDescriptor, installPersonAssets, type PersonAssetDescriptor, type PersonBuffers } from '../../personAssets';
-import { THORACIC_ATLAS } from '../../thoracicAtlasData';
+import { ABDOMINAL_ATLAS, ABDOMINAL_BODY, ABDOMINAL_FIELDS } from '../../../../anatomy/abdominalAtlasData';
+import { freezeDescriptor, installPersonAssets, type PersonAssetDescriptor, type PersonBuffers } from '../../../../anatomy/personAssets';
+import { THORACIC_ATLAS } from '../../../../anatomy/thoracicAtlasData';
 
 export const DEFAULT_ASSETS = freezeDescriptor({
   identity: {
