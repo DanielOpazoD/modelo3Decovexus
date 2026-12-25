@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-25",
- "main": "4f6c231c",
+ "main": "5536d290",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 287952
+   "actual": 287854
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68346
+   "actual": 68359
   },
   {
    "what": "`cutMapView.js`",
@@ -257,7 +257,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 36191
+   "actual": 36265
   },
   {
    "what": "`series.js`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097394
+   "actual": 1097296
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1189104
+   "actual": 1189093
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -513,11 +513,11 @@
     "sourceSha256": "5d658bfea9798b24aa5502c5fa9aa4930bdfeaef1c43c5d3c281931595ee5b40"
    },
    "s0028": {
-    "tokens": 464174,
-    "branches": 3226,
+    "tokens": 464306,
+    "branches": 3232,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "f2347e90b7e9b68ccee6fa3908cb1f6511398f2465548b740f11cc5215cf1247"
+    "sourceSha256": "0b48c78fb77a8b0fb36bd61ccd2bf92b92ec7ea1c085f238a300e805e14fd59d"
    }
   },
   {
@@ -532,11 +532,11 @@
     "sourceSha256": "0801a55efcb8cb8ed2afb1a8083543ca198b2874300d8a88a9d7ff5c0dee4fcd"
    },
    "s0028": {
-    "tokens": 202560,
-    "branches": 1368,
+    "tokens": 202604,
+    "branches": 1370,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "ae3ac919f2e0dadc88659e99e5898216aa7dc54df2a12f345f9503e1ca363a1d"
+    "sourceSha256": "60b6a923a7fb0eecfa101f8c1e899c018a8f50c5081d959323a9dff661faa503"
    }
   },
   {
@@ -551,11 +551,11 @@
     "sourceSha256": "18d78b7bf7de5aa5b01d4d65538c3af941a3c3e00543e85fbaa2dd419d486f8b"
    },
    "s0028": {
-    "tokens": 161335,
-    "branches": 1073,
+    "tokens": 161379,
+    "branches": 1075,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "78c61a629a78de092418943b3e5389f6a88d9b1c960dfa0e32dff4668161edde"
+    "sourceSha256": "2765d17a12b5b5e4c604811a00997c957b48f2169ce436f749de5aec1a82a33e"
    }
   },
   {
@@ -570,11 +570,11 @@
     "sourceSha256": "9e1b6dba17cc578cbe9826d87932f93a73fce5e08abad301b9848469f88ef059"
    },
    "s0028": {
-    "tokens": 160126,
-    "branches": 1058,
+    "tokens": 160170,
+    "branches": 1060,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "008e29d0e742a1b1fd8dd7cc82eae59951a222fb734fab493107f376b2cf253c"
+    "sourceSha256": "700410991f4aedeb0e34c1968f74866d32917c8d5850830046f2d01dd4367929"
    }
   },
   {
@@ -593,7 +593,7 @@
     "branches": 744,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "879080a3ea336d8c9502a8c03d16ab698b385fcbfd721e4aa71441e7681dd903"
+    "sourceSha256": "1655867ada970fa0346770acddcec32078bd6ebc678d15f6e157060e9ce3c940"
    }
   },
   {
@@ -608,11 +608,11 @@
     "sourceSha256": "110fa0380279b1b6e11a480aa449ce258af12591adbb3c1cfc0b52063b85b081"
    },
    "s0028": {
-    "tokens": 190168,
-    "branches": 1438,
+    "tokens": 190256,
+    "branches": 1442,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "774a7a73d06b11fefd457abef332442882ae3ab4750022774993ca414e5999d4"
+    "sourceSha256": "8e2c31c548cefb8577b5e4f47555fc360ee47723ec43beda049a2d8985d979db"
    }
   },
   {
@@ -627,11 +627,11 @@
     "sourceSha256": "dbdf28f6c5bbd0f25941e01ddfb01f1c26435bc938301511e3a346dc3d6d24e8"
    },
    "s0028": {
-    "tokens": 88444,
-    "branches": 696,
+    "tokens": 88488,
+    "branches": 698,
     "slots": 102,
     "samplers": 11,
-    "sourceSha256": "5ea4edd1709d074218b371a80ffef9e6c4eef01c0db238d6d8477f2ef5fed97e"
+    "sourceSha256": "fa64c7e22707a4f3539f705831bf2b11c1ed678ee50bc89991cc499fc0e8c79e"
    }
   },
   {
@@ -646,11 +646,11 @@
     "sourceSha256": "1a9bb4ba40c3591ac5e81311ccdd8aba11dd7c5b3cf2ec6d421b52c1578c9210"
    },
    "s0028": {
-    "tokens": 81092,
-    "branches": 633,
+    "tokens": 81136,
+    "branches": 635,
     "slots": 111,
     "samplers": 7,
-    "sourceSha256": "7a15974dc69807854afbac1f5a9a61bd7a8f3f5826897750e8ee93ecaa166531"
+    "sourceSha256": "cae35cf2d77b438c0e3c18e60e2d1708a4b54a0f25f3b0f130cc0a5e950890d5"
    }
   }
  ],
@@ -659,7 +659,7 @@
   "vitestFiles": 375,
   "slowFiles": 40,
   "e2eSpecs": 95,
-  "e2eTestCalls": 174,
+  "e2eTestCalls": 175,
   "e2eShards": 12,
   "pythonContracts": 20
  }

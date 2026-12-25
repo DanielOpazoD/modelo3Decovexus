@@ -133,7 +133,7 @@ export const ABDOMINAL_HYPERTENSION = trapCase(
 /**
  * Insuficiencia tricuspídea grave con la PAD casi normal: la S se invierte por el chorro regurgitante y la VCI de
  * 26 mm abre la puerta del VExUS con la PAD en 8,8 mmHg (media del ciclo 7,9): grado 2 con discordancia portal/renal.
- * Esa PAD media no excluye carga venosa pulsátil. IT 0,9 en vez de 0,8: con 0,8 la S invertida era de −4 cm/s, a un paso
+ * Esa PAD media no excluye carga venosa pulsátil. IT 0,9 en vez de 0,8: con 0,8 la S invertida era de −2 cm/s, a un paso
  * del umbral. PAD 8,8 en vez de 8: aplanada por la sonda, la VCI medía 19,4–20,1 mm en la imagen, encima del corte (558). Que la VCI de esa PAD
  * ya pase de 20 mm es de la ley de la VCI del modelo (`ivc-law-steep`).
  */

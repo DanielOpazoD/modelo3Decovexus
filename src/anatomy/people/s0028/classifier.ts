@@ -14,6 +14,8 @@ import {
   S0028_PREPERITONEAL_MM,
   S0028_RENAL_FACE_MM,
   S0028_DIAPHRAGM_DEEP_MM,
+  S0028_EPICARDIAL_LOW_MM,
+  S0028_EPICARDIAL_LOW_Z,
   S0028_EPICARDIAL_MM,
   S0028_SUBCUTANEOUS_REACH_MM,
 } from '../../people/s0028/solidsData';
@@ -129,8 +131,10 @@ export function s0028Diaphragm(
   if (belowSkinMm > S0028_DIAPHRAGM_DEEP_MM && regional.s0028SourceValue([m[0], m[1] - 3, m[2]], 'lung').d < d - 1) return d;
   return null;
 }
-/** A menos de `S0028_EPICARDIAL_MM` del corazón de s0028: ahí la grasa es epicárdica (decisión 380). */
-const nearHeart = (scene: AnatomyScene, m: Vec3) => scene.person.cpu.regional!.s0028SourceValue(m, 'heart').d < S0028_EPICARDIAL_MM;
+/** Junto al corazón de s0028 la grasa es epicárdica (decisiones 380 y 558). */
+const nearHeart = (scene: AnatomyScene, m: Vec3) =>
+  scene.person.cpu.regional!.s0028SourceValue(m, 'heart').d <
+  (m[2] > S0028_EPICARDIAL_LOW_Z ? S0028_EPICARDIAL_MM : S0028_EPICARDIAL_LOW_MM);
 /** @twin clasificacion */
 export function classifyInside(
   scene: AnatomyScene,

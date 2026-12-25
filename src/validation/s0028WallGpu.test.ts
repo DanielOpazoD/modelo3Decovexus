@@ -133,7 +133,7 @@ it('el corazón s0028 sale de sus propios campos y no del esquema ni de la cúpu
     'float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }',
   );
   expect(personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 's0028', bundle })).toContain(
-    'float mirrorDb(vec3 m){return mix(0.5,35.00000,' + BEHIND_HEART_GLSL,
+    'float mirrorDb(vec3 m){return mix(0.5,35.00000,max(0.8-0.02*abs(m.x),' + BEHIND_HEART_GLSL,
   );
 });
 

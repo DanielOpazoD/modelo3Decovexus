@@ -459,6 +459,7 @@ function drawCaptureOverlay(
     ctx.font = labelFont(k);
     const base = yOf(0);
     const last = new Map<string, number>();
+    let down = false;
     for (const m of o.marks) {
       const x = xOf(m.t);
       const y = yOf(m.fHz);
@@ -466,15 +467,16 @@ function drawCaptureOverlay(
       ctx.beginPath();
       ctx.arc(x, y, 3 * k, 0, 2 * Math.PI);
       ctx.fill();
-      // junto al borde derecho el rótulo pasa a la izquierda del punto, entero
+      // por fuera de la onda, que es del mismo color; el mínimo y la A, al lado contrario del pico de su latido, que va antes en la lista
+      down = /mín|A/.test(m.label) ? !down : y > base;
+      // la A, a la izquierda del punto: a su derecha empieza la S; junto al borde derecho, cualquiera, entero
       const w = ctx.measureText(m.label).width + 4 * k;
       // Dos latidos con el pico junto a su frontera: un solo rótulo para los dos puntos.
       if (Math.abs(x - (last.get(m.label) ?? -Infinity)) < w) continue;
       last.set(m.label, x);
       ctx.fillStyle = '#ffd166';
-      // por fuera de la onda, que es del mismo color; el mínimo, hacia la línea de base: la onda vuelve a crecer a su derecha
-      const below = y < 14 * k || (y > base !== /mín/.test(m.label) && y + 16 * k < H);
-      ctx.fillText(m.label, x + w > ctx.canvas.width ? x - w : x + 4 * k, below ? y + 13 * k : y - 4 * k);
+      const below = y < 14 * k || (down && y + 16 * k < H);
+      ctx.fillText(m.label, m.label === 'A' || x + w > ctx.canvas.width ? x - w : x + 4 * k, below ? y + 13 * k : y - 4 * k);
     }
   }
   ctx.restore();

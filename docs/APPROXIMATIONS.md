@@ -769,8 +769,8 @@ normal de la cara interna de la pared, que ahí es casi paralela. Donde la carta
 
 La lámina del diafragma (348, 375) se dibuja solo bajo el pulmón, con espesor fijo. Donde el corazón queda lejos de él no hay lámina ni
 pericardio: la grasa epicárdica toca el hígado sin una línea entre ambos, que en una persona sí existe. La grasa del TAC y lo que el
-TAC no rotula a menos de 5 mm del corazón se dibujan como grasa hipoecoica (epicárdica y pericárdica juntas); los 5 mm (15 hasta la
-decisión 558) son una distancia fija, no una medida.
+TAC no rotula a menos de 15 mm del corazón, o de 5 por debajo de z 30, detrás de la cava (decisión 558), se dibujan como grasa hipoecoica
+(epicárdica y pericárdica juntas); son distancias fijas, no una medida.
 
 ### s0028: músculo de la pared y fascia de Scarpa (390)
 

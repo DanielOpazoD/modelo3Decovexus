@@ -50,7 +50,7 @@ export function dopplerScaleCommand(
   if (!direction) return request(value);
   for (let next = value; next >= lo && next <= hi; next += direction) {
     const reached = scale(reduceEquipment(e, request(next), { halfSectorRad: tr.halfSector, cMmS: C_RECONSTRUCTION_MM_S }));
-    if (Math.sign(reached - start) === direction) return request(mode === 'color' ? reached : next);
+    if (Math.sign(reached - start) === direction) return request(mode === 'color' && reached <= hi ? reached : next);
     if (drag) break;
   }
   // Sin valor alcanzable el gesto no cambia la petición: el tope del mando no queda pedido hasta que se relaje el límite.

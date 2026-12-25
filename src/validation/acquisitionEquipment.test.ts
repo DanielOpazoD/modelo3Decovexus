@@ -124,6 +124,23 @@ describe('estado solicitado y relojes efectivos', () => {
     expect(seen.slice(turn)).toEqual(seen.slice(turn).sort((a, b) => a - b));
     expect(seen.at(-1)).toBe(40);
     expect(scale(apply(e, { type: 'mode', mode: 'color' }))).toBe(40);
+    // Soltar la barra en un valor intermedio: queda pedida la escala que se ve, no la del puntero.
+    const low = apply(e, dopplerScaleCommand(e, profile, 'color', 20, true)),
+      between = apply(low, dopplerScaleCommand(low, profile, 'color', 30, true));
+    expect([scale(low), scale(between), scale(apply(between, { type: 'mode', mode: 'color' }))]).toEqual([20, 40, 40]);
+  });
+
+  it('la escala Color que se conserva al cerrar el PW cabe en su barra, aunque con el PW abierto la supere (decisión 557)', () => {
+    const cache = new AcquisitionEquipment();
+    const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
+    const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
+    const preset = apply(defaultEquipment(), ...windowPreset('portal', profile.geometry.f0Doppler, false, false));
+    let e = apply(preset, { type: 'mode', mode: 'triplex' }, { type: 'bmode', patch: { depthMm: 90 } });
+    e = apply(e, dopplerScaleCommand(e, profile, 'pw', 70));
+    e = apply(e, dopplerScaleCommand(e, profile, 'color', 60));
+    const [, hi] = dopplerScaleBounds('color');
+    expect(scale(e)).toBeGreaterThan(hi);
+    expect(scale(apply(e, { type: 'mode', mode: 'color' }))).toBeLessThanOrEqual(hi);
   });
 
   it.each([

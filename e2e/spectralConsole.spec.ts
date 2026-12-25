@@ -296,6 +296,35 @@ test.describe('PW en pantalla táctil', () => {
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
+
+  test('arrastrar con el dedo la escala Color no la hace saltar de ida y vuelta (decisión 557)', async ({ page }) => {
+    budget(90_000);
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
+    await pickWindow(page, 'portalSubcostal', 'tap');
+    await windowAcquired(page, 'portalSubcostal');
+    await page.locator('#mode-color').tap();
+    await page.locator('#mode-pw').tap();
+    await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
+    await page.getByRole('tab', { name: 'Doppler', exact: true }).tap();
+    const bar = page.locator('[id^="ctl-seccion-doppler-color-"]').getByRole('slider', { name: 'Escala', exact: true });
+    await bar.scrollIntoViewIfNeeded();
+    // Toques reales: el navegador no mantiene `:active` en la barra mientras el dedo arrastra, y un DOM falso no lo reproduce.
+    const box = (await bar.boundingBox())!;
+    const [min, max] = await bar.evaluate((el: HTMLInputElement) => [+el.min, +el.max]);
+    const at = (v: number) => [{ x: box.x + 8 + ((box.width - 16) * (v - min)) / (max - min), y: box.y + box.height / 2 }];
+    const prf = () => page.evaluate(() => window.__vexusTest!.sim().color.prfHz);
+    const cdp = await page.context().newCDPSession(page);
+    const seen = [await prf()];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(40) });
+    for (let v = 38; v >= 10; v -= 2) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(v) });
+      seen.push(await prf());
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    expect(seen.at(-1)!, seen.join(' ')).toBeLessThan(seen[0] / 2);
+    expect(seen, seen.join(' ')).toEqual([...seen].sort((a, b) => b - a));
+    expect(errors).toEqual([]);
+  });
 });
 
 test('consola PW renal: índice manual, cambio de latido y rechazo técnico', async ({ page }, info) => {

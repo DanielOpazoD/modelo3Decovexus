@@ -43,20 +43,30 @@ describe('Deslizador', () => {
     expect(input.value).toBe('30');
   });
 
-  it('distingue el arrastre, con el puntero pulsado, del paso de teclado', () => {
+  it('distingue el arrastre, con el ratón o el dedo, del paso de teclado', () => {
     stubDocument();
     const host = new FakeElement('div'),
       set = vi.fn();
     slider(host as unknown as HTMLElement, { label: 'Escala', min: 4, max: 60, step: 1, get: () => 10, set });
     const [input] = findAll(host, (e) => e.tagName === 'INPUT');
-    input.value = '11';
-    input.dispatch('input');
-    input.states.add(':active');
-    input.value = '12';
-    input.dispatch('input');
+    const gestures = input as unknown as Record<'onpointerdown' | 'onkeydown', () => void>;
+    // con el dedo el navegador no mantiene `:active` durante el arrastre: cuenta cuál fue el último gesto
+    const steps = [
+      ['onpointerdown', '11'],
+      [null, '12'],
+      ['onkeydown', '13'],
+      ['onpointerdown', '14'],
+    ] as const;
+    for (const [gesture, value] of steps) {
+      if (gesture) gestures[gesture]();
+      input.value = value;
+      input.dispatch('input');
+    }
     expect(set.mock.calls).toEqual([
-      [11, false],
+      [11, true],
       [12, true],
+      [13, false],
+      [14, true],
     ]);
   });
 });

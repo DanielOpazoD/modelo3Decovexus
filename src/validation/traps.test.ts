@@ -119,7 +119,7 @@ describe('Casos trampa: la discordancia que enseña cada uno (decisión 82)', ()
       // en la pausa espiratoria, donde se miden las venas con el ventilador, también la porta es normal
       if (pattern === 'apnea-expiratory') expect(r.m.portalPF, r.tag).toBeLessThan(30);
       // control: el mismo corazón con el mismo llenado respirando solo (la PAD sin la subida pleural de la PEEP) tiene la
-      // VCI pequeña y grado 0 (medido 16,7/17,8 mm): la VCI dilatada es de la PAD absoluta, no del llenado
+      // VCI pequeña y grado 0 (medido 17,6/18,7 mm): la VCI dilatada es de la PAD absoluta, no del llenado
       const spont = observe(
         without(MECHANICAL_VENTILATION, {
           ventilation: 'spontaneous',

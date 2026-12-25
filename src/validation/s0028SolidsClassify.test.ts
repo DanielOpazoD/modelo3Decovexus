@@ -893,14 +893,14 @@ it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue sie
         const q = s0028WallAt(p);
         if (!(q?.kind === 'known' || -torsoDepth(p, scene.torso) > 50) || (owned && s0028CompatibleFat(p) !== null)) continue;
         const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 33,
-          near = s0028SourceValue(p, 'heart').d < 5;
+          near = s0028SourceValue(p, 'heart').d < (p[2] > 30 ? 15 : 5);
         expect(c.tissue, p.join(',')).toBe(preperitoneal || near ? Tissue.Fat : Tissue.MesentericFat);
         if (preperitoneal) continue;
         if (!near) seen.beyond++;
         else if (owned) seen.epicardialD++;
         else seen.epicardialU++;
       }
-  // En un nodo de cada dos: con la franja de 5 mm (decisión 558), uno de cada tres dejaba 19 de grasa D junto al corazón y fuera de la
+  // En un nodo de cada dos: con la franja de 5 mm tras la cava (decisión 558), uno de cada tres dejaba 19 de grasa D junto al corazón y fuera de la
   // preperitoneal. El hígado ocupa buena parte de esa grasa hasta el diafragma (decisión 539).
   expect(seen.epicardialD).toBeGreaterThan(45);
   expect(seen.epicardialU).toBeGreaterThan(1800);
