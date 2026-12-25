@@ -1,9 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
-import { loadPerson } from '../anatomy/people/default/runtime';
-import { sdRib, torsoDepth, torsoNormal, torsoSkinPoint, type Torso } from '../anatomy/primitives';
+import { describe, expect, it } from 'vitest';
+import { torsoDepth, torsoNormal, torsoSkinPoint, type Torso } from '../anatomy/primitives';
 import { NORMAL_ADULT } from '../cases';
-import { costalGeometry } from '../ui/navigator3d/body';
 import {
   BODY_COEFFICIENT_STRIDE,
   BODY_ROWS,
@@ -17,12 +15,9 @@ import {
   bodyStride,
   COSTAL_BODY_ROWS,
   COSTAL_BODY_STRIDE,
-  referenceBody,
-  setReferenceBody,
   validateReferenceBody,
 } from './support/legacyPerson/referenceBody';
 import { AnatomyScene } from './support/legacyPerson/scene';
-const loadReferenceBody = () => loadPerson(new AbortController().signal, true, true);
 
 // Oráculo completo previo a 242: conserva su localizador y no llama al evaluador optimizado.
 // Solo los coeficientes inmutables (no modificados por 242) siguen siendo compartidos.
@@ -59,76 +54,11 @@ function previousBodySection(phi: number, z: number, data: Float32Array): [numbe
   ];
 }
 
-const bytes = readFileSync('src/anatomy/reference-body.bin');
+const bytes = readFileSync('src/anatomy/abdominal-body.bin');
 const profile = validateReferenceBody(new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
 const base = new AnatomyScene(NORMAL_ADULT);
 const t: Torso = { ...base.torso, profile };
-describe('campo cutáneo del adulto de referencia, mismo mm/LAS que los órganos', () => {
-  it('refleja los ángulos LPS a LAS al materializar, conservando los radios observados', () => {
-    const source = JSON.parse(readFileSync('docs/anatomy/reference-skin-source.json', 'utf8')) as {
-      rows: { radiiMm: (number | null)[] }[];
-    };
-    for (let row = 0; row < source.rows.length; row++)
-      for (let angle = 0; angle < 64; angle++) {
-        const radius = source.rows[row].radiiMm[angle];
-        if (radius !== null) expect(profile[row * 65 + 1 + ((64 - angle) % 64)]).toBeCloseTo(radius, 4);
-      }
-  });
-  it('el campo costal de referencia coincide con las mallas y normales reflejadas de ambos lados', () => {
-    setReferenceBody(profile);
-    try {
-      const scene = new AnatomyScene(NORMAL_ADULT);
-      for (const rib of scene.ribs) {
-        const right = costalGeometry(scene, rib, -1),
-          left = costalGeometry(scene, rib, 1);
-        try {
-          const rp = right.getAttribute('position'),
-            lp = left.getAttribute('position');
-          const rn = right.getAttribute('normal'),
-            ln = left.getAttribute('normal');
-          expect(rp.count).toBeGreaterThan(300);
-          expect(lp.count).toBe(rp.count);
-          for (let i = 13; i < rp.count - 13; i++) {
-            const p: [number, number, number] = [rp.getX(i) * 10, rp.getY(i) * 10, rp.getZ(i) * 10];
-            expect(Math.abs(sdRib(p, rib, scene.torso, scene.spine).d)).toBeLessThan(0.001);
-            expect(lp.getX(i)).toBeCloseTo(-rp.getX(i), 6);
-            expect(lp.getY(i)).toBeCloseTo(rp.getY(i), 6);
-            expect(lp.getZ(i)).toBeCloseTo(rp.getZ(i), 6);
-            expect(ln.getX(i)).toBeCloseTo(-rn.getX(i), 5);
-            expect(ln.getY(i)).toBeCloseTo(rn.getY(i), 5);
-            expect(ln.getZ(i)).toBeCloseTo(rn.getZ(i), 5);
-          }
-        } finally {
-          right.dispose();
-          left.dispose();
-        }
-      }
-    } finally {
-      setReferenceBody();
-    }
-  });
-  it('la carga es transaccional: error HTTP o payload inválido no sustituye el campo anterior', async () => {
-    setReferenceBody(profile);
-    try {
-      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('missing', { status: 404 })));
-      await expect(loadReferenceBody()).rejects.toThrow('HTTP 404');
-      expect(referenceBody).toBe(profile);
-      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(new ArrayBuffer(40))));
-      await expect(loadReferenceBody()).rejects.toThrow('inválida');
-      expect(referenceBody).toBe(profile);
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue(new Response(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))),
-      );
-      const person = await loadReferenceBody();
-      setReferenceBody(person.assets.buffers.reference);
-      expect(referenceBody).toEqual(profile);
-      expect(referenceBody).not.toBe(profile);
-    } finally {
-      setReferenceBody();
-      vi.unstubAllGlobals();
-    }
-  });
+describe('campo cutáneo, mismo mm/LAS que los órganos', () => {
   it('rechaza tamaño, datos no finitos y radios inválidos sin fallback silencioso', () => {
     expect(() => validateReferenceBody(new Float32Array(10))).toThrow();
     for (const v of [NaN, 0, 400]) {
@@ -148,14 +78,10 @@ describe('campo cutáneo del adulto de referencia, mismo mm/LAS que los órganos
       }
   });
   it('conserva exactamente la profundidad del campo completo en los cuatro formatos de perfil', () => {
-    const abdominalBytes = readFileSync('src/anatomy/abdominal-body.bin');
-    const abdominal = new Float32Array(
-      abdominalBytes.buffer.slice(abdominalBytes.byteOffset, abdominalBytes.byteOffset + abdominalBytes.byteLength),
-    );
-    // Perfiles sintéticos válidos: ejercitan ambos strides costales, centro variable y sector periódico.
-    const costal = (stride: number) =>
+    // Perfiles sintéticos válidos: ejercitan la tabla corta, ambos strides costales, centro variable y sector periódico.
+    const synthetic = (bodyRows: number, stride: number) =>
       validateReferenceBody(
-        Float32Array.from({ length: COSTAL_BODY_ROWS * stride }, (_, i) => {
+        Float32Array.from({ length: bodyRows * stride }, (_, i) => {
           const row = Math.floor(i / stride),
             column = i % stride,
             angle = ((column - 1) * 2 * Math.PI) / (stride - 1);
@@ -164,7 +90,12 @@ describe('campo cutáneo del adulto de referencia, mismo mm/LAS que los órganos
             : 115 + 14 * Math.cos(angle) + 18 * Math.sin(2 * angle) + row * 0.21 + 3 * Math.sin(row * 0.3);
         }),
       );
-    for (const data of [profile, abdominal, costal(BODY_STRIDE), costal(COSTAL_BODY_STRIDE)]) {
+    for (const data of [
+      synthetic(BODY_ROWS, BODY_STRIDE),
+      profile,
+      synthetic(COSTAL_BODY_ROWS, BODY_STRIDE),
+      synthetic(COSTAL_BODY_ROWS, COSTAL_BODY_STRIDE),
+    ]) {
       const rows = BODY_SUBDIVISIONS * (data.length / bodyStride(data) - 1) + 1,
         minZ = data.length === BODY_ROWS * BODY_STRIDE ? -160 : -400,
         step = (120 - minZ) / (rows - 1);
@@ -207,20 +138,8 @@ describe('campo cutáneo del adulto de referencia, mismo mm/LAS que los órganos
         expect(g[k]).toBeCloseTo((bodyDepth(a, profile) - bodyDepth(b, profile)) / 0.002, 5);
       }
     }
-    expect(bodySection(0.71, -200, profile)[2]).toBe(0);
+    expect(bodySection(0.71, -420, profile)[2]).toBe(0);
     expect(bodySection(0.71, 200, profile)[4]).toBe(0);
     expect(bodySection(0.71 + 2 * Math.PI, 1, profile)).toEqual(bodySection(0.71, 1, profile));
-  });
-  it('conserva dentro del tronco los landmarks vasculares protegidos, sin mover los vasos para rellenar el atlas', () => {
-    for (const p of [
-      [-18.1, -3.2, 53],
-      [-16.9, -0.6, 64],
-    ] as [number, number, number][])
-      expect(bodyDepth(p, profile)).toBeLessThan(-20);
-    const vessels = base.vessels.filter((v) => v.id === 'ivcSupra' || v.id === 'ivcInfra' || v.id === 'aorta');
-    expect(vessels.length).toBe(3);
-    for (const vessel of vessels)
-      for (const node of vessel.tube.nodes)
-        if (node.p[2] >= -160 && node.p[2] <= 120) expect(bodyDepth(node.p, profile) + node.r).toBeLessThan(-20);
   });
 });

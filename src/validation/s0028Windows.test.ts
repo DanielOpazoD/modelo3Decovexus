@@ -31,14 +31,12 @@ let person: ReturnType<typeof loadS0028>;
 beforeAll(() => {
   person = loadS0028();
 }, 60_000);
-const poseOf = (id: string, identity: 's0028' | 'current'): ProbePose => {
-  const sp = startPointsFor(person.scene.torso, { person: identity }).find((p) => p.id === id)!;
+const poseOf = (id: string): ProbePose => {
+  const sp = startPointsFor(person.scene.torso, { person: 's0028' }).find((p) => p.id === id)!;
   return { phi: sp.phi, z: sp.z, lift: 0, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
 };
-const scores = (identity: 's0028' | 'current'): Record<string, WindowScore> =>
-  Object.fromEntries(
-    s0028WindowTargets(person.scene).map((t) => [t.id, scoreWindow(person.anatomy, person.sample, poseOf(t.id, identity), t)]),
-  );
+const scores = (): Record<string, WindowScore> =>
+  Object.fromEntries(s0028WindowTargets(person.scene).map((t) => [t.id, scoreWindow(person.anatomy, person.sample, poseOf(t.id), t)]));
 
 it('la piel se acerca a la fascia al reducir un cuarto del panículo de s0028', () => {
   const { scene } = person;
@@ -63,7 +61,7 @@ it('la piel se acerca a la fascia al reducir un cuarto del panículo de s0028', 
 });
 
 it('cada ventana de s0028 muestra su hito: dentro del sector, sin hueso ni pulmón delante y con la sonda apoyada', () => {
-  for (const [id, q] of Object.entries(scores('s0028'))) {
+  for (const [id, q] of Object.entries(scores())) {
     const tag = `${id}: ${JSON.stringify(q)}`;
     expect(q.seen, tag).toBeGreaterThanOrEqual(0.8);
     // Las ventanas de suprahepáticas apoyan junto al reborde costal: una quinta parte de sus líneas queda sin acoplar.
@@ -77,21 +75,9 @@ it('cada ventana de s0028 muestra su hito: dentro del sector, sin hueso ni pulm�
   }
 });
 
-it('las poses de la otra persona no sirven en s0028: la porta intrahepática y la suprahepática quedaban tapadas', () => {
-  // Control: la misma medida sobre las poses que s0028 heredaba. Si pasaran, las poses propias sobrarían.
-  const foreign = scores('current');
-  expect(foreign.portal.seen).toBeLessThan(0.5);
-  expect(foreign.intercostal.seen).toBeLessThan(0.5);
-  // Hasta la decisión 374 el control era su acoplamiento (< 0,9): contaba como desacopladas las líneas que ven la pared de canto.
-  // Desde la decisión 387 el riñón derecho mide 110 mm y la pose ajena lo alcanza a través del hígado en 5 de sus 25 líneas
-  // (0,5, la mitad de lo que pide una ventana; antes, 4). El control pasa a comparar las dos poses: la propia gana por 2 puntos.
-  expect(foreign.hepatorenal.seen).toBeLessThanOrEqual(0.5);
-  expect(foreign.hepatorenal.score).toBeLessThan(scores('s0028').hepatorenal.score - 2);
-});
-
 it('la esplenorrenal deja libres el riñón izquierdo y el bazo en las dos apneas y al abanicar', () => {
   const { anatomy, scene, sample } = person;
-  const pose = poseOf('splenorenal', 's0028');
+  const pose = poseOf('splenorenal');
   const inspiration = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, scene.vesselAreas());
   while (inspiration.clock.step < 500) inspiration.step();
   for (const [phase, state] of [
@@ -112,7 +98,7 @@ it('la subcostal portal enseña la porta principal en eje largo sobre la cava (d
   // codo de la bifurcación (32 mm de luz continua); la oblicua subcostal clásica pone la porta principal y su rama derecha en
   // eje largo. Misma medida de luz negra de la decisión 381, sobre todo el sector.
   const roi = { theta: [-0.5, 0.5] as [number, number], r: [40, 140] as [number, number] };
-  const now = portalDarkLumen(person.anatomy, person.sample, poseOf('portalSubcostal', 's0028'), roi, 2);
+  const now = portalDarkLumen(person.anatomy, person.sample, poseOf('portalSubcostal'), roi, 2);
   // Medido el 14-11-2026: 79,2 mm.
   expect(now.lengthMm).toBeGreaterThan(70);
   // Control: la pose de la decisión 381 (32,3 mm) y la anterior a ella (19 mm).
@@ -125,7 +111,7 @@ it('la subcostal portal enseña la porta principal en eje largo sobre la cava (d
 
 it('la unión de la porta con la rama derecha contiene el haz en la subcostal', () => {
   const { anatomy, scene, sample } = person;
-  const contact = probeContact(poseOf('portalSubcostal', 's0028'), CONVEX_C35, scene.torso);
+  const contact = probeContact(poseOf('portalSubcostal'), CONVEX_C35, scene.torso);
   anatomy.setProbeCompression(contact);
   const { face, elevation } = contact.frame;
   const trunk = scene.vesselById.get('pvTrunk')!.tube.nodes;
@@ -148,7 +134,7 @@ it('la unión de la porta con la rama derecha contiene el haz en la subcostal', 
 it('la hepatorrenal muestra el riñón a lo largo, sin costillas cruzando el campo ni el duodeno al lado (decisión 383)', () => {
   // Valoración del responsable del 14-11-2026: «puntos hiperecogénicos con sombra» y «una estructura tubular al lado del riñón».
   // El riñón derecho de este TAC mide 91 mm; la medida lee la clasificación de la CPU, no el render.
-  const now = renalSection(person.anatomy, person.sample, poseOf('hepatorenal', 's0028'), 140);
+  const now = renalSection(person.anatomy, person.sample, poseOf('hepatorenal'), 140);
   // Medido el 14-11-2026: 82,5 mm, una línea de 41 con hueso y 0,8 % del sector con luz de duodeno o vía biliar.
   expect(now.lengthMm).toBeGreaterThan(78);
   expect(now.boneNear).toBeLessThanOrEqual(0.05);
@@ -164,7 +150,7 @@ it('la hepatorrenal muestra el riñón a lo largo, sin costillas cruzando el cam
 it('la hepatorrenal de s0028 conserva dos polos redondeados y deja el colon hacia el borde caudal en ambas apneas', () => {
   const engine = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, person.scene.vesselAreas());
   for (let step = 0; step < Math.round(2 / engine.clock.dt); step++) engine.step();
-  const pose = poseOf('hepatorenal', 's0028');
+  const pose = poseOf('hepatorenal');
   const before: ProbePose = { phi: 3.2, z: -95, yaw: -0.8, rock: -0.188, tilt: -0.281, lift: 0 };
   const central = CONVEX_C35.halfSector / 2;
   // En el corte anterior, una columna de contenido atenúa el haz junto al riñón. El centro debe quedar libre en las dos apneas.
@@ -183,7 +169,7 @@ it('la intercostal muestra la suprahepática derecha entrando en la cava: una so
   // La misma medida de luz negra de la decisión 381, sobre la vena, sobre la cava y sobre las dos juntas.
   const roi = { theta: [-0.5, 0.5] as [number, number], r: [40, 176] as [number, number] };
   const lumen = (pose: ProbePose, vessels: RegExp) => portalDarkLumen(person.anatomy, person.sample, pose, roi, 2, vessels);
-  const pose = poseOf('intercostal', 's0028');
+  const pose = poseOf('intercostal');
   const vein = lumen(pose, /^hvRight/),
     cava = lumen(pose, /^ivc/),
     both = lumen(pose, /^(hvRight|ivc)/);
@@ -201,7 +187,7 @@ it('la subcostal enseña la suprahepática izquierda hasta la cava en toda la re
   const period = 60 / patient.respiratoryRateMin;
   const roi = { theta: [-0.5, 0.5] as [number, number], r: [30, 150] as [number, number] };
   const lumen = (pose: ProbePose, vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 2, vessels);
-  const pose = poseOf('subcostal', 's0028');
+  const pose = poseOf('subcostal');
   const oblique: ProbePose = { phi: 2.18829, z: -80.6185, lift: 0, yaw: 1.28966, rock: 0.35968, tilt: -0.3463 };
   let lost = 0;
   // Cinco fases del segundo ciclo, con el diafragma entre 0 y 10 mm.
@@ -228,7 +214,7 @@ it('la intercostal conserva la unión de la suprahepática derecha con la cava e
   const peak = Math.round((1.4 * 60) / (patient.respiratoryRateMin * engine.clock.dt));
   while (engine.clock.step < peak) engine.step();
 
-  const pose = poseOf('intercostal', 's0028');
+  const pose = poseOf('intercostal');
   const roi = { theta: [-0.45, 0.39] as [number, number], r: [70, 169] as [number, number] };
   const lumen = (vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 1.5, vessels);
   const right = lumen(/^hvRight$/);
@@ -246,7 +232,7 @@ it('en la intercostal la costilla no tapa la suprahepática derecha: solo alcanz
   const roi = { theta: [-0.5, 0.5] as [number, number], r: [40, 176] as [number, number] };
   // Con la vena tendida en su ventana (decisión 530) el plano la corta entera, hasta su división. La costilla alcanza la punta y el
   // arranque de sus ramas (18 %) y quedan a la vista 549 mm²; con el corte que la dejaba a medias eran 383.
-  const now = shadowedLumen(person.anatomy, person.sample, poseOf('intercostal', 's0028'), roi, /^hvRight/);
+  const now = shadowedLumen(person.anatomy, person.sample, poseOf('intercostal'), roi, /^hvRight/);
   expect(now.lumenMm2 * (1 - now.shadowed)).toBeGreaterThan(530);
   expect(now.shadowed).toBeLessThan(0.2);
   // Control: la pose de la decisión 383 deja en sombra el 46 %.
@@ -263,7 +249,7 @@ it('la intrahepática sigue la porta derecha y no corta la grasa junto a la ves�
     lumen: portalDarkLumen(person.anatomy, person.sample, pose, roi, 2).lengthMm,
     fat: sectorFraction(person.anatomy, person.sample, pose, fat, [30, 110]),
   });
-  const now = measure(poseOf('portal', 's0028')),
+  const now = measure(poseOf('portal')),
     before = measure({ phi: 2.8, z: -65, lift: 0, yaw: -0.996, rock: 0.097, tilt: 0.067 });
   // Medido el 14-11-2026: luz portal continua de 80,8 mm y 7,9 % de grasa; la pose anterior, 54,1 mm y 11,6 %.
   expect(now.lumen).toBeGreaterThan(72);
@@ -273,8 +259,8 @@ it('la intrahepática sigue la porta derecha y no corta la grasa junto a la ves�
 });
 
 it('la subxifoidea enseña la cava entrando en la aurícula derecha, en el centro y en sus vecinas (decisión 391)', () => {
-  // Contrato de la otra persona (`ivcAtriumWindow.test.ts`): cinco rayos claros vecinos y 20 mm de aurícula, a más de 5° del borde.
-  const sp = poseOf('subxiphoid', 's0028');
+  // Cinco rayos claros vecinos y 20 mm de aurícula, a más de 5° del borde.
+  const sp = poseOf('subxiphoid');
   for (const [rock, tilt] of [
     [0, 0],
     [0.035, 0],
@@ -318,7 +304,7 @@ it('el eje largo de la cava la corta por su centro y enseña la suprahepática q
     return Math.max(...means);
   };
   const lumen = (pose: ProbePose, vessels: RegExp) => portalDarkLumen(person.anatomy, engine.sample, pose, roi, 2, vessels);
-  const pose = poseOf('subxiphoid', 's0028');
+  const pose = poseOf('subxiphoid');
   for (const phase of [0, 0.5]) {
     while (engine.clock.t < period * (1 + phase)) engine.step();
     const vein = lumen(pose, /^hv(Left|Middle|CommonTrunk)$/),
@@ -332,7 +318,7 @@ it('el eje largo de la cava la corta por su centro y enseña la suprahepática q
   // Controles: la pose anterior no enseñaba la vena, y la primera de la suprahepática (547) cortaba la cava a 6 mm de su centro.
   expect(lumen({ phi: 1.48239, z: -53.3991, lift: 0, yaw: -0.05599, rock: 0.45221, tilt: -0.16346 }, /^hvLeft$/).lengthMm).toBeLessThan(12);
   expect(offCentre({ phi: 1.6477, z: -69.4756, lift: 0, yaw: 0.0048, rock: 0.3078, tilt: -0.0391 })).toBeGreaterThan(4);
-  expect(offCentre(poseOf('subcostal', 's0028'))).toBeLessThan(3.5);
+  expect(offCentre(poseOf('subcostal'))).toBeLessThan(3.5);
 });
 
 it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiración tranquila', () => {
@@ -342,7 +328,7 @@ it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiraci�
   const peak = Math.round((1.4 * 60) / (patient.respiratoryRateMin * engine.clock.dt));
   while (engine.clock.step < peak) engine.step();
 
-  const pose = poseOf('subxiphoid', 's0028');
+  const pose = poseOf('subxiphoid');
   for (const degrees of [-5, 5]) {
     const view = s0028AtriumWindow(person.anatomy, engine.sample, { ...pose, rock: pose.rock + (degrees * Math.PI) / 180 });
     expect(view.accepted, JSON.stringify({ degrees, ...view })).toBe(true);
@@ -351,7 +337,7 @@ it('la subxifoidea conserva la entrada en la aurícula al abanicar en inspiraci�
 
 it('la ventana renal conserva el parénquima visible en ambas apneas y con un abanico corto', () => {
   const { anatomy, scene, sample } = person;
-  const pose = poseOf('renal', 's0028');
+  const pose = poseOf('renal');
   const inspiration = new PhysiologyEngine({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }, scene.vesselAreas());
   while (inspiration.clock.step < 500) inspiration.step();
   for (const [phase, state] of [
@@ -368,7 +354,7 @@ it('la ventana renal conserva el parénquima visible en ambas apneas y con un ab
 });
 
 it('la ventana renal ofrece una vena interlobar a lo largo del haz, y sus interlobares van hacia el borde convexo (decisión 395)', () => {
-  // Con el giro de la fila de la otra persona (−0,4π) iban de delante atrás y la mejor puerta quedaba a 57° del vaso (cos 0,54):
+  // Con un giro de la fila de −0,4π iban de delante atrás y la mejor puerta quedaba a 57° del vaso (cos 0,54):
   // la S pequeña de la renal monofásica, cerca del suelo, salía bifásica. Medido el 15-11-2026: cos 0,93 con 1,3 mm a la pared.
   const frame = S0028_KIDNEY_FRAMES[0];
   for (const id of ['interlobarVein1', 'interlobarVein2', 'interlobarVein3', 'interlobarArtery2'] as const) {
@@ -380,7 +366,7 @@ it('la ventana renal ofrece una vena interlobar a lo largo del haz, y sus interl
     // la vena va del borde al seno (sentido del flujo); la arteria al revés: lo que cuenta es la dirección
     expect(Math.abs(toBorder), id).toBeGreaterThan(0.85);
   }
-  const pose = poseOf('renal', 's0028');
+  const pose = poseOf('renal');
   const contact = probeContact(pose, CONVEX_C35, person.scene.torso);
   person.anatomy.setProbeCompression(contact);
   const best = bestGateOnVessel(
@@ -395,11 +381,11 @@ it('la ventana renal ofrece una vena interlobar a lo largo del haz, y sus interl
   expect(best!.cosAngle).toBeGreaterThan(0.85);
 });
 
-it('las indicaciones de las tarjetas de s0028 describen sus propias poses, no las de la otra persona', () => {
+it('las indicaciones de las tarjetas de s0028 describen sus propias poses', () => {
   const torso = person.scene.torso;
   const sp = (id: StartPoint['id']) => startPointsFor(torso, { person: 's0028' }).find((p) => p.id === id)!;
   // Coronal: la normal del plano (elevación) apunta de delante atrás; el marcador (lateral), a la cabeza.
-  const frame = (id: StartPoint['id']) => probeFrame(poseOf(id, 's0028'), torso, CONVEX_C35);
+  const frame = (id: StartPoint['id']) => probeFrame(poseOf(id), torso, CONVEX_C35);
   // Subcostal portal (decisión 386): la ventana del tronco en la cadena del alumno; la intrahepática remite a él para VExUS.
   expect(sp('portalSubcostal').hint).toMatch(/PW en el tronco/);
   expect(sp('portal').hint).toMatch(/tronco principal/);
@@ -422,8 +408,8 @@ it('las indicaciones de las tarjetas de s0028 describen sus propias poses, no la
 });
 
 it('cada tarjeta con Doppler enmarca en su caja de color el sitio de la puerta sobre su vaso', () => {
-  // Las cajas de partida (`windowPreset`) se ajustaron a la otra persona; en s0028 los vasos están más hondos. Lo que importa al
-  // alumno es que el sitio de la puerta (la técnica del operador) quede dentro. Medido el 15-11-2026: intercostal (84 mm),
+  // Lo que importa al alumno es que el sitio de la puerta (la técnica del operador) quede dentro de la caja de partida
+  // (`windowPreset`). Medido el 15-11-2026: intercostal (84 mm),
   // subcostal (69), intrahepática en la rama derecha (77, a 42°), subcostal portal (96) y renal (86), todas dentro.
   for (const [id, vessels] of [
     ['intercostal', ['hvRight']],
@@ -438,7 +424,7 @@ it('cada tarjeta con Doppler enmarca en su caja de color el sitio de la puerta s
       if (c.type === 'color') Object.assign(color, c.patch);
       if (c.type === 'bmode' && c.patch.depthMm !== undefined) depthMm = c.patch.depthMm;
     }
-    const contact = probeContact(poseOf(id, 's0028'), CONVEX_C35, person.scene.torso);
+    const contact = probeContact(poseOf(id), CONVEX_C35, person.scene.torso);
     person.anatomy.setProbeCompression(contact);
     const gate = bestGateOnVessel(person.anatomy, contact.frame, CONVEX_C35, person.sample, [...vessels], depthMm - 5);
     expect(gate, `${id}: sin puerta`).not.toBeNull();
@@ -453,7 +439,7 @@ it('la puerta de partida no toca ningún vaso en las siete ventanas Doppler: el 
   for (const id of ['portal', 'portalSubcostal', 'subcostal', 'intercostal', 'renal', 'hepatorenal', 'splenorenal'] as const) {
     const pw = { theta: NaN, depthMm: NaN };
     for (const c of windowPreset(id, CONVEX_C35.f0Doppler, true, true, true)) if (c.type === 'pw') Object.assign(pw, c.patch);
-    const contact = probeContact(poseOf(id, 's0028'), CONVEX_C35, person.scene.torso);
+    const contact = probeContact(poseOf(id), CONVEX_C35, person.scene.torso);
     person.anatomy.setProbeCompression(contact);
     const { frame } = contact;
     for (let dr = -8; dr <= 8; dr++)
@@ -497,12 +483,12 @@ it('el riñón derecho de s0028 mide 110 mm, sin pisar a sus vecinos, y la venta
   expect(labelled / voxels).toBeGreaterThan(0.95);
   expect(conflicts).toBe(0);
   // La ventana renal enseña 106,9 mm de riñón (decisión 395; antes, 99,1); con el de 91 mm, 80,6.
-  expect(renalSection(person.anatomy, person.sample, poseOf('renal', 's0028'), 140).lengthMm).toBeGreaterThan(95);
+  expect(renalSection(person.anatomy, person.sample, poseOf('renal'), 140).lengthMm).toBeGreaterThan(95);
 });
 
 it('en color, la tríada de la subcostal portal enseña arteria y porta con flujo en el mismo sentido y el colédoco sin flujo (decisión 479)', () => {
   // Se recorre el eje de cada tubo dentro del plano de la ventana y se mira su tejido y su velocidad a lo largo del haz.
-  const contact = probeContact(poseOf('portalSubcostal', 's0028'), CONVEX_C35, person.scene.torso);
+  const contact = probeContact(poseOf('portalSubcostal'), CONVEX_C35, person.scene.torso);
   person.anatomy.setProbeCompression(contact);
   const f = contact.frame;
   const axisOf = (id: string) =>

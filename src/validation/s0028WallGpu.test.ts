@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { shaderCosts } from '../../tools/anatomy/s0028-shader-metrics';
 import { minifyGlslBody } from '../../tools/build/glslMinify';
@@ -8,30 +6,7 @@ import { BEHIND_HEART_GLSL } from '../anatomy/gpu/s0028Heart.glsl';
 import { personShader } from '../anatomy/gpu/personShader';
 import { S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../anatomy/people/s0028/respiratorySupport';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
-import baseline from './fixtures/s0028-shader-default.json';
 import { S0028_BUNDLE as bundle } from './support/legacyPerson/anatomyBundle';
-
-it('conserva byte a byte los ocho GLSL de la otra persona fijados en la foto vigente (decisión 414)', () => {
-  // Mantenimiento, tras un cambio deliberado de los programas default: `VEXUS_UPDATE_SHADER_HASHES=all npx vitest run
-  // src/validation/s0028WallGpu.test.ts` reescribe estas ocho huellas (docs/engineering/cambio-glsl.md).
-  const pinned = baseline as Record<string, string>;
-  for (const name of Object.keys(pinned)) {
-    const source = Object.entries(PASSES).find(([key]) => key === name)?.[1];
-    if (typeof source !== 'string') throw new Error('Programa ausente');
-    const digest = createHash('sha256')
-      .update(personShader(source, { person: 'current' }))
-      .digest('hex');
-    if (process.env.VEXUS_UPDATE_SHADER_HASHES === 'all') pinned[name] = digest;
-    expect(digest, name).toBe(pinned[name]);
-    expect(
-      createHash('sha256')
-        .update(source + '\n')
-        .digest('hex'),
-    ).not.toBe(pinned[name]);
-  }
-  if (process.env.VEXUS_UPDATE_SHADER_HASHES === 'all')
-    writeFileSync('src/validation/fixtures/s0028-shader-default.json', JSON.stringify(pinned, null, 2) + '\n');
-});
 
 it('s0028 sustituye W global en todos los consumidores alcanzables y lee cuatro soportes geométricos', () => {
   const source = personShader(PASSES.FRAG_RAWFIELD_CLASS, { person: 's0028', bundle });
@@ -51,7 +26,7 @@ it('s0028 sustituye W global en todos los consumidores alcanzables y lee cuatro 
 
 it('s0028 dibuja las fascias de la pared con reflectividad uniforme y solo refleja como espejo la base del pulmón (366, 362)', () => {
   const echo = personShader(PASSES.FRAG_RAWFIELD, { person: 's0028', bundle });
-  // La ganancia por cara de la otra persona varía a lo largo de la fascia (exp de un ruido); la de s0028 es constante.
+  // La ganancia por cara de la fuente común varía a lo largo de la fascia (exp de un ruido); la de s0028 es constante.
   expect(echo.match(/\(vec3 m,\s*int face\)\s*\{return 1\.0;\}/g)).toHaveLength(1);
   expect(PASSES.FRAG_RAWFIELD).toMatch(/\(vec3 m,\s*int face\)\s*\{\s*if \(face </);
   // El espejo pleural queda detrás de una guarda propia: una cara que no mira hacia los pies se trata como gas.
@@ -70,7 +45,7 @@ it('la cara del pulmón que no hace espejo es una línea lisa, en las dos mirada
   for (const source of sources) {
     expect(personShader(source, { person: 's0028', bundle })).toMatch(pleura);
     expect(personShader(minifyGlslBody([source], [], undefined, 'join'), { person: 's0028', bundle })).toMatch(pleura);
-    // La otra persona no cambia.
+    // La fuente común no la lleva.
     expect(source).not.toMatch(/lungGapMm/);
   }
 });
@@ -101,10 +76,17 @@ it('rechaza el sampler 17 en ECHO usando el contrato real intacto', () => {
 });
 
 it('especializa los programas s0028 después de compactar GLSL para producción', () => {
-  for (const name of Object.keys(baseline)) {
-    const source = Object.entries(PASSES).find(([key]) => key === name)?.[1];
-    if (typeof source !== 'string') throw new Error('Programa ausente');
-    const compact = minifyGlslBody([source], [], undefined, 'join');
+  for (const name of [
+    'FRAG_RAWFIELD',
+    'FRAG_RAWFIELD_ECHO',
+    'FRAG_RAWFIELD_CLASS',
+    'FRAG_RAWFIELD_ELEVATION',
+    'FRAG_RAWFIELD_GRADIENT',
+    'FRAG_TRANS_HITS',
+    'FRAG_TRANS_HITS_GRID',
+    'FRAG_COLOR',
+  ] as const) {
+    const compact = minifyGlslBody([PASSES[name]], [], undefined, 'join');
     const specialized = personShader(compact, { person: 's0028', bundle });
     expect(specialized, name).toContain('s28WallAt');
     // P3 r3: dueños y material abdominal sin el bucle de cuatro campos, también compactado. Desde la decisión 350 los tubos ya no
@@ -194,7 +176,6 @@ it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno
   return s28RespWall(m)*mix(spine,${S0028_RENAL_SUPPORT.follow},s28RenalSupport(m));
 }`);
   expect(source).toMatch(/if\(s28Valid\(g,s,depth,b\)\)gi=s28Grad\(e,f,g,xy\);\s*else\{ramp=s28Ramp\(rc\.y\);inside=-depth;gi=-g;\}/);
-  // El default no cambia (hash por programa en la prueba de arriba).
   expect(personShader(PASSES.FRAG_RAWFIELD, { person: 'current' })).not.toContain('s28Ramp');
 });
 

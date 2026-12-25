@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Interface } from '../anatomy/interfaces';
 import { HEPATIC_SPINE_GAP_MM, hepaticSpineEnvelopeSd } from '../anatomy/organs/liver';
@@ -7,50 +6,34 @@ import { LIVER_CAPSULE_MM, Tissue } from '../anatomy/tissues';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { retroTexture, visceralFatLobules } from '../ultrasound/retroTexture';
-import { setReferenceBody, validateReferenceBody } from './support/legacyPerson/referenceBody';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
-const b = readFileSync('src/anatomy/reference-body.bin');
-const profile = validateReferenceBody(new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)));
 
 describe('frontera hepática y plano retrohepático', () => {
-  for (const reference of [false, true])
-    it(`no invade el hueso; mantiene un plano blando y cápsula propia (${reference})`, () => {
-      setReferenceBody(reference ? profile : undefined);
-      let s: AnatomyScene;
-      try {
-        s = new AnatomyScene(NORMAL_ADULT);
-      } finally {
-        setReferenceBody();
-      }
-      let capsule = 0,
-        cortex = 0;
-      for (let z = -70; z <= 45; z += 5)
-        for (let a = 0; a < Math.PI * 2; a += 0.12)
-          for (const d of [0.1, 1, 2.9, 3.3, 3.7]) {
-            const p: Vec3 = [s.spine.x0 + (s.spine.r + d) * Math.cos(a), s.spine.y0 + (s.spine.r + d) * Math.sin(a), z];
-            if (sdSpine(p, s.spine) < HEPATIC_SPINE_GAP_MM) expect(s.liverSdf(p)).toBeGreaterThanOrEqual(0);
-            const c = s.classify(p, BASELINE_CALIBER);
-            if (c.interface === Interface.LiverCapsule) {
-              capsule++;
-              expect(sdSpine(p, s.spine)).toBeGreaterThanOrEqual(HEPATIC_SPINE_GAP_MM);
-            }
-            if (c.interface === Interface.VertebralCortex) {
-              cortex++;
-              expect(c.tissue).not.toBe(Tissue.LiverCapsule);
-              expect(c.tissue).not.toBe(Tissue.Liver);
-            }
+  it('no invade el hueso; mantiene un plano blando y cápsula propia', () => {
+    const s = new AnatomyScene(NORMAL_ADULT);
+    let capsule = 0,
+      cortex = 0;
+    for (let z = -70; z <= 45; z += 5)
+      for (let a = 0; a < Math.PI * 2; a += 0.12)
+        for (const d of [0.1, 1, 2.9, 3.3, 3.7]) {
+          const p: Vec3 = [s.spine.x0 + (s.spine.r + d) * Math.cos(a), s.spine.y0 + (s.spine.r + d) * Math.sin(a), z];
+          if (sdSpine(p, s.spine) < HEPATIC_SPINE_GAP_MM) expect(s.liverSdf(p)).toBeGreaterThanOrEqual(0);
+          const c = s.classify(p, BASELINE_CALIBER);
+          if (c.interface === Interface.LiverCapsule) {
+            capsule++;
+            expect(sdSpine(p, s.spine)).toBeGreaterThanOrEqual(HEPATIC_SPINE_GAP_MM);
           }
-      expect(capsule).toBeGreaterThan(10);
-      expect(cortex).toBeGreaterThan(10);
-    });
-  it.each([false, true])('la envolvente hepática excluye el hueso en cuerpos, platillos, discos y arco (referencia %s)', (reference) => {
-    setReferenceBody(reference ? profile : undefined);
-    let s: AnatomyScene;
-    try {
-      s = new AnatomyScene(NORMAL_ADULT);
-    } finally {
-      setReferenceBody();
-    }
+          if (c.interface === Interface.VertebralCortex) {
+            cortex++;
+            expect(c.tissue).not.toBe(Tissue.LiverCapsule);
+            expect(c.tissue).not.toBe(Tissue.Liver);
+          }
+        }
+    expect(capsule).toBeGreaterThan(10);
+    expect(cortex).toBeGreaterThan(10);
+  });
+  it('la envolvente hepática excluye el hueso en cuerpos, platillos, discos y arco', () => {
+    const s = new AnatomyScene(NORMAL_ADULT);
     let gapSamples = 0;
     for (const level of [-4, -3, -2, -1, 0, 1, 2])
       for (const dz of [-15.6, -15.5, -15.4, -12.1, -12, -11.9, 0, 11.9, 12, 12.1, 15.4, 15.5, 15.6])
@@ -67,14 +50,8 @@ describe('frontera hepática y plano retrohepático', () => {
     expect(gapSamples).toBeGreaterThan(100);
   });
 
-  it.each([false, true])('la normal hepática converge a través del centro discal sin un pliegue espurio (referencia %s)', (reference) => {
-    setReferenceBody(reference ? profile : undefined);
-    let s: AnatomyScene;
-    try {
-      s = new AnatomyScene(NORMAL_ADULT);
-    } finally {
-      setReferenceBody();
-    }
+  it('la normal hepática converge a través del centro discal sin un pliegue espurio', () => {
+    const s = new AnatomyScene(NORMAL_ADULT);
     const z = SPINE_SHAPE.z0Mm + 1.5 * SPINE_SHAPE.levelMm;
     // Testigo descubierto por liverContour: antes había una cúspide de ~136° persistente al refinar.
     const oldFold: Vec3 = [-13.035898384862241, s.spine.y0 + 12, z];
@@ -129,16 +106,9 @@ describe('frontera hepática y plano retrohepático', () => {
     expect(s.liverSdf(oldFold)).toBeGreaterThan(2);
   });
 
-  it.each([false, true])('el recorrido normal conserva hueso → grasa → cápsula → parénquima (referencia %s)', (reference) => {
-    setReferenceBody(reference ? profile : undefined);
-    let s: AnatomyScene;
-    try {
-      s = new AnatomyScene(NORMAL_ADULT);
-    } finally {
-      setReferenceBody();
-    }
-    // Los dos testigos históricos no se recolocan para obtener verde. En referencia solo se
-    // traslada el eje AP con la columna; la elipse sitúa «before» dentro de la cápsula.
+  it('el recorrido normal conserva hueso → grasa → cápsula → parénquima', () => {
+    const s = new AnatomyScene(NORMAL_ADULT);
+    // Los dos testigos históricos no se recolocan para obtener verde; la elipse sitúa «before» dentro de la cápsula.
     const before: Vec3 = [-17.508805707, s.spine.y0 + 11.883203125, 15.268222628];
     const towardBone: Vec3 = [-15, s.spine.y0 + 12, 15.3];
     const anchor = s.classify(before, BASELINE_CALIBER);
