@@ -4,7 +4,11 @@ import { budget } from './support';
 
 test('la prioridad B protege tejido brillante aun con clutter potente y conserva flujo oscuro', async ({ page }, info) => {
   budget(120_000, 0);
-  const samples = [0.2, 0.8].flatMap((grey) => [0.01, 0.2, 1, 1000].flatMap((power) => [-1, 1].map((sign) => ({ grey, power, sign }))));
+  const uniform = [0.2, 0.8].flatMap((grey) =>
+    [0.01, 0.2, 1, 1000].flatMap((power) => [-1, 1].map((sign) => ({ grey, around: grey, power, sign }))),
+  );
+  // Un grano de moteado suelto no decide (decisión 557): el brillante dentro del vaso se colorea y el oscuro dentro del tejido no
+  const samples = [...uniform, { grey: 0.8, around: 0.2, power: 1, sign: 1 }, { grey: 0.2, around: 0.8, power: 1, sign: 1 }];
   const result = await page.evaluate(
     ({ shader, samples }) => {
       const canvas = document.createElement('canvas');
@@ -65,14 +69,17 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
       gl.uniform1i(u('uColor'), 1);
       const pixels = samples.map((s) => {
         // Inversa analítica del mapa gris configurado: 2^((20log10(env)+60)/60)-1.
-        const env = 10 ** ((Math.log2(1 + s.grey) * 60 - 60) / 20);
-        for (const [unit, data] of [
-          [0, [env, 0, 0, 1]],
-          [1, [0, s.sign * s.power, 0, 0]],
+        const env = (grey: number) => 10 ** ((Math.log2(1 + grey) * 60 - 60) / 20);
+        // El píxel cae en uv = (0,5; 0,15): con 255 téxeles de lado, solo ese téxel lleva el gris propio
+        const N = 255;
+        const texels = Array.from({ length: N * N }, (_, i) => [env(i === 38 * N + 127 ? s.grey : s.around), 0, 0, 1]).flat();
+        for (const [unit, size, data] of [
+          [0, N, texels],
+          [1, 1, [0, s.sign * s.power, 0, 0]],
         ] as const) {
           gl.activeTexture(gl.TEXTURE0 + unit);
           gl.bindTexture(gl.TEXTURE_2D, textures[unit]);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array(data));
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, size, size, 0, gl.RGBA, gl.FLOAT, new Float32Array(data));
         }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         const px = new Uint8Array(4);
@@ -93,7 +100,7 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
   expect(result.error).toBe(0);
   for (const [i, s] of samples.entries()) {
     const px = result.pixels[i];
-    if (s.grey >= 0.5 || s.power <= 0.1)
+    if (s.around >= 0.5 || s.power <= 0.1)
       for (const c of px.slice(0, 3)) expect(Math.abs(c - Math.round(s.grey * 255)), JSON.stringify(s)).toBeLessThanOrEqual(1);
     else {
       expect(Math.max(...px.slice(0, 3)) - Math.min(...px.slice(0, 3))).toBeGreaterThan(50);

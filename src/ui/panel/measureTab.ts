@@ -700,7 +700,7 @@ export class MeasureTab {
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
       m && m.quality.issue ? `${name}: <b>${this.pwQuality(m.quality)}</b>` : null;
-    const n = (h ? 1 : 0) + (p ? 1 : 0) + (k ? 1 : 0) + (this.#ivcCaliperMm !== null ? 1 : 0) + (this.#ivcM ? 1 : 0);
+    const n = [h, p, k, this.#ivcCaliperMm !== null, this.#ivcM].filter(Boolean).length;
     const mM = this.#ivcM;
     const mm = (v: number) => ivcDiameterText(v, ',');
     const beatSummary = p ? portalBeatSummary(p) : '';

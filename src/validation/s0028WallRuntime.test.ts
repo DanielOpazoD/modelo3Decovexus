@@ -516,6 +516,7 @@ it('el pulmón no toca la cava (decisión 375): entre su luz y la pleura quedan 
   expect(cava).toHaveLength(2);
   const gap = cava[0].wallMm + DIAPHRAGM_THICKNESS_MM + 0.2;
   let beside = 0,
+    touching = 0,
     sheet = 0,
     chest = 0;
   for (let x = -60; x <= 20; x += 1.25)
@@ -523,13 +524,13 @@ it('el pulmón no toca la cava (decisión 375): entre su luz y la pleura quedan 
       for (let z = -60; z <= 45; z += 1.25) {
         const p: Vec3 = [x, y, z],
           d = lung(p);
-        if (d > DIAPHRAGM_THICKNESS_MM + 1 || d < -8) continue;
-        const c = Math.min(...cava.map((v) => tubeQuery(p, v.tube).d));
-        // Oráculo independiente: la distancia a la luz del tubo. A menos de la separación (con 1 mm de rejilla) no hay pulmón.
-        if (c < gap - 1) {
+        // Oráculo independiente: la distancia a la luz del tubo. A menos de la separación (con 1 mm de rejilla) no hay pulmón. Con la
+        // cava llena de cada caso lo exige `s0028IvcSite.test.ts` (decisión 558).
+        if (d < 14 && Math.min(...cava.map((v) => tubeQuery(p, v.tube).d)) < gap - 1) {
           beside++;
-          expect(d, p.join(',')).toBeGreaterThan(0);
+          if (d <= 0) touching++;
         }
+        if (d > DIAPHRAGM_THICKNESS_MM + 1 || d < -8) continue;
         const below = lung([x, y, z + 3]) < d - 1,
           front = lung([x, y - 3, z]) < d - 1,
           deep = -torsoDepth(p, scene.torso);
@@ -547,6 +548,7 @@ it('el pulmón no toca la cava (decisión 375): entre su luz y la pleura quedan 
       }
   // Medido el 26-11-2026, rejilla de 1,25 mm: 1.706, 2.827 y 1.709. Con la de 1,5 mm, 993 junto a la cava: con su calibre
   // regular hasta z 5 (decisión 396) queda más lejos del pulmón.
+  expect(touching).toBe(0);
   expect(beside).toBeGreaterThan(1000);
   expect(sheet).toBeGreaterThan(1000);
   expect(chest).toBeGreaterThan(700);

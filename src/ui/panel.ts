@@ -3,7 +3,7 @@ import { errorLog, errorMessage } from '../app/errorLog';
 import type { Simulator } from '../app/simulator';
 import type { AppState, ImagingMode, PanelTab, Store } from '../app/store';
 import type { RespiratoryPattern } from '../physiology/patientState';
-import { controlId, element, note, type Syncable } from './controls';
+import { button, controlId, element, note, setPressed, type Syncable } from './controls';
 import { bindCollapsible } from './disclosure';
 import { buildAcquireTab } from './panel/acquireTab';
 import { modeHasColor, modeHasPw, toggleM, toggleMode, type EquipmentCommand } from '../app/equipment';
@@ -298,27 +298,14 @@ export class ControlPanel implements PanelContext {
     const seg = element('div');
     seg.className = 'seg';
     seg.setAttribute('role', 'group');
-    const buttons: HTMLButtonElement[] = [];
-    for (const [v, label] of options) {
-      const b = element('button');
-      b.type = 'button';
-      b.textContent = label;
-      b.addEventListener('click', () => {
+    const buttons = options.map(([v, label]) =>
+      button(seg, label, () => {
         set(v);
         this.sync();
-      });
-      seg.appendChild(b);
-      buttons.push(b);
-    }
+      }),
+    );
     parent.appendChild(seg);
-    this.track({
-      sync: () =>
-        buttons.forEach((b, i) => {
-          const on = options[i][0] === get();
-          b.classList.toggle('on', on);
-          b.setAttribute('aria-pressed', String(on));
-        }),
-    });
+    this.track({ sync: () => buttons.forEach(({ el }, i) => setPressed(el, options[i][0] === get())) });
     return seg;
   }
 }

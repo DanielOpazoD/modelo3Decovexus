@@ -481,7 +481,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         reveal('spectrum', 56);
       }
       const on = { B: mode === 'B', M: mode === 'M', color: modeHasColor(mode), pw: modeHasPw(mode) };
-      for (const k of ['B', 'M', 'color', 'pw'] as const) {
+      let k: keyof typeof on;
+      for (k in on) {
         modeButtons[k].classList.toggle('active', on[k]);
         modeButtons[k].setAttribute('aria-pressed', String(on[k]));
       }
@@ -493,7 +494,10 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       if (exam.home.id === 'heart4c' && (on.color || on.pw)) showDopplerChange('Dentro del corazón no se simula flujo');
       else showDopplerChange(changed.length ? `Ajuste automático · ${changed.join(' · ')}` : '');
     }
-    for (const key of ['B', 'M', 'color', 'pw'] as const) modeButtons[key].addEventListener('click', () => pressMode(store, key));
+    for (const id in modeButtons) {
+      const key = id as keyof typeof modeButtons;
+      modeButtons[key].addEventListener('click', () => pressMode(store, key));
+    }
     // Un solo botón para medir lo del paso: mide y guarda el espectro con PW, arma el calibrador de la cava (sobre la
     // imagen o sobre la franja M) y, en los demás pasos, abre antes el PW. Tras un clic del ratón suelta el foco: Espacio
     // sigue congelando.

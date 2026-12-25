@@ -120,10 +120,11 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       // La comparación del filtro mide el exceso de señal sobre ese control, en la misma ventana y con la misma ganancia.
       const still = observations.find((r) => r.phase === 1 && r.cutoff === 20)!;
       expect(Math.abs(still.velocity)).toBeLessThan(0.1);
-      const moving = observations.filter((r) => r.cutoff === 20 && Math.abs(r.velocity) > 1 && r.tissuePower > still.tissuePower);
-      // El destello se compara donde el tejido se mueve a lo largo del haz, la porta subcostal. En la renal (309) y en la porta intercostal se
-      // mueve casi de través, y el filtro que sigue al tejido (550) no deja nada que comparar ni con el corte más bajo.
-      if (id === 'portalSubcostal') expect(moving.length).toBeGreaterThan(0);
+      // El destello se compara donde deja señal: en la porta subcostal, donde el tejido se mueve a lo largo del haz, siempre. En la renal
+      // (309) y en la porta intercostal se mueve casi de través, y el filtro que sigue al tejido (550) puede no dejar más que el ruido del
+      // receptor con cualquier corte (medido, menos del 10 % sobre el control): la diferencia entre dos ruidos no dice nada del filtro.
+      const moving = observations.filter((r) => r.cutoff === 20 && Math.abs(r.velocity) > 1 && r.tissuePower > 1.2 * still.tissuePower);
+      if (id === 'portalSubcostal') expect(moving.length).toBeGreaterThan(1);
       for (const low of moving) {
         const high = observations.find((r) => r.phase === low.phase && r.cutoff === 200)!;
         expect(high.tissuePower - still.tissuePower).toBeLessThan((low.tissuePower - still.tissuePower) / 2);

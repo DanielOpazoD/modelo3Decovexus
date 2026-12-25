@@ -1781,13 +1781,15 @@ void main() {
   float g = displayGrey(env, r);
   vec3 col = vec3(g);
   if (uColorOn == 1 && theta >= uBox.x && theta <= uBox.y && r >= uBox.z && r <= uBox.w) {
-    vec2 cuv = vec2((theta - uBox.x) / (uBox.y - uBox.x), (r - uBox.z) / (uBox.w - uBox.z));
-    vec4 c = texture(uColor, cuv);
+    vec4 c = texture(uColor, (vec2(theta, r) - uBox.xz) / (uBox.yw - uBox.xz));
     float power = length(c.xy);
     float f = atan(c.y, c.x) * uPrf / 6.2831853;
     if (uColorInvert == 1) f = -f;
-    float mag = clamp(abs(f) / (0.5 * uPrf), 0.0, 1.0);
-    if (power > uColorThreshold && g < uColorPriority) {
+    float mag = min(abs(f) / (0.5 * uPrf), 1.0);
+    // El gris que decide se promedia alrededor: con el del propio píxel, el moteado dejaba el borde del vaso en dientes de sierra
+    float q = 0.0;
+    for (int i = 0; i < 9; i++) q += displayGrey(texture(uEnv, uv + (vec2(i % 3, i / 3) - 1.0) * vec2(0.012, 0.006)).r, r);
+    if (power > uColorThreshold && q < 9.0 * uColorPriority) {
       col = colorVelocityMap(f, mag);
     }
   }

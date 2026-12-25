@@ -67,8 +67,8 @@ export class GLProgram {
   f(name: string, v: number): void {
     this.gl.uniform1f(this.loc(name), v);
   }
-  i(name: string, v: number): void {
-    this.gl.uniform1i(this.loc(name), v);
+  i(name: string, v: number | boolean): void {
+    this.gl.uniform1i(this.loc(name), +v);
   }
   v2(name: string, a: number, b: number): void {
     this.gl.uniform2f(this.loc(name), a, b);

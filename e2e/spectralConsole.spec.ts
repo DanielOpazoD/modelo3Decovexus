@@ -60,8 +60,8 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   const colorHeight = (await sector.boundingBox())!.height;
   // «Medir» abre el PW del paso; con él abierto, congela y mide.
   await page.locator('#measure').click();
-  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±20 cm/s');
-  await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
+  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±40 cm/s');
+  await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
   // Con el Color abierto, la puerta nace en el centro de su caja (decisión 66), no a los 4 cm de partida.
   await expect(page.locator('#hud-br')).toContainText('Puerta PW 9.5 cm · 4.0 mm');
   await expect(page.locator('#pw-scale')).toHaveAccessibleName(/^Escala PW en cm\/s: -\d+\.\d a \d+\.\d, cero en la línea de base$/);
@@ -238,7 +238,7 @@ test.describe('PW en pantalla táctil', () => {
     await windowAcquired(page, 'portalSubcostal');
     await page.locator('#mode-color').tap();
     await page.locator('#mode-pw').tap();
-    await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
+    await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
     // El aviso del ajuste automático no tapa la lectura de la puerta.
     await expect(page.locator('#doppler-change')).not.toHaveText('');
     await expect(page.locator('#hud-br')).toContainText('Puerta PW');
@@ -294,6 +294,35 @@ test.describe('PW en pantalla táctil', () => {
     await page.locator('#measure').tap();
     await expect(page.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+    expect(errors).toEqual([]);
+  });
+
+  test('arrastrar con el dedo la escala Color no la hace saltar de ida y vuelta (decisión 557)', async ({ page }) => {
+    budget(90_000);
+    const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
+    await pickWindow(page, 'portalSubcostal', 'tap');
+    await windowAcquired(page, 'portalSubcostal');
+    await page.locator('#mode-color').tap();
+    await page.locator('#mode-pw').tap();
+    await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
+    await page.getByRole('tab', { name: 'Doppler', exact: true }).tap();
+    const bar = page.locator('[id^="ctl-seccion-doppler-color-"]').getByRole('slider', { name: 'Escala', exact: true });
+    await bar.scrollIntoViewIfNeeded();
+    // Toques reales: el navegador no mantiene `:active` en la barra mientras el dedo arrastra, y un DOM falso no lo reproduce.
+    const box = (await bar.boundingBox())!;
+    const [min, max] = await bar.evaluate((el: HTMLInputElement) => [+el.min, +el.max]);
+    const at = (v: number) => [{ x: box.x + 8 + ((box.width - 16) * (v - min)) / (max - min), y: box.y + box.height / 2 }];
+    const prf = () => page.evaluate(() => window.__vexusTest!.sim().color.prfHz);
+    const cdp = await page.context().newCDPSession(page);
+    const seen = [await prf()];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(40) });
+    for (let v = 38; v >= 10; v -= 2) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(v) });
+      seen.push(await prf());
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    expect(seen.at(-1)!, seen.join(' ')).toBeLessThan(seen[0] / 2);
+    expect(seen, seen.join(' ')).toEqual([...seen].sort((a, b) => b - a));
     expect(errors).toEqual([]);
   });
 });

@@ -1,19 +1,19 @@
 # Estado vigente: pruebas
 
-Actualizado: 2026-12-25 sobre main `4f6c231c`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
+Actualizado: 2026-12-25 sobre main `5536d290`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
 estrategia está en `docs/TESTING.md`; el procedimiento de aceptación y fusión, en `CONTRIBUTING.md`.
 
 ## Capas
 
 <!-- capas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `4f6c231c` el 2026-12-25 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `5536d290` el 2026-12-25 con `tools/docs/estado.ts`.
 
 | Capa                                    |  Cuántas | Dónde                                   |
 | --------------------------------------- | -------: | --------------------------------------- |
 | Archivos vitest (rápidos + lentos)      |      375 | `src/**/*.test.ts`                      |
 | De ellos, lentos (`// @tier slow`)      |       40 | `npm run test:slow`, `check`, CI        |
-| Especificaciones e2e / llamadas `test(` | 95 / 174 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
+| Especificaciones e2e / llamadas `test(` | 95 / 175 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
 | Contratos Python                        |       20 | `tools/anatomy/*_test.py` (local)       |
 
 <!-- fin de capas -->

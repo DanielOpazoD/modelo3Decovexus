@@ -124,7 +124,8 @@ for (const viewport of [
       await page.getByRole('button', { name: 'Invertir mapa', exact: true }).click();
       const scale = page.locator('[id^="ctl-seccion-doppler-color-"]').getByRole('slider', { name: 'Escala', exact: true });
       await scale.focus();
-      await scale.press('ArrowRight');
+      // Hacia abajo: con el PW a ±40 el Color ya va a ±40 y no hay escala mayor que alcanzar (decisión 557)
+      await scale.press('ArrowLeft');
       const live = await page.evaluate(() => window.__vexusTest!.sim().color);
       expect(live.prfHz).not.toBe(frozen.acquired.prfHz);
       expect(live.invert).not.toBe(frozen.acquired.invert);

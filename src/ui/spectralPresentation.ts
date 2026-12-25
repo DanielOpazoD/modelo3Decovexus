@@ -28,6 +28,17 @@ export function presentationPower(columns: readonly SpectralColumn[], index: num
   cache.set(c, { before: before?.powerDb, after: after?.powerDb, db });
   return db;
 }
+/**
+ * What the live console paints: power averaged with the previous column and the two neighbouring bins. One 128-point FFT has zeros of its
+ * own, which showed as black dots all over the wave (decision 557). Only the past is used: a live column is painted once, before the next
+ * one exists. Measurement, audio and IQ keep the unsmoothed columns.
+ */
+export function consolePower(c: SpectralColumn, before: SpectralColumn | undefined, stepS: number): Float32Array {
+  const b = before?.prfHz === c.prfHz && c.t - before.t < 1.5 * stepS ? before : c;
+  const p = c.powerDb.map((db, k) => 10 ** (db / 10) + 10 ** (b.powerDb[k] / 10)),
+    n = p.length;
+  return p.map((v, k) => 10 * Math.log10(0.25 * v + 0.125 * (p[(k + n - 1) % n] + p[(k + 1) % n])));
+}
 /** Digital display gain and logarithmic range; source power and measurements remain unchanged. */
 export function spectralGrey(db: number, p: SpectralPresentation): number {
   return Math.round(255 * Math.max(0, Math.min(1, (db + p.gainDb + 7 + p.dynamicRangeDb) / p.dynamicRangeDb)) ** 1.4);

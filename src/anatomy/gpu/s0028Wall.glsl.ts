@@ -188,12 +188,12 @@ vec4 muscleStriation(vec3 m){
  * un espejo. Sus otras caras son pequeñas y convexas: tras ellas hay sombra sucia con reverberaciones, como tras cualquier gas, no
  * un duplicado nítido de lo que tienen delante (la cava junto al corazón salía repetida en negro detrás de la pleura). El pulmón pegado
  * al corazón, que `classifyInside` marca con una normal de longitud 2, va por la rama del espejo, que ahí pierde casi todo (`mirrorDb`,
- * decisión 545): tras la pared del VI el eco real es negro. Detrás de la cava, a menos de 20 mm de la línea media, la base que
- * el haz encuentra de frente tampoco hace espejo (decisión 554): la devolvía en una caja negra al girar la sonda. En la cúpula sí:
- * ahí el hígado reflejado es el signo normal, y cortarlo dejaba un borde recto.
+ * decisión 545): tras la pared del VI el eco real es negro. Detrás de la cava, a menos de 20 mm de la línea media, la base tampoco
+ * hace espejo (decisión 554): la devolvía en una caja negra al girar la sonda. En la cúpula sí: ahí el hígado reflejado es el signo
+ * normal, y cortarlo dejaba un borde recto. Un rayo que ya encontró gas tampoco lo hace más adentro: salía una segunda pleura (558).
  */
 const S0028_PLEURA_GLSL = /* glsl */ `
-      if (c.tissue == T_LUNG && mirrorSeg < 0.0 && (c.n.z > -0.5 || (abs(m.x) < 20.0 && dot(c.n, dir) < -0.8)) && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0) { gasSeg = float(s); gasKind = 2.0; } continue; }
+      if (c.tissue == T_LUNG && mirrorSeg < 0.0 && (gasSeg >= 0.0 || c.n.z > -0.5 || abs(m.x) < 20.0) && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0) { gasSeg = float(s); gasKind = 2.0; } continue; }
       `;
 
 /**

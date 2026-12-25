@@ -54,7 +54,8 @@ describe('estado solicitado y relojes efectivos', () => {
       cache = new AcquisitionEquipment();
     const first = read(cache, e);
     expect(first.pw.prfHz).toBeLessThan(e.pw.prfHz);
-    expect(first.color.prfHz).toBeLessThan(e.color.prfHz);
+    // Pedidos 2000 Hz con el reloj PW a 2831: lo más cercano es un pulso de Color por periodo, no la mitad (decisión 557).
+    expect(first.color.prfHz).toBe(first.pw.prfHz);
     for (let i = 0; i < 1000; i++) expect(read(cache, e)).toBe(first);
     const gained = read(cache, reduceEquipment(e, { type: 'pw', patch: { gainDb: 3 } }, ctx));
     expect(gained.schedule).toBe(first.schedule);
@@ -65,7 +66,7 @@ describe('estado solicitado y relojes efectivos', () => {
 
   it('el control avanza en ambos sentidos por escalas alcanzables sin reutilizar una petición oculta', () => {
     const cache = new AcquisitionEquipment();
-    let e = triplex();
+    let e = reduceEquipment(triplex(), { type: 'color', patch: { prfHz: 1500 } }, ctx);
     const scale = (state: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, state).color.prfHz, profile.geometry.f0Doppler));
     const before = scale(e),
       pw = e.pw.prfHz;
@@ -74,10 +75,10 @@ describe('estado solicitado y relojes efectivos', () => {
     expect(up.pw.prfHz).toBe(pw);
     const down = reduceEquipment(up, dopplerScaleCommand(up, profile, 'color', scale(up) - 1), ctx);
     expect(scale(down)).toBeLessThan(scale(up));
-    expect(e.color.prfHz).toBe(2000);
+    expect(e.color.prfHz).toBe(1500);
     for (let i = 0; i < 30; i++) e = reduceEquipment(e, dopplerScaleCommand(e, profile, 'color', scale(e) + 1), ctx);
-    expect(read(cache, e).color.prfHz).toBeLessThanOrEqual(e.color.prfHz);
     const atCeiling = read(cache, e).color.prfHz;
+    expect(atCeiling).toBe(read(cache, e).pw.prfHz);
     e = reduceEquipment(e, dopplerScaleCommand(e, profile, 'color', scale(e) + 1), ctx);
     expect(read(cache, e).color.prfHz).toBe(atCeiling);
   });
@@ -102,6 +103,59 @@ describe('estado solicitado y relojes efectivos', () => {
     expect(plus(t, 'color').color.prfHz).toBe(t.color.prfHz);
     const colorOnly = (s: EquipmentSettings) => apply(s, { type: 'mode', mode: 'color' });
     expect(scale(colorOnly(plus(t, 'color')), 'color')).toBe(scale(colorOnly(t), 'color'));
+  });
+
+  it('al arrastrar la barra la escala no salta de ida y vuelta, y la alcanzada se conserva al cerrar el PW (decisión 557)', () => {
+    const cache = new AcquisitionEquipment();
+    const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
+    const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
+    const preset = apply(defaultEquipment(), ...windowPreset('subcostal', profile.geometry.f0Doppler, false, false));
+    let e = apply(preset, { type: 'mode', mode: 'triplex' });
+    const seen: number[] = [scale(e)];
+    for (const values of [Array.from({ length: 36 }, (_, i) => 40 - i), Array.from({ length: 36 }, (_, i) => 5 + i)]) {
+      for (const v of values) {
+        e = apply(e, dopplerScaleCommand(e, profile, 'color', v, true));
+        if (scale(e) !== seen.at(-1)) seen.push(scale(e));
+      }
+    }
+    const turn = seen.indexOf(Math.min(...seen));
+    expect(seen.length).toBeGreaterThan(4);
+    expect(seen.slice(0, turn + 1)).toEqual(seen.slice(0, turn + 1).sort((a, b) => b - a));
+    expect(seen.slice(turn)).toEqual(seen.slice(turn).sort((a, b) => a - b));
+    expect(seen.at(-1)).toBe(40);
+    expect(scale(apply(e, { type: 'mode', mode: 'color' }))).toBe(40);
+    // Soltar la barra en un valor intermedio: queda pedida la escala que se ve, no la del puntero.
+    const low = apply(e, dopplerScaleCommand(e, profile, 'color', 20, true)),
+      between = apply(low, dopplerScaleCommand(low, profile, 'color', 30, true));
+    expect([scale(low), scale(between), scale(apply(between, { type: 'mode', mode: 'color' }))]).toEqual([20, 40, 40]);
+  });
+
+  it('con el PW a ±20 la escala Color sube con la tecla y con la barra, sin quedarse en su escalón (decisión 557)', () => {
+    const cache = new AcquisitionEquipment();
+    const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
+    const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
+    // El riñón de s0028 abre con el Color a ±20, y el ajuste automático puede dejar ahí también el PW.
+    const preset = apply(defaultEquipment(), ...windowPreset('renal', profile.geometry.f0Doppler, false, false, true));
+    let e = apply(preset, { type: 'mode', mode: 'triplex' });
+    e = apply(e, dopplerScaleCommand(e, profile, 'pw', 20));
+    expect(scale(e)).toBe(20);
+    for (const up of [dopplerScaleCommand(e, profile, 'color', 21), dopplerScaleCommand(e, profile, 'color', 50, true)]) {
+      expect(scale(apply(e, up))).toBe(40);
+      expect(scale(apply(e, up, { type: 'mode', mode: 'color' }))).toBe(40);
+    }
+  });
+
+  it('la escala Color que se conserva al cerrar el PW cabe en su barra, aunque con el PW abierto la supere (decisión 557)', () => {
+    const cache = new AcquisitionEquipment();
+    const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
+    const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
+    const preset = apply(defaultEquipment(), ...windowPreset('portal', profile.geometry.f0Doppler, false, false));
+    let e = apply(preset, { type: 'mode', mode: 'triplex' }, { type: 'bmode', patch: { depthMm: 90 } });
+    e = apply(e, dopplerScaleCommand(e, profile, 'pw', 70));
+    e = apply(e, dopplerScaleCommand(e, profile, 'color', 60));
+    const [, hi] = dopplerScaleBounds('color');
+    expect(scale(e)).toBeGreaterThan(hi);
+    expect(scale(apply(e, { type: 'mode', mode: 'color' }))).toBeLessThanOrEqual(hi);
   });
 
   it.each([

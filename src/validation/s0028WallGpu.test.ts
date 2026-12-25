@@ -57,7 +57,7 @@ it('s0028 dibuja las fascias de la pared con reflectividad uniforme y solo refle
   // El espejo pleural queda detrás de una guarda propia: una cara que no mira hacia los pies se trata como gas.
   const hits = personShader(PASSES.FRAG_TRANS_HITS, { person: 's0028', bundle });
   // y el pulmón pegado al corazón, cuyo espejo `mirrorDb` casi apaga: la sombra sucia dibujaba gris donde el eco real es negro (545)
-  expect(hits).toContain('(c.n.z > -0.5 || (abs(m.x) < 20.0 && dot(c.n, dir) < -0.8)) && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0)');
+  expect(hits).toContain('(gasSeg >= 0.0 || c.n.z > -0.5 || abs(m.x) < 20.0) && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0)');
   expect(hits).toContain('*(1.0+step(0.5,' + BEHIND_HEART_GLSL);
   expect(PASSES.FRAG_TRANS_HITS).not.toMatch(/c\.n\.z > -0\.5/);
 });
@@ -133,7 +133,7 @@ it('el corazón s0028 sale de sus propios campos y no del esquema ni de la cúpu
     'float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }',
   );
   expect(personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 's0028', bundle })).toContain(
-    'float mirrorDb(vec3 m){return mix(0.5,35.00000,' + BEHIND_HEART_GLSL,
+    'float mirrorDb(vec3 m){return mix(0.5,35.00000,max(0.8-0.02*abs(m.x),' + BEHIND_HEART_GLSL,
   );
 });
 

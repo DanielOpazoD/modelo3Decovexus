@@ -12,7 +12,9 @@ import {
   S0028_DIAPHRAGM_DEEP_MM,
   S0028_DISC,
   S0028_DISC_FATS,
+  S0028_EPICARDIAL_LOW_MM,
   S0028_EPICARDIAL_MM,
+  S0028_EPICARDIAL_Z0,
   S0028_SUBCUTANEOUS_REACH_MM,
   s0028FatPages,
   s0028RenalPages,
@@ -237,6 +239,8 @@ vec3 s28PGrad(vec3 p){
  * @twin clasificacion
  */
 const S0028_CLASSIFY_GLSL = (tubes: string) => /* glsl */ `
+// Dentro de la cavidad, la grasa preperitoneal y la que toca el corazón son hipoecoicas; la demás es visceral (379, 380 y 558).
+bool nearWallOrHeart(vec3 m,float wall){return wall<${S0028_PREPERITONEAL_MM.toFixed(1)}||s28PT(m,3)<clamp(m.z-${S0028_EPICARDIAL_Z0.toFixed(1)},${S0028_EPICARDIAL_LOW_MM.toFixed(1)},${S0028_EPICARDIAL_MM.toFixed(1)});}
 void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
   // La pleura refleja como un espejo: necesita la normal de la superficie del pulmón de la persona (gradiente de su distancia).
   // Con la normal fija el reflejo salía en una dirección sin relación con el diafragma: raya saturada y cuñas negras.
@@ -268,7 +272,7 @@ void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
   }
   else if(k==8&&s28PLA(m,8)>0.0){c.tissue=s28PLA(m,8)<=2.0?T_PSOAS:T_QUADRATUS;c.bd=-od;return;}
   // Grasa del TAC: dentro de la cavidad es visceral y ecogénica; solo el panículo conserva el material de la pared.
-  else if(k==17){c.tissue=ren==3||ren==5?T_RENAL_SINUS:ren==4?T_RENAL_PELVIS:!(e.z<999.0||-torsoDepth(m)>${S0028_SUBCUTANEOUS_REACH_MM.toFixed(1)})?T_FAT:s28PFatIn(m,0)||s28PFatIn(m,1)?T_PERIRENAL:e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}||s28PT(m,3)<${S0028_EPICARDIAL_MM.toFixed(1)}?T_FAT:T_MESENTERIC_FAT;c.bd=0.0;
+  else if(k==17){c.tissue=ren==3||ren==5?T_RENAL_SINUS:ren==4?T_RENAL_PELVIS:!(e.z<999.0||-torsoDepth(m)>${S0028_SUBCUTANEOUS_REACH_MM.toFixed(1)})?T_FAT:s28PFatIn(m,0)||s28PFatIn(m,1)?T_PERIRENAL:nearWallOrHeart(m,e.z)?T_FAT:T_MESENTERIC_FAT;c.bd=0.0;
     // La grasa preperitoneal queda por fuera del peritoneo: su línea va sobre el hígado, también del lado de la grasa (379).
     if(ren<3&&e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}){float lv=s28PA(m,0);if(lv<${S0028_LIVER_SEAM_MM.toFixed(1)}){c.iface=IF_PERITONEUM;c.ifd=max(lv,0.0);}}}
   else{
@@ -280,7 +284,7 @@ void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
       // Dentro de la cavidad lo no rotulado es grasa visceral (decisión 364); en la pared y junto al riñón sigue siendo U.
       c.tissue=ren==3||ren==5?T_RENAL_SINUS:ren==4?T_RENAL_PELVIS:
         e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}&&(e.z<999.0||-torsoDepth(m)>${S0028_SUBCUTANEOUS_REACH_MM.toFixed(1)})
-          ?(e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}||s28PT(m,3)<${S0028_EPICARDIAL_MM.toFixed(1)}?T_FAT:T_MESENTERIC_FAT)
+          ?(nearWallOrHeart(m,e.z)?T_FAT:T_MESENTERIC_FAT)
           :e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}?T_FAT:T_UNSEGMENTED;
       c.bd=0.0;
       // La franja estimada sigue la grasa de la pared y lleva la misma cara hepática que la grasa rotulada.

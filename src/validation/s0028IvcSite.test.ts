@@ -4,10 +4,15 @@ import { S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
 import { tubeQuery } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
 import { vesselApScale } from '../anatomy/scene';
-import { Tissue } from '../anatomy/tissues';
-import { CASES } from '../cases';
+import { DIAPHRAGM_THICKNESS_MM, Tissue } from '../anatomy/tissues';
+import { startPointsFor } from '../app/startPoints';
+import { CASES, MECHANICAL_VENTILATION, TRICUSPID_REGURGITATION } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
+import type { PatientState } from '../physiology/patientState';
+import { probeContact } from '../probe/contact';
+import { CONVEX_C35, pointOnLine } from '../probe/probe';
+import { s0028SourceValue } from './support/legacyPerson/s0028Source';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
 /**
@@ -92,6 +97,52 @@ it('s0028: en el sitio de medida, la VCI de la imagen es la de la fisiología y 
   }
 });
 
+/** Menor diámetro (mm) de la VCI en la imagen subxifoidea con la sonda apoyada, en la pausa espiratoria y con la cava más estrecha del latido. */
+function imageDiameters(base: PatientState): number[] {
+  const p = { ...base, respiratoryPattern: 'apnea-expiratory' as const };
+  const scene = new AnatomyScene(p);
+  const query = new AnatomyQuery(scene);
+  const engine = new PhysiologyEngine(p, scene.vesselAreas(), { historySeconds: 2 });
+  while (engine.clock.t < 14) engine.step();
+  let lo = structuredClone(engine.step());
+  for (let i = 0; i < 500; i++) {
+    const s = engine.step();
+    if (s.ivc.dApMm < lo.ivc.dApMm) lo = structuredClone(s);
+  }
+  const start = startPointsFor(scene.torso, scene.identity).find((x) => x.id === 'subxiphoid')!;
+  const { phi, z, yaw, rock = 0, tilt = 0 } = start;
+  const contact = probeContact({ phi, z, lift: 0, yaw, rock, tilt }, CONVEX_C35, scene.torso);
+  query.setProbeCompression(contact);
+  const inCava = (x: Vec3) => {
+    const c = query.classifyWorld(x, lo);
+    return c.tissue === Tissue.Blood && String(c.vessel ?? '').startsWith('ivc');
+  };
+  const { lateral, axial } = contact.frame;
+  return [-0.35, -0.3, -0.25].map((line) => {
+    const depths = Array.from({ length: 560 }, (_, i) => 30 + i / 4).filter((r) => inCava(pointOnLine(contact.frame, CONVEX_C35, line, r)));
+    const centre = pointOnLine(contact.frame, CONVEX_C35, line, (depths[0] + depths.at(-1)!) / 2);
+    const reach = (angle: number) => {
+      let r = 0;
+      while (r < 45 && inCava(centre.map((c, i) => c + (r + 0.2) * (Math.sin(angle) * lateral[i] + Math.cos(angle) * axial[i])) as Vec3))
+        r += 0.2;
+      return r;
+    };
+    return Math.min(...Array.from({ length: 60 }, (_, i) => reach((i * Math.PI) / 60) + reach((i * Math.PI) / 60 + Math.PI)));
+  });
+}
+
+it('s0028: las dos trampas de cava llena pasan de 2 cm en la imagen, apretada por la sonda (decisión 558)', () => {
+  // Medido el 25-12-2026: ventilación 20,4–20,8 mm e IT 20,6–20,8. Con la PAD y la PEEP de antes, 18,4–18,8 y 19,6–19,8: la trampa
+  // no se veía, porque la imagen daba una cava que no llega al corte.
+  for (const base of [MECHANICAL_VENTILATION, TRICUSPID_REGURGITATION])
+    for (const d of imageDiameters(base)) expect(d, `${base.id}: ${d.toFixed(1)} mm`).toBeGreaterThan(20);
+  const before = [
+    { ...MECHANICAL_VENTILATION, rapMeanMmHg: 7, peepCmH2O: 10 },
+    { ...TRICUSPID_REGURGITATION, rapMeanMmHg: 8 },
+  ];
+  for (const base of before) for (const d of imageDiameters(base)) expect(d, `antes, ${base.id}: ${d.toFixed(1)} mm`).toBeLessThan(20);
+}, 60_000);
+
 it('s0028: la VCI conserva dos tramos de medida y recupera el perfil entre ellos', () => {
   const scene = new AnatomyScene(CASES[0]);
   const reference = scene.vesselById.get('ivcSupra')!.refRadius;
@@ -107,6 +158,27 @@ it('s0028: la VCI conserva dos tramos de medida y recupera el perfil entre ellos
   ]) {
     for (const z of [lo, hi]) expect(nodes.find((n) => Math.abs(n.p[2] - z) < 1e-6)?.r, `ancla z ${z}`).toBe(reference);
     for (const n of nodes.filter((n) => n.p[2] >= lo && n.p[2] <= hi)) expect(n.r, `z ${n.p[2].toFixed(1)}`).toBe(reference);
+  }
+});
+
+it('s0028: el pulmón no toca la cava ni en su calibre máximo de cada caso (decisión 558)', () => {
+  // La separación de la 375 era la del reposo (20 mm): con la cava a 29–31 mm la pleura entraba en la luz y la recortaba por detrás.
+  for (const { id, scene, query, hi } of extremes) {
+    const cal = query.caliberFor(hi);
+    const cava = ['ivcInfra', 'ivcSupra'].map((v) => scene.vesselById.get(v as 'ivcInfra')!);
+    let closest = Infinity;
+    for (let x = -50; x <= 20; x += 1.5)
+      for (let y = -40; y <= 60; y += 1.5)
+        for (let z = -60; z <= 20; z += 1.5) {
+          const p: Vec3 = [x, y, z];
+          if (s0028SourceValue(p, 'lung').d > 0) continue;
+          for (const v of cava)
+            closest = Math.min(
+              closest,
+              tubeQuery(p, { ...v.tube, apScale: vesselApScale(v.id, v.tube.apScale, cal) }, cal.radiusScale(v.id)).d - v.wallMm,
+            );
+        }
+    expect(closest, `${id}: ${closest.toFixed(1)} mm entre la pared y el pulmón`).toBeGreaterThan(DIAPHRAGM_THICKNESS_MM / 2 - 0.5);
   }
 });
 

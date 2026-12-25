@@ -34,10 +34,11 @@ describe('calendario de recepción completo', () => {
           let n = 1,
             m = 1;
           if (q(1).div(x.T!).cmp(q(p.colorPrf)) > 0) {
+            // El divisor más cercano al pedido: se avanza mientras 1/(c·T) quede a más de medio paso.
             while (
               q(1)
-                .div(x.T!.mul(q(m)))
-                .cmp(q(p.colorPrf)) > 0
+                .div(x.T!.mul(q(p.colorPrf)))
+                .cmp(q(2 * m + 1).div(q(2))) > 0
             )
               m++;
           } else {

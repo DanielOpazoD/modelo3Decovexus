@@ -24,7 +24,8 @@ export interface SliderSpec {
   max: number | (() => number);
   step: number;
   get: () => number;
-  set: (v: number) => void;
+  /** `drag`: la barra se mueve con el ratón o el dedo, no con el teclado. */
+  set: (v: number, drag: boolean) => void;
   format?: (v: number) => string;
 }
 
@@ -66,8 +67,16 @@ export function slider(parent: HTMLElement, spec: SliderSpec): Syncable {
     input.value = String(spec.get());
     out.textContent = fmt(spec.get());
   };
+  // `:active` no sirve para saberlo: el navegador no lo mantiene mientras el dedo arrastra
+  let drag = false;
+  input.onpointerdown = () => {
+    drag = true;
+  };
+  input.onkeydown = input.onchange = () => {
+    drag = false;
+  };
   input.addEventListener('input', () => {
-    spec.set(Number(input.value));
+    spec.set(+input.value, drag);
     // lo alcanzado, no lo pedido: una meseta de PRF o una pose acotada no se rotulan con el valor de la barra
     sync();
   });

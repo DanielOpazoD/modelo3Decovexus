@@ -56,18 +56,9 @@ export interface EnvelopeFrame {
   data: Float32Array;
 }
 
-/**
- * SNR media de los parches cuyas muestras cumplen TODAS `inside(línea, muestra)`. Antes bastaban
- * nueve de control (esquinas, centros de lado y centro) y un vaso de 2 mm entre ellas entraba en el
- * parche. Pura: la prueban campos sintéticos sin WebGL.
- */
-export function patchSnr(env: EnvelopeFrame, inside: (line: number, sample: number) => boolean, opts: SpeckleOptions = {}): SpeckleStats {
-  const AX = opts.axial ?? SPECKLE_PATCH.axial;
-  const LAT = opts.lateral ?? SPECKLE_PATCH.lateral;
-  let snrSum = 0;
-  let patches = 0;
-  let used = 0;
-  for (let u0 = 0; u0 + LAT <= env.lines; u0 += LAT) {
+/** Los parches de AX × LAT cuyas muestras cumplen todas `inside(línea, muestra)`, con su media y su varianza. */
+export function* insidePatches(env: EnvelopeFrame, inside: (line: number, sample: number) => boolean, AX: number, LAT: number) {
+  for (let u0 = 0; u0 + LAT <= env.lines; u0 += LAT)
     for (let v0 = 0; v0 + AX <= env.samples; v0 += AX) {
       let ok = true;
       for (let u = u0; ok && u < u0 + LAT; u++) for (let v = v0; ok && v < v0 + AX; v++) if (!inside(u, v)) ok = false;
@@ -82,11 +73,25 @@ export function patchSnr(env: EnvelopeFrame, inside: (line: number, sample: numb
         }
       const n = AX * LAT;
       m /= n;
-      const sd = Math.sqrt(Math.max(1e-30, m2 / n - m * m));
-      snrSum += m / sd;
-      patches++;
-      used += n;
+      yield { u0, v0, m, variance: m2 / n - m * m };
     }
+}
+
+/**
+ * SNR media de los parches cuyas muestras cumplen TODAS `inside(línea, muestra)`. Antes bastaban
+ * nueve de control (esquinas, centros de lado y centro) y un vaso de 2 mm entre ellas entraba en el
+ * parche. Pura: la prueban campos sintéticos sin WebGL.
+ */
+export function patchSnr(env: EnvelopeFrame, inside: (line: number, sample: number) => boolean, opts: SpeckleOptions = {}): SpeckleStats {
+  const AX = opts.axial ?? SPECKLE_PATCH.axial;
+  const LAT = opts.lateral ?? SPECKLE_PATCH.lateral;
+  let snrSum = 0;
+  let patches = 0;
+  let used = 0;
+  for (const { m, variance } of insidePatches(env, inside, AX, LAT)) {
+    snrSum += m / Math.sqrt(Math.max(1e-30, variance));
+    patches++;
+    used += AX * LAT;
   }
   return { samples: used, snr: patches ? snrSum / patches : Number.NaN, patches };
 }

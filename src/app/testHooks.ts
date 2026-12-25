@@ -179,8 +179,6 @@ export interface TestHooks {
     apertureSamples?: number;
     specularSamples?: number;
     ambiguous?: number;
-    /** Líneas cortadas en su primer segmento de tejido ambiguo (otro tejido a ±`ambiguityMm` del centro). */
-    truncatedLines: number;
     /** Dónde está el peor desacuerdo (diagnóstico del mensaje de la e2e). */
     worst: { line: number; depthMm: number; cpuDb: number; gpuDb: number; tissue: string } | null;
     /** Dónde está el peor desacuerdo de la transmisión con apertura. */
@@ -599,7 +597,6 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
         let lines = 0;
         let samples = 0;
         let maxDiffDb = 0;
-        let truncatedLines = 0;
         let worst: { line: number; depthMm: number; cpuDb: number; gpuDb: number; tissue: string } | null = null;
         for (let u = 0; u < gpu.lines; u += every) {
           if (gpu.mirrorHit[(gpu.samples - 1) * gpu.lines + u] >= 0) continue;
@@ -609,10 +606,8 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
           for (let k = 0; k < gpu.samples; k++) {
             const r = (k + 0.5) * step;
             const t = classifyAt(theta, r);
-            if (eps > 0 && (classifyAt(theta, r - eps) !== t || classifyAt(theta, r + eps) !== t)) {
-              truncatedLines++;
-              break;
-            }
+            // tejido ambiguo (otro a ±`ambiguityMm` del centro): la línea se corta aquí
+            if (eps > 0 && (classifyAt(theta, r - eps) !== t || classifyAt(theta, r + eps) !== t)) break;
             tissues.push(t);
             const cpuDb = rayAttenuationDb(tissues, step, sim.profile.bEffectiveMHz);
             const gpuDb = -20 * Math.log10(Math.max(gpu.single[k * gpu.lines + u], 1e-12));
@@ -629,16 +624,7 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
         // de A0/A1 de la GPU, como en las miradas dirigidas
         // @twin apertura-refraccion
         const grid = sim.renderer.readSegments(depth);
-        const beam = bmodeBeam(sim.profile, sim.bmode);
-        const ap: ApertureGeometry = {
-          lines: gpu.lines,
-          halfSector: tr.halfSector,
-          curvatureRadius: tr.curvatureRadius,
-          apertureTxMm: bmodeTxApertureMm(sim.profile, sim.bmode),
-          apertureRxMaxMm: beam.apertureRxMaxMm,
-          fNumberRxMin: beam.fNumberRxMin,
-          refraction: refractionBeam(beam, sim.bmode.focusMm),
-        };
+        const ap = apertureGeometry(sim, gpu.lines);
         const imaging = compareSteeredTransmission(
           grid,
           ap,
@@ -658,7 +644,6 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
           lines,
           samples,
           maxDiffDb,
-          truncatedLines,
           worst,
           apertureMaxDiffDb: imaging.apertureMaxDiffDb,
           specularMaxDiffDb: imaging.specularMaxDiffDb,
@@ -1006,6 +991,20 @@ function fillRing(sim: Simulator): void {
     throw new Error(`el anillo no se llena en ${n} cuadros: ${JSON.stringify(sim.renderer.compoundState())}`);
 }
 
+/** La apertura del modo B vigente, tal como la usa la GPU. */
+function apertureGeometry(sim: Simulator, lines: number): ApertureGeometry {
+  const beam = bmodeBeam(sim.profile, sim.bmode);
+  return {
+    lines,
+    halfSector: sim.transducer.halfSector,
+    curvatureRadius: sim.transducer.curvatureRadius,
+    apertureTxMm: bmodeTxApertureMm(sim.profile, sim.bmode),
+    apertureRxMaxMm: beam.apertureRxMaxMm,
+    fNumberRxMin: beam.fNumberRxMin,
+    refraction: refractionBeam(beam, sim.bmode.focusMm),
+  };
+}
+
 /**
  * Paridad de la mirada dirigida `look` (decisión 58, G8): dibuja hasta que el último cuadro sea esa mirada,
  * lee los segmentos de A0/A1 de la GPU y compara, cada `every` líneas y en todas las filas, el prefijo de A2
@@ -1027,25 +1026,13 @@ function steeredParity(sim: Simulator, look: number, every: number): ReturnType<
   const gpu = sim.renderer.readTransmission({ look });
   const depth = sim.bmode.depthMm;
   const grid = sim.renderer.readSegments(depth);
-  const tr = sim.transducer;
-  const beam = bmodeBeam(sim.profile, sim.bmode);
-  const ap: ApertureGeometry = {
-    lines: gpu.lines,
-    halfSector: tr.halfSector,
-    curvatureRadius: tr.curvatureRadius,
-    apertureTxMm: bmodeTxApertureMm(sim.profile, sim.bmode),
-    apertureRxMaxMm: beam.apertureRxMaxMm,
-    fNumberRxMin: beam.fNumberRxMin,
-    refraction: refractionBeam(beam, sim.bmode.focusMm),
-  };
-  const parity = compareSteeredTransmission(
+  return compareSteeredTransmission(
     grid,
-    ap,
+    apertureGeometry(sim, gpu.lines),
     gpu.theta,
     { lines: gpu.lines, samples: gpu.samples, prefixDb: gpu.prefixDb!, aperture: gpu.aperture, specular: gpu.specular },
     every,
   );
-  return { ...parity, truncatedLines: 0 };
 }
 
 /** Fundido del ancla (`TestHooks.speckleCrossfade`): un cuadro por paso de giro. */
@@ -1089,8 +1076,6 @@ function crossfade(
 /** Caras de la pared y de las costillas en un plano: la GPU frente a TS (ver `TestHooks.wallNormals`). */
 export interface WallNormalStats {
   points: number;
-  /** Puntos por cara (nombre de `Interface`), para ver que la prueba tiene dientes. */
-  byFace: Record<string, number>;
   /** Puntos con otra cara en la GPU (el reparto de dueños de la pared es una comparación real). */
   mismatched: number;
   /** |n_GPU·n_TS|: percentil 5 y mínimo, en los puntos con la misma cara. */
@@ -1130,13 +1115,11 @@ export function wallNormalStats(sim: Simulator): WallNormalStats {
   const pts = new Float32Array(chosen.length * 3);
   chosen.forEach((c, i) => pts.set(c.p, i * 3));
   const gpu = sim.gpuQuery(pts, sim.frame, false, { normals: true });
-  const byFace: Record<string, number> = {};
   const dots: { dot: number; i: number }[] = [];
   const errs: number[] = [];
   const shifts: number[] = [];
   let mismatched = 0;
   chosen.forEach((c, i) => {
-    byFace[Interface[c.face]] = (byFace[Interface[c.face]] ?? 0) + 1;
     const cpuFace: number = c.face;
     if (gpu.iface[i] !== cpuFace) {
       mismatched++;
@@ -1153,7 +1136,6 @@ export function wallNormalStats(sim: Simulator): WallNormalStats {
   const w = dots[0];
   return {
     points: dots.length,
-    byFace,
     mismatched,
     ifdErrP95: shifts.length ? shifts[Math.floor(0.95 * shifts.length)] : Number.NaN,
     p05: dots.length ? dots[Math.floor(0.05 * dots.length)].dot : Number.NaN,

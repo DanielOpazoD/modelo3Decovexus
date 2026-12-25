@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { presentationPower, spectralGrey } from '../ui/spectralPresentation';
+import { consolePower, presentationPower, spectralGrey } from '../ui/spectralPresentation';
 import type { SpectralColumn } from '../doppler/spectral';
 const col = (t: number, db: number, prfHz = 2000): SpectralColumn => ({ t, powerDb: new Float32Array([db, db - 10]), prfHz });
 describe('presentación PW de potencia observada', () => {
@@ -25,6 +25,20 @@ describe('presentación PW de potencia observada', () => {
     expect(next).toHaveLength(2);
     expect(columns[1].t).toBe(0.008);
     expect([...columns[1].powerDb]).toEqual([-20, -30]);
+  });
+  it('la consola llena los ceros de una FFT aislada con sus vecinos y conserva la potencia (decisión 557)', () => {
+    const flat = { t: 0, powerDb: new Float32Array(8).fill(-20), prfHz: 2000 };
+    for (const v of consolePower(flat, undefined, 0.008)) expect(v).toBeCloseTo(-20, 5);
+    const hole = { ...flat, powerDb: Float32Array.from(flat.powerDb, (v, k) => (k === 3 ? -80 : v)) };
+    const shown = consolePower(hole, undefined, 0.008);
+    expect(shown[3]).toBeCloseTo(-23, 1);
+    const sum = (db: Float32Array) => db.reduce((p, v) => p + 10 ** (v / 10), 0);
+    expect(sum(shown)).toBeCloseTo(sum(hole.powerDb), 6);
+    expect(hole.powerDb[3]).toBe(-80);
+    // la columna anterior cuenta la mitad; una de otra escala o anterior a una pausa, nada
+    expect(consolePower({ ...hole, t: 0.008 }, flat, 0.008)[3]).toBeCloseTo(10 * Math.log10(0.0075), 1);
+    expect(consolePower({ ...hole, t: 0.1 }, flat, 0.008)[3]).toBeCloseTo(-23, 1);
+    expect(consolePower({ ...hole, t: 0.008 }, { ...flat, prfHz: 3000 }, 0.008)[3]).toBeCloseTo(-23, 1);
   });
   it('la compresión es monótona y recorta solamente brillo, no frecuencia ni velocidad', () => {
     for (const gainDb of [-6, 0, 15, 24])

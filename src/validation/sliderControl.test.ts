@@ -42,6 +42,36 @@ describe('Deslizador', () => {
     expect(out.textContent).toBe('±30 cm/s');
     expect(input.value).toBe('30');
   });
+
+  it('distingue el arrastre, con el ratón o el dedo, del paso de teclado', () => {
+    stubDocument();
+    const host = new FakeElement('div'),
+      set = vi.fn();
+    slider(host as unknown as HTMLElement, { label: 'Escala', min: 4, max: 60, step: 1, get: () => 10, set });
+    const [input] = findAll(host, (e) => e.tagName === 'INPUT');
+    const gestures = input as unknown as Record<'onpointerdown' | 'onkeydown' | 'onchange', () => void>;
+    // con el dedo el navegador no mantiene `:active` durante el arrastre: cuenta cuál fue el último gesto
+    const steps = [
+      ['onpointerdown', '11'],
+      [null, '12'],
+      ['onkeydown', '13'],
+      ['onpointerdown', '14'],
+      // al soltar termina el arrastre: un lector de pantalla puede cambiar el valor después sin pulsar ninguna tecla
+      ['onchange', '15'],
+    ] as const;
+    for (const [gesture, value] of steps) {
+      if (gesture) gestures[gesture]();
+      input.value = value;
+      input.dispatch('input');
+    }
+    expect(set.mock.calls).toEqual([
+      [11, true],
+      [12, true],
+      [13, false],
+      [14, true],
+      [15, false],
+    ]);
+  });
 });
 
 describe('Mandos avanzados de la imagen 2D', () => {

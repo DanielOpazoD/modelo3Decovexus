@@ -197,7 +197,8 @@ export function acquisitionSchedule(input: AcquisitionRequest): AcquisitionSched
     colorTicks,
     colorBCapacity;
   if (!ge(colorRequest, ONE)) {
-    m = ceilFit(1 / (colorPrf * T), (k) => ge(scale(colorRequest, k), ONE), 'Color divisor');
+    // The nearest available scale, not the next one down: rounding down halved it and aliased the vein (decision 557).
+    m = ceilFit(1 / (colorPrf * T) - 0.5, (k) => ge(scale(colorRequest, safeInteger(2 * k + 1)), scale(ONE, 2)), 'Color divisor');
     delta = m * T;
     const bc = capacity((T - tp - tc) / tb, clockC, pPlusC, 1, 'Slow Color B capacity');
     colorTicks = safeInteger(C * m);
