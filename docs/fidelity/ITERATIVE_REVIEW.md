@@ -45,8 +45,8 @@ un cuadro con el reloj fijado. Se ejecutan con el mismo caso y perfil en base y 
 distintos. El protocolo estático toma los mandos de arranque y el de interacción aplica los de la tarjeta.
 
 ```sh
-npm run fidelity:audit -- --url http://localhost:6609 --out /tmp/vexus-ui --anatomy s0028 --views splenorenal --cases normal-adult --protocol ui
-npm run fidelity:audit -- --url http://localhost:6609 --out /tmp/vexus-par --anatomy s0028 --views splenorenal --cases normal-adult --protocol static --time 30
+npm run fidelity:audit -- --url http://localhost:6609 --out /tmp/vexus-ui --views splenorenal --cases normal-adult --protocol ui
+npm run fidelity:audit -- --url http://localhost:6609 --out /tmp/vexus-par --views splenorenal --cases normal-adult --protocol static --time 30
 ```
 
 ## Contrato previo: banco de nueve ventanas
@@ -84,8 +84,8 @@ registra abierto/reprobado/aceptado y se vincula a su captura y versión.
 ## Uso
 
 ```sh
-npm run fidelity:audit -- --url http://127.0.0.1:3012 --out /tmp/vexus-review --anatomy atlas --protocol ui
-npm run fidelity:audit -- --url http://127.0.0.1:3012 --out /tmp/vexus-static --anatomy atlas --protocol static --time 30
+npm run fidelity:audit -- --url http://127.0.0.1:3012 --out /tmp/vexus-review --protocol ui
+npm run fidelity:audit -- --url http://127.0.0.1:3012 --out /tmp/vexus-static --protocol static --time 30
 ```
 
 El protocolo UI recorre tarjetas y congela con el botón real. El estático

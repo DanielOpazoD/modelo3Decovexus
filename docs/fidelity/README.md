@@ -22,7 +22,7 @@ escena lista en `escasos` los que en ella no llegan a 10 registros o no tienen r
 con SwiftShader los cuadros por segundo no significan nada, así que no corre en CI. En este Mac,
 espera a que no esté corriendo el runner de EchoTwin (`pgrep -f /Users/daniel/builds/`).
 
-`npm run fidelity -- --abdomen s0028 --loop-fps --out <archivo>` mide la cadencia del HUD con la
+`npm run fidelity -- --loop-fps --out <archivo>` mide la cadencia del HUD con la
 sonda quieta en apnea espiratoria, respiración profunda y apnea inspiratoria. Tras asentar cada
 maniobra, recoge lecturas cada 500 ms durante al menos un ciclo respiratorio y publica las muestras,
 la mediana, el mínimo y el máximo de cada estado. El JSON registra el renderer y la versión de Chromium.

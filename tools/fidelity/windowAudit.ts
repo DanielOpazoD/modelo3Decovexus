@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { chromium, type Browser } from '@playwright/test';
+import { S0028_BUNDLE } from '../../src/anatomy/people/s0028/descriptor';
 import { S0028_POINTS, type StartPoint } from '../../src/app/startPoints';
 import { WINDOW_GROUPS } from '../../src/app/windowGroups';
 import { isCaseId } from '../../src/cases';
@@ -24,17 +25,14 @@ for (let i = 2; i < process.argv.length; i += 2) {
   args.set(process.argv[i].slice(2), process.argv[i + 1]);
 }
 const out = resolve(args.get('out') ?? '/tmp/vexus-fidelity-audit');
-const anatomy = args.get('anatomy');
 const protocol = args.get('protocol') ?? 'ui';
-if (!['atlas', 'legacy', 's0028'].includes(anatomy ?? '') || !['ui', 'static'].includes(protocol))
-  throw new Error('Declare --anatomy s0028|atlas|legacy and --protocol ui|static');
+if (!['ui', 'static'].includes(protocol)) throw new Error('Declare --protocol ui|static');
 const historyStartFrame = comparisonHistoryStart(protocol, args.get('history-start-frame'));
 if (out === process.cwd() || out.startsWith(process.cwd() + '/')) throw new Error('Evidence must be outside the checkout');
 const baseUrl = new URL(args.get('url') ?? 'http://127.0.0.1:6600');
 if (!['localhost', '127.0.0.1', '[::1]'].includes(baseUrl.hostname)) throw new Error('Audit requires a local server');
 baseUrl.searchParams.set('e2e', 'app');
 baseUrl.searchParams.set('apnea', '');
-baseUrl.searchParams.set('abdomen', anatomy!);
 const menu = WINDOW_GROUPS.flatMap(({ windows }) => windows.map<StartPoint['id']>(([id]) => id));
 const views = (args.get('views')?.split(',') ?? menu) as StartPoint['id'][];
 if (!views.length || new Set(views).size !== views.length || views.some((v) => !S0028_POINTS.some((p) => p.id === v)))
@@ -46,22 +44,14 @@ if (!Number.isFinite(time) || time < 1) throw new Error('Comparison time must al
 const hash = (data: Buffer | string) => createHash('sha256').update(data).digest('hex');
 const git = (...argv: string[]) => execFileSync('git', argv, { encoding: 'utf8', env: feedbackGitEnvironment() }).trim();
 const sha = git('rev-parse', 'HEAD');
-const files =
-  anatomy === 's0028'
-    ? [
-        'src/anatomy/abdominal-body.bin',
-        'src/anatomy/s0028/candidate-manifest.bin',
-        'src/anatomy/s0028/abdominal-direct.gzip.bin',
-        'src/anatomy/s0028/thoracic-direct.gzip.bin',
-        'src/anatomy/s0028/annotation-capacity.gzip.bin',
-        'src/anatomy/s0028/skin-polar.gzip.bin',
-      ]
-    : [
-        'src/anatomy/abdominal-atlas.gzip.bin',
-        'src/anatomy/abdominal-body.bin',
-        'src/anatomy/thoracic-atlas.gzip.bin',
-        'src/anatomy/reference-body.bin',
-      ];
+const files = [
+  'src/anatomy/abdominal-body.bin',
+  'src/anatomy/s0028/candidate-manifest.bin',
+  'src/anatomy/s0028/abdominal-direct.gzip.bin',
+  'src/anatomy/s0028/thoracic-direct.gzip.bin',
+  'src/anatomy/s0028/annotation-capacity.gzip.bin',
+  'src/anatomy/s0028/skin-polar.gzip.bin',
+];
 const sourceHashes = () => Object.fromEntries(files.filter(existsSync).map((f) => [f, hash(readFileSync(f))]));
 const geometry = sourceHashes();
 const dirty = git('status', '--porcelain');
@@ -81,7 +71,7 @@ const provenance = {
   protocol,
   historyPolicy: protocol === 'static' ? 'explicit reset via comparisonState' : 'preserved during UI movement',
   historyStartFrame: historyStartFrame ?? null,
-  anatomy,
+  anatomy: S0028_BUNDLE.person,
   url: baseUrl.toString(),
   browserPath: 'Browser plugin not available; repository Playwright',
 };
@@ -139,7 +129,7 @@ try {
         }
         const snapshot = await page.evaluate(acquisitionSnapshot, view);
         validateAcquisition(snapshot, {
-          anatomy: anatomy!,
+          anatomy: S0028_BUNDLE.person,
           caseId,
           ...(protocol === 'static' ? { time } : {}),
           ...(historyStartFrame === undefined ? {} : { receiverFrame: historyStartFrame + 6 }),

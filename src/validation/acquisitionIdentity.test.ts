@@ -16,7 +16,7 @@ function acquisition() {
     liveTransducer: structuredClone(CONVEX_C35),
     pose,
     livePose: { ...pose },
-    anatomyMode: 'atlas',
+    anatomyMode: 's0028',
     caseId: 'normal-adult',
     color: { ...DEFAULT_COLOR, enabled: false },
     presentedFrame: 31,
@@ -27,7 +27,7 @@ function acquisition() {
     currentFrame: structuredClone(frame),
   };
 }
-const expected = { anatomy: 'atlas', caseId: 'normal-adult', time: 2 };
+const expected = { anatomy: 's0028', caseId: 'normal-adult', time: 2 };
 afterEach(() => vi.unstubAllGlobals());
 describe('integridad de la evidencia de adquisición', () => {
   it('exporta la semilla adquirida aunque cambie la semilla viva durante una imagen congelada', () => {
@@ -51,7 +51,7 @@ describe('integridad de la evidencia de adquisición', () => {
           transducer: shot.liveTransducer,
           frame: shot.currentFrame,
           sample: { t: 2 },
-          scene: { identity: { person: 's0028' }, hasAbdominalAtlas: true },
+          scene: { identity: { person: 's0028' } },
           physiology: { clock: { step: 50, dt: 0.04 } },
           renderer: { displayedAnatomy: anatomy, cineShownFrame: { n: 31, t: 2 }, compoundState: () => ({}) },
           displayed: { bmode: {}, color: shot.color },
@@ -118,8 +118,8 @@ describe('integridad de la evidencia de adquisición', () => {
   it.each([NaN, Infinity, -Infinity])('rechaza tiempo esperado no finito: %s', (time) => {
     expect(() => validateAcquisition(acquisition(), { ...expected, time })).toThrow('requested time');
   });
-  it('rechaza legacy o un paciente distinto en una comparación declarada atlas normal', () => {
-    expect(() => validateAcquisition({ ...acquisition(), anatomyMode: 'legacy' }, expected)).toThrow('domain');
+  it('rechaza otra anatomía o un paciente distinto en una comparación declarada s0028 normal', () => {
+    expect(() => validateAcquisition({ ...acquisition(), anatomyMode: 'otra' }, expected)).toThrow('domain');
     expect(() => validateAcquisition({ ...acquisition(), caseId: 'severe-congestion' }, expected)).toThrow('domain');
   });
   it('rechaza color, errores de render y geometría no finita', () => {
