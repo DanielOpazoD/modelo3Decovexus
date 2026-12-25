@@ -5,15 +5,23 @@ import {
   S0028_SINUS_FAT_GAIN,
   S0028_SINUS_OTHER_GAIN,
   S0028_CAVOATRIAL_BLEND_MM,
-  S0028_LIVER_GAP_KIDNEY_MM,
   S0028_LIVER_SEAM_MM,
+  S0028_SEAM_FADE,
   S0028_LUMBAR_BODY_RADIUS_MM,
+  S0028_PERIRENAL_MM,
   S0028_PREPERITONEAL_MM,
   S0028_DIAPHRAGM_DEEP_MM,
   S0028_DISC,
   S0028_DISC_FATS,
   S0028_EPICARDIAL_LOW_MM,
   S0028_EPICARDIAL_MM,
+  S0028_PREPERITONEAL_FADE_MM,
+  S0028_PREPERITONEAL_START_MM,
+  S0028_SUBCUTANEOUS_FADE_MM,
+  S0028_LIVER_FAT_MM,
+  S0028_FAT_GRAIN,
+  S0028_GUT_LAYER_FADE,
+  S0028_PREPERITONEAL_Y,
   S0028_EPICARDIAL_Z0,
   S0028_SUBCUTANEOUS_REACH_MM,
   s0028FatPages,
@@ -24,7 +32,7 @@ import { s0028FieldMaskPages } from '../people/s0028/fieldMask';
 import { S0028_ABDOMINAL_FIELDS, S0028_THORACIC_FIELDS } from '../people/s0028/fieldMaskFields';
 import { S0028_FIELD_MASK as FM } from '../s0028FieldMaskData';
 import { S0028_RENAL_INTERIOR as R } from '../s0028RenalInteriorData';
-import { TISSUE_GLSL_NAME } from '../tissues';
+import { Tissue, TISSUE_GLSL_NAME } from '../tissues';
 import { RIGID_BASE } from './anatomy.glsl';
 import { BEHIND_HEART_GLSL, S0028_HEART_GLSL } from './s0028Heart.glsl';
 
@@ -239,8 +247,6 @@ vec3 s28PGrad(vec3 p){
  * @twin clasificacion
  */
 const S0028_CLASSIFY_GLSL = (tubes: string) => /* glsl */ `
-// Dentro de la cavidad, la grasa preperitoneal y la que toca el corazón son hipoecoicas; la demás es visceral (379, 380 y 558).
-bool nearWallOrHeart(vec3 m,float wall){return wall<${S0028_PREPERITONEAL_MM.toFixed(1)}||s28PT(m,3)<clamp(m.z-${S0028_EPICARDIAL_Z0.toFixed(1)},${S0028_EPICARDIAL_LOW_MM.toFixed(1)},${S0028_EPICARDIAL_MM.toFixed(1)});}
 void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
   // La pleura refleja como un espejo: necesita la normal de la superficie del pulmón de la persona (gradiente de su distancia).
   // Con la normal fija el reflejo salía en una dirección sin relación con el diafragma: raya saturada y cuñas negras.
@@ -260,39 +266,41 @@ void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
   if(dGb<0.0||dGb<uGbExtra.y)s28GbPear(m,gn);
   if(dGb<0.0){c.tissue=T_FLUID;c.bd=-dGb;c.n=gn;c.iface=IF_GALLBLADDER;c.ifd=-dGb;return;}
   if(dGb<uGbExtra.y){c.tissue=T_BILEWALL;c.bd=min(dGb,uGbExtra.y-dGb);c.n=gn;c.iface=IF_GALLBLADDER;c.ifd=dGb;return;}
-  // Riñón (r5): corteza y médula E del rótulo del propio TAC dentro de la máscara; seno graso y colector D en el hueco
-  // del hilio, fuera de ella; lo demás U. El quiste izquierdo, líquido E.
+  // Riñón (r5): pirámides regulares dentro de la máscara y corteza el resto (564); seno graso y colector D en el
+  // hueco del hilio, fuera de ella. El quiste izquierdo, líquido E.
   int ren=s28PRen(m);
-  if(renal){c.tissue=k==13?T_FLUID:ren==1?T_RENAL_CORTEX:ren==2?T_RENAL_MEDULLA:T_UNSEGMENTED;c.bd=-od;}
-  else if(s28PAbdomen(m,k==2?0:k==7?1:k==6?2:k==1?3:-1,od,c))return;
+  if(renal){c.tissue=k==13?T_FLUID:ren==2||ren==4?T_RENAL_MEDULLA:T_RENAL_CORTEX;c.bd=-od;}
+  else if(s28PAbdomen(m,k==2?0:k==7?1:k==6?2:k==1?3:-1,od,c)){
+    // Hacia los lados las capas del tubo digestivo se funden en una pared uniforme (564).
+    if(k==7&&abs(c.n.y)<(c.tissue==T_SOFT_CAPSULE?${S0028_GUT_LAYER_FADE[Tissue.SoftCapsule]}:c.tissue==T_GUT_SUBMUCOSA?${S0028_GUT_LAYER_FADE[Tissue.GutSubmucosa]}:c.tissue==T_GUT_MUSCULARIS?${S0028_GUT_LAYER_FADE[Tissue.GutMuscularis]}:0.0))c.tissue=T_BOWEL;
+    return;
+  }
   else if(k==0){
     c.n=abdominalAtlasGradient(m,4);c.bd=-od;
     if(-od<CAPSULE_MM){c.tissue=T_CAPSULE;if(dGb-uGbExtra.y>GALLBLADDER_CONTACT_MM-od){c.iface=IF_LIVER_CAPSULE;c.ifd=-od;}return;}
     c.tissue=T_LIVER;return;
   }
   else if(k==8&&s28PLA(m,8)>0.0){c.tissue=s28PLA(m,8)<=2.0?T_PSOAS:T_QUADRATUS;c.bd=-od;return;}
-  // Grasa del TAC: dentro de la cavidad es visceral y ecogénica; solo el panículo conserva el material de la pared.
-  else if(k==17){c.tissue=ren==3||ren==5?T_RENAL_SINUS:ren==4?T_RENAL_PELVIS:!(e.z<999.0||-torsoDepth(m)>${S0028_SUBCUTANEOUS_REACH_MM.toFixed(1)})?T_FAT:s28PFatIn(m,0)||s28PFatIn(m,1)?T_PERIRENAL:nearWallOrHeart(m,e.z)?T_FAT:T_MESENTERIC_FAT;c.bd=0.0;
-    // La grasa preperitoneal queda por fuera del peritoneo: su línea va sobre el hígado, también del lado de la grasa (379).
-    if(ren<3&&e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}){float lv=s28PA(m,0);if(lv<${S0028_LIVER_SEAM_MM.toFixed(1)}){c.iface=IF_PERITONEUM;c.ifd=max(lv,0.0);}}}
   else{
-    float dome=s28Dia(m);
+    float dome=k<0?s28Dia(m):-1.0;
     if(dome>=0.0){c.tissue=T_DIAPHRAGM;c.bd=min(min(dome,DIAPHRAGM_MM-dome),e.z);
       float cs=chestSd(m);c.n=normalize(vec3(chestSd(m+vec3(1.5,0.0,0.0))-cs,chestSd(m+vec3(0.0,1.5,0.0))-cs,chestSd(m+vec3(0.0,0.0,1.5))-cs)+vec3(0.0,0.0,-1e-4));
       if(dome>0.5*DIAPHRAGM_MM){c.iface=IF_DIAPHRAGM_LIVER;c.ifd=DIAPHRAGM_MM-dome;}}
     else{
-      // Dentro de la cavidad lo no rotulado es grasa visceral (decisión 364); en la pared y junto al riñón sigue siendo U.
-      c.tissue=ren==3||ren==5?T_RENAL_SINUS:ren==4?T_RENAL_PELVIS:
-        e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}&&(e.z<999.0||-torsoDepth(m)>${S0028_SUBCUTANEOUS_REACH_MM.toFixed(1)})
-          ?(nearWallOrHeart(m,e.z)?T_FAT:T_MESENTERIC_FAT)
-          :e.y>${S0028_LIVER_GAP_KIDNEY_MM.toFixed(1)}?T_FAT:T_UNSEGMENTED;
+      // Sin máscara que lo reclame es grasa, la rotule o no el TAC: dentro de la cavidad, visceral y ecogénica (351 y 364), perirrenal
+      // en torno al riñón; pegada a la pared, al corazón o a menos de 50 mm de la piel, hipoecoica. Se pasa grano a grano (563).
+      bool in28=e.z<999.0;float skin=in28?0.0:-torsoDepth(m)-${S0028_SUBCUTANEOUS_REACH_MM.toFixed(1)};
+      // La grasa preperitoneal queda por fuera del peritoneo: su línea va sobre el hígado, también del lado de la grasa (379).
+      float lv=ren<3&&e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}?s28PA(m,0):1e3;
+      if(lv<${S0028_LIVER_SEAM_MM.toFixed(1)}){c.iface=IF_PERITONEUM;c.ifd=max(lv,0.0);}
+      c.tissue=ren==4?T_RENAL_PELVIS:ren>2?T_RENAL_SINUS:(in28||skin>0.0)&&e.y<${S0028_PERIRENAL_MM.toFixed(1)}?T_PERIRENAL:
+        (in28?(e.z-mix(${S0028_PREPERITONEAL_START_MM.map((v) => v.toFixed(1)).join()},smoothstep(${S0028_PREPERITONEAL_Y.map((v) => v.toFixed(1)).join()},m.y)))/${S0028_PREPERITONEAL_FADE_MM.toFixed(1)}:skin/${S0028_SUBCUTANEOUS_FADE_MM.toFixed(1)}+0.5)<
+        (lv<${S0028_LIVER_FAT_MM.toFixed(1)}?0.5:fract(dot(floor(m),${`vec3(${S0028_FAT_GRAIN.join()})`})))||s28PT(m,3)<clamp(m.z-${S0028_EPICARDIAL_Z0.toFixed(1)},${S0028_EPICARDIAL_LOW_MM.toFixed(1)},${S0028_EPICARDIAL_MM.toFixed(1)})?T_FAT:T_MESENTERIC_FAT;
       c.bd=0.0;
-      // La franja estimada sigue la grasa de la pared y lleva la misma cara hepática que la grasa rotulada.
-      if(c.tissue==T_FAT&&e.z<${S0028_PREPERITONEAL_MM.toFixed(1)}){float lv=s28PA(m,0);if(lv<${S0028_LIVER_SEAM_MM.toFixed(1)}){c.iface=IF_PERITONEUM;c.ifd=max(lv,0.0);}}
     }
   }
-  // Contorno acústico renal: el borde O de la máscara, a ambos lados aunque los dos sean U.
-  if(abs(e.y)<${S0028_RENAL_FACE_MM.toFixed(1)}&&abs(e.y)<c.ifd){c.iface=IF_RENAL_CAPSULE;c.ifd=abs(e.y);}
+  // Contorno acústico renal: el borde O de la máscara, a ambos lados; no en el seno ni en la corteza que lo mira (564).
+  if(ren<3&&abs(e.y)<${S0028_RENAL_FACE_MM.toFixed(1)}&&abs(e.y)<c.ifd){c.iface=IF_RENAL_CAPSULE;c.ifd=abs(e.y);}
 }
 Cls classifyWith(vec3 m,bool withCurtain){
   Cls c;
@@ -306,8 +314,8 @@ Cls classifyWith(vec3 m,bool withCurtain){
   int k;float od;vec4 b;vec2 e;
   // P3: dos o más dueños son conflicto, U sin material elegido.
   if(s28POwn(m,q,valid,k,od,b,e)>1){c.tissue=T_UNSEGMENTED;c.bd=0.0;return c;}
-  // La grasa del abdomen a 3 mm no pisa la cúpula E de P7: ahí el punto queda sin dueño.
-  if(k==17&&!s28PFatIn(m,0)&&!s28PFatIn(m,1)&&s28Dia(m)>=0.0)k=-1;
+  // La grasa no pisa la cúpula E de P7: ahí el punto queda sin dueño (también junto al riñón, 563).
+  if(k==17&&s28Dia(m)>=0.0)k=-1;
   if(k==9||k==12){
     if(b.x<0.0){c.tissue=thoracicMaterial(s28PLT(m,0))==2?T_VERTEBRA:T_BONE;c.bd=-b.x;}
     else if(b.y<0.0){c.tissue=s28PLA(m,9)<=5.0?T_VERTEBRA:T_BONE;c.bd=-b.y;}
@@ -317,8 +325,9 @@ Cls classifyWith(vec3 m,bool withCurtain){
   }
   if(k==16){
     s28WallLayer(q,c);
-    // Pegada al hígado, la línea del peritoneo va en la superficie hepática, sobre su cápsula: una sola línea, no dos.
-    if(c.iface==IF_PERITONEUM){float lv=s28PA(m,0);if(lv<${S0028_LIVER_SEAM_MM.toFixed(1)})c.ifd=max(lv,0.0);}
+    // Pegada al hígado, la línea del peritoneo va en la superficie hepática, sobre su cápsula: una sola línea, no dos. La de la pared se
+    // apaga poco a poco al acercarse a ella, como en classifyWall.
+    if(c.iface==IF_PERITONEUM){float lv=s28PA(m,0);c.ifd=min(c.ifd+${S0028_SEAM_FADE.toFixed(2)}*max(0.0,${S0028_LIVER_SEAM_MM.toFixed(1)}+c.ifd-lv),max(lv,0.0));}
   }else classifyInside(m,k,od,vec3(e,valid?q.w-q.z:1e3),c);
   // Cortical ósea vista desde el tejido blando de al lado, también el músculo de la pared (decisión 543): costillas y, desde la decisión 368, también las vértebras torácicas y
   // lumbares (antes sin cara: tras la aorta su sombra se fundía con la luz y parecía una columna negra).

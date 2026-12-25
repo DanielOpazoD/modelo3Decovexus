@@ -28,7 +28,7 @@ export const S0028_INTERFACE_LOOK = Object.freeze({
  */
 export const S0028_TISSUE_LOOK = Object.freeze({
   // Calibración visual de las pirámides frente a las columnas corticales en el barrido hepatorrenal (521).
-  [Tissue.RenalMedulla]: { backscatter: 0.18 },
+  [Tissue.RenalMedulla]: { backscatter: 0.24 },
   [Tissue.PerirenalFat]: { backscatter: 3 },
   [Tissue.MesentericFat]: { backscatter: 2.6 },
   // El músculo de la pared se ve más oscuro que su grasa, como una lente hipoecoica entre fascias (decisión 366), y estriado: fondo

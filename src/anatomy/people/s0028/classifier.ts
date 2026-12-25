@@ -9,13 +9,20 @@ import type { S0028Ownership } from '../../people/s0028/solids';
 import { beyondAtrialSeptum, HEART_DIASTOLE, nearGreatVessels, type HeartPoint } from './heart';
 import {
   S0028_CAVOATRIAL_BLEND_MM,
-  S0028_LIVER_GAP_KIDNEY_MM,
   S0028_LIVER_SEAM_MM,
+  S0028_PERIRENAL_MM,
+  S0028_SEAM_FADE,
   S0028_PREPERITONEAL_MM,
   S0028_RENAL_FACE_MM,
   S0028_DIAPHRAGM_DEEP_MM,
   S0028_EPICARDIAL_LOW_MM,
   S0028_EPICARDIAL_MM,
+  S0028_LIVER_FAT_MM,
+  S0028_PREPERITONEAL_FADE_MM,
+  S0028_SUBCUTANEOUS_FADE_MM,
+  S0028_GUT_LAYER_FADE,
+  s0028FatGrain,
+  s0028PreperitonealStart,
   S0028_EPICARDIAL_Z0,
   S0028_SUBCUTANEOUS_REACH_MM,
 } from '../../people/s0028/solidsData';
@@ -42,9 +49,9 @@ export function classifyWall(
   const regional = scene.person.cpu.regional!,
     q = regional.s0028WallAt(m);
   let solids = regional.s0028Owners(m, q);
-  // La grasa del abdomen a 3 mm no pisa el diafragma: junto a la base del pulmón, un vóxel «graso» es volumen parcial de aire y
-  // músculo. Ahí el punto queda sin dueño y lo dibuja el diafragma.
-  if (solids.owners[0]?.id === 'compatible_fat' && regional.s0028CompatibleFat(m) === null && s0028Diaphragm(regional, m, d) !== null)
+  // La grasa no pisa el diafragma: junto a la base del pulmón, un vóxel «graso» es volumen parcial de aire y músculo. Ahí el punto
+  // queda sin dueño y lo dibuja el diafragma, también junto al riñón (decisión 563).
+  if (solids.owners[0]?.id === 'compatible_fat' && s0028Diaphragm(regional, m, d) !== null)
     solids = { state: 'U', owners: [], kidneyMm: solids.kidneyMm };
   const owner = solids.owners[0]?.id;
   // P3: dos o más dueños independientes son conflicto: se conservan todos y no se elige material (U).
@@ -89,10 +96,11 @@ export function classifyWall(
       posterior = q.innerMm - q.depthMm;
     [face, faceMm] = anterior < posterior ? [Interface.DeepFascia, Math.abs(anterior)] : [Interface.Peritoneum, Math.abs(posterior)];
   }
-  // Pegada al hígado, la línea del peritoneo va en la superficie hepática, sobre su cápsula: una sola línea, no dos (decisión 361).
+  // Pegada al hígado, la línea del peritoneo va en la superficie hepática, sobre su cápsula: una sola línea, no dos (decisión 361). La de
+  // la pared se apaga poco a poco al acercarse a ella: cortada de golpe, la fascia interna empezaba en el borde del hígado (559).
   if (face === Interface.Peritoneum) {
     const liverMm = regional.s0028SourceValue(m, 'liver').d;
-    if (liverMm < S0028_LIVER_SEAM_MM) faceMm = Math.max(liverMm, 0);
+    faceMm = Math.min(faceMm + S0028_SEAM_FADE * Math.max(0, S0028_LIVER_SEAM_MM + faceMm - liverMm), Math.max(liverMm, 0));
   }
   return {
     final: true,
@@ -206,14 +214,20 @@ export function classifyInside(
     return renalFace(
       {
         ...NONE,
-        tissue: owner === 'kidney_cyst_left' ? Tissue.Fluid : (RENAL_TISSUE[interior] ?? Tissue.UnsegmentedSoftTissue),
+        // Lo que no es pirámide es corteza: el parénquima de un riñón sano no tiene vóxeles sin rótulo en su borde (decisión 564).
+        tissue: owner === 'kidney_cyst_left' ? Tissue.Fluid : interior === 2 || interior === 4 ? Tissue.RenalMedulla : Tissue.RenalCortex,
         boundaryDistance: -solids!.owners[0].d,
       },
       solids!,
+      interior,
     );
   if (scene.hasAbdominalAtlas) {
     const abdomen = abdomenQuery(m, scene.person?.cpu);
-    if (abdomen) return { ...NONE, ...abdomen };
+    if (abdomen) {
+      // Las capas del tubo digestivo se ven donde el haz las cruza de frente; hacia los lados se funden en una pared uniforme (564).
+      const fade = owner === 'stomach' || owner === 'bowel' ? S0028_GUT_LAYER_FADE[abdomen.tissue] : undefined;
+      return { ...NONE, ...abdomen, ...(fade && Math.abs(abdomen.boundaryNormal[1]) < fade ? { tissue: Tissue.Bowel } : {}) };
+    }
   }
   const liver = scene.classifyLiver(m, dDome, 1e3, NO_KIDNEY, dGb - scene.gallbladderWallMm);
   if (liver) return liver;
@@ -221,60 +235,42 @@ export function classifyInside(
     const muscle = regional.s0028SourceValue(m, 'posteriorMuscle');
     if (muscle.d < 0 && muscle.label > 0)
       return { ...NONE, tissue: muscle.label <= 2 ? Tissue.Psoas : Tissue.QuadratusLumborum, boundaryDistance: -muscle.d };
-    // Grasa compatible D por vóxel (HU, sin máscara): composición, no compartimento. El TAC dice que es grasa; cómo se ve depende
-    // de dónde está (decisión 351): la de dentro de la cavidad (perirrenal, retroperitoneal, mesentérica) es ecogénica; con el
-    // material hipoecoico del panículo el riñón parecía rodeado de líquido. Dentro de la pared conocida ya decidió `classifyWall`.
-    if (owner === 'compatible_fat') {
-      // «Dentro»: la carta da geometría de pared en este punto (la misma consulta que la GPU), o está muy por debajo de la piel.
-      const inside = regional.s0028InsideWall(m);
-      const visceral = inside !== null || -depth > S0028_SUBCUTANEOUS_REACH_MM;
-      // Junto al riñón (cajas de grasa a 1,5 mm, hasta 30 mm de él) es grasa perirrenal, la más brillante: el riñón resalta.
-      const perirenal = regional.s0028CompatibleFat(m) !== null;
-      // Pegada por dentro a la pared es la grasa preperitoneal: hipoecoica como el panículo, no un parche brillante sobre el hígado.
-      const preperitoneal = inside !== null && inside < S0028_PREPERITONEAL_MM;
-      // Junto al corazón es grasa epicárdica: hipoecoica, no un bloque blanco entre el hígado y las cavidades (decisión 380).
-      const epicardial = nearHeart(scene, m);
-      const fat = !visceral
-        ? Tissue.Fat
-        : perirenal
-          ? Tissue.PerirenalFat
-          : preperitoneal || epicardial
-            ? Tissue.Fat
-            : Tissue.MesentericFat;
-      // La grasa preperitoneal queda por fuera del peritoneo: su línea va sobre el hígado, también del lado de la grasa (decisión
-      // 379). Sin esto la línea sólo se dibujaba donde no hay grasa entre la pared y el hígado.
-      const liverMm = preperitoneal && !SINUS_TISSUE[interior] ? regional.s0028SourceValue(m, 'liver').d : Infinity;
-      return renalFace({ ...NONE, tissue: SINUS_TISSUE[interior] ?? fat, boundaryDistance: 0, ...peritonealFace(liverMm) }, solids!);
-    }
     // Diafragma de esta persona (decisión 348): la máscara de cada órgano ya ganó antes; no corta el hígado.
-    const dome = s0028Diaphragm(regional, m, -depth);
-    if (dome !== null) return renalFace(scene.classifyDiaphragm(dome, regional.s0028InsideWall(m) ?? Infinity), solids!);
-    // Dentro de la cavidad se estima el tejido a partir de su vecindad con la pared y el corazón (364, 366 y 380).
+    const dome = owner ? null : s0028Diaphragm(regional, m, -depth);
+    if (dome !== null) return renalFace(scene.classifyDiaphragm(dome, regional.s0028InsideWall(m) ?? Infinity), solids!, interior);
+    // Lo que ninguna máscara reclama es grasa, la rotule o no el TAC (vóxel a vóxel salía a parches): cuál, lo dice su sitio (563).
+    // Dentro de la cavidad es ecogénica (351 y 364): perirrenal, la más brillante, en torno al riñón, y mesentérica o pararrenal más
+    // allá. Pegada por dentro a la pared (preperitoneal) o al corazón (epicárdica, 380) es hipoecoica como el panículo. Donde la carta
+    // no mide la pared, cuenta la profundidad bajo la piel. De una a otra se pasa poco a poco, grano a grano: no hay línea entre ellas.
     const inside = regional.s0028InsideWall(m);
-    if (
-      !SINUS_TISSUE[interior] &&
-      solids!.kidneyMm > S0028_LIVER_GAP_KIDNEY_MM &&
-      (inside !== null || -depth > S0028_SUBCUTANEOUS_REACH_MM)
-    ) {
-      // La franja estimada sigue el tejido de la grasa preperitoneal y su contacto con el hígado.
-      const preperitoneal = inside !== null && inside < S0028_PREPERITONEAL_MM;
-      const liverMm = preperitoneal ? regional.s0028SourceValue(m, 'liver').d : Infinity;
-      return renalFace(
-        {
-          ...NONE,
-          tissue: preperitoneal || nearHeart(scene, m) ? Tissue.Fat : Tissue.MesentericFat,
-          boundaryDistance: 0,
-          approximation: 'grasa-estimada',
-          ...peritonealFace(liverMm),
-        },
-        solids!,
-      );
-    }
-    // En la pared, donde la carta no conoce la celda, lo no rotulado se dibuja como su grasa (decisión 371): con el gris de «sin
-    // rotular» la pared lateral salía a parches. Junto al riñón sigue siendo U.
-    if (!SINUS_TISSUE[interior] && solids!.kidneyMm > S0028_LIVER_GAP_KIDNEY_MM)
-      return renalFace({ ...NONE, tissue: Tissue.Fat, boundaryDistance: 0, wall: 'U', approximation: 'grasa-estimada' }, solids!);
-    return renalFace({ ...NONE, tissue: SINUS_TISSUE[interior] ?? Tissue.UnsegmentedSoftTissue, boundaryDistance: 0, wall: 'U' }, solids!);
+    const sinus = SINUS_TISSUE[interior];
+    const visceral = inside !== null || -depth > S0028_SUBCUTANEOUS_REACH_MM;
+    const preperitoneal = inside !== null && inside < S0028_PREPERITONEAL_MM;
+    // La grasa preperitoneal queda por fuera del peritoneo: su línea va sobre el hígado, también del lado de la grasa (decisión
+    // 379). Sin esto la línea sólo se dibujaba donde no hay grasa entre la pared y el hígado.
+    const liverMm = preperitoneal && sinus === undefined ? regional.s0028SourceValue(m, 'liver').d : Infinity;
+    const beyond =
+      inside === null
+        ? (-depth - S0028_SUBCUTANEOUS_REACH_MM) / S0028_SUBCUTANEOUS_FADE_MM + 0.5
+        : (inside - s0028PreperitonealStart(m[1])) / S0028_PREPERITONEAL_FADE_MM;
+    const fat =
+      visceral && solids!.kidneyMm < S0028_PERIRENAL_MM
+        ? Tissue.PerirenalFat
+        : beyond < (liverMm < S0028_LIVER_FAT_MM ? 0.5 : s0028FatGrain(m)) || nearHeart(scene, m)
+          ? Tissue.Fat
+          : Tissue.MesentericFat;
+    return renalFace(
+      {
+        ...NONE,
+        tissue: sinus ?? fat,
+        boundaryDistance: 0,
+        ...(owner || sinus !== undefined ? {} : { approximation: 'grasa-estimada' as const }),
+        ...(owner || (visceral && sinus === undefined) ? {} : { wall: 'U' as const }),
+        ...peritonealFace(liverMm),
+      },
+      solids!,
+      interior,
+    );
   }
 }
 const heartClass = (h: HeartPoint): Classification => ({
@@ -289,13 +285,15 @@ function peritonealFace(liverMm: number) {
   return liverMm < S0028_LIVER_SEAM_MM ? { interface: Interface.Peritoneum, interfaceDistance: Math.max(liverMm, 0) } : {};
 }
 
-function renalFace(c: Classification, solids: S0028Ownership): Classification {
+/** La cápsula rodea al riñón; en el seno y en la corteza que lo mira no hay cara: allí se veía como trozos blancos sueltos (564). */
+function renalFace(c: Classification, solids: S0028Ownership, interior: number): Classification {
   const d = Math.abs(solids.kidneyMm);
-  return d < S0028_RENAL_FACE_MM && d < c.interfaceDistance ? { ...c, interface: Interface.RenalCapsule, interfaceDistance: d } : c;
+  return interior < 3 && d < S0028_RENAL_FACE_MM && d < c.interfaceDistance
+    ? { ...c, interface: Interface.RenalCapsule, interfaceDistance: d }
+    : c;
 }
 
-/** Corteza y médula sólo dentro de la máscara renal; seno graso y colector sólo en el hueco del hilio, fuera de ella. */
-const RENAL_TISSUE: Readonly<Record<number, Tissue>> = { 1: Tissue.RenalCortex, 2: Tissue.RenalMedulla };
+/** Seno graso y colector sólo en el hueco del hilio, fuera de la máscara renal. */
 const SINUS_TISSUE: Readonly<Record<number, Tissue>> = { 3: Tissue.RenalSinus, 4: Tissue.RenalPelvis, 5: Tissue.RenalSinus };
 
 /** s0028 P3: sin arquitectura ni grasa perirrenal analíticas (Morison sin grasa inventada). */

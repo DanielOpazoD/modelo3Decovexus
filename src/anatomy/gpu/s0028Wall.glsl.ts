@@ -52,6 +52,8 @@ vec2 s28Slope(vec4 v,vec2 f){float a=v.x+f.x*(v.y-v.x),b=v.z+f.x*(v.w-v.z);retur
 // El nombre va antes de «p» en orden alfabético: la extensión de la ABI GLSL numera los símbolos nuevos por orden y uno posterior
 // movería los nombres de una extensión privada (personShaders.test.ts).
 bool estimatedCell;
+// Alguna esquina con el código 2040 (nodo añadido en 559): su pared se dibuja, pero el peso respiratorio sigue la rampa, como en U.
+bool addedCell;
 // xyz=fronteras, w=código nearest; U: w=-1 y fronteras NaN, sin fabricar una superficie.
 vec4 s28WallSurface(vec2 rc,out vec4 outer,out vec4 inner,out vec4 iface,out vec2 f){
   float nan=uintBitsToFloat(0x7fc00000u);
@@ -65,6 +67,7 @@ vec4 s28WallSurface(vec2 rc,out vec4 outer,out vec4 inner,out vec4 iface,out vec
   vec4 codes=vec4(e0.g,e1.g,e2.g,e3.g);
   // Código E, E, E (bits 3–8 a uno) en alguna esquina: la celda es una estimación (par de estimated en la CPU).
   estimatedCell=any(equal(mod(floor(codes/8.0),64.0),vec4(63.0)));
+  addedCell=any(greaterThan(codes,vec4(512.0)));
   if(!s28WallKnown(codes))return vec4(nan,nan,nan,-1.0);
   vec4 a=texelFetch(uAbdominalAtlas,at,0),b=texelFetch(uAbdominalAtlas,at+ivec3(1,0,0),0);
   vec4 c=texelFetch(uAbdominalAtlas,at+ivec3(0,1,0),0),d=texelFetch(uAbdominalAtlas,at+ivec3(1,1,0),0);
@@ -133,7 +136,7 @@ float s28RespWall(vec3 m){
   if(a>=1.0)return smoothstep(${flankDepth},-depth);
   vec4 b=s28WallSurface(rc,o,i,e,f);
   float w;
-  if(s28Valid(g,s,depth,b))w=smoothstep(0.0,25.0,-depth-b.z);
+  if(s28Valid(g,s,depth,b)&&!addedCell)w=smoothstep(0.0,25.0,-depth-b.z);
   else{vec2 r=s28Ramp(rc.y);w=smoothstep(r.x,r.y,-depth);}
   return a>0.0?mix(w,smoothstep(${flankDepth},-depth),a):w;
 }
@@ -271,7 +274,7 @@ vec3 respWeightGradient(vec3 m){
  vec4 b=s28WallSurface(rc,o,i,e,f);
  // Celda D/E: la cara interna regional (gradiente analítico); U: la rampa por profundidad de su fila y −∇τ.
  vec2 ramp=vec2(0.0,25.0);float inside=-depth-b.z;vec3 gi;
- if(s28Valid(g,s,depth,b))gi=s28Grad(e,f,g,xy);
+ if(s28Valid(g,s,depth,b)&&!addedCell)gi=s28Grad(e,f,g,xy);
  else{ramp=s28Ramp(rc.y);inside=-depth;gi=-g;}
  vec3 delta=s28SpineOffset(m);float r=length(delta);
  float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,r);

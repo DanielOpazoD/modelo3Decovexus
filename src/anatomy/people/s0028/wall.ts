@@ -271,6 +271,8 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
   }
 
   const known = (code: number) => Math.floor(code / 8) % 4 !== 0 && Math.floor(code / 32) % 4 !== 0 && Math.floor(code / 128) % 4 !== 0;
+  /** Cuarta procedencia E (código 2040): nodo añadido en 559. Se dibuja, pero no decide cuánto se mueve un órgano al respirar. */
+  const sourced = (code: number) => known(code) && code < 512;
 
   /**
    * null significa que no existe una cara interna demostrada; no es profundidad cero. Gemela exacta de
@@ -341,12 +343,8 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
       return -depth - (a + fy * (b - a));
     }
     const base = (Math.floor(ry / 90) * 8 + Math.floor(cx / 64)) * TILE_WORDS + ((91 + (ry % 90)) * 65 + (cx % 64)) * 2;
-    if (
-      !known(HALF[tiles[base + 1]]) ||
-      !known(HALF[tiles[base + 3]]) ||
-      !known(HALF[tiles[base + 131]]) ||
-      !known(HALF[tiles[base + 133]])
-    ) {
+    const ok = u ? sourced : known;
+    if (!ok(HALF[tiles[base + 1]]) || !ok(HALF[tiles[base + 3]]) || !ok(HALF[tiles[base + 131]]) || !ok(HALF[tiles[base + 133]])) {
       if (u) {
         u[0] = depth;
         u[1] = row;
@@ -376,18 +374,17 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
   }
   const torsoDepthOf = (p: Vec3) => s0028DepthXyz(p[0], p[1], p[2])!;
 
-  /** p10/p90 (mm) de la cara interna conocida en la fila `row`, interpolados entre lo/hi como la lectura filtrada GPU. */
-  function rampAt(row: number): [number, number] {
+  /** p10 (k = 0) o p90 (k = 1) en mm de la cara interna conocida, en la fila de `U_QUERY`; interpola como la lectura filtrada GPU. */
+  function rampAt(k: 0 | 1): number {
     const r = buffers!.ramps,
-      lo = Math.floor(row),
-      hi = Math.min(180, lo + 1),
-      t = row - lo;
-    return [HALF[r[2 * lo]] * (1 - t) + HALF[r[2 * hi]] * t, HALF[r[2 * lo + 1]] * (1 - t) + HALF[r[2 * hi + 1]] * t];
+      lo = Math.floor(U_QUERY[1]),
+      t = U_QUERY[1] - lo;
+    return HALF[r[2 * lo + k]] * (1 - t) + HALF[r[2 * Math.min(180, lo + 1) + k]] * t;
   }
 
   /**
    * Peso de pared del enlace respiratorio, sin el factor de columna (gemelo de `s28RespWall`). Celda D/E: smoothstep(0, 25,
-   * profundidad bajo su cara interna), como siempre. Celda U, o fuera de la carta: rampa por profundidad smoothstep(p10,
+   * profundidad bajo su cara interna), como siempre. Celda U o añadida (559), o fuera de la carta: rampa por profundidad smoothstep(p10,
    * p90, −τ) con la cara interna conocida de su fila (bloque derivado E). Sin objetos: el 3D lo pide una vez por vértice.
    * @twin s0028-pared
    */
@@ -398,17 +395,7 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
     if (blend === 1) return flank;
     const inside = insideCore(p[0], p[1], p[2], U_QUERY, false);
     if (inside !== null) return mix(smoothstep(0, 25, inside), flank, blend);
-    const r = buffers.ramps,
-      row = U_QUERY[1],
-      lo = Math.floor(row),
-      hi = Math.min(180, lo + 1),
-      t = row - lo;
-    const legacy = smoothstep(
-      HALF[r[2 * lo]] * (1 - t) + HALF[r[2 * hi]] * t,
-      HALF[r[2 * lo + 1]] * (1 - t) + HALF[r[2 * hi + 1]] * t,
-      -U_QUERY[0],
-    );
-    return mix(legacy, flank, blend);
+    return mix(smoothstep(rampAt(0), rampAt(1), -U_QUERY[0]), flank, blend);
   }
 
   function s0028FlankRespiratoryGradient(p: Vec3) {
@@ -427,8 +414,7 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
   function s0028RespiratoryRamp(p: Vec3): { x: number; d0: number; d1: number } | null {
     if (!buffers) return null;
     if (insideCore(p[0], p[1], p[2], U_QUERY, false) !== null) return null;
-    const [d0, d1] = rampAt(U_QUERY[1]);
-    return { x: -U_QUERY[0], d0, d1 };
+    return { x: -U_QUERY[0], d0: rampAt(0), d1: rampAt(1) };
   }
 
   if (assets.buffers.capacity && assets.buffers.skin) setS0028Wall(assets.buffers.capacity, assets.buffers.skin);
