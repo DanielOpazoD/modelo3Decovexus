@@ -53,7 +53,7 @@ it('el abanico hepatorrenal encuentra columnas de corteza entre núcleos de méd
 });
 
 /** Compartimentos que s0028 no identifica (decisión 321): los de la arquitectura analítica de la otra persona. */
-const NEVER = [Tissue.RenalCapsule, Tissue.QuadratusLumborum, Tissue.RetroperitonealFat];
+const NEVER = [Tissue.RenalCapsule, Tissue.RetroperitonealFat];
 const FATS = [Tissue.Fat, Tissue.MesentericFat, Tissue.PerirenalFat];
 /**
  * Cómo se ve la grasa del TAC (decisión 351), con un oráculo propio: la de dentro de la cavidad es ecogénica (perirrenal en las

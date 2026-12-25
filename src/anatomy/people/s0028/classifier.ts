@@ -216,7 +216,7 @@ export function classifyInside(
   {
     const muscle = regional.s0028SourceValue(m, 'posteriorMuscle');
     if (muscle.d < 0 && muscle.label > 0)
-      return { ...NONE, tissue: muscle.label <= 2 ? Tissue.Psoas : Tissue.Muscle, boundaryDistance: -muscle.d };
+      return { ...NONE, tissue: muscle.label <= 2 ? Tissue.Psoas : Tissue.QuadratusLumborum, boundaryDistance: -muscle.d };
     // Grasa compatible D por vóxel (HU, sin máscara): composición, no compartimento. El TAC dice que es grasa; cómo se ve depende
     // de dónde está (decisión 351): la de dentro de la cavidad (perirrenal, retroperitoneal, mesentérica) es ecogénica; con el
     // material hipoecoico del panículo el riñón parecía rodeado de líquido. Dentro de la pared conocida ya decidió `classifyWall`.

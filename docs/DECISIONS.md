@@ -13701,3 +13701,21 @@ casi nulas o de otro signo, y la calidad las toma por el filtro o por plegado.
 Quieto, los avisos de escala y filtro no cambian, y una toma rechazada da su motivo completo.
 **Consecuencias.** Completa la 544. La medida y su calidad son las mismas: solo cambia el aviso en vivo.
 **Verificación.** `spectralConsole.test` y los ocho casos por la cadena PW real, en las dos ventanas portales, las dos suprahepáticas y la renal.
+
+## 553. La puerta que solo roza la porta no mide su pulsatilidad
+
+**Contexto.** Con la puerta a 6–7 mm del centro de la porta subcostal, el sano daba 26–47 % (motor, 12,5 %) y la cirrosis hasta 82 % (35 %), aceptados: la
+pared late sobre el borde de la puerta y mueve la envolvente. La regla de la 294 solo miraba si la sangre caía a la mitad de su propio máximo.
+**Decisión.** La toma se rechaza si la sangre portal ocupa menos de un cuarto de la puerta durante una ventana espectral. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Con la puerta de 4 mm, el sano aceptado queda en 26 % o menos y la cirrosis en 39 % o menos. Centrada, ninguna toma se rechaza por esto con puertas de 2 a 20 mm.
+Una puerta de 20 mm descentrada aún puede leer de más: coge otro vaso. Descartado promediar latidos: no corregía el borde y borraba la onda en FA.
+**Verificación.** `hepaticGateVisibility.test` y los ocho casos por la cadena PW real, en las dos ventanas portales.
+
+## 554. Al mover la sonda, la imagen no se apaga ni inventa sombras (s0028)
+
+**Contexto.** Al deslizar la intercostal hacia el costado, la imagen se apagaba de golpe: sin ningún nodo con pared medida, el operador dejaba de apretar y el
+apoyo caía de 1,00 a 0,41 en 0,5 mm. Al girar la cava 3–9°, el pulmón de detrás la copiaba en una caja negra. El músculo de la espalda salía como una sombra.
+**Decisión.** El operador aprieta igual con pared medida o sin ella (corrige la r2b-U). El pulmón que el haz encuentra de frente (coseno mayor de 0,8) no hace
+espejo (completa la 362). El músculo de la espalda usa el material del cuadrado lumbar, estriado, como en la otra persona (328, 390).
+**Consecuencias.** Mayor salto de apoyo de la intercostal en 40 mm, de 0,59 a menos de 0,01 por paso. Queda una franja clara de borde recto junto a la cava girada.
+**Verificación.** `s0028UContact`, `s0028WallRuntime`, `s0028WallGpu` y láminas de antes y después. Falta la equivalencia CPU/GPU en el navegador.

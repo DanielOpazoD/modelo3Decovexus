@@ -556,3 +556,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [550](DECISIONS.md#L13673) | El filtro de Color sigue al tejido que respira | vigente |
 | [551](DECISIONS.md#L13684) | La escala PW acompaña a la vena y la porta derecha no corre más que el tronco | vigente |
 | [552](DECISIONS.md#L13695) | Con el paciente respirando, la línea del PW dice una sola cosa | vigente |
+| [553](DECISIONS.md#L13705) | La puerta que solo roza la porta no mide su pulsatilidad | vigente |
+| [554](DECISIONS.md#L13714) | Al mover la sonda, la imagen no se apaga ni inventa sombras (s0028) | vigente |

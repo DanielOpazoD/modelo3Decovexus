@@ -191,7 +191,7 @@ vec4 muscleStriation(vec3 m){
  * decisión 545): tras la pared del VI el eco real es negro.
  */
 const S0028_PLEURA_GLSL = /* glsl */ `
-      if (c.tissue == T_LUNG && mirrorSeg < 0.0 && c.n.z > -0.5 && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0) { gasSeg = float(s); gasKind = 2.0; } continue; }
+      if (c.tissue == T_LUNG && mirrorSeg < 0.0 && (c.n.z > -0.5 || dot(c.n, dir) < -0.8) && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0) { gasSeg = float(s); gasKind = 2.0; } continue; }
       `;
 
 /**
