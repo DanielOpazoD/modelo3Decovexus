@@ -2,11 +2,10 @@ import { beforeAll, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
 import { TUBE_GAP_REACH_MM } from '../anatomy/gpu/tubeGrid';
 import { Interface } from '../anatomy/interfaces';
-import { S0028_BUNDLE } from '../anatomy/people/s0028/descriptor';
 import { TUBE_NOISE_MAX, tubeQuery } from '../anatomy/primitives';
 import { wallThicknessMm } from '../anatomy/scene';
 import { Tissue } from '../anatomy/tissues';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import type { Vec3 } from '../core/vec3';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine } from '../probe/probe';
@@ -34,7 +33,7 @@ it('la pasada B no hereda el tejido central con un vaso en un plano lateral: la 
   /** Planos laterales de otro tejido vistos desde una luz lejos de su pared, donde la regla no pregunta por los tubos. */
   const fromLumen: string[] = [];
   const perWindow: Record<string, number> = {};
-  for (const sp of startPointsFor(scene.torso, S0028_BUNDLE)) {
+  for (const sp of S0028_POINTS) {
     const k = probeContact({ phi: sp.phi, z: sp.z, lift: 0, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 }, tr, scene.torso);
     const e = k.frame.elevation;
     const saved = anatomy.probeCompression;

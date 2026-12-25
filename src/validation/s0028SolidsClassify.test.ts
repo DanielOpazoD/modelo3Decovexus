@@ -14,7 +14,7 @@ import { S0028_RENAL_INTERIOR as R } from '../anatomy/s0028RenalInteriorData';
 import { S0028_RENAL_INTERIOR_RUNS as RUNS } from '../anatomy/s0028RenalInteriorRuns';
 import { STRUCTURE_LABELS, structureIdentity } from '../anatomy/structureIdentity';
 import { Tissue } from '../anatomy/tissues';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
@@ -580,7 +580,7 @@ it('Worker real del corte: el riñón lleva su rótulo (corteza o médula, o «i
   expect(s0028CompatibleFat(fatPoint)).toBe(false);
   expect(posted).toContainEqual(expect.objectContaining({ type: 'ready', epoch: 1, assetKey: scene.person.assetKey }));
   setS0028Solids(capacity);
-  const pose = startPointsFor(scene.torso, B).find((p) => p.id === 'renal')!;
+  const pose = S0028_POINTS.find((p) => p.id === 'renal')!;
   const frame = probeFrame({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, scene.torso, CONVEX_C35);
   const req: CutMapRequest = {
     type: 'map',

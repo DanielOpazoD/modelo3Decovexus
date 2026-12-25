@@ -1,6 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { clampPose, CONVEX_C35, pointOnLine, probeFrame } from '../probe/probe';
 import { slideProbe, translateProbe } from '../probe/translation';
@@ -14,7 +14,7 @@ beforeAll(() => {
 it('translates rays rigidly over sampled skin without aiming or changing their directions', () => {
   const { torso } = person.scene;
   expect(torso.profile).toBeDefined();
-  for (const sp of startPointsFor(torso, { person: 's0028' })) {
+  for (const sp of S0028_POINTS) {
     const original = { ...sp, lift: 0, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
     const old = probeFrame(original, torso, CONVEX_C35);
     const moved = translateProbe(original, original.phi + 0.02, original.z + 3, torso, CONVEX_C35);
@@ -48,7 +48,7 @@ it('reaches the full large slide beyond the former angle stop without rotating t
 
 it('al arrastrar la imagen el tejido va con el cursor, en el plano y a través de él, desde cualquier ventana', () => {
   const { torso } = person.scene;
-  for (const sp of startPointsFor(torso, { person: 's0028' })) {
+  for (const sp of S0028_POINTS) {
     const start = { phi: sp.phi, z: sp.z, lift: 0, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
     const from = probeFrame(start, torso, CONVEX_C35);
     for (const [along, across] of [

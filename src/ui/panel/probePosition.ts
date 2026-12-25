@@ -32,8 +32,7 @@ export function buildProbePositionCopy(ctx: PanelContext, parent: HTMLElement): 
         version: __APP_VERSION__,
         commit: __GIT_COMMIT__,
         buildTime: __BUILD_TIME__,
-        // s0028 y `?abdomen=atlas` traen los dos atlas abdominal, pero son cuerpos distintos (decisión 340).
-        anatomy: person === 's0028' ? 's0028' : s.scene.hasAbdominalAtlas ? 'atlas' : s.scene.torso.profile ? 'reference' : 'legacy',
+        anatomy: person,
         revision,
         transducer: s.profile.id,
       },

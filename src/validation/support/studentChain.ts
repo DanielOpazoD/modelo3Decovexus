@@ -2,7 +2,7 @@ import { AnatomyQuery } from '../../anatomy/query';
 import { bestGateOnVessel, type GatePlacement } from '../../app/gatePlacement';
 import { acousticWindowWeight } from '../../app/gateTransmission';
 import { pwGate } from '../../app/pwGate';
-import { startPointsFor, type StartPoint } from '../../app/startPoints';
+import type { StartPoint } from '../../app/startPoints';
 import { captureProtocolVessel, type CaptureResult } from '../../doppler/capture';
 import { PwDopplerChain } from '../../doppler/pwChain';
 import type { GateVesselSample, ProtocolVessel } from '../../doppler/vesselIdentity';
@@ -14,6 +14,7 @@ import { DEFAULT_BMODE } from '../../ultrasound/renderer';
 import { CONVEX_C35_PROFILE } from '../../ultrasound/transducerProfile';
 import { classifyPortal } from '../../vexus/classification';
 import { AnatomyScene } from './legacyPerson/scene';
+import { startPointsFor } from './legacyPerson/startPoints';
 
 /**
  * Cadena del alumno por la RUTA DE LA APLICACIÓN (decisión 94): la geometría de la puerta sale de `pwGate` (la misma
@@ -47,7 +48,7 @@ export function openSession(base: PatientState, respiratoryPattern: RespiratoryP
 
 /** La sonda en un punto de partida con su compresión (decisión 63), como `goToStartPoint`. */
 export function probeAt(session: ChainSession, window: StartPoint['id']): ProbeContact {
-  const sp = startPointsFor(session.scene.torso, session.scene.identity).find((s) => s.id === window)!;
+  const sp = startPointsFor(session.scene.identity).find((s) => s.id === window)!;
   const pose = { phi: sp.phi, z: sp.z, lift: 0, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
   const contact = probeContact(pose, TR, session.scene.torso);
   session.anatomy.setProbeCompression(contact);

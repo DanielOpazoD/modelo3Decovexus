@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Tissue } from '../anatomy/tissues';
 import { envelopeTexture, type EnvelopeTexture } from '../app/fidelity/envelope';
 import { patchSnr, SPECKLE_PATCH } from '../app/speckle';
-import { START_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { CONVEX_C35, probeFrame } from '../probe/probe';
 import { CONVEX_BEAM, lateralFwhmMm } from '../ultrasound/beamModel';
@@ -19,6 +18,7 @@ import {
   type TwinTexture,
 } from './support/compoundTwin';
 import { AnatomyScene } from './support/legacyPerson/scene';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Gemelo B → C → D en cuatro profundidades y ocho realizaciones pareadas. El relieve

@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { chromium, type Browser } from '@playwright/test';
-import { START_POINTS, type StartPoint } from '../../src/app/startPoints';
+import { S0028_POINTS, type StartPoint } from '../../src/app/startPoints';
 import { WINDOW_GROUPS } from '../../src/app/windowGroups';
 import { isCaseId } from '../../src/cases';
 import { acquisitionSnapshot, validateAcquisition } from './acquisitionSnapshot';
@@ -37,7 +37,7 @@ baseUrl.searchParams.set('apnea', '');
 baseUrl.searchParams.set('abdomen', anatomy!);
 const menu = WINDOW_GROUPS.flatMap(({ windows }) => windows.map<StartPoint['id']>(([id]) => id));
 const views = (args.get('views')?.split(',') ?? menu) as StartPoint['id'][];
-if (!views.length || new Set(views).size !== views.length || views.some((v) => !START_POINTS.some((p) => p.id === v)))
+if (!views.length || new Set(views).size !== views.length || views.some((v) => !S0028_POINTS.some((p) => p.id === v)))
   throw new Error('Unknown/repeated window');
 const cases = args.get('cases')?.split(',') ?? ['normal-adult', 'severe-congestion'];
 if (!cases.length || new Set(cases).size !== cases.length || cases.some((id) => !isCaseId(id))) throw new Error('Unknown/repeated patient');

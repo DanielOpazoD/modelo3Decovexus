@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AnatomyQuery } from '../anatomy/query';
-import { AcousticWindowUnavailableError, VenousSpectralAcquisition } from '../app/venousSpectral';
+import { AcousticWindowUnavailableError, VenousSpectralAcquisition } from './support/legacyPerson/venousSpectral';
 import { NORMAL_ADULT } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
 import { DEFAULT_BMODE } from '../ultrasound/renderer';

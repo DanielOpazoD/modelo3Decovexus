@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { AnatomyQuery } from '../anatomy/query';
 import { bestGateOnVessel } from '../app/gatePlacement';
-import { VenousSpectralAcquisition } from '../app/venousSpectral';
+import { VenousSpectralAcquisition } from './support/legacyPerson/venousSpectral';
 import { CASES, NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { captureProtocolVessel } from '../doppler/capture';
 import { PhysiologyEngine } from '../physiology/engine';

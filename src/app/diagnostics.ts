@@ -16,7 +16,7 @@ export interface DiagnosticsInput {
   gpu: { vendor: string; renderer: string } | null;
   viewport: { width: number; height: number; devicePixelRatio: number };
   caseId: string;
-  /** Persona instalada: s0028 y `?abdomen=atlas` son cuerpos distintos aunque los dos tengan atlas (decisión 340). */
+  /** Persona instalada, con su marco y su revisión. */
   anatomy: AnatomyIdentity;
   simTimeS: number;
   fps: number;

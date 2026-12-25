@@ -1,5 +1,5 @@
 import { beforeAll, expect, it } from 'vitest';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import type { Torso } from '../anatomy/primitives';
 import { CONVEX_C35, pointOnLine, probeFrame } from '../probe/probe';
 import { beamToPixel, sectorLayout } from '../ultrasound/sectorGeometry';
@@ -11,7 +11,7 @@ beforeAll(() => {
 }, 60_000);
 
 it('uses cranial longitudinal and right-patient transverse markers; preserves mirrored-plane geometry', () => {
-  const points = startPointsFor(torso, { person: 's0028' });
+  const points = S0028_POINTS;
   expect(points).toHaveLength(13);
   for (const p of points) {
     const fr = probeFrame({ ...p, lift: 0, rock: p.rock ?? 0, tilt: p.tilt ?? 0 }, torso, CONVEX_C35);

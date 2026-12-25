@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { AnatomyQuery } from '../anatomy/query';
 import { bestGateOnVessel } from '../app/gatePlacement';
-import { START_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { SampleVolumeIQ, type GateGeometry } from '../doppler/sampleVolume';
@@ -13,6 +12,7 @@ import type { VesselId } from '../physiology/vessels';
 import { CONVEX_C35, lineDirection, pointOnLine, probeFrame } from '../probe/probe';
 import { apertureAngleSigmaRad, lateralSigmaMm } from '../ultrasound/beamModel';
 import { AnatomyScene } from './support/legacyPerson/scene';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * El volumen de muestra con historia (dispersores persistentes que entran y salen de la caja) debe

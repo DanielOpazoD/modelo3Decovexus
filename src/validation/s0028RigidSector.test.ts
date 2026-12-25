@@ -2,13 +2,12 @@
 import { beforeAll, expect, it } from 'vitest';
 import { compressionSample, rigidNode, tableAt, uncompress } from '../anatomy/compression';
 import { AnatomyQuery } from '../anatomy/query';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
-import { S0028_BUNDLE as B } from './support/legacyPerson/anatomyBundle';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { s0028SourceValue } from './support/legacyPerson/s0028Source';
 import type { AnatomyScene } from './support/legacyPerson/scene';
@@ -50,7 +49,7 @@ it('compresión rígida s0028: vértebras y sacro quietos en todo el sector de l
   const tr = CONVEX_C35,
     query = new AnatomyQuery(scene);
   const counts: Record<string, number> = {};
-  for (const pose of startPointsFor(scene.torso, B)) {
+  for (const pose of S0028_POINTS) {
     const k = probeContact({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, tr, scene.torso),
       f = k.frame;
     query.setProbeCompression(k);

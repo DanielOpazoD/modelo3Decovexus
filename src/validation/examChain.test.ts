@@ -9,7 +9,6 @@ import {
   SEVERE_CONGESTION,
   TRICUSPID_REGURGITATION,
 } from '../cases';
-import { type START_POINTS } from '../app/startPoints';
 import { prfFromNyquistCms } from '../core/units';
 import type { CaptureResult } from '../doppler/capture';
 import type { PatientState, RespiratoryPattern } from '../physiology/patientState';
@@ -19,6 +18,7 @@ import { CONVEX_C35 } from '../probe/probe';
 import { classifyPortal, classifyVexusC } from '../vexus/classification';
 import { measurePhysiologyTruth } from '../vexus/measurements';
 import { acquire, openSession, placeGate, probeAt } from './support/studentChain';
+import { type START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Cadena completa del ALUMNO (Fase 0): fisiología → puerta PW colocada sobre el vaso

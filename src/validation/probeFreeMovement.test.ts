@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { probeContact } from '../probe/contact';
 import { clampPose, CONVEX_C35, pointOnLine, probeFrame, type ProbePose } from '../probe/probe';
@@ -32,7 +32,7 @@ describe('torso muestreado de s0028', () => {
 
   it('reaches every requested step around the torso and through thoracic/abdominal heights from every window', () => {
     expect(torso.profile).toBeDefined();
-    for (const start of startPointsFor(torso, { person: 's0028' }))
+    for (const start of S0028_POINTS)
       for (const direction of [-1, 1]) {
         let pose: ProbePose = { ...start, lift: 0, rock: start.rock ?? 0, tilt: start.tilt ?? 0 };
         const original = probeFrame(pose, torso, CONVEX_C35);
@@ -57,7 +57,7 @@ describe('torso muestreado de s0028', () => {
   });
 
   it('preserves full angular turns in both directions rather than pinning rock and tilt at 40 degrees', () => {
-    for (const start of startPointsFor(torso, { person: 's0028' }))
+    for (const start of S0028_POINTS)
       for (const key of ['yaw', 'rock', 'tilt'] as const)
         for (const angle of [-3 * Math.PI, -2.7, -1.6, -1.2, 1.2, 1.6, 2.7, 3 * Math.PI]) {
           const pose = { ...start, lift: 0, rock: start.rock ?? 0, tilt: start.tilt ?? 0, [key]: angle };

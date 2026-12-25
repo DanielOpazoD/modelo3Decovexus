@@ -8,7 +8,7 @@ import { torsoDepth, torsoDepthGradient, torsoSkinPoint, tubeQuery } from '../an
 import { respiratoryWeightGradient } from '../anatomy/respiratoryNormals';
 import { sourceDistance } from '../anatomy/sourceVolume';
 import { DIAPHRAGM_THICKNESS_MM, Tissue } from '../anatomy/tissues';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { cross, dot, normalize, smoothstep, sub, type Vec3 } from '../core/vec3';
 import { firstRegionalWallCrossing, probeContact } from '../probe/contact';
@@ -35,7 +35,7 @@ beforeAll(() => {
 }, 60_000);
 
 it('el apoyo de las diez poses sin editar usa el cero EDT común', () => {
-  for (const pose of startPointsFor(scene.torso, B)) {
+  for (const pose of S0028_POINTS) {
     const p = torsoSkinPoint(pose.phi, pose.z, scene.torso);
     expect(Math.abs(torsoDepth(p, scene.torso)), pose.id).toBeLessThan(0.00001);
     const frame = probeFrame({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, scene.torso, CONVEX_C35);
@@ -288,7 +288,7 @@ it('la vía directa de inside y la EDT sin reservas son bit a bit las de la cons
 });
 
 it('el marco usa cinco puntos del mismo cero y huella rígida de 13 mm, con normal exterior', () => {
-  for (const p of startPointsFor(scene.torso, B)) {
+  for (const p of S0028_POINTS) {
     const pose = { ...p, rock: p.rock ?? 0, tilt: p.tilt ?? 0, lift: 0 };
     const f = probeFrame(pose, scene.torso, CONVEX_C35);
     const h = 6.5,
@@ -405,7 +405,7 @@ it('el cruce informado coincide con la cara interna regional física de cada nod
 it('encuentra el primer cruce real de la pared al deslizar, apretar y retirar la sonda', () => {
   const tr = CONVEX_C35;
   for (const id of ['epigastric', 'renal'] as const) {
-    const sp = startPointsFor(scene.torso, B).find((p) => p.id === id)!,
+    const sp = S0028_POINTS.find((p) => p.id === id)!,
       pose = { ...sp, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
     for (const lift of [-4, 0, 1.5, 3, 8])
       for (const dz of [-1, 0, 1]) {

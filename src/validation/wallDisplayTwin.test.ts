@@ -4,7 +4,7 @@ import { Interface } from '../anatomy/interfaces';
 import { TISSUES, Tissue } from '../anatomy/tissues';
 import { fidelityStats } from '../app/fidelity';
 import type { Simulator } from '../app/simulator';
-import { START_POINTS, type StartPoint } from '../app/startPoints';
+import type { StartPoint } from '../app/startPoints';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, probeFrame } from '../probe/probe';
 import { greyOfLevel } from '../ultrasound/greyMap';
@@ -16,6 +16,7 @@ import { TWIN_GEOMETRY, type TwinFrame } from './support/compoundTwin';
 import { wallTwin } from './support/wallTwin';
 
 import { RATIO_15_DB, SKIRT_DB, TGC, anatomy, caliber, engine, scene } from './support/wallFixture';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 // Tiny measurement helpers stay in the test harness, outside production coverage.
 const anchorOf = (f: TwinFrame): SpeckleAnchorState => new ElevationAnchor().update(f.face, f.elevation, 0);

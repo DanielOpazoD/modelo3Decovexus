@@ -4,13 +4,11 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { installDefaultCpu } from '../../src/anatomy/people/default/cpu';
 import { installS0028Cpu } from '../../src/anatomy/people/s0028/cpu';
 import { S0028_BUNDLE } from '../../src/anatomy/people/s0028/descriptor';
 import { AnatomyScene } from '../../src/anatomy/scene';
 import { tubeQuery } from '../../src/anatomy/primitives';
-import { kidneyLocal, kidneyOuterSdf } from '../../src/anatomy/organs/kidney';
-import { startPointsFor } from '../../src/app/startPoints';
+import { S0028_POINTS } from '../../src/app/startPoints';
 import { NORMAL_ADULT } from '../../src/cases';
 import { CONVEX_C35, probeFrame } from '../../src/probe/probe';
 import { VESSEL_META } from '../../src/physiology/vessels';
@@ -20,21 +18,17 @@ const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || out === resolve('.') || out.startsWith(resolve('.') + '/'))
   throw new Error('Indicar carpeta de evidencia fuera del repositorio');
 mkdirSync(out, { recursive: true });
-const current = process.argv.includes('--current');
 const raw = (name: string) => new Uint8Array(gunzipSync(readFileSync(`src/anatomy/s0028/${name}.gzip.bin`))).buffer;
 const body = new Float32Array(new Uint8Array(readFileSync('src/anatomy/abdominal-body.bin')).buffer);
-const oldRaw = (name: string) => new Uint8Array(gunzipSync(readFileSync(`src/anatomy/${name}-atlas.gzip.bin`))).buffer;
-const person = current
-  ? installDefaultCpu({ abdominal: new Uint16Array(oldRaw('abdominal')), thoracic: new Uint16Array(oldRaw('thoracic')), body })
-  : installS0028Cpu({
-      abdominal: new Uint16Array(raw('abdominal-direct')),
-      thoracic: new Uint16Array(raw('thoracic-direct')),
-      capacity: raw('annotation-capacity'),
-      skin: raw('skin-polar'),
-      body,
-    });
+const person = installS0028Cpu({
+  abdominal: new Uint16Array(raw('abdominal-direct')),
+  thoracic: new Uint16Array(raw('thoracic-direct')),
+  capacity: raw('annotation-capacity'),
+  skin: raw('skin-polar'),
+  body,
+});
 const scene = new AnatomyScene(NORMAL_ADULT, undefined, person);
-const planes = startPointsFor(scene.torso, scene.identity).map((sp) => ({
+const planes = S0028_POINTS.map((sp) => ({
   id: sp.id,
   label: sp.label,
   pose: { ...sp, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift: 0 },
@@ -49,7 +43,6 @@ const bits = { ivc: 1, aorta: 2, portal: 4, hepaticVein: 8, renalVein: 16, renal
 const hashes: Record<string, string> = {};
 for (const plane of planes) {
   const data = new Uint16Array(plane.width * plane.height);
-  const context = new Uint8Array(data.length);
   for (let j = 0; j < plane.height; j++)
     for (let i = 0; i < plane.width; i++) {
       const u = plane.u0 + i * plane.pitchMm,
@@ -66,12 +59,6 @@ for (const plane of planes) {
         }
       }
       data[j * plane.width + i] = code;
-      if (current) {
-        context[j * plane.width + i] =
-          (scene.liverSdf(p) < 0 ? 1 : 0) |
-          (kidneyOuterSdf(kidneyLocal(p, scene.kidneyRight), scene.kidneyRight) < 0 ? 2 : 0) |
-          (kidneyOuterSdf(kidneyLocal(p, scene.kidneyLeft), scene.kidneyLeft) < 0 ? 4 : 0);
-      }
     }
   // Escribir endianness explícito; el contrato no depende del host del exportador.
   const buffer = Buffer.alloc(data.length * 2);
@@ -79,11 +66,6 @@ for (const plane of planes) {
   const filename = `procedural-${plane.id}.u16`;
   writeFileSync(resolve(out, filename), buffer);
   hashes[filename] = createHash('sha256').update(buffer).digest('hex');
-  if (current) {
-    const contextFile = `context-${plane.id}.u8`;
-    writeFileSync(resolve(out, contextFile), context);
-    hashes[contextFile] = createHash('sha256').update(context).digest('hex');
-  }
   console.log(`${plane.id}: ${data.filter((v) => v !== 0).length} píxeles con luz procedural`);
 }
 const provenance = Object.fromEntries(
@@ -102,13 +84,13 @@ writeFileSync(
       head: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
       frameId: scene.identity.frameId,
       person: scene.identity.person,
-      ctSha256: current ? null : S0028_BUNDLE.ctSha256,
+      ctSha256: S0028_BUNDLE.ctSha256,
       planes,
       bits,
       hashes,
       sourceHashes: provenance,
       comparator: 'scene.vessels/tubeQuery de main, radios de referencia escala 1; plano material sin respiración ni compresión',
-      acquisition: `Poses intactas de startPointsFor(${scene.identity.person}); rectángulo del plano, no sector ni imagen ecográfica`,
+      acquisition: 'Poses intactas de S0028_POINTS; rectángulo del plano, no sector ni imagen ecográfica',
       vessels: scene.vessels,
     },
     null,

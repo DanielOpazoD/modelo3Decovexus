@@ -7,7 +7,7 @@ import { RESPIRATORY_DIRECTION as DIR } from '../anatomy/respiratoryDirection';
 import { respiratoryWeightGradient } from '../anatomy/respiratoryNormals';
 import { structureIdentity } from '../anatomy/structureIdentity';
 import { Tissue } from '../anatomy/tissues';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { add, dot, length, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
@@ -34,9 +34,10 @@ beforeAll(() => {
 // los recuentos de esta prueba se midieron sobre ellos, y una ventana puede moverse sin que cambie la mecánica del contacto.
 // La esplenorrenal (decisión 408), la aorta sagital (411) y el corazón (545) no son de ellos: no tienen plano heredado.
 const poses = () =>
-  startPointsFor(scene.torso, B)
-    .filter((p) => p.id !== 'splenorenal' && p.id !== 'aortaSagittal' && p.id !== 'heart4c')
-    .map((p) => ({ ...p, ...ABDOMINAL_POSES[p.id as keyof typeof ABDOMINAL_POSES] }));
+  S0028_POINTS.filter((p) => p.id !== 'splenorenal' && p.id !== 'aortaSagittal' && p.id !== 'heart4c').map((p) => ({
+    ...p,
+    ...ABDOMINAL_POSES[p.id as keyof typeof ABDOMINAL_POSES],
+  }));
 
 it('contacto: P3 conserva la carta P2 y su U; los 30 contactos s0028 quedan fijados, con la grasa que cede (decisión 360)', () => {
   const values = [];

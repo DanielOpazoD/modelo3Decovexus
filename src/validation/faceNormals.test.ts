@@ -8,7 +8,7 @@ import { AnatomyQuery } from '../anatomy/query';
 import { Tissue } from '../anatomy/tissues';
 import { centralGradient } from '../app/fidelity/grid';
 import type { Simulator } from '../app/simulator';
-import { START_POINTS, type StartPoint } from '../app/startPoints';
+import type { StartPoint } from '../app/startPoints';
 import { faceNormalStats } from '../app/testHooks';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
@@ -19,6 +19,7 @@ import { CONVEX_C35, probeFrame } from '../probe/probe';
 import { FRAG_QUERY } from '../ultrasound/shaders/passes.glsl';
 import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { AnatomyScene, type Classification, type FaceGeometry } from './support/legacyPerson/scene';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Filas de la e2e de normales (`faceNormalStats`) sin GPU. Una GPU simulada clasifica como la CPU y

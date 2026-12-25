@@ -3,7 +3,7 @@ import { fixtureInstalled } from './support/legacyPerson/state';
 import { describe, expect, it } from 'vitest';
 import { TISSUES, Tissue, attenuationDbPerCm } from '../anatomy/tissues';
 import { Simulator } from '../app/simulator';
-import { START_POINTS, type StartPoint } from '../app/startPoints';
+import type { StartPoint } from '../app/startPoints';
 import { STEERED_TIE_LINES, TIE_APERTURE_DB, compareSteeredTransmission, steeredTransmissionTwin } from '../app/steeredParity';
 import { NORMAL_ADULT } from '../cases';
 import { clonePatient } from '../physiology/patientState';
@@ -14,6 +14,7 @@ import { bmodeBeam, bmodeTxApertureMm } from '../ultrasound/transducerProfile';
 import { GAS_DB_PER_CM, lumenExcessPerMm, type SegmentGrid } from '../ultrasound/transmission';
 import { recordingGl } from './support/recordingGl';
 import { GRID_GEOMETRY as G, emptyGrid } from './support/segmentGrid';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Paridad de la mirada dirigida (G8, decisión 58) sin GPU: el detector de empates de redondeo de

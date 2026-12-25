@@ -8,7 +8,7 @@ import { AnatomyQuery } from '../anatomy/query';
 import { TISSUES, Tissue } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { acousticWindowWeight, gateTransmission } from '../app/gateTransmission';
-import { START_POINTS, type StartPoint } from '../app/startPoints';
+import type { StartPoint } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
 import { clonePatient, type RespiratoryPattern } from '../physiology/patientState';
@@ -18,6 +18,7 @@ import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { rayAttenuationDb } from '../ultrasound/transmission';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
 import { fixturePerson } from './support/legacyPerson/state';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Cada punto de partida debe cortar de verdad la estructura que promete su

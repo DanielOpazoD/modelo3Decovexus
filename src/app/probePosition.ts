@@ -5,12 +5,11 @@ import type { EquipmentSettings } from './simulator';
 
 /** Mandos actuales, no una exportación del cuadro de cine ni del historial fisiológico. */
 export interface ProbePositionInput {
-  /** `atlas` es solo `?abdomen=atlas`; `revision`, la de la persona instalada. */
   source: {
     version: string;
     commit: string;
     buildTime: string;
-    anatomy: 's0028' | 'atlas' | 'reference' | 'legacy';
+    anatomy: string;
     revision: string;
     transducer: string;
   };

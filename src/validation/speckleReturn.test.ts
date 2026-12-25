@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine, type ProbePose } from '../probe/probe';
@@ -12,11 +11,12 @@ import {
   type SpeckleAnchorState,
 } from '../ultrasound/speckleField';
 import { AnatomyScene } from './support/legacyPerson/scene';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 // Medio homogéneo estático: mismos puntos materiales, semilla y pose al regresar.
 // No es una PSF independiente, una imagen GPU ni una calibración clínica.
 const torso = new AnatomyScene(NORMAL_ADULT).torso;
-const start = startPointsFor(torso, { person: 'current' }).find((p) => p.id === 'intercostal')!;
+const start = START_POINTS.find((p) => p.id === 'intercostal')!;
 const base: ProbePose = { phi: start.phi, z: start.z, lift: 0, yaw: start.yaw, rock: start.rock ?? 0, tilt: start.tilt ?? 0 };
 const frameAt = (pose: ProbePose) => probeContact(pose, CONVEX_C35, torso).frame;
 const initialFrame = frameAt(base);

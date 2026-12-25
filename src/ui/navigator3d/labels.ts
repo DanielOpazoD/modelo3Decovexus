@@ -10,7 +10,7 @@ import { CM, surfaceAt } from './common';
  */
 export function buildWindowMarks(a: AnatomyScene): THREE.Group {
   const g = new THREE.Group();
-  for (const m of windowMenuPoints(a.torso)) {
+  for (const m of windowMenuPoints()) {
     const p = surfaceAt(a, m.phi, m.z, 1.01);
     const n = new THREE.Vector3(...torsoNormal(torsoSkinPoint(m.phi, m.z, a.torso), a.torso));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.12, 8, 24), new THREE.MeshBasicMaterial({ color: m.color }));

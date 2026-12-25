@@ -3,7 +3,7 @@ import { Interface } from '../anatomy/interfaces';
 import { wallFaceGradient, wallFaceSd } from '../anatomy/organs/wall';
 import { torsoDepth, torsoDepthGradient, torsoSkinPoint } from '../anatomy/primitives';
 import { Tissue } from '../anatomy/tissues';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { contactCoupling, firstCrossing, probeContact } from '../probe/contact';
@@ -60,7 +60,7 @@ it('profundidad B alimenta signo, magnitud, caras profundas y respiración, tamb
 });
 
 it('las diez poses provisionales recorren apoyo, gradiente ±1 mm, entrada cutánea y cara interna', () => {
-  for (const sp of startPointsFor(scene.torso, B)) {
+  for (const sp of S0028_POINTS) {
     const samples = [];
     for (const lift of [-6, 0, 25]) {
       const pose = { phi: sp.phi, z: sp.z, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift };

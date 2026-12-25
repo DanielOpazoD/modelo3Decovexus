@@ -8,14 +8,13 @@ import { S0028_HEPATIC_BRANCHES, S0028_PORTAL_BRANCHES, S0028_TRUNKS } from '../
 import { SCENE_TUBE_CAPACITY } from '../anatomy/tubeCapacity';
 import { tubeQuery } from '../anatomy/primitives';
 import { buildVesselTree, wallThicknessMm } from '../anatomy/vesselTree';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { portalFlowShares } from '../physiology/vessels';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
 import witnesses from './fixtures/s0028-trunk-witnesses.json';
-import { S0028_BUNDLE as B } from './support/legacyPerson/anatomyBundle';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { s0028SourceValue } from './support/legacyPerson/s0028Source';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
@@ -428,7 +427,7 @@ it('tríada portal de s0028: eje largo del colédoco y trayecto arterial más br
   expect(close('hepaticArtery', ['pvTrunk', 'pvRight'])).toBeGreaterThanOrEqual(40);
   expect(close('cbd', ['hepaticArtery'])).toBeGreaterThanOrEqual(40);
   // En la subcostal portal, el tramo longitudinal común conserva el colédoco delante, la arteria en medio y la porta detrás.
-  const sp = startPointsFor(scene.torso, B).find((p) => p.id === 'portalSubcostal')!;
+  const sp = S0028_POINTS.find((p) => p.id === 'portalSubcostal')!;
   const f = probeContact({ ...sp, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso).frame;
   const axes = [f.lateral, f.axial, f.elevation];
   const inPlane = (ids: string[]) =>

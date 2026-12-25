@@ -89,9 +89,9 @@ describe('estado solicitado y relojes efectivos', () => {
     const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
     const scale = (s: EquipmentSettings, mode: 'color' | 'pw') => Math.round(nyquistVelocityCms(read(cache, s)[mode].prfHz, f0));
     const plus = (s: EquipmentSettings, mode: 'color' | 'pw') => apply(s, dopplerScaleCommand(s, profile, mode, scale(s, mode) + 1));
-    const preset = apply(defaultEquipment(), ...windowPreset('subcostal', f0, false, false));
-    // PW con la puerta a 130 mm en una imagen de 18 cm: la petición de 40 cm/s solo alcanza 38.
-    const pw = apply(preset, { type: 'mode', mode: 'pw' }, { type: 'placeGate', theta: 0, r: 130 });
+    const preset = apply(defaultEquipment(), ...windowPreset('subcostal', f0));
+    // PW con la puerta a 145 mm en una imagen de 16,5 cm: la petición de 40 cm/s solo alcanza 38.
+    const pw = apply(preset, { type: 'mode', mode: 'pw' }, { type: 'placeGate', theta: 0, r: 145 });
     const relax = (s: EquipmentSettings) => apply(s, { type: 'bmode', patch: { depthMm: 100 } }, { type: 'placeGate', theta: 0, r: 50 });
     expect(scale(pw, 'pw')).toBe(38);
     expect(plus(pw, 'pw').pw.prfHz).toBe(pw.pw.prfHz);
@@ -109,7 +109,7 @@ describe('estado solicitado y relojes efectivos', () => {
     const cache = new AcquisitionEquipment();
     const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
     const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
-    const preset = apply(defaultEquipment(), ...windowPreset('subcostal', profile.geometry.f0Doppler, false, false));
+    const preset = apply(defaultEquipment(), ...windowPreset('subcostal', profile.geometry.f0Doppler));
     let e = apply(preset, { type: 'mode', mode: 'triplex' });
     const seen: number[] = [scale(e)];
     for (const values of [Array.from({ length: 36 }, (_, i) => 40 - i), Array.from({ length: 36 }, (_, i) => 5 + i)]) {
@@ -135,7 +135,7 @@ describe('estado solicitado y relojes efectivos', () => {
     const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
     const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
     // El riñón de s0028 abre con el Color a ±20, y el ajuste automático puede dejar ahí también el PW.
-    const preset = apply(defaultEquipment(), ...windowPreset('renal', profile.geometry.f0Doppler, false, false, true));
+    const preset = apply(defaultEquipment(), ...windowPreset('renal', profile.geometry.f0Doppler));
     let e = apply(preset, { type: 'mode', mode: 'triplex' });
     e = apply(e, dopplerScaleCommand(e, profile, 'pw', 20));
     expect(scale(e)).toBe(20);
@@ -149,7 +149,7 @@ describe('estado solicitado y relojes efectivos', () => {
     const cache = new AcquisitionEquipment();
     const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
     const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
-    const preset = apply(defaultEquipment(), ...windowPreset('portal', profile.geometry.f0Doppler, false, false));
+    const preset = apply(defaultEquipment(), ...windowPreset('portal', profile.geometry.f0Doppler));
     let e = apply(preset, { type: 'mode', mode: 'triplex' }, { type: 'bmode', patch: { depthMm: 90 } });
     e = apply(e, dopplerScaleCommand(e, profile, 'pw', 70));
     e = apply(e, dopplerScaleCommand(e, profile, 'color', 60));

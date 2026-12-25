@@ -1,7 +1,7 @@
 /** Research: place a single physical sample volume across the paired interlobar vessels. */
 import { writeFileSync } from 'node:fs';
 import { AnatomyQuery } from '../../src/anatomy/query';
-import { VenousSpectralAcquisition } from '../../src/app/venousSpectral';
+import { VenousSpectralAcquisition } from '../../src/validation/support/legacyPerson/venousSpectral';
 import { NORMAL_ADULT } from '../../src/cases';
 import { prfFromNyquistCms } from '../../src/core/units';
 import type { Vec3 } from '../../src/core/vec3';

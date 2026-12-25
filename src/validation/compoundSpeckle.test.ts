@@ -1,7 +1,6 @@
 // @tier slow
 import { beforeAll, describe, expect, it } from 'vitest';
 import { envelopeTexture, type EnvelopeTexture } from '../app/fidelity/envelope';
-import { START_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { CONVEX_C35, probeFrame } from '../probe/probe';
 import { frequencyRatio } from '../ultrasound/beamEcho';
@@ -18,6 +17,7 @@ import {
   type TwinPatch,
 } from './support/compoundTwin';
 import { AnatomyScene } from './support/legacyPerson/scene';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Composición espacial en el gemelo B → C → D (decisión 58, T3): las tres miradas (0, +θ, −θ) de

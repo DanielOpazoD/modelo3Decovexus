@@ -1,6 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { nodeSin, PROBE_COMPRESSION, warpAt } from '../anatomy/compression';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine } from '../probe/probe';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
@@ -12,7 +12,7 @@ beforeAll(() => {
 }, 60_000);
 
 it('no introduce una esquina en la deformación al atravesar los nodos de contacto', () => {
-  for (const sp of startPointsFor(scene.torso, { person: 's0028' })) {
+  for (const sp of S0028_POINTS) {
     const k = probeContact({ ...sp, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso);
     let jump = 0;
     for (let i = 1; i < PROBE_COMPRESSION.nodes - 1; i++) {

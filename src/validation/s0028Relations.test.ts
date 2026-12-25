@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from 'vitest';
 import { uncompress } from '../anatomy/compression';
 import { AnatomyQuery } from '../anatomy/query';
 import { Tissue, TISSUES } from '../anatomy/tissues';
-import { startPointsFor, type StartPoint } from '../app/startPoints';
+import { S0028_POINTS, type StartPoint } from '../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { dot, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
@@ -35,7 +35,7 @@ const centroid = (pts: readonly Vec3[]): Vec3 => [0, 1, 2].map((i) => pts.reduce
 const rightKidney = () => points('kidneyRight', [-100, -75, -190], [-10, 40, -50], 2.5);
 const leftKidney = () => points('kidneyLeft', [15, -75, -190], [115, 40, -40], 2.5);
 const contactOf = (id: StartPoint['id']) => {
-  const sp = startPointsFor(scene.torso, { person: 's0028' }).find((p) => p.id === id)!;
+  const sp = S0028_POINTS.find((p) => p.id === id)!;
   return probeContact({ ...sp, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso);
 };
 

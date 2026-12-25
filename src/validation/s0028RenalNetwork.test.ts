@@ -7,7 +7,7 @@ import { Tissue } from '../anatomy/tissues';
 import { buildVesselTree } from '../anatomy/vesselTree';
 import { HEPATIC_TUBE_CEILING, SCENE_TUBE_CAPACITY } from '../anatomy/tubeCapacity';
 import { VenousSpectralAcquisition } from '../app/venousSpectral';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { dot, length, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
@@ -30,7 +30,7 @@ const dist = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b
 
 it('la esplenorrenal adquiere sangre en un par propio que une seno y corteza con flujos opuestos', () => {
   const { scene, anatomy, sample } = person;
-  const sp = startPointsFor(scene.torso, scene.identity).find((s) => s.id === 'splenorenal')!;
+  const sp = S0028_POINTS.find((s) => s.id === 'splenorenal')!;
   const contact = probeContact({ ...sp, lift: 0, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 }, CONVEX_C35, scene.torso);
   anatomy.setProbeCompression(contact);
   const velocities: Vec3[] = [];
@@ -111,7 +111,7 @@ it('cada arteria va pegada a su vena (una pared en común) y las dos en el senti
 
 it('el riñón enseña interlobares arteriales y venosas al abanicar y al deslizar la sonda fuera del plano de la ventana', () => {
   const { scene, anatomy, sample } = person;
-  const sp = startPointsFor(scene.torso, scene.identity).find((s) => s.id === 'renal')!;
+  const sp = S0028_POINTS.find((s) => s.id === 'renal')!;
   const base: ProbePose = { phi: sp.phi, z: sp.z, lift: 0, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
   const lumen = (pose: ProbePose) => {
     const contact = probeContact(pose, CONVEX_C35, scene.torso);

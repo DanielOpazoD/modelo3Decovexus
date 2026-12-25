@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ProbeAnimator } from '../app/probeAnimation';
-import { START_POINTS, type StartPoint } from '../app/startPoints';
+import type { StartPoint } from '../app/startPoints';
 import { clampPose, type ProbePose } from '../probe/probe';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * La sonda se desliza hasta el punto de partida de una tarjeta (decisión 17) y llega entera: con su basculación, su

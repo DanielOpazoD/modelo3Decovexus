@@ -64,7 +64,7 @@ describe('Mallas 3D por marching cubes sobre el SDF (decisiones 37 y 40)', () =>
 
 describe('Anillos de las ventanas en el 3D', () => {
   it('hay uno por ventana del examen, con su color, sobre la piel y sin rótulos', () => {
-    const points = windowMenuPoints(scene.torso);
+    const points = windowMenuPoints();
     const marks = buildWindowMarks(scene).children as Mesh<TorusGeometry, MeshBasicMaterial>[];
     expect(marks).toHaveLength(points.length);
     marks.forEach((ring, i) => {

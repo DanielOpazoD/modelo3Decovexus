@@ -22,13 +22,11 @@ describe('ganancia Color en unidades de potencia de autocorrelación', () => {
   );
 
   it.each([
-    [false, false, false, false],
-    [true, false, false, false],
-    [true, true, false, false],
-    [true, true, true, false],
-    [true, true, false, true],
-  ])('el preset portal conserva su potencia al migrar unidades (%s/%s/%s/%s)', (reference, atlas, trunk, subcostal) => {
-    const color = portalPreset(reference, 2.5e6, atlas, trunk, subcostal).find((command) => command.type === 'color');
+    [false, false],
+    [true, false],
+    [false, true],
+  ])('el preset portal conserva su potencia al migrar unidades (tronco=%s, subcostal=%s)', (trunk, subcostal) => {
+    const color = portalPreset(2.5e6, trunk, subcostal).find((command) => command.type === 'color');
     if (color?.type !== 'color' || color.patch.gainDb === undefined) throw new Error('Missing portal Color gain');
     // Historical preset 12 used 10^(dB/20) on R1. Preserve that linear signal,
     // including its noise, without tuning a new gain against image thresholds.

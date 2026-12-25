@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { START_POINTS } from '../src/app/startPoints';
+import { S0028_POINTS } from '../src/app/startPoints';
 import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 checkAfterEach();
@@ -86,7 +86,7 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   await windowAcquired(page, 'portalSubcostal');
   await expect(subcostal).toHaveAttribute('aria-current', 'true');
   // La tarjeta de la ventana actual lleva el color de su anillo en el torso.
-  const ring = START_POINTS.find(({ id }) => id === 'portalSubcostal')!.color;
+  const ring = S0028_POINTS.find(({ id }) => id === 'portalSubcostal')!.color;
   expect(await subcostal.evaluate((card) => getComputedStyle(card).getPropertyValue('--win'))).toBe(ring);
   await expect(subcostal).toHaveCSS('border-color', `rgb(${[1, 3, 5].map((i) => parseInt(ring.slice(i, i + 2), 16)).join(', ')})`);
   await expect(page.locator('#mode-b')).toHaveAttribute('aria-pressed', 'true');

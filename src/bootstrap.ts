@@ -1,4 +1,4 @@
-import type { InstalledPerson, PersonSurfaces } from './anatomy/person';
+import type { InstalledPerson } from './anatomy/person';
 import { shownCaseLabel, teacherToggleAllowed } from './app/blindMode';
 import { registerDevtools } from './app/devtools';
 import { buildDiagnostics, buildLabel, diagnosticsFileName, gpuInfo } from './app/diagnostics';
@@ -12,7 +12,7 @@ import { gpuPageTurns as gpuTurns } from './app/gpuPageTurns';
 import { ProbeAnimator } from './app/probeAnimation';
 import { SimulationSession } from './app/session';
 import type { Simulator } from './app/simulator';
-import { startPointsFor, type StartPoint } from './app/startPoints';
+import { S0028_POINTS, type StartPoint } from './app/startPoints';
 import { markStartup, startupTraceEnabled } from './app/startupTrace';
 import { Store, type ImagingMode } from './app/store';
 import { windowPreset } from './app/windowPreset';
@@ -146,18 +146,16 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     }
     const sim = (): Simulator => session.sim;
     const dispatch = session.equipment.dispatch.bind(session.equipment);
-    const s0028 = person.identity.person === 's0028';
     function applyWindowPreset(id: StartPoint['id']): void {
-      const { transducer, scene } = sim();
-      for (const cmd of windowPreset(id, transducer.f0Doppler, !!scene.torso.profile, scene.hasAbdominalAtlas, s0028)) dispatch(cmd);
+      for (const cmd of windowPreset(id, sim().transducer.f0Doppler)) dispatch(cmd);
     }
     // La app arranca en la ventana subxifoidea, la primera del protocolo VExUS, y no en la pose por defecto del
     // simulador (sobre las costillas del flanco). También, en armónica tisular (decisión 77), el modo B de un equipo
     // abdominal moderno.
     if (asUser) {
-      const first = startPointsFor(sim().scene.torso, sim().scene.identity)[0];
+      const first = S0028_POINTS[0];
       sim().setPose({ ...sim().pose, phi: first.phi, z: first.z, yaw: first.yaw, rock: first.rock ?? 0, tilt: first.tilt ?? 0 });
-      if (s0028) applyWindowPreset(first.id);
+      applyWindowPreset(first.id);
       dispatch({ type: 'harmonic', enabled: true });
       // Como un equipo abdominal moderno (decisión 313)
       dispatch({ type: 'bmode', patch: { speckleReduction: 1 } });
@@ -371,12 +369,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       markStartup('navigator:import');
       void import('./ui/navigator3d')
         .then(async ({ Navigator3D }) => {
-          let surfaces: PersonSurfaces | undefined;
-          if (sim().scene.hasAbdominalAtlas) {
-            markStartup('navigator:surface:begin');
-            surfaces = await person.loadSurfaces();
-            markStartup('navigator:surface:ready');
-          }
+          markStartup('navigator:surface:begin');
+          const surfaces = await person.loadSurfaces();
+          markStartup('navigator:surface:ready');
           signal.throwIfAborted();
           mountNavigator = () => {
             if (signal.aborted) return;

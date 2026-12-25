@@ -23,7 +23,6 @@ import {
   spineSlabSd,
 } from '../anatomy/primitives';
 import { TISSUES, Tissue } from '../anatomy/tissues';
-import { START_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { probeContact } from '../probe/contact';
@@ -39,6 +38,7 @@ import {
 } from '../ultrasound/interfaceEcho';
 import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Columna con cortical y discos (PR119; recuperación provisional de la decisión 103). La ronda 5 del juez ciego vio en la subxifoidea, bajo y a la derecha de la

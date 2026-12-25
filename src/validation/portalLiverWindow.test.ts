@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { AnatomyQuery } from '../anatomy/query';
 import { Tissue } from '../anatomy/tissues';
-import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
 import { clonePatient } from '../physiology/patientState';
 import { contactCoupling, probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine, type ProbePose } from '../probe/probe';
 import { AnatomyScene } from './support/legacyPerson/scene';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /** Pose archivada en d7f214f, independiente del preset nuevo. */
 const previous: ProbePose = { phi: 3.466, z: -66, yaw: 0.08, rock: -0.3, tilt: -0.2, lift: 0 };
@@ -51,7 +51,7 @@ describe('porta lateral: parénquima y plano anatómico, sin máscara de cava (1
         query = new AnatomyQuery(scene);
       const engine = new PhysiologyEngine(patient, scene.vesselAreas(), { historySeconds: 2 });
       for (let i = 0; i < Math.round(30 / engine.clock.dt); i++) engine.step();
-      const sp = startPointsFor(scene.torso, { person: 'current' }).find((s) => s.id === 'portal')!;
+      const sp = START_POINTS.find((s) => s.id === 'portal')!;
       const before = portalSlice(scene, query, engine, previous);
       const after = portalSlice(scene, query, engine, { ...sp, lift: 0, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 });
       const tag = JSON.stringify({ before, after });

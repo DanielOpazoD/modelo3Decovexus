@@ -134,13 +134,23 @@ describe('Gates de equivalencia TS ↔ GLSL (lógica)', () => {
   });
 
   it('la cáscara aparta un salto del campo que decide el redondeo, pero no un error grande (decisión 529)', () => {
-    // Un campo con un salto de 3 mm en x = 0, como el peritoneo junto al hígado: a menos de 0,02 mm del salto la «GPU» cae al otro lado.
-    const step = (gpuEdge: number, error = 0) => {
-      const sim = fakeSim((p, q) => (q.interface === Interface.DeepFascia ? { ifd: 0.3 + error + (p[0] > gpuEdge ? 3 : 0) } : {}));
+    const xs: number[] = [];
+    interfaceShellEquivalence(
+      fakeSim((p, q) => {
+        if (q.interface === Interface.DeepFascia) xs.push(p[0]);
+        return {};
+      }),
+      24,
+    );
+    // Un campo con un salto de 3 mm, como el peritoneo junto al hígado, justo delante de un punto del barrido: a menos de 0,02 mm del
+    // salto la «GPU» cae al otro lado.
+    const edge = xs[Math.floor(xs.length / 2)] - 0.005;
+    const step = (shift: number, error = 0) => {
+      const sim = fakeSim((p, q) => (q.interface === Interface.DeepFascia ? { ifd: 0.3 + error + (p[0] > edge + shift ? 3 : 0) } : {}));
       const classify = sim.anatomy.classifyWorld.bind(sim.anatomy);
       sim.anatomy.classifyWorld = (p, sample) => {
         const q = classify(p, sample);
-        return q.interface === Interface.DeepFascia ? { ...q, interfaceDistance: 0.3 + (p[0] > 0 ? 3 : 0) } : q;
+        return q.interface === Interface.DeepFascia ? { ...q, interfaceDistance: 0.3 + (p[0] > edge ? 3 : 0) } : q;
       };
       return interfaceShellEquivalence(sim, 24);
     };

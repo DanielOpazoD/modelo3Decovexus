@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { Interface } from '../anatomy/interfaces';
 import { Tissue } from '../anatomy/tissues';
 import { WALL_INTERIOR_MM, brightLines, type BrightLines } from '../app/fidelity/wall';
-import { START_POINTS } from '../app/startPoints';
 import type { Vec3 } from '../core/vec3';
 import { CONVEX_C35, probeFrame } from '../probe/probe';
 import { focalGain } from '../ultrasound/beamEcho';
@@ -13,6 +12,7 @@ import { fatSeptum, muscleStriation, wallOrientation } from '../ultrasound/wallT
 import { TWIN_GEOMETRY as G, type TwinFrame, type TwinGeometry } from './support/compoundTwin';
 import { RATIO_15_DB, SKIRT_DB, TGC, WALL_MM, caliber, engine, scene, t } from './support/wallFixture';
 import { classifyModel, normalFrame, wallTwin, type WallModel, type WallTwinOpts, type WallTwinOut } from './support/wallTwin';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 // Tiny measurement helpers stay in the test harness, outside production coverage.
 const anchorOf = (f: TwinFrame): SpeckleAnchorState => new ElevationAnchor().update(f.face, f.elevation, 0);

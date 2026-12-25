@@ -1,5 +1,5 @@
 import { beforeAll, expect, it } from 'vitest';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine, probeFrame } from '../probe/probe';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
@@ -11,7 +11,7 @@ beforeAll(() => {
 }, 60_000);
 
 it('keeps the rigid contact plane continuous across skin knots in every window', () => {
-  for (const p of startPointsFor(s.torso, { person: 's0028' })) {
+  for (const p of S0028_POINTS) {
     const pose = { ...p, lift: 0, rock: p.rock ?? 0, tilt: p.tilt ?? 0 };
     const pairs = [];
     for (let z = Math.ceil((p.z - 15) / 10) * 10; z < p.z + 15; z += 10)
@@ -58,7 +58,7 @@ it('keeps pressure and the acquired face continuous across the observed subcosta
   }
   // La ventana subcostal de s0028, ±15 mm a pasos de 0,2 mm: la cara avanza a ritmo parejo. Un salto de J mm aparece como J en la
   // diferencia entre dos avances seguidos (medido, 0,15 mm)
-  const sp = startPointsFor(s.torso, { person: 's0028' }).find((q) => q.id === 'subcostal')!;
+  const sp = S0028_POINTS.find((q) => q.id === 'subcostal')!;
   const faces = Array.from(
     { length: 151 },
     (_, k) =>

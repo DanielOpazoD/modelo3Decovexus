@@ -20,7 +20,6 @@ import { sdEllipsoidLocal, sdSpine, tubeQuery } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
 import { TISSUES, Tissue } from '../anatomy/tissues';
 import { BRANCH_MAX_RADIUS_SCALE, BRANCH_TIP_RADIUS_MM, RENAL_VEIN_SINUS_V, branchShapeMax } from '../anatomy/vesselTree';
-import { START_POINTS } from '../app/startPoints';
 import { CASES, NORMAL_ADULT } from '../cases';
 import { SimulationClock } from '../core/clock';
 import { PhysiologyEngine } from '../physiology/engine';
@@ -31,6 +30,7 @@ import { renalPatternFromPeaks } from '../vexus/classification';
 import { bodyDepth, bodyGradient } from './support/legacyPerson/referenceBody';
 import { AnatomyScene, BASELINE_CALIBER, wallThicknessMm, type FaceGeometry } from './support/legacyPerson/scene';
 import { fixturePerson } from './support/legacyPerson/state';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 describe('Anatomía implícita (base B)', () => {
   const scene = new AnatomyScene(NORMAL_ADULT);

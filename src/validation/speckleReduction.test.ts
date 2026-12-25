@@ -23,8 +23,7 @@ describe('reducción de moteado del equipo (decisión 313)', () => {
   it('la física queda fuera: 0 por omisión; el preajuste de ventana no lo toca', () => {
     expect(DEFAULT_BMODE.speckleReduction).toBe(0);
     for (const id of ['renal', 'hepatorenal', 'portal', 'subxiphoid'] as const)
-      for (const cmd of windowPreset(id, 2.5e6, true, true))
-        if (cmd.type === 'bmode') expect(cmd.patch).not.toHaveProperty('speckleReduction');
+      for (const cmd of windowPreset(id, 2.5e6)) if (cmd.type === 'bmode') expect(cmd.patch).not.toHaveProperty('speckleReduction');
   });
 
   it('el equipo solo admite 0, 1 y 2', () => {

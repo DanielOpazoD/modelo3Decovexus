@@ -17,13 +17,14 @@ import { SCENE_UNIFORMS } from '../anatomy/gpu/sceneUniforms';
 import { torsoDepth, torsoDepthGradient } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
 import { Tissue } from '../anatomy/tissues';
-import { START_POINTS, type StartPoint } from '../app/startPoints';
+import type { StartPoint } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
 import { CONTACT, contactCoupling, probeContact, type ProbeContact } from '../probe/contact';
 import { CONVEX_C35, clampPose, lineAngle, lineDirection, pointOnLine, probeFrame, type ProbeFrame, type ProbePose } from '../probe/probe';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * La sonda comprime el tejido (decisión 63): gemelo TS del campo de compresión y del contacto en los puntos de
