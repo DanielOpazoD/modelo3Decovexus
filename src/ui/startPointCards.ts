@@ -20,7 +20,8 @@ export const CURRENT_WINDOW_YAW = Math.PI / 4;
 
 /**
  * Inclinación (rad) desde la que la sonda está en la ventana del corazón y no en la epigástrica, que se apoya a 3 mm con casi el mismo
- * giro (decisión 545): la que mete la sangre de las cámaras en el plano. Las demás ventanas no miran la inclinación: abanicar no saca de ellas.
+ * giro (decisión 545): la que mete la sangre de las cámaras en el plano. De las demás, solo la aorta mira la inclinación (decisión 555):
+ * abanicar no saca de ninguna otra.
  */
 export const HEART_WINDOW_TILT = 0.7;
 
@@ -52,7 +53,7 @@ export function startPointDistanceMm(
 /**
  * La ventana en la que está la sonda: el punto de partida más cercano a ≤ `maxMm` cuyo giro difiere del de la sonda
  * menos de `CURRENT_WINDOW_YAW`, o ninguno. La del corazón manda sobre la epigástrica desde `HEART_WINDOW_TILT`. La cava y la
- * aorta corren paralelas, a 9 mm: siguiendo la cava no se está en la aorta mientras la sonda quede, de lado, más cerca de la cava.
+ * aorta corren paralelas y se ven casi desde el mismo punto de la piel: lo que elige una u otra es la inclinación, y es la que decide.
  */
 export function currentStartPoint(
   pose: Pick<ProbePose, 'phi' | 'z' | 'yaw' | 'tilt'>,
@@ -62,7 +63,7 @@ export function currentStartPoint(
   let best: StartPointId | null = null;
   let bestMm = maxMm;
   const points = startPointsFor(torso, torso.person?.assets.identity ?? CURRENT_BUNDLE);
-  const aside = (id: StartPointId) => yawDelta(pose.phi, points.find((p) => p.id === id)!.phi);
+  const aside = (id: StartPointId) => Math.abs(pose.tilt - points.find((p) => p.id === id)!.tilt!);
   for (const sp of points) {
     if (sp.id === 'aortaSagittal' && aside('subxiphoid') < aside(sp.id)) continue;
     // escrito para que un giro NaN no cuente como ventana

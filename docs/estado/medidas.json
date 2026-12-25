@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 286680
+   "actual": 286879
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -257,7 +257,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 36188
+   "actual": 36205
   },
   {
    "what": "`series.js`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097175
+   "actual": 1097374
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1188883
+   "actual": 1189099
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -608,11 +608,11 @@
     "sourceSha256": "110fa0380279b1b6e11a480aa449ce258af12591adbb3c1cfc0b52063b85b081"
    },
    "s0028": {
-    "tokens": 190163,
+    "tokens": 190177,
     "branches": 1438,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "214948166675e99214790f36495d073cb710a2c86ddbf217ce06c4a914664b62"
+    "sourceSha256": "743c4a3bce57ef86d61d4113de2fd4e0af9157a605b59d951ca5dd12ce80eeb2"
    }
   },
   {

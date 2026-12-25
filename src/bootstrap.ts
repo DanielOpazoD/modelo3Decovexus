@@ -460,6 +460,13 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       app.classList.toggle('pw-on', on || !!reviewedPw);
       app.classList.toggle('m-on', mode === 'M' && !reviewedPw);
     }
+    // En una columna la barra se queda a la vista, pero lo que abre está más abajo: se trae junto a ella, sin taparlo. `margin` son
+    // los px que ocupa la barra ahí: 56 pegada al borde (la fila de «Medir») y 153 entera, encima de los ajustes.
+    const reveal = (id: string, margin: number) =>
+      requestAnimationFrame(() => {
+        $(id).style.scrollMargin = `${margin}px 0`;
+        if (innerWidth <= 1000) $(id).scrollIntoView({ block: 'nearest' });
+      });
     function applyMode(mode: ImagingMode): void {
       const s = sim();
       const wasColor = s.color.enabled;
@@ -471,6 +478,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       if (s.pw.enabled && !wasPw) {
         s.pwChain.reset();
         spectrogram.reset();
+        reveal('spectrum', 56);
       }
       const on = { B: mode === 'B', M: mode === 'M', color: modeHasColor(mode), pw: modeHasPw(mode) };
       for (const k of ['B', 'M', 'color', 'pw'] as const) {
@@ -497,6 +505,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       if (e.detail) measureBtn.blur();
       if (modeHasPw(mode)) {
         spectralConsole.measure();
+        reveal('spectrum', 56);
         return;
       }
       if (exam.step === 'ivc') {
@@ -512,7 +521,10 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     });
     const settings = $('settings');
     const settingsBtn = $<HTMLButtonElement>('settings-toggle');
-    settingsBtn.addEventListener('click', () => store.set({ settings: !store.get().settings }));
+    settingsBtn.addEventListener('click', () => {
+      store.set({ settings: !store.get().settings });
+      reveal('settings', 153);
+    });
     const freezeBtn = $<HTMLButtonElement>('freeze');
     freezeBtn.addEventListener('click', () => store.set({ frozen: !store.get().frozen }));
     const apneaBtn = $<HTMLButtonElement>('apnea');
