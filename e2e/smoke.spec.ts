@@ -215,7 +215,7 @@ test('ventanas (decisión 83): Intro en una tarjeta, mantenida como con el dedo,
 test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)', async ({ page }) => {
   // CI observó operaciones GPU de20–46s: plazo operativo de arranque+trabajo, no tolerancia de señal.
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=legacy');
+  const errors = await bootWithoutErrors(page);
   await page
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
@@ -344,28 +344,27 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   expect(errors).toEqual([]);
 });
 
-for (const model of ['legacy', 's0028'] as const)
-  test(`sobrevive a la pérdida del contexto WebGL: avisa, se recupera y el reloj sigue (${model})`, async ({ page }) => {
-    // la recuperación vuelve a compilar todos los programas: dos arranques
-    budget(60_000, 2);
-    // sin abrir Ajustes: la imagen no debe estar cambiando de tamaño cuando se pierde el contexto
-    const errors = await bootWithoutErrors(page, `?e2e=1&abdomen=${model}`, { desk: false });
-    // la pérdida provocada queda en el registro de errores de la aplicación, como debe
-    expectLoggedErrors(page, [/^gpu: contexto WebGL perdido$/]);
-    await page.evaluate(() => {
-      const gl = (document.getElementById('gl') as HTMLCanvasElement).getContext('webgl2')!;
-      const ext = gl.getExtension('WEBGL_lose_context')!;
-      (window as unknown as { __lc: WEBGL_lose_context }).__lc = ext;
-      ext.loseContext();
-    });
-    // el evento de pérdida llega del proceso de la GPU, sin cuadros de por medio; el aviso se anuncia
-    await expect(page.locator('.banner[role="alert"]')).toContainText('Contexto GPU perdido', { timeout: 30_000 });
-    await page.evaluate(() => (window as unknown as { __lc: WEBGL_lose_context }).__lc.restoreContext());
-    // recompila los programas, como al arrancar
-    await expect(page.locator('.banner')).toHaveCount(0, { timeout: BOOT_MS });
-    await clockRuns(page, 'el reloj sigue, con cuadros completos, tras recuperar el contexto');
-    expect(errors).toEqual([]);
+test('sobrevive a la pérdida del contexto WebGL: avisa, se recupera y el reloj sigue (s0028)', async ({ page }) => {
+  // la recuperación vuelve a compilar todos los programas: dos arranques
+  budget(60_000, 2);
+  // sin abrir Ajustes: la imagen no debe estar cambiando de tamaño cuando se pierde el contexto
+  const errors = await bootWithoutErrors(page, '?e2e=1', { desk: false });
+  // la pérdida provocada queda en el registro de errores de la aplicación, como debe
+  expectLoggedErrors(page, [/^gpu: contexto WebGL perdido$/]);
+  await page.evaluate(() => {
+    const gl = (document.getElementById('gl') as HTMLCanvasElement).getContext('webgl2')!;
+    const ext = gl.getExtension('WEBGL_lose_context')!;
+    (window as unknown as { __lc: WEBGL_lose_context }).__lc = ext;
+    ext.loseContext();
   });
+  // el evento de pérdida llega del proceso de la GPU, sin cuadros de por medio; el aviso se anuncia
+  await expect(page.locator('.banner[role="alert"]')).toContainText('Contexto GPU perdido', { timeout: 30_000 });
+  await page.evaluate(() => (window as unknown as { __lc: WEBGL_lose_context }).__lc.restoreContext());
+  // recompila los programas, como al arrancar
+  await expect(page.locator('.banner')).toHaveCount(0, { timeout: BOOT_MS });
+  await clockRuns(page, 'el reloj sigue, con cuadros completos, tras recuperar el contexto');
+  expect(errors).toEqual([]);
+});
 
 test('el navegador 3D sobrevive a la pérdida de su contexto WebGL: la registra y vuelve a dibujarse sin tocar nada', async ({ page }) => {
   // la restauración vuelve a compilar los programas de three y a subir la anatomía: dos arranques
@@ -915,7 +914,9 @@ test('el moteado del hígado persiste al inclinar la sonda medio grado y se renu
   // el eje de compresión en la normal actual y el pivote en el origen del mundo, 0,5° de inclinación
   // cambiaba todo el moteado (gemelo: correlación −0,01); en un equipo el grano se conserva un grosor
   // de corte y se renueva cuando el plano ya atraviesa otro tejido. La correlación se toma sin la
-  // tendencia de profundidad (gemelo: 0,95 / 0,86 / 0,06 con 0,5° / 2° de giro / 8°).
+  // tendencia de profundidad. El hígado llena la intercostal de borde a borde: girar 1° mueve el tejido
+  // fuera del plano 0,64 mm de mediana, como inclinar 0,5° (0,73). Medido: 0,89 / 0,85 / −0,02 con
+  // 0,5° / 1° de giro / 8°.
   budget(240_000);
   const errors = await bootWithoutErrors(page);
   // apnea espiratoria: entre cuadros solo se mueve la sonda
@@ -927,7 +928,7 @@ test('el moteado del hígado persiste al inclinar la sonda medio grado y se renu
     const h = window.__vexusTest!;
     return {
       small: h.speckleMotion({ startPoint: 'intercostal', tiltDeg: 0.5, compound: false }),
-      yaw: h.speckleMotion({ startPoint: 'intercostal', yawDeg: 2, compound: false }),
+      yaw: h.speckleMotion({ startPoint: 'intercostal', yawDeg: 1, compound: false }),
       big: h.speckleMotion({ startPoint: 'intercostal', tiltDeg: 8, compound: false }),
     };
   });
@@ -951,8 +952,10 @@ test('el fundido del ancla del moteado no da saltos: la textura y la correlació
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
     .click();
+  // Hacia el lado negativo la sonda se hunde igual en los 16 cuadros. Hacia el positivo, desde 11° el hundimiento cambia hasta
+  // 2,7 mm de un cuadro al siguiente: la imagen salta en profundidad y esa pérdida de correlación no es del fundido.
   const frames = await page.evaluate(() =>
-    window.__vexusTest!.speckleCrossfade({ startPoint: 'intercostal', stepDeg: 1, frames: 16, compound: false }),
+    window.__vexusTest!.speckleCrossfade({ startPoint: 'intercostal', stepDeg: -1, frames: 16, compound: false }),
   );
   const tag = JSON.stringify(frames);
   expect(
@@ -971,8 +974,8 @@ test('el fundido del ancla del moteado no da saltos: la textura y la correlació
     return rho * rho;
   });
   // La correlación que da el giro de 1° por cuadro, sin el fundido, cambia a lo largo del barrido (lo que se
-  // ve del hígado cambia: 0,89 → 0,80 en 12°, igual en main banda a banda): cada cuadro se compara con los de
-  // su entorno (±3), no con los primeros. Un fundido mal cableado (un destello, un salto de grano, soltar el
+  // ve del hígado cambia: 0,82 → 0,75 en 16°): cada cuadro se compara con los de su entorno (±3), no con los
+  // primeros. Un fundido mal cableado (un destello, un salto de grano, soltar el
   // medio de golpe) da mucho menos que lo que el fundido cuesta.
   const motion = frames.map((f, i) => f.corrPrev / fade[i]);
   const localBase = (i: number) => {
@@ -989,15 +992,15 @@ test('el fundido del ancla del moteado no da saltos: la textura y la correlació
     // soltaba de golpe el medio viejo (w 0,44 → 0,11: ρ² = 0,39; en GPU, correlación 0,65)
     expect(fade[i], `cuadro ${i}: ${tag}`).toBeGreaterThan(0.78);
     // el fundido no baja la correlación con el cuadro anterior más de lo que cuesta (hígado puro, intercostal en
-    // espiración: 0,96–0,97 de su entorno en los dos arranques de fundido, el del cuadro 5 y el enlace del 13)
+    // espiración: 0,975–1,02 de su entorno en todos los cuadros)
     expect(motion[i] / localBase(i), `cuadro ${i}: ${tag}`).toBeGreaterThan(0.85);
   });
   expect(errors).toEqual([]);
 });
 
 test('sin contacto no hay Doppler: el color y el espectro se apagan al levantar la sonda', async ({ page }) => {
-  // Invariante de §23 de la guía. Medido con GPU real: color 1 346 celdas en contacto y 0 levantada;
-  // PW 23 dB sobre el suelo en contacto y 7,5 dB (el valor del ruido puro) levantada.
+  // Invariante de §23 de la guía. Medido con GPU real: color ≥ 119 celdas en contacto y 0 levantada;
+  // PW 24 dB sobre el suelo en contacto y 7,5 dB (el valor del ruido puro) levantada.
   budget(240_000);
   const errors = await bootWithoutErrors(page);
   await page
@@ -1011,7 +1014,7 @@ test('sin contacto no hay Doppler: el color y el espectro se apagan al levantar 
     T.goToStartPoint('renal');
     document.querySelector<HTMLButtonElement>('#mode-color')!.click();
     // Un latido y medio de color (8 cuadros), no un cuadro suelto: en contacto, TODOS con color en las interlobares
-    // (medido con SwiftShader desde diez fases del latido: 653–776 celdas, nunca menos); levantada, NINGUNO.
+    // (medido desde diez fases del latido: 119–357 celdas); levantada, NINGUNO.
     const first = T.colorOnVessel([...veins]);
     let contact = first ?? 0;
     for (let i = 1; i < 8; i++) contact = Math.min(contact, T.colorCells());
@@ -1068,8 +1071,8 @@ test('tríplex (decisión 66): el color sigue en pantalla con el PW, la puerta n
     T.placeGateAt(-0.35, 60);
     const followed = T.modeState();
     const veins = ['interlobarVein1', 'interlobarVein2', 'interlobarVein3'] as const;
-    // un latido y medio de color (8 cuadros), todos con color en las interlobares (el mínimo de los 8; medido con
-    // SwiftShader en tríplex desde diez fases: 659–769 celdas)
+    // un latido y medio de color (8 cuadros), todos con color en las interlobares (el mínimo de los 8; medido
+    // en tríplex desde diez fases: 125–399 celdas)
     const first = T.colorOnVessel([...veins]);
     let color = first ?? 0;
     for (let i = 1; i < 8; i++) color = Math.min(color, T.colorCells());
@@ -1114,19 +1117,16 @@ test('color realista (decisión 70): sin bloques de celda, grano correlado y rel
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
     .click();
-  await page.evaluate(() => window.__vexusTest!.goToStartPoint('flank'));
+  // la suprahepática izquierda, casi a lo largo del haz
+  await page.evaluate(() => window.__vexusTest!.goToStartPoint('subcostal'));
   await page.locator('#mode-color').click();
   const r = await page.evaluate(() => {
     const T = window.__vexusTest!;
-    const first = T.colorOnVessel(['hvRight', 'hvMiddle', 'ivcInfra', 'ivcSupra']);
-    // El flujo venoso es pulsátil: donde se invierte (onda a) cruza el cero y, durante un cuadro de color, las cuatro
-    // venas pueden quedar bajo el filtro de pared y el campo vacío, como parpadea el color en un equipo (medido: la
-    // fracción con color sigue al latido, ~5 cuadros por ciclo a 6,2 Hz, con mínimos de 0 a 0,009). Se analiza el
-    // cuadro con más color de un latido y medio (8 cuadros): antes se tomaba un instante suelto y fallaba 1 de cada 5.
-    // Las celdas sobre el vaso, por cuadro: antes se exigían en el cuadro suelto de `colorOnVessel`, que en CI dio 0
-    // en la inversión del flujo. Ahora, color en al menos la mitad de los 8 cuadros (medido con SwiftShader desde diez
-    // fases del latido: 6–8 de 8 con más de 50 celdas; los vacíos, 1–2 por latido): un filtro de pared que se comiera
-    // el flujo venoso casi todo el ciclo no pasa, aunque un cuadro suelto tuviera color.
+    const first = T.colorOnVessel(['hvLeft']);
+    // El flujo venoso es pulsátil: donde se invierte (onda a) cruza el cero y el color mengua un cuadro, como parpadea en un
+    // equipo (medido desde diez fases del latido: 306–2015 celdas). Se analiza el cuadro con más color de un latido y medio
+    // (8 cuadros) y se exige color en casi todos: un filtro de pared que se comiera el flujo venoso casi todo el ciclo no
+    // pasa, aunque un cuadro suelto tuviera color.
     const counts = [first ?? 0];
     let best = T.colorTexture();
     counts.push(best.cells);
@@ -1138,8 +1138,9 @@ test('color realista (decisión 70): sin bloques de celda, grano correlado y rel
     return { ...best, cells: first === null ? null : counts.slice(1).filter((c) => c > 50).length, counts };
   });
   const tag = JSON.stringify(r);
-  expect(r.cells!, tag).toBeGreaterThanOrEqual(4);
-  expect(r.visible, tag).toBeGreaterThan(0.005);
+  expect(r.cells!, tag).toBeGreaterThanOrEqual(6);
+  // fracción del campo con color: medido 0,13
+  expect(r.visible, tag).toBeGreaterThan(0.04);
   expect(r.identicalPairs, tag).toBeLessThan(0.05);
   expect(r.corr1, tag).toBeGreaterThan(0.5);
   expect(r.corr4, tag).toBeLessThan(r.corr1 - 0.1);
@@ -1527,9 +1528,10 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   const back = await cineShot(page);
   const tag = JSON.stringify({ end: { t: end.t, x: end.cursorX }, back: { t: back.t, x: back.cursorX }, target, times: end.times });
   expect(Math.abs(back.t! - (end.tEnd! - 1)), tag).toBeLessThan(0.3);
-  // otra imagen (la respiración y el ruido del receptor cambian en 1 s) y el cursor, ~1 s a la izquierda
+  // otra imagen (en apnea, el ruido del receptor de cada cuadro: 0,70–0,75 grises de media; el mismo cuadro daría 0) y el cursor,
+  // ~1 s a la izquierda
   const mad = back.gray.reduce((a, g, i) => a + Math.abs(g - end.gray[i]), 0) / back.gray.length;
-  expect(mad, tag).toBeGreaterThan(1);
+  expect(mad, tag).toBeGreaterThan(0.4);
   const pxPerSec = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
     const ecg = document.getElementById('ecg') as HTMLCanvasElement;
@@ -1554,327 +1556,310 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   expect(errors).toEqual([]);
 });
 
-for (const abdomen of ['legacy', 'atlas'] as const)
-  test(`modo M (decisión 80, ${abdomen}): línea M sobre la VCI subxifoidea; su banda cambia con la respiración y el colapso medido coincide con la verdad`, async ({
-    page,
-  }) => {
-    budget(360_000);
-    // más alto: la franja M crece (34 % del alto) y los calibres, de píxeles enteros, son más finos
-    await page.setViewportSize({ width: 1280, height: 1000 });
-    const errors = await bootWithoutErrors(page, `?e2e=1&abdomen=${abdomen}`);
-    // `?e2e=1` arranca en apnea; este ejercicio evalúa un ciclo respiratorio adquirido.
-    await page.locator('#apnea').press('Enter');
-    await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
-    // una mirada: con SwiftShader (≤ 4 cuadros por segundo) la composición espacial promedia 0,75 s de cuadros y
-    // suaviza la anchura de la banda (con GPU real, 50 ms)
-    await page.evaluate(() => {
-      window.__vexusTest!.setCompound(false);
-      window.__vexusTest!.goToStartPoint('subxiphoid');
-    });
-    await page.locator('#mode-m').click();
-    await expect(page.locator('#mode-m')).toHaveClass(/active/);
-    await expect(page.locator('#mmode')).toBeVisible();
-    // Barrido a 25 mm/s; legacy usa 13 cm y atlas conserva su profundidad nominal de 18 cm.
-    await page.getByRole('button', { name: '25', exact: true }).click();
-    if (abdomen === 'legacy') for (let k = 0; k < 5; k++) await page.keyboard.press('[');
-    await withinFrames(page, 2, 'profundidad adquirida', contains(page, '#hud-tr', abdomen === 'legacy' ? '13 cm' : '18 cm'));
-    // La franja M encoge el contenedor de la imagen al instante (CSS); el lienzo y la geometría presentada se reajustan en
-    // el cuadro siguiente (`fitCanvases`). Con atlas el HUD ya dice 18 cm desde el arranque y la espera anterior no
-    // garantiza ese cuadro: el punto de clic salía de la presentación estirada y dejaba de valer al llegar el cuadro.
-    await withinFrames(page, 3, 'sector reajustado a la franja M', async () =>
-      page.evaluate(() => {
-        const c = document.getElementById('gl') as HTMLCanvasElement;
-        const d = window.__vexusTest!.sim().renderer.display;
-        const h = Math.max(240, Math.floor(c.clientHeight * Math.min(2, devicePixelRatio)));
-        return (
-          (c.height === h && d.width === c.width && d.height === c.height) ||
-          `lienzo ${c.width}×${c.height}, caja ${c.clientWidth}×${c.clientHeight}, presentación ${d.width}×${d.height}`
-        );
-      }),
-    );
-    // la línea M donde la pone el operador (VExUS): a través de la VCI 2 cm por debajo de la desembocadura de las
-    // suprahepáticas (legacy: z35 → 15; atlas: z−3 → −23), según la anatomía de CPU. La más perpendicular del tramo (3,5 cm por
-    // debajo) sobrestima el colapso ~6 puntos: el eco especular de la pared de enfrente, máximo de frente, se come
-    // 1–1,5 mm de la luz (decisión 80, `m-mode-lumen-blooming`)
-    const line = await page.evaluate((blood) => {
-      const s = window.__vexusTest!.sim();
-      const tr = s.transducer;
-      const fr = s.frame;
-      // Atlas: 20 mm caudal al tronco común (z −3). El modelo legado conserva z15.
-      const targetZ = s.scene.hasAbdominalAtlas ? -23 : 15;
-      // La línea queda fija y la cava sube y baja 10 mm: el nivel se elige a media excursión, no en la fase de este instante.
-      // Elegido en espiración, al inspirar barría la desembocadura, más ancha, y la banda dejaba de seguir al diámetro.
-      const midway = { ...s.sample, resp: { ...s.sample.resp, diaphragmCaudalMm: 5 } };
-      let best: { theta: number; r0: number; r1: number; dz: number } | null = null;
-      for (let i = 0; i < tr.lines; i++) {
-        const theta = -tr.halfSector + (2 * tr.halfSector * i) / (tr.lines - 1);
-        const d = [0, 1, 2].map((k) => fr.axial[k] * Math.cos(theta) + fr.lateral[k] * Math.sin(theta));
-        const n = Math.hypot(d[0], d[1], d[2]);
-        let r0 = -1;
-        let r1 = -1;
-        let z = 0;
-        for (let r = 60; r < s.bmode.depthMm - 5; r += 0.5) {
-          const R = tr.curvatureRadius + r;
-          const q = s.anatomy.classifyWorld(
-            [fr.curvatureCenter[0] + (d[0] / n) * R, fr.curvatureCenter[1] + (d[1] / n) * R, fr.curvatureCenter[2] + (d[2] / n) * R],
-            midway,
-          );
-          if ((q.vessel === 'ivcInfra' || q.vessel === 'ivcSupra') && q.tissue === blood) {
-            if (r0 < 0) r0 = r;
-            r1 = r;
-            z = q.material[2];
-          } else if (r0 >= 0) break;
-        }
-        if (r0 >= 0 && (!best || Math.abs(z - targetZ) < best.dz)) best = { theta, r0, r1, dz: Math.abs(z - targetZ) };
-      }
-      if (!best) return null;
-      // el punto de la imagen donde el alumno haría clic (píxeles de la ventana)
-      const p = s.renderer.beamToPixel(best.theta, (best.r0 + best.r1) / 2, tr);
-      const c = document.getElementById('gl') as HTMLCanvasElement;
-      const rect = c.getBoundingClientRect();
-      const handle = s.renderer.beamToPixel(s.mmode.theta, (best.r0 + best.r1) / 2, tr);
-      return {
-        ...best,
-        x: rect.left + (p.x * rect.width) / c.width,
-        y: rect.top + (p.y * rect.height) / c.height,
-        handleX: rect.left + (handle.x * rect.width) / c.width,
-        handleY: rect.top + (handle.y * rect.height) / c.height,
-      };
-    }, Tissue.Blood);
-    expect(line, 'ninguna línea cruza la VCI').not.toBeNull();
-    expect(line!.dz, JSON.stringify(line)).toBeLessThan(3);
-    // Atlas: la VCI queda junto al asa M; se arrastra desde ella. Un clic dentro de los 10 px del asa
-    // inicia el arrastre y no recoloca la línea sin pointermove. Legacy conserva el ejercicio de clic.
-    if (abdomen === 'atlas') {
-      await page.mouse.move(line!.handleX, line!.handleY);
-      await page.mouse.down();
-      await page.mouse.move(line!.x, line!.y);
-      await page.mouse.up();
-    } else await page.mouse.click(line!.x, line!.y);
-    await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().mmode.theta)).toBeCloseTo(line!.theta, 2);
-    // Un drag iniciado antes de congelar no puede mover la guía sobre una adquisición congelada.
-    const heldTheta = await page.evaluate(() => window.__vexusTest!.sim().mmode.theta);
-    await page.mouse.move(line!.x, line!.y);
-    await page.mouse.down();
-    await page.keyboard.press(' ');
-    await withinFrames(page, 2, 'FREEZE durante drag M', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || 'aún no congelado');
-    await page.mouse.move(line!.x + 50, line!.y);
-    expect(await page.evaluate(() => window.__vexusTest!.sim().mmode.theta)).toBe(heldTheta);
-    await page.mouse.up();
-    await page.keyboard.press(' ');
-    // la franja cubre un ciclo respiratorio y medio (14/min: 4,3 s; con SwiftShader, ≤ 0,25 s por cuadro): se mide sobre
-    // lo que cubre, y la verdad en el mismo intervalo
-    const sv = await page.evaluate(() => (document.getElementById('mmode') as HTMLCanvasElement).clientWidth / (25 * 3.2));
-    const span = () =>
-      page.evaluate(() => {
-        const m = window.__vexusTest!.sim().renderer.mStrip;
-        return m.count > 1 ? m.time(m.count - 1) - m.time(0) : 0;
-      });
-    await withinSimSeconds(page, 10, 'la franja M cubre más de 7 s', async () => {
-      const x = await span();
-      return x > 7 || `${x.toFixed(2)} s en la franja`;
-    });
-    if (abdomen === 'atlas') {
-      const measure = page.locator('#measure');
-      await measure.focus();
-      await page.keyboard.press('Space');
-      await expect(page.locator('.measure-hint')).toContainText('Calibre 1/2, punto 1/2');
-    } else await page.keyboard.press(' ');
-    await withinFrames(
-      page,
-      2,
-      'FREEZE',
-      async () => (await textOf(page, '#live-chip')) === 'FREEZE' || (await textOf(page, '#live-chip')),
-    );
-    // la luz de la VCI en la franja que se ve (el lienzo #mmode), en el centro del tramo de cada columna: el núcleo oscuro
-    // (la racha más larga de grises < 50 cerca de la luz) y sus bordes donde el gris cruza la mitad entre la luz y el pico
-    // de la pared (en 3 mm), interpolados: donde el operador pone los calibres, de borde interno a borde interno
-    const band = await page.evaluate(
-      ({ r0, r1, sv }) => {
-        const s = window.__vexusTest!.sim();
-        const m = s.renderer.mStrip;
-        const tR = s.physiology.clock.t;
-        const cv = document.getElementById('mmode') as HTMLCanvasElement;
-        const [W, H, depth] = [cv.width, cv.height, m.depthMm];
-        const img = cv.getContext('2d')!.getImageData(0, 0, W, H).data;
-        const k0 = Math.max(0, Math.floor(((r0 - 12) / depth) * H));
-        const k1 = Math.min(H - 1, Math.ceil(((r1 + 12) / depth) * H));
-        const w3 = Math.round((3 / depth) * H);
-        const samples = s.physiology.samples;
-        const out: { t: number; x: number; top: number; bottom: number; dAp: number }[] = [];
-        // la primera columna cubre un intervalo desconocido: desde la segunda; lejos de la escala del borde derecho
-        for (let i = 1; i < m.count; i++) {
-          const t = m.time(i);
-          const x = Math.floor(((m.time(i - 1) + t) / 2 - (tR - sv)) * (W / sv));
-          if (t > tR || x < 0 || x >= W - 45) continue;
-          const g = Array.from({ length: H }, (_, y) => img[(y * W + x) * 4]);
-          let best = [0, -1];
-          let start = -1;
-          for (let k = k0; k <= k1 + 1; k++) {
-            const dark = k <= k1 && g[k] < 50;
-            if (dark && start < 0) start = k;
-            if (!dark && start >= 0) {
-              if (k - start > best[1] - best[0] + 1) best = [start, k - 1];
-              start = -1;
-            }
-          }
-          const run = g.slice(best[0], best[1] + 1).sort((a, b) => a - b);
-          const lumen = run[Math.floor(run.length / 2)];
-          const edges = [-1, 1].map((dir) => {
-            const from = dir < 0 ? best[0] : best[1];
-            let peak = 0;
-            for (let j = 1; j <= w3; j++) peak = Math.max(peak, g[from + dir * j]);
-            const mid = (lumen + peak) / 2;
-            for (let j = 0; j < w3; j++) {
-              const a = g[from + dir * j];
-              const b = g[from + dir * (j + 1)];
-              if (a < mid && b >= mid) return from + dir * (j + (mid - a) / (b - a));
-            }
-            return from;
-          });
-          let near = samples[0];
-          for (const q of samples) if (Math.abs(q.t - t) < Math.abs(near.t - t)) near = q;
-          // píxel y → profundidad de su centro, (y + ½)/H
-          out.push({ t, x, top: ((edges[0] + 0.5) / H) * depth, bottom: ((edges[1] + 0.5) / H) * depth, dAp: near.ivc.dApMm });
-        }
-        const tL = out[0].t;
-        let max = -Infinity;
-        let min = Infinity;
-        for (const q of samples)
-          if (q.t >= tL && q.t <= tR) {
-            max = Math.max(max, q.ivc.dApMm);
-            min = Math.min(min, q.ivc.dApMm);
-          }
-        return { out, truth: { max, min, ci: (100 * (max - min)) / max }, tR, depth };
-      },
-      { r0: line!.r0, r1: line!.r1, sv },
-    );
-    const w = band.out.map((c) => c.bottom - c.top);
-    const d = band.out.map((c) => c.dAp);
-    const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
-    const [mw, md] = [mean(w), mean(d)];
-    const corr =
-      w.reduce((a, x, i) => a + (x - mw) * (d[i] - md), 0) /
-      Math.sqrt(w.reduce((a, x) => a + (x - mw) ** 2, 0) * d.reduce((a, x) => a + (x - md) ** 2, 0));
-    // Dónde pone el operador los calibres: en el máximo y el mínimo de la ENVOLVENTE de la banda, no en una columna suelta.
-    // Cada columna de la franja es un cuadro, así que cuántas hay en 7 s depende de los fps (27 en el corredor, cientos con
-    // GPU real) y los extremos de columnas sueltas son extremos del ruido: en CI la anchura de una columna se aparta
-    // ±0,35–0,5 mm de la recta que la une a la verdad (anchura = 0,73–0,77 × dAp − 0,5–1,0 mm; una llegó a 1,96), y la
-    // colapsabilidad de las dos columnas extremas salió 32,5–38,2 % frente a 30,4 de la verdad en cuatro ejecuciones.
-    // La envolvente es la media de los bordes en ±0,3 s de simulación alrededor de cada columna (≈ 3 columnas en el
-    // corredor; ±7 % del ciclo respiratorio de 4,3 s, que apenas achata el máximo y el mínimo), independiente de los fps:
-    // sobre esas cuatro ejecuciones da 28,3–30,8 %. (La mediana de las tres rebajaba el máximo: 26,3–31,1.) Las cotas
-    // (±5 puntos de la verdad, aquí y con los calibres) no cambian.
-    const HALF_WINDOW_S = 0.3;
-    const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    const t0 = band.out[0].t;
-    const tEnd = band.out[band.out.length - 1].t;
-    const around = (i: number) => band.out.filter((c) => Math.abs(c.t - band.out[i].t) <= HALF_WINDOW_S);
-    const env = band.out.map((_, i) => {
-      const win = around(i);
-      const top = mean(win.map((c) => c.top));
-      const bottom = mean(win.map((c) => c.bottom));
-      return { top, bottom, width: bottom - top, columns: win.length };
-    });
-    // solo columnas con la ventana entera dentro de la franja
-    const inner = band.out.map((_, i) => i).filter((i) => band.out[i].t - HALF_WINDOW_S >= t0 && band.out[i].t + HALF_WINDOW_S <= tEnd);
-    const iMax = inner.reduce((best, i) => (env[i].width > env[best].width ? i : best), inner[0]);
-    const iMin = inner.reduce((best, i) => (env[i].width < env[best].width ? i : best), inner[0]);
-    const ciBand = (100 * (env[iMax].width - env[iMin].width)) / env[iMax].width;
-    // Lo que la envolvente deja de ver, columna a columna: el ruido de cada columna respecto a la recta que une su anchura
-    // con la verdad (en CI, mediana del desvío absoluto 0,24–0,35 mm; techo 0,6). Una columna mal escrita o con el borde
-    // saltando por el moteado de la pared lo sube.
-    const slope = w.reduce((a, x, i) => a + (x - mw) * (d[i] - md), 0) / d.reduce((a, x) => a + (x - md) ** 2, 0);
-    const residual = median(w.map((x, i) => Math.abs(x - (mw + slope * (d[i] - md)))));
-    // informativo: la verdad con la misma envolvente (sus extremos en ±0,3 s) — en CI la banda la supera en 3–5 puntos
-    // (la anchura de la banda es ~0,73 × dAp − 0,7 mm, ver el informe del PR); la cota sigue siendo la verdad continua
-    const dEnv = band.out.map((_, i) => mean(around(i).map((c) => c.dAp)));
-    const jMax = inner.reduce((best, i) => (dEnv[i] > dEnv[best] ? i : best), inner[0]);
-    const jMin = inner.reduce((best, i) => (dEnv[i] < dEnv[best] ? i : best), inner[0]);
-    const ciTruthEnv = (100 * (dEnv[jMax] - dEnv[jMin])) / dEnv[jMax];
-    // la anchura en espiración (el diámetro de la verdad por encima de su mediana) y en inspiración
-    const dMed = [...d].sort((a, b) => a - b)[Math.floor(d.length / 2)];
-    const wOf = (hi: boolean) => mean(w.filter((_, i) => d[i] > dMed === hi));
-    const tag = JSON.stringify({
-      n: w.length,
-      corr,
-      ciBand,
-      ciTruthEnv,
-      residual,
-      slope,
-      truth: band.truth,
-      wMax: env[iMax],
-      wMin: env[iMin],
-      wExp: wOf(true),
-      wIns: wOf(false),
-      line,
-    });
-    test.info().annotations.push({ type: 'modo M', description: tag });
-    test.info().annotations.push({
-      type: 'modo M: t, anchura, dAp',
-      description: JSON.stringify(band.out.map((c, i) => [c.t, w[i], d[i]].map((v) => +v.toFixed(2)))),
-    });
-    // la banda es la VCI en todas las columnas y su anchura sigue a la respiración (el diámetro AP de la verdad)
-    expect(w.length, tag).toBeGreaterThan(12);
-    expect(Math.min(...w), tag).toBeGreaterThan(5);
-    expect(Math.max(...w), tag).toBeLessThan(25);
-    expect(env[iMax].width - env[iMin].width, tag).toBeGreaterThan(2);
-    expect(env[iMax].columns, tag).toBeGreaterThanOrEqual(2);
-    expect(env[iMin].columns, tag).toBeGreaterThanOrEqual(2);
-    expect(wOf(true) - wOf(false), tag).toBeGreaterThan(1);
-    expect(corr, tag).toBeGreaterThan(0.6);
-    expect(residual, tag).toBeLessThan(0.6);
-    expect(Math.abs(ciBand - band.truth.ci), tag).toBeLessThanOrEqual(5);
-    // los calibres de la pestaña Medir sobre la franja congelada: de borde a borde de la envolvente en la columna más ancha
-    // y en la más estrecha, con clics enteros accesibles al alumno. Su incertidumbre de resolución es visible.
-    if (abdomen === 'legacy') {
-      await page.locator('#measure').click();
-    }
-    const box = (await page.locator('#mmode').boundingBox())!;
-    const clicked: number[] = [];
-    const pixels: number[] = [];
-    for (const i of [iMax, iMin]) {
-      const c = band.out[i];
-      // el lienzo tiene densidad 1: su píxel x es el de la ventana
-      const x = Math.round(box.x + c.x + 0.5);
-      for (const r of [env[i].top, env[i].bottom]) {
-        // El segundo extremo tiene peor resolución: verifica que no se pierden sus metadatos al fijar t.
-        await page.locator('#mmode').evaluate((el, h) => (el.style.height = `${h}px`), clicked.length % 2 ? box.height / 2 : box.height);
-        const pointBox = (await page.locator('#mmode').boundingBox())!;
-        const y = Math.round(pointBox.y + (r / band.depth) * pointBox.height);
-        clicked.push(((y - pointBox.y) / pointBox.height) * band.depth);
-        pixels.push(band.depth / pointBox.height);
-        await page.mouse.click(x, y);
-      }
-    }
-    const result = page.locator('.result');
-    await expect(result).toContainText(/VCI modo M: máx \d+,\d · mín \d+,\d mm → colapso \d+ %/);
-    const ci = Number(/colapso (\d+) %/.exec((await result.textContent()) ?? '')![1]);
-    // Separar calibración UI, redondeo de presentación y error físico. La tolerancia física sigue en ±5 puntos.
-    const [d1, d2] = [Math.abs(clicked[1] - clicked[0]), Math.abs(clicked[3] - clicked[2])];
-    const ciClicks = (100 * (Math.max(d1, d2) - Math.min(d1, d2))) / Math.max(d1, d2);
-    expect(Math.abs(ci - ciClicks), `${tag} · calibres ${ci} % (puntos ${ciClicks.toFixed(1)} %)`).toBeLessThanOrEqual(0.51);
-    const interval = /Resolución: ([\d,]+)–([\d,]+) %/.exec((await result.textContent()) ?? '')!;
-    expect(interval, 'La incertidumbre de los clics debe ser visible al alumno').not.toBeNull();
-    const [lo, hi] = [Number(interval[1].replace(',', '.')), Number(interval[2].replace(',', '.'))];
-    const pixel = Math.max(...pixels);
-    const max = Math.max(d1, d2);
-    const min = Math.min(d1, d2);
-    expect(lo).toBeCloseTo(Math.max(0, (100 * (max - pixel - min - pixel)) / (max - pixel)), 1);
-    expect(hi).toBeCloseTo((100 * (max + pixel - Math.max(0, min - pixel))) / (max + pixel), 1);
-    // ±0,05 exclusivamente por mostrar el intervalo con un decimal. La banda mantiene su gate físico ±5 arriba.
-    expect(ciBand).toBeGreaterThanOrEqual(lo - 0.05);
-    expect(ciBand).toBeLessThanOrEqual(hi + 0.05);
-    expect(Math.max(lo - band.truth.ci, band.truth.ci - hi, 0), tag).toBeLessThanOrEqual(5);
-    await test.info().attach('VCI M: resolución distinta por extremo', { body: await page.screenshot(), contentType: 'image/png' });
-    // Un calibre de un píxel a baja altura CSS supera el mínimo de 1 mm, pero no resuelve colapso.
-    await page.locator('#measure').click();
-    await page.locator('#mmode').evaluate((el) => (el.style.height = '80px'));
-    const smallBox = (await page.locator('#mmode').boundingBox())!;
-    for (const dx of [40, 80]) {
-      for (const dy of [40, 41]) await page.mouse.click(Math.round(smallBox.x + dx), Math.round(smallBox.y + dy));
-    }
-    await expect(result).toContainText('Resolución: 0,0–100,0 %');
-    await expect(result).not.toContainText('NaN');
-    expect(errors).toEqual([]);
+test('modo M (decisión 80): línea M sobre la VCI subxifoidea; su banda cambia con la respiración y el colapso medido coincide con la verdad', async ({
+  page,
+}) => {
+  budget(360_000);
+  // más alto: la franja M crece (34 % del alto) y los calibres, de píxeles enteros, son más finos
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  const errors = await bootWithoutErrors(page);
+  // `?e2e=1` arranca en apnea; este ejercicio evalúa un ciclo respiratorio adquirido.
+  await page.locator('#apnea').press('Enter');
+  await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
+  // una mirada: con SwiftShader (≤ 4 cuadros por segundo) la composición espacial promedia 0,75 s de cuadros y
+  // suaviza la anchura de la banda (con GPU real, 50 ms)
+  await page.evaluate(() => {
+    window.__vexusTest!.setCompound(false);
+    window.__vexusTest!.goToStartPoint('subxiphoid');
   });
+  await page.locator('#mode-m').click();
+  await expect(page.locator('#mode-m')).toHaveClass(/active/);
+  await expect(page.locator('#mmode')).toBeVisible();
+  // Barrido a 25 mm/s y, con el teclado, de 18 a 16 cm de profundidad, como la ventana de la cava (16,5).
+  await page.getByRole('button', { name: '25', exact: true }).click();
+  for (let k = 0; k < 2; k++) await page.keyboard.press('[');
+  await withinFrames(page, 2, 'profundidad adquirida', contains(page, '#hud-tr', '16 cm'));
+  // La franja M encoge el contenedor de la imagen al instante (CSS); el lienzo y la geometría presentada se reajustan en
+  // el cuadro siguiente (`fitCanvases`): antes de él, el punto de clic sale de la presentación estirada y deja de valer.
+  await withinFrames(page, 3, 'sector reajustado a la franja M', async () =>
+    page.evaluate(() => {
+      const c = document.getElementById('gl') as HTMLCanvasElement;
+      const d = window.__vexusTest!.sim().renderer.display;
+      const h = Math.max(240, Math.floor(c.clientHeight * Math.min(2, devicePixelRatio)));
+      return (
+        (c.height === h && d.width === c.width && d.height === c.height) ||
+        `lienzo ${c.width}×${c.height}, caja ${c.clientWidth}×${c.clientHeight}, presentación ${d.width}×${d.height}`
+      );
+    }),
+  );
+  // la línea M donde la pone el operador (VExUS): a través de la VCI 2 cm por debajo de la desembocadura de la suprahepática
+  // derecha (z −47), según la anatomía de CPU. La más perpendicular del tramo sobrestimaría el colapso: el eco especular de la
+  // pared de enfrente, máximo de frente, se come 1–1,5 mm de la luz (decisión 80, `m-mode-lumen-blooming`)
+  const line = await page.evaluate((blood) => {
+    const s = window.__vexusTest!.sim();
+    const tr = s.transducer;
+    const fr = s.frame;
+    const targetZ = -47;
+    // La línea queda fija y la cava sube y baja 10 mm: el nivel se elige a media excursión, no en la fase de este instante.
+    // Elegido en espiración, al inspirar barría la desembocadura, más ancha, y la banda dejaba de seguir al diámetro.
+    const midway = { ...s.sample, resp: { ...s.sample.resp, diaphragmCaudalMm: 5 } };
+    let best: { theta: number; r0: number; r1: number; dz: number } | null = null;
+    for (let i = 0; i < tr.lines; i++) {
+      const theta = -tr.halfSector + (2 * tr.halfSector * i) / (tr.lines - 1);
+      const d = [0, 1, 2].map((k) => fr.axial[k] * Math.cos(theta) + fr.lateral[k] * Math.sin(theta));
+      const n = Math.hypot(d[0], d[1], d[2]);
+      let r0 = -1;
+      let r1 = -1;
+      let z = 0;
+      for (let r = 60; r < s.bmode.depthMm - 5; r += 0.5) {
+        const R = tr.curvatureRadius + r;
+        const q = s.anatomy.classifyWorld(
+          [fr.curvatureCenter[0] + (d[0] / n) * R, fr.curvatureCenter[1] + (d[1] / n) * R, fr.curvatureCenter[2] + (d[2] / n) * R],
+          midway,
+        );
+        if ((q.vessel === 'ivcInfra' || q.vessel === 'ivcSupra') && q.tissue === blood) {
+          if (r0 < 0) r0 = r;
+          r1 = r;
+          z = q.material[2];
+        } else if (r0 >= 0) break;
+      }
+      if (r0 >= 0 && (!best || Math.abs(z - targetZ) < best.dz)) best = { theta, r0, r1, dz: Math.abs(z - targetZ) };
+    }
+    if (!best) return null;
+    // el punto de la imagen donde el alumno haría clic (píxeles de la ventana)
+    const p = s.renderer.beamToPixel(best.theta, (best.r0 + best.r1) / 2, tr);
+    const c = document.getElementById('gl') as HTMLCanvasElement;
+    const rect = c.getBoundingClientRect();
+    const handle = s.renderer.beamToPixel(s.mmode.theta, (best.r0 + best.r1) / 2, tr);
+    return {
+      ...best,
+      x: rect.left + (p.x * rect.width) / c.width,
+      y: rect.top + (p.y * rect.height) / c.height,
+      handleX: rect.left + (handle.x * rect.width) / c.width,
+      handleY: rect.top + (handle.y * rect.height) / c.height,
+    };
+  }, Tissue.Blood);
+  expect(line, 'ninguna línea cruza la VCI').not.toBeNull();
+  expect(line!.dz, JSON.stringify(line)).toBeLessThan(3);
+  // El asa se arrastra, aquí 60 px hacia el otro lado, y un clic fuera de ella lleva la línea a la VCI (a menos de 10 px la agarraría).
+  const theta = () => page.evaluate(() => window.__vexusTest!.sim().mmode.theta);
+  const start = await theta();
+  const away = line!.x < line!.handleX ? 60 : -60;
+  await page.mouse.move(line!.handleX, line!.handleY);
+  await page.mouse.down();
+  await page.mouse.move(line!.handleX + away, line!.handleY);
+  await page.mouse.up();
+  await expect.poll(async () => Math.abs((await theta()) - start)).toBeGreaterThan(0.05);
+  await page.mouse.click(line!.x, line!.y);
+  await expect.poll(theta).toBeCloseTo(line!.theta, 2);
+  // Un drag iniciado antes de congelar no puede mover la guía sobre una adquisición congelada.
+  const heldTheta = await theta();
+  await page.mouse.move(line!.x, line!.y);
+  await page.mouse.down();
+  await page.keyboard.press(' ');
+  await withinFrames(page, 2, 'FREEZE durante drag M', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || 'aún no congelado');
+  await page.mouse.move(line!.x + 50, line!.y);
+  expect(await theta()).toBe(heldTheta);
+  await page.mouse.up();
+  await page.keyboard.press(' ');
+  // la franja cubre un ciclo respiratorio y medio (14/min: 4,3 s; con SwiftShader, ≤ 0,25 s por cuadro): se mide sobre
+  // lo que cubre, y la verdad en el mismo intervalo
+  const sv = await page.evaluate(() => (document.getElementById('mmode') as HTMLCanvasElement).clientWidth / (25 * 3.2));
+  const span = () =>
+    page.evaluate(() => {
+      const m = window.__vexusTest!.sim().renderer.mStrip;
+      return m.count > 1 ? m.time(m.count - 1) - m.time(0) : 0;
+    });
+  await withinSimSeconds(page, 10, 'la franja M cubre más de 7 s', async () => {
+    const x = await span();
+    return x > 7 || `${x.toFixed(2)} s en la franja`;
+  });
+  const measure = page.locator('#measure');
+  await measure.focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.measure-hint')).toContainText('Calibre 1/2, punto 1/2');
+  await withinFrames(page, 2, 'FREEZE', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || (await textOf(page, '#live-chip')));
+  // la luz de la VCI en la franja que se ve (el lienzo #mmode), en el centro del tramo de cada columna: el núcleo oscuro
+  // (la racha más larga de grises < 50 cerca de la luz) y sus bordes donde el gris cruza la mitad entre la luz y el pico
+  // de la pared (en 3 mm), interpolados: donde el operador pone los calibres, de borde interno a borde interno
+  const band = await page.evaluate(
+    ({ r0, r1, sv }) => {
+      const s = window.__vexusTest!.sim();
+      const m = s.renderer.mStrip;
+      const tR = s.physiology.clock.t;
+      const cv = document.getElementById('mmode') as HTMLCanvasElement;
+      const [W, H, depth] = [cv.width, cv.height, m.depthMm];
+      const img = cv.getContext('2d')!.getImageData(0, 0, W, H).data;
+      const k0 = Math.max(0, Math.floor(((r0 - 12) / depth) * H));
+      const k1 = Math.min(H - 1, Math.ceil(((r1 + 12) / depth) * H));
+      const w3 = Math.round((3 / depth) * H);
+      const samples = s.physiology.samples;
+      const out: { t: number; x: number; top: number; bottom: number; dAp: number }[] = [];
+      // la primera columna cubre un intervalo desconocido: desde la segunda; lejos de la escala del borde derecho
+      for (let i = 1; i < m.count; i++) {
+        const t = m.time(i);
+        const x = Math.floor(((m.time(i - 1) + t) / 2 - (tR - sv)) * (W / sv));
+        if (t > tR || x < 0 || x >= W - 45) continue;
+        const g = Array.from({ length: H }, (_, y) => img[(y * W + x) * 4]);
+        let best = [0, -1];
+        let start = -1;
+        for (let k = k0; k <= k1 + 1; k++) {
+          const dark = k <= k1 && g[k] < 50;
+          if (dark && start < 0) start = k;
+          if (!dark && start >= 0) {
+            if (k - start > best[1] - best[0] + 1) best = [start, k - 1];
+            start = -1;
+          }
+        }
+        const run = g.slice(best[0], best[1] + 1).sort((a, b) => a - b);
+        const lumen = run[Math.floor(run.length / 2)];
+        const edges = [-1, 1].map((dir) => {
+          const from = dir < 0 ? best[0] : best[1];
+          let peak = 0;
+          for (let j = 1; j <= w3; j++) peak = Math.max(peak, g[from + dir * j]);
+          const mid = (lumen + peak) / 2;
+          for (let j = 0; j < w3; j++) {
+            const a = g[from + dir * j];
+            const b = g[from + dir * (j + 1)];
+            if (a < mid && b >= mid) return from + dir * (j + (mid - a) / (b - a));
+          }
+          return from;
+        });
+        let near = samples[0];
+        for (const q of samples) if (Math.abs(q.t - t) < Math.abs(near.t - t)) near = q;
+        // píxel y → profundidad de su centro, (y + ½)/H
+        out.push({ t, x, top: ((edges[0] + 0.5) / H) * depth, bottom: ((edges[1] + 0.5) / H) * depth, dAp: near.ivc.dApMm });
+      }
+      const tL = out[0].t;
+      let max = -Infinity;
+      let min = Infinity;
+      for (const q of samples)
+        if (q.t >= tL && q.t <= tR) {
+          max = Math.max(max, q.ivc.dApMm);
+          min = Math.min(min, q.ivc.dApMm);
+        }
+      return { out, truth: { max, min, ci: (100 * (max - min)) / max }, tR, depth };
+    },
+    { r0: line!.r0, r1: line!.r1, sv },
+  );
+  const w = band.out.map((c) => c.bottom - c.top);
+  const d = band.out.map((c) => c.dAp);
+  const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+  const [mw, md] = [mean(w), mean(d)];
+  const corr =
+    w.reduce((a, x, i) => a + (x - mw) * (d[i] - md), 0) /
+    Math.sqrt(w.reduce((a, x) => a + (x - mw) ** 2, 0) * d.reduce((a, x) => a + (x - md) ** 2, 0));
+  // Dónde pone el operador los calibres: en el máximo y el mínimo de la ENVOLVENTE de la banda, no en una columna suelta.
+  // Cada columna de la franja es un cuadro, así que cuántas hay en 7 s depende de los fps (decenas con SwiftShader, cientos con
+  // GPU real) y los extremos de columnas sueltas son extremos del ruido. La envolvente es la media de los bordes en ±0,3 s de
+  // simulación alrededor de cada columna (±7 % del ciclo respiratorio de 4,3 s, que apenas achata el máximo y el mínimo),
+  // independiente de los fps.
+  const HALF_WINDOW_S = 0.3;
+  const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+  const t0 = band.out[0].t;
+  const tEnd = band.out[band.out.length - 1].t;
+  const around = (i: number) => band.out.filter((c) => Math.abs(c.t - band.out[i].t) <= HALF_WINDOW_S);
+  const env = band.out.map((_, i) => {
+    const win = around(i);
+    const top = mean(win.map((c) => c.top));
+    const bottom = mean(win.map((c) => c.bottom));
+    return { top, bottom, width: bottom - top, columns: win.length };
+  });
+  // solo columnas con la ventana entera dentro de la franja
+  const inner = band.out.map((_, i) => i).filter((i) => band.out[i].t - HALF_WINDOW_S >= t0 && band.out[i].t + HALF_WINDOW_S <= tEnd);
+  const iMax = inner.reduce((best, i) => (env[i].width > env[best].width ? i : best), inner[0]);
+  const iMin = inner.reduce((best, i) => (env[i].width < env[best].width ? i : best), inner[0]);
+  const ciBand = (100 * (env[iMax].width - env[iMin].width)) / env[iMax].width;
+  // Lo que la envolvente deja de ver, columna a columna: el ruido de cada columna respecto a la recta que une su anchura
+  // con la verdad (mediana del desvío absoluto: 0,07–0,13 mm con GPU real; techo 0,6). Una columna mal escrita o con el borde
+  // saltando por el moteado de la pared lo sube.
+  const slope = w.reduce((a, x, i) => a + (x - mw) * (d[i] - md), 0) / d.reduce((a, x) => a + (x - md) ** 2, 0);
+  const residual = median(w.map((x, i) => Math.abs(x - (mw + slope * (d[i] - md)))));
+  // informativo: la verdad con la misma envolvente (sus extremos en ±0,3 s); la cota es la verdad continua
+  const dEnv = band.out.map((_, i) => mean(around(i).map((c) => c.dAp)));
+  const jMax = inner.reduce((best, i) => (dEnv[i] > dEnv[best] ? i : best), inner[0]);
+  const jMin = inner.reduce((best, i) => (dEnv[i] < dEnv[best] ? i : best), inner[0]);
+  const ciTruthEnv = (100 * (dEnv[jMax] - dEnv[jMin])) / dEnv[jMax];
+  // la anchura en espiración (el diámetro de la verdad por encima de su mediana) y en inspiración
+  const dMed = [...d].sort((a, b) => a - b)[Math.floor(d.length / 2)];
+  const wOf = (hi: boolean) => mean(w.filter((_, i) => d[i] > dMed === hi));
+  const tag = JSON.stringify({
+    n: w.length,
+    corr,
+    ciBand,
+    ciTruthEnv,
+    residual,
+    slope,
+    truth: band.truth,
+    wMax: env[iMax],
+    wMin: env[iMin],
+    wExp: wOf(true),
+    wIns: wOf(false),
+    line,
+  });
+  test.info().annotations.push({ type: 'modo M', description: tag });
+  test.info().annotations.push({
+    type: 'modo M: t, anchura, dAp',
+    description: JSON.stringify(band.out.map((c, i) => [c.t, w[i], d[i]].map((v) => +v.toFixed(2)))),
+  });
+  // la banda es la VCI en todas las columnas y su anchura sigue a la respiración (el diámetro AP de la verdad)
+  expect(w.length, tag).toBeGreaterThan(12);
+  expect(Math.min(...w), tag).toBeGreaterThan(5);
+  expect(Math.max(...w), tag).toBeLessThan(25);
+  expect(env[iMax].width - env[iMin].width, tag).toBeGreaterThan(2);
+  expect(env[iMax].columns, tag).toBeGreaterThanOrEqual(2);
+  expect(env[iMin].columns, tag).toBeGreaterThanOrEqual(2);
+  expect(wOf(true) - wOf(false), tag).toBeGreaterThan(1);
+  expect(corr, tag).toBeGreaterThan(0.6);
+  expect(residual, tag).toBeLessThan(0.6);
+  expect(Math.abs(ciBand - band.truth.ci), tag).toBeLessThanOrEqual(5);
+  // los calibres de la pestaña Medir sobre la franja congelada: de borde a borde de la envolvente en la columna más ancha
+  // y en la más estrecha, con clics enteros accesibles al alumno. Su incertidumbre de resolución es visible.
+  const box = (await page.locator('#mmode').boundingBox())!;
+  const clicked: number[] = [];
+  const pixels: number[] = [];
+  for (const i of [iMax, iMin]) {
+    const c = band.out[i];
+    // el lienzo tiene densidad 1: su píxel x es el de la ventana
+    const x = Math.round(box.x + c.x + 0.5);
+    for (const r of [env[i].top, env[i].bottom]) {
+      // El segundo extremo tiene peor resolución: verifica que no se pierden sus metadatos al fijar t.
+      await page.locator('#mmode').evaluate((el, h) => (el.style.height = `${h}px`), clicked.length % 2 ? box.height / 2 : box.height);
+      const pointBox = (await page.locator('#mmode').boundingBox())!;
+      const y = Math.round(pointBox.y + (r / band.depth) * pointBox.height);
+      clicked.push(((y - pointBox.y) / pointBox.height) * band.depth);
+      pixels.push(band.depth / pointBox.height);
+      await page.mouse.click(x, y);
+    }
+  }
+  const result = page.locator('.result');
+  await expect(result).toContainText(/VCI modo M: máx \d+,\d · mín \d+,\d mm → colapso \d+ %/);
+  const ci = Number(/colapso (\d+) %/.exec((await result.textContent()) ?? '')![1]);
+  // Separar calibración UI, redondeo de presentación y error físico. La tolerancia física sigue en ±5 puntos.
+  const [d1, d2] = [Math.abs(clicked[1] - clicked[0]), Math.abs(clicked[3] - clicked[2])];
+  const ciClicks = (100 * (Math.max(d1, d2) - Math.min(d1, d2))) / Math.max(d1, d2);
+  expect(Math.abs(ci - ciClicks), `${tag} · calibres ${ci} % (puntos ${ciClicks.toFixed(1)} %)`).toBeLessThanOrEqual(0.51);
+  const interval = /Resolución: ([\d,]+)–([\d,]+) %/.exec((await result.textContent()) ?? '')!;
+  expect(interval, 'La incertidumbre de los clics debe ser visible al alumno').not.toBeNull();
+  const [lo, hi] = [Number(interval[1].replace(',', '.')), Number(interval[2].replace(',', '.'))];
+  const pixel = Math.max(...pixels);
+  const max = Math.max(d1, d2);
+  const min = Math.min(d1, d2);
+  expect(lo).toBeCloseTo(Math.max(0, (100 * (max - pixel - min - pixel)) / (max - pixel)), 1);
+  expect(hi).toBeCloseTo((100 * (max + pixel - Math.max(0, min - pixel))) / (max + pixel), 1);
+  // ±0,05 exclusivamente por mostrar el intervalo con un decimal. La banda mantiene su gate físico ±5 arriba.
+  expect(ciBand).toBeGreaterThanOrEqual(lo - 0.05);
+  expect(ciBand).toBeLessThanOrEqual(hi + 0.05);
+  expect(Math.max(lo - band.truth.ci, band.truth.ci - hi, 0), tag).toBeLessThanOrEqual(5);
+  await test.info().attach('VCI M: resolución distinta por extremo', { body: await page.screenshot(), contentType: 'image/png' });
+  // Un calibre de un píxel a baja altura CSS supera el mínimo de 1 mm, pero no resuelve colapso.
+  await page.locator('#measure').click();
+  await page.locator('#mmode').evaluate((el) => (el.style.height = '80px'));
+  const smallBox = (await page.locator('#mmode').boundingBox())!;
+  for (const dx of [40, 80]) {
+    for (const dy of [40, 41]) await page.mouse.click(Math.round(smallBox.x + dx), Math.round(smallBox.y + dy));
+  }
+  await expect(result).toContainText('Resolución: 0,0–100,0 %');
+  await expect(result).not.toContainText('NaN');
+  expect(errors).toEqual([]);
+});
