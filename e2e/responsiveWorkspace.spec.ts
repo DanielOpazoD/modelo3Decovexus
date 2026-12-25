@@ -103,7 +103,7 @@ const acquired = (page: Page) =>
 
 test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 a 1600 px', async ({ page }, info) => {
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+  const errors = await bootWithoutErrors(page, '?e2e=app');
   const evidence: unknown[] = [];
   try {
     await page.locator('#freeze').click();
