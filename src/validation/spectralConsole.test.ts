@@ -455,6 +455,16 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
     m.reject('intermittent');
     m.advance(4);
     expect(m.el('pw-placement').textContent).toBe('El paciente respira: pulsa «Medir»');
+    // Tampoco es culpa del filtro ni de la escala lo que hace el borde del vaso al entrar y salir de la puerta.
+    for (const reason of ['wall-filter', 'aliasing']) {
+      m.reject(reason);
+      m.advance(1);
+      expect(m.el('pw-placement').textContent).toBe('El paciente respira: pulsa «Medir»');
+    }
+    m.reject('few-beats');
+    m.advance(1);
+    expect(m.el('pw-placement').textContent).toMatch(/latidos utilizables$/);
+    m.reject('intermittent');
     m.store.set({ frozen: true });
     m.view.measure();
     expect(m.status()).toBe('motivo intermittent respirando');
