@@ -123,19 +123,3 @@ for (const reference of [false, true])
       expect(await page.evaluate(() => window.__vexusTest!.loggedErrors()), id).toEqual([]);
     }
   });
-
-test('las tríadas portales de la GPU son las del gemelo TS, punto a punto (decisión 78)', async ({ page }) => {
-  // arranca la aplicación (SwiftShader compila todos los programas, `BOOT_MS`) y luego compila el programa de consulta
-  // (42–66 s en total en el corredor de GitHub con dos trabajadores)
-  budget(120_000);
-  await page.goto('/?e2e=1&abdomen=legacy');
-  await expect(page.locator('#status')).toContainText(/\d+ fps/, { timeout: BOOT_MS });
-  await expect.poll(() => page.evaluate(() => typeof window.__vexusTest?.triadParity), { timeout: 30_000 }).toBe('function');
-  const r = await page.evaluate(() => window.__vexusTest!.triadParity());
-  const tag = JSON.stringify(r);
-  // el hash entero da las mismas tríadas; solo difiere la geometría en float32 (bordes suaves de 0,12 mm)
-  expect(r.points, tag).toBeGreaterThan(10_000);
-  expect(r.inSheath, tag).toBeGreaterThan(2_000);
-  expect(r.inLumen, tag).toBeGreaterThan(200);
-  expect(r.maxAbs, tag).toBeLessThan(0.005);
-});

@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 287859
+   "actual": 285321
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 69974
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 69974
+   "actual": 14410
   },
   {
    "what": "`cutMapView.js`",
@@ -185,7 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 33457
+   "actual": 33461
   },
   {
    "what": "`personAssets.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 20977
+   "actual": 20972
   },
   {
    "what": "`query.js`",
@@ -321,7 +321,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 485
+   "actual": 3697
   },
   {
    "what": "`surfaces.js`",
@@ -329,7 +329,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3697
+   "actual": 485
   },
   {
    "what": "`teacherTab.js`",
@@ -345,7 +345,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68449
+   "actual": 66355
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -401,7 +401,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 109630
+   "actual": 109621
   },
   {
    "what": "JS clausura default (Workers y ganchos incluidos)",
@@ -409,15 +409,15 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1096664
+   "actual": 1092022
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1190400,
+   "limit": 1189120,
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1190261
+   "actual": 1185619
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -658,8 +658,8 @@
  "tests": {
   "vitestFiles": 376,
   "slowFiles": 40,
-  "e2eSpecs": 95,
-  "e2eTestCalls": 175,
+  "e2eSpecs": 94,
+  "e2eTestCalls": 172,
   "e2eShards": 12,
   "pythonContracts": 20
  }

@@ -565,6 +565,6 @@ Generado por `npm run docs:index` — no editar a mano.
 | [559](DECISIONS.md#L13767) | Los planos de la pared de s0028 son lisos | vigente |
 | [560](DECISIONS.md#L13778) | El hígado de s0028 tiene un contorno ideal | vigente |
 | [561](DECISIONS.md#L13787) | Las costillas son regulares y la parrilla no se dobla con la sonda | vigente |
-| [562](DECISIONS.md#L13798) | Lo rígido bajo la sonda se reparte entre líneas vecinas | vigente |
-| [563](DECISIONS.md#L13806) | El lugar decide qué grasa es, no el vóxel | vigente |
-| [564](DECISIONS.md#L13814) | Los demás órganos, con el contorno liso y pirámides de riñón regulares | vigente |
+| [562](DECISIONS.md#L13797) | Lo rígido bajo la sonda se reparte entre líneas vecinas | vigente |
+| [563](DECISIONS.md#L13805) | El lugar decide qué grasa es, no el vóxel | vigente |
+| [564](DECISIONS.md#L13813) | Los demás órganos, con el contorno liso y pirámides de riñón regulares | vigente |

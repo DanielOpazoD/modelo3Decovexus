@@ -69,8 +69,8 @@ describe('clausuras completas por persona', () => {
   });
   it('fija los techos de las decisiones 515, 545 y 561', () => {
     expect(DEFAULT_JS_BUDGET).toBe(1_097_728);
-    expect(S0028_JS_BUDGET).toBe(1_190_400);
-    expect(PERSON_JS_CEILING).toBe(1_190_400);
+    expect(S0028_JS_BUDGET).toBe(1_189_120);
+    expect(PERSON_JS_CEILING).toBe(1_189_120);
   });
   it.each(['default', 's0028'] as const)('acepta su techo y rechaza +1 B en %s', (person) => {
     const g = fixture();

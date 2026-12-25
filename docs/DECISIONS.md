@@ -13791,8 +13791,7 @@ giraba con ella. Su sección salía en trazos. Enderezar solo la imagen movía l
 **Decisión.** `s0028-ribs.ts` da a cada costilla una sección elíptica alineada con la parrilla. En el contacto (`ribCage.ts`) la hoja baja como un plano, nivelado
 hasta 11° [ESTIMADO], y el tejido de encima conserva al menos el 55 % [ESTIMADO]. Más allá de las costillas la pared se dobla en ± 6 mm, sin esquina. La punta de
 una flotante y una costilla cortada a lo largo no sostienen la pared.
-**Consecuencias.** Intercostal, −1° y −1°; porta, +2° y +3°. El tejido queda más comprimido (en la porta, del 76 al 54 %). El
-techo de JS de s0028 sube 1,25 KiB (1.190.400 B); lo pasaba en 1,1.
+**Consecuencias.** Intercostal, −1° y −1°; porta, +2° y +3°. El tejido queda más comprimido (en la porta, del 76 al 54 %).
 **Verificación.** `ribCage` (con mutantes), `s0028UContact`, `s0028Windows` y `s0028RigidSector`.
 
 ## 562. Lo rígido bajo la sonda se reparte entre líneas vecinas
