@@ -131,7 +131,7 @@ test('cambia de caso y el HUD lo refleja', async ({ page }) => {
 test('lo que ve el usuario en apnea (?e2e=app&apnea&abdomen=s0028): subxifoidea en armónica con composición, hígado a media escala y la VCI negra', async ({
   page,
 }) => {
-  // El resto de la e2e arranca en la pose por defecto y en fundamental (`?e2e=1&abdomen=legacy`, la física calibrada de sus pruebas);
+  // El resto de la e2e arranca en la pose por defecto y en fundamental (`?e2e=1`, la física calibrada de sus pruebas);
   // la aplicación arranca en la ventana subxifoidea, en armónica y con la composición espacial (main.ts). Aquí, esa
   // configuración con los ganchos cargados y la apnea pedida (535), que fija la fase: medida como el banco (decisiones 52 y 58).
   // Con SwiftShader (local, 27-09): hígado mediana 91, desviación 15,1; luz 7.
