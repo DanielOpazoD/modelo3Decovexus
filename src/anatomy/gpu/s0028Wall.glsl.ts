@@ -200,6 +200,21 @@ const S0028_PLEURA_GLSL = /* glsl */ `
       `;
 
 /**
+ * Detrás de la pleura que hace espejo (decisión 564). Antes solo había dos cosas: el tejido reflejado y tres réplicas fijas a 2, 3 y
+ * 4 veces la profundidad. Con el pulmón cerca de la pared, al inspirar, el camino reflejado sale por la piel y no trae nada: quedaban
+ * barras claras de extremos cortados sobre negro. La base mellada lo tapaba, porque mezclaba líneas con espejo y sin él. Tres piezas:
+ *  - tipo de gas 1,5 en A0: espejo que lleva además la cola sucia del pulmón (los umbrales de 1,5 siguen dando la cara lisa solo al
+ *    tipo 2). El pulmón pegado al corazón sigue en 1, sin cola: su eco es negro (545);
+ *  - cada ida y vuelta pleura–sonda vale R_t = 0,3 (la de la serie de la cortina, `PLEURA_RT`) por exp(−sen²α/0,06), con α la
+ *    incidencia de esa mirada en la pleura del mundo: 0,7 a 8°, 0,1 a 20° y nada a 40°. [EXTRAPOLACIÓN PROPIA]
+ *  - el espejo se apaga donde el haz reflejado vuelve a la piel (`mirrorDb`, `S0028_MIRROR_GLSL`).
+ * Tras el gas sin espejo las réplicas no cambian.
+ */
+const S0028_MIRROR_TAIL_GLSL = /* glsl */ ` if (dot(c.n, c.n) < 2.0) { gasSeg = float(s); gasKind = 1.5; }`;
+const S0028_REPLICA_GLSL = /* glsl */ `(mirrorHit < 0.0 ? 0.5 : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dir0)) / 0.06))`;
+const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? 0.5 : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dirK)) / 0.06))`;
+
+/**
  * Cara del pulmón que no hace espejo (decisión 547): línea lisa a la profundidad en que empieza el pulmón, con el brillo de la cara
  * hepática del diafragma que continúa. Con la cara a tramos del gas intestinal, 9 veces más débil, el diafragma de la esplenorrenal
  * desaparecía 16 mm antes de la pared posterior. Se apaga cuando el haz la roza: ahí daba un escalón por línea. [EXTRAPOLACIÓN PROPIA]
@@ -363,7 +378,15 @@ bool classifyWall(vec3 m,out Cls c,out float depth,out vec3 tn){
     changed = replace(changed, 'float', 'lungCurtainEdgeMm', 'float lungCurtainEdgeMm(vec3 m){return -1000.0;}');
   if (/bool\s+inLungRecess\s*\(/.test(changed))
     changed = replace(changed, 'bool', 'inLungRecess', 'bool inLungRecess(vec3 m,float insideWall){return s28PT(m,2)<0.0;}');
-  changed = changed.replace(/if\s*\(\s*c\.tissue\s*==\s*T_LUNG\s*&&\s*\w+\s*<\s*0\.0\s*\)\s*\{/g, (guard) => S0028_PLEURA_GLSL + guard);
+  changed = changed.replace(
+    /if\s*\(\s*c\.tissue\s*==\s*T_LUNG\s*&&\s*\w+\s*<\s*0\.0\s*\)\s*\{/g,
+    (guard) => S0028_PLEURA_GLSL + guard + S0028_MIRROR_TAIL_GLSL,
+  );
+  // Pasada B (564): cola sucia también detrás del espejo y réplicas según la incidencia. La sentencia se reconoce por su forma.
+  const replica = /uSteer/.test(changed) ? S0028_REPLICA_STEERED_GLSL : S0028_REPLICA_GLSL;
+  changed = changed
+    .replace(/if(\s*\(\s*\w+\.w\s*>\s*)1\.5(\s*\)\s*\{)/g, (_, open: string, close: string) => `if${open}1.0${close}`)
+    .replace(/pow\(\s*0\.5(?=\s*,\s*float\(\s*\w+\s*-\s*1\s*\)\s*\))/g, 'pow(' + replica);
   // La pleura es lisa: su cara no lleva los tramos y huecos del gas intestinal ni sus colas de cometa, y cae en el borde del pulmón (547).
   // El nombre va en una cadena para que el build no lo renombre.
   changed = changed.replace(

@@ -200,5 +200,11 @@ export const BEHIND_HEART_GLSL = `max((1.0-smoothstep(${f(LOOK.lungGapMm[0])},${
  * de repetir el tejido de delante, como bajo la cúpula del hígado. Hacia la línea media también se va apagando, de 40 a 20 mm, donde
  * la pleura deja de hacer espejo: bajo una misma línea la sombra pasaba a hígado reflejado en un corte recto (decisión 558). Ahí pierde
  * 14 dB y queda del gris de la sombra vecina; con la pérdida entera salía entre las dos una banda negra.
+ *
+ * Y se apaga donde el haz reflejado vuelve a la piel (decisión 564): al inspirar, el pulmón baja junto a la pared y la pleura mira a la
+ * sonda; el espejo repetía músculo y fascia y luego, fuera del cuerpo, nada: bloques negros. `u` es la dirección reflejada, y lo que le
+ * falta para salir, la profundidad entre su parte hacia la sonda (la piel, como un plano) [EXTRAPOLACIÓN PROPIA].
  */
-export const S0028_MIRROR_GLSL = /* glsl */ `float mirrorDb(vec3 m){return mix(0.5,${f(LOOK.lungMirrorDb)},max(0.8-0.02*abs(m.x),${BEHIND_HEART_GLSL}));}`;
+export const S0028_MIRROR_GLSL = /* glsl */ `float mirrorDb(vec3 m,vec3 u){return mix(0.5,${f(LOOK.lungMirrorDb)},max(max(0.8-0.02*abs(m.x),1.0-smoothstep(${f(LOOK.lungMirrorSkinMm[0])},${f(LOOK.lungMirrorSkinMm[1])},gl_FragCoord.y/uCoarseN*uDepth/max(-dot(u,uAxial),0.01))),${BEHIND_HEART_GLSL}));}`;
+/** Lo que A1 añade a la llamada: la dirección reflejada de la línea, que ya tiene leída. */
+export const S0028_MIRROR_ARG_GLSL = /* glsl */ `,h1.xyz`;
