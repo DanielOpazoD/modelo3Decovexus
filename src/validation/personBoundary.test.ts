@@ -15,7 +15,7 @@ function read(dir: string): void {
 }
 read(root);
 
-/** Toda función diferida default, además de la entrada Worker; no sólo el primer cuadro. */
+/** Toda función diferida de la página, además de la entrada Worker; no sólo el primer cuadro. */
 function closure(entries: string[]): string[] {
   const seen = new Set<string>();
   const visit = (path: string): void => {
@@ -56,7 +56,7 @@ function closure(entries: string[]): string[] {
   return [...seen].map((p) => relative(root, p)).sort();
 }
 
-it('la clausura default completa no contiene implementaciones privadas s0028', () => {
+it('sin sus dos entradas aprobadas, la clausura completa no contiene implementaciones privadas s0028', () => {
   const modules = closure(['main.ts', 'ui/cutMapWorker.ts']);
   expect(modules.length).toBeGreaterThan(100);
   expect(modules.filter((p) => /(?:^|\/)s0028|\/personShader\.ts$/.test(p))).toEqual([]);

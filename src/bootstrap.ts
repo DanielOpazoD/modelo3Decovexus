@@ -179,10 +179,10 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         cutNotice = document.createElement('div');
         cutNotice.className = 'banner cut-error';
         cutNotice.setAttribute('role', 'alert');
-        cutNotice.textContent = `No se pudo cargar el plano anatómico de ${person.identity.person}. El corte no está disponible. `;
+        cutNotice.textContent = 'No se pudo cargar el plano anatómico. El corte no está disponible. ';
         const reload = document.createElement('button');
         reload.className = 'primary';
-        reload.textContent = 'Recargar esta persona';
+        reload.textContent = 'Recargar';
         reload.onpointerdown = (event) => event.stopPropagation();
         reload.onclick = () => location.reload();
         cutNotice.append(reload);

@@ -4,14 +4,6 @@
  "main": "7105f35a",
  "rows": [
   {
-   "what": "`abdominal-atlas.gzip.bin`",
-   "limit": 6291456,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 6140705
-  },
-  {
    "what": "`abdominal-body.bin`",
    "limit": 3640,
    "unit": "B",
@@ -28,20 +20,12 @@
    "actual": 8901441
   },
   {
-   "what": "`abdominal-surface.gzip.bin`",
-   "limit": 6291456,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 6014991
-  },
-  {
    "what": "`anatomy.glsl.js`",
    "limit": 122880,
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 22523
+   "actual": 27014
   },
   {
    "what": "`anatomyScene.js`",
@@ -49,7 +33,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17140
+   "actual": 17137
   },
   {
    "what": "`annotation-capacity.gzip.bin`",
@@ -65,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 285316
+   "actual": 285220
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,15 +73,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
-  },
-  {
-   "what": "`cpu.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68358
+   "actual": 72417
   },
   {
    "what": "`cutMapView.js`",
@@ -105,7 +81,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17253
+   "actual": 17254
   },
   {
    "what": "`cutMapWorker.js`",
@@ -113,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3975
+   "actual": 3622
   },
   {
    "what": "`deformation.js`",
@@ -121,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1559
+   "actual": 108636
   },
   {
    "what": "`doppler-worklet.js`",
@@ -137,7 +113,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1200
+   "actual": 1201
   },
   {
    "what": "`gateTransmission.js`",
@@ -169,15 +145,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2946
-  },
-  {
-   "what": "`loadPinnedAsset.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1081
+   "actual": 2146
   },
   {
    "what": "`navigator3d.js`",
@@ -185,15 +153,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 33460
-  },
-  {
-   "what": "`personAssets.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 4287
+   "actual": 36368
   },
   {
    "what": "`preload-helper.js`",
@@ -217,15 +177,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3751
-  },
-  {
-   "what": "`reference-body.bin`",
-   "limit": 2080,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2080
+   "actual": 3713
   },
   {
    "what": "`renalStasis.js`",
@@ -233,15 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5259
-  },
-  {
-   "what": "`retroperitoneum.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5248
+   "actual": 5260
   },
   {
    "what": "`runtime.js`",
@@ -249,15 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1631
-  },
-  {
-   "what": "`runtime.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 36270
+   "actual": 37172
   },
   {
    "what": "`series.js`",
@@ -281,7 +217,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2158
+   "actual": 2159
   },
   {
    "what": "`spectralEditor.js`",
@@ -297,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 11659
+   "actual": 11660
   },
   {
    "what": "`structureIdentity.js`",
@@ -305,7 +241,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1775
+   "actual": 1774
   },
   {
    "what": "`surfaces.gzip.bin`",
@@ -321,15 +257,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 485
-  },
-  {
-   "what": "`surfaces.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": 318,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3699
+   "actual": 3696
   },
   {
    "what": "`teacherTab.js`",
@@ -337,7 +265,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47289
+   "actual": 47290
   },
   {
    "what": "`testHooks.js`",
@@ -345,15 +273,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 66387
-  },
-  {
-   "what": "`thoracic-atlas.gzip.bin`",
-   "limit": 6291456,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 4444037
+   "actual": 66385
   },
   {
    "what": "`thoracic-direct.gzip.bin`",
@@ -364,28 +284,12 @@
    "actual": 6013753
   },
   {
-   "what": "`thoracic-surface.gzip.bin`",
-   "limit": 6291456,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3341604
-  },
-  {
-   "what": "`thoracicSurfaceData.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3124
-  },
-  {
    "what": "`three.js`",
    "limit": 385024,
    "unit": "B",
    "decision": 307,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 366937
+   "actual": 366938
   },
   {
    "what": "`units.js`",
@@ -396,28 +300,12 @@
    "actual": 400
   },
   {
-   "what": "`vesselTree.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 110152
-  },
-  {
-   "what": "JS clausura default (Workers y ganchos incluidos)",
-   "limit": 1097728,
-   "unit": "B",
-   "decision": 515,
-   "source": "tools/ci/personBundles.ts",
-   "actual": 1092660
-  },
-  {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
    "limit": 1189120,
    "unit": "B",
-   "decision": 515,
+   "decision": 545,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1184461
+   "actual": 1178717
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

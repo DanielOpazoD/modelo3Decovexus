@@ -11,12 +11,11 @@ import { cutMapDirections, cutMapPoint } from './cutMapGeometry';
 import type { CutMapInit, CutMapReply, CutMapRequest } from './cutMapProtocol';
 export type { CutMapError, CutMapInit, CutMapProgress, CutMapReady, CutMapReply, CutMapRequest, CutMapResponse } from './cutMapProtocol';
 
-/** CPU only; the two selected edges are audited in the build graph. */
+/** Solo CPU; su arista diferida la audita el grafo del build. */
 async function loadCpu(msg: CutMapInit): Promise<InstalledCpuPerson> {
   if (!msg.buffers) throw new Error('Worker sin activos');
-  if (msg.identity.person === 's0028') return (await import('../anatomy/people/s0028/cpu')).installS0028Cpu(msg.buffers);
-  if (!['current', 'legacy'].includes(msg.identity.person)) throw new Error('Worker de persona desconocida');
-  return (await import('../anatomy/people/default/cpu')).installDefaultCpu(msg.buffers, msg.identity.person === 'legacy');
+  if (msg.identity.person !== 's0028') throw new Error('Worker de persona desconocida');
+  return (await import('../anatomy/people/s0028/cpu')).installS0028Cpu(msg.buffers);
 }
 function sameIdentity(a: Pick<InstalledCpuPerson, 'assetKey' | 'identity'>, msg: CutMapInit): boolean {
   return (

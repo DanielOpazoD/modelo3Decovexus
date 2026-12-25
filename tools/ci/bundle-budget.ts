@@ -1,4 +1,4 @@
-// Aplica los techos centrales por activo y las dos clausuras por persona a todo el JS de dist.
+// Aplica los techos centrales por activo y el de la clausura de s0028 a todo el JS de dist.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -13,13 +13,6 @@ try {
 } catch {
   console.error('bundle-budget: no existe dist — ejecuta `vite build` antes');
   process.exit(1);
-}
-const referenceFiles = files.filter(({ file }) => /reference-body-.*\.bin$/.test(file));
-if (
-  referenceFiles.length !== 1 ||
-  !readFileSync(join(dir, referenceFiles[0].file)).equals(readFileSync('src/anatomy/reference-body.bin'))
-) {
-  throw new Error('Perfil corporal externo ausente, duplicado o modificado');
 }
 let over = false;
 let totalJs = 0;
@@ -51,10 +44,9 @@ for (const chunk of graph.chunks) {
   if (bytes.length !== chunk.bytes || createHash('sha256').update(bytes).digest('hex') !== chunk.sha256)
     throw new Error(`JS alterado: ${chunk.file}`);
 }
-const report = measurePersonBundles(graph);
-for (const person of ['default', 's0028'] as const)
-  console.log(`${person}: ${report[person].bytes} B / ${report[person].ceiling} B; margen ${report[person].margin} B`);
-console.log(`Unión de todo dist: ${totalJs} B; compartido: ${report.sharedBytes} B`);
+const { s0028 } = measurePersonBundles(graph);
+console.log(`s0028: ${s0028.bytes} B / ${s0028.ceiling} B; margen ${s0028.margin} B`);
+console.log(`Unión de todo dist: ${totalJs} B`);
 if (over) {
   console.error('bundle-budget: presupuesto por archivo superado');
   process.exit(1);

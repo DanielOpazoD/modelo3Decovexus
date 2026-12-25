@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BUDGETS } from '../../tools/ci/bundleBudgets';
-import { DEFAULT_JS_BUDGET, S0028_JS_BUDGET } from '../../tools/ci/personBundles';
+import { S0028_JS_BUDGET } from '../../tools/ci/personBundles';
 import { SAMPLER_GUARD, SLOT_GUARD } from '../../tools/ci/shaderBudgets';
 import { parseDecisions } from '../../tools/docs/decisions-index';
 import {
@@ -102,17 +102,16 @@ describe('Páginas de estado vigente (decisión 322, punto 9)', () => {
     expect(m.rows.filter((r) => r.source !== 'tools/ci/bundleBudgets.ts')).toHaveLength(statics.length);
   });
 
-  it('publica las dos clausuras JS y la ampliación acotada de s0028', () => {
+  it('publica la clausura JS de s0028 con su techo', () => {
     const rows = medidas().rows.filter((r) => r.source === 'tools/ci/personBundles.ts');
     expect(rows.map((r) => [r.what, r.limit])).toEqual([
-      ['JS clausura default (Workers y ganchos incluidos)', DEFAULT_JS_BUDGET],
       ['JS clausura s0028 (Workers y ganchos incluidos)', S0028_JS_BUDGET],
     ]);
     for (const row of rows) {
       expect(row.actual).toBeGreaterThan(0);
       expect(row.actual).toBeLessThanOrEqual(row.limit);
     }
-    expect(rows.map((r) => r.limit)).toEqual([1_097_728, 1_189_120]);
+    expect(rows.map((r) => r.limit)).toEqual([1_189_120]);
   });
 
   it.each([

@@ -1,15 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { loadPerson as loadS0028, verifyS0028Manifest } from '../anatomy/people/s0028/runtime';
-import { S0028_BUNDLE, selectAnatomy } from './support/legacyPerson/anatomyBundle';
+import { loadPerson } from '../anatomy/loadPerson';
+import { S0028_BUNDLE } from '../anatomy/people/s0028/descriptor';
+import { verifyS0028Manifest } from '../anatomy/people/s0028/runtime';
 
-describe('selección anterior a escena y carga de una persona', () => {
-  it('s0028 por defecto (corte, decisión 340), la otra persona con ?abdomen=atlas y rechaza combinaciones incompatibles', () => {
-    expect(selectAnatomy(new URLSearchParams())).toBe(S0028_BUNDLE);
-    expect(selectAnatomy(new URLSearchParams('abdomen=atlas')).person).toBe('current');
-    expect(selectAnatomy(new URLSearchParams('abdomen=legacy')).person).toBe('legacy');
-    expect(selectAnatomy(new URLSearchParams('abdomen=s0028'))).toBe(S0028_BUNDLE);
-    expect(() => selectAnatomy(new URLSearchParams('abdomen=s0028&reference=1'))).toThrow(/incompatible/);
+describe('carga anterior a la escena de la única persona', () => {
+  it('congela la disposición de sus campos', () => {
     expect(Object.isFrozen(S0028_BUNDLE.fields[0].offset)).toBe(true);
   });
   it('rechaza bytes de manifiesto cambiados aunque tengan JSON válido', async () => {
@@ -25,10 +21,11 @@ describe('selección anterior a escena y carga de una persona', () => {
   it('abortar antes del fetch no instala un paquete', async () => {
     const controller = new AbortController();
     controller.abort();
-    await expect(loadS0028(controller.signal)).rejects.toThrow();
+    await expect(loadPerson(controller.signal)).rejects.toThrow();
   });
-  it('el cargador real instala pared y piel desde los buffers P1 verificados, sin otra descarga', async () => {
+  it('el cargador real instala pared y piel desde los buffers P1 verificados, sin otra descarga ni leer los parámetros retirados', async () => {
     const fetched: string[] = [];
+    vi.stubGlobal('location', { search: '?abdomen=legacy&reference=1' });
     vi.stubGlobal('fetch', (input: URL) => {
       const url = new URL(input);
       url.search = '';
@@ -36,7 +33,8 @@ describe('selección anterior a escena y carga de una persona', () => {
       return Promise.resolve(new Response(new Uint8Array(readFileSync(url)).buffer));
     });
     try {
-      const person = await loadS0028(new AbortController().signal);
+      const person = await loadPerson(new AbortController().signal);
+      expect(person.identity.person).toBe('s0028');
       const { s0028Depth, s0028SkinPoint, s0028WallSurface } = person.cpu.regional!;
       expect(fetched).toHaveLength(6);
       expect(fetched.filter((p) => p.endsWith('annotation-capacity.gzip.bin'))).toHaveLength(1);

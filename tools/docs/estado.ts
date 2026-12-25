@@ -8,7 +8,7 @@ import { personShader } from '../../src/anatomy/gpu/personShader';
 import { shaderCosts } from '../anatomy/s0028-shader-metrics';
 import { bundleAssets } from '../ci/bundleAssets';
 import { BUDGETS } from '../ci/bundleBudgets';
-import { DEFAULT_JS_BUDGET, S0028_JS_BUDGET, measurePersonBundles, type PersonBundleGraph } from '../ci/personBundles';
+import { S0028_JS_BUDGET, measurePersonBundles, type PersonBundleGraph } from '../ci/personBundles';
 import { SAMPLER_GUARD, SLOT_GUARD } from '../ci/shaderBudgets';
 
 /**
@@ -161,22 +161,13 @@ export const descriptorSha256 = (): string =>
     )
     .digest('hex');
 
-const PERSON_CEILINGS: Ceiling[] = [
-  {
-    what: 'JS clausura default (Workers y ganchos incluidos)',
-    limit: DEFAULT_JS_BUDGET,
-    unit: 'B',
-    decision: 515,
-    source: 'tools/ci/personBundles.ts',
-  },
-  {
-    what: 'JS clausura s0028 (Workers y ganchos incluidos)',
-    limit: S0028_JS_BUDGET,
-    unit: 'B',
-    decision: 515,
-    source: 'tools/ci/personBundles.ts',
-  },
-];
+const JS_CEILING: Ceiling = {
+  what: 'JS clausura s0028 (Workers y ganchos incluidos)',
+  limit: S0028_JS_BUDGET,
+  unit: 'B',
+  decision: 545,
+  source: 'tools/ci/personBundles.ts',
+};
 
 /** Techos que no dependen del build, leídos de la fuente que los aplica. */
 export function staticCeilings(repo: string): Ceiling[] {
@@ -186,7 +177,7 @@ export function staticCeilings(repo: string): Ceiling[] {
     minutes: Number(m[2]),
   }));
   return [
-    ...PERSON_CEILINGS,
+    JS_CEILING,
     {
       what: 'Descarga del paquete s0028 (gzip)',
       limit: literal(repo, 'src/anatomy/people/s0028/surfaces.ts', /gzipLimit:\s*([\d_]+)/),
@@ -240,7 +231,7 @@ export function staticCeilings(repo: string): Ceiling[] {
   ];
 }
 
-/** Techos por activo y por clausura: usa el mismo grafo verificado por bundle-budget. */
+/** Techos por activo y de la clausura: usa el mismo grafo verificado por bundle-budget. */
 export function bundleRows(dist: string): Measured[] {
   const files = bundleAssets(dist);
   const rows: Measured[] = [];
@@ -260,10 +251,10 @@ export function bundleRows(dist: string): Measured[] {
   }
   rows.sort((a, b) => (a.what < b.what ? -1 : 1));
   const graph = JSON.parse(readFileSync(join(dist, 'person-bundle-graph.json'), 'utf8')) as PersonBundleGraph;
-  const closures = measurePersonBundles(graph);
+  const { s0028 } = measurePersonBundles(graph);
   const download = files.filter((f) => S0028_DOWNLOAD.some((re) => re.test(basename(f.file)))).reduce((n, f) => n + f.size, 0);
   return [
-    ...PERSON_CEILINGS.map((c, i) => ({ ...c, actual: closures[i === 0 ? 'default' : 's0028'].bytes })),
+    { ...JS_CEILING, actual: s0028.bytes },
     ...rows,
     {
       what: 'Descarga del paquete s0028 (gzip)',

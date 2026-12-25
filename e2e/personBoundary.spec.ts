@@ -8,50 +8,45 @@ import { BOOT_MS, bootWithoutErrors, budget, withinSimSeconds } from './support'
 let cached: PersonBundleGraph | undefined;
 const bundleGraph = (): PersonBundleGraph =>
   (cached ??= JSON.parse(readFileSync('dist/person-bundle-graph.json', 'utf8')) as PersonBundleGraph);
-const privateChunks = () =>
-  bundleGraph()
-    .chunks.filter((c) => c.modules.some((m) => /(?:^|\/)s0028|\/personShader\.ts$/.test(m)))
-    .map((c) => c.file);
-const runtime = (person: 'default' | 's0028') =>
-  bundleGraph().selections.find((s) => s.importer === 'src/anatomy/loadPerson.ts' && s.person === person)!.to;
+const runtime = () => bundleGraph().selections.find((s) => s.importer === 'src/anatomy/loadPerson.ts')!.to;
+const workerCpu = () => bundleGraph().selections.find((s) => s.importer === 'src/ui/cutMapWorker.ts')!.to;
+/** Activos de las personas retiradas (decisión 565): ninguna ruta los pide. */
+const RETIRED = /(?:abdominal|thoracic)-(?:atlas|surface)|reference-body/;
 
-test('default carga sus vistas y Worker sin solicitar ningún módulo privado s0028', async ({ page, context }) => {
+test('un enlace antiguo (?abdomen=atlas&reference=1) abre el simulador normal, con sus vistas y su Worker', async ({ page, context }) => {
   budget(20_000);
   const requests: string[] = [];
   context.on('request', (request) => requests.push(new URL(request.url()).pathname.slice(1)));
-  // la otra persona, pedida: desde el corte (decisión 340) la aplicación carga s0028 sin ?abdomen=
-  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=atlas&docente');
+  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=atlas&reference=1&docente');
   // El primer mapa espera a que el Worker descargue su chunk y construya la persona: tiempo de CPU, no cuadros. En una GPU
   // nativa 30 cuadros son medio segundo; 8 s de simulación son al menos 32 cuadros en SwiftShader (≤ 0,25 s por cuadro).
-  await withinSimSeconds(page, 8, 'Worker diferido default entrega un mapa', () =>
+  await withinSimSeconds(page, 8, 'Worker diferido entrega un mapa', () =>
     page.evaluate(() => !!document.querySelector('#cutmap')?.getAttribute('data-acquired-frame') || 'mapa pendiente'),
   );
-  expect(await page.evaluate(() => window.__vexusTest!.sim().scene.identity.person)).toBe('current');
+  expect(await page.evaluate(() => window.__vexusTest!.sim().scene.identity.person)).toBe('s0028');
+  await expect(page.locator('.error')).toHaveCount(0);
   await page.locator('#debug-toggle').check();
   const teacher = bundleGraph().chunks.find((c) => c.modules.includes('src/ui/panel/teacherTab.ts'))!.file;
   await expect.poll(() => requests.includes(teacher)).toBe(true);
   expect(requests).toContain(bundleGraph().worker);
-  expect(requests.filter((path) => privateChunks().includes(path))).toEqual([]);
-  expect(requests).toContain(runtime('default'));
-  expect(requests.filter((path) => /direct\.gzip|skin-polar|annotation-capacity|candidate-manifest|\/surfaces\.gzip/.test(path))).toEqual(
-    [],
-  );
+  expect(requests).toContain(runtime());
+  expect(requests).toContain(workerCpu());
+  expect(requests.filter((path) => RETIRED.test(path))).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('el fallo del chunk CPU del Worker muestra un aviso al alumno y permite recargar la misma persona', async ({ page, context }) => {
+test('el fallo del chunk CPU del Worker muestra un aviso al alumno y permite recargar', async ({ page, context }) => {
   budget(20_000);
-  const cpu = bundleGraph().selections.find((s) => s.importer === 'src/ui/cutMapWorker.ts' && s.person === 's0028')!.to;
+  const cpu = workerCpu();
   let requests = 0;
   await context.route(`**/${cpu}`, (route) => (++requests === 1 ? route.continue() : route.abort('failed')));
-  await page.goto('/?e2e=1&abdomen=s0028');
+  await page.goto('/?e2e=1');
   await page.waitForFunction(() => window.__vexusTest?.loggedErrors().some((message) => message.startsWith('corte:')), undefined, {
     timeout: BOOT_MS,
   });
   expect(requests).toBeGreaterThan(1);
   const warning = page.getByRole('alert').filter({ hasText: 'No se pudo cargar el plano anatómico' });
   await expect(warning).toBeVisible();
-  await expect(warning).toContainText('s0028');
   await expect(warning).toContainText('El corte no está disponible');
   expect(await page.locator('#cutmap').getAttribute('data-acquired-frame')).toBeNull();
   expect(await page.evaluate(() => window.__vexusTest!.sim().scene.identity.person)).toBe('s0028');
@@ -60,15 +55,15 @@ test('el fallo del chunk CPU del Worker muestra un aviso al alumno y permite rec
   await expect(warning).toBeVisible();
   await test.info().attach('aviso-corte-no-disponible', { body: await page.screenshot(), contentType: 'image/png' });
   const reload = page.waitForEvent('domcontentloaded');
-  await warning.getByRole('button', { name: 'Recargar esta persona' }).click();
+  await warning.getByRole('button', { name: 'Recargar', exact: true }).click();
   await reload;
-  expect(new URL(page.url()).searchParams.get('abdomen')).toBe('s0028');
+  expect(new URL(page.url()).search).toBe('?e2e=1');
 });
 
 test('el Worker emitido comunica el fallo de su import CPU sin DOM ni publicar mapas', async ({ page, context }) => {
   budget(20_000);
-  await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
-  const cpu = bundleGraph().selections.find((s) => s.importer === 'src/ui/cutMapWorker.ts' && s.person === 's0028')!.to;
+  await bootWithoutErrors(page, '?e2e=1');
+  const cpu = workerCpu();
   // La página ya instaló CPU. Un Worker nuevo tiene su propio registro de módulos;
   // bloquear su import comprueba el archivo realmente emitido y la ruta de rechazo de Vite.
   await context.route(`**/${cpu}`, (route) => route.abort('failed'));
@@ -101,29 +96,24 @@ test('el Worker emitido comunica el fallo de su import CPU sin DOM ni publicar m
 });
 
 for (const failure of ['network', 'evaluation'] as const) {
-  test(`un chunk s0028 fallido (${failure}) deja error visible, sin persona default, y recarga la misma selección`, async ({
-    page,
-    context,
-  }) => {
+  test(`un chunk s0028 fallido (${failure}) deja error visible y permite recargar`, async ({ page, context }) => {
     budget(20_000, 0);
     const requests: string[] = [];
     context.on('request', (request) => requests.push(new URL(request.url()).pathname.slice(1)));
-    const target = runtime('s0028');
+    const target = runtime();
     await context.route(`**/${target}`, (route) =>
       failure === 'network'
         ? route.abort('failed')
         : route.fulfill({ contentType: 'text/javascript', body: "throw new Error('s0028 evaluation sentinel');" }),
     );
-    await page.goto('/?e2e=1&abdomen=s0028');
-    await expect(page.locator('.error')).toContainText('No se pudo cargar s0028');
+    await page.goto('/?e2e=1');
+    await expect(page.locator('.error')).toContainText('No se pudo cargar el simulador');
     expect(await page.evaluate(() => window.__vexusTest)).toBeUndefined();
-    expect(requests).not.toContain(runtime('default'));
-    expect(requests.filter((path) => /abdominal-atlas|thoracic-atlas/.test(path))).toEqual([]);
+    expect(requests.filter((path) => RETIRED.test(path))).toEqual([]);
     const attempts = requests.filter((path) => path === target).length;
-    await page.getByRole('button', { name: 'Recargar esta persona' }).click();
-    await expect(page.locator('.error')).toContainText('No se pudo cargar s0028');
+    await page.getByRole('button', { name: 'Recargar', exact: true }).click();
+    await expect(page.locator('.error')).toContainText('No se pudo cargar el simulador');
     await expect.poll(() => requests.filter((path) => path === target).length).toBeGreaterThan(attempts);
-    expect(new URL(page.url()).searchParams.get('abdomen')).toBe('s0028');
-    expect(requests).not.toContain(runtime('default'));
+    expect(new URL(page.url()).search).toBe('?e2e=1');
   });
 }
