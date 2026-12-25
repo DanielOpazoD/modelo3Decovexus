@@ -746,7 +746,12 @@ cambian.
 
 Sin las jorobas del TAC, la sonda empujaba distinto y la cava medía hasta 1,2 mm más o menos. Para conservar su diámetro, la carta lleva
 cinco correcciones de grasa y músculo de hasta 1,8 mm (`TRIMS`, en `tools/anatomy/s0028-wall-ideal.ts`) y el contacto da por apoyado un
-borde al que le faltan hasta 1,3 mm (`EDGE_GIVE_MM`). Son ajustes a mano, no anatomía [ESTIMADO]. Lo que aun así cambia está en la 559.
+borde al que le faltan hasta 1,3 mm (`EDGE_GIVE_MM`). Son ajustes a mano, no anatomía [ESTIMADO]. Aun así, en la renal, que corta la cava
+de canto, su cuerda más larga crece 0,5 mm (0,7 apretando 4 mm). Fuera del menú cambia más: en el tronco portal la sonda se hunde 2,7 mm
+más y esa cuerda baja 0,9 (2,2 apretando); en el flanco, el calibre sube hasta 2,2 apretando.
+
+En el reborde costal el espesor crece a 0,4 mm por mm como mucho. De las costillas medidas, el 3 % queda suelto por dentro de la pared (el
+12 en el TAC); donde la pared es estimada, el 34.
 
 ### s0028: contornos lisos de los demás órganos (564)
 

@@ -13768,13 +13768,12 @@ riñón quedan en leve. El recurso torácico no crece. En el sano quedan unos 7 
 
 **Contexto.** El responsable pidió que músculo, fascia y grasa fueran líneas lisas. Los del TAC tenían jorobas de 2–4 mm y acababan en un corte.
 **Decisión.** `s0028-wall-ideal.ts` corrige el dato, no la imagen: láminas lisas para la piel, la cara interna y el músculo. Todo el contorno salvo la espalda lleva
-pared; la no medida es una estimación rotulada (2040), que se dibuja y apoya la sonda pero no decide cuánto se mueve un órgano al respirar. El contacto dobla la pared
-como una lámina, la grasa del TAC cede dentro de ella y sobra el puente de la 517. Para conservar el diámetro de la cava, la carta lleva cinco correcciones a mano
-(`TRIMS`) y el contacto, una holgura de 1,3 mm (`EDGE_GIVE_MM`) [ESTIMADO].
-**Consecuencias.** Rugosidad: fascia, de 0,36 a 0,14 mm; cara interna, de 0,42 a 0,16. En los ocho casos, el calibre de la cava cambia de −0,3 a +0,4 mm con la sonda
-apoyada (mediana, 0) y, apretando 4 mm, de −0,6 a +1,3. La renal la corta de canto: su cuerda más larga crece 0,5 mm (0,7 apretando). Fuera del menú cambia más: en el
-tronco portal la sonda se hunde 3,3 mm más y esa cuerda baja 1,1 (2,9 apretando); en el flanco, +2,2 apretando. Al inspirar a fondo, la punta de algunas ramas
-hepáticas queda hasta 8,5 mm de donde iba. Pendiente: en cuatro cámaras, la cara interna de la pared se quiebra junto al cartílago costal.
+pared; la no medida es una estimación rotulada (2040), que se dibuja y apoya la sonda pero no decide cuánto se mueve un órgano al respirar. Las costillas medidas
+sujetan la cara interna y la fascia pasa por delante de ellas. Sobra el puente de la 517. Para conservar la cava, la carta lleva cinco correcciones a mano (`TRIMS`) y
+el contacto, una holgura de 1,3 mm (`EDGE_GIVE_MM`) [ESTIMADO].
+**Consecuencias.** Rugosidad: fascia, de 0,36 a 0,14 mm; cara interna, de 0,42 a 0,16. En los ocho casos, el calibre de la cava cambia de −0,2 a +0,4 mm (mediana, 0) y,
+apretando 4 mm, de −0,6 a +1,3; fuera del menú, hasta 2,2. Donde la pared es estimada, un tercio de las costillas queda por dentro de ella. En cuatro cámaras la cara
+interna se quiebra junto al cartílago costal. Lo demás que cambia está en APPROXIMATIONS.
 **Verificación.** `s0028UContact`, `s0028WallChart`, `s0028WallRuntime`, `s0028Windows` y mutantes. Idealización propia, no una medida ni validación clínica.
 
 ## 560. El hígado de s0028 tiene un contorno ideal
@@ -13794,9 +13793,9 @@ giraba con ella. Su sección salía en trazos. Enderezar solo la imagen movía l
 **Decisión.** `s0028-ribs.ts` da a cada costilla una sección elíptica alineada con la parrilla. En el contacto (`ribCage.ts`) la hoja baja como un plano, nivelado
 hasta 11° [ESTIMADO], y el tejido de encima de la costilla conserva al menos el 55 % [ESTIMADO]. Más allá de las costillas la pared se dobla en ± 6 mm, sin esquina.
 La punta de una flotante y una costilla cortada a lo largo no sostienen la pared.
-**Consecuencias.** Inclinación: intercostal, −1° y −1°; porta, +2° y +3°. Entre costillas el tejido queda más comprimido: en la porta conserva el 54 % (antes, 76) y,
-apretando 4 mm, el 49 (antes, 70). Las ramas del hígado bajo las costillas cambian de sitio en la imagen hasta 4,4 mm (7 en una punta de 0,3 mm de radio); en el
-cuerpo, nada.
+**Consecuencias.** Inclinación: 1° o menos en las dos ventanas. En la porta, la cara interna queda a la misma altura a los dos lados de la costilla (1,1 mm de
+diferencia; antes, 4,6). Entre costillas el tejido queda más comprimido: en la porta conserva el 62 % (antes, 76) y, apretando 4 mm, el 55 (antes, 70). Las ramas del
+hígado bajo las costillas cambian de sitio en la imagen hasta 3,9 mm (7 en una punta de 0,3 mm de radio); en el cuerpo, nada.
 **Verificación.** `ribCage` (con mutantes), `s0028UContact`, `s0028Windows` y `s0028RigidSector`.
 
 ## 562. Lo rígido bajo la sonda se reparte entre líneas vecinas
