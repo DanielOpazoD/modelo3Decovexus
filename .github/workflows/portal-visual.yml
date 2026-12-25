@@ -3,17 +3,22 @@ on:
   pull_request:
     paths:
       - 'src/anatomy/scene.ts'
+      - 'src/anatomy/people/s0028/**'
+      - 'src/anatomy/s0028/**'
+      - 'src/anatomy/s0028*'
+      - 'src/anatomy/gpu/**'
       - 'src/anatomy/organs/liver.ts'
+      - 'src/anatomy/organs/gallbladder.ts'
       - 'src/anatomy/primitives.ts'
       - 'src/ultrasound/pleura.ts'
       - 'src/ultrasound/shaders/passes.glsl.ts'
       - 'tools/build/**'
       - 'vite.config.ts'
       - 'tools/fidelity/captureBMode.ts'
-      - 'e2e/hepaticBoundary.spec.ts'
       - 'src/ultrasound/speckleField.ts'
       - 'src/ultrasound/retroTexture.ts'
-      - 'src/anatomy/gpu/anatomy.glsl.ts'
+      - 'src/ultrasound/restTexture.ts'
+      - 'src/ultrasound/wallTexture.ts'
       - 'src/anatomy/interfaces.ts'
       - 'src/anatomy/tissues.ts'
       - 'src/ultrasound/interfaceEcho.ts'
@@ -30,7 +35,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [legacy, reference]
         view: [portal, intercostal, subcostal, subxiphoid]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -49,7 +53,6 @@ jobs:
       - name: Capturas y coste en la base exacta y el cambio
         run: node --import tsx tools/fidelity/portalComparison.ts
         env:
-          COMPARISON_PROFILE: ${{ matrix.profile }}
           COMPARISON_VIEW: ${{ matrix.view }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -57,7 +60,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: portal-before-after-${{ matrix.profile }}-${{ matrix.view }}
+          name: portal-before-after-${{ matrix.view }}
           path: ${{ runner.temp }}/vexus-portal-evidence
           retention-days: 7
           if-no-files-found: warn
@@ -68,5 +71,5 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
-      - name: Ambos perfiles completos
+      - name: Las cuatro ventanas completas
         run: test '${{ needs.capture.result }}' = 'success'

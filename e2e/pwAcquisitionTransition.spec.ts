@@ -39,7 +39,7 @@ async function setSlider(page: Page, name: string, value: string) {
 
 test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capturas guardadas', async ({ page }) => {
   budget(180_000);
-  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=legacy');
+  const errors = await bootWithoutErrors(page, '?e2e=1');
   await page
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()

@@ -940,6 +940,7 @@ it('el duodeno y el intestino delgado de s0028 llevan contenido, no líquido ane
   expect(seen['delgado GastricContents']).toBeGreaterThan(3000);
   expect(seen['estómago GastricContents']).toBeGreaterThan(2200);
   expect(seen['colon ColonicContents']).toBeGreaterThan(1300);
+  expect(seen['colon BowelGas']).toBeGreaterThan(150);
 });
 
 it('el antro de s0028 presenta una sola sección estrecha a lo largo del barrido portal subcostal', () => {

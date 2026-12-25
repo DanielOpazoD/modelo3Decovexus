@@ -13,6 +13,11 @@ on:
       - 'e2e/facetCompression.spec.ts'
       - 'src/anatomy/gpu/anatomy.glsl.ts'
       - 'src/anatomy/gpu/sceneUniforms.ts'
+      - 'src/anatomy/gpu/s0028Wall.glsl.ts'
+      - 'src/anatomy/people/s0028/wall.ts'
+      - 'src/anatomy/s0028/**'
+      - 'src/anatomy/s0028WallData.ts'
+      - 'src/anatomy/people/s0028/respiratorySupport.ts'
       - 'src/validation/respiratoryInverse.test.ts'
       - 'tools/fidelity/respiratoryInverseParity.ts'
       - '.github/workflows/respiratory-inverse.yml'
@@ -51,40 +56,3 @@ jobs:
           path: ${{ runner.temp }}/respiratory-inverse-evidence
           retention-days: 7
           if-no-files-found: warn
-
-  visual:
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [legacy, reference]
-        view: [portal, subcostal]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npx vite build
-      - name: Ecos en inspiración sostenida, antes y después
-        run: node --import tsx tools/fidelity/portalComparison.ts
-        env:
-          COMPARISON_PROFILE: ${{ matrix.profile }}
-          COMPARISON_VIEW: ${{ matrix.view }}
-          COMPARISON_RESPIRATION: inspiration
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PORTAL_OUT: ${{ runner.temp }}/respiratory-normal-visuals
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: respiratory-normal-visuals-${{ matrix.profile }}-${{ matrix.view }}
-          path: ${{ runner.temp }}/respiratory-normal-visuals
-          retention-days: 7
-          if-no-files-found: error

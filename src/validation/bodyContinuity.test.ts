@@ -3,19 +3,17 @@ import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../core/vec3';
 import { BODY_STRIDE, bodyGradient, bodySection } from './support/legacyPerson/referenceBody';
 
-const profiles = ['reference', 'abdominal'].map((name) => {
-  const b = readFileSync(`src/anatomy/${name}-body.bin`);
-  return { name, data: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) };
-});
+const file = readFileSync('src/anatomy/abdominal-body.bin');
+const data = new Float32Array(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
 const unit = (p: Vec3, data: Float32Array) => {
   const g = bodyGradient(p, data);
   const n = Math.hypot(...g);
   return g.map((v) => v / n);
 };
 
-describe.each(profiles)('continuidad del perfil $name (plan 216)', ({ data }) => {
+describe('continuidad del perfil abdominal (plan 216)', () => {
   const rows = data.length / BODY_STRIDE;
-  const minZ = rows === 8 ? -160 : -400;
+  const minZ = -400;
   const step = (120 - minZ) / (rows - 1);
 
   // Contrato geométrico, no tolerancia clínica: dos puntos separados 0,00002 mm

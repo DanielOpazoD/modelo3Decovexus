@@ -4,7 +4,7 @@ import { bootWithoutErrors, budget, expectSameImage } from './support';
 
 test('copiar posición conserva mandos exactos y distingue la imagen congelada', async ({ page }) => {
   budget(20_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=legacy');
+  const errors = await bootWithoutErrors(page, '?e2e=app');
   let copied = '';
   // Captura solo el texto escrito por este botón; no lee ni altera el portapapeles del usuario.
   await page.exposeFunction('recordPosition', (text: string) => {
@@ -31,7 +31,7 @@ test('copiar posición conserva mandos exactos y distingue la imagen congelada',
   expect(value.equipment).toEqual(before.equipment);
   expect(value.context.frozen).toBe(true);
   expect(value.context.timeS).toBe(before.t);
-  expect(value.source.anatomy).toBe('legacy');
+  expect(value.source.anatomy).toBe('s0028');
   expect(value.source.transducer).toBe('convex-c35');
   expect(value.source.commit).toMatch(/^[a-f0-9]{7,40}$/);
   expect(value.scope).toBe('current-probe-and-equipment');
@@ -49,7 +49,7 @@ test('copiar posición conserva mandos exactos y distingue la imagen congelada',
 
 test('portapapeles denegado o ausente ofrece texto seleccionado sin afirmar que lo copió', async ({ page }) => {
   budget(20_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  const errors = await bootWithoutErrors(page, '?e2e=app');
   for (const unavailable of [false, true]) {
     await page.evaluate((missing) => {
       Object.defineProperty(navigator, 'clipboard', {
@@ -63,7 +63,6 @@ test('portapapeles denegado o ausente ofrece texto seleccionado sin afirmar que 
     await expect(text).toBeFocused();
     const value = await text.inputValue();
     expect((JSON.parse(value) as ProbePositionInput).pose).toEqual(await page.evaluate(() => window.__vexusTest!.sim().pose));
-    // La persona por defecto no se confunde con `?abdomen=atlas` (decisión 340).
     const { source } = JSON.parse(value) as ProbePositionInput;
     expect(source.anatomy).toBe('s0028');
     expect(source.revision).toBe(await page.evaluate(() => window.__vexusTest!.sim().scene.identity.revision));

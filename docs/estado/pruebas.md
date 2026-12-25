@@ -1,31 +1,31 @@
 # Estado vigente: pruebas
 
-Actualizado: 2026-12-25 sobre main `a25e4681`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
+Actualizado: 2026-12-25 sobre main `7105f35a`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
 estrategia está en `docs/TESTING.md`; el procedimiento de aceptación y fusión, en `CONTRIBUTING.md`.
 
 ## Capas
 
 <!-- capas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `a25e4681` el 2026-12-25 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `7105f35a` el 2026-12-25 con `tools/docs/estado.ts`.
 
 | Capa                                    |  Cuántas | Dónde                                   |
 | --------------------------------------- | -------: | --------------------------------------- |
-| Archivos vitest (rápidos + lentos)      |      375 | `src/**/*.test.ts`                      |
-| De ellos, lentos (`// @tier slow`)      |       40 | `npm run test:slow`, `check`, CI        |
-| Especificaciones e2e / llamadas `test(` | 94 / 172 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
-| Contratos Python                        |       20 | `tools/anatomy/*_test.py` (local)       |
+| Archivos vitest (rápidos + lentos)      |      354 | `src/**/*.test.ts`                      |
+| De ellos, lentos (`// @tier slow`)      |       37 | `npm run test:slow`, `check`, CI        |
+| Especificaciones e2e / llamadas `test(` | 70 / 144 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
+| Contratos Python                        |       14 | `tools/anatomy/*_test.py` (local)       |
 
 <!-- fin de capas -->
 
-| Capa               | Qué protege                                                                                                                 | Cuándo corre                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Unitarias rápidas  | DSP, unidades, clasificador VExUS, anatomía por puntos, sonda, contratos estáticos (GLSL, docs, capas)                      | `npm test`, gancho de push, `check` |
-| Lentas             | fisiología emergente por caso, cadena Doppler y cadena completa del alumno (decisión 94)                                    | `npm run test:slow`, `check`, CI    |
-| Cobertura          | umbrales globales que solo suben y dos fases con sello por commit. Las escalas de s0028 van en matrices IQ (498)            | `check`, CI                         |
-| e2e                | arranque, casos, medición, contexto WebGL y equivalencia TS ↔ GLSL de legacy y de s0028 con SwiftShader (decisiones 30, 57) | CI en doce fragmentos               |
-| Contratos Python   | fuente y exportadores del TAC de la migración s0028                                                                         | local, al tocar `tools/anatomy`     |
-| Banco de fidelidad | textura e interfaces en GPU real                                                                                            | a mano en cada PR de imagen         |
+| Capa               | Qué protege                                                                                                      | Cuándo corre                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Unitarias rápidas  | DSP, unidades, clasificador VExUS, anatomía por puntos, sonda, contratos estáticos (GLSL, docs, capas)           | `npm test`, gancho de push, `check` |
+| Lentas             | fisiología emergente por caso, cadena Doppler y cadena completa del alumno (decisión 94)                         | `npm run test:slow`, `check`, CI    |
+| Cobertura          | umbrales globales que solo suben y dos fases con sello por commit. Las escalas de s0028 van en matrices IQ (498) | `check`, CI                         |
+| e2e                | arranque, casos, medición, contexto WebGL y equivalencia TS ↔ GLSL de s0028 con SwiftShader (decisiones 30, 57)  | CI en doce fragmentos               |
+| Contratos Python   | fuente y exportadores del TAC de la migración s0028                                                              | local, al tocar `tools/anatomy`     |
+| Banco de fidelidad | textura e interfaces en GPU real                                                                                 | a mano en cada PR de imagen         |
 
 `hepaticReversalScale.test.ts` reproduce en la capa rápida cómo las medianas independientes invierten la relación S/D al
 variar los picos entre latidos (decisión 449). La matriz `examChain.test.ts` verifica la misma relación sobre la IQ de FA con

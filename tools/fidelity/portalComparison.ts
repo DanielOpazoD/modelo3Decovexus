@@ -11,14 +11,9 @@ import { comparisonState } from './comparisonState';
 const root = process.cwd(),
   sha = process.env.BASE_SHA;
 if (!sha || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('BASE_SHA debe ser un commit exacto de 40 caracteres');
-const selectedProfile = process.env.COMPARISON_PROFILE ?? 'both';
-if (!['both', 'legacy', 'reference'].includes(selectedProfile)) throw new Error('COMPARISON_PROFILE debe ser both, legacy o reference');
-const inspiration = process.env.COMPARISON_RESPIRATION === 'inspiration';
-if (process.env.COMPARISON_RESPIRATION && !inspiration) throw new Error('Unsupported comparison respiration');
-const views = inspiration ? (['portal', 'subcostal'] as const) : (['portal', 'intercostal', 'subcostal', 'subxiphoid'] as const);
+const views = ['portal', 'intercostal', 'subcostal', 'subxiphoid'] as const;
 const selectedView = process.env.COMPARISON_VIEW;
-if (selectedView && !views.some((id) => id === selectedView)) throw new Error('COMPARISON_VIEW no pertenece al protocolo solicitado');
-const references = selectedProfile === 'both' ? [false, true] : [selectedProfile === 'reference'];
+if (selectedView && !views.some((id) => id === selectedView)) throw new Error('COMPARISON_VIEW no pertenece al protocolo');
 const out = resolve(process.env.PORTAL_OUT ?? join(tmpdir(), 'vexus-portal-evidence'));
 mkdirSync(out, { recursive: true });
 const base = join(mkdtempSync(join(tmpdir(), 'vexus-portal-base-')), 'repo');
@@ -71,34 +66,27 @@ try {
           console.error(version, m.text());
         }
       });
-      for (const reference of references) {
-        const profile = reference ? 'reference' : 'legacy';
-        for (const id of views.filter((view) => !selectedView || view === selectedView)) {
-          await page.goto(`http://127.0.0.1:${port}/?e2e=app&apnea&abdomen=legacy${reference ? '&reference=1' : ''}`);
-          await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) >= 2, undefined, { timeout: 180_000 });
-          if ((await page.evaluate(() => !!window.__vexusTest!.sim().scene.torso.profile)) !== reference)
-            throw new Error('El perfil corporal cargado no coincide con el solicitado');
-          // Freeze before awaiting another browser action, with the manoeuvre fixed from the same time.
-          const prepared = await page.evaluate(comparisonState, {
-            phase: 'prepare' as const,
-            targetSeconds: 5,
-            respiration: inspiration ? ('apnea-inspiratory' as const) : undefined,
-          });
-          const acquisition = await page.evaluate(comparisonState, {
-            phase: 'capture' as const,
-            targetSeconds: 30,
-            view: id,
-            frames: 6,
-            historyStartFrame: 33,
-          });
-          const settings = { ...acquisition, preparationTime: prepared.time };
-          if (settings.caseId !== 'normal-adult' || settings.time !== 30 || !settings.frozen) throw new Error('Invalid comparison state');
-          if (Math.abs(settings.displacementMm - (inspiration ? 30 : 0)) > 1e-6) throw new Error('Unexpected respiratory displacement');
-          await captureBMode(page, join(out, `${version}-${profile}-${id}.png`));
-          results.push({ version, sha: commit, mode: `${profile}-${id}`, settings });
-          writeFileSync(join(out, 'partial.json'), JSON.stringify({ results }, null, 2));
-          console.log(JSON.stringify({ version, id, settings }));
-        }
+      for (const id of views.filter((view) => !selectedView || view === selectedView)) {
+        await page.goto(`http://127.0.0.1:${port}/?e2e=app&apnea&abdomen=s0028`);
+        await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) >= 2, undefined, { timeout: 180_000 });
+        if ((await page.evaluate(() => window.__vexusTest!.sim().scene.identity.person)) !== 's0028')
+          throw new Error('La persona cargada no es s0028');
+        // Congela antes de esperar a otra acción del navegador, con la maniobra fijada desde el mismo instante.
+        const prepared = await page.evaluate(comparisonState, { phase: 'prepare' as const, targetSeconds: 5 });
+        const acquisition = await page.evaluate(comparisonState, {
+          phase: 'capture' as const,
+          targetSeconds: 30,
+          view: id,
+          frames: 6,
+          historyStartFrame: 33,
+        });
+        const settings = { ...acquisition, preparationTime: prepared.time };
+        if (settings.caseId !== 'normal-adult' || settings.time !== 30 || !settings.frozen) throw new Error('Invalid comparison state');
+        if (Math.abs(settings.displacementMm) > 1e-6) throw new Error('Unexpected respiratory displacement');
+        await captureBMode(page, join(out, `${version}-${id}.png`));
+        results.push({ version, sha: commit, mode: id, settings });
+        writeFileSync(join(out, 'partial.json'), JSON.stringify({ results }, null, 2));
+        console.log(JSON.stringify({ version, id, settings }));
       }
       if (errors.length) throw new Error(errors.join('\n'));
     } finally {
@@ -111,9 +99,8 @@ try {
     JSON.stringify(
       {
         results,
-        inspiration,
         notes:
-          'PNG original del framebuffer, sin HUD ni retoques. Mismo runner, ventanas y ajustes predeterminados; siete cuadros adquiridos (33–39: uno de calentamiento y seis medidos), con relleno por render ordinario sin avanzar fisiología. Orden después/antes. CI distribuye las cuatro ventanas y conserva ambos perfiles y versiones, con el mismo plazo por trabajo. Comparación de ingeniería, no validación clínica.',
+          'PNG original del framebuffer, sin HUD ni retoques. Mismo runner, ventanas y ajustes predeterminados; siete cuadros adquiridos (33–39: uno de calentamiento y seis medidos), con relleno por render ordinario sin avanzar fisiología. Orden después/antes. La CI reparte las cuatro ventanas, con las dos versiones en cada trabajo. Comparación de ingeniería, no validación clínica.',
       },
       null,
       2,

@@ -52,6 +52,7 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
     });
     await measurePw(page, 'renal');
     await expect(page.locator('.result')).toContainText(/Renal: máx\. sist\. \d+\.\d · diást\. \d+\.\d/);
+    await expect(page.locator('.result')).toContainText(caseId === 'normal-adult' ? '→ continuo' : '→ monofásico (solo D)');
     await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Avanzado', exact: true })).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByRole('slider', { name: 'Línea de base', exact: true })).toBeVisible();

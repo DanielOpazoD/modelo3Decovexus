@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { Interface } from '../src/anatomy/interfaces';
 import { Tissue } from '../src/anatomy/tissues';
 import { startupEntry } from '../src/app/startupTrace';
 import {
@@ -130,7 +131,7 @@ test('cambia de caso y el HUD lo refleja', async ({ page }) => {
 test('lo que ve el usuario en apnea (?e2e=app&apnea&abdomen=s0028): subxifoidea en armónica con composición, hígado a media escala y la VCI negra', async ({
   page,
 }) => {
-  // El resto de la e2e arranca en la pose por defecto y en fundamental (`?e2e=1&abdomen=legacy`, la física calibrada de sus pruebas);
+  // El resto de la e2e arranca en la pose por defecto y en fundamental (`?e2e=1`, la física calibrada de sus pruebas);
   // la aplicación arranca en la ventana subxifoidea, en armónica y con la composición espacial (main.ts). Aquí, esa
   // configuración con los ganchos cargados y la apnea pedida (535), que fija la fase: medida como el banco (decisiones 52 y 58).
   // Con SwiftShader (local, 27-09): hígado mediana 91, desviación 15,1; luz 7.
@@ -180,9 +181,9 @@ test('ventanas (decisión 83): Intro en una tarjeta, mantenida como con el dedo,
     const s = (await readout.textContent()) ?? '';
     return s.includes(want) === yes || `lectura «${s}»`;
   };
-  // la e2e arranca en la pose por defecto (φ 166°, z 0,8 cm), lejos de la epigástrica (φ 90°, z −2 cm); la lectura se
+  // la e2e arranca en la pose por defecto (φ 166°, z 0,8 cm), lejos de la epigástrica (φ 89°, z −3,7 cm); la lectura se
   // escribe con la cadencia de 250 ms del panel
-  await withinFrames(page, 20, 'la sonda empieza lejos de la epigástrica', readoutIs('φ 90° · z -2.0 cm', false));
+  await withinFrames(page, 20, 'la sonda empieza lejos de la epigástrica', readoutIs('φ 89° · z -3.7 cm', false));
   // el eje corto es la segunda ventana de la cava, el paso abierto al arrancar
   await card.focus();
   // Intro mantenida unos cuadros, como con el dedo (≈ 0,1 s son 6 cuadros a 60 fps): antes cualquier tecla mantenida
@@ -198,9 +199,9 @@ test('ventanas (decisión 83): Intro en una tarjeta, mantenida como con el dedo,
     async () => (await simTime(page)) > t0 + 0.5 || 'reloj parado',
   );
   await page.keyboard.up('Enter');
-  // el deslizamiento acerca la pose con una constante de 0,3 s (`ProbeAnimator`): de 76° de distancia a < 0,2° en
+  // el deslizamiento acerca la pose con una constante de 0,3 s (`ProbeAnimator`): de 77° de distancia a < 0,2° en
   // ~1,8 s de simulación; se le dan 4, más la cadencia del panel
-  await withinSimSeconds(page, 4, 'la sonda llega a la epigástrica', readoutIs('φ 90° · z -2.0 cm', true));
+  await withinSimSeconds(page, 4, 'la sonda llega a la epigástrica', readoutIs('φ 89° · z -3.7 cm', true));
   // llegada: la tarjeta queda resaltada como la ventana en la que está la sonda (su punto y su giro)
   await withinFrames(
     page,
@@ -214,7 +215,7 @@ test('ventanas (decisión 83): Intro en una tarjeta, mantenida como con el dedo,
 test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)', async ({ page }) => {
   // CI observó operaciones GPU de20–46s: plazo operativo de arranque+trabajo, no tolerancia de señal.
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=legacy');
+  const errors = await bootWithoutErrors(page);
   await page
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
@@ -343,28 +344,27 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   expect(errors).toEqual([]);
 });
 
-for (const model of ['legacy', 's0028'] as const)
-  test(`sobrevive a la pérdida del contexto WebGL: avisa, se recupera y el reloj sigue (${model})`, async ({ page }) => {
-    // la recuperación vuelve a compilar todos los programas: dos arranques
-    budget(60_000, 2);
-    // sin abrir Ajustes: la imagen no debe estar cambiando de tamaño cuando se pierde el contexto
-    const errors = await bootWithoutErrors(page, `?e2e=1&abdomen=${model}`, { desk: false });
-    // la pérdida provocada queda en el registro de errores de la aplicación, como debe
-    expectLoggedErrors(page, [/^gpu: contexto WebGL perdido$/]);
-    await page.evaluate(() => {
-      const gl = (document.getElementById('gl') as HTMLCanvasElement).getContext('webgl2')!;
-      const ext = gl.getExtension('WEBGL_lose_context')!;
-      (window as unknown as { __lc: WEBGL_lose_context }).__lc = ext;
-      ext.loseContext();
-    });
-    // el evento de pérdida llega del proceso de la GPU, sin cuadros de por medio; el aviso se anuncia
-    await expect(page.locator('.banner[role="alert"]')).toContainText('Contexto GPU perdido', { timeout: 30_000 });
-    await page.evaluate(() => (window as unknown as { __lc: WEBGL_lose_context }).__lc.restoreContext());
-    // recompila los programas, como al arrancar
-    await expect(page.locator('.banner')).toHaveCount(0, { timeout: BOOT_MS });
-    await clockRuns(page, 'el reloj sigue, con cuadros completos, tras recuperar el contexto');
-    expect(errors).toEqual([]);
+test('sobrevive a la pérdida del contexto WebGL: avisa, se recupera y el reloj sigue (s0028)', async ({ page }) => {
+  // la recuperación vuelve a compilar todos los programas: dos arranques
+  budget(60_000, 2);
+  // sin abrir Ajustes: la imagen no debe estar cambiando de tamaño cuando se pierde el contexto
+  const errors = await bootWithoutErrors(page, '?e2e=1', { desk: false });
+  // la pérdida provocada queda en el registro de errores de la aplicación, como debe
+  expectLoggedErrors(page, [/^gpu: contexto WebGL perdido$/]);
+  await page.evaluate(() => {
+    const gl = (document.getElementById('gl') as HTMLCanvasElement).getContext('webgl2')!;
+    const ext = gl.getExtension('WEBGL_lose_context')!;
+    (window as unknown as { __lc: WEBGL_lose_context }).__lc = ext;
+    ext.loseContext();
   });
+  // el evento de pérdida llega del proceso de la GPU, sin cuadros de por medio; el aviso se anuncia
+  await expect(page.locator('.banner[role="alert"]')).toContainText('Contexto GPU perdido', { timeout: 30_000 });
+  await page.evaluate(() => (window as unknown as { __lc: WEBGL_lose_context }).__lc.restoreContext());
+  // recompila los programas, como al arrancar
+  await expect(page.locator('.banner')).toHaveCount(0, { timeout: BOOT_MS });
+  await clockRuns(page, 'el reloj sigue, con cuadros completos, tras recuperar el contexto');
+  expect(errors).toEqual([]);
+});
 
 test('el navegador 3D sobrevive a la pérdida de su contexto WebGL: la registra y vuelve a dibujarse sin tocar nada', async ({ page }) => {
   // la restauración vuelve a compilar los programas de three y a subir la anatomía: dos arranques
@@ -395,22 +395,17 @@ test('el navegador 3D sobrevive a la pérdida de su contexto WebGL: la registra 
 test('el speckle del parénquima hepático tiene la estadística del hígado: casi de Rayleigh, con la cola de sus dispersores fuertes', async ({
   page,
 }) => {
-  // Guarda de fidelidad de imagen (Fase 3): la envolvente de un speckle plenamente desarrollado
-  // tiene SNR = 1,91. Detectar intensidad (1,0), sumar magnitudes antes del haz (≈ 9) o suavizar
-  // la envolvente (≈ 3,7) salen de la banda (src/validation/speckle.test.ts). Desde la decisión 89 el hígado es algo
-  // pre-Rayleigh a propósito (sus dispersores fuertes y la densidad de 4 mm, como el hígado sano in vivo): en estos
-  // parches de 16 × 8 la SNR baja ×0,90–0,94 (`parenchymaTextureTwin.test.ts`: 2,08–2,11 → 1,91–1,95; SwiftShader
-  // 1,67–1,85, antes 1,82–2,00 con GPU) y la banda con ella, de 1,6–2,25 a 1,5–2,1. Con la textura, la intensidad da
-  // 0,99–1,03, |Re f| 1,35–1,39 y la caja de 3 × 5 de speckle.test.ts 2,94–3,20: siguen fuera.
-  // Tres cuadros completos + lectura de la envolvente con SwiftShader: ~6 s cada uno en local y
-  // ~3× en el runner de CI (agotó los 90 s por defecto).
+  // Guarda de fidelidad de imagen: la envolvente de un speckle plenamente desarrollado tiene SNR = 1,91. El hígado es algo
+  // pre-Rayleigh a propósito (sus dispersores fuertes y la densidad de 4 mm, decisión 89): con GPU real, 1,68–1,97 en las diez
+  // ventanas que lo ven y 1,78–1,97 en estas tres. Detectar intensidad (≈ 1,0), sumar magnitudes antes del haz (≈ 9) o suavizar
+  // la envolvente (≈ 3) salen de la banda (src/validation/speckle.test.ts).
   budget(240_000);
   const errors = await bootWithoutErrors(page);
-  for (const startPoint of ['subxiphoid', 'intercostal', 'flank'] as const) {
-    // guarda de una mirada (decisión 58): compuesto apagado, umbrales de siempre
+  for (const startPoint of ['epigastric', 'flank', 'portalSubcostal'] as const) {
+    // guarda de una mirada (decisión 58): compuesto apagado
     const s = await page.evaluate((id) => window.__vexusTest!.speckle({ startPoint: id, compound: false }), startPoint);
     const tag = `${startPoint}: ${JSON.stringify(s)}`;
-    expect(s.patches, tag).toBeGreaterThan(50);
+    expect(s.patches, tag).toBeGreaterThan(80);
     expect(s.snr, tag).toBeGreaterThan(1.5);
     expect(s.snr, tag).toBeLessThan(2.1);
   }
@@ -420,15 +415,15 @@ test('el speckle del parénquima hepático tiene la estadística del hígado: ca
 test('foco (decisión 84): la banda del foco es algo más clara y se mueve con el deslizador', async ({ page }) => {
   // La intensidad de la emisión en el eje culmina en el foco (`focalGain`, con la potencia emitida fija y la referencia
   // en el foco del preajuste): con el foco somero se aclara el hígado somero y se oscurece el hondo, y al revés.
-  // Ventana intercostal (hígado hasta 18 cm), fundamental y una mirada. Con GPU real (M4, densidad 1), gris del hígado
-  // puro a 20–60 / 60–100 / 100–140 / 140–180 mm: 104 / 94 / 82 / 75 con el foco a 50 mm, 92 / 98 / 94 / 86 con el de
-  // por defecto (90 mm) y 88 / 88 / 94 / 88 a 140 mm (antes, 101 / 99 / 95 / 95 con cualquier foco).
+  // Subxifoidea abanicada 25° hacia la derecha: hígado puro de 2 a 18 cm (el que hay a 14–18 cm no se ve desde ninguna
+  // ventana sin abanicar, salvo la portal subcostal). Fundamental y una mirada. Con GPU real, gris a 20–60 / 100–140 /
+  // 140–180 mm: 113 / 85 / 77 con el foco a 50 mm y 95 / 96 / 94 a 140 mm.
   budget(300_000);
   const errors = await bootWithoutErrors(page);
   const bandsAt = (focusMm: number) =>
     page.evaluate((f) => {
       window.__vexusTest!.setFocus(f);
-      const s = window.__vexusTest!.fidelity({ startPoint: 'intercostal', display: true, compound: false });
+      const s = window.__vexusTest!.fidelity({ startPoint: 'subxiphoid', pose: { tiltDeg: -25 }, display: true, compound: false });
       return s.display!.liverBands.map((b) => ({ r0: b.r0, p50: b.p50, pixels: b.pixels }));
     }, focusMm);
   const shallowFocus = await bandsAt(50);
@@ -447,26 +442,13 @@ test('foco (decisión 84): la banda del foco es algo más clara y se mueve con e
 });
 
 test('las normales de la GPU coinciden con el gradiente de la distancia de TS en las caras que dan brillo', async ({ page }) => {
-  // Banco de interfaces (PR 5a de la tanda 1.5): el eco de una cara lisa depende de la incidencia sobre
-  // su normal (decisión 57). Por vista y fila (cada cara y los subconjuntos de `FACE_NORMAL_SUBSETS`), los
-  // puntos del plano a 0,02–0,4 mm de la cara en un tejido que la dibuja (mismo tejido en GPU y CPU):
-  // |n·∇| entre la normal que usa el eco (`faceGradient`) y el gradiente de `faceSdf`, y el error relativo
-  // de su norma (con ella el eco pasa ifd a distancia por la normal: en las paredes AP de la VCI elíptica
-  // vale 1/apScale, y sin ella el perfil integraba apScale, −2,2 dB). En 5a tres normales no eran el
-  // gradiente y 5b las corrige:
-  //  - VCI (`tubeIvc`, `tubeIvcBody`): la sección elíptica escalaba la componente AP una vez (d/dist) y el
-  //    gradiente la escala dos: 6–10° en todo el cuerpo. Ahora la normal es el gradiente de la sección
-  //    (con el afilamiento del radio); portada a TS da p01 ≥ 0,9999 en el cuerpo (faceNormals.test.ts);
-  //  - riñón: junto a la escotadura hiliar la normal era la del elipsoide (p01 0,61 en la ventana renal);
-  //  - cápsula hepática: `liverSdf` elegía la normal de una de sus superficies (p05 0,45–0,98).
-  //    Las dos pasan al gradiente numérico de su distancia con el paso del banco (0,02 mm): el mismo
-  //    cálculo que la CPU, salvo float32.
-  // La cara externa de la grasa perirrenal (Morison, `perirenalOuter`) usaba el gradiente del contorno renal (p01 0,965
-  // en la ventana renal, revisión de la decisión 68): ahora el de su propia distancia.
-  // Cúpula y vesícula ya daban ≥ 0,99 en p01 (ahora también usan el gradiente numérico). Un fallo de
-  // cableado, de marco o de signo hundiría la mediana; las caras que 5b corrige se exigen ahora en p01 (la
-  // VCI también en p05 ≥ 0,99). La norma, en p95 ≤ 0,01 (el gemelo TS da ≤ 5e-5; float32 y las uniones de
-  // tubos dan el resto; una GPU sin la norma da ≥ 0,1 en la VCI de la subxifoidea, faceNormals.test.ts).
+  // El eco de una cara lisa depende de la incidencia sobre su normal (decisión 57). Dos comparaciones por vista, en los
+  // puntos del plano a 0,02–0,4 mm de una cara que la GPU y la CPU clasifican igual:
+  //  - `faceNormals`: la normal que usa el eco (`faceGradient` de la GPU) frente al gradiente numérico de `faceSdf`, y el
+  //    error relativo de su norma (con ella el eco pasa ifd a distancia por la normal). En tubos, cápsula hepática y
+  //    vesícula es el mismo cálculo. El pulmón bajo la cúpula (decisión 362) y el riñón llevan a propósito una normal
+  //    promediada en unos milímetros, que sigue al gradiente solo en la mediana (0,96–1,00);
+  //  - `corticalSamples`: en las caras de órgano, la misma normal y norma que su gemelo de TS (`scene.faceGradient`).
   budget(240_000);
   const errors = await bootWithoutErrors(page);
   // apnea espiratoria: los planos cortan la anatomía en la misma posición que el gemelo de TS
@@ -479,31 +461,27 @@ test('las normales de la GPU coinciden con el gradiente de la distancia de TS en
     { startPoint: 'intercostal' },
     { startPoint: 'flank' },
     { startPoint: 'renal' },
-    // la vesícula no corta ningún plano de partida: flanco abanicado 18° hacia delante
-    { startPoint: 'flank', pose: { tiltDeg: 18 } },
+    // la vesícula no corta ningún plano de partida: portal abanicada 18°
+    { startPoint: 'portal', pose: { tiltDeg: 18 } },
   ] as const;
-  // el pericardio (decisión 85), desde la subxifoidea: la normal del elipsoide de la cámara más cercana (o la de la cúpula
-  // donde el saco apoya) frente al gradiente del epicardio recortado; sin la puerta de la norma (la GPU da 1 y la distancia
-  // aproximada del elipsoide, |∇| a 1,1 % en la mediana y 6,5 % en p95 del gemelo TS: ≤ 0,6 dB en su eco). La cortical de
-  // los cuerpos vertebrales (PR119; recuperación provisional de la decisión 103, subxifoidea, intercostal y renal): el gradiente numérico de su distancia en los dos
-  const faces = ['tube', 'liverSurface', 'dome', 'kidneyOuter', 'perirenalOuter', 'gallbladder', 'pericardium', 'spine'] as const;
-  // subconjuntos (`FACE_NORMAL_SUBSETS`): se muestrean aparte y no cambian la fila de su cara
-  const subsets = ['tubeIvc', 'tubeIvcBody', 'kidneyOuterNotchFree', 'kidneyOuterNotch'] as const;
-  const gated = [
-    'tube',
-    'liverSurface',
-    'dome',
-    'kidneyOuter',
-    'kidneyOuterNotchFree',
-    'perirenalOuter',
-    'gallbladder',
-    'tubeIvcBody',
-    'spine',
-  ] as const;
+  // límites de p01, p50 y p95 del error de la norma. La de la cápsula hepática sale de un campo interpolado por el filtro de
+  // texturas: 0,09–0,12, que en su eco son centésimas de milímetro
+  const exact = { p01: 0.98, p50: 0.99, norm: 0.01 };
+  const smoothed = { p01: -1, p50: 0.9, norm: Infinity };
+  const limits = {
+    // (en las uniones de tubos la normal salta: p05 en lugar de p01)
+    tube: { ...exact, p01: -1 },
+    tubeIvcBody: { ...exact, p01: -1 },
+    liverSurface: { ...exact, norm: 0.15 },
+    gallbladder: exact,
+    dome: smoothed,
+    kidneyOuter: smoothed,
+  };
+  const twinFaces = [Interface.DiaphragmLiver, Interface.RenalCapsule, Interface.Pericardium, Interface.GallbladderLumen];
   const seen = new Map<string, number>();
   for (const view of views) {
     const r = await page.evaluate((v) => window.__vexusTest!.faceNormals(v), view);
-    for (const row of [...faces, ...subsets]) {
+    for (const row of Object.keys(limits) as (keyof typeof limits)[]) {
       const f = r[row];
       const tag = `${row} ${JSON.stringify(view)}: ${JSON.stringify(f)}`;
       // la GPU y la CPU clasifican igual los puntos de la banda (si no, la comparación sería vacía)
@@ -514,39 +492,51 @@ test('las normales de la GPU coinciden con el gradiente de la distancia de TS en
         description: `${JSON.stringify(view)}: ${f.points} puntos, p01 ${f.p01.toFixed(3)}, p05 ${f.p05.toFixed(3)}, p50 ${f.p50.toFixed(4)}, < 0,98 en ${(100 * f.below098).toFixed(1)} %, norma p95 ${f.normErrP95.toExponential(1)} máx ${f.normErrMax.toExponential(1)}; peor ${f.worst}`,
       });
       seen.set(row, (seen.get(row) ?? 0) + 1);
-      if ((faces as readonly string[]).includes(row)) expect(f.p50, tag).toBeGreaterThanOrEqual(0.99);
-      if (row === 'tube') expect(f.p05, tag).toBeGreaterThanOrEqual(0.98);
-      if (row === 'tubeIvc' || row === 'tubeIvcBody') expect(f.p05, tag).toBeGreaterThanOrEqual(0.99);
-      const exact = [
-        'liverSurface',
-        'dome',
-        'gallbladder',
-        'kidneyOuter',
-        'kidneyOuterNotchFree',
-        'kidneyOuterNotch',
-        'perirenalOuter',
-        'tubeIvcBody',
-        'spine',
-      ];
-      if (exact.includes(row)) expect(f.p01, tag).toBeGreaterThanOrEqual(0.98);
-      if ((gated as readonly string[]).includes(row)) expect(f.normErrP95, tag).toBeLessThanOrEqual(0.01);
+      expect(f.p50, tag).toBeGreaterThanOrEqual(limits[row].p50);
+      expect(f.p01, tag).toBeGreaterThanOrEqual(limits[row].p01);
+      if (row === 'tube' || row === 'tubeIvcBody') expect(f.p05, tag).toBeGreaterThanOrEqual(0.99);
+      expect(f.normErrP95, tag).toBeLessThanOrEqual(limits[row].norm);
+    }
+    const rows = await page.evaluate((faces) => {
+      const T = window.__vexusTest!;
+      const sim = T.sim();
+      const { halfSector, lines, curvatureRadius } = sim.transducer;
+      const { axial, lateral, curvatureCenter } = sim.frame;
+      const points = [];
+      for (let line = 0; line < lines; line += 3) {
+        const th = halfSector * ((2 * line + 1) / lines - 1);
+        for (let r = 0.1; r < sim.bmode.depthMm; r += 0.25) {
+          const at = (k: number) => curvatureCenter[k] + (curvatureRadius + r) * (axial[k] * Math.cos(th) + lateral[k] * Math.sin(th));
+          const c = sim.anatomy.classifyWorld([at(0), at(1), at(2)], sim.sample);
+          if (faces.includes(c.interface) && c.interfaceDistance > 0.02 && c.interfaceDistance < 0.4) points.push(c.material);
+        }
+      }
+      return T.corticalSamples(points).rows;
+    }, twinFaces);
+    for (const face of twinFaces) {
+      const all = rows.filter((c) => c[1] === Number(face));
+      const same = all.filter((c) => c[7] === c[0] && c[8] === c[1]);
+      if (same.length < 20) continue;
+      const dots = same.map((c) => c[3] * c[10] + c[4] * c[11] + c[5] * c[12]).sort((a, b) => a - b);
+      const norms = same.map((c) => Math.abs(c[13] / c[6] - 1)).sort((a, b) => a - b);
+      const name = `gemelo ${Interface[face]}`;
+      const tag = `${name} ${JSON.stringify(view)}: ${same.length} de ${all.length} puntos, mínimo ${dots[0]}, norma máx ${norms.at(-1)}`;
+      seen.set(name, (seen.get(name) ?? 0) + 1);
+      expect(same.length, tag).toBeGreaterThanOrEqual(0.95 * all.length);
+      expect(dots[Math.floor(0.01 * dots.length)], tag).toBeGreaterThanOrEqual(0.99);
+      expect(norms[Math.floor(0.95 * norms.length)], tag).toBeLessThanOrEqual(0.01);
     }
   }
   // cada cara con brillo se comprobó en al menos una vista (la prueba no puede pasar vacía)
-  for (const face of gated) expect(seen.get(face) ?? 0, `${face} sin vista con ≥ 50 puntos`).toBeGreaterThan(0);
+  for (const face of [...Object.keys(limits), ...twinFaces.map((f) => `gemelo ${Interface[f]}`)])
+    expect(seen.get(face) ?? 0, `${face} sin vista con puntos suficientes`).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
 test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no deja costura', async ({ page }) => {
-  // Decisión 57 con SwiftShader, una pose por vista y solo los tramos que se llenan (≥ 10 registros; el
-  // diafragma, ≥ 5 en el tramo que tenga: a 0–20° no hay ninguno, ver docs/fidelity/README.md, «Qué llena
-  // el barrido»). El gemelo B→C→D predice VCI 1,56, VSH 1,49 y cápsula 1,79 a 0–20° con K = 55 dB, y el
-  // espejo de A0 queda a ≤ 0,009 mm de la pleura; antes, paredes y cápsula a 1,02–1,26 y el espejo hasta
-  // 1,1 mm dentro del pulmón, con costura en el 4–18 % de las líneas. Umbrales con margen para la
-  // calibración de K en [53; 57] dB, que se hace con GPU real (`npm run fidelity -- --sweep`). Desde la
-  // decisión 62 la cápsula bajo la pared tiene encima la grasa preperitoneal y el peritoneo parietal, a
-  // 0,7 mm: el banco mide esa línea como `peritoneum` (gemelo 1,82–1,83 a 0–20°; la cápsula sola, sin el
-  // peritoneo, 1,48–1,79: `wallTwin.test.ts`), con techo para que no se blanquee.
+  // Decisión 57: una pose por vista y solo los tramos que se llenan (≥ 10 registros; el diafragma, ≥ 5). Con GPU real la cápsula
+  // da 1,75–2,00 a 0–20° y el peritoneo, 1,58–1,93 (el banco mide como `peritoneum` la cápsula bajo la pared, con la grasa
+  // preperitoneal y el peritoneo parietal a 0,7 mm), con techo para que no se blanquee; el espejo queda a ≤ 0,01 mm de la pleura.
   budget(300_000);
   const errors = await bootWithoutErrors(page);
   await page
@@ -554,17 +544,14 @@ test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no
     .first()
     .click();
   const seen = { peritoneum: 0, diaphragm: 0, lumen: 0 };
-  // paredes de vaso casi perpendiculares (< 15°): las de las vistas de partida están hondas (VCI a
-  // 125 mm en el flanco) y curvas, y la coherencia de curvatura las deja en +6–10 dB (GPU); sin eco
-  // de interfaz, el moteado solo daba ~3,5 dB
+  // paredes de vaso casi perpendiculares (< 15°): +14 dB con GPU real; sin eco de interfaz, el moteado solo da ~4 dB
   const tubePeaks: number[] = [];
-  // el diafragma con el pulmón encima: desde la decisión 85 el corazón apoya en la cúpula del plano de la subxifoidea; abanicada
-  // 25° hacia la derecha del paciente, el plano pasa lateral a la aurícula (18 registros en el gemelo)
+  // la portal ve el hígado bajo la cúpula, con el pulmón encima
   for (const view of [
     { startPoint: 'subxiphoid' },
     { startPoint: 'intercostal' },
     { startPoint: 'flank' },
-    { startPoint: 'subxiphoid', pose: { tiltDeg: -25 } },
+    { startPoint: 'portal' },
   ] as const) {
     const s = await page.evaluate((v) => window.__vexusTest!.fidelity({ ...v, display: true, samples: true, compound: false }), view);
     const d = s.display!;
@@ -572,16 +559,18 @@ test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no
     // la imagen sigue en su sitio: hígado a media escala y el centro de la luz casi negro
     expect(d.liver.p50, tag).toBeGreaterThan(85);
     expect(d.liver.p50, tag).toBeLessThan(120);
-    // (la luz es la de VCI, suprahepáticas y porta con toda la rodaja en sangre, decisión 62: en la intercostal
-    // por el 8.º espacio las suprahepáticas son finas y oblicuas al plano y la VCI queda contra la vértebra, y no
-    // hay luz que medir; antes, con la luz del plano, su mediana era 52 con SwiftShader)
+    // (la luz es la de VCI, suprahepáticas y porta con toda la rodaja en sangre, decisión 62)
     if (d.lumen.pixels >= 50) {
       seen.lumen++;
       expect(d.lumen.p50, tag).toBeLessThan(30);
     }
-    // ninguna cara de órgano se blanquea (el diafragma, Morison y la vesícula son las más reflectantes)
+    // ninguna cara de órgano se blanquea (el diafragma, Morison y la vesícula son las más reflectantes). En la subxifoidea el haz
+    // llega perpendicular a la cúpula y a la línea pleural, que satura en su centro: 0,09 de los píxeles a ≤ 1 mm
+    const limits = { diaphragm: view.startPoint === 'subxiphoid' ? 0.15 : 0.02, morison: 0.02, gallbladder: 0.02 };
     for (const face of ['diaphragm', 'morison', 'gallbladder'] as const)
-      if (Number.isFinite(d.faceSaturated[face])) expect(d.faceSaturated[face], tag).toBeLessThanOrEqual(0.02);
+      if (Number.isFinite(d.faceSaturated[face])) expect(d.faceSaturated[face], tag).toBeLessThanOrEqual(limits[face]);
+    // el eco propio del diafragma, sin la pleura que tiene detrás: 0 en las cuatro vistas
+    if (Number.isFinite(d.diaphragmSaturated)) expect(d.diaphragmSaturated, tag).toBeLessThanOrEqual(0.02);
     const capsule = d.capsule[0];
     if (capsule.walls >= 10) expect(capsule.ratio, tag).toBeGreaterThanOrEqual(1.4);
     const peritoneum = d.peritoneum[0];
@@ -595,93 +584,218 @@ test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no
         tubePeaks.push(r.peakDb);
     for (const bin of d.diaphragm.filter((b) => b.walls >= 5)) {
       seen.diaphragm++;
-      // ≤ 2 % de costuras; una aislada solo en un tramo de ≥ 15 registros (17 en la subxifoidea desde la decisión 69 y 16 en
-      // la abanicada a la derecha desde la 85, donde una sola ya es el 6 %: con GPU real la misma vista da 0 costuras; con
-      // SwiftShader, una por un valle del moteado del espejo justo tras la línea). Con la textura del hígado (decisión
-      // 89) los valles de −15 dB son más probables en las células de poca densidad, también en el espejo: la abanicada da
-      // 1–2 en 23 (0 en main): dos en un tramo de ≥ 15 registros. El desfase del espejo, abajo, es la guarda directa de la
-      // costura de verdad (el espejo dentro del pulmón). En un tramo más corto, ninguna, como antes
+      // ≤ 2 % de costuras; hasta dos en un tramo de ≥ 15 registros, por un valle del moteado del espejo justo tras la línea. La
+      // guarda directa de la costura de verdad (el espejo dentro del pulmón) es su desfase, abajo
       const seams = Math.round(bin.seamFraction * bin.walls);
       expect(seams, tag).toBeLessThanOrEqual(bin.walls >= 15 ? Math.max(2, Math.floor(0.02 * bin.walls)) : Math.floor(0.02 * bin.walls));
-      // el desfase del espejo sobre el suelo del banco (su emulación en CPU del espejo de la GPU): a
-      // incidencia rasante la referencia del banco toma otro cruce y los dos valen lo mismo (8,6–19,8 mm en
-      // la subxifoidea según la fase respiratoria), con la GPU siguiendo al modelo
+      // el desfase del espejo sobre el suelo del banco (su emulación en CPU del espejo de la GPU): a incidencia rasante la
+      // referencia del banco toma otro cruce y los dos valen lo mismo
       expect(bin.mirrorOffsetMm - bin.mirrorFloorMm, tag).toBeLessThanOrEqual(0.05);
     }
   }
-  // la prueba no puede pasar vacía: la línea del peritoneo y el diafragma se midieron en alguna vista, y la luz
-  // en la subxifoidea y el flanco (la VCI en eje largo)
+  // La vesícula no corta ninguna de las cuatro vistas: aquí sí (0,014–0,017; con su eco 30 dB más alto, 0,30). Sin vesícula da NaN y falla.
+  const gallbladder = await page.evaluate(
+    () =>
+      window.__vexusTest!.fidelity({ startPoint: 'portal', pose: { tiltDeg: 18 }, display: true, compound: false }).display!.faceSaturated
+        .gallbladder,
+  );
+  expect(gallbladder, 'saturación junto a la vesícula').toBeLessThanOrEqual(0.05);
+  // la prueba no puede pasar vacía: la línea del peritoneo, la luz y el diafragma se midieron
   expect(seen.peritoneum).toBeGreaterThan(0);
   expect(seen.lumen).toBeGreaterThanOrEqual(2);
   const sorted = [...tubePeaks].sort((a, b) => a - b);
   expect(sorted.length, JSON.stringify(sorted)).toBeGreaterThanOrEqual(5);
-  expect(sorted[Math.floor(sorted.length / 2)], JSON.stringify(sorted)).toBeGreaterThanOrEqual(5);
+  expect(sorted[Math.floor(sorted.length / 2)], JSON.stringify(sorted)).toBeGreaterThanOrEqual(8);
   expect(seen.diaphragm).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
-test('pleura parietal: la línea pleural brilla y bajo ella hay neblina con líneas A, no un rectángulo negro', async ({ page }) => {
-  // Decisión 61, con SwiftShader: la ventana intercostal en apnea inspiratoria (la cortina 30 mm abajo tapa
-  // buena parte del sector), una mirada. Antes la cortina era el espejo del diafragma: bajo la pleura el
-  // camino volvía a la pared y salía al gel (neblina ≈ 0 de gris) y no había eco de la pleura parietal. El
-  // gemelo B → C → D (pleuraTwin.test.ts) da la línea pleural saturada, la neblina a 0,68 × el hígado y la
-  // línea A de orden 2 +44 dB sobre ella; aquí, umbrales holgados (lo exacto lo mide el banco con GPU).
+test('cara del pulmón: la línea pleural brilla y bajo ella hay neblina, ni un rectángulo negro ni un duplicado', async ({ page }) => {
+  // El pulmón cuya cara no hace espejo (decisión 547): una línea lisa donde empieza y, debajo, la sombra sucia del gas. Dos vistas
+  // de una mirada: el pulmón sobre el diafragma en la subxifoidea, a 12–13 cm (58 líneas), y el que baja a 3–4 cm de la piel en la
+  // intercostal en apnea inspiratoria (17). El cruce con el pulmón sale de la CPU; el brillo, de la imagen mostrada. Con GPU real la
+  // línea da 255 y 242 de gris (127 y 75 sin ella; 147 y 140 con la cara a tramos del gas intestinal) y la neblina, 71 y 68 (15 y 0
+  // sin la sombra sucia). Las réplicas (líneas A) no se miden: la única que cabe en la imagen queda ~3 dB sobre la neblina.
   budget(300_000);
   const errors = await bootWithoutErrors(page);
-  const s = await page.evaluate(() =>
-    window.__vexusTest!.pleura({ startPoint: 'intercostal', respiration: 'apnea-inspiratory', compound: false }),
-  );
-  const tag = JSON.stringify({
-    ...s,
-    haze: { patches: s.haze.patches, fwhmAxialMm: s.haze.fwhmAxialMm, fwhmLateralMm: s.haze.fwhmLateralMm },
-  });
-  expect(s.caudalMm, tag).toBeGreaterThan(25);
-  // la cortina está a la vista: líneas enteras y, de ellas, casi perpendiculares a la pleura
-  expect(s.fullLines, tag).toBeGreaterThan(30);
-  expect(s.normalLines, tag).toBeGreaterThan(5);
-  // la línea pleural, la más brillante de la imagen
-  expect(s.pleuraPeakGrey, tag).toBeGreaterThanOrEqual(230);
-  // bajo ella, neblina gris, no negro, y más oscura en el intervalo siguiente
-  expect(s.hazeGrey, tag).toBeGreaterThanOrEqual(20);
-  expect(s.hazeRatio, tag).toBeGreaterThan(0.2);
-  expect(s.hazeGreyDeep, tag).toBeLessThan(s.hazeGrey);
-  // la primera réplica de la pleura (línea A de orden 2) destaca sobre la neblina
-  expect(s.aLine2ProminenceDb, tag).toBeGreaterThan(3);
+  const lungFace = (startPoint: 'subxiphoid' | 'intercostal', respiration: 'apnea-expiratory' | 'apnea-inspiratory') =>
+    page.evaluate(
+      ({ startPoint, respiration, lung }) => {
+        const T = window.__vexusTest!;
+        const sim = T.sim();
+        sim.patient.respiratoryPattern = respiration;
+        const held = +(respiration === 'apnea-inspiratory');
+        for (let i = 0; i < 99 && sim.sample.resp.volume !== held; i++) sim.advance(0.05);
+        T.setCompound(false);
+        T.goToStartPoint(startPoint);
+        // la persistencia deja < 1 % de la vista anterior
+        for (let i = 0; i < 5; i++) sim.render();
+        const depth = sim.bmode.depthMm;
+        const g = sim.renderer.readSegments(depth);
+        const env = sim.renderer.readEnvelope();
+        const img = sim.renderer.readDisplay();
+        const { apexX, apexY, scale } = sim.renderer.display;
+        const { halfSector, lines, curvatureRadius } = sim.transducer;
+        const { axial, lateral, curvatureCenter } = sim.frame;
+        const median = (a: number[]) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
+        const found: { above: number; line: number; haze: number; decayDb: number }[] = [];
+        for (let line = 0; line < lines; line++) {
+          const seg = g.hitGasSeg![line];
+          const bone = g.hitBoneSeg![line];
+          // primero el gas, sin espejo ni hueso delante
+          if (seg < 0 || g.mirrorSeg[line] >= 0 || (bone >= 0 && bone < seg)) continue;
+          const th = halfSector * ((2 * line + 1) / lines - 1);
+          const at = (r: number, k: number) =>
+            curvatureCenter[k] + (curvatureRadius + r) * (axial[k] * Math.cos(th) + lateral[k] * Math.sin(th));
+          const cls = (r: number) => sim.anatomy.classifyWorld([at(r, 0), at(r, 1), at(r, 2)], sim.sample);
+          let lo = (seg - 0.5) * g.stepMm;
+          let D = (seg + 0.5) * g.stepMm;
+          if (cls(D).tissue !== lung || D + 45 > depth) continue;
+          for (let i = 0; i < 12; i++) {
+            const mid = (lo + D) / 2;
+            if (cls(mid).tissue === lung) D = mid;
+            else lo = mid;
+          }
+          // la cara se apaga cuando el haz la roza: solo a ≤ 53° de su normal
+          const gap = (r: number) => sim.scene.person.cpu.regional!.s0028SourceValue(cls(r).material, 'lung').d;
+          if ((gap(D - 2) - gap(D)) / 2 < 0.6) continue;
+          const grey = (a: number, b: number) => {
+            const out: number[] = [];
+            for (let r = D + a; r <= D + b; r += 0.2) {
+              const rho = (curvatureRadius + r) * scale;
+              out.push(img.gray[Math.round(apexY + Math.cos(th) * rho) * img.width + Math.round(apexX - Math.sin(th) * rho)]);
+            }
+            return out;
+          };
+          const medianDb = (a: number, b: number) => {
+            const out: number[] = [];
+            for (let q = Math.round(((D + a) / depth) * env.samples); q < Math.min(env.samples, ((D + b) / depth) * env.samples); q++)
+              out.push(20 * Math.log10(Math.max(env.data[q * env.lines + line], 1e-9)));
+            return median(out);
+          };
+          found.push({
+            above: median(grey(-8, -2)),
+            line: Math.max(...grey(-1.5, 1.5)),
+            haze: median(grey(4, 12)),
+            decayDb: medianDb(4, 12) - medianDb(25, 45),
+          });
+        }
+        const of = (k: 'above' | 'line' | 'haze' | 'decayDb') => (found.length ? median(found.map((f) => f[k])) : Number.NaN);
+        return {
+          lines: found.length,
+          continuous: found.filter((f) => f.line > f.above + 40).length / found.length,
+          above: of('above'),
+          line: of('line'),
+          haze: of('haze'),
+          decayDb: of('decayDb'),
+        };
+      },
+      { startPoint, respiration, lung: Tissue.Lung },
+    );
+  for (const [startPoint, respiration, lines] of [
+    ['subxiphoid', 'apnea-expiratory', 30],
+    ['intercostal', 'apnea-inspiratory', 8],
+  ] as const) {
+    const s = await lungFace(startPoint, respiration);
+    const tag = `${startPoint} ${respiration}: ${JSON.stringify(s)}`;
+    // el pulmón está a la vista y no hace espejo
+    expect(s.lines, tag).toBeGreaterThan(lines);
+    // la línea pleural, casi blanca y continua: destaca sobre el tejido de encima en casi todas las líneas
+    expect(s.line, tag).toBeGreaterThanOrEqual(200);
+    expect(s.continuous, tag).toBeGreaterThanOrEqual(0.8);
+    // bajo ella, neblina gris que se apaga con la profundidad: ni negro ni el gris del tejido repetido (≈ 145)
+    expect(s.haze, tag).toBeGreaterThanOrEqual(40);
+    expect(s.haze, tag).toBeLessThanOrEqual(110);
+    expect(s.decayDb, tag).toBeGreaterThan(2);
+  }
   expect(errors).toEqual([]);
 });
 
 test('pared (decisión 62): líneas brillantes, grasa hipoecoica con septos, músculo con estrías, cortical costal y sus normales', async ({
   page,
 }) => {
-  // Mirada 0 con SwiftShader en tres vistas de partida, con las definiciones del banco (`display.wall`). El
-  // gemelo de CPU (wallTwin.test.ts, el mismo código del banco sobre su envolvente) da 4–6 líneas dentro, la
-  // grasa a 0,47–0,57 del hígado, septos +5,0–10,4 dB, estrías +4,4–9,7 dB, la cortical +19,3 dB en el flanco y
-  // las líneas a incidencia normal a +6,4–9,2 dB del hígado, sin picos saturados (SwiftShader: 6,6–11,3 dB, 0 %);
-  // antes, ninguna línea dentro de la pared, y con las caras de σz 0,05 (GPU real) líneas blancas saturadas.
-  // Umbrales con margen: las metas del README se miden con GPU real.
+  // Una mirada en tres vistas de partida. De las definiciones del banco (`display.wall`), con GPU real: la grasa a 0,73–0,77 del
+  // hígado, septos +5,2–5,8 dB, las líneas a incidencia normal a +6–10 dB del hígado, sin picos saturados, y la cortical del flanco
+  // a +36 dB. Las líneas y las estrías se miden aquí: el banco cuenta como línea cualquier escalón entre capas (da 2–3 también sin
+  // el eco de las caras) y no conoce la carta de las estrías de esta persona. La fascia profunda y el peritoneo, el pico sobre lo
+  // que tienen a 1–3 mm: 18–22 dB, y 6–8 sin eco. Las estrías, la dispersión del brillo dentro del músculo (p90 − p50): 9,7 y
+  // 12,7 dB, y 6,8 el moteado solo.
   budget(300_000);
   const errors = await bootWithoutErrors(page);
   await page
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
     .click();
-  for (const startPoint of ['subxiphoid', 'intercostal', 'flank'] as const) {
+  for (const startPoint of ['subxiphoid', 'epigastric', 'flank'] as const) {
     const s = await page.evaluate((id) => window.__vexusTest!.fidelity({ startPoint: id, display: true, compound: false }), startPoint);
     const w = s.display!.wall;
     const tag = `${startPoint}: ${JSON.stringify({ ...w, profileDb: undefined })}`;
     expect(w.profileLines, tag).toBeGreaterThanOrEqual(5);
-    expect(w.linesInside, tag).toBeGreaterThanOrEqual(3);
     expect(w.fatToLiver, tag).toBeLessThan(0.95);
     expect(w.septumDb, tag).toBeGreaterThan(2);
-    expect(w.striationDb, tag).toBeGreaterThan(2);
     // las líneas no se blanquean: bajo la pleura y la cortical, que son las más brillantes (W7)
     expect(w.lineSaturated, tag).toBeLessThanOrEqual(0.035);
     expect(w.lineLevelDb, tag).toBeLessThanOrEqual(16);
-    // la cortical, en el flanco (W4), donde las costillas cruzan el plano bajo la sonda (en la intercostal por el
-    // 8.º espacio no entra ninguna)
+    const layers = await page.evaluate(
+      ({ muscle, faces }) => {
+        const T = window.__vexusTest!;
+        const sim = T.sim();
+        T.setCompound(false);
+        sim.render();
+        const env = sim.renderer.readEnvelope();
+        const step = sim.bmode.depthMm / env.samples;
+        const { halfSector, lines, curvatureRadius } = sim.transducer;
+        const { axial, lateral, curvatureCenter } = sim.frame;
+        const quantile = (a: number[], q: number) => a.sort((x, y) => x - y)[Math.floor(q * a.length)];
+        const inMuscle: number[] = [];
+        const peaks: number[][] = faces.map(() => []);
+        for (let line = 20; line < lines - 20; line += 2) {
+          const th = halfSector * ((2 * line + 1) / lines - 1);
+          const dB = (from: number, to: number) => {
+            const out: number[] = [];
+            for (let q = Math.max(0, from); q <= to; q++) out.push(20 * Math.log10(Math.max(env.data[q * env.lines + line], 1e-9)));
+            return out;
+          };
+          // la muestra más cercana a cada cara
+          const nearest = faces.map(() => ({ mm: 0.12, q: -1 }));
+          for (let q = 0; q < 45 / step; q++) {
+            const rho = curvatureRadius + (q + 0.5) * step;
+            const at = (k: number) => curvatureCenter[k] + rho * (axial[k] * Math.cos(th) + lateral[k] * Math.sin(th));
+            const c = sim.anatomy.classifyWorld([at(0), at(1), at(2)], sim.sample);
+            if (c.tissue === muscle && c.interfaceDistance > 1) inMuscle.push(...dB(q, q));
+            const f = nearest[faces.indexOf(c.interface)];
+            if (f && c.interfaceDistance < f.mm) Object.assign(f, { mm: c.interfaceDistance, q });
+          }
+          const near = Math.round(0.5 / step);
+          const [inner, outer] = [Math.round(1 / step), Math.round(3 / step)];
+          nearest.forEach(({ q }, i) => {
+            if (q < 0) return;
+            const around = quantile([...dB(q - outer, q - inner), ...dB(q + inner, q + outer)], 0.5);
+            peaks[i].push(Math.max(...dB(q - near, q + near)) - around);
+          });
+        }
+        return {
+          muscle: inMuscle.length,
+          striationDb: quantile(inMuscle, 0.9) - quantile(inMuscle, 0.5),
+          faceLines: peaks.map((p) => p.length),
+          faceDb: peaks.map((p) => quantile(p, 0.5)),
+        };
+      },
+      { muscle: Tissue.Muscle, faces: [Interface.DeepFascia, Interface.Peritoneum] },
+    );
+    const ltag = `${startPoint} capas: ${JSON.stringify(layers)}`;
+    for (const i of [0, 1]) {
+      expect(layers.faceLines[i], ltag).toBeGreaterThan(30);
+      expect(layers.faceDb[i], ltag).toBeGreaterThan(13);
+    }
     if (startPoint === 'flank') {
-      expect(w.ribLines, tag).toBeGreaterThanOrEqual(5);
-      expect(w.ribPeakDb, tag).toBeGreaterThanOrEqual(12);
+      // la cortical, donde las costillas cruzan el plano bajo la sonda (W4)
+      expect(w.ribLines, tag).toBeGreaterThanOrEqual(20);
+      expect(w.ribPeakDb, tag).toBeGreaterThanOrEqual(20);
+    } else {
+      // (en el flanco las costillas ensanchan la distribución por sí solas)
+      expect(layers.muscle, ltag).toBeGreaterThan(500);
+      expect(layers.striationDb, ltag).toBeGreaterThan(8.3);
     }
     // las caras de la pared y de las costillas: la misma cara, normal y norma del gradiente en la GPU que en TS
     const n = await page.evaluate((id) => window.__vexusTest!.wallNormals({ startPoint: id }), startPoint);
@@ -697,17 +811,18 @@ test('pared (decisión 62): líneas brillantes, grasa hipoecoica con septos, mú
 test('la pasada A en cuatro etapas da la misma transmisión de un solo rayo que el modelo de CPU; la de la imagen, la de sus gemelos', async ({
   page,
 }) => {
-  // Decisión 54: impactos por línea, segmentos y suma acumulada reproducen `rayAttenuationDb` en los
-  // mismos puntos (las líneas con espejo no: la CPU no sigue el rayo reflejado). Con GPU real,
-  // ≤ 0,0001 dB en cuatro ventanas; el color y el PW comparten este modelo (decisión 50). Cada línea se
-  // compara hasta su primer segmento ambiguo (otro tejido a ±0,02 mm): en SwiftShader un segmento en el
-  // borde de una cápsula o del intestino caía del otro lado en 33 de 50 fases respiratorias (también en
-  // main) y la suma difería 0,06–0,27 dB desde ahí; con el corte, 0 de 30 y ≤ 5·10⁻⁵ dB.
-  // La subcostal, por la cara de la vesícula: con Ψ̃ sumada como r_k·Σe/(R + r) − Σe·r/(R + r), su primera fila dejaba en
-  // la GPU un residuo de redondeo y la imagen se separaba de los gemelos 0,01–0,12 dB (decisión 86).
+  // Decisión 54: impactos por línea, segmentos y suma acumulada reproducen `rayAttenuationDb` en los mismos puntos (las líneas con
+  // espejo no: la CPU no sigue el rayo reflejado), a ≤ 0,0001 dB. Cada línea se compara hasta su primer segmento ambiguo (otro
+  // tejido a ±0,02 mm). El rayo único, en ventanas que no cruzan el estómago ni el colon: su contenido se atenúa más en la GPU
+  // (`S0028_TISSUE_LOOK`) que en la tabla de la CPU. Los gemelos de la imagen parten de los segmentos de la GPU y valen en todas.
   budget(240_000);
   const errors = await bootWithoutErrors(page);
-  for (const startPoint of ['subxiphoid', 'flank', 'subcostal'] as const) {
+  for (const [startPoint, singleRay] of [
+    ['subxiphoid', true],
+    ['renal', true],
+    ['splenorenal', true],
+    ['flank', false],
+  ] as const) {
     const r = await page.evaluate(
       (id) => window.__vexusTest!.transmissionParity({ startPoint: id, every: 8, compound: false }),
       startPoint,
@@ -715,7 +830,7 @@ test('la pasada A en cuatro etapas da la misma transmisión de un solo rayo que 
     const tag = `${startPoint}: ${JSON.stringify(r)}`;
     expect(r.lines, tag).toBeGreaterThan(5);
     expect(r.samples, tag).toBeGreaterThan(500);
-    expect(r.maxDiffDb, tag).toBeLessThan(0.01);
+    if (singleRay) expect(r.maxDiffDb, tag).toBeLessThan(0.01);
     // la transmisión de la imagen (penumbra con la emisión apodizada y refracción de las luces, decisiones 54, 86 y 91)
     // frente a sus gemelos sobre los segmentos de la GPU, sin las muestras en empate de redondeo de los tramos de la
     // refracción, y la de los ecos especulares (A o2.w, decisión 91: bajo las costillas del flanco, sus pares)
@@ -725,26 +840,36 @@ test('la pasada A en cuatro etapas da la misma transmisión de un solo rayo que 
     expect(r.specularMaxDiffDb!, tag).toBeLessThan(0.01);
     expect(r.ambiguous!, tag).toBeLessThanOrEqual(0.01 * r.apertureSamples!);
   }
-  // Decisión 86: detrás de la vesícula (subcostal) la bilis, más lenta que el hígado, es una lente convergente: los rayos
-  // del haz enfocado que cruzan su borde se desvían y dejan de solaparse, así que el borde deja una sombra, y el centro,
-  // sin foco, algo menos. La ganancia es la transmisión de la imagen sobre la del rayo único, en las muestras sin gas ni
-  // hueso de A0 al alcance de la penumbra (±40 líneas por encima): ahí solo queda la refracción.
-  const gb = await page.evaluate(() => {
+  // Decisión 86: detrás de la vesícula (portal subcostal abanicada −18°) la bilis, más lenta que el hígado, es
+  // una lente convergente: los rayos del haz enfocado que cruzan su borde se desvían y dejan de solaparse, así que el borde deja una
+  // sombra, y el centro, sin foco, algo menos. La ganancia es la transmisión de la imagen sobre la del rayo único, en las muestras
+  // sin gas ni hueso de A0 al alcance de la penumbra (±40 líneas por encima): ahí solo queda la refracción.
+  const gb = await page.evaluate((gallbladder) => {
     const T = window.__vexusTest!;
     T.setCompound(false);
-    T.goToStartPoint('subcostal');
+    T.goToStartPoint('portalSubcostal');
     const sim = T.sim();
+    T.setPose({ ...sim.pose, tilt: sim.pose.tilt - Math.PI / 10 });
     sim.render();
     const t = sim.renderer.readTransmission();
     const g = sim.renderer.readSegments(sim.bmode.depthMm);
     const rows = g.rows;
     const bile = 0.05 * g.stepMm; // la bilis deja 0,08 mm por segmento; la sangre, 0,006
+    const { halfSector, curvatureRadius } = sim.transducer;
+    const { axial, lateral, curvatureCenter } = sim.frame;
+    // el contenido del estómago y del colon también retrasa: solo cuenta el de la vesícula
+    const inGallbladder = (l: number, s: number) => {
+      const th = halfSector * ((2 * l + 1) / g.lines - 1);
+      const rho = curvatureRadius + (s + 0.5) * g.stepMm;
+      const at = (k: number) => curvatureCenter[k] + rho * (axial[k] * Math.cos(th) + lateral[k] * Math.sin(th));
+      return sim.anatomy.classifyWorld([at(0), at(1), at(2)], sim.sample).interface === gallbladder;
+    };
     const onGb: number[] = [];
     let exit = 0;
     for (let l = 0; l < g.lines; l++) {
       let n = 0;
       for (let s = 0; s < rows; s++)
-        if (g.excess[l * rows + s] > bile) {
+        if (g.excess[l * rows + s] > bile && inGallbladder(l, s)) {
           n++;
           exit = Math.max(exit, s);
         }
@@ -781,7 +906,7 @@ test('la pasada A en cuatro etapas da la misma transmisión de un solo rayo que 
         }
       }
     return { lines: onGb.length, edgeSamples, centerSamples, edgeMinDb, centerMeanDb: centerSum / centerSamples, centerMaxDb };
-  });
+  }, Interface.GallbladderLumen);
   const gtag = JSON.stringify(gb);
   expect(gb.lines, gtag).toBeGreaterThan(10);
   expect(gb.edgeSamples, gtag).toBeGreaterThan(50);
@@ -798,7 +923,9 @@ test('el moteado del hígado persiste al inclinar la sonda medio grado y se renu
   // el eje de compresión en la normal actual y el pivote en el origen del mundo, 0,5° de inclinación
   // cambiaba todo el moteado (gemelo: correlación −0,01); en un equipo el grano se conserva un grosor
   // de corte y se renueva cuando el plano ya atraviesa otro tejido. La correlación se toma sin la
-  // tendencia de profundidad (gemelo: 0,95 / 0,86 / 0,06 con 0,5° / 2° de giro / 8°).
+  // tendencia de profundidad. El hígado llena la intercostal de borde a borde: girar 1° mueve el tejido
+  // fuera del plano 0,64 mm de mediana, como inclinar 0,5° (0,73). Medido: 0,89 / 0,85 / −0,02 con
+  // 0,5° / 1° de giro / 8°.
   budget(240_000);
   const errors = await bootWithoutErrors(page);
   // apnea espiratoria: entre cuadros solo se mueve la sonda
@@ -810,7 +937,7 @@ test('el moteado del hígado persiste al inclinar la sonda medio grado y se renu
     const h = window.__vexusTest!;
     return {
       small: h.speckleMotion({ startPoint: 'intercostal', tiltDeg: 0.5, compound: false }),
-      yaw: h.speckleMotion({ startPoint: 'intercostal', yawDeg: 2, compound: false }),
+      yaw: h.speckleMotion({ startPoint: 'intercostal', yawDeg: 1, compound: false }),
       big: h.speckleMotion({ startPoint: 'intercostal', tiltDeg: 8, compound: false }),
     };
   });
@@ -834,8 +961,10 @@ test('el fundido del ancla del moteado no da saltos: la textura y la correlació
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
     .click();
+  // Hacia el lado negativo la sonda se hunde igual en los 20 cuadros, que pasan un fundido entero y empiezan el segundo. Hacia el positivo, desde 11° el hundimiento cambia hasta
+  // 2,7 mm de un cuadro al siguiente: la imagen salta en profundidad y esa pérdida de correlación no es del fundido.
   const frames = await page.evaluate(() =>
-    window.__vexusTest!.speckleCrossfade({ startPoint: 'intercostal', stepDeg: 1, frames: 16, compound: false }),
+    window.__vexusTest!.speckleCrossfade({ startPoint: 'intercostal', stepDeg: -1, frames: 20, compound: false }),
   );
   const tag = JSON.stringify(frames);
   expect(
@@ -854,8 +983,8 @@ test('el fundido del ancla del moteado no da saltos: la textura y la correlació
     return rho * rho;
   });
   // La correlación que da el giro de 1° por cuadro, sin el fundido, cambia a lo largo del barrido (lo que se
-  // ve del hígado cambia: 0,89 → 0,80 en 12°, igual en main banda a banda): cada cuadro se compara con los de
-  // su entorno (±3), no con los primeros. Un fundido mal cableado (un destello, un salto de grano, soltar el
+  // ve del hígado cambia: 0,82 → 0,75 en 16°): cada cuadro se compara con los de su entorno (±3), no con los
+  // primeros. Un fundido mal cableado (un destello, un salto de grano, soltar el
   // medio de golpe) da mucho menos que lo que el fundido cuesta.
   const motion = frames.map((f, i) => f.corrPrev / fade[i]);
   const localBase = (i: number) => {
@@ -872,15 +1001,15 @@ test('el fundido del ancla del moteado no da saltos: la textura y la correlació
     // soltaba de golpe el medio viejo (w 0,44 → 0,11: ρ² = 0,39; en GPU, correlación 0,65)
     expect(fade[i], `cuadro ${i}: ${tag}`).toBeGreaterThan(0.78);
     // el fundido no baja la correlación con el cuadro anterior más de lo que cuesta (hígado puro, intercostal en
-    // espiración: 0,96–0,97 de su entorno en los dos arranques de fundido, el del cuadro 5 y el enlace del 13)
+    // espiración: 0,975–1,02 de su entorno en todos los cuadros)
     expect(motion[i] / localBase(i), `cuadro ${i}: ${tag}`).toBeGreaterThan(0.85);
   });
   expect(errors).toEqual([]);
 });
 
 test('sin contacto no hay Doppler: el color y el espectro se apagan al levantar la sonda', async ({ page }) => {
-  // Invariante de §23 de la guía. Medido con GPU real: color 1 346 celdas en contacto y 0 levantada;
-  // PW 23 dB sobre el suelo en contacto y 7,5 dB (el valor del ruido puro) levantada.
+  // Invariante de §23 de la guía. Medido con GPU real: color ≥ 119 celdas en contacto y 0 levantada;
+  // PW 24 dB sobre el suelo en contacto y 7,5 dB (el valor del ruido puro) levantada.
   budget(240_000);
   const errors = await bootWithoutErrors(page);
   await page
@@ -894,7 +1023,7 @@ test('sin contacto no hay Doppler: el color y el espectro se apagan al levantar 
     T.goToStartPoint('renal');
     document.querySelector<HTMLButtonElement>('#mode-color')!.click();
     // Un latido y medio de color (8 cuadros), no un cuadro suelto: en contacto, TODOS con color en las interlobares
-    // (medido con SwiftShader desde diez fases del latido: 653–776 celdas, nunca menos); levantada, NINGUNO.
+    // (medido desde diez fases del latido: 119–357 celdas); levantada, NINGUNO.
     const first = T.colorOnVessel([...veins]);
     let contact = first ?? 0;
     for (let i = 1; i < 8; i++) contact = Math.min(contact, T.colorCells());
@@ -951,8 +1080,8 @@ test('tríplex (decisión 66): el color sigue en pantalla con el PW, la puerta n
     T.placeGateAt(-0.35, 60);
     const followed = T.modeState();
     const veins = ['interlobarVein1', 'interlobarVein2', 'interlobarVein3'] as const;
-    // un latido y medio de color (8 cuadros), todos con color en las interlobares (el mínimo de los 8; medido con
-    // SwiftShader en tríplex desde diez fases: 659–769 celdas)
+    // un latido y medio de color (8 cuadros), todos con color en las interlobares (el mínimo de los 8; medido
+    // en tríplex desde diez fases: 125–399 celdas)
     const first = T.colorOnVessel([...veins]);
     let color = first ?? 0;
     for (let i = 1; i < 8; i++) color = Math.min(color, T.colorCells());
@@ -997,19 +1126,16 @@ test('color realista (decisión 70): sin bloques de celda, grano correlado y rel
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
     .click();
-  await page.evaluate(() => window.__vexusTest!.goToStartPoint('flank'));
+  // la suprahepática izquierda, casi a lo largo del haz
+  await page.evaluate(() => window.__vexusTest!.goToStartPoint('subcostal'));
   await page.locator('#mode-color').click();
   const r = await page.evaluate(() => {
     const T = window.__vexusTest!;
-    const first = T.colorOnVessel(['hvRight', 'hvMiddle', 'ivcInfra', 'ivcSupra']);
-    // El flujo venoso es pulsátil: donde se invierte (onda a) cruza el cero y, durante un cuadro de color, las cuatro
-    // venas pueden quedar bajo el filtro de pared y el campo vacío, como parpadea el color en un equipo (medido: la
-    // fracción con color sigue al latido, ~5 cuadros por ciclo a 6,2 Hz, con mínimos de 0 a 0,009). Se analiza el
-    // cuadro con más color de un latido y medio (8 cuadros): antes se tomaba un instante suelto y fallaba 1 de cada 5.
-    // Las celdas sobre el vaso, por cuadro: antes se exigían en el cuadro suelto de `colorOnVessel`, que en CI dio 0
-    // en la inversión del flujo. Ahora, color en al menos la mitad de los 8 cuadros (medido con SwiftShader desde diez
-    // fases del latido: 6–8 de 8 con más de 50 celdas; los vacíos, 1–2 por latido): un filtro de pared que se comiera
-    // el flujo venoso casi todo el ciclo no pasa, aunque un cuadro suelto tuviera color.
+    const first = T.colorOnVessel(['hvLeft']);
+    // El flujo venoso es pulsátil: donde se invierte (onda a) cruza el cero y el color mengua un cuadro, como parpadea en un
+    // equipo (medido desde diez fases del latido: 306–2015 celdas). Se analiza el cuadro con más color de un latido y medio
+    // (8 cuadros) y se exige color en casi todos: un filtro de pared que se comiera el flujo venoso casi todo el ciclo no
+    // pasa, aunque un cuadro suelto tuviera color.
     const counts = [first ?? 0];
     let best = T.colorTexture();
     counts.push(best.cells);
@@ -1021,8 +1147,9 @@ test('color realista (decisión 70): sin bloques de celda, grano correlado y rel
     return { ...best, cells: first === null ? null : counts.slice(1).filter((c) => c > 50).length, counts };
   });
   const tag = JSON.stringify(r);
-  expect(r.cells!, tag).toBeGreaterThanOrEqual(4);
-  expect(r.visible, tag).toBeGreaterThan(0.005);
+  expect(r.cells!, tag).toBeGreaterThanOrEqual(6);
+  // fracción del campo con color: medido 0,13
+  expect(r.visible, tag).toBeGreaterThan(0.04);
   expect(r.identicalPairs, tag).toBeLessThan(0.05);
   expect(r.corr1, tag).toBeGreaterThan(0.5);
   expect(r.corr4, tag).toBeLessThan(r.corr1 - 0.1);
@@ -1367,7 +1494,7 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   page,
 }) => {
   budget(300_000);
-  const errors = await bootWithoutErrors(page);
+  const errors = await bootWithoutErrors(page, '?e2e=app');
   // el anillo guarda cuadros a ≤ 20 Hz del reloj de la simulación (con SwiftShader, todos: ≤ 0,25 s por cuadro)
   const span = () =>
     page.evaluate(() => {
@@ -1410,9 +1537,10 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   const back = await cineShot(page);
   const tag = JSON.stringify({ end: { t: end.t, x: end.cursorX }, back: { t: back.t, x: back.cursorX }, target, times: end.times });
   expect(Math.abs(back.t! - (end.tEnd! - 1)), tag).toBeLessThan(0.3);
-  // otra imagen (la respiración y el ruido del receptor cambian en 1 s) y el cursor, ~1 s a la izquierda
+  // otra imagen: respirando, el tejido se mueve en 1 s (de 2,6 a 8,8 grises de media según la fase; si el cine enseñara siempre el
+  // último cuadro, como mucho 1,3) y el cursor, ~1 s a la izquierda
   const mad = back.gray.reduce((a, g, i) => a + Math.abs(g - end.gray[i]), 0) / back.gray.length;
-  expect(mad, tag).toBeGreaterThan(1);
+  expect(mad, tag).toBeGreaterThan(2);
   const pxPerSec = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
     const ecg = document.getElementById('ecg') as HTMLCanvasElement;
@@ -1437,327 +1565,310 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   expect(errors).toEqual([]);
 });
 
-for (const abdomen of ['legacy', 'atlas'] as const)
-  test(`modo M (decisión 80, ${abdomen}): línea M sobre la VCI subxifoidea; su banda cambia con la respiración y el colapso medido coincide con la verdad`, async ({
-    page,
-  }) => {
-    budget(360_000);
-    // más alto: la franja M crece (34 % del alto) y los calibres, de píxeles enteros, son más finos
-    await page.setViewportSize({ width: 1280, height: 1000 });
-    const errors = await bootWithoutErrors(page, `?e2e=1&abdomen=${abdomen}`);
-    // `?e2e=1` arranca en apnea; este ejercicio evalúa un ciclo respiratorio adquirido.
-    await page.locator('#apnea').press('Enter');
-    await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
-    // una mirada: con SwiftShader (≤ 4 cuadros por segundo) la composición espacial promedia 0,75 s de cuadros y
-    // suaviza la anchura de la banda (con GPU real, 50 ms)
-    await page.evaluate(() => {
-      window.__vexusTest!.setCompound(false);
-      window.__vexusTest!.goToStartPoint('subxiphoid');
-    });
-    await page.locator('#mode-m').click();
-    await expect(page.locator('#mode-m')).toHaveClass(/active/);
-    await expect(page.locator('#mmode')).toBeVisible();
-    // Barrido a 25 mm/s; legacy usa 13 cm y atlas conserva su profundidad nominal de 18 cm.
-    await page.getByRole('button', { name: '25', exact: true }).click();
-    if (abdomen === 'legacy') for (let k = 0; k < 5; k++) await page.keyboard.press('[');
-    await withinFrames(page, 2, 'profundidad adquirida', contains(page, '#hud-tr', abdomen === 'legacy' ? '13 cm' : '18 cm'));
-    // La franja M encoge el contenedor de la imagen al instante (CSS); el lienzo y la geometría presentada se reajustan en
-    // el cuadro siguiente (`fitCanvases`). Con atlas el HUD ya dice 18 cm desde el arranque y la espera anterior no
-    // garantiza ese cuadro: el punto de clic salía de la presentación estirada y dejaba de valer al llegar el cuadro.
-    await withinFrames(page, 3, 'sector reajustado a la franja M', async () =>
-      page.evaluate(() => {
-        const c = document.getElementById('gl') as HTMLCanvasElement;
-        const d = window.__vexusTest!.sim().renderer.display;
-        const h = Math.max(240, Math.floor(c.clientHeight * Math.min(2, devicePixelRatio)));
-        return (
-          (c.height === h && d.width === c.width && d.height === c.height) ||
-          `lienzo ${c.width}×${c.height}, caja ${c.clientWidth}×${c.clientHeight}, presentación ${d.width}×${d.height}`
-        );
-      }),
-    );
-    // la línea M donde la pone el operador (VExUS): a través de la VCI 2 cm por debajo de la desembocadura de las
-    // suprahepáticas (legacy: z35 → 15; atlas: z−3 → −23), según la anatomía de CPU. La más perpendicular del tramo (3,5 cm por
-    // debajo) sobrestima el colapso ~6 puntos: el eco especular de la pared de enfrente, máximo de frente, se come
-    // 1–1,5 mm de la luz (decisión 80, `m-mode-lumen-blooming`)
-    const line = await page.evaluate((blood) => {
-      const s = window.__vexusTest!.sim();
-      const tr = s.transducer;
-      const fr = s.frame;
-      // Atlas: 20 mm caudal al tronco común (z −3). El modelo legado conserva z15.
-      const targetZ = s.scene.hasAbdominalAtlas ? -23 : 15;
-      // La línea queda fija y la cava sube y baja 10 mm: el nivel se elige a media excursión, no en la fase de este instante.
-      // Elegido en espiración, al inspirar barría la desembocadura, más ancha, y la banda dejaba de seguir al diámetro.
-      const midway = { ...s.sample, resp: { ...s.sample.resp, diaphragmCaudalMm: 5 } };
-      let best: { theta: number; r0: number; r1: number; dz: number } | null = null;
-      for (let i = 0; i < tr.lines; i++) {
-        const theta = -tr.halfSector + (2 * tr.halfSector * i) / (tr.lines - 1);
-        const d = [0, 1, 2].map((k) => fr.axial[k] * Math.cos(theta) + fr.lateral[k] * Math.sin(theta));
-        const n = Math.hypot(d[0], d[1], d[2]);
-        let r0 = -1;
-        let r1 = -1;
-        let z = 0;
-        for (let r = 60; r < s.bmode.depthMm - 5; r += 0.5) {
-          const R = tr.curvatureRadius + r;
-          const q = s.anatomy.classifyWorld(
-            [fr.curvatureCenter[0] + (d[0] / n) * R, fr.curvatureCenter[1] + (d[1] / n) * R, fr.curvatureCenter[2] + (d[2] / n) * R],
-            midway,
-          );
-          if ((q.vessel === 'ivcInfra' || q.vessel === 'ivcSupra') && q.tissue === blood) {
-            if (r0 < 0) r0 = r;
-            r1 = r;
-            z = q.material[2];
-          } else if (r0 >= 0) break;
-        }
-        if (r0 >= 0 && (!best || Math.abs(z - targetZ) < best.dz)) best = { theta, r0, r1, dz: Math.abs(z - targetZ) };
-      }
-      if (!best) return null;
-      // el punto de la imagen donde el alumno haría clic (píxeles de la ventana)
-      const p = s.renderer.beamToPixel(best.theta, (best.r0 + best.r1) / 2, tr);
-      const c = document.getElementById('gl') as HTMLCanvasElement;
-      const rect = c.getBoundingClientRect();
-      const handle = s.renderer.beamToPixel(s.mmode.theta, (best.r0 + best.r1) / 2, tr);
-      return {
-        ...best,
-        x: rect.left + (p.x * rect.width) / c.width,
-        y: rect.top + (p.y * rect.height) / c.height,
-        handleX: rect.left + (handle.x * rect.width) / c.width,
-        handleY: rect.top + (handle.y * rect.height) / c.height,
-      };
-    }, Tissue.Blood);
-    expect(line, 'ninguna línea cruza la VCI').not.toBeNull();
-    expect(line!.dz, JSON.stringify(line)).toBeLessThan(3);
-    // Atlas: la VCI queda junto al asa M; se arrastra desde ella. Un clic dentro de los 10 px del asa
-    // inicia el arrastre y no recoloca la línea sin pointermove. Legacy conserva el ejercicio de clic.
-    if (abdomen === 'atlas') {
-      await page.mouse.move(line!.handleX, line!.handleY);
-      await page.mouse.down();
-      await page.mouse.move(line!.x, line!.y);
-      await page.mouse.up();
-    } else await page.mouse.click(line!.x, line!.y);
-    await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().mmode.theta)).toBeCloseTo(line!.theta, 2);
-    // Un drag iniciado antes de congelar no puede mover la guía sobre una adquisición congelada.
-    const heldTheta = await page.evaluate(() => window.__vexusTest!.sim().mmode.theta);
-    await page.mouse.move(line!.x, line!.y);
-    await page.mouse.down();
-    await page.keyboard.press(' ');
-    await withinFrames(page, 2, 'FREEZE durante drag M', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || 'aún no congelado');
-    await page.mouse.move(line!.x + 50, line!.y);
-    expect(await page.evaluate(() => window.__vexusTest!.sim().mmode.theta)).toBe(heldTheta);
-    await page.mouse.up();
-    await page.keyboard.press(' ');
-    // la franja cubre un ciclo respiratorio y medio (14/min: 4,3 s; con SwiftShader, ≤ 0,25 s por cuadro): se mide sobre
-    // lo que cubre, y la verdad en el mismo intervalo
-    const sv = await page.evaluate(() => (document.getElementById('mmode') as HTMLCanvasElement).clientWidth / (25 * 3.2));
-    const span = () =>
-      page.evaluate(() => {
-        const m = window.__vexusTest!.sim().renderer.mStrip;
-        return m.count > 1 ? m.time(m.count - 1) - m.time(0) : 0;
-      });
-    await withinSimSeconds(page, 10, 'la franja M cubre más de 7 s', async () => {
-      const x = await span();
-      return x > 7 || `${x.toFixed(2)} s en la franja`;
-    });
-    if (abdomen === 'atlas') {
-      const measure = page.locator('#measure');
-      await measure.focus();
-      await page.keyboard.press('Space');
-      await expect(page.locator('.measure-hint')).toContainText('Calibre 1/2, punto 1/2');
-    } else await page.keyboard.press(' ');
-    await withinFrames(
-      page,
-      2,
-      'FREEZE',
-      async () => (await textOf(page, '#live-chip')) === 'FREEZE' || (await textOf(page, '#live-chip')),
-    );
-    // la luz de la VCI en la franja que se ve (el lienzo #mmode), en el centro del tramo de cada columna: el núcleo oscuro
-    // (la racha más larga de grises < 50 cerca de la luz) y sus bordes donde el gris cruza la mitad entre la luz y el pico
-    // de la pared (en 3 mm), interpolados: donde el operador pone los calibres, de borde interno a borde interno
-    const band = await page.evaluate(
-      ({ r0, r1, sv }) => {
-        const s = window.__vexusTest!.sim();
-        const m = s.renderer.mStrip;
-        const tR = s.physiology.clock.t;
-        const cv = document.getElementById('mmode') as HTMLCanvasElement;
-        const [W, H, depth] = [cv.width, cv.height, m.depthMm];
-        const img = cv.getContext('2d')!.getImageData(0, 0, W, H).data;
-        const k0 = Math.max(0, Math.floor(((r0 - 12) / depth) * H));
-        const k1 = Math.min(H - 1, Math.ceil(((r1 + 12) / depth) * H));
-        const w3 = Math.round((3 / depth) * H);
-        const samples = s.physiology.samples;
-        const out: { t: number; x: number; top: number; bottom: number; dAp: number }[] = [];
-        // la primera columna cubre un intervalo desconocido: desde la segunda; lejos de la escala del borde derecho
-        for (let i = 1; i < m.count; i++) {
-          const t = m.time(i);
-          const x = Math.floor(((m.time(i - 1) + t) / 2 - (tR - sv)) * (W / sv));
-          if (t > tR || x < 0 || x >= W - 45) continue;
-          const g = Array.from({ length: H }, (_, y) => img[(y * W + x) * 4]);
-          let best = [0, -1];
-          let start = -1;
-          for (let k = k0; k <= k1 + 1; k++) {
-            const dark = k <= k1 && g[k] < 50;
-            if (dark && start < 0) start = k;
-            if (!dark && start >= 0) {
-              if (k - start > best[1] - best[0] + 1) best = [start, k - 1];
-              start = -1;
-            }
-          }
-          const run = g.slice(best[0], best[1] + 1).sort((a, b) => a - b);
-          const lumen = run[Math.floor(run.length / 2)];
-          const edges = [-1, 1].map((dir) => {
-            const from = dir < 0 ? best[0] : best[1];
-            let peak = 0;
-            for (let j = 1; j <= w3; j++) peak = Math.max(peak, g[from + dir * j]);
-            const mid = (lumen + peak) / 2;
-            for (let j = 0; j < w3; j++) {
-              const a = g[from + dir * j];
-              const b = g[from + dir * (j + 1)];
-              if (a < mid && b >= mid) return from + dir * (j + (mid - a) / (b - a));
-            }
-            return from;
-          });
-          let near = samples[0];
-          for (const q of samples) if (Math.abs(q.t - t) < Math.abs(near.t - t)) near = q;
-          // píxel y → profundidad de su centro, (y + ½)/H
-          out.push({ t, x, top: ((edges[0] + 0.5) / H) * depth, bottom: ((edges[1] + 0.5) / H) * depth, dAp: near.ivc.dApMm });
-        }
-        const tL = out[0].t;
-        let max = -Infinity;
-        let min = Infinity;
-        for (const q of samples)
-          if (q.t >= tL && q.t <= tR) {
-            max = Math.max(max, q.ivc.dApMm);
-            min = Math.min(min, q.ivc.dApMm);
-          }
-        return { out, truth: { max, min, ci: (100 * (max - min)) / max }, tR, depth };
-      },
-      { r0: line!.r0, r1: line!.r1, sv },
-    );
-    const w = band.out.map((c) => c.bottom - c.top);
-    const d = band.out.map((c) => c.dAp);
-    const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
-    const [mw, md] = [mean(w), mean(d)];
-    const corr =
-      w.reduce((a, x, i) => a + (x - mw) * (d[i] - md), 0) /
-      Math.sqrt(w.reduce((a, x) => a + (x - mw) ** 2, 0) * d.reduce((a, x) => a + (x - md) ** 2, 0));
-    // Dónde pone el operador los calibres: en el máximo y el mínimo de la ENVOLVENTE de la banda, no en una columna suelta.
-    // Cada columna de la franja es un cuadro, así que cuántas hay en 7 s depende de los fps (27 en el corredor, cientos con
-    // GPU real) y los extremos de columnas sueltas son extremos del ruido: en CI la anchura de una columna se aparta
-    // ±0,35–0,5 mm de la recta que la une a la verdad (anchura = 0,73–0,77 × dAp − 0,5–1,0 mm; una llegó a 1,96), y la
-    // colapsabilidad de las dos columnas extremas salió 32,5–38,2 % frente a 30,4 de la verdad en cuatro ejecuciones.
-    // La envolvente es la media de los bordes en ±0,3 s de simulación alrededor de cada columna (≈ 3 columnas en el
-    // corredor; ±7 % del ciclo respiratorio de 4,3 s, que apenas achata el máximo y el mínimo), independiente de los fps:
-    // sobre esas cuatro ejecuciones da 28,3–30,8 %. (La mediana de las tres rebajaba el máximo: 26,3–31,1.) Las cotas
-    // (±5 puntos de la verdad, aquí y con los calibres) no cambian.
-    const HALF_WINDOW_S = 0.3;
-    const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    const t0 = band.out[0].t;
-    const tEnd = band.out[band.out.length - 1].t;
-    const around = (i: number) => band.out.filter((c) => Math.abs(c.t - band.out[i].t) <= HALF_WINDOW_S);
-    const env = band.out.map((_, i) => {
-      const win = around(i);
-      const top = mean(win.map((c) => c.top));
-      const bottom = mean(win.map((c) => c.bottom));
-      return { top, bottom, width: bottom - top, columns: win.length };
-    });
-    // solo columnas con la ventana entera dentro de la franja
-    const inner = band.out.map((_, i) => i).filter((i) => band.out[i].t - HALF_WINDOW_S >= t0 && band.out[i].t + HALF_WINDOW_S <= tEnd);
-    const iMax = inner.reduce((best, i) => (env[i].width > env[best].width ? i : best), inner[0]);
-    const iMin = inner.reduce((best, i) => (env[i].width < env[best].width ? i : best), inner[0]);
-    const ciBand = (100 * (env[iMax].width - env[iMin].width)) / env[iMax].width;
-    // Lo que la envolvente deja de ver, columna a columna: el ruido de cada columna respecto a la recta que une su anchura
-    // con la verdad (en CI, mediana del desvío absoluto 0,24–0,35 mm; techo 0,6). Una columna mal escrita o con el borde
-    // saltando por el moteado de la pared lo sube.
-    const slope = w.reduce((a, x, i) => a + (x - mw) * (d[i] - md), 0) / d.reduce((a, x) => a + (x - md) ** 2, 0);
-    const residual = median(w.map((x, i) => Math.abs(x - (mw + slope * (d[i] - md)))));
-    // informativo: la verdad con la misma envolvente (sus extremos en ±0,3 s) — en CI la banda la supera en 3–5 puntos
-    // (la anchura de la banda es ~0,73 × dAp − 0,7 mm, ver el informe del PR); la cota sigue siendo la verdad continua
-    const dEnv = band.out.map((_, i) => mean(around(i).map((c) => c.dAp)));
-    const jMax = inner.reduce((best, i) => (dEnv[i] > dEnv[best] ? i : best), inner[0]);
-    const jMin = inner.reduce((best, i) => (dEnv[i] < dEnv[best] ? i : best), inner[0]);
-    const ciTruthEnv = (100 * (dEnv[jMax] - dEnv[jMin])) / dEnv[jMax];
-    // la anchura en espiración (el diámetro de la verdad por encima de su mediana) y en inspiración
-    const dMed = [...d].sort((a, b) => a - b)[Math.floor(d.length / 2)];
-    const wOf = (hi: boolean) => mean(w.filter((_, i) => d[i] > dMed === hi));
-    const tag = JSON.stringify({
-      n: w.length,
-      corr,
-      ciBand,
-      ciTruthEnv,
-      residual,
-      slope,
-      truth: band.truth,
-      wMax: env[iMax],
-      wMin: env[iMin],
-      wExp: wOf(true),
-      wIns: wOf(false),
-      line,
-    });
-    test.info().annotations.push({ type: 'modo M', description: tag });
-    test.info().annotations.push({
-      type: 'modo M: t, anchura, dAp',
-      description: JSON.stringify(band.out.map((c, i) => [c.t, w[i], d[i]].map((v) => +v.toFixed(2)))),
-    });
-    // la banda es la VCI en todas las columnas y su anchura sigue a la respiración (el diámetro AP de la verdad)
-    expect(w.length, tag).toBeGreaterThan(12);
-    expect(Math.min(...w), tag).toBeGreaterThan(5);
-    expect(Math.max(...w), tag).toBeLessThan(25);
-    expect(env[iMax].width - env[iMin].width, tag).toBeGreaterThan(2);
-    expect(env[iMax].columns, tag).toBeGreaterThanOrEqual(2);
-    expect(env[iMin].columns, tag).toBeGreaterThanOrEqual(2);
-    expect(wOf(true) - wOf(false), tag).toBeGreaterThan(1);
-    expect(corr, tag).toBeGreaterThan(0.6);
-    expect(residual, tag).toBeLessThan(0.6);
-    expect(Math.abs(ciBand - band.truth.ci), tag).toBeLessThanOrEqual(5);
-    // los calibres de la pestaña Medir sobre la franja congelada: de borde a borde de la envolvente en la columna más ancha
-    // y en la más estrecha, con clics enteros accesibles al alumno. Su incertidumbre de resolución es visible.
-    if (abdomen === 'legacy') {
-      await page.locator('#measure').click();
-    }
-    const box = (await page.locator('#mmode').boundingBox())!;
-    const clicked: number[] = [];
-    const pixels: number[] = [];
-    for (const i of [iMax, iMin]) {
-      const c = band.out[i];
-      // el lienzo tiene densidad 1: su píxel x es el de la ventana
-      const x = Math.round(box.x + c.x + 0.5);
-      for (const r of [env[i].top, env[i].bottom]) {
-        // El segundo extremo tiene peor resolución: verifica que no se pierden sus metadatos al fijar t.
-        await page.locator('#mmode').evaluate((el, h) => (el.style.height = `${h}px`), clicked.length % 2 ? box.height / 2 : box.height);
-        const pointBox = (await page.locator('#mmode').boundingBox())!;
-        const y = Math.round(pointBox.y + (r / band.depth) * pointBox.height);
-        clicked.push(((y - pointBox.y) / pointBox.height) * band.depth);
-        pixels.push(band.depth / pointBox.height);
-        await page.mouse.click(x, y);
-      }
-    }
-    const result = page.locator('.result');
-    await expect(result).toContainText(/VCI modo M: máx \d+,\d · mín \d+,\d mm → colapso \d+ %/);
-    const ci = Number(/colapso (\d+) %/.exec((await result.textContent()) ?? '')![1]);
-    // Separar calibración UI, redondeo de presentación y error físico. La tolerancia física sigue en ±5 puntos.
-    const [d1, d2] = [Math.abs(clicked[1] - clicked[0]), Math.abs(clicked[3] - clicked[2])];
-    const ciClicks = (100 * (Math.max(d1, d2) - Math.min(d1, d2))) / Math.max(d1, d2);
-    expect(Math.abs(ci - ciClicks), `${tag} · calibres ${ci} % (puntos ${ciClicks.toFixed(1)} %)`).toBeLessThanOrEqual(0.51);
-    const interval = /Resolución: ([\d,]+)–([\d,]+) %/.exec((await result.textContent()) ?? '')!;
-    expect(interval, 'La incertidumbre de los clics debe ser visible al alumno').not.toBeNull();
-    const [lo, hi] = [Number(interval[1].replace(',', '.')), Number(interval[2].replace(',', '.'))];
-    const pixel = Math.max(...pixels);
-    const max = Math.max(d1, d2);
-    const min = Math.min(d1, d2);
-    expect(lo).toBeCloseTo(Math.max(0, (100 * (max - pixel - min - pixel)) / (max - pixel)), 1);
-    expect(hi).toBeCloseTo((100 * (max + pixel - Math.max(0, min - pixel))) / (max + pixel), 1);
-    // ±0,05 exclusivamente por mostrar el intervalo con un decimal. La banda mantiene su gate físico ±5 arriba.
-    expect(ciBand).toBeGreaterThanOrEqual(lo - 0.05);
-    expect(ciBand).toBeLessThanOrEqual(hi + 0.05);
-    expect(Math.max(lo - band.truth.ci, band.truth.ci - hi, 0), tag).toBeLessThanOrEqual(5);
-    await test.info().attach('VCI M: resolución distinta por extremo', { body: await page.screenshot(), contentType: 'image/png' });
-    // Un calibre de un píxel a baja altura CSS supera el mínimo de 1 mm, pero no resuelve colapso.
-    await page.locator('#measure').click();
-    await page.locator('#mmode').evaluate((el) => (el.style.height = '80px'));
-    const smallBox = (await page.locator('#mmode').boundingBox())!;
-    for (const dx of [40, 80]) {
-      for (const dy of [40, 41]) await page.mouse.click(Math.round(smallBox.x + dx), Math.round(smallBox.y + dy));
-    }
-    await expect(result).toContainText('Resolución: 0,0–100,0 %');
-    await expect(result).not.toContainText('NaN');
-    expect(errors).toEqual([]);
+test('modo M (decisión 80): línea M sobre la VCI subxifoidea; su banda cambia con la respiración y el colapso medido coincide con la verdad', async ({
+  page,
+}) => {
+  budget(360_000);
+  // más alto: la franja M crece (34 % del alto) y los calibres, de píxeles enteros, son más finos
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  const errors = await bootWithoutErrors(page);
+  // `?e2e=1` arranca en apnea; este ejercicio evalúa un ciclo respiratorio adquirido.
+  await page.locator('#apnea').press('Enter');
+  await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'false');
+  // una mirada: con SwiftShader (≤ 4 cuadros por segundo) la composición espacial promedia 0,75 s de cuadros y
+  // suaviza la anchura de la banda (con GPU real, 50 ms)
+  await page.evaluate(() => {
+    window.__vexusTest!.setCompound(false);
+    window.__vexusTest!.goToStartPoint('subxiphoid');
   });
+  await page.locator('#mode-m').click();
+  await expect(page.locator('#mode-m')).toHaveClass(/active/);
+  await expect(page.locator('#mmode')).toBeVisible();
+  // Barrido a 25 mm/s y, con el teclado, de 18 a 16 cm de profundidad, como la ventana de la cava (16,5).
+  await page.getByRole('button', { name: '25', exact: true }).click();
+  for (let k = 0; k < 2; k++) await page.keyboard.press('[');
+  await withinFrames(page, 2, 'profundidad adquirida', contains(page, '#hud-tr', '16 cm'));
+  // La franja M encoge el contenedor de la imagen al instante (CSS); el lienzo y la geometría presentada se reajustan en
+  // el cuadro siguiente (`fitCanvases`): antes de él, el punto de clic sale de la presentación estirada y deja de valer.
+  await withinFrames(page, 3, 'sector reajustado a la franja M', async () =>
+    page.evaluate(() => {
+      const c = document.getElementById('gl') as HTMLCanvasElement;
+      const d = window.__vexusTest!.sim().renderer.display;
+      const h = Math.max(240, Math.floor(c.clientHeight * Math.min(2, devicePixelRatio)));
+      return (
+        (c.height === h && d.width === c.width && d.height === c.height) ||
+        `lienzo ${c.width}×${c.height}, caja ${c.clientWidth}×${c.clientHeight}, presentación ${d.width}×${d.height}`
+      );
+    }),
+  );
+  // la línea M donde la pone el operador (VExUS): a través de la VCI 2 cm por debajo de la desembocadura de la suprahepática
+  // derecha (z −47), según la anatomía de CPU. La más perpendicular del tramo sobrestimaría el colapso: el eco especular de la
+  // pared de enfrente, máximo de frente, se come 1–1,5 mm de la luz (decisión 80, `m-mode-lumen-blooming`)
+  const line = await page.evaluate((blood) => {
+    const s = window.__vexusTest!.sim();
+    const tr = s.transducer;
+    const fr = s.frame;
+    const targetZ = -47;
+    // La línea queda fija y la cava sube y baja 10 mm: el nivel se elige a media excursión, no en la fase de este instante.
+    // Elegido en espiración, al inspirar barría la desembocadura, más ancha, y la banda dejaba de seguir al diámetro.
+    const midway = { ...s.sample, resp: { ...s.sample.resp, diaphragmCaudalMm: 5 } };
+    let best: { theta: number; r0: number; r1: number; dz: number } | null = null;
+    for (let i = 0; i < tr.lines; i++) {
+      const theta = -tr.halfSector + (2 * tr.halfSector * i) / (tr.lines - 1);
+      const d = [0, 1, 2].map((k) => fr.axial[k] * Math.cos(theta) + fr.lateral[k] * Math.sin(theta));
+      const n = Math.hypot(d[0], d[1], d[2]);
+      let r0 = -1;
+      let r1 = -1;
+      let z = 0;
+      for (let r = 60; r < s.bmode.depthMm - 5; r += 0.5) {
+        const R = tr.curvatureRadius + r;
+        const q = s.anatomy.classifyWorld(
+          [fr.curvatureCenter[0] + (d[0] / n) * R, fr.curvatureCenter[1] + (d[1] / n) * R, fr.curvatureCenter[2] + (d[2] / n) * R],
+          midway,
+        );
+        if ((q.vessel === 'ivcInfra' || q.vessel === 'ivcSupra') && q.tissue === blood) {
+          if (r0 < 0) r0 = r;
+          r1 = r;
+          z = q.material[2];
+        } else if (r0 >= 0) break;
+      }
+      if (r0 >= 0 && (!best || Math.abs(z - targetZ) < best.dz)) best = { theta, r0, r1, dz: Math.abs(z - targetZ) };
+    }
+    if (!best) return null;
+    // el punto de la imagen donde el alumno haría clic (píxeles de la ventana)
+    const p = s.renderer.beamToPixel(best.theta, (best.r0 + best.r1) / 2, tr);
+    const c = document.getElementById('gl') as HTMLCanvasElement;
+    const rect = c.getBoundingClientRect();
+    const handle = s.renderer.beamToPixel(s.mmode.theta, (best.r0 + best.r1) / 2, tr);
+    return {
+      ...best,
+      x: rect.left + (p.x * rect.width) / c.width,
+      y: rect.top + (p.y * rect.height) / c.height,
+      handleX: rect.left + (handle.x * rect.width) / c.width,
+      handleY: rect.top + (handle.y * rect.height) / c.height,
+    };
+  }, Tissue.Blood);
+  expect(line, 'ninguna línea cruza la VCI').not.toBeNull();
+  expect(line!.dz, JSON.stringify(line)).toBeLessThan(3);
+  // El asa se arrastra, aquí 60 px hacia el otro lado, y un clic fuera de ella lleva la línea a la VCI (a menos de 10 px la agarraría).
+  const theta = () => page.evaluate(() => window.__vexusTest!.sim().mmode.theta);
+  const start = await theta();
+  const away = line!.x < line!.handleX ? 60 : -60;
+  await page.mouse.move(line!.handleX, line!.handleY);
+  await page.mouse.down();
+  await page.mouse.move(line!.handleX + away, line!.handleY);
+  await page.mouse.up();
+  await expect.poll(async () => Math.abs((await theta()) - start)).toBeGreaterThan(0.05);
+  await page.mouse.click(line!.x, line!.y);
+  await expect.poll(theta).toBeCloseTo(line!.theta, 2);
+  // Un drag iniciado antes de congelar no puede mover la guía sobre una adquisición congelada.
+  const heldTheta = await theta();
+  await page.mouse.move(line!.x, line!.y);
+  await page.mouse.down();
+  await page.keyboard.press(' ');
+  await withinFrames(page, 2, 'FREEZE durante drag M', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || 'aún no congelado');
+  await page.mouse.move(line!.x + 50, line!.y);
+  expect(await theta()).toBe(heldTheta);
+  await page.mouse.up();
+  await page.keyboard.press(' ');
+  // la franja cubre un ciclo respiratorio y medio (14/min: 4,3 s; con SwiftShader, ≤ 0,25 s por cuadro): se mide sobre
+  // lo que cubre, y la verdad en el mismo intervalo
+  const sv = await page.evaluate(() => (document.getElementById('mmode') as HTMLCanvasElement).clientWidth / (25 * 3.2));
+  const span = () =>
+    page.evaluate(() => {
+      const m = window.__vexusTest!.sim().renderer.mStrip;
+      return m.count > 1 ? m.time(m.count - 1) - m.time(0) : 0;
+    });
+  await withinSimSeconds(page, 10, 'la franja M cubre más de 7 s', async () => {
+    const x = await span();
+    return x > 7 || `${x.toFixed(2)} s en la franja`;
+  });
+  const measure = page.locator('#measure');
+  await measure.focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.measure-hint')).toContainText('Calibre 1/2, punto 1/2');
+  await withinFrames(page, 2, 'FREEZE', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || (await textOf(page, '#live-chip')));
+  // la luz de la VCI en la franja que se ve (el lienzo #mmode), en el centro del tramo de cada columna: el núcleo oscuro
+  // (la racha más larga de grises < 50 cerca de la luz) y sus bordes donde el gris cruza la mitad entre la luz y el pico
+  // de la pared (en 3 mm), interpolados: donde el operador pone los calibres, de borde interno a borde interno
+  const band = await page.evaluate(
+    ({ r0, r1, sv }) => {
+      const s = window.__vexusTest!.sim();
+      const m = s.renderer.mStrip;
+      const tR = s.physiology.clock.t;
+      const cv = document.getElementById('mmode') as HTMLCanvasElement;
+      const [W, H, depth] = [cv.width, cv.height, m.depthMm];
+      const img = cv.getContext('2d')!.getImageData(0, 0, W, H).data;
+      const k0 = Math.max(0, Math.floor(((r0 - 12) / depth) * H));
+      const k1 = Math.min(H - 1, Math.ceil(((r1 + 12) / depth) * H));
+      const w3 = Math.round((3 / depth) * H);
+      const samples = s.physiology.samples;
+      const out: { t: number; x: number; top: number; bottom: number; dAp: number }[] = [];
+      // la primera columna cubre un intervalo desconocido: desde la segunda; lejos de la escala del borde derecho
+      for (let i = 1; i < m.count; i++) {
+        const t = m.time(i);
+        const x = Math.floor(((m.time(i - 1) + t) / 2 - (tR - sv)) * (W / sv));
+        if (t > tR || x < 0 || x >= W - 45) continue;
+        const g = Array.from({ length: H }, (_, y) => img[(y * W + x) * 4]);
+        let best = [0, -1];
+        let start = -1;
+        for (let k = k0; k <= k1 + 1; k++) {
+          const dark = k <= k1 && g[k] < 50;
+          if (dark && start < 0) start = k;
+          if (!dark && start >= 0) {
+            if (k - start > best[1] - best[0] + 1) best = [start, k - 1];
+            start = -1;
+          }
+        }
+        const run = g.slice(best[0], best[1] + 1).sort((a, b) => a - b);
+        const lumen = run[Math.floor(run.length / 2)];
+        const edges = [-1, 1].map((dir) => {
+          const from = dir < 0 ? best[0] : best[1];
+          let peak = 0;
+          for (let j = 1; j <= w3; j++) peak = Math.max(peak, g[from + dir * j]);
+          const mid = (lumen + peak) / 2;
+          for (let j = 0; j < w3; j++) {
+            const a = g[from + dir * j];
+            const b = g[from + dir * (j + 1)];
+            if (a < mid && b >= mid) return from + dir * (j + (mid - a) / (b - a));
+          }
+          return from;
+        });
+        let near = samples[0];
+        for (const q of samples) if (Math.abs(q.t - t) < Math.abs(near.t - t)) near = q;
+        // píxel y → profundidad de su centro, (y + ½)/H
+        out.push({ t, x, top: ((edges[0] + 0.5) / H) * depth, bottom: ((edges[1] + 0.5) / H) * depth, dAp: near.ivc.dApMm });
+      }
+      const tL = out[0].t;
+      let max = -Infinity;
+      let min = Infinity;
+      for (const q of samples)
+        if (q.t >= tL && q.t <= tR) {
+          max = Math.max(max, q.ivc.dApMm);
+          min = Math.min(min, q.ivc.dApMm);
+        }
+      return { out, truth: { max, min, ci: (100 * (max - min)) / max }, tR, depth };
+    },
+    { r0: line!.r0, r1: line!.r1, sv },
+  );
+  const w = band.out.map((c) => c.bottom - c.top);
+  const d = band.out.map((c) => c.dAp);
+  const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+  const [mw, md] = [mean(w), mean(d)];
+  const corr =
+    w.reduce((a, x, i) => a + (x - mw) * (d[i] - md), 0) /
+    Math.sqrt(w.reduce((a, x) => a + (x - mw) ** 2, 0) * d.reduce((a, x) => a + (x - md) ** 2, 0));
+  // Dónde pone el operador los calibres: en el máximo y el mínimo de la ENVOLVENTE de la banda, no en una columna suelta.
+  // Cada columna de la franja es un cuadro, así que cuántas hay en 7 s depende de los fps (decenas con SwiftShader, cientos con
+  // GPU real) y los extremos de columnas sueltas son extremos del ruido. La envolvente es la media de los bordes en ±0,3 s de
+  // simulación alrededor de cada columna (±7 % del ciclo respiratorio de 4,3 s, que apenas achata el máximo y el mínimo),
+  // independiente de los fps.
+  const HALF_WINDOW_S = 0.3;
+  const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+  const t0 = band.out[0].t;
+  const tEnd = band.out[band.out.length - 1].t;
+  const around = (i: number) => band.out.filter((c) => Math.abs(c.t - band.out[i].t) <= HALF_WINDOW_S);
+  const env = band.out.map((_, i) => {
+    const win = around(i);
+    const top = mean(win.map((c) => c.top));
+    const bottom = mean(win.map((c) => c.bottom));
+    return { top, bottom, width: bottom - top, columns: win.length };
+  });
+  // solo columnas con la ventana entera dentro de la franja
+  const inner = band.out.map((_, i) => i).filter((i) => band.out[i].t - HALF_WINDOW_S >= t0 && band.out[i].t + HALF_WINDOW_S <= tEnd);
+  const iMax = inner.reduce((best, i) => (env[i].width > env[best].width ? i : best), inner[0]);
+  const iMin = inner.reduce((best, i) => (env[i].width < env[best].width ? i : best), inner[0]);
+  const ciBand = (100 * (env[iMax].width - env[iMin].width)) / env[iMax].width;
+  // Lo que la envolvente deja de ver, columna a columna: el ruido de cada columna respecto a la recta que une su anchura
+  // con la verdad (mediana del desvío absoluto: 0,07–0,13 mm con GPU real; techo 0,6). Una columna mal escrita o con el borde
+  // saltando por el moteado de la pared lo sube.
+  const slope = w.reduce((a, x, i) => a + (x - mw) * (d[i] - md), 0) / d.reduce((a, x) => a + (x - md) ** 2, 0);
+  const residual = median(w.map((x, i) => Math.abs(x - (mw + slope * (d[i] - md)))));
+  // informativo: la verdad con la misma envolvente (sus extremos en ±0,3 s); la cota es la verdad continua
+  const dEnv = band.out.map((_, i) => mean(around(i).map((c) => c.dAp)));
+  const jMax = inner.reduce((best, i) => (dEnv[i] > dEnv[best] ? i : best), inner[0]);
+  const jMin = inner.reduce((best, i) => (dEnv[i] < dEnv[best] ? i : best), inner[0]);
+  const ciTruthEnv = (100 * (dEnv[jMax] - dEnv[jMin])) / dEnv[jMax];
+  // la anchura en espiración (el diámetro de la verdad por encima de su mediana) y en inspiración
+  const dMed = [...d].sort((a, b) => a - b)[Math.floor(d.length / 2)];
+  const wOf = (hi: boolean) => mean(w.filter((_, i) => d[i] > dMed === hi));
+  const tag = JSON.stringify({
+    n: w.length,
+    corr,
+    ciBand,
+    ciTruthEnv,
+    residual,
+    slope,
+    truth: band.truth,
+    wMax: env[iMax],
+    wMin: env[iMin],
+    wExp: wOf(true),
+    wIns: wOf(false),
+    line,
+  });
+  test.info().annotations.push({ type: 'modo M', description: tag });
+  test.info().annotations.push({
+    type: 'modo M: t, anchura, dAp',
+    description: JSON.stringify(band.out.map((c, i) => [c.t, w[i], d[i]].map((v) => +v.toFixed(2)))),
+  });
+  // la banda es la VCI en todas las columnas y su anchura sigue a la respiración (el diámetro AP de la verdad)
+  expect(w.length, tag).toBeGreaterThan(12);
+  expect(Math.min(...w), tag).toBeGreaterThan(5);
+  expect(Math.max(...w), tag).toBeLessThan(25);
+  expect(env[iMax].width - env[iMin].width, tag).toBeGreaterThan(2);
+  expect(env[iMax].columns, tag).toBeGreaterThanOrEqual(2);
+  expect(env[iMin].columns, tag).toBeGreaterThanOrEqual(2);
+  expect(wOf(true) - wOf(false), tag).toBeGreaterThan(1);
+  expect(corr, tag).toBeGreaterThan(0.6);
+  expect(residual, tag).toBeLessThan(0.6);
+  expect(Math.abs(ciBand - band.truth.ci), tag).toBeLessThanOrEqual(5);
+  // los calibres de la pestaña Medir sobre la franja congelada: de borde a borde de la envolvente en la columna más ancha
+  // y en la más estrecha, con clics enteros accesibles al alumno. Su incertidumbre de resolución es visible.
+  const box = (await page.locator('#mmode').boundingBox())!;
+  const clicked: number[] = [];
+  const pixels: number[] = [];
+  for (const i of [iMax, iMin]) {
+    const c = band.out[i];
+    // el lienzo tiene densidad 1: su píxel x es el de la ventana
+    const x = Math.round(box.x + c.x + 0.5);
+    for (const r of [env[i].top, env[i].bottom]) {
+      // El segundo extremo tiene peor resolución: verifica que no se pierden sus metadatos al fijar t.
+      await page.locator('#mmode').evaluate((el, h) => (el.style.height = `${h}px`), clicked.length % 2 ? box.height / 2 : box.height);
+      const pointBox = (await page.locator('#mmode').boundingBox())!;
+      const y = Math.round(pointBox.y + (r / band.depth) * pointBox.height);
+      clicked.push(((y - pointBox.y) / pointBox.height) * band.depth);
+      pixels.push(band.depth / pointBox.height);
+      await page.mouse.click(x, y);
+    }
+  }
+  const result = page.locator('.result');
+  await expect(result).toContainText(/VCI modo M: máx \d+,\d · mín \d+,\d mm → colapso \d+ %/);
+  const ci = Number(/colapso (\d+) %/.exec((await result.textContent()) ?? '')![1]);
+  // Separar calibración UI, redondeo de presentación y error físico. La tolerancia física sigue en ±5 puntos.
+  const [d1, d2] = [Math.abs(clicked[1] - clicked[0]), Math.abs(clicked[3] - clicked[2])];
+  const ciClicks = (100 * (Math.max(d1, d2) - Math.min(d1, d2))) / Math.max(d1, d2);
+  expect(Math.abs(ci - ciClicks), `${tag} · calibres ${ci} % (puntos ${ciClicks.toFixed(1)} %)`).toBeLessThanOrEqual(0.51);
+  const interval = /Resolución: ([\d,]+)–([\d,]+) %/.exec((await result.textContent()) ?? '')!;
+  expect(interval, 'La incertidumbre de los clics debe ser visible al alumno').not.toBeNull();
+  const [lo, hi] = [Number(interval[1].replace(',', '.')), Number(interval[2].replace(',', '.'))];
+  const pixel = Math.max(...pixels);
+  const max = Math.max(d1, d2);
+  const min = Math.min(d1, d2);
+  expect(lo).toBeCloseTo(Math.max(0, (100 * (max - pixel - min - pixel)) / (max - pixel)), 1);
+  expect(hi).toBeCloseTo((100 * (max + pixel - Math.max(0, min - pixel))) / (max + pixel), 1);
+  // ±0,05 exclusivamente por mostrar el intervalo con un decimal. La banda mantiene su gate físico ±5 arriba.
+  expect(ciBand).toBeGreaterThanOrEqual(lo - 0.05);
+  expect(ciBand).toBeLessThanOrEqual(hi + 0.05);
+  expect(Math.max(lo - band.truth.ci, band.truth.ci - hi, 0), tag).toBeLessThanOrEqual(5);
+  await test.info().attach('VCI M: resolución distinta por extremo', { body: await page.screenshot(), contentType: 'image/png' });
+  // Un calibre de un píxel a baja altura CSS supera el mínimo de 1 mm, pero no resuelve colapso.
+  await page.locator('#measure').click();
+  await page.locator('#mmode').evaluate((el) => (el.style.height = '80px'));
+  const smallBox = (await page.locator('#mmode').boundingBox())!;
+  for (const dx of [40, 80]) {
+    for (const dy of [40, 41]) await page.mouse.click(Math.round(smallBox.x + dx), Math.round(smallBox.y + dy));
+  }
+  await expect(result).toContainText('Resolución: 0,0–100,0 %');
+  await expect(result).not.toContainText('NaN');
+  expect(errors).toEqual([]);
+});

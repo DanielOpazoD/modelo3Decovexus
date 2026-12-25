@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Simulator } from '../app/simulator';
 import { NORMAL_ADULT } from '../cases';
 import { dist, dot } from '../core/vec3';
@@ -8,16 +6,8 @@ import { clonePatient } from '../physiology/patientState';
 import { probeContact } from '../probe/contact';
 import { lineDirection, pointOnLine, type ProbePose } from '../probe/probe';
 import type { FrameInputs, UltrasoundRenderer } from '../ultrasound/renderer';
-import { setAbdominalAtlas } from './support/legacyPerson/abdominalAtlas';
-import { setAbdominalBody, setReferenceBody } from './support/legacyPerson/referenceBody';
+import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { fixtureInstalled } from './support/legacyPerson/state';
-
-const bytes = readFileSync('src/anatomy/reference-body.bin');
-const profile = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-const atlasBytes = gunzipSync(readFileSync('src/anatomy/abdominal-atlas.gzip.bin'));
-const atlas = new Uint16Array(atlasBytes.buffer.slice(atlasBytes.byteOffset, atlasBytes.byteOffset + atlasBytes.byteLength));
-const bodyBytes = readFileSync('src/anatomy/abdominal-body.bin');
-const body = new Float32Array(bodyBytes.buffer.slice(bodyBytes.byteOffset, bodyBytes.byteOffset + bodyBytes.byteLength));
 
 function rig() {
   const frames: FrameInputs[] = [];
@@ -60,44 +50,37 @@ describe('pose, contacto y adquisición pertenecen al mismo cuadro', () => {
     expect(sim.displayed.color).toBe(sim.color);
   });
 
-  for (const domain of ['legacy', 'reference', 'atlas'] as const) {
-    it(`un movimiento entre pasos físicos actualiza el haz sin avanzar el reloj (${domain})`, () => {
-      setReferenceBody(domain === 'reference' ? profile : undefined);
-      setAbdominalBody(domain === 'atlas' ? body : undefined);
-      setAbdominalAtlas(domain === 'atlas' ? atlas : undefined);
-      try {
-        const { sim, frames } = rig();
-        const sample = sim.sample;
-        const changes: Partial<ProbePose>[] = [
-          { phi: sim.pose.phi - 0.2 },
-          { z: -25 },
-          { yaw: 0.12 },
-          { rock: 0.12 },
-          { tilt: 0.12 },
-          { lift: -1 },
-        ];
-        for (const change of changes) {
-          sim.setPose({ ...sim.pose, ...change });
-          sim.advance(0);
-          sim.render();
-          const expected = probeContact(sim.pose, sim.transducer, sim.scene.torso);
-          // El oráculo vuelve a calcular el contacto sobre la piel real, incluida la presión;
-          // no se limita a comparar dos copias del metadato de pose.
-          expect(frames.at(-1)!.frame).toEqual(expected.frame);
-          expect(frames.at(-1)!.compression).toEqual(expected);
-          expect(sim.frame).toEqual(expected.frame);
-          expect(frames.at(-1)!.pose).toEqual(sim.pose);
-          expect(sim.sample).toBe(sample);
-          expect(sim.physiology.clock.t).toBe(0);
-          expect(sim.gateTrack).toEqual([]);
-        }
-      } finally {
-        setReferenceBody();
-        setAbdominalBody();
-        setAbdominalAtlas();
-      }
-    });
+  /** Mueve la sonda sin que pase el tiempo y comprueba que el cuadro lleva el contacto de la pose nueva. */
+  function movesBetweenSteps({ sim, frames }: ReturnType<typeof rig>) {
+    const sample = sim.sample;
+    const changes: Partial<ProbePose>[] = [
+      { phi: sim.pose.phi - 0.2 },
+      { z: -25 },
+      { yaw: 0.12 },
+      { rock: 0.12 },
+      { tilt: 0.12 },
+      { lift: -1 },
+    ];
+    for (const change of changes) {
+      sim.setPose({ ...sim.pose, ...change });
+      sim.advance(0);
+      sim.render();
+      const expected = probeContact(sim.pose, sim.transducer, sim.scene.torso);
+      // El oráculo vuelve a calcular el contacto sobre la piel real, incluida la presión;
+      // no se limita a comparar dos copias del metadato de pose.
+      expect(frames.at(-1)!.frame).toEqual(expected.frame);
+      expect(frames.at(-1)!.compression).toEqual(expected);
+      expect(sim.frame).toEqual(expected.frame);
+      expect(frames.at(-1)!.pose).toEqual(sim.pose);
+      expect(sim.sample).toBe(sample);
+      expect(sim.physiology.clock.t).toBe(0);
+      expect(sim.gateTrack).toEqual([]);
+    }
   }
+
+  it('un movimiento entre pasos físicos actualiza el haz sin avanzar el reloj (torso elíptico)', () => {
+    movesBetweenSteps(rig());
+  });
 
   it('dibujar entre pasos no borra la velocidad del movimiento que recibirá el Doppler', () => {
     const a = rig().sim,
@@ -214,5 +197,18 @@ describe('pose, contacto y adquisición pertenecen al mismo cuadro', () => {
     expect(acquired.pose).not.toEqual(sim.pose);
     expect(sim.sample).toBe(sample);
     expect(sim.physiology.clock.t).toBe(0);
+  });
+
+  // La última del archivo: la persona queda instalada
+  describe('con el cuerpo de s0028', () => {
+    beforeAll(() => {
+      loadS0028Fixture();
+    }, 60_000);
+
+    it('un movimiento entre pasos físicos actualiza el haz sin avanzar el reloj (s0028)', () => {
+      const r = rig();
+      expect(r.sim.scene.identity.person).toBe('s0028');
+      movesBetweenSteps(r);
+    });
   });
 });

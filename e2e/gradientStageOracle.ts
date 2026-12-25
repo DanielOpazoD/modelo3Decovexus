@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { anatomyGlsl } from '../src/anatomy/gpu/anatomy.glsl';
+import { personShader } from '../src/anatomy/gpu/personShader';
 import { SCENE_UNIFORMS } from '../src/anatomy/gpu/sceneUniforms';
 import { Interface, INTERFACE_COUNT, FACE_GRADIENT_EPS_MM } from '../src/anatomy/interfaces';
+import { S0028_BUNDLE } from '../src/anatomy/people/s0028/descriptor';
 import { Tissue, TISSUE_COUNT } from '../src/anatomy/tissues';
 import { interfaceEchoGlsl } from '../src/ultrasound/interfaceEcho';
 import { specializeAbdominalShader } from '../src/ultrasound/sceneShader';
@@ -78,14 +80,17 @@ void main() {
   if (uOracleMutation >= 2) {
     int branch=(uOracleMutation-2)/2;
     int axis=1+(uOracleMutation-2)%2;
-    bool hit=(branch==0 && c.iface==IF_VERTEBRAL_CORTEX) ||
+    bool hit=c.iface!=IF_RIB && ((branch==0 && c.iface==IF_VERTEBRAL_CORTEX) ||
       (branch==1 && c.iface!=IF_VERTEBRAL_CORTEX && c.tissue==T_CAPSULE) ||
       (branch==2 && c.iface!=IF_VERTEBRAL_CORTEX && c.tissue!=T_CAPSULE &&
-       c.tissue==T_DIAPHRAGM && c.iface!=IF_PERIRENAL && c.iface!=IF_RENAL_FASCIA && c.iface!=IF_RENAL_CAPSULE);
+       c.tissue==T_DIAPHRAGM && c.iface!=IF_PERIRENAL && c.iface!=IF_RENAL_FASCIA && c.iface!=IF_RENAL_CAPSULE));
     if(hit && uGradientAxis==axis) oGradient=vec4(0);
   }
 }`;
-    fragments[name] = compactBindings(specializeAbdominalShader(source, true), names);
+    fragments[name] = compactBindings(
+      specializeAbdominalShader(personShader(source, { person: 's0028', bundle: S0028_BUNDLE }), true),
+      names,
+    );
   }
   fragments.consumer = compactBindings(
     `${header}${cls}\n#define FACE_GRAD_EPS ${FACE_GRADIENT_EPS_MM.toFixed(3)}\n${classes}
@@ -105,6 +110,8 @@ void main(){consumed=cachedFaceGradient(rawClass());}`,
     ids: {
       tissues: TISSUE_COUNT,
       interfaces: INTERFACE_COUNT,
+      // La costilla de s0028 va primero y da el vector completo (diferencia a 3 mm).
+      rib: Number(Interface.RibCortex),
       cortex: Number(Interface.VertebralCortex),
       capsule: Number(Tissue.LiverCapsule),
       diaphragm: Number(Tissue.Diaphragm),
@@ -291,13 +298,15 @@ export function runGradientOracle(payload: GradientOraclePayload) {
       reference = consume();
     assert(reference.every(Number.isFinite), 'Physical reference consumer contains NaN/Inf');
     const branch = (f: Fixture) =>
-      f.iface === ids.cortex
-        ? 'cortex'
-        : f.tissue === ids.capsule
-          ? 'capsule'
-          : f.tissue === ids.diaphragm && !ids.renal.includes(f.iface)
-            ? 'diaphragm'
-            : 'complete';
+      f.iface === ids.rib
+        ? 'complete'
+        : f.iface === ids.cortex
+          ? 'cortex'
+          : f.tissue === ids.capsule
+            ? 'capsule'
+            : f.tissue === ids.diaphragm && !ids.renal.includes(f.iface)
+              ? 'diaphragm'
+              : 'complete';
     for (let i = 0; i < count; i++)
       for (let axis = 0; axis < 3; axis++) {
         const v = referenceRaw.subarray(4 * (axis * count + i), 4 * (axis * count + i + 1));
