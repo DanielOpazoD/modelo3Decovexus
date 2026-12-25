@@ -99,7 +99,7 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
   it('pedir apnea reanuda, empieza otra adquisición y desarma, pero conserva la cava medida respirando', () => {
     const { session, store, panel, result, history } = mount();
     panel.setIvcCaliper(23);
-    expect(result()).toContain('23.0 mm');
+    expect(result()).toContain('23,0 mm');
     const { acquisitionEpoch, pwChain, physiology } = session.sim;
     const { revision } = pwChain;
     const { t } = physiology.clock;
@@ -109,7 +109,7 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
     expect(session.sim.acquisitionEpoch).toBe(acquisitionEpoch + 1);
     expect(pwChain.revision).toBeGreaterThan(revision);
     expect(physiology.clock.t).toBe(t);
-    expect(result()).toContain('23.0 mm');
+    expect(result()).toContain('23,0 mm');
     expect(history().children).toHaveLength(0);
     // la misma maniobra no abre otra adquisición ni descongela
     store.set({ frozen: true });
@@ -125,17 +125,17 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
     panel.setRespiration('apnea-inspiratory');
     acquire();
     panel.setIvcCaliper(18.2);
-    expect(result()).toContain('VCI: 18.2 mm');
+    expect(result()).toContain('VCI: 18,2 mm');
     panel.setRespiration('apnea-expiratory');
     expect(result()).toContain('VCI: —');
     expect(result()).toContain('repítela');
-    expect(text()).not.toContain('18.2 mm');
+    expect(text()).not.toContain('18,2 mm');
     // repetida, ya no hay nada que retirar: el aviso no vuelve con la apnea del Doppler
     panel.setRespiration('quiet');
     acquire();
     panel.setIvcCaliper(23);
     panel.setRespiration('apnea-expiratory');
-    expect(result()).toContain('VCI: 23.0 mm');
+    expect(result()).toContain('VCI: 23,0 mm');
     expect(result()).not.toContain('repítela');
     // el resultado está en Ajustes, que suele estar cerrado: el aviso sale también sobre la imagen, y una sola vez
     expect(notices).toEqual([expect.stringContaining('repítela')]);
@@ -155,13 +155,13 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
     acquire();
     strip();
     panel.setRespiration('apnea-expiratory');
-    expect(result()).toContain('VCI: 24.3 mm');
+    expect(result()).toContain('VCI: 24,3 mm');
     expect(result()).not.toContain('repítela');
     panel.setRespiration('apnea-inspiratory');
     acquire();
     panel.setIvcCaliper(18.2);
     panel.setRespiration('quiet');
-    expect(result()).toContain('VCI: 24.3 mm');
+    expect(result()).toContain('VCI: 24,3 mm');
     expect(result()).not.toContain('repítela');
   });
 
@@ -171,7 +171,7 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
     acquire();
     panel.setIvcCaliper(26.1);
     panel.setRespiration('apnea-expiratory');
-    expect(result()).toContain('VCI: 26.1 mm');
+    expect(result()).toContain('VCI: 26,1 mm');
     expect(result()).not.toContain('repítela');
   });
 
@@ -182,18 +182,18 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
       for (const r of [50, 74.3, 50, 68.8]) panel.addMPoint({ t: 0, r, pixelMm: 0.2 }, [0, 1]);
     };
     panel.setIvcCaliper(19.3);
-    expect(result()).toContain('VCI: 19.3 mm');
+    expect(result()).toContain('VCI: 19,3 mm');
     strip();
-    expect(result()).toContain('VCI: 24.3 mm');
+    expect(result()).toContain('VCI: 24,3 mm');
     panel.setIvcCaliper(19.3);
-    expect(result()).toContain('VCI: 24.3 mm');
+    expect(result()).toContain('VCI: 24,3 mm');
   });
 
   it('una intervención sí cambia al paciente: archiva lo medido', () => {
     const { panel, result, history } = mount();
     panel.setIvcCaliper(23);
     expect(panel.onIntervention()).toBe(true);
-    expect(result()).not.toContain('23.0 mm');
+    expect(result()).not.toContain('23,0 mm');
     expect(history().children).toHaveLength(1);
   });
 
