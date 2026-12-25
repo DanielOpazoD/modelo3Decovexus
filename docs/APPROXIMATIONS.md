@@ -215,7 +215,7 @@ paquete y la velocidad tisular conserva la aproximación de la decisión 295.
 
 ### Pared lateral y Color con filtro bajo (284)
 
-El cierre parabólico no erosivo del perfil estimado usa el espesor parietal y un radio nominal de 120 mm. Puede aumentar la separación residual pared/víscera. No aporta segmentación ni biomecánica nueva; las comprobaciones de contención y continuidad son de poses muestreadas. Color renal inicia ±15 cm/s / 50 Hz / 6 dB; PW ±40 cm/s / 20 Hz independiente. Son ajustes estimados. La prioridad B ya no se anula por potencia elevada; permanecen flash hipoecoico, pérdida de flujo lento con filtro alto y aliasing con escala baja. La prueba empareja ruido sólo en el experimento, sin cambiar el producto.
+El cierre parabólico no erosivo del perfil estimado usa el espesor parietal y un radio nominal de 120 mm. Puede aumentar la separación residual pared/víscera. No aporta segmentación ni biomecánica nueva; las comprobaciones de contención y continuidad son de poses muestreadas. Color renal inicia ±20 cm/s / 50 Hz / 6 dB; PW ±40 cm/s / 20 Hz independiente. Son ajustes estimados. La prioridad B ya no se anula por potencia elevada; permanecen flash hipoecoico, pérdida de flujo lento con filtro alto y aliasing con escala baja. La prueba empareja ruido sólo en el experimento, sin cambiar el producto.
 
 ### Continuidad de la compresión (285)
 

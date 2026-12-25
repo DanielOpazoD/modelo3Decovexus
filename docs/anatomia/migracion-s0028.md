@@ -1,13 +1,14 @@
 # Migración a s0028: P1, compactación y P2 offline
 
-Objetivos 3, 7 y 8: una persona coherente, capacidad medida y procedencia explícita. **Estado vigente (04-11-2026): P0
+Objetivos 3, 7 y 8: una persona coherente, capacidad medida y procedencia explícita. El estado de hoy está en
+[estado/anatomia.md](../estado/anatomia.md): s0028 es la única anatomía (decisión 565). **Estado al 04-11-2026: P0
 fusionada/B aceptado (317); P1 fusionada (318, #328); compactación local verificada entre P1 y P2 (319); P2 r1c offline,
 r2a CPU, r2b GPU/Worker/3D con la regla directa y r2b-U contacto por piel, cara E de nodos U y respiración U por rampa
 (320, aceptada por el propietario el 04-11-2026); P3 r1 offline, r2 CPU/Worker, r3 GPU con contorno renal y compresión
 rígida, y r4 interior renal candidato offline, pendientes de revisión (321).** Criterio autorizado antes de medir r4:
 pico Σ renderer + GPU Metal de la app completa ≤2.000.000.000 B; SwiftShader debe arrancar en BOOT_MS, sin pérdida de
 contexto y sin techo de memoria. Se retira el objetivo anterior 800 MB/techo 1 GB; su rechazo r3 se conserva. La dieta
-de toda la app es posterior. Activación sólo `?abdomen=s0028`, default conservado. Los TAC originales permanecen fuera
+de toda la app es posterior. La activación era sólo `?abdomen=s0028`, con default conservado. Los TAC originales permanecen fuera
 de Git. Las menciones históricas «316 provisional» no sustituyen la decisión 316 vigente de la pared cava.
 
 ## P5 r1 (offline), pendiente del propietario

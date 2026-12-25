@@ -22,10 +22,9 @@ import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Cada punto de partida debe cortar de verdad la estructura que promete su
- * texto, sin afinar la sonda: la anatomía cambia a menudo (decisiones 33–37) y
- * esta es la única valla que impide que una ventana quede «vacía». El tejido es el que muestra la aplicación: el
- * de la pose con la compresión de la sonda y su marco efectivo (la sonda hundida, decisión 63), y el
- * acoplamiento, el contacto conseguido.
+ * texto, sin afinar la sonda. Estos son los de la escena procedural, el apoyo de las pruebas del motor; los de la
+ * aplicación los vigila `s0028Windows.test.ts`. El tejido es el de la pose con la compresión de la sonda y su marco
+ * efectivo (la sonda hundida, decisión 63), y el acoplamiento, el contacto conseguido.
  */
 const scene = new AnatomyScene(NORMAL_ADULT);
 

@@ -1,5 +1,7 @@
 # Tórax completo y diafragma: estado y criterios de cierre
 
+**Histórico.** El torso de referencia y su dirección `?reference=1` se retiraron con la decisión 565; el parámetro ya no se lee.
+
 Alcance ampliado por el usuario el 01-10-2026: doce pares costales, espacios intercostales, cartílagos, esternón, columna torácica y articulaciones; diafragma existente con ambas cúpulas, tendón central, inserciones esternales/costales, pilares e hiatos. Relaciones con pleura, pulmones, corazón/pericardio, hígado, riñones, esófago, aorta y VCI. Respiración OFF al iniciar; movimiento coherente al activarla. No es anatomía clínica validada.
 
 ## Hito 1: recuperación y saneamiento

@@ -1,5 +1,7 @@
 # Dominio anatómico explícito del banco
 
+**Histórico.** Desde la decisión 565 hay una sola anatomía: `windowAudit.ts` ya no recibe `--anatomy` y registra siempre `s0028`.
+
 Fuente: `f40a4930062a90e9d159466cdd6d8e9e8f60e618`, PR228. Este seguimiento conserva su contexto
 de la decisión191 de PR226, documentada en la historia de la rama Atlas.
 No cambia el arranque ni las guardas del simulador.

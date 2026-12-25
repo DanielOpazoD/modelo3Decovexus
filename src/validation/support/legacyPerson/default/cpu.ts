@@ -41,7 +41,7 @@ export function createDefaultCpu(assets: PersonAssets): InstalledCpuPerson {
     digestiveGas: digestiveGasPlane,
     isColon: (label) => label >= 5 && label <= 9,
     // Decisiones 329 y 330: los dos riñones del atlas, movidos con su campo bajo el hígado y el bazo
-    // (`tools/anatomy/move-kidneys.ts`, que genera estos marcos)
+    // (`tools/anatomy/move-kidneys.ts`, ya retirada, generó estos marcos)
     kidneyFrame: (side) => {
       const f = KIDNEY_FRAMES[side];
       return { center: [...f.center] as Vec3, ...orthonormalBasis(f.long, f.hilumHint), sinusRadii: [30, 9, 6.5] as Vec3 };

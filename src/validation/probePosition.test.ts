@@ -44,7 +44,7 @@ describe('Posición compartida de la sonda', () => {
     expect(result.equipment).toEqual(input.equipment);
     expect(result.context).toEqual(input.context);
     expect(result.source).toEqual(input.source);
-    // /2: desde la decisión 340 «atlas» ya no incluye a s0028, la persona por defecto.
+    // /2: desde la decisión 340 `anatomy` nombra a s0028; en /1 su captura decía «atlas».
     expect(result.format).toBe('vexus-probe-position/2');
     expect(result.scope).toBe('current-probe-and-equipment');
     expect(result.units).toEqual({ poseAngles: 'rad', poseDistances: 'mm' });

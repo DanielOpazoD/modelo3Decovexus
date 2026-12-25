@@ -1,5 +1,7 @@
 # Adulto de referencia: registro funcional en revisión
 
+**Histórico.** El torso de referencia y su dirección `?reference=1` se retiraron con la decisión 565; el parámetro ya no se lee.
+
 Estado vigente y alcance completo: [TORSO_PROGRESS.md](TORSO_PROGRESS.md); referencia opt-in `?reference=1`.
 
 Base: #130, 2128d82c924b5491788e1e429b4854d6a21ae135. **WIP no listo para integrar**. Estado del WIP original, superado por el saneamiento cloud: la rama cargaba el campo por defecto; `?torso=legacy` permite comparación; no usar este prototipo como anatomía clínicamente validada.
@@ -18,7 +20,7 @@ FJ2810 tiene capa externa/interna y brazos conectados. Se intersectó la superfi
 
 Direcciones observadas por corte:64,64,64,62,54,52,46,44 de64. El JSON conserva null en cada dirección sin evidencia; el binario ejecutable interpola periódicamente entre las direcciones observadas. No convierte null a cero ni etiqueta las interpolaciones como observaciones. Fuera de Z−160..120 el perfil se prolonga por clamping, no por nueva evidencia. La elipse ajustada a cadenas retenidas deja RMS radial3.5–11.2mm: una elipse simple no representa fielmente esos cortes.
 
-`docs/anatomy/reference-source-manifest.json` conserva IDs/hashes de OBJ inspeccionados. `reference-skin-source.json` conserva los radios fuente, registro y máscaras. Generador determinista: `python3 tools/anatomy/reference-body.py`. Los OBJ no se descargan ni incluyen en producción. La extracción/segmentación completa desde OBJ sigue pendiente de empaquetar; el generador reproduce el binario desde el intermedio inspeccionable.
+`docs/anatomy/reference-source-manifest.json` conserva IDs/hashes de OBJ inspeccionados. `reference-skin-source.json` conserva los radios fuente, registro y máscaras. Generador determinista: `python3 tools/anatomy/reference-body.py <salida>`. Los OBJ no se descargan ni incluyen en producción. La extracción/segmentación completa desde OBJ sigue pendiente de empaquetar; el generador reproduce el binario desde el intermedio inspeccionable.
 
 ## Costillas y coherencia
 
