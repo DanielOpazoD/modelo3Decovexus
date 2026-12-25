@@ -557,6 +557,6 @@ Generado por `npm run docs:index` — no editar a mano.
 | [551](DECISIONS.md#L13684) | La escala PW acompaña a la vena y la porta derecha no corre más que el tronco | vigente |
 | [552](DECISIONS.md#L13695) | Con el paciente respirando, la línea del PW dice una sola cosa | vigente |
 | [553](DECISIONS.md#L13705) | La puerta que solo roza la porta no mide su pulsatilidad | vigente |
-| [554](DECISIONS.md#L13714) | Al mover la sonda, la imagen no se apaga ni inventa sombras (s0028) | vigente |
-| [555](DECISIONS.md#L13723) | La puerta de partida no elige vena, y la cava no se marca como aorta | vigente |
-| [556](DECISIONS.md#L13732) | El resultado dice cada cifra una vez, y en el móvil «Medir» no se va de la pantalla | vigente |
+| [554](DECISIONS.md#L13715) | Al mover la sonda, la imagen no se apaga ni inventa sombras (s0028) | vigente |
+| [555](DECISIONS.md#L13724) | La puerta de partida no elige vena, y la cava no se marca como aorta | vigente |
+| [556](DECISIONS.md#L13734) | El resultado dice cada cifra una vez, y en el móvil «Medir» no se va de la pantalla | vigente |

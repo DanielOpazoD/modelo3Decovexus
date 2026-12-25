@@ -45,7 +45,7 @@ Medido en el candidato basado en main `9c26eefc` el 2026-12-25 con `tools/docs/e
 | `gatePlacement.js`                                  |     122.880 |        1200 |    121.680 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `gateTransmission.js`                               |     122.880 |      28.131 |     94.749 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `highPass.js`                                       |     122.880 |         229 |    122.651 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `index.css`                                         |      21.760 |      21.747 |         13 | B        | 505      | `tools/ci/bundleBudgets.ts`            |
+| `index.css`                                         |      21.760 |      21.759 |          1 | B        | 505      | `tools/ci/bundleBudgets.ts`            |
 | `index.js`                                          |     343.040 |        2946 |    340.094 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `loadPinnedAsset.js`                                |     122.880 |        1081 |    121.799 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `navigator3d.js`                                    |     122.880 |      33.461 |     89.419 | B        | —        | `tools/ci/bundleBudgets.ts`            |

@@ -161,7 +161,7 @@
    "unit": "B",
    "decision": 505,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 21747
+   "actual": 21759
   },
   {
    "what": "`index.js`",

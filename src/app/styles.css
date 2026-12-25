@@ -1582,14 +1582,16 @@ button.mode.active {
     max-width: calc(100% - 24px);
     overflow-wrap: anywhere;
   }
+  /* Al medir, el espectro empuja la barra: la fila de «Medir», la primera, se queda a la vista; modos y mandos, al deslizar. */
   .modebar {
     position: sticky;
-    bottom: 0;
+    bottom: -98px;
     z-index: 2;
     padding: 8px 12px;
   }
   .modes,
   .knobs {
+    order: 1;
     margin: 0;
   }
   .knobs .control {
