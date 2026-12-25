@@ -5,7 +5,7 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
-- Anatomía. El simulador tiene una sola anatomía, el TAC real que ya abría por defecto. Los enlaces antiguos con `?abdomen=` o `?reference=` abren el simulador normal. Imagen, medidas y ventanas no cambian; los archivos publicados pesan 20 MB menos (565).
+- Anatomía. El simulador tiene una sola anatomía, el TAC real que ya abría por defecto. Los enlaces antiguos con `?abdomen=` o `?reference=` abren el simulador normal. Imagen, medidas y ventanas no cambian; los archivos publicados pesan 20 MB menos (567).
 - Navegación. «Medir» un vaso pide la apnea por su cuenta. Si el PW ya estaba abierto con el paciente respirando, además guarda la toma en cuanto hay cuatro latidos válidos (544).
 - Imagen. Las costillas tienen su línea brillante y su sombra. El corazón y el hígado ya no muestran mellas ni huecos entre ellos, y el diafragma no se corta. La porta sigue a la vista al inspirar, el riñón izquierdo se ve entero y las ventanas se ajustan a la profundidad de lo que enseñan (537, 539, 542, 543).
 - Navegación. Al arrastrar la imagen, el tejido va con el cursor, y con dos dedos se bascula, se inclina y se rota. «Medir» guarda la toma si vale; si no, la imagen sigue viva y dice qué corregir. El riñón entra con Color. Sobre la imagen quedan solo los rótulos que se miran, con la regla recta, y el torso gira hacia donde se apoya la sonda (538, 540, 541).

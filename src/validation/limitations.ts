@@ -81,7 +81,7 @@ export const KNOWN_LIMITATIONS: ReadonlySet<string> = new Set([
   'renal-high-scale-monophasic',
   'renal-window-apnea-gate',
   'gastric-single-state',
-  // Del GLSL de la otra persona, que aún viaja en la fuente común: se borran con él (decisión 565). Antes no, porque el minificador
+  // Del GLSL de la otra persona, que aún viaja en la fuente común: se borran con él (decisión 567). Antes no, porque el minificador
   // reserva las palabras de las cadenas de src y los shaders de s0028 cambiarían dos nombres.
   'kidney-atlas-stretched',
   'reference-thorax-incomplete',

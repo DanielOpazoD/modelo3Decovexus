@@ -13764,7 +13764,7 @@ PEEP 12, menos llena que el sano (transmural 8,6 frente a 8,7 mmHg), e IT a PAD 
 riñón quedan en leve. El recurso torácico no crece. En el sano quedan unos 7 mm de tejido entre la cava y la pleura.
 **Verificación.** `s0028IvcSite.test`, `s0028WallRuntime.test`, `traps.test`, y la cava medida con clics en la app en cinco casos.
 
-## 565. s0028 es la única anatomía del programa
+## 567. s0028 es la única anatomía del programa
 
 **Contexto.** La 401 dejó s0028 por defecto y las otras dos anatomías seguían dentro: dos rutas de carga, ramas en ventanas, navegador y herramientas, y
 19,9 MB de atlas. **Opciones.** Un aviso para los enlaces antiguos: descartado, el programa nunca los ofreció y la dirección abre lo mismo sin ellos.

@@ -1,7 +1,7 @@
 # Migración a s0028: P1, compactación y P2 offline
 
 Objetivos 3, 7 y 8: una persona coherente, capacidad medida y procedencia explícita. El estado de hoy está en
-[estado/anatomia.md](../estado/anatomia.md): s0028 es la única anatomía (decisión 565). **Estado al 04-11-2026: P0
+[estado/anatomia.md](../estado/anatomia.md): s0028 es la única anatomía (decisión 567). **Estado al 04-11-2026: P0
 fusionada/B aceptado (317); P1 fusionada (318, #328); compactación local verificada entre P1 y P2 (319); P2 r1c offline,
 r2a CPU, r2b GPU/Worker/3D con la regla directa y r2b-U contacto por piel, cara E de nodos U y respiración U por rampa
 (320, aceptada por el propietario el 04-11-2026); P3 r1 offline, r2 CPU/Worker, r3 GPU con contorno renal y compresión

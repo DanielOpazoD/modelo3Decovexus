@@ -1,6 +1,6 @@
 # Cloud handoff — reference torso WIP, 2026-10-01
 
-**Histórico.** El torso de referencia y su dirección `?reference=1` se retiraron con la decisión 565; el parámetro ya no se lee.
+**Histórico.** El torso de referencia y su dirección `?reference=1` se retiraron con la decisión 567; el parámetro ya no se lee.
 
 **Incomplete draft; do not merge/deploy.** User requested migration from the Mac; no further local implementation or heavy testing is authorized during setup.
 

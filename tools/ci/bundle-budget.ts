@@ -22,7 +22,7 @@ for (const { file, size } of files) {
   if (f.endsWith('.js')) totalJs += size;
   const budget = BUDGETS.find(([re]) => re.test(f));
   const max = budget ? budget[1] : Infinity;
-  // Un binario sin techo es un dato que nadie ha declarado: así no vuelve un atlas retirado (decisión 565).
+  // Un binario sin techo es un dato que nadie ha declarado: así no vuelve un atlas retirado (decisión 567).
   const ok = size <= max && (!!budget || !f.endsWith('.bin'));
   if (!ok) over = true;
   rows.push([

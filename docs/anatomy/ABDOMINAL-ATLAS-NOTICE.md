@@ -16,6 +16,6 @@ Derivados de esta base que siguen en el programa, con licencia de datos CC BY 4.
 Transformaciones: registro común LPS→LAS, muestreo radial y ajuste de secciones. Las superficies BodyParts3D son un atlas anatómico, no verdad de
 una segmentación de TC. Las capas y propiedades acústicas no provienen de BodyParts3D.
 
-Los campos y mallas abdominales y torácicos de esta base se retiraron con la decisión 565; en la historia de git conservan la misma licencia.
+Los campos y mallas abdominales y torácicos de esta base se retiraron con la decisión 567; en la historia de git conservan la misma licencia.
 
 Las imágenes clínicas AIUM empleadas como referencia no se redistribuyen en este repositorio.

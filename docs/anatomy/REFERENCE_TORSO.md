@@ -1,6 +1,6 @@
 # Adulto de referencia: registro funcional en revisión
 
-**Histórico.** El torso de referencia y su dirección `?reference=1` se retiraron con la decisión 565; el parámetro ya no se lee.
+**Histórico.** El torso de referencia y su dirección `?reference=1` se retiraron con la decisión 567; el parámetro ya no se lee.
 
 Estado vigente y alcance completo: [TORSO_PROGRESS.md](TORSO_PROGRESS.md); referencia opt-in `?reference=1`.
 

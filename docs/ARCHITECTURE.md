@@ -59,7 +59,7 @@ con `SimulationSession.reloadCase`.
 
 ## Composición
 
-`src/main.ts` carga la anatomía antes de importar `bootstrap`. Solo hay una, `s0028`, un TAC real (decisión 565): `anatomy/loadPerson.ts` tiene su única arista dinámica. Los parámetros antiguos `?abdomen=` y `?reference=` no se leen. Una importación fallida o activos corruptos dejan un error visible y el botón «Recargar». `pagehide` aborta la carga; no hay instalación global.
+`src/main.ts` carga la anatomía antes de importar `bootstrap`. Solo hay una, `s0028`, un TAC real (decisión 567): `anatomy/loadPerson.ts` tiene su única arista dinámica. Los parámetros antiguos `?abdomen=` y `?reference=` no se leen. Una importación fallida o activos corruptos dejan un error visible y el botón «Recargar». `pagehide` aborta la carga; no hay instalación global.
 
 `PersonAssets` congela descriptor, identidad y estructura de buffers; sus elementos tipados conservan la propiedad del contexto. Los lectores preparan una copia privada del pequeño descriptor una vez por instalación: las lecturas de arrays congelados encarecieron el recorrido numérico de cada punto en el control de rendimiento con V8. La copia no incluye los buffers de atlas ni expone el layout mutable. La escena recibe un `InstalledCpuPerson` obligatorio. `AnatomyPerson` liga clasificación y políticas mínimas; `InstalledPerson` añade `PersonGpuPlan` y superficies diferidas. El renderer recibe el especializador y los uploads ya seleccionados, y rechaza un `assetKey` distinto al cambiar escena. La recuperación GPU y el cambio de caso conservan la persona de la sesión. `validation/support/legacyPerson` guarda la escena procedural que montan las pruebas del motor (decisión 399); no es dependencia de producto.
 

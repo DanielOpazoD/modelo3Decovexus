@@ -1,4 +1,4 @@
-/** Forma del atlas torácico retirado (decisión 565), que aún nombran la GLSL común y `boneSurfaceFrame` (paso). */
+/** Forma del atlas torácico retirado (decisión 567), que aún nombran la GLSL común y `boneSurfaceFrame` (paso). */
 export const THORACIC_ATLAS = {
   textureDimensions: [192, 153, 256],
   originMm: [-144.0, -127.5, -163.5],

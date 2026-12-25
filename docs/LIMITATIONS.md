@@ -4,7 +4,7 @@ Este documento existe para que nadie use el simulador más allá de lo que hace.
 verificado en el código a 21-09-2026 y lleva el identificador que lo declara en
 `src/validation/limitations.ts` (la suite exige que ambos coincidan).
 
-El programa tiene una sola anatomía, `s0028`, un TAC real (decisión 565). Las cifras que no la nombran y vienen de decisiones
+El programa tiene una sola anatomía, `s0028`, un TAC real (decisión 567). Las cifras que no la nombran y vienen de decisiones
 anteriores a la 401 se midieron sobre la escena procedural o el atlas de referencia, ya retirados: valen para la física del
 modelo, no para el contorno de s0028.
 
@@ -16,7 +16,7 @@ modelo, no para el contorno de s0028.
 - **La pared abdominal queda en la mitad baja de lo real** (`near-field-partial-compensation`, decisiones 308 y 310): con +8 dB nominales y su textura, la franja de 3–25 mm queda en 0,92–1,03 veces el hígado, frente a 0,80–1,65 en seis ecografías reales. Dos metas de la decisión 62 quedan relajadas: `lineSaturated` ≤ 3,5 % (308, por el propietario) y `fatToLiver` ≤ 0,92 (0,72 en la 308, por el propietario; 0,92 en la 310, declarado para que pueda revertirlo). Las líneas siguen siendo más regulares que en una pared real, sobre todo cerca de la piel.
 - **La frontera de clasificación del riñón no descuenta los tubos ni la compresión** (`kidney-boundary-ignores-tubes`, decisión 305): una interlobar o su pared pueden estar dentro de la distancia declarada a la frontera, y la guarda de la elevación puede reutilizar el tejido del centro junto a ellas; es anterior y vale para todos los órganos. Esa distancia se mide en material: con la compresión de la sonda, fuera del plano central, hay un testigo de seno a corteza a 0,90 × la frontera, que no activa la guarda. En material, entre las regiones del riñón, 0 cruces en 1,6 millones de ensayos; solo la pelvis tiene una cota demostrada, y el 0,75 sale de una medida. Dentro de la pelvis la frontera no pasa de 0,9 mm, así que las comprobaciones CPU/GPU que exigen ≥ 1 mm ya no miran ese tejido.
 - **El estómago tiene un solo estado** (`gastric-single-state`, decisiones 310, 312, 332 y 478): pared estratificada con pliegues y contenido con ecos puntuales fijos. En s0028 el antro superficial representa una sección poco distendida, con las otras regiones basadas en el TAC. La contracción es estática. El vaciamiento, la peristalsis y el nivel hidroaéreo quedan fuera del modelo. Los grosores, los pliegues y la población de ecos son extrapolaciones. El espesor del haz mezcla las capas en la epigástrica, donde el plano cruza la pared anterior a unos 45° en elevación.
-- **GLSL de la anatomía retirada** (`kidney-atlas-stretched`, `reference-thorax-incomplete`, decisión 565): el riñón estirado del
+- **GLSL de la anatomía retirada** (`kidney-atlas-stretched`, `reference-thorax-incomplete`, decisión 567): el riñón estirado del
   atlas y su tórax parcial siguen en la fuente GLSL común. `s0028` no los dibuja; se retiran con ese código.
 - **Vasos arcuatos sin luz ni eco especular** (`arcuate-no-lumen`, decisión 87): los arcuatos son un anillo de pared
   arterial en el borde de la base de cada pirámide (1,2 × 2,5 mm de sección), un dispersor difuso: sin luz, sin Doppler,

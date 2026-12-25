@@ -36,7 +36,7 @@ dirección del efecto. La relación presión-área es una extrapolación. [Bang 
 
 ## Anatomía (`src/anatomy`)
 
-La tabla describe la escena procedural, que desde la decisión 565 solo usan las pruebas del motor. s0028 conserva de ella la
+La tabla describe la escena procedural, que desde la decisión 567 solo usan las pruebas del motor. s0028 conserva de ella la
 forma y las ramas estimadas de los vasos, la vía biliar como cadenas de tubos y el campo de deformación; sus órganos, paredes,
 costillas y corazón son los de las secciones «s0028: …» del final.
 

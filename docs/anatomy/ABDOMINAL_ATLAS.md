@@ -1,6 +1,6 @@
 # Abdomen común: alcance y reproducción
 
-**Histórico.** Este atlas se retiró con la decisión 565. Sus binarios, manifiestos y recetas están en la historia de git (commit b26c8d33);
+**Histórico.** Este atlas se retiró con la decisión 567. Sus binarios, manifiestos y recetas están en la historia de git (commit b26c8d33);
 en el programa solo sigue `abdominal-body.bin`, el perfil de piel de s0028.
 
 ## Perfil de piel de s0028 (vigente)

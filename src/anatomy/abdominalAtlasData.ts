@@ -1,4 +1,4 @@
-/** Forma del atlas abdominal retirado (decisión 565), que aún nombra la GLSL común, y los campos y el perfil corporal que usa s0028. */
+/** Forma del atlas abdominal retirado (decisión 567), que aún nombra la GLSL común, y los campos y el perfil corporal que usa s0028. */
 export const ABDOMINAL_ATLAS = {
   textureDimensions: [338, 217, 280],
   rawBytes: 82147520,

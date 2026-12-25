@@ -10,7 +10,7 @@ const bundleGraph = (): PersonBundleGraph =>
   (cached ??= JSON.parse(readFileSync('dist/person-bundle-graph.json', 'utf8')) as PersonBundleGraph);
 const runtime = () => bundleGraph().selections.find((s) => s.importer === 'src/anatomy/loadPerson.ts')!.to;
 const workerCpu = () => bundleGraph().selections.find((s) => s.importer === 'src/ui/cutMapWorker.ts')!.to;
-/** Activos de las personas retiradas (decisión 565): ninguna ruta los pide. */
+/** Activos de las personas retiradas (decisión 567): ninguna ruta los pide. */
 const RETIRED = /(?:abdominal|thoracic)-(?:atlas|surface)|reference-body/;
 
 test('un enlace antiguo (?abdomen=atlas&reference=1) abre el simulador normal, con sus vistas y su Worker', async ({ page, context }) => {

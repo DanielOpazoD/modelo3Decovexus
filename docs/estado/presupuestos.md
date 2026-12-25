@@ -94,7 +94,7 @@ Programas especializados (`shaderLimits.test.ts`, decisiones 309 y 320): tokens 
 
 - El JS del programa se mide como una clausura con Workers, worklet y ganchos incluidos (decisión 322, punto 3), y todos los
   archivos de `dist` pertenecen a ella. Su techo es 1.189.120 B (decisión 545, `tools/ci/personBundles.ts`); al retirar las
-  otras anatomías queda margen y el techo no se ha bajado todavía (decisión 565).
+  otras anatomías queda margen y el techo no se ha bajado todavía (decisión 567).
 - Los activos s0028 están fijados uno a uno (decisiones 317–321); la descarga del paquete completo tiene su propio techo
   de 25.000.000 B (decisión 318). Las texturas RAW se comprueban al cargar, con la misma cuenta que la tabla.
 - Los programas tienen techo de tokens y ramas expandidos (decisión 309) porque el JIT de SwiftShader de la CI muere por

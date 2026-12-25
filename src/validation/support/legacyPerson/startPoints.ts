@@ -1,7 +1,7 @@
 import type { PersonIdentity } from '../../../anatomy/personAssets';
 import { S0028_POINTS, type StartPoint } from '../../../app/startPoints';
 
-/** Ventanas de la escena procedural, el apoyo de las pruebas (decisión 565). */
+/** Ventanas de la escena procedural, el apoyo de las pruebas (decisión 567). */
 export const START_POINTS: readonly StartPoint[] = [
   {
     id: 'subxiphoid',

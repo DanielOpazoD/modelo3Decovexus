@@ -1,6 +1,6 @@
 # Corte a s0028: qué está listo, qué falta y en qué orden
 
-**Producto cortado el 25-12-2026 (decisión 565).** El programa solo lleva `s0028`; falta el GLSL de la otra persona y sus ramas en
+**Producto cortado el 25-12-2026 (decisión 567).** El programa solo lleva `s0028`; falta el GLSL de la otra persona y sus ramas en
 la escena compartida. El resto de esta página es el plan de noviembre, con el resultado de cada paso al final.
 
 Actualizado: 2026-11-15. El corte deja s0028 como la única anatomía y retira `default` y `legacy` (decisión 340, `docs/REGLAS.md`). El
@@ -56,7 +56,7 @@ donde la CPU da pared (decisión 398, PR 68). La lista por prueba va en la descr
 1. Hecho: persona por defecto s0028 (PR 66, decisión 401), con la otra en `?abdomen=atlas`. No se borra nada.
 2. Hecho: las e2e corren con s0028; las propias de la otra persona se retiraron.
 3. Hecho: el gate de equivalencia es el de s0028 (`e2e/s0028Equivalence.spec.ts`).
-4. Hecho en el producto (decisión 565): código de carga, ventanas, navegador, herramientas y 19,9 MB de atlas. Pendiente: el GLSL
+4. Hecho en el producto (decisión 567): código de carga, ventanas, navegador, herramientas y 19,9 MB de atlas. Pendiente: el GLSL
    de la otra persona, sus ramas en `scene.ts` y `renderer.ts`, y bajar el techo de JS.
 5. Hecho: la escena procedural sigue en `validation/support/legacyPerson` para las pruebas del motor; con los atlas cayeron las
    que medían sus mallas.

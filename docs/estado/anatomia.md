@@ -7,10 +7,10 @@ en `docs/anatomia/relaciones-tac.md`.
 ## La persona
 
 La fidelidad se mide contra un humano real, no contra un promedio (decisión 311). El programa tiene una sola anatomía:
-`s0028`, un TAC real (decisiones 340, 401 y 565). La lista de relaciones con su TAC se cumple en sus 21 filas
+`s0028`, un TAC real (decisiones 340, 401 y 567). La lista de relaciones con su TAC se cumple en sus 21 filas
 (`docs/anatomia/relaciones-tac.md`).
 
-Las anatomías anteriores (`default`, con los atlas de BodyParts3D, y `legacy`) se retiraron en la decisión 565. Un enlace
+Las anatomías anteriores (`default`, con los atlas de BodyParts3D, y `legacy`) se retiraron en la decisión 567. Un enlace
 antiguo con `?abdomen=` o `?reference=` abre el simulador normal: el parámetro no se lee. La escena procedural sigue solo como
 apoyo de las pruebas del motor (`src/validation/support/legacyPerson`, decisión 399): no entra en el build.
 
@@ -31,7 +31,7 @@ apoyo de las pruebas del motor (`src/validation/support/legacyPerson`, decisión
 | P6       | árbol portal, tributarias suprahepáticas y tríada del hilio                                            | 357, 358, 365, 479–480  | fusionada                                        |
 | P7       | tórax del caso: diafragma, corazón con la cava en la aurícula, pulmón apartado de la cava              | 348, 375, 380, 509, 545 | fusionada                                        |
 | P8 (2)   | ocho ventanas con pose propia; lista de relaciones medida sobre s0028 (21 de 21 filas)                 | 359, 381                | medida; falta la revisión del responsable        |
-| Corte    | s0028 como única anatomía; `default` y `legacy` retiradas (`docs/anatomia/corte-s0028.md`)             | 340, 401, 565           | producto hecho; falta el GLSL de la otra persona |
+| Corte    | s0028 como única anatomía; `default` y `legacy` retiradas (`docs/anatomia/corte-s0028.md`)             | 340, 401, 567           | producto hecho; falta el GLSL de la otra persona |
 
 ## Dónde se calcula
 
