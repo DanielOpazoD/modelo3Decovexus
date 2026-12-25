@@ -212,8 +212,9 @@ export class SpectralConsole {
       this.#liveMessage = this.#waiting ? [this.measurements.pwQuality(quality), true] : ['Revisa la puerta y la señal', false];
       return;
     }
-    // Sin señal estable se repite el gesto, no un recuento que no sube.
-    if (unsteady(quality.issue)) {
+    // Sin señal estable se repite el gesto, no un recuento que no sube. Respirando, el vaso sale de la puerta y vuelve: su borde da
+    // también velocidades nulas o plegadas, y ningún mando lo arregla.
+    if (s.breathing ? quality.issue && quality.issue !== 'few-beats' : unsteady(quality.issue)) {
       this.#liveMessage = [s.breathing ? 'El paciente respira: pulsa «Medir»' : this.#aim(), true];
       return;
     }

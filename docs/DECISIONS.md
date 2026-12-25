@@ -13691,3 +13691,13 @@ de ahí. La porta derecha fluye con el área de referencia, como las suprahepát
 **Consecuencias.** Porta derecha del sano, de 31 a 21 cm/s en el centro; con el flujo invertido, de 60 a 40. La fracción pulsátil y la imagen 2D no cambian.
 La suprahepática intercostal con presión intraabdominal alta aún se pliega a 20 cm y se mide a 14 cm.
 **Verificación.** `spectralConsole`, `pwAutoBaseline`, `s0028Vessels`, el mutante `porta-derecha-con-area-del-tac` y los ocho casos en la app.
+
+## 552. Con el paciente respirando, la línea del PW dice una sola cosa
+
+**Contexto.** Con la puerta bien puesta en la porta y el paciente respirando, la línea alternaba «El paciente respira: pulsa «Medir»» con «Revisa el filtro de
+pared» (del 10 al 63 % del tiempo) y, con el flujo invertido, «Revisa la escala PW» (82 %). El vaso sale de la puerta y vuelve: su borde da velocidades
+casi nulas o de otro signo, y la calidad las toma por el filtro o por plegado.
+**Decisión.** Respirando, cualquier motivo de la señal lleva al mismo gesto: «Medir», que pide la apnea (544). El vaso equivocado se sigue diciendo aparte.
+Quieto, los avisos de escala y filtro no cambian, y una toma rechazada da su motivo completo.
+**Consecuencias.** Completa la 544. La medida y su calidad son las mismas: solo cambia el aviso en vivo.
+**Verificación.** `spectralConsole.test` y los ocho casos por la cadena PW real, en las dos ventanas portales, las dos suprahepáticas y la renal.
