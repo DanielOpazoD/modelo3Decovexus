@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, withinFrames, withinSimSeconds, pickWindow } from './support';
+import { bootWithoutErrors, budget, windowAcquired, withinFrames, pickWindow } from './support';
 
 async function pointAt(page: Page, rgb: number[]) {
   const p = await page.locator('#cutmap').evaluate((el, color) => {
@@ -21,19 +21,9 @@ async function pointAt(page: Page, rgb: number[]) {
 
 test('identifica y demarca hígado/porta sin alterar señal; sale, cambia plano y revisa cine', async ({ page }, info) => {
   budget(180_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=legacy');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
   await pickWindow(page, 'portal');
-  await withinSimSeconds(page, 3, 'pose portal completa', async () => {
-    const p = await page.evaluate(() => window.__vexusTest!.sim().pose);
-    return (
-      (Math.abs(p.phi - 3.5) < 1e-8 &&
-        Math.abs(p.z + 90) < 1e-8 &&
-        Math.abs(p.yaw - 0.7) < 1e-8 &&
-        Math.abs(p.rock - 0.2) < 1e-8 &&
-        Math.abs(p.tilt + 0.4) < 1e-8) ||
-      'animación en curso'
-    );
-  });
+  await windowAcquired(page, 'portal');
   await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
     for (let i = 0; i < 6; i++) {
@@ -106,8 +96,8 @@ test('identifica y demarca hígado/porta sin alterar señal; sale, cambia plano 
   await page.locator('#cine').fill(String(old.index));
   await page.locator('#cine').dispatchEvent('input');
   await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().renderer.displayedFrame!.anatomy.frame)).toEqual(old.frame);
-  // Plazo en cuadros, como en la gemela del atlas: con SwiftShader el movimiento del ratón espera a un cuadro que puede pasar de
-  // 15 s de reloj (ejecuciones 41141286846 y 43176136188).
+  // Plazo en cuadros: con SwiftShader el movimiento del ratón espera a un cuadro que puede pasar de 15 s de reloj
+  // (ejecuciones 41141286846 y 43176136188).
   await withinFrames(page, 30, 'el mapa del cuadro viejo identifica el hígado', async () => {
     await pointAt(page, [140, 90, 60]);
     const hover = await page.locator('#overlay').getAttribute('data-anatomy-hover');
