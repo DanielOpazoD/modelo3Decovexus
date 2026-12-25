@@ -12,6 +12,8 @@ export const KNOWN_LIMITATIONS: ReadonlySet<string> = new Set([
   's0028-hepatorenal-deep-wall',
   's0028-gallbladder-short',
   's0028-renal-network-estimated',
+  's0028-renal-vessels-cross-organs',
+  'speckle-reduction-detail-shallow',
   's0028-solids-p3',
   'abdominal-viscera-internals-estimated',
   'abdominal-vascular-branches-estimated',

@@ -152,37 +152,49 @@ test('cambiar de nivel arranca la persistencia con el cuadro nuevo, sin mezclar 
 
 test('conserva bordes, luces de 3 mm y líneas pos-PSF en las tres fases nativas por G', async ({ page }, info) => {
   budget(180000);
-  // Las guardas se midieron con la imagen a 712 × 657 px y 18 cm; con más píxeles por milímetro el borde sin filtrar sale más fino y la
-  // diferencia crece.
+  // Las guardas dependen de los píxeles por milímetro: con más, el borde sin filtrar sale más fino y la diferencia crece. Se fija la
+  // imagen a 712 × 657 px.
   await page.setViewportSize({ width: 1292, height: 754 });
   await bootWithoutErrors(page, '?e2e=app');
   await expect.poll(() => page.locator('#gl').evaluate((c: HTMLCanvasElement) => [c.width, c.height])).toEqual([712, 657]);
-  await page.getByLabel('Profundidad', { exact: true }).evaluate((element) => {
-    const input = element as HTMLInputElement;
-    input.value = '180';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await withinFrames(page, 3, 'imagen a 18 cm', async () => {
-    const depth = await page.evaluate(() => window.__vexusTest!.sim().displayed.bmode.depthMm);
-    return depth === 180 || `${depth} mm`;
-  });
-  await page.locator('#freeze').click();
-  const result = await page.evaluate(detailWitnesses);
-  const metrics = detailMetrics(result);
-  await info.attach('detail-witnesses.json', { body: JSON.stringify({ ...result, metrics }), contentType: 'application/json' });
-  expect(result.size).toEqual([192, 1024]);
-  expect(result.greyCurve).toBe(GREY_CURVE);
-  const grays = result.rows.flatMap((f) => f.levels.flatMap((l) => l.profile.map((q) => q.gray)));
-  expect(Math.min(...grays)).toBeGreaterThan(0);
-  expect(Math.max(...grays)).toBeLessThan(255);
-  expect(result.glError).toBe(0);
   // Guardas del banco, por nivel (decisión 313): el propietario aprobó perder este detalle a cambio de un filtro visible; no puede empeorar sin que se note.
-  const guards = { 1: { edge: 0.22, contrast: 0.95, peak: 0.88 }, 2: { edge: 0.41, contrast: 0.9, peak: 0.79 } } as const;
-  for (const m of metrics) {
-    const g = guards[m.level as 1 | 2];
-    expect.soft(m.edgeDeltaMaxMm, `nivel ${m.level}: ancho 10–90 en dB`).toBeLessThanOrEqual(g.edge);
-    expect.soft(m.contrastMin, `nivel ${m.level}: contraste vaso`).toBeGreaterThanOrEqual(g.contrast);
-    expect.soft(m.peakMin, `nivel ${m.level}: exceso de pico sobre fondo`).toBeGreaterThanOrEqual(g.peak);
+  // A 16,5 cm, la profundidad con que arranca s0028, se pierde algo más que a los 18 de aquella decisión
+  // (`speckle-reduction-detail-shallow`): guardas propias con lo medido.
+  const guards = {
+    165: { 1: { edge: 0.22, contrast: 0.94, peak: 0.88 }, 2: { edge: 0.5, contrast: 0.88, peak: 0.79 } },
+    180: { 1: { edge: 0.22, contrast: 0.95, peak: 0.88 }, 2: { edge: 0.41, contrast: 0.9, peak: 0.79 } },
+  } as const;
+  for (const depthMm of [165, 180] as const) {
+    await page.getByLabel('Profundidad', { exact: true }).evaluate((element, value) => {
+      const input = element as HTMLInputElement;
+      input.value = String(value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, depthMm);
+    await withinFrames(page, 3, `imagen a ${depthMm} mm`, async () => {
+      const depth = await page.evaluate(() => window.__vexusTest!.sim().displayed.bmode.depthMm);
+      return depth === depthMm || `${depth} mm`;
+    });
+    await page.locator('#freeze').click();
+    const result = await page.evaluate(detailWitnesses);
+    const metrics = detailMetrics(result);
+    await info.attach(`detail-witnesses-${depthMm}.json`, {
+      body: JSON.stringify({ ...result, metrics }),
+      contentType: 'application/json',
+    });
+    expect(result.size).toEqual([192, 1024]);
+    expect(result.greyCurve).toBe(GREY_CURVE);
+    const grays = result.rows.flatMap((f) => f.levels.flatMap((l) => l.profile.map((q) => q.gray)));
+    expect(Math.min(...grays)).toBeGreaterThan(0);
+    expect(Math.max(...grays)).toBeLessThan(255);
+    expect(result.glError).toBe(0);
+    for (const m of metrics) {
+      const g = guards[depthMm][m.level as 1 | 2],
+        tag = `${depthMm} mm, nivel ${m.level}: ${JSON.stringify(m)}`;
+      expect.soft(m.edgeDeltaMaxMm, `${tag} · ancho 10–90 en dB`).toBeLessThanOrEqual(g.edge);
+      expect.soft(m.contrastMin, `${tag} · contraste vaso`).toBeGreaterThanOrEqual(g.contrast);
+      expect.soft(m.peakMin, `${tag} · exceso de pico sobre fondo`).toBeGreaterThanOrEqual(g.peak);
+    }
+    await page.locator('#freeze').click();
   }
 });
 

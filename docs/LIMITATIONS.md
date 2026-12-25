@@ -628,7 +628,16 @@ modelo, no para el contorno de s0028.
   las columnas de corteza de su TAC, pero el TAC sin contraste no muestra los
   vasos intrarrenales: su número (16 pares), sus calibres, la arcuata y la pareja
   de cada arteria con su vena son estimados. Los vasos de menos de 1 mm apenas
-  colorean (`color-emulated-estimator`).
+  colorean (`color-emulated-estimator`). Nueve de las 34 ramas cortan hasta 4 mm
+  de médula, 22 de 735 mm en total.
+- `s0028-renal-vessels-cross-organs`: el recorrido de los vasos renales de s0028
+  no esquiva a sus vecinos. El eje de la vena derecha entra hasta 3,7 mm en el
+  tubo digestivo y el de la izquierda 2,9 mm en él y 3,4 en el páncreas; el 11 %
+  de la luz de la arteria derecha cae en el cuerpo vertebral.
+- `speckle-reduction-detail-shallow`: a 16,5 cm, la profundidad con que arranca
+  la aplicación, la reducción de moteado de nivel 2 ensancha un borde 0,49 mm y
+  deja el contraste de un vaso en 0,89; a 18 cm, donde se aprobó (decisión 313),
+  0,40 mm y 0,90.
 
 ## Señales docentes sincronizadas
 

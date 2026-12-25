@@ -624,7 +624,7 @@ export const TWINS: readonly TwinPair[] = [
     cpu: [{ file: 'src/anatomy/organs/bowel.ts', symbols: ['bowelQuery', 'bowelSdf', 'bowelGasSdf'] }],
     gpu: [{ file: 'src/anatomy/organs/bowel.ts', symbols: ['bowelQuery', 'bowelSdf', 'bowelGasSdf'], templates: ['BOWEL_GLSL'] }],
     evidence: [E.organNames],
-    gap: 'Son las asas del abdomen antiguo, en retirada; su comparación en la GPU se retiró.',
+    gap: 'Las asas del abdomen antiguo están en retirada, pero s0028 aún ejecuta `bowelQuery` y `bowelSdf` por `restTexture`, para la textura de su pared intestinal, y eso no se compara en la GPU.',
   },
   {
     id: 'organo-esternon',
@@ -914,7 +914,7 @@ export const TWINS: readonly TwinPair[] = [
       },
       E.organNames,
     ],
-    gap: 'Solo se compara `quadratusSdf`, suelta. s0028 toma sus músculos y su grasa de los campos: `psoasSdf`, `paravertebralSdf` y `retroperitoneum` no corren, y `retroFatSdf` solo decide el realce del peritoneo.',
+    gap: 'Solo se compara `quadratusSdf`, suelta y en la rama sin atlas, que s0028 no usa. s0028 toma sus músculos y su grasa de los campos: `psoasSdf`, `paravertebralSdf` y `retroperitoneum` no corren, y `retroFatSdf` solo decide la atenuación de la línea del peritoneo.',
   },
   {
     id: 'organo-corazon',
@@ -1320,7 +1320,7 @@ export const TWINS: readonly TwinPair[] = [
         title: 'la GLSL de K pesa las dirigidas con la cortina de la mirada 0 (A0 h2 y la fracción de aire de B)',
       },
     ],
-    gap: 'La e2e de la pleura mide la imagen (línea pleural, neblina, líneas A) contra umbrales, no la GLSL de B frente a estas funciones.',
+    gap: 'La e2e de la pleura mide la imagen (línea pleural y neblina) contra umbrales, no la GLSL de B frente a estas funciones.',
   },
   {
     id: 'haz-psf',

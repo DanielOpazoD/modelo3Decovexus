@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { S0028_TISSUE_LOOK } from '../src/anatomy/people/s0028/gpu';
-import { TISSUES } from '../src/anatomy/tissues';
+import { Tissue, TISSUES } from '../src/anatomy/tissues';
 import { bootWithoutErrors, budget } from './support';
 
 /** Factor de atenuación que la persona sube a la GPU: su estómago y su colon, llenos, atenúan más que la tabla común. */
@@ -11,7 +11,7 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
   budget(240_000);
   const errors = await bootWithoutErrors(page);
   const report = await page.evaluate(
-    (tissues) => {
+    ({ tissues, content }) => {
       const t = window.__vexusTest!,
         sim = t.sim();
       t.setCompound(false);
@@ -19,9 +19,12 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
       let checked = 0,
         boneChecks = 0,
         gasChecks = 0,
+        stomachChecks = 0,
+        colonChecks = 0,
         maxErrorDb = 0,
+        maxBErrorDb = 0,
         maxBError = 0;
-      for (const window of ['intercostal', 'renal', 'portal', 'subxiphoid'] as const) {
+      for (const window of ['intercostal', 'renal', 'portal', 'hepatorenal', 'subxiphoid'] as const) {
         t.goToStartPoint(window);
         sim.render();
         const tr = sim.renderer.readTransmission();
@@ -33,7 +36,10 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
             bone = false,
             gas = false,
             lung = false,
+            stomach = false,
+            colon = false,
             doppler = 0,
+            bmode = 0,
             ambiguous = false;
           for (let row = 0; row < tr.samples; row++) {
             const k = row * tr.lines + line;
@@ -49,13 +55,18 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
             entered = true;
             if ([0, 10, 13].includes(q.tissue)) {
               doppler += (60 * step) / 10;
+              bmode += (60 * step) / 10;
               gas = true;
             } else {
               const props = tissues[q.tissue];
               doppler += (2 * props.alpha1 * sim.profile.dopplerEffectiveMHz ** props.b * step) / 10;
+              bmode += (2 * props.alpha1 * sim.profile.bEffectiveMHz ** props.b * step) / 10;
+              stomach ||= Number(q.tissue) === content.stomach;
+              colon ||= Number(q.tissue) === content.colon;
             }
             if ([11, 22].includes(q.tissue) && !bone) {
               doppler += 100;
+              bmode += 100;
               bone = true;
             }
             if (Number(q.tissue) === 10 && !lung) {
@@ -66,15 +77,21 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
             checked++;
             boneChecks += Number(bone);
             gasChecks += Number(gas);
+            stomachChecks += Number(stomach);
+            colonChecks += Number(colon);
             maxErrorDb = Math.max(maxErrorDb, Math.abs(tr.dopplerDb![k] - doppler));
+            maxBErrorDb = Math.max(maxBErrorDb, Math.abs(tr.prefixDb![k] - bmode));
             // Original B amplitude must still be the exponential of its unchanged total loss.
             maxBError = Math.max(maxBError, Math.abs(tr.single[k] - Math.pow(10, -tr.prefixDb![k] / 20)));
           }
         }
       }
-      return { checked, boneChecks, gasChecks, maxErrorDb, maxBError };
+      return { checked, boneChecks, gasChecks, stomachChecks, colonChecks, maxErrorDb, maxBErrorDb, maxBError };
     },
-    TISSUES.map(({ alpha1, b }, tissue) => ({ alpha1: alpha1 * attenuation(tissue), b })),
+    {
+      tissues: TISSUES.map(({ alpha1, b }, tissue) => ({ alpha1: alpha1 * attenuation(tissue), b })),
+      content: { stomach: Number(Tissue.GastricContents), colon: Number(Tissue.ColonicContents) },
+    },
   );
   await info.attach('tissue-doppler-prefixes.json', { body: JSON.stringify(report, null, 2), contentType: 'application/json' });
   const tag = JSON.stringify(report);
@@ -82,7 +99,11 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
   expect(report.checked, tag).toBeGreaterThan(2000);
   expect(report.boneChecks, tag).toBeGreaterThan(200);
   expect(report.gasChecks, tag).toBeGreaterThan(100);
+  // La sombra de estómago y colon llenos: sin su factor propio, en B o en Doppler, el error pasa de 3 dB.
+  expect(report.stomachChecks, tag).toBeGreaterThan(40);
+  expect(report.colonChecks, tag).toBeGreaterThan(20);
   expect(report.maxErrorDb, tag).toBeLessThan(0.01);
+  expect(report.maxBErrorDb, tag).toBeLessThan(0.01);
   expect(report.maxBError, tag).toBeLessThan(1e-6);
   expect(errors).toEqual([]);
 });
