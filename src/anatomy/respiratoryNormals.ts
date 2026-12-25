@@ -9,10 +9,10 @@ export function respiratoryWeightGradient(scene: AnatomyScene, m: Vec3): Vec3 {
   const regional = scene.person?.cpu.regional;
   const flank = regional?.s0028FlankRespiratoryGradient(m);
   if (flank?.blend === 1) return flank.gradient;
-  const s0028 = regional?.s0028WallFaceGradient(m, 2);
-  // s0028 U: sin cara interna; el peso es la rampa por profundidad de su fila, smoothstep(p10, p90, −τ), y ∇ = −∇τ.
-  const ramp = s0028 === null ? scene.person.cpu.regional!.s0028RespiratoryRamp(m) : null;
-  if (s0028 === null && ramp === null) return [0, 0, 0];
+  // s0028 U o nodo añadido (559): el peso es la rampa por profundidad de su fila, smoothstep(p10, p90, −τ), y ∇ = −∇τ.
+  const ramp = regional?.s0028RespiratoryRamp(m);
+  const s0028 = ramp ? null : regional?.s0028WallFaceGradient(m, 2);
+  if (s0028 === null && !ramp) return [0, 0, 0];
   const [lo, hi] = ramp ? [ramp.d0, ramp.d1] : [0, 25];
   const inside = ramp ? ramp.x : s0028 ? s0028.sd : -torsoDepth(m, scene.torso) - scene.wallThickness();
   const [dx, dy, dz] = scene.respiratorySpineOffset(m);

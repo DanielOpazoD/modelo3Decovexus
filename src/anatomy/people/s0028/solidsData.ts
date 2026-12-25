@@ -1,3 +1,4 @@
+import { smoothstep, type Vec3 } from '../../../core/vec3';
 import { S0028_RENAL_INTERIOR as R } from '../../s0028RenalInteriorData';
 import { Tissue } from '../../tissues';
 import { S0028_BUNDLE as B } from './descriptor';
@@ -32,10 +33,46 @@ export const S0028_EPICARDIAL_MM = 15;
 export const S0028_EPICARDIAL_LOW_MM = 5;
 /** La distancia es z menos esto, entre los dos límites. */
 export const S0028_EPICARDIAL_Z0 = 15;
-/** El contorno renal y el receso hepatorrenal conservan su tejido fuente dentro de este margen (364). */
-export const S0028_LIVER_GAP_KIDNEY_MM = 10;
+// Los espesores de grasa, desde aquí hasta `S0028_LIVER_FAT_MM`, y las inclinaciones de `S0028_GUT_LAYER_FADE` se eligieron a mano; ni el
+// TAC ni ninguna fuente los dan para esta persona. [ESTIMADO]
+/**
+ * Espesor (mm) de la grasa perirrenal alrededor de cada riñón (decisión 563): la cápsula adiposa de un adulto mide 1–2 cm. Sale de la
+ * distancia al riñón, así que su contorno (Gerota) es una curva paralela a él; antes seguía los vóxeles «grasos» de dos cajas del TAC.
+ */
+export const S0028_PERIRENAL_MM = 14;
+/**
+ * Desde dónde (mm por dentro de la pared) la lámina hipoecoica pegada a ella deja paso a la grasa visceral, en `S0028_PREPERITONEAL_FADE_MM`:
+ * en el flanco y por detrás, enseguida (dentro está la pararrenal); por delante termina a los 33 mm de arriba. De un valor al otro se
+ * pasa poco a poco, según lo adelante que esté el punto (y, mm): con un límite de caja salía un borde vertical en la grasa (decisión 563).
+ */
+export const S0028_PREPERITONEAL_START_MM = [5, 21] as const;
+export const S0028_PREPERITONEAL_Y = [0, 50] as const;
+export const S0028_PREPERITONEAL_FADE_MM = 12;
+export const s0028PreperitonealStart = (y: number): number =>
+  S0028_PREPERITONEAL_START_MM[0] +
+  (S0028_PREPERITONEAL_START_MM[1] - S0028_PREPERITONEAL_START_MM[0]) * smoothstep(...S0028_PREPERITONEAL_Y, y);
+/**
+ * El mismo paso donde la carta no mide la pared, en torno a los 50 mm de arriba. Cada grano de 1 mm es de una grasa o de la otra, y las
+ * proporciones cambian poco a poco. A menos de `S0028_LIVER_FAT_MM` del hígado no se mezclan: su cápsula refleja según la grasa que toca.
+ */
+export const S0028_SUBCUTANEOUS_FADE_MM = 24;
+export const S0028_LIVER_FAT_MM = 2;
+/** De 0 a 1, distinto en cada grano de 1 mm: una sucesión de Kronecker, igual en CPU y GPU y sin lecturas (563). */
+export const S0028_FAT_GRAIN = [0.7549, 0.5698, 0.4243] as const;
+export const s0028FatGrain = (m: Vec3): number => {
+  const v = S0028_FAT_GRAIN.reduce((sum, w, i) => sum + w * Math.floor(m[i]), 0);
+  return v - Math.floor(v);
+};
+/** Inclinación (|y| de la normal) por debajo de la que cada capa del tubo digestivo deja de verse: primero la fina, al final la muscular (564). */
+export const S0028_GUT_LAYER_FADE: Readonly<Record<number, number>> = {
+  [Tissue.SoftCapsule]: 0.75,
+  [Tissue.GutMuscularis]: 0.65,
+  [Tissue.GutSubmucosa]: 0.3,
+};
 /** A menos de esto del hígado la pared no dibuja su línea de peritoneo: la cápsula hepática es esa misma línea, no una segunda. */
 export const S0028_LIVER_SEAM_MM = 4;
+/** Lo que la línea de la pared se aparta de su cara (mm) por cada mm que el hígado se le acerca desde ahí: a 2 mm de él ya no se ve. [ESTIMADO] */
+export const S0028_SEAM_FADE = 0.25;
 /** Colocación xyz de cada página 32×32 RG16F de una tabla en el atlas abdominal: x/32 + 6·y/32 + 48·z, tres cifras en base 36. */
 export const s0028Pages = (pages: string): number[][] =>
   Array.from({ length: pages.length / 3 }, (_, i) => {

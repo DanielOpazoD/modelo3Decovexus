@@ -71,16 +71,16 @@ Medido en el candidato basado en main `69ed0014` el 2026-12-25 con `tools/docs/e
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  19.353.142 |  5.646.858 | 318      |
-| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.901.441 | 10.608.561 | 317      |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  17.333.236 |  7.666.764 | 318      |
+| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.144.291 | 11.365.711 | 317      |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | 317      |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | 317      |
-| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.901.441 |    147.520 | 317      |
-| `annotation-capacity.gzip.bin`                      |     856.999 |     329.489 |    527.510 | 320      |
+| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.144.291 |    904.670 | 317      |
+| `annotation-capacity.gzip.bin`                      |     856.999 |     455.912 |    401.087 | 320      |
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | 321      |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | 317      |
-| `surfaces.gzip.bin`                                 |   9.672.026 |   3.203.498 |  6.468.528 | 318      |
-| `thoracic-direct.gzip.bin`                          |   6.020.187 |   6.013.753 |       6434 | 317      |
+| `surfaces.gzip.bin`                                 |   9.672.026 |   3.347.699 |  6.324.327 | 318      |
+| `thoracic-direct.gzip.bin`                          |   6.020.187 |   4.480.373 |  1.539.814 | 317      |
 
 <!-- fin de presupuestos s0028 -->
 

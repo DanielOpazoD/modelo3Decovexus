@@ -83,30 +83,16 @@ it('la GPU usa ese lóbulo solo en la cápsula del atlas, con el mismo paso; el 
   expect(glsl.indexOf('float g = faceShape')).toBeLessThan(glsl.indexOf('nm = normalize(v)'));
 });
 
-// Dos bordes finos del hígado de s0028: a ±3 mm, el tetraedro cae al otro lado del borde y su normal apunta al revés
-it('en un borde fino, donde el tetraedro se cancela o se da la vuelta, el lóbulo usa la normal local', () => {
-  const scene = new AnatomyScene(NORMAL_ADULT);
-  const inner = (p: Vec3) => scene.faceSdf(p, BASELINE_CALIBER, 'liverSurface')!;
-  const e = ATLAS_LOBE_EPS_MM;
-  for (const [x, y, z] of [
-    [-46.985, 17.285, -67.489],
-    [65.515, 63.785, 0.011],
-  ])
-    for (const dx of [-1e-5, 0, 1e-5]) {
-      const m: Vec3 = [x + dx, y, z];
-      expect(scene.classify(m, BASELINE_CALIBER).interface).toBe(Interface.LiverCapsule);
-      const local = scene.faceGradient(m, BASELINE_CALIBER, 'liverSurface')!.normal;
-      const tetrahedron = [
-        [e, -e, -e],
-        [-e, -e, e],
-        [-e, e, -e],
-        [e, e, e],
-      ].reduce((sum, k) => sum + inner([m[0] + k[0], m[1] + k[1], m[2] + k[2]]) * (k[0] * local[0] + k[1] * local[1] + k[2] * local[2]), 0);
-      expect(tetrahedron, 'el testigo sigue siendo un borde fino').toBeLessThanOrEqual(0);
-      const lobe = atlasCapsuleLobeNormal(m, inner, local);
-      expect(Math.hypot(lobe[0], lobe[1], lobe[2])).toBeCloseTo(1, 9);
-      expect(lobe[0] * local[0] + lobe[1] * local[1] + lobe[2] * local[2]).toBeGreaterThan(0);
-    }
+it('junto a una hendidura más estrecha que el tetraedro, el lóbulo usa la normal local', () => {
+  // Una lámina de 1 mm y, 2 mm detrás, el cuerpo del órgano: a ±3 mm el tetraedro cae en él y su normal apunta al revés. El hígado ideal
+  // (560) ya no tiene bordes así; los del TAC sí los tenían.
+  const inner = ([x]: Vec3) => Math.min(Math.abs(x) - 0.5, x + 2.5);
+  const local = [-1, 0, 0];
+  for (const dx of [-1e-5, 0, 1e-5]) expect(atlasCapsuleLobeNormal([-0.5 + dx, 0, 0], inner, local)).toBe(local);
+  // Sin el cuerpo detrás, la misma cara da la normal del tetraedro.
+  const lobe = atlasCapsuleLobeNormal([-0.5, 0, 0], ([x]) => Math.abs(x) - 0.5, local);
+  expect(lobe).not.toBe(local);
+  expect(lobe[0]).toBeCloseTo(-1, 9);
 });
 
 it('el residuo sin segmentar no enciende la cápsula como si fuera grasa; la grasa de verdad, sí', () => {

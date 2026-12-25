@@ -68,30 +68,42 @@ function rng(seed: number): () => number {
   };
 }
 
+/** Amplitud de la arteria vecina frente a la vena: en la puerta de la interlobar 1 pesa un 4 % de la potencia (0,2²). */
+const ARTERY_LEVEL = 0.2;
+/** La arteria interlobar del sano: se aleja de la sonda sin pararse, de 14 cm/s en diástole a 40 en sístole. */
+const interlobarArtery = (t: number): number =>
+  ALL_BEATS.reduce((v, b) => v - 26 * raisedCos(t, beatWindows(b).sWindow[0] - 0.05, beatWindows(b).sWindow[1]), -14);
+
 /**
  * Espectro de la vena `v(t)` (cm/s, hacia la sonda) adquirido a `prf`: dispersores que cruzan el haz
  * con la velocidad de la vena (decorrelación por tránsito), clutter de tejido 40 dB por encima con
  * un bamboleo lento y ruido del receptor `snrDb` bajo la sangre; filtro de pared y espectro reales.
- * `seed`: la de los dispersores y el ruido.
+ * `seed`: la de los dispersores y el ruido. `artery` añade la interlobar vecina, de flujo opuesto y amplitud `ARTERY_LEVEL`, con su
+ * propio azar: la vena es la misma con ella y sin ella.
  */
-function acquire(v: (t: number) => number, prf: number, snrDb = 20, wallHz = 25, seed = 12345) {
+function acquire(v: (t: number) => number, prf: number, snrDb = 20, wallHz = 25, seed = 12345, artery?: (t: number) => number) {
   const rnd = rng(seed);
-  const gauss = () => Math.sqrt(-2 * Math.log(Math.max(1e-12, rnd()))) * Math.cos(2 * Math.PI * rnd());
+  const gauss = (own = rnd) => Math.sqrt(-2 * Math.log(Math.max(1e-12, own()))) * Math.cos(2 * Math.PI * own());
   const hzPerCms = (2 * F0 * 10) / C_RECONSTRUCTION_MM_S;
   const K = 160;
-  const mk = () => ({
-    u: rnd(),
-    ph: 2 * Math.PI * rnd(),
-    amp: Math.sqrt(-Math.log(Math.max(1e-9, rnd()))),
+  const mk = (own: () => number) => ({
+    u: own(),
+    ph: 2 * Math.PI * own(),
+    amp: Math.sqrt(-Math.log(Math.max(1e-9, own()))),
     age: 0,
-    life: 1.5 + 2 * rnd(),
-    br: 1 + 0.05 * gauss(),
+    life: 1.5 + 2 * own(),
+    br: 1 + 0.05 * gauss(own),
   });
-  const sc = Array.from({ length: K }, () => {
-    const s = mk();
-    s.age = rnd() * s.life;
-    return s;
-  });
+  const vessels = [{ flow: v, level: 1, own: rnd }, ...(artery ? [{ flow: artery, level: ARTERY_LEVEL, own: rng(seed + 7919) }] : [])].map(
+    (vessel) => ({
+      ...vessel,
+      sc: Array.from({ length: K }, () => {
+        const s = mk(vessel.own);
+        s.age = vessel.own() * s.life;
+        return s;
+      }),
+    }),
+  );
   const tStart = T_NOW - 9.5;
   const n = Math.round(9.5 * prf);
   const re = new Float32Array(n);
@@ -100,16 +112,18 @@ function acquire(v: (t: number) => number, prf: number, snrDb = 20, wallHz = 25,
   let clPh = 0;
   for (let i = 0; i < n; i++) {
     const t = tStart + i / prf;
-    const vv = v(t);
     let r = 0;
     let q = 0;
-    for (const s of sc) {
-      s.age += (Math.abs(vv * s.u) * 10) / prf;
-      if (s.age >= s.life) Object.assign(s, mk());
-      s.ph += (2 * Math.PI * vv * s.u * s.br * hzPerCms) / prf;
-      const a = s.amp * Math.sin((Math.PI * s.age) / s.life);
-      r += a * Math.cos(s.ph);
-      q += a * Math.sin(s.ph);
+    for (const { flow, level, own, sc } of vessels) {
+      const vv = flow(t);
+      for (const s of sc) {
+        s.age += (Math.abs(vv * s.u) * 10) / prf;
+        if (s.age >= s.life) Object.assign(s, mk(own));
+        s.ph += (2 * Math.PI * vv * s.u * s.br * hzPerCms) / prf;
+        const a = level * s.amp * Math.sin((Math.PI * s.age) / s.life);
+        r += a * Math.cos(s.ph);
+        q += a * Math.sin(s.ph);
+      }
     }
     clPh += (2 * Math.PI * 2 * Math.sin(2 * Math.PI * 0.8 * t)) / prf;
     r += 50 * Math.sqrt(K) * Math.cos(clPh) + noise * gauss();
@@ -173,6 +187,58 @@ describe('interrupción del flujo renal medida sobre el espectro', () => {
       const m = measure(acquire((t) => vein(t, 12, 12, null, 4), prf));
       expect(m.pattern, `${prf} Hz: mín ${m.vMin}`).toBe('continuous');
     }
+  });
+
+  it('la arteria que comparte la puerta no convierte en pausa una vena que no se detiene (decisión 566)', () => {
+    // Su flujo opuesto llena los mismos bins bajos en el lado contrario. Sin recuperar esa banda, las tres semillas salían bifásicas.
+    for (const seed of [1, 2, 3]) {
+      const m = measure(
+        acquire((t) => vein(t, 8, 8, null, 5), 6000, 20, 20, seed, interlobarArtery),
+        0,
+        20,
+      );
+      expect(m.quality.issue, `semilla ${seed}`).toBeNull();
+      expect(m.pattern, `semilla ${seed}: mín ${m.vMin}`).toBe('continuous');
+    }
+  });
+
+  it('una pausa real de 20–60 ms sigue siendo pausa aunque la arteria comparta la puerta (decisión 566)', () => {
+    for (const [prf, gap] of [
+      [6000, 20],
+      [6000, 40],
+      [6000, 60],
+      [2600, 40],
+    ] as const)
+      for (const seed of [1, 2]) {
+        const tag = `${prf} Hz, pausa ${gap} ms, semilla ${seed}`;
+        const read = (s: number) =>
+          measure(
+            acquire((t) => vein(t, s, 25, gap), prf, 20, 20, seed, interlobarArtery),
+            0,
+            20,
+          );
+        const m = read(20);
+        expect(m.quality.issue, tag).toBeNull();
+        expect(m.pattern, tag).toBe('biphasic');
+        expect(read(5).pattern, tag).toBe('monophasic');
+      }
+  });
+
+  it('lo que tapa la arteria solo se recupera en un hueco breve, a la velocidad de la vena y sin contar para la calidad (decisión 566)', () => {
+    const read = (floor: number, s: number, d: number, gap: number, prf: number, snrDb: number, seed: number) =>
+      measure(
+        acquire((t) => Math.max(floor, vein(t, s, d, gap)), prf, snrDb, 20, seed, interlobarArtery),
+        0,
+        20,
+      );
+    // La señal débil junto al suelo de banda se recupera aparte: sin ella, esta vena que no baja de 3 cm/s salía bifásica.
+    expect(read(3, 14, 18, 70, 1364, 20, 1).pattern).toBe('continuous');
+    // Hueco más largo que el que abre la arteria: con el tope en 120 ms salía continua.
+    for (const seed of [1, 2, 3]) expect(read(1.8, 14, 18, 40, 6000, 30, seed).pattern, `semilla ${seed}`).toBe('biphasic');
+    // La señal del hueco no va a la velocidad de sus flancos: sin exigirlo salía continua.
+    expect(read(1.2, 14, 18, 40, 2600, 30, 1).pattern).toBe('biphasic');
+    // Vena apenas por encima del ruido: contando lo recuperado como visto, perdía el aviso.
+    expect(read(3, 5, 10, 20, 2600, 11, 3).quality.issue).not.toBeNull();
   });
 
   it('la corrección angular no cambia el patrón: el suelo es el borde de la banda de flujo en Hz', () => {

@@ -181,7 +181,8 @@ test('la línea de base PW se encuadra en ambos sentidos y cede al mando manual'
     const q = await state();
     return (q.vessel === 'interlobarArteryLeft' && q.shift > 0.04 && q.acquired === q.prf) || JSON.stringify(q);
   });
-  await page.evaluate(() => window.__vexusTest!.placeGateAt(0.07, 75));
+  // Dentro de la vena: en (0,07; 75) la puerta tocaba también la arteria y la base se quedaba a cero según el latido.
+  await page.evaluate(() => window.__vexusTest!.placeGateAt(0.066, 74.5));
   await withinSimSeconds(page, 8, 'base desplazada para la vena', async () => {
     const q = await state();
     return (q.vessel === 'interlobarVeinLeft' && q.shift < -0.04 && q.acquired === q.prf) || JSON.stringify(q);

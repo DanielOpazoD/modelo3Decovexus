@@ -308,8 +308,25 @@ function observedSideTraces({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: 
   return { t, pos, neg, posFlow, negFlow };
 }
 
-/** Una caída de hasta una ventana admite señal débil solo en la banda unilateral de sus flancos. */
-function recoverRenalBand({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: MeasureOptions, sign: 1 | -1, v: number[], flow: boolean[]) {
+/**
+ * Caída (s) más larga que se atribuye a la arteria que comparte la puerta (decisión 566). Medido con la puerta en el centro visible de la
+ * interlobar 1: 24–37 ms a 6 kHz. Con 65 ms ya se perdía una pausa real (fibrilación con sobrecarga). [ESTIMADO]
+ */
+const MASKED_BAND_S = 0.05;
+/**
+ * Una caída de hasta una ventana admite señal débil solo en la banda unilateral de sus flancos. Con `masked`, una caída de hasta
+ * `MASKED_BAND_S` admite la señal que tapa el flujo opuesto, sin exigir que sea unilateral: a 12 dB del ruido, un bin por encima de la
+ * banda del filtro y a la velocidad de sus flancos. En una pausa real ese lado queda en el ruido, salvo si es más corta que la ventana de
+ * análisis: la ventana mezcla los flancos y la pausa no se resuelve.
+ */
+function recoverRenalBand(
+  { columns, noiseFloorsDb }: SmoothedSpectrum,
+  opts: MeasureOptions,
+  sign: 1 | -1,
+  v: number[],
+  flow: boolean[],
+  masked: boolean,
+) {
   const margin = (opts.thresholdMarginDb ?? 12) - 3;
   const toCms = (hz: number) => velocityFromShiftMmS(hz, opts.f0Hz, opts.angleCorrectionRad) / 10;
   let recovered = false;
@@ -322,7 +339,7 @@ function recoverRenalBand({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: Me
     while (end < flow.length && !flow[end]) end++;
     const binHz = columns[i].prfHz / opts.fftSize;
     const hop = columns[i].t - columns[i - 1].t;
-    if (end === flow.length || columns[end].t - columns[i - 1].t - hop > 1 / binHz) {
+    if (end === flow.length || columns[end].t - columns[i - 1].t - hop > (masked ? MASKED_BAND_S : 1 / binHz)) {
       i = end;
       continue;
     }
@@ -333,7 +350,9 @@ function recoverRenalBand({ columns, noiseFloorsDb }: SmoothedSpectrum, opts: Me
     const lower = Math.max(toCms(floor + binHz), neighbor - tolerance);
     const upper = Math.max(v[i - 1], v[end]) + tolerance;
     for (; i < end; i++) {
-      const hz = halfPlaneEnvelopeHz(columns[i], opts.fftSize, noiseFloorsDb[i], sign, floor, margin);
+      const hz = masked
+        ? halfPlaneEnvelopeHz(columns[i], opts.fftSize, noiseFloorsDb[i], sign, floor + binHz, margin + 3, 0.92, false)
+        : halfPlaneEnvelopeHz(columns[i], opts.fftSize, noiseFloorsDb[i], sign, floor, margin);
       const cms = toCms(hz);
       if (!(cms >= lower && cms <= upper)) continue;
       v[i] = cms;
@@ -1005,11 +1024,15 @@ export function measureObservedRenal(
   }
   const veinVelocity = veinSign === 1 ? tr.pos : tr.neg;
   const veinFlow = veinSign === 1 ? tr.posFlow : tr.negFlow;
-  const vein = recoverRenalBand(spectrum, opts, veinSign, veinVelocity, veinFlow)
-    ? at(medianFilter(veinVelocity))
-    : veinSign === 1
-      ? pos
-      : neg;
+  const weak = recoverRenalBand(spectrum, opts, veinSign, veinVelocity, veinFlow, false);
+  // La calidad no cuenta lo que tapa la arteria: una toma en que la vena casi no se ve sigue llevando su aviso.
+  const veinSeenAt = new Map(tr.t.map((t, i) => [t, veinFlow[i]]));
+  const vein =
+    recoverRenalBand(spectrum, opts, veinSign, veinVelocity, veinFlow, true) || weak
+      ? at(medianFilter(veinVelocity))
+      : veinSign === 1
+        ? pos
+        : neg;
   const anterogradeSign = (opts.invert ? -1 : 1) * veinSign;
   const trace: ObservedTracePoint[] = vein.map((p) => ({ t: p.t, vScreen: p.vScreen * veinSign * (opts.invert ? -1 : 1), powerDb: 0 }));
   const sList: number[] = [];
@@ -1035,7 +1058,6 @@ export function measureObservedRenal(
   // una pausa real), pero solo de columnas creíbles: si la traza cae a la línea de base con sangre en
   // el lado de la vena (la misma prueba de presencia que la calidad), es el detector el que se hunde
   // (a PRF ≤ 2600 Hz, en el pico de la vena, 3–6 columnas con +20 dB), no una pausa.
-  const veinFlowAt = new Map(tr.t.map((t, i) => [t, veinFlow[i]]));
   // …y sostenido al menos RENAL_GAP_MIN_S, la pausa que cuenta la verdad (decisión 94): con la envolvente unilateral, a
   // PRF alta una columna suelta sin flujo (el clutter de enfrente tapaba la base de la vena) hacía «bifásico» al sano
   const credibleSeries = vein.map((p, i) => ({
@@ -1070,7 +1092,7 @@ export function measureObservedRenal(
       veinSign === 1 ? 'pos' : 'neg',
       undefined,
       (b) => beatWindows(b).dWindow,
-      (c) => veinFlowAt.get(c.t) === true,
+      (c) => veinSeenAt.get(c.t) === true,
     ),
     sPeak,
     dPeak,

@@ -297,7 +297,8 @@ export const firstFlowBin = (fMinHz: number, df: number): number => Math.max(1, 
  *    débil (la porta a 10–14 cm de profundidad, −30 dB), la envolvente caía a 2–6 cm/s en columnas
  *    sueltas y la PF salía 80–110 % con una verdad de 13 %;
  *  - la envolvente es la frecuencia a la que la potencia acumulada (menos la del espejo) alcanza `pct`.
- * Exige un bin a ≥ suelo + `detectDb` en la banda y dos bins seguidos significativos.
+ * Exige un bin a ≥ suelo + `detectDb` en la banda y dos bins seguidos significativos. Sin `mirrored` no mira el espejo ni pide el segundo
+ * bin: es la lectura de una vena que comparte bins con la arteria, y quien la pide pone las demás condiciones (`recoverRenalBand`).
  */
 export function halfPlaneEnvelopeHz(
   col: SpectralColumn,
@@ -307,6 +308,7 @@ export function halfPlaneEnvelopeHz(
   fMinHz: number,
   detectDb = 12,
   pct = 0.92,
+  mirrored = true,
 ): number {
   const N = fftSize;
   const half = N >> 1;
@@ -327,7 +329,7 @@ export function halfPlaneEnvelopeHz(
   for (let i = 0; i < nj; i++) {
     const j = j0 + i;
     lin[i] = Math.pow(10, col.powerDb[half + sign * j] / 10);
-    const mirror = Math.pow(10, col.powerDb[half - sign * j] / 10);
+    const mirror = mirrored ? Math.pow(10, col.powerDb[half - sign * j] / 10) : 0;
     if (lin[i] > sigLin && lin[i] > mirrorRatio * mirror) p[i] = lin[i] - Math.max(floorLin, mirror);
     if (p[i] > 0 && (best < 0 || p[i] > p[best])) best = i;
   }
@@ -357,7 +359,7 @@ export function halfPlaneEnvelopeHz(
     run = p[i] > 0 ? run + 1 : 0;
     if (run >= 2) pair = true;
   }
-  if (!pair || peak < detLin) return Number.NaN;
+  if ((mirrored && !pair) || peak < detLin) return Number.NaN;
   let acc = 0;
   for (let i = lo; i <= hi; i++) {
     acc += p[i];

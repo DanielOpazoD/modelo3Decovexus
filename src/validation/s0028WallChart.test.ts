@@ -196,18 +196,27 @@ it('las fascias pierden el ruido de nodo a nodo: la segunda diferencia a lo larg
   expect(after).toBeLessThan(0.25 * before);
 });
 
-it('la carta idealizada conserva la cobertura y la procedencia de la carta preparada', () => {
+it('la carta idealizada conserva los nodos conocidos y su procedencia; los que añade son estimaciones, y la espalda sigue U', () => {
+  let added = 0;
   for (let tile = 0; tile < 16; tile++)
     for (let cell = 0; cell < 65 * 91; cell++) {
-      const at = cell * 2;
-      expect(loaded[tile][at + PAGE + 1]).toBe(prepared[tile][at + PAGE + 1]);
-      const [a, b, c] = faces(loaded[tile], at);
-      expect(Number.isNaN(a)).toBe(Number.isNaN(faces(prepared[tile], at)[0]));
+      const at = cell * 2,
+        col = ((tile & 7) * 64 + (cell % 65)) % 512;
+      const [a, b, c] = faces(loaded[tile], at),
+        known = !Number.isNaN(faces(prepared[tile], at)[0]);
+      // Decisión 559: fuera de la espalda la pared que el TAC no midió es una estimación en sus tres fronteras, como la de un hueco (376),
+      // y lleva también la cuarta procedencia E (2040): se dibuja, pero no interviene al respirar.
+      const gained = !known && (col <= 318 || col >= 456);
+      if (gained) added++;
+      expect(HALF[loaded[tile][at + PAGE + 1]]).toBe(gained ? 2040 : HALF[prepared[tile][at + PAGE + 1]]);
+      expect(Number.isNaN(a)).toBe(!known && !gained);
       if (Number.isNaN(a)) continue;
       expect(a).toBeGreaterThan(1.5);
       expect(a).toBeLessThan(b);
       expect(b).toBeLessThanOrEqual(c);
     }
+  // Casi toda la carta que faltaba: 31.124 celdas con los halos.
+  expect(added).toBeGreaterThan(25000);
 });
 
 it('los halos de la carta alisada repiten a su vecina, también al cerrar la vuelta', () => {

@@ -13764,6 +13764,87 @@ PEEP 12, menos llena que el sano (transmural 8,6 frente a 8,7 mmHg), e IT a PAD 
 riñón quedan en leve. El recurso torácico no crece. En el sano quedan unos 7 mm de tejido entre la cava y la pleura.
 **Verificación.** `s0028IvcSite.test`, `s0028WallRuntime.test`, `traps.test`, y la cava medida con clics en la app en cinco casos.
 
+## 559. Los planos de la pared de s0028 son lisos
+
+**Contexto.** El responsable pidió que músculo, fascia y grasa fueran líneas lisas. Los del TAC tenían jorobas de 2–4 mm y acababan en un corte.
+**Decisión.** `s0028-wall-ideal.ts` corrige el dato, no la imagen: láminas lisas para la piel, la cara interna y el músculo. Todo el contorno salvo la espalda lleva
+pared; la no medida es una estimación rotulada (2040), que se dibuja y apoya la sonda pero no decide cuánto se mueve un órgano al respirar. Las costillas medidas
+sujetan la cara interna y la fascia pasa por delante de ellas. Sobra el puente de la 517. Para conservar la cava, la carta lleva cinco correcciones a mano (`TRIMS`) y
+el contacto, una holgura de 1,3 mm (`EDGE_GIVE_MM`) [ESTIMADO].
+**Consecuencias.** Rugosidad: fascia, de 0,36 a 0,14 mm; cara interna, de 0,42 a 0,16. En los ocho casos, el calibre de la cava cambia de −0,2 a +0,4 mm (mediana, 0) y,
+apretando 4 mm, de −0,6 a +1,3; fuera del menú, hasta 2,2. Donde la pared es estimada, un tercio de las costillas queda por dentro de ella. En cuatro cámaras la cara
+interna se quiebra junto al cartílago costal. Lo demás que cambia está en APPROXIMATIONS.
+**Verificación.** `s0028UContact`, `s0028WallChart`, `s0028WallRuntime`, `s0028Windows` y mutantes. Idealización propia, no una medida ni validación clínica.
+
+## 560. El hígado de s0028 tiene un contorno ideal
+
+**Contexto.** «Haz más lisos los bordes del hígado». El relleno de la 539 dejaba caras planas, un cuerno junto al corazón y una cola que en cuatro cámaras se veía
+como una isla. Alisar el órgano entero limaba 15 mm del borde inferior.
+**Decisión.** `s0028-liver-ideal.ts` alisa por separado la envoltura (pared, diafragma y pericardio) y la cara visceral, y las corta en cuña, con la punta de 3–4 mm
+de radio. El lóbulo izquierdo acaba unos 45 mm antes que en el TAC. La poda de ramas y la unión del cístico pasan a ser datos. Sustituye a `s0028-liver-lobe.ts`.
+**Consecuencias.** El volumen casi no cambia: 1.458 ml antes y 1.464 ahora, contados igual (1.354 antes del relleno de la 539). Rugosidad de la cápsula en pantalla, de
+0,48 a 0,25 mm. Los vasos, la cava y el Doppler no cambian.
+**Verificación.** `s0028Capsule`, `s0028Vessels`, `s0028ExamChain` y láminas de antes y después.
+
+## 561. Las costillas son regulares y la parrilla no se dobla con la sonda
+
+**Contexto.** En la intercostal y la porta, las dos costillas miraban a lados distintos (−18° y +28°): la pared se curvaba con la cara de la sonda y cada costilla
+giraba con ella. Su sección salía en trazos. Enderezar solo la imagen movía los vasos; dejar la costilla quieta aplastaba el tejido de encima al 48 %.
+**Decisión.** `s0028-ribs.ts` da a cada costilla una sección elíptica alineada con la parrilla. En el contacto (`ribCage.ts`) la hoja baja como un plano, nivelado
+hasta 11° [ESTIMADO], y el tejido de encima de la costilla conserva al menos el 55 % [ESTIMADO]. Más allá de las costillas la pared se dobla en ± 6 mm, sin esquina.
+La punta de una flotante y una costilla cortada a lo largo no sostienen la pared.
+**Consecuencias.** Inclinación: 1° o menos en las dos ventanas. En la porta, la cara interna queda a la misma altura a los dos lados de la costilla (1,1 mm de
+diferencia; antes, 4,6). Entre costillas el tejido queda más comprimido: en la porta conserva el 62 % (antes, 76) y, apretando 4 mm, el 55 (antes, 70). Las ramas del
+hígado bajo las costillas cambian de sitio en la imagen hasta 3,9 mm (7 en una punta de 0,3 mm de radio); en el cuerpo, nada.
+**Verificación.** `ribCage` (con mutantes), `s0028UContact`, `s0028Windows` y `s0028RigidSector`.
+
+## 562. Lo rígido bajo la sonda se reparte entre líneas vecinas
+
+**Contexto.** El hueso y el riñón no ceden, y cada línea de la imagen lo calculaba por su cuenta: la compresión saltaba hasta 2,4 mm entre dos vecinas y la cápsula
+del riñón salía mellada.
+**Decisión.** `rigidTable` (`people/s0028/rigid.ts`) promedia entre líneas la compresión del tejido, la zona rígida y la entrada del riñón. El hueso sigue quieto.
+**Consecuencias.** Ningún salto pasa de 1,1 mm. Con ella, la 559 y la 561, los vasos del riñón cambian de sitio en la imagen hasta 4,5 mm (renal); en el cuerpo, nada.
+**Verificación.** `s0028RigidSector` y `s0028ExamChain`.
+
+## 563. El lugar decide qué grasa es, no el vóxel
+
+**Contexto.** La grasa rotulada por el TAC y la estimada tenían reglas distintas, y sus límites eran los de una caja: salían bordes rectos y bloques en el flanco.
+**Decisión.** Lo que ningún órgano reclama es perirrenal a menos de 14 mm del riñón, hipoecoica junto a la pared o al corazón (558) y visceral en el resto. Entre dos
+grasas se pasa grano a grano, en 12 mm (24 donde la pared no está medida).
+**Consecuencias.** Sustituye las reglas de caja de la 351 y la 364. No añade lecturas de textura. Los espesores son estimados.
+**Verificación.** `s0028SolidsClassify`, `s0028TissueLook` y sus mutantes; `s0028Equivalence` en la GPU.
+
+## 564. Los demás órganos, con el contorno liso y pirámides de riñón regulares
+
+**Contexto.** La máscara del TAC dejaba mellas de 1–4 mm en riñones, bazo, páncreas, intestino, vértebras y base del pulmón, y la médula en bloques de hasta 18 ml.
+**Decisión.** `s0028-organs-smooth.ts` alisa cada órgano sin salir de la pared ni entrar en los vasos. `s0028RenalPyramids.ts` pone 17 pirámides en cada riñón, de 0,6 a
+2 ml, con la base bajo 6,5 mm de corteza y columnas de 2,75 mm por donde van los vasos. `s0028-ideal.ts` corre toda la cadena (559 a 564) en una orden, y dos pasadas
+dan los mismos bytes. La retrodispersión de la médula sube de 0,18 (521) a 0,24 [ESTIMADO] (corteza, 0,72): con 0,18, las de los polos salían como manchas redondas.
+**Consecuencias.** Los volúmenes cambian menos del 5 %. La médula es el 17 % del parénquima (en una persona, de un quinto a un tercio): más llena, las columnas se borran. El
+atlas abdominal baja de 8,9 a 8,1 MB y el torácico, de 6,0 a 4,5. Rugosidad en pantalla: bazo, de 0,78 a 0,36 mm; riñones, de 0,82 a 0,62.
+**Verificación.** `s0028SolidsClassify`, `s0028SolidsMotion`, `s0028RenalNetwork`, `s0028Precomputed` y láminas de antes y después.
+
+## 565. Al inspirar, detrás del pulmón hay sombra sucia, no barras
+
+**Contexto.** Con la base del pulmón lisa (564), al inspirar toda la pleura junto a la pared hacía de espejo: el haz reflejado salía por la piel y se veían músculo
+repetido, tres barras claras de borde cortado y negro entre ellas (gris 0–8).
+**Decisión.** Solo en s0028. El espejo se apaga cuando al haz reflejado le faltan menos de 145 mm para salir por la piel, del todo a 100 [EXTRAPOLACIÓN PROPIA]; las
+réplicas pesan según la incidencia, y detrás queda la cola sucia del pulmón. Descartado: apagarlo por profundidad, que borraba el hígado reflejado por el diafragma.
+**Consecuencias.** Esa zona queda en gris 50–67, y las líneas A apenas se ven aun con el haz perpendicular. La cava, el Doppler y el grado no cambian. Ni una lectura de
+textura más. En las miradas dirigidas el pulmón sigue sin cola.
+**Verificación.** `s0028WallGpu` y láminas de antes y después de diez ventanas en espiración e inspiración.
+
+## 566. La arteria que comparte la puerta no abre una pausa en la vena renal
+
+**Contexto.** Con la puerta en el centro visible de la interlobar 1, a 6 kHz, el sano salía «bifásico» en 7 de 10 tomas. La arteria vecina entra en el volumen de muestra
+(4 % de la potencia) y su flujo opuesto llena los mismos bins bajos: el criterio de espejo de 6 dB borraba la vena 24–37 ms y se leía como pausa.
+**Decisión.** `recoverRenalBand` rellena un hueco de hasta 50 ms si el lado de la vena sigue a 12 dB del ruido, un bin sobre la banda del filtro y a la velocidad de sus
+flancos. No cambian el umbral de pausa, los del patrón ni los avisos de calidad. Con 65 ms ya se perdía una pausa real. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Sano, 10 de 10 continuas; fibrilación, 13 de 20 a 6 kHz (4 antes). A esa escala siguen saliendo bifásicas en falso las venas cuyo valle (2,2–2,4 cm/s)
+cae bajo el suelo de la banda: fibrilación, hipertensión abdominal e insuficiencia tricuspídea. A cambio, con la arteria dentro, una pausa más corta que la ventana de
+análisis puede salir continua (valle real de 1,7–2 cm/s: 10 de 56 tomas; antes, 2). Con un valle de 1,4 cm/s o menos no se perdió ninguna.
+**Verificación.** `renalInterruption` y `s0028ExamChain`; las dos fallan sin el cambio.
+
 ## 567. s0028 es la única anatomía del programa
 
 **Contexto.** La 401 dejó s0028 por defecto y las otras dos anatomías seguían dentro: dos rutas de carga, ramas en ventanas, navegador y herramientas, y

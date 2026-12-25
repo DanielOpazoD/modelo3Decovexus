@@ -611,6 +611,11 @@ const S0028_BILE_DUCTS: Partial<Record<DuctDef['id'], readonly (readonly number[
 };
 /** El colédoco de referencia se conserva por debajo de esta altura (mm): su porción intrapancreática, recortada en la papila. */
 const S0028_CBD_FLOOR_Z = -100;
+/**
+ * Altura (mm) a la que el cístico deja el colédoco: 21 mm hasta la vesícula sin cruzar tubo digestivo ni páncreas. Es un dato y no
+ * una búsqueda sobre las máscaras: retocar el contorno del hígado no lo mueve (decisión 560).
+ */
+const S0028_CYSTIC_JOIN_Z = -72.434;
 
 /**
  * Vía biliar de s0028 (decisión 384). La de referencia se trazó para la otra persona: aquí su colédoco recorría 26 mm por dentro de
@@ -636,34 +641,22 @@ export function placeS0028Ducts(ducts: DuctDef[], sourceValue: (p: Vec3, name: s
       }
     }
   cbd = [...cbd.filter((n) => n.p[2] < S0028_CBD_FLOOR_Z), ...own('cbd')!];
-  // Cístico: recto desde el colédoco hasta el primer punto de la vesícula. De todos los puntos del colédoco se toma el que
-  // llega sin cruzar tubo digestivo, hígado ni páncreas y, entre esos, el de camino más corto.
-  let cystic: { join: Vec3; neck: Vec3; cost: number } | null = null;
-  for (let i = 0; i + 1 < cbd.length; i++) {
-    const length = distance(cbd[i].p, cbd[i + 1].p);
-    for (let s = 0; s < length; s += 2) {
-      const join = lerp(cbd[i].p, cbd[i + 1].p, s / length),
-        reach = distance(join, S0028_GALLBLADDER_CENTER);
-      let crossed = 0;
-      for (let t = 0; t < reach; t += 0.5) {
-        const p = lerp(join, S0028_GALLBLADDER_CENTER, t / reach);
-        if (gallbladderPearSdf(p, S0028_GALLBLADDER) < 0) {
-          const cost = 100 * crossed + t;
-          if (!cystic || cost < cystic.cost) cystic = { join, neck: p, cost };
-          break;
-        }
-        if (inside(p, 'digestiveTract') || inside(p, 'liver') || inside(p, 'pancreas')) crossed += 0.5;
-      }
-    }
-  }
+  // Cístico: recto desde el colédoco hacia el cuerpo de la vesícula, hasta el primer punto de su pera.
+  const above = cbd.findIndex((n) => n.p[2] > S0028_CYSTIC_JOIN_Z),
+    [low, high] = [cbd[above - 1].p, cbd[above].p],
+    join = lerp(low, high, (S0028_CYSTIC_JOIN_Z - low[2]) / (high[2] - low[2])),
+    reach = distance(join, S0028_GALLBLADDER_CENTER);
+  let neck = join;
+  for (let t = 0; t < reach && gallbladderPearSdf(neck, S0028_GALLBLADDER) >= 0; t += 0.5)
+    neck = lerp(join, S0028_GALLBLADDER_CENTER, t / reach);
   return ducts.map((duct) => {
     if (duct.id === 'cbd') return { ...duct, tube: { ...duct.tube, nodes: cbd } };
-    if (duct.id === 'cysticDuct' && cystic) {
+    if (duct.id === 'cysticDuct') {
       const [a, b, c] = duct.tube.nodes;
       const nodes = [
-        { p: cystic.neck, r: a.r },
-        { p: lerp(cystic.neck, cystic.join, 0.5), r: b.r },
-        { p: cystic.join, r: c.r },
+        { p: neck, r: a.r },
+        { p: lerp(neck, join, 0.5), r: b.r },
+        { p: join, r: c.r },
       ];
       return { ...duct, tube: { ...duct.tube, nodes } };
     }

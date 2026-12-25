@@ -117,15 +117,16 @@ it('sube los 16 tiles RG16F y centros como vistas de la carta cargada en el úni
 });
 
 it('las teselas apiladas en z dejan huecos U NaN junto a celdas D/E: la carta no admite filtro del hardware', () => {
-  // Página 1 de la tesela 3 (interfaz/código) y página 0 de la 4 (posterior U) son cortes z contiguos del atlas: el
+  // Página 1 de la tesela 4 (interfaz/código) y página 0 de la 5 (posterior U) son cortes z contiguos del atlas (hasta la decisión 559, la
+  // 3 y la 4: la pared estimada llega ahora a la espalda): el
   // filtro trilineal mezcla el vecino aun con peso 0 y NaN·0 = NaN. El lector GLSL lee esquinas con texelFetch.
   installAnatomyBundle(B);
   setS0028Wall(s0028Raw('annotation-capacity'), s0028Raw('skin-polar'));
   const uploads = s0028WallUploads();
-  expect(uploads[4].offset[2]).toBe(uploads[3].offset[2] + 2);
+  expect(uploads[5].offset[2]).toBe(uploads[4].offset[2] + 2);
   const at = (tile: number, page: number, x: number, y: number, k: number) => HALF[uploads[tile].data[((page * 91 + y) * 65 + x) * 2 + k]];
   let hazards = 0;
   for (let y = 0; y < 91; y++)
-    for (let x = 0; x < 65; x++) if (Number.isFinite(at(3, 1, x, y, 0)) && Number.isNaN(at(4, 0, x, y, 0))) hazards++;
+    for (let x = 0; x < 65; x++) if (Number.isFinite(at(4, 1, x, y, 0)) && Number.isNaN(at(5, 0, x, y, 0))) hazards++;
   expect(hazards).toBeGreaterThan(1000);
 });

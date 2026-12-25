@@ -59,8 +59,14 @@ it('contacto: P3 conserva la carta P2 y su U; los 30 contactos s0028 quedan fija
   // 0,87 mm de media. La decisión 474 cambia los contactos que pasan por el flanco hepático reconstruido.
   // La decisión 489 adelgaza el panículo, registra la cara interna en la nueva carta y comprueba la continuidad en s0028UContact.
   // La 517 reajusta D y s_D en cuatro huellas del flanco y tronco portal (|ΔD| < 0,35 mm). Marcos, acoplamiento y procedencia U idénticos.
+  // Hasta la 559 era 72f1…09da: la pared idealizada y la parrilla rígida (561) cambian D y s_D en todos (1,1 mm de media en s_D), con los
+  // mismos ejes y el acoplamiento a ≤ 0,06. La sonda se hunde lo mismo (≤ 0,12 mm) salvo en la epigástrica heredada, que no es una ventana
+  // (+1,85 mm). El talud del reborde costal con sus costillas dentro (559) y el músculo comprimido bajo la hoja (561) cambian s_D en los
+  // contactos que apoyan entre costillas: 3,5 mm como mucho en la porta, 8,9 en la intercostal heredada y 0,3 de media en todos. En las
+  // ventanas de la cava, ≤ 0,1; la epigástrica heredada se hunde 0,7 mm menos. La fascia, 2,5 mm por delante de cada costilla medida
+  // (559), los cambia 0,05 mm de media y 2,6 como mucho, en la porta; la sonda se hunde lo mismo.
   expect(createHash('sha256').update(JSON.stringify(values)).digest('hex')).toBe(
-    '72f1321d278ec74609bd2a691a2e66ca060869f5795122fb11fa088ee68f09da',
+    'ad9a8935fdf467708bf892627cfd6ab8f9e4b5e0e9262a0adb395d714d096799',
   );
 });
 
@@ -239,9 +245,11 @@ it('el polo craneal derecho acompaña al riñón en apnea inspiratoria (decisió
   const query = new AnatomyQuery(scene);
   const resp = { ...sample.resp, diaphragmCaudalMm: 30 };
   const source = scene.person.cpu.regional!;
-  const points: Vec3[] = [[-20.5, -49, -92], [-22, -47.5, -93.5], scene.kidneyRight.center];
+  // El primero entra 1,4 mm: el contorno liso del polo (564) pasa por donde estaba.
+  const points: Vec3[] = [[-21.5, -48, -92], [-22, -47.5, -93.5], scene.kidneyRight.center];
   for (const p of points) {
-    expect(source.s0028SourceValue(p, 'kidneyRight').d, String(p)).toBeLessThan(0);
+    // El centro del riñón cae en su seno (564): también es riñón.
+    expect(source.s0028SourceValue(p, 'kidneyRight').d < 0 || source.s0028RenalInterior(p) > 0, String(p)).toBe(true);
     const moved = query.deformation.toWorld(p, resp);
     // El testigo medial del polo superior descendía menos de 1 mm en el campo anterior.
     expect(dot(sub(moved, p), DIR), String(p)).toBeGreaterThan(18);
@@ -279,7 +287,8 @@ it('el arco cortical visible en el abanico hepatorrenal acompaña al riñón al 
   });
   // En el campo anterior los tramos del arco se separaban hasta 6 mm: el cambio superaba el paso del atlas varias veces.
   expect(Math.max(...excursions) - Math.min(...excursions)).toBeLessThan(B.fields.find((f) => f.name === 'kidneyRight')!.pitchMm);
-  const vertebra: Vec3 = [-20, -51.7, -139.5];
+  // La apófisis transversa, donde sigue midiendo más que el alisado (564).
+  const vertebra: Vec3 = [-13.5, -51.7, -136.5];
   expect(source.s0028SourceValue(vertebra, 'lumbarSacralBone').d).toBeLessThan(0);
   expect(length(query.deformation.displacement(vertebra, resp))).toBeLessThan(0.01);
 });

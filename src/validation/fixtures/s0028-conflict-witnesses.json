@@ -1,14 +1,11 @@
 {
   "method": "P3 r3: censo s0028Owners a 1,5 mm (+0,37/+0,29/+0,41) bajo la piel; campos a ≥ 0,05 mm de su frontera; banda P2 a ≥ 0,5 mm y ≥ 0,15 celdas de carta; ≤ 30 por par (scripts/conflict-witnesses.mts); fatBand: conflictos grasa D + banda en la sub-banda de grasa de la pared (profundidad < frontera externa, ≥ 0,5 mm de ella), rejilla de 0,75 mm en las cajas de grasa (scripts/witnesses-i1.mts). Rehecho el 13-11-2026 sobre la carta de pared alisada al cargar (decisión 373), con el mismo criterio: se conservan los testigos que siguen cumpliendo sus márgenes y cada par con la pared se completa hasta 30 con un censo a 0,75 mm (el hígado, con una búsqueda local a 0,25 mm; la grasa D, en los centros de vóxel de su rejilla de 0,75 mm). El par bowel+wall deja de existir: el censo no encuentra ningún vóxel de intestino dentro de la banda alisada. En la sub-banda de grasa quedan 14 testigos: son todos los que hay con esos márgenes. Los testigos nuevos quedan además a ≥ 0,75 mm del borde de la zona conocida de la carta. Con los huecos de la carta rellenados como estimación (decisión 376) se retiran dos testigos, uno de hígado y uno de pulmón, que quedan en una celda estimada: ahí la pared ya no disputa el órgano. Con la pared alisada a mayor escala y los órganos recortados contra ella (decisión 377) los pares liver+wall y spleen+wall dejan de existir: el censo a 0,75 mm no encuentra ningún vóxel de hígado en la banda y solo dos de bazo, junto al borde de la carta. Quedan seis pares. Los testigos con la pared quedan a ≥ 1,5 mm del borde de la zona conocida de la carta (los de la sub-banda de grasa, a ≥ 0,75 mm: no hay más) El 14-11-2026 sale el par bowel+kidney_right: el riñón derecho alargado de la decisión 387 se aplana contra el intestino y deja de pisarlo. El 16-11-2026 sale el par bowel+gallbladder (30 testigos): la vesícula en ayunas de la decisión 413 es su pera, no la máscara contraída, y dentro de ella el intestino cede. La decisión 474 traslada cuatro testigos grasa D + pared a conflictos cercanos, a ≥ 0,5 mm de la cara reconstruida. La decisión 489 conserva los conflictos de la carta nueva y registra la grasa y el pulmón que recuperan dueño único. La sub-banda muestrea los núcleos de solape a 0,375 mm con el mismo margen a la fascia.",
-  "pairs": ["bone+cartilage", "bowel+pancreas", "compatible_fat+wall"],
+  "pairs": ["bone+cartilage", "compatible_fat+wall"],
   "points": [
     [-91.13, 65.29, -66.09, 0],
     [-92.63, 62.29, -64.59, 0],
     [-92.63, 60.79, -63.09, 0],
-    [94.87, 72.79, -43.59, 0],
-    [93.37, 74.29, -43.59, 0],
     [-83.63, 72.79, -42.09, 0],
-    [91.87, 74.29, -42.09, 0],
     [-83.63, 71.29, -40.59, 0],
     [-83.63, 72.79, -40.59, 0],
     [-83.63, 72.79, -39.09, 0],
@@ -32,47 +29,57 @@
     [52.87, 77.29, 43.41, 0],
     [54.37, 77.29, 44.91, 0],
     [61.87, 75.79, 47.91, 0],
-    [-17.63, 9.79, -148.59, 1],
-    [-17.63, 11.29, -148.59, 1],
-    [-16.13, 11.29, -148.59, 1],
-    [-17.63, 12.79, -148.59, 1],
-    [-16.13, 12.79, -148.59, 1],
-    [-14.63, 12.79, -148.59, 1],
-    [-17.63, 8.29, -147.09, 1],
-    [-16.13, 8.29, -147.09, 1],
-    [-19.13, 9.79, -147.09, 1],
-    [-17.63, 9.79, -147.09, 1],
-    [-16.13, 9.79, -147.09, 1],
-    [-14.63, 9.79, -147.09, 1],
-    [-13.13, 11.29, -147.09, 1],
-    [-29.63, 6.79, -123.09, 1],
-    [-105.87, -20.67, -139.83, 2],
-    [-104.37, -22.32, -139.98, 2],
-    [-105.87, -18.42, -139.08, 2],
-    [-105.12, -19.92, -136.83, 2],
-    [121.38, -13.17, -132.33, 2],
-    [122.88, -22.92, -104.58, 2]
+    [-98.36, -41.59, -168.36, 1],
+    [-96.86, -43.09, -167.61, 1],
+    [-98.36, -41.59, -166.86, 1],
+    [-96.86, -43.09, -166.11, 1],
+    [-96.86, -43.09, -164.61, 1],
+    [-96.86, -43.09, -163.11, 1],
+    [-87.86, -53.59, -162.36, 1],
+    [-89.36, -52.09, -162.36, 1],
+    [-90.86, -50.59, -162.36, 1],
+    [-101.36, -38.59, -162.36, 1],
+    [-104.36, -35.59, -162.36, 1],
+    [-96.86, -43.09, -161.61, 1],
+    [-84.86, -56.59, -160.86, 1],
+    [-86.36, -55.09, -160.86, 1],
+    [-87.86, -53.59, -160.86, 1],
+    [-89.36, -52.09, -160.86, 1],
+    [-90.86, -50.59, -160.86, 1],
+    [-104.36, -35.59, -160.86, 1],
+    [-96.86, -43.09, -160.11, 1],
+    [-83.36, -60.34, -159.36, 1],
+    [-84.86, -56.59, -159.36, 1],
+    [-86.36, -55.09, -159.36, 1],
+    [-87.86, -53.59, -159.36, 1],
+    [-89.36, -52.09, -159.36, 1],
+    [-90.86, -50.59, -159.36, 1],
+    [-92.36, -49.09, -159.36, 1],
+    [-98.36, -41.59, -159.36, 1],
+    [-99.86, -40.09, -159.36, 1],
+    [-102.86, -37.09, -159.36, 1],
+    [-104.36, -35.59, -159.36, 1]
   ],
   "fatBand": [
-    [127.38, -25.92, -112.58],
-    [125.88, -25.92, -100.58],
-    [124.38, -23.67, -98.33],
-    [122.88, -22.17, -96.08],
-    [122.88, -22.17, -95.33],
-    [127.07, -26.15, -112.43],
-    [125.57, -26.15, -100.43],
-    [122.57, -21.65, -94.43],
-    [122.57, -30.65, -92.93],
-    [127.45, -26.15, -112.43],
-    [125.95, -26.15, -100.43],
-    [122.95, -21.65, -94.43],
-    [122.95, -30.65, -92.93],
-    [127.01, -25.92, -112.58],
-    [122.51, -22.17, -95.33],
-    [126.7, -26.15, -112.43],
-    [125.57, -25.77, -100.43],
-    [122.57, -21.27, -94.43],
-    [122.57, -30.27, -92.93]
+    [-87.86, -67.84, -145.86],
+    [-87.86, -67.84, -144.36],
+    [-87.86, -69.34, -133.86],
+    [-89.36, -70.84, -130.86],
+    [-89.36, -70.84, -129.36],
+    [-89.36, -70.84, -127.86],
+    [-87.86, -67.84, -126.36],
+    [-87.86, -67.84, -124.86],
+    [-87.86, -67.84, -122.61],
+    [-87.86, -67.84, -121.11],
+    [-89.36, -70.84, -119.61],
+    [-89.36, -70.84, -118.11],
+    [-89.36, -70.84, -116.61],
+    [-89.36, -70.84, -115.11],
+    [-89.36, -70.84, -113.61],
+    [-89.36, -70.84, -112.11],
+    [-89.36, -70.84, -110.61],
+    [97.39, -66.34, -135.36],
+    [97.39, -66.34, -133.86]
   ],
   "cleared": [
     {
@@ -118,7 +125,7 @@
     {
       "point": [-105.12, -19.92, -135.33],
       "owner": "compatible_fat",
-      "tissue": "PerirenalFat"
+      "tissue": "Fat"
     },
     {
       "point": [120.63, -14.67, -134.58],
@@ -163,7 +170,7 @@
     {
       "point": [122.88, -15.42, -115.83],
       "owner": "compatible_fat",
-      "tissue": "PerirenalFat"
+      "tissue": "Fat"
     },
     {
       "point": [119.13, -22.17, -113.58],
@@ -178,12 +185,12 @@
     {
       "point": [121.38, -22.17, -109.83],
       "owner": "compatible_fat",
-      "tissue": "PerirenalFat"
+      "tissue": "Fat"
     },
     {
       "point": [121.38, -22.17, -108.33],
       "owner": "compatible_fat",
-      "tissue": "PerirenalFat"
+      "tissue": "Fat"
     },
     {
       "point": [117.63, -24.42, -106.08],
@@ -193,7 +200,7 @@
     {
       "point": [121.38, -26.67, -101.58],
       "owner": "compatible_fat",
-      "tissue": "PerirenalFat"
+      "tissue": "Fat"
     },
     {
       "point": [-121.13, -22.71, 10.91],
@@ -241,11 +248,6 @@
       "tissue": "Lung"
     },
     {
-      "point": [-122.63, -18.96, 16.91],
-      "owner": "lung",
-      "tissue": "Lung"
-    },
-    {
       "point": [-122.63, -18.21, 17.66],
       "owner": "lung",
       "tissue": "Lung"
@@ -257,93 +259,93 @@
     },
     {
       "point": [127.38, -24.42, -115.08],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [126.63, -25.17, -114.33],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [126.63, -24.42, -114.33],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [127.38, -25.92, -113.58],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [126.63, -25.17, -113.58],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [126.63, -24.42, -113.58],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [127.38, -24.42, -113.58],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [126.63, -25.92, -112.83],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [126.63, -27.42, -110.58],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [127.38, -28.17, -109.83],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [127.38, -27.42, -109.83],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [127.38, -27.42, -109.08],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [127.38, -28.92, -108.33],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [125.88, -28.17, -105.33],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [125.13, -26.67, -105.33],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [125.88, -28.17, -104.58],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [125.13, -28.17, -103.83],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     },
     {
       "point": [125.88, -28.17, -103.83],
-      "owner": "compatible_fat",
-      "tissue": "Fat"
+      "owner": "wall",
+      "tissue": "Muscle"
     }
   ]
 }

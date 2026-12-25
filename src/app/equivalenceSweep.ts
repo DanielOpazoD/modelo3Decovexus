@@ -255,8 +255,8 @@ const around = (sim: Simulator, p: readonly [number, number, number]) =>
 
 /**
  * La misma cara a otra distancia porque el punto está en un salto del campo, no por un error: la CPU da la distancia de la GPU a
- * ±`FACE_STABLE_MM`. La línea del peritoneo pasa a la superficie hepática a menos de `S0028_LIVER_SEAM_MM`, y en ese umbral
- * exacto lo decide el redondeo (decisión 529). Solo para diferencias diez veces mayores que ese paso: un error pequeño no es un salto.
+ * ±`FACE_STABLE_MM`. La línea del peritoneo pasaba a la superficie hepática a menos de `S0028_LIVER_SEAM_MM`, y en ese umbral
+ * exacto lo decidía el redondeo (decisión 529); desde la 559 pasa poco a poco. Solo para diferencias diez veces mayores que ese paso: un error pequeño no es un salto.
  */
 const isJump = (sim: Simulator, p: readonly [number, number, number], cpu: number, gpu: number): boolean =>
   Math.abs(gpu - cpu) > 10 * FACE_STABLE_MM && around(sim, p).some((q) => Math.abs(q.interfaceDistance - gpu) < 2 * FACE_STABLE_MM);

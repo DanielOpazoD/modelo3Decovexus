@@ -39,8 +39,9 @@ describe('carga anterior a la escena de la única persona', () => {
       expect(fetched).toHaveLength(6);
       expect(fetched.filter((p) => p.endsWith('annotation-capacity.gzip.bin'))).toHaveLength(1);
       expect(person.assets.buffers.capacity?.byteLength).toBe(5_671_296);
-      // El mismo nodo (fila 80, columna 128) medía 34,0625 y 39,9375 mm antes del retiro cutáneo.
-      expect(s0028WallSurface(Math.PI / 2, -90)).toMatchObject({ kind: 'known', outerMm: 26.015625, innerMm: 32.09375 });
+      // El mismo nodo (fila 80, columna 128) medía 34,0625 y 39,9375 mm antes del retiro cutáneo, y 26,015625 y 32,09375 antes de la
+      // pared idealizada (559).
+      expect(s0028WallSurface(Math.PI / 2, -90)).toMatchObject({ kind: 'known', outerMm: 26.234375, innerMm: 32.75 });
       expect(Math.abs(s0028Depth(s0028SkinPoint(Math.PI / 2, -90)!)!)).toBeLessThan(0.00001);
     } finally {
       vi.unstubAllGlobals();

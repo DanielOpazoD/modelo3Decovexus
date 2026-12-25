@@ -6,7 +6,7 @@
  *   node --import tsx tools/anatomy/s0028-heart-smooth.ts original.gz [--write]
  *
  * `original.gz` es el atlas torácico de antes, fijado por su hash para no alisar dos veces: `git cat-file blob
- * bfa2951a:src/anatomy/s0028/thoracic-direct.gzip.bin`. Después se rellena el hígado (`s0028-liver-lobe.ts`) y se regeneran las mallas
+ * bfa2951a:src/anatomy/s0028/thoracic-direct.gzip.bin`. Después se rehace el hígado (`s0028-liver-ideal.ts`) y se regeneran las mallas
  * (`build-s0028-surfaces.ts`).
  */
 import { S0028_BUNDLE as B } from '../../src/anatomy/people/s0028/descriptor';

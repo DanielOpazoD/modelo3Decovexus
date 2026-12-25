@@ -2,13 +2,13 @@
 export const S0028_WALL_PACKAGE = {
   capacity: {
     rawBytes: 5671296,
-    gzipBytes: 329489,
-    sha256Gzip: '7aed8bb7035664d04d5ab851725ed4d370bbd5f39f436c009b42b7ed56e7513d',
-    sha256Raw: 'b3618f6d2215709307ee8868de802d8af049b6a405b7f679af7c2e4cd74c1045',
+    gzipBytes: 455912,
+    sha256Gzip: '8780725138f5a4fddb6b3e79293473c69ac7ab95fc5285897d3c8a652ba16e27',
+    sha256Raw: '9bf3e0395ef1c3cf5bb2211df3014be92800a8bd9012b0cda44b3e94502f0eb4',
   },
   manifest: {
     bytes: 38381,
-    sha256: '74814023672021f2fa7ea30e03f3bff916a3c394de1ac12cb27aefc525e79cf5',
+    sha256: '6f120d4891f116af4c1a5511cba565410905afafb4ef4176a0f227b86e4bc27d',
   },
   descriptor: {
     format: 's0028-wall-regional-v1',
@@ -37,7 +37,7 @@ export const S0028_WALL_PACKAGE = {
     ],
     centerOffset: [48, 0, 398],
     payloadBytes: 757844,
-    payloadSha256: '441166958f611fe545ac20098b660c3cb586a336f4c521b4bbafdedcc7c9536f',
+    payloadSha256: 'e635b02317870a410e83c6fc9241df26baabe9350e2f905a35dd395a30a61930',
     channels: ['grossBandOuter', 'grossBandInner', 'innerInterfaceE', 'regionProvenanceNearest'],
     code: 'region[0:2]; provenance outer[3:4],inner[5:6],interface[7:8],region[9:10]; U=0 O=1 D=2 E=3',
     skinMm: {
@@ -51,14 +51,14 @@ export const S0028_WALL_PACKAGE = {
   derived: {
     format: 's0028-wall-derived-v1',
     provenance: 'E',
-    payloadSha256: '441166958f611fe545ac20098b660c3cb586a336f4c521b4bbafdedcc7c9536f',
+    payloadSha256: 'e635b02317870a410e83c6fc9241df26baabe9350e2f905a35dd395a30a61930',
     offsetBytes: 757844,
     bytes: 371412,
-    sha256: '5c74cdb8d3567520ba65c979c20a5d29c13f04e355181ef460d82dc3e366ccbf',
+    sha256: 'ad8d71fdd114dc1fb0239ae37fb908aca532ca7aad95d4b8c69a6b6ab899ffb6',
     eMap: {
       bytes: 370688,
       radiusMm: 12,
-      nodesWithE: 7165,
+      nodesWithE: 2272,
     },
     ramps: {
       offsetBytes: 1128532,
