@@ -2032,20 +2032,19 @@ export class UltrasoundRenderer {
     p.tex('uEnv', 0, this.tEnv.textures[0]);
     p.tex('uColor', 1, this.tColor.textures[0]);
     p.tex('uBLog', 2, this.tBLog.textures[0]);
-    p.i('uSpeckleOn', b.speckleReduction && !c.enabled ? 1 : 0);
+    p.i('uSpeckleOn', b.speckleReduction && !c.enabled);
     p.v2('uCanvas', W, H);
     p.v2('uApex', apexX, apexY);
     p.f('uScale', scale);
     p.f('uCurvR', tr.curvatureRadius);
     p.f('uHalfSector', tr.halfSector);
     this.setGreyUniforms(p, b);
-    p.i('uColorOn', c.enabled && cf ? 1 : 0);
-    const lb = cf?.box ?? [0, 0, 0, 0];
-    p.v4('uBox', lb[0], lb[1], lb[2], lb[3]);
+    p.i('uColorOn', c.enabled && !!cf);
+    if (cf) p.v4('uBox', ...cf.box);
     p.f('uPrf', cf?.prf ?? c.prfHz);
     p.f('uColorThreshold', COLOR_DISPLAY_THRESHOLD);
     p.f('uColorPriority', COLOR_PRIORITY_GREY);
-    p.i('uColorInvert', c.invert ? 1 : 0);
+    p.i('uColorInvert', c.invert);
     drawFullscreen(gl);
   }
 

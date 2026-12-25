@@ -55,9 +55,11 @@ for (let k = 0; k < lung.dimensions[2]; k++)
       const at = 2 * ((k + lung.offset[2]) * W * H + (j + lung.offset[1]) * W + i + lung.offset[0]);
       const d = HALF[words[at]];
       const c = Math.min(...full.map((v) => tubeQuery(p, v.tube, v.scale).d));
-      // Cuantizado a 1/16 mm, como el resto del campo: el recurso comprimido apenas crece.
-      const next = Math.round(16 * Math.min(16, roundedMax(d, GAP_MM - c))) / 16;
-      if (!(next > d)) continue;
+      // 1/8 mm junto a la pleura, que es lo único que se dibuja, y 2 mm lejos de ella: así el recurso no pasa de su presupuesto.
+      const target = Math.min(16, roundedMax(d, GAP_MM - c));
+      const step = Math.abs(target) < 3 ? 1 / 8 : 2;
+      const next = step * Math.round(target / step);
+      if (!(target > d + 1 / 32) || !(next > d)) continue;
       words[at] = next === 0 ? 0 : toHalf(next);
       changed++;
       if (d < 0 && next >= 0) removed++;

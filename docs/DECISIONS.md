@@ -13744,11 +13744,13 @@ pegada al borde inferior, y la página baja hasta lo que abren «Medir» y «Aju
 ## 557. Con el PW abierto, el Color toma la escala más cercana, y el espectro se promedia al pintarlo
 
 **Contexto.** En tríplex el divisor del Color se redondeaba siempre hacia abajo: pedir ±35 cm/s con el PW a ±40 daba ±20, y la porta de la congestión grave se
-pintaba de azul por dentro, como un flujo invertido. El espectro salía salpicado de puntos negros, y S, D y Vmáx se escribían sobre la propia onda.
-**Decisión.** El Color toma el múltiplo del PW más cercano a lo pedido, hasta 1,5 veces más (matiza la 269; el riñón sigue a ±20, 527). La consola pinta la
-potencia media con la columna anterior y los dos bins vecinos. Cada rótulo va por fuera de la onda, y dos iguales que se pisarían llevan uno.
+pintaba de azul por dentro, como un flujo invertido. El borde del Color salía en dientes de sierra: la prioridad (53) miraba el gris de un solo píxel, moteado
+incluido. El espectro salía salpicado de puntos negros, y S, D y Vmáx se escribían sobre la propia onda.
+**Decisión.** El Color toma el múltiplo del PW más cercano a lo pedido, hasta 1,5 veces más (matiza la 269; el riñón sigue a ±20, 527), y su prioridad mira el
+gris medio de nueve puntos. La consola pinta la potencia media con la columna anterior y los dos bins vecinos. Cada rótulo va por fuera de la onda, y dos
+iguales que se pisarían llevan uno.
 **Consecuencias.** La medida, el audio y la IQ no cambian, y la cadencia del Color no baja. A ±40 el Color se ve algo más oscuro que a ±20.
-**Verificación.** `colorTiming.test`, `spectralPresentation.test`, `canvasTextScale.test`, `spectralConsole.spec` y capturas en ocho ventanas.
+**Verificación.** `colorTiming.test`, `spectralPresentation.test`, `canvasTextScale.test`, `colorPriority.spec`, `spectralConsole.spec` y ocho ventanas.
 
 ## 558. El pulmón de s0028 deja sitio a la cava más llena, y la trampa de ventilación vuelve a verse
 
@@ -13757,5 +13759,5 @@ la fisiología. «VCI dilatada con ventilación mecánica» medía 19–20 mm y 
 **Decisión.** El pulmón se retira de la cava más llena de los ocho casos (32 mm), con el canto redondeado. El caso de ventilación pasa a PAD 8 y PEEP 12: sigue
 menos lleno que el sano (transmural 8,2 frente a 8,7 mmHg).
 **Consecuencias.** La congestión grave mide 26–27 mm en los cuatro sitios; lo que falta es la presión de la sonda. Ventilando, porta y riñón quedan en leve.
-En el sano quedan unos 7 mm de tejido entre la cava y la pleura. El recurso torácico crece 111 KB. Desaparece la franja clara junto a la cava girada (554).
+En el sano quedan unos 7 mm de tejido entre la cava y la pleura. El recurso torácico no crece. Desaparece la franja clara junto a la cava girada (554).
 **Verificación.** `s0028IvcSite.test`, `s0028WallRuntime.test`, `traps.test`, y la cava medida con clics en la app en cinco casos.

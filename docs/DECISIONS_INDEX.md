@@ -561,4 +561,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [555](DECISIONS.md#L13725) | La puerta de partida no elige vena, y la cava no se marca como aorta | vigente |
 | [556](DECISIONS.md#L13735) | El resultado dice cada cifra una vez, y en el móvil «Medir» no se va de la pantalla | vigente |
 | [557](DECISIONS.md#L13744) | Con el PW abierto, el Color toma la escala más cercana, y el espectro se promedia al pintarlo | vigente |
-| [558](DECISIONS.md#L13753) | El pulmón de s0028 deja sitio a la cava más llena, y la trampa de ventilación vuelve a verse | vigente |
+| [558](DECISIONS.md#L13755) | El pulmón de s0028 deja sitio a la cava más llena, y la trampa de ventilación vuelve a verse | vigente |
