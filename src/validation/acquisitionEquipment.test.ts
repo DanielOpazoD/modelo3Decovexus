@@ -54,7 +54,8 @@ describe('estado solicitado y relojes efectivos', () => {
       cache = new AcquisitionEquipment();
     const first = read(cache, e);
     expect(first.pw.prfHz).toBeLessThan(e.pw.prfHz);
-    expect(first.color.prfHz).toBeLessThan(e.color.prfHz);
+    // Pedidos 2000 Hz con el reloj PW a 2831: lo más cercano es un pulso de Color por periodo, no la mitad (decisión 557).
+    expect(first.color.prfHz).toBe(first.pw.prfHz);
     for (let i = 0; i < 1000; i++) expect(read(cache, e)).toBe(first);
     const gained = read(cache, reduceEquipment(e, { type: 'pw', patch: { gainDb: 3 } }, ctx));
     expect(gained.schedule).toBe(first.schedule);
@@ -65,7 +66,7 @@ describe('estado solicitado y relojes efectivos', () => {
 
   it('el control avanza en ambos sentidos por escalas alcanzables sin reutilizar una petición oculta', () => {
     const cache = new AcquisitionEquipment();
-    let e = triplex();
+    let e = reduceEquipment(triplex(), { type: 'color', patch: { prfHz: 1500 } }, ctx);
     const scale = (state: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, state).color.prfHz, profile.geometry.f0Doppler));
     const before = scale(e),
       pw = e.pw.prfHz;
@@ -74,10 +75,10 @@ describe('estado solicitado y relojes efectivos', () => {
     expect(up.pw.prfHz).toBe(pw);
     const down = reduceEquipment(up, dopplerScaleCommand(up, profile, 'color', scale(up) - 1), ctx);
     expect(scale(down)).toBeLessThan(scale(up));
-    expect(e.color.prfHz).toBe(2000);
+    expect(e.color.prfHz).toBe(1500);
     for (let i = 0; i < 30; i++) e = reduceEquipment(e, dopplerScaleCommand(e, profile, 'color', scale(e) + 1), ctx);
-    expect(read(cache, e).color.prfHz).toBeLessThanOrEqual(e.color.prfHz);
     const atCeiling = read(cache, e).color.prfHz;
+    expect(atCeiling).toBe(read(cache, e).pw.prfHz);
     e = reduceEquipment(e, dopplerScaleCommand(e, profile, 'color', scale(e) + 1), ctx);
     expect(read(cache, e).color.prfHz).toBe(atCeiling);
   });

@@ -60,8 +60,8 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   const colorHeight = (await sector.boundingBox())!.height;
   // «Medir» abre el PW del paso; con él abierto, congela y mide.
   await page.locator('#measure').click();
-  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±20 cm/s');
-  await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
+  await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±40 cm/s');
+  await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
   // Con el Color abierto, la puerta nace en el centro de su caja (decisión 66), no a los 4 cm de partida.
   await expect(page.locator('#hud-br')).toContainText('Puerta PW 9.5 cm · 4.0 mm');
   await expect(page.locator('#pw-scale')).toHaveAccessibleName(/^Escala PW en cm\/s: -\d+\.\d a \d+\.\d, cero en la línea de base$/);
@@ -238,7 +238,7 @@ test.describe('PW en pantalla táctil', () => {
     await windowAcquired(page, 'portalSubcostal');
     await page.locator('#mode-color').tap();
     await page.locator('#mode-pw').tap();
-    await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
+    await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
     // El aviso del ajuste automático no tapa la lectura de la puerta.
     await expect(page.locator('#doppler-change')).not.toHaveText('');
     await expect(page.locator('#hud-br')).toContainText('Puerta PW');

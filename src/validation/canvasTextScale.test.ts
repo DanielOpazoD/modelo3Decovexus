@@ -164,6 +164,26 @@ describe('texto de los lienzos en píxeles CSS (misión, objetivo 6)', () => {
     }
   });
 
+  it('cada pico se rotula por fuera de la onda, y dos iguales que se pisarían llevan un solo rótulo (decisión 557)', () => {
+    for (const invert of [false, true]) {
+      const s = scene(1);
+      s.pw.invert = invert;
+      s.capture.marks = [
+        { t: 0.3, fHz: 300, label: 'Vmáx' },
+        { t: 0.302, fHz: 300, label: 'Vmáx' },
+        { t: 0.6, fHz: -300, label: 'D' },
+      ];
+      const c = canvas(900, 160, 1);
+      new SpectrogramView(c.element).draw(s.sim, s.columns, 1, 3, null, s.capture);
+      const y = (label: string) => c.texts.filter((t) => t.text === label).map((t) => t.y);
+      expect(y('Vmáx')).toHaveLength(1);
+      const [up, down] = invert ? [y('D')[0], y('Vmáx')[0]] : [y('Vmáx')[0], y('D')[0]];
+      // a 300 Hz de 1000 el punto queda a 24 px de la línea de base (80): arriba el rótulo va encima del punto y abajo, debajo
+      expect(up, `invertido ${invert}`).toBeLessThan(80 - 24);
+      expect(down, `invertido ${invert}`).toBeGreaterThan(80 + 24);
+    }
+  });
+
   it('el aviso de PW apagado se parte por palabras sin dejar «—» al principio de una línea', () => {
     const text = 'Doppler pulsado desactivado — pulse PW y coloque la puerta en un vaso';
     for (let width = 200; width <= 440; width += 4) {

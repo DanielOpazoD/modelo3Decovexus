@@ -2,6 +2,7 @@ import { ecgX, SweepTimeline } from './sweep';
 import { drawCursor } from './mModeView';
 import { nyquistVelocityCms } from '../core/units';
 import { spectralBinAt } from './spectralAxis';
+import { consolePower } from './spectralPresentation';
 import { colorMapRgb } from '../ultrasound/colorMap';
 import type { Simulator } from '../app/simulator';
 import type { RenalStasisCycle } from '../doppler/renalStasis';
@@ -315,7 +316,7 @@ export class SpectrogramView {
     const fft = replay?.fftSize ?? sim.spectral.fftSize;
     const noiseCorrectionDb = spectralDisplayOffsetDb(fft);
     const dtCol = (replay?.hop ?? sim.spectral.hop) / pw.prfHz;
-    for (const col of columns) {
+    for (const [i, col] of columns.entries()) {
       // Old bins must never be relabelled with the current Nyquist scale.
       if (col.prfHz !== pw.prfHz) continue;
       if (col.t <= this.#lastDrawnT) continue;
@@ -324,12 +325,13 @@ export class SpectrogramView {
       this.#lastDrawnT = col.t;
       const colPx = x1 - x0;
       if (colPx <= 0) continue;
+      const power = consolePower(col, columns[i - 1], dtCol);
       const strip = this.#offCtx.createImageData(colPx, H);
       for (let y = 0; y < H; y++) {
         // Muestreo en el centro del píxel y vecindad circular de la FFT.
         // En esta consola invertir también refleja la posición de la base.
         const kk = spectralBinAt((y + 0.5) / H, fft, pw.invert ? -baselineShift : baselineShift, pw.invert);
-        const db = col.powerDb[kk];
+        const db = power[kk];
         // Mapeo de brillo: 45 dB de rango sobre el suelo de ruido a ganancia 0 (la
         // ganancia ya multiplica la IQ, así que el ruido sube con ella).
         let g = (db + noiseCorrectionDb + 52) / 45;
@@ -455,6 +457,8 @@ function drawCaptureOverlay(
   ctx.stroke();
   if (o.accepted) {
     ctx.font = labelFont(k);
+    const base = yOf(0);
+    const last = new Map<string, number>();
     for (const m of o.marks) {
       const x = xOf(m.t);
       const y = yOf(m.fHz);
@@ -462,10 +466,15 @@ function drawCaptureOverlay(
       ctx.beginPath();
       ctx.arc(x, y, 3 * k, 0, 2 * Math.PI);
       ctx.fill();
-      ctx.fillStyle = '#ffd166';
       // junto al borde derecho el rótulo pasa a la izquierda del punto, entero
       const w = ctx.measureText(m.label).width + 4 * k;
-      ctx.fillText(m.label, x + w > ctx.canvas.width ? x - w : x + 4 * k, y < 14 * k ? y + 13 * k : y - 4 * k);
+      // Dos latidos con el pico junto a su frontera: un solo rótulo para los dos puntos.
+      if (Math.abs(x - (last.get(m.label) ?? -Infinity)) < w) continue;
+      last.set(m.label, x);
+      ctx.fillStyle = '#ffd166';
+      // por fuera de la onda, que es del mismo color
+      const below = y < 14 * k || (y > base && y + 16 * k < H);
+      ctx.fillText(m.label, x + w > ctx.canvas.width ? x - w : x + 4 * k, below ? y + 13 * k : y - 4 * k);
     }
   }
   ctx.restore();

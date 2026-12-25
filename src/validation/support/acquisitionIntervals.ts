@@ -152,6 +152,7 @@ export function intervalIssues(p: AcquisitionRequest, x: Intervals): string[] {
   const pw = events.filter((e) => e.kind === 'PW');
   if (pw.some((e, i) => i > 0 && e.start.sub(pw[i - 1].start).cmp(x.T!) !== 0)) issues.add('uniform-pw');
   if (x.T && one.div(x.T).cmp(q(p.pwPrf)) > 0) issues.add('requested-pw');
-  if (x.delta && one.div(x.delta).cmp(q(p.colorPrf)) > 0) issues.add('requested-color');
+  // Con el PW abierto, Color toma la escala disponible más cercana (decisión 557): como mucho, medio periodo por encima de la pedida.
+  if (x.delta && one.div(x.delta).cmp(q(p.colorPrf).mul(q(x.T ? 1.5 : 1))) > 0) issues.add('requested-color');
   return [...issues];
 }

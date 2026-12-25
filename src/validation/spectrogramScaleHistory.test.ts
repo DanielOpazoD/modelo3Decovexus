@@ -113,7 +113,7 @@ describe('una escala PW solo rotula su propia adquisición', () => {
         s.visible.element.height = 512;
         Object.assign(s.pw, { invert, baselineShift });
         // Un único bin adquirido en -PRF/2: su vecindad circular debe
-        // continuar en +PRF/2, nunca convertirse en el bin N-1.
+        // continuar en +PRF/2. El promedio con los bins vecinos (decisión 557) enciende el 1 y, al otro lado del borde, el 127.
         for (const c of s.columns) {
           c.powerDb.fill(-200);
           c.powerDb[0] = 0;
@@ -126,7 +126,7 @@ describe('una escala PW solo rotula su propia adquisición', () => {
           const row = (y + 0.5) / 512;
           const frequency = ((invert ? row : 1 - row) - 0.5 + baselineShift) * s.pw.prfHz;
           const bin = ((Math.round((frequency * 128) / s.pw.prfHz + 64) % 128) + 128) % 128;
-          expect(strip.data[y * width * 4], `fila ${y}, base ${baselineShift}, invert ${invert}`).toBe(bin === 0 ? 255 : 0);
+          expect(strip.data[y * width * 4], `fila ${y}, base ${baselineShift}, invert ${invert}`).toBe([127, 0, 1].includes(bin) ? 255 : 0);
         }
         expect(s.columns).toEqual(original);
       }
