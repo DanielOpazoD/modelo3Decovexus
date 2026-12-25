@@ -32,6 +32,8 @@ test('epigastric stomach: folded wall and contents agree on CPU/GPU, without flo
         lumen: number[] = [],
         folds: number[] = [];
       let flow = 0;
+      // En el umbral en que una capa se funde con la pared (564), la normal difiere hasta 0,003 entre CPU y GPU: esos puntos no se comparan.
+      const onFade = (n: readonly number[]) => fades.some((v) => Math.abs(Math.abs(n[1]) - v) < 0.005);
       for (let y = 0; y < img.height; y += 3)
         for (let x = 0; x < img.width; x += 3) {
           const b = r.pixelToBeam(x, y, s.transducer, s.bmode.depthMm);
@@ -45,7 +47,7 @@ test('epigastric stomach: folded wall and contents agree on CPU/GPU, without flo
           if ((!isLumen && !wall.includes(Number(q.tissue))) || source(q.material, 'digestiveTract').label % 128 !== label) continue;
           if (q.vessel || q.bloodVelocity || q.flowBasis) flow++;
           // La parte mostrada del estómago, lejos de las fronteras: con los pliegues incluidos
-          if (q.boundaryDistance < 0.2) continue;
+          if (q.boundaryDistance < 0.2 || onFade(q.boundaryNormal)) continue;
           points.push(...p);
           tissues.push(Number(q.tissue));
           (isLumen ? lumen : folds).push(img.gray[y * img.width + x]);
@@ -68,8 +70,7 @@ test('epigastric stomach: folded wall and contents agree on CPU/GPU, without flo
       for (let i = 0; i < world.length / 3; i++) {
         const p = [world[3 * i], world[3 * i + 1], world[3 * i + 2]] as [number, number, number];
         const q = s.anatomy.classifyWorld(p, a.sample);
-        // Ni en el umbral en que una capa se funde con la pared (564): la normal difiere hasta 0,003 entre CPU y GPU.
-        if (q.boundaryDistance < margin || fades.some((v) => Math.abs(Math.abs(q.boundaryNormal[1]) - v) < 0.005)) continue;
+        if (q.boundaryDistance < margin || onFade(q.boundaryNormal)) continue;
         wallCounts[Number(q.tissue)] = (wallCounts[Number(q.tissue)] ?? 0) + 1;
         if (Number(q.tissue) !== gpuWall.tissue[i])
           wallMismatches.push({ p, cpu: q.tissue, gpu: gpuWall.tissue[i], bd: q.boundaryDistance });

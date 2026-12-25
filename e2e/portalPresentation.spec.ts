@@ -101,7 +101,7 @@ for (const severe of [false, true]) {
       let inversionError = 0;
       for (let k = 0; k < field.length; k++) inversionError = Math.max(inversionError, Math.abs(field[k] - field2[k]));
       // Pared superficial: abajo se comprueba que el control es avascular.
-      const emptyRoi = { theta0: -0.25, theta1: -0.12, r0: 10, r1: 20 };
+      const emptyRoi = { theta0: -0.25, theta1: -0.12, r0: 6, r1: 16 };
       let controlVesselSamples = 0,
         controlWallSamples = 0;
       for (let y = 0; y < 160; y++)
