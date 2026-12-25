@@ -176,7 +176,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).toContain('VCI: —');
     expect(m.history().children).toHaveLength(1);
     const saved = m.history().children[0].children[2].innerHTML;
-    expect(saved).toContain('25.0 mm');
+    expect(saved).toContain('25,0 mm');
     expect(m.history().textContent).toContain('excluida del resultado actual');
     m.sim.acquisitionFrameAfter = 42;
     m.sim.renderer.displayedFrame = { n: 12 };
@@ -219,7 +219,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
       m.tab.setIvcCaliper(25);
       expect(m.result()).toContain(`PF <b>menos de ${threshold} %</b>`);
       expect(m.result()).toContain(`(${label}, próximo al umbral)`);
-      expect(m.result()).toContain(`PF menos de ${threshold} % · rango entre 4 latidos ${below}–${below} %`);
+      expect(m.result()).toContain(` · rango entre 4 latidos ${below}–${below} %`);
       expect(m.result()).not.toContain(`PF ${threshold} %`);
     }
   });
@@ -229,11 +229,11 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.measured({ hepatic: SEVERE_HV, portal: { ...NORMAL_PV, pulsatilityFraction: 60 }, renal: MONOPHASIC_RV });
     m.tab.setIvcCaliper(19.97);
     expect(m.result()).toContain('VExUS 0');
-    expect(m.result()).toContain('VCI: 19.9 mm <span class="small">(< 20 mm)</span>');
-    expect(m.result()).not.toContain('20.0 mm');
+    expect(m.result()).toContain('VCI: 19,9 mm <span class="small">(< 20 mm)</span>');
+    expect(m.result()).not.toContain('20,0 mm');
     expect(m.tab.examResult('ivc')).toBe('19,9 mm');
     m.tab.setIvcCaliper(20);
-    expect(m.result()).toContain('VCI: 20.0 mm <span class="small">(≥ 20 mm: dilatada)</span>');
+    expect(m.result()).toContain('VCI: 20,0 mm <span class="small">(≥ 20 mm: dilatada)</span>');
     expect(m.tab.examResult('ivc')).toBe('20,0 mm');
   });
 
@@ -478,7 +478,7 @@ describe('Pestaña Medir sobre la sesión: serie de adquisición al cambiar de c
     session.sim.frozen = false;
     session.sim.render();
     tab.setIvcCaliper(15);
-    expect(result()).toContain('15.0 mm');
+    expect(result()).toContain('15,0 mm');
     expect(result()).not.toContain('Imagen de la serie anterior');
   });
 
@@ -628,7 +628,7 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
     m.store.set({ tool: 'none' });
     m.tab.applyStore(m.store.get());
     expect(m.tab.examResult('ivc')).toBe('22,4 mm');
-    expect(m.result()).toContain('VCI: 22.4 mm <span class="small">(≥ 20 mm: dilatada)</span>');
+    expect(m.result()).toContain('VCI: 22,4 mm <span class="small">(≥ 20 mm: dilatada)</span>');
   });
 });
 

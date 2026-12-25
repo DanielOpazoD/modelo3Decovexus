@@ -1354,6 +1354,7 @@ button.mode.active {
     padding: 8px;
   }
   .img-hud > div,
+  .frozen .hud-br,
   .img-hud,
   .cine-bar,
   #doppler-change {
@@ -1581,13 +1582,16 @@ button.mode.active {
     max-width: calc(100% - 24px);
     overflow-wrap: anywhere;
   }
+  /* Al medir, el espectro empuja la barra: la fila de «Medir», la primera, se queda a la vista; modos y mandos, al deslizar. */
   .modebar {
-    gap: 8px;
+    position: sticky;
+    bottom: -98px;
+    z-index: 2;
     padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
   }
   .modes,
   .knobs {
+    order: 1;
     margin: 0;
   }
   .knobs .control {

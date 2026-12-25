@@ -62,7 +62,8 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await page.locator('#measure').click();
   await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±20 cm/s');
   await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −20 a +20 cm/s');
-  await expect(page.locator('#hud-br')).toContainText('Puerta PW 9.0 cm · 4.0 mm');
+  // Con el Color abierto, la puerta nace en el centro de su caja (decisión 66), no a los 4 cm de partida.
+  await expect(page.locator('#hud-br')).toContainText('Puerta PW 9.5 cm · 4.0 mm');
   await expect(page.locator('#pw-scale')).toHaveAccessibleName(/^Escala PW en cm\/s: -\d+\.\d a \d+\.\d, cero en la línea de base$/);
   await expect(modebar).not.toContainText(/cm\/s|mm\/s|Puerta/);
   await expect(page.locator('#pw-placement')).toBeVisible();
@@ -77,6 +78,9 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
       const { theta, depthMm, gateMm } = window.__vexusTest!.sim().pw;
       return { theta, depthMm, gateMm };
     });
+  // La puerta de partida no elige la vena (decisión 555): la pone el alumno.
+  await expect(page.locator('#pw-placement')).toHaveText('Pulsa sobre la vena');
+  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['pvTrunk']))).toBe(true);
   const placed = await gate();
   const expand = page.getByRole('button', { name: 'Ampliar espectro', exact: true });
   await expand.press('Enter');

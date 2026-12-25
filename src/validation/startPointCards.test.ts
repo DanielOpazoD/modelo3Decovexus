@@ -52,10 +52,26 @@ describe('Tarjetas de ventanas: la ventana actual', () => {
     expect(at(heart.tilt!)).toBe('heart4c');
     expect(at(HEART_WINDOW_TILT - 0.01)).toBe('epigastric');
     expect(at(HEART_WINDOW_TILT + 0.01)).toBe('heart4c');
-    // abanicar 30° a cada lado, la maniobra que piden sus indicaciones, no apaga la tarjeta de ninguna otra ventana
+    // abanicar 30° a cada lado, la maniobra que piden sus indicaciones, no apaga la tarjeta de ninguna otra ventana. La aorta sí la
+    // pierde hacia la cava, que corre a su lado (decisión 555)
     for (const sp of points)
-      for (const fan of sp.id === 'heart4c' ? [] : [-0.52, 0.52])
+      for (const fan of sp.id === 'heart4c' ? [] : sp.id === 'aortaSagittal' ? [0.52] : [-0.52, 0.52])
         expect(currentStartPoint({ phi: sp.phi, z: sp.z, yaw: sp.yaw, tilt: (sp.tilt ?? 0) + fan }, body), `${sp.id} ${fan}`).toBe(sp.id);
+  });
+
+  it('bajar la sonda siguiendo la cava no la lleva a la ventana de la aorta, y bajar por la aorta no saca de ella (decisión 555)', () => {
+    const { torso: body } = loadS0028().scene;
+    const points = startPointsFor(body, { person: 's0028' });
+    const cava = points.find((s) => s.id === 'subxiphoid')!,
+      aorta = points.find((s) => s.id === 'aortaSagittal')!;
+    // Medido con el clasificador en 94 planos: con la inclinación de la cava el plano solo corta la cava, y con la de la aorta, la
+    // aorta, aunque la sonda se corra 8 mm por la piel a un lado o a otro.
+    for (const dz of [-15, 0, 15])
+      for (const phi of [aorta.phi - 0.05, aorta.phi, aorta.phi + 0.05]) {
+        const at = (tilt: number) => currentStartPoint({ phi, z: aorta.z + dz, yaw: cava.yaw, tilt }, body);
+        expect(at(cava.tilt!), `cava ${dz} ${phi}`).not.toBe('aortaSagittal');
+        expect(at(aorta.tilt!), `aorta ${dz} ${phi}`).toBe('aortaSagittal');
+      }
   });
 
   it('la ventana actual es la del giro de la sonda: la subxifoidea (sagital) y la epigástrica (transversa) a 32 mm (decisión 83)', () => {

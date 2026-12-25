@@ -1,4 +1,4 @@
-import type { Vec3 } from '../core/vec3';
+import { mix, smoothstep, type Vec3 } from '../core/vec3';
 
 /**
  * Tríadas portales finas (decisión 78): el parénquima hepático de un equipo real no es un moteado uniforme. Las ramas
@@ -103,12 +103,6 @@ export function cellRandoms(c: Vec3): number[] {
   return out;
 }
 
-const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
-const smooth = (a: number, b: number, x: number): number => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
 export interface Triad {
   center: Vec3;
   dir: Vec3;
@@ -180,8 +174,8 @@ export function portalTriadGain(m: Vec3, b: Vec3 = TRIAD_QUERY_BEAM, cells: 1 | 
         const s = Math.min(t.halfLength, Math.max(-t.halfLength, v[0] * t.dir[0] + v[1] * t.dir[1] + v[2] * t.dir[2]));
         const dist = Math.hypot(v[0] - t.dir[0] * s, v[1] - t.dir[1] * s, v[2] - t.dir[2] * s);
         if (dist > t.radius + P.edgeMm) continue;
-        sheath = Math.max(sheath, 1 + (sheathGainAt(t, b) - 1) * (1 - smooth(t.radius - P.edgeMm, t.radius + P.edgeMm, dist)));
-        if (t.lumen > 0) lumen = Math.max(lumen, 1 - smooth(t.lumen - P.edgeMm, t.lumen + P.edgeMm, dist));
+        sheath = Math.max(sheath, 1 + (sheathGainAt(t, b) - 1) * (1 - smoothstep(t.radius - P.edgeMm, t.radius + P.edgeMm, dist)));
+        if (t.lumen > 0) lumen = Math.max(lumen, 1 - smoothstep(t.lumen - P.edgeMm, t.lumen + P.edgeMm, dist));
       }
   return sheath + (P.lumenGain - sheath) * lumen;
 }

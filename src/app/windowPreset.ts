@@ -26,7 +26,7 @@ const S0028_FRAMING: Record<StartPoint['id'], Framing> = {
 
 /** Explicit starting equipment per window, independent of case/diagnosis and prior window.
  * Applied at startup and on card selection. Mode switches and free probe motion preserve manual settings.
- * Cursor starts at a neutral point; no vessel is selected. Harmonic preference is retained.
+ * Cursor starts at a neutral point, shallower than the veins (at 90 mm it grazed the portal wall: decision 555); no vessel is selected. Harmonic preference is retained.
  * Requested scales remain subject to the physical B/Color/PW acquisition schedule.
  */
 export function windowPreset(
@@ -68,7 +68,7 @@ export function windowPreset(
       type: 'pw',
       patch: {
         theta: 0,
-        depthMm: 90,
+        depthMm: 40,
         gateMm: 4,
         scaleAuto: true,
         prfHz: windowPwPrfHz(f0Hz),

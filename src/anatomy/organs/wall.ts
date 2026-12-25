@@ -1,4 +1,4 @@
-import type { Vec3 } from '../../core/vec3';
+import { smoothstep, type Vec3 } from '../../core/vec3';
 import { Interface } from '../interfaces';
 import { ribShape, sdRib, torsoDepth, torsoDepthGradient, type Rib, type Spine, type Torso } from '../primitives';
 import { referenceCartilage } from '../referenceCartilage';
@@ -233,11 +233,6 @@ export function wallSwell(u: number, z: number, k: number, t: Pick<Torso, 'a' | 
   return relief(WALL_SWELL_TERMS[k], u, z, t);
 }
 
-const smooth = (e0: number, e1: number, x: number): number => {
-  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
-  return t * t * (3 - 2 * t);
-};
-
 /**
  * Reparto de la pared en u (decisión 326): [grasa subcutánea, músculo (mm, sin relieve), peso de la línea alba]. Suave y
  * anclado al cuerpo: no depende de la ventana ni de la sonda. Gemelo de la GLSL.
@@ -245,7 +240,7 @@ const smooth = (e0: number, e1: number, x: number): number => {
  */
 export function wallRegion(t: Pick<Torso, 'fatMm' | 'muscleMm' | 'preperitonealMm'>, u: number): [number, number, number] {
   const R = WALL.region;
-  const mid = 1 - smooth(R.lineaMm[0], R.lineaMm[1], Math.abs(u));
+  const mid = 1 - smoothstep(R.lineaMm[0], R.lineaMm[1], Math.abs(u));
   const muscle = t.muscleMm - t.preperitonealMm;
   return [t.fatMm * (1 - R.fatMidline * mid), muscle + (R.lineaAlbaMm - muscle) * mid, mid];
 }
@@ -305,8 +300,8 @@ export function wallArc(m: Vec3, t: Pick<Torso, 'a' | 'b' | 'y0' | 'profile'>): 
 export function wallPlaneDepth(u: number, z: number, i: number, t: Torso, w: WallDepths = wallDepths(t, u, z)): number {
   const M = w.transversalis - w.fascia;
   const L =
-    smooth(WALL.rectusMm[0], WALL.rectusMm[1], Math.abs(u)) *
-    (1 - smooth(WALL.posteriorFusion[0], WALL.posteriorFusion[1], (2 * Math.abs(u)) / wallPerimeter(t)));
+    smoothstep(WALL.rectusMm[0], WALL.rectusMm[1], Math.abs(u)) *
+    (1 - smoothstep(WALL.posteriorFusion[0], WALL.posteriorFusion[1], (2 * Math.abs(u)) / wallPerimeter(t)));
   const f = WALL.planeFractions[i] + WALL.planeSwell * wallSwell(u, z, i, t);
   const wave = WALL.planeWaveMm * wallWave(u, z, i, t);
   return i === 0 ? w.fascia + f * L * M + wave : w.transversalis - f * L * M + wave;

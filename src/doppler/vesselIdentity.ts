@@ -44,6 +44,8 @@ export interface GateVesselSample extends Pick<GateComposition, 'vessels' | 'ren
  * juzga la calidad («no hay flujo»), no la identidad.
  */
 const MIN_MEAN_BLOOD = 0.01;
+/** Parte de la puerta que debe ocupar la sangre portal para medir su PF. [EXTRAPOLACIÓN PROPIA] (decisión 553) */
+const PORTAL_MIN_GATE_FILL = 0.25;
 
 /** Peso de sangre de un sistema vascular en una muestra de la puerta. */
 function systemBlood(s: GateVesselSample, system: VesselSystem): number {
@@ -110,12 +112,13 @@ export function hepaticGateDropout(track: readonly GateVesselSample[], t0: numbe
 /**
  * La puerta pierde más de la mitad de la sangre portal que llegó a tener en la captura (decisión 294): con la respiración, el
  * vaso se le va de la puerta. La PF de esos latidos no compara el mismo flujo; como supervisor, el simulador pide apnea. Las
- * capturas se separan solas: o no bajan de 0,5 de su máximo o caen por debajo de 0,25.
+ * capturas se separan solas: o no bajan de 0,5 de su máximo o caen por debajo de 0,25. Tampoco vale la puerta que solo roza el
+ * vaso (PORTAL_MIN_GATE_FILL): su envolvente la mueve la pared, no el flujo (decisión 553).
  */
 export function portalGateDropout(track: readonly GateVesselSample[], t0: number, t1: number, windowSeconds: number): boolean {
   let peak = 0;
   for (const s of track) if (s.t >= t0 && s.t <= t1) peak = Math.max(peak, systemBlood(s, 'portal'));
-  return gateDropout(track, 'portal', t0, t1, windowSeconds, 0.5 * peak);
+  return gateDropout(track, 'portal', t0, t1, windowSeconds, Math.max(peak && PORTAL_MIN_GATE_FILL, 0.5 * peak));
 }
 
 /** Pérdida de una vena previamente observada sin huecos en el registro de la puerta. */

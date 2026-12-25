@@ -533,7 +533,7 @@ describe('Columnas de la captura (decisión 94)', () => {
         const wrong = old ? !wrongNow : wrongNow;
         const correct = kind === 'portal' ? 'pvTrunk' : kind === 'hepatic' ? 'hvRight' : 'interlobarVein2';
         const other = kind === 'portal' ? 'hvRight' : 'pvTrunk';
-        return { t, vessels: { [wrong ? other : correct]: old ? 1 : 0.02 } };
+        return { t, vessels: { [wrong ? other : correct]: old ? 1 : 0.26 } };
       });
       const m = captureProtocolVessel(kind, source(cols), rhythm, tNow, opts, track)!;
       expect(m.measuredBeats).toHaveLength(3);

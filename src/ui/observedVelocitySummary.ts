@@ -1,6 +1,6 @@
 import type { ObservedHepatic, ObservedPortal, ObservedRenal } from '../doppler/spectralMeasure';
 import type { MeasurementQuality } from '../doppler/measureQuality';
-import { velocityText } from './panel/vexusText';
+import { portalPulsatilityText, velocityText } from './panel/vexusText';
 import { portalBeatSummary } from './portalBeatSummary';
 
 type SummaryObservation = {
@@ -25,6 +25,8 @@ export function observedVelocitySummary(m: SummaryObservation | null, invert = f
       : m.kind === 'portal'
         ? `Vmáx ${value(m.vMax)} · Vmín ${value(m.vMin)}`
         : `máx. sist. ${value(m.sPeak)} · diást. ${value(m.dPeak)} · mín ${value(m.vMin)}`;
-  const variability = m.kind === 'portal' ? portalBeatSummary(m) : '';
-  return `${waves} cm/s · mediana ${m.beats} lat.${variability ? ` · ${variability}` : ''}`;
+  const range = m.kind === 'portal' ? portalBeatSummary(m) : '';
+  const variability =
+    m.kind === 'portal' && range ? ` · PF ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)} · ${range}` : '';
+  return `${waves} cm/s · mediana ${m.beats} lat.${variability}`;
 }

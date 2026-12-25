@@ -696,7 +696,7 @@ export class MeasureTab {
       const link = saved
         ? ` <button type="button" class="secondary" data-review-pw="${t}" data-native-space>${PW_LINKS[t as ProtocolVessel]}</button>`
         : '';
-      return `<div>${inner}${link}${excluded.has(t) ? ' <span class="small unreliable">· no fiable</span>' : ''}${previous ? ' <span class="small">· captura previa</span>' : ''}</div>`;
+      return `<div>${inner}${link}${excluded.has(t) ? ' <span class="small unreliable">· no fiable</span>' : ''}${previous && !link ? ' <span class="small">· captura previa</span>' : ''}</div>`;
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
       m && m.quality.issue ? `${name}: <b>${this.pwQuality(m.quality)}</b>` : null;
@@ -720,7 +720,7 @@ export class MeasureTab {
       // solo si el contexto marcado cambia el resultado (decisión 541)
       literalStatus === status ? '' : `<div class="small">Sin contar el contexto: ${literalStatus}</div>`,
       this.#seriesNote ? `<div class="small">${this.#seriesNote}</div>` : '',
-      `<div>VCI: ${ivcMax !== null ? ivcDiameterText(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
+      `<div>VCI: ${ivcMax !== null ? mm(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
       mM
         ? !mM.respiratoryCycle
           ? '<div>VCI modo M: sin ciclo respiratorio completo. Sin apnea, reanuda y espera un ciclo; si no cabe, reduce el barrido.</div>'

@@ -408,7 +408,7 @@ p50 8,3°/p90 25,5° en la fascia, mejor que la normal cutánea sola (21,4°/51,
 texelFetch e interpola como la CPU; sus normales coinciden (p05 = 1,0). Una celda U no tiene cara para la
 clasificación (tejido no segmentado, sin interfaces), pero sí, como estimación rotulada, para la sonda y la respiración
 (r2b-U): la sonda acopla donde toca piel; el nodo cuya entrada cae en U comprime contra la cara interna E del nodo
-conocido más cercano a ≤12 mm (bloque derivado offline) y, sin él, sólo por la piel, sin resistencia de pared. El peso
+conocido más cercano a ≤12 mm (bloque derivado offline) y, sin él, sólo por la piel, sin resistencia de pared pero con el mismo apretón (554). El peso
 respiratorio de una celda U es smoothstep(p10, p90, −τ) con la cara interna conocida de su fila, no la cara local: la
 pared U puede moverse algo al respirar y, en la frontera con una celda D/E, el peso salta (|Δw| ≥ 0,5 en 70–398 pares
 de píxeles por plano, sin costuras 0↔≥0,5 dentro de órganos). [ESTIMADO] La cúpula E/P7 se conserva
@@ -775,8 +775,8 @@ distancia fija, no una medida.
 ### s0028: músculo de la pared y fascia de Scarpa (390)
 
 El músculo de s0028 tiene un fondo de retrodispersión de 0,06 (la grasa de la pared, 0,16) y sus estrías conservan el brillo que
-tenían con 0,24: es un músculo hipoecoico con perimisio ecogénico, no una medida. El músculo posterior, que no lleva estrías, se
-oscurece igual. La cara de Scarpa sube con una ganancia de 0,35 (−9 dB) sobre su reflectividad común. Valores elegidos sobre
+tenían con 0,24: es un músculo hipoecoico con perimisio ecogénico, no una medida. El músculo posterior, que no lleva estrías de pared,
+usa el material del cuadrado lumbar (554): con el fondo del otro salía como una sombra. La cara de Scarpa sube con una ganancia de 0,35 (−9 dB) sobre su reflectividad común. Valores elegidos sobre
 capturas con el criterio del responsable, sin referencia cuantitativa.
 
 ### s0028: riñón derecho de 110 mm (387)

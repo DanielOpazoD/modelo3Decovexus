@@ -1,3 +1,4 @@
+import { smoothstep } from '../core/vec3';
 import type { AtrialLoad } from './circulation';
 import type { PatientState } from './patientState';
 import { gauss, type Beat, type RhythmGenerator } from './rhythm';
@@ -70,12 +71,6 @@ export function raWaveParams(p: PatientState, load: AtrialLoad = caseAtrialLoad(
   };
 }
 
-/** Rampa C1 de 0 (x ≤ 0) a 1 (x ≥ 1). */
-const smoothRamp = (x: number): number => {
-  const u = Math.max(0, Math.min(1, x));
-  return u * u * (3 - 2 * u);
-};
-
 /**
  * Contribución (sin centrar) de un latido a la presión de AD en t. La R siguiente (`cut`) cierra la tricúspide: el
  * descenso y de este latido se apaga en 30 ms tras ella y no sigue en la sístole siguiente; antes de ella no cambia nada.
@@ -87,7 +82,7 @@ function beatWave(t: number, b: Beat, w: RaWaveParams, cut = b.tR + b.rr): numbe
   v -= w.xAmp * gauss(t - b.tX, w.xSigma);
   v += w.vAmp * gauss(t - b.tV, w.vSigma);
   v += w.trAmp * gauss(t - (b.tX + 0.04), w.trSigma);
-  v -= w.yAmp * gauss(t - b.tY, w.ySigma) * (1 - smoothRamp((t - cut) / 0.03));
+  v -= w.yAmp * gauss(t - b.tY, w.ySigma) * (1 - smoothstep(0, 0.03, t - cut));
   return v;
 }
 
@@ -96,7 +91,7 @@ function beatWave(t: number, b: Beat, w: RaWaveParams, cut = b.tR + b.rr): numbe
  * siguiente. Conserva la partición de unidad entre latidos adyacentes; regularización numérica, no tiempo valvular.
  */
 export function atrialBaselineWeight(t: number, start: number, rr: number): number {
-  return smoothRamp((t - start) / 0.04) - smoothRamp((t - (start + rr)) / 0.04);
+  return smoothstep(0, 0.04, t - start) - smoothstep(0, 0.04, t - (start + rr));
 }
 
 export class RightAtriumModel {

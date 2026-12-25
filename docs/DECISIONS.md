@@ -13701,3 +13701,42 @@ casi nulas o de otro signo, y la calidad las toma por el filtro o por plegado.
 Quieto, los avisos de escala y filtro no cambian, y una toma rechazada da su motivo completo.
 **Consecuencias.** Completa la 544. La medida y su calidad son las mismas: solo cambia el aviso en vivo.
 **Verificación.** `spectralConsole.test` y los ocho casos por la cadena PW real, en las dos ventanas portales, las dos suprahepáticas y la renal.
+
+## 553. La puerta que solo roza la porta no mide su pulsatilidad
+
+**Contexto.** Con la puerta a 6–7 mm del centro de la porta subcostal, el sano daba 26–47 % (motor, 12,5 %) y la cirrosis hasta 82 % (35 %), aceptados: la
+pared late sobre el borde de la puerta y mueve la envolvente. La regla de la 294 solo miraba si la sangre caía a la mitad de su propio máximo.
+**Decisión.** La toma se rechaza si la sangre portal ocupa menos de un cuarto de la puerta durante una ventana espectral. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Con la puerta de 4 mm, el sano aceptado queda en 26 % o menos y la cirrosis en 39 % o menos. Centrada, ninguna toma se rechaza por esto
+con puertas de 2 a 20 mm. Una de 20 mm descentrada aún puede leer de más: coge otro vaso. Descartado promediar latidos: no corregía el borde y borraba la
+onda en FA.
+**Verificación.** `hepaticGateVisibility.test` y los ocho casos por la cadena PW real, en las dos ventanas portales.
+
+## 554. Al mover la sonda, la imagen no se apaga ni inventa sombras (s0028)
+
+**Contexto.** Al deslizar la intercostal hacia el costado, la imagen se apagaba de golpe: sin ningún nodo con pared medida, el operador dejaba de apretar y el
+apoyo caía de 1,00 a 0,41 en 0,5 mm. Al girar la cava 3–9°, el pulmón de detrás la copiaba en una caja negra. El músculo de la espalda salía como una sombra.
+**Decisión.** El operador aprieta igual con pared medida o sin ella (corrige la r2b-U). A menos de 20 mm de la línea media, el pulmón que el haz encuentra de
+frente (coseno mayor de 0,8) no hace espejo (completa la 362); en la cúpula sí, porque quitarlo cortaba el hígado reflejado en línea recta. El músculo de la
+espalda usa el material del cuadrado lumbar, estriado, como en la otra persona (328, 390).
+**Consecuencias.** Mayor salto de apoyo de la intercostal en 40 mm, de 0,59 a menos de 0,01 por paso. Queda una franja clara de borde recto junto a la cava girada.
+**Verificación.** `s0028UContact`, `s0028WallRuntime`, `s0028WallGpu`, `s0028Equivalence` en Metal (tejido y vaso, 100 %) y láminas de antes y después.
+
+## 555. La puerta de partida no elige vena, y la cava no se marca como aorta
+
+**Contexto.** La puerta PW aparecía a 9 cm: dentro del tronco portal o en el borde de su rama derecha. Sin tocar la imagen, la app decía «4 de 4 latidos
+utilizables» en 19 de 56 combinaciones de caso y ventana; el sano llegó a guardar una PF del 60 %. Al seguir la cava hacia los pies se encendía «Aorta».
+**Decisión.** La puerta de partida va a 4 cm, delante de las venas: hay que pulsar la vena, como pedía la 281. La sonda está en la ventana de la aorta solo si
+su inclinación se parece más a la de ella que a la de la cava. En 94 planos, la inclinación acierta el vaso en 87 y la posición en la piel, en 48.
+**Consecuencias.** A 4 cm, las 56 combinaciones piden pulsar la vena. Con el Color abierto la puerta sigue naciendo en el centro de su caja (66): en 12 de 56
+cae en la luz de la suprahepática que el Color señala, y en ninguna en la porta.
+**Verificación.** `s0028Windows.test`, `startPointCards.test` y `spectralConsole.spec`.
+
+## 556. El resultado dice cada cifra una vez, y en el móvil «Medir» no se va de la pantalla
+
+**Contexto.** La porta repetía su PF y el riñón daba dos recuentos de latidos; la cava usaba punto aquí y coma en los pasos; «captura previa» salía en las tres
+venas junto a su botón «Ver toma». En el móvil, el espectro empujaba «Medir» fuera de la pantalla y «Puerta PW» se imprimía encima del nombre del caso.
+**Decisión.** Una cifra, una vez. «Captura previa» solo sin «Ver toma». Por debajo de 1000 px, la fila de «Medir» va la primera de la barra y se queda
+pegada al borde inferior, y la página baja hasta lo que abren «Medir» y «Ajustes»; por debajo de 600, los rótulos congelados van en su fila (505).
+**Consecuencias.** Ninguna medida cambia. De 360 × 640 a 390 × 844 se ven a la vez la vena, el aviso, el espectro y «Medir». Con el móvil tumbado, no caben.
+**Verificación.** `contextUi.test`, `portalBeatSummary.test`, `pwAcquisitionTransition.spec` y capturas de 360 × 640 a 820 × 1180.

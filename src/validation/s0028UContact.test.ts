@@ -303,10 +303,26 @@ it('sin nodo conocido a ≤12 mm: sólo piel, sin resistencia de pared, y la car
     const skin = Math.min(0, k.summary.skinAlongMm[n]);
     expect(k.nodes[n]).toEqual([skin, skin, 1.5]);
   });
-  // Sin cara no hay presión que conseguir: la sonda no se hunde y acopla lo que toca la piel.
-  expect(k.summary.indentMm).toBe(0);
+  // El operador aprieta igual que en cualquier otra zona, hasta su tope, para que apoye la cara (decisión 554).
+  expect(k.summary.indentMm).toBeGreaterThan(0);
+  expect(k.summary.penetrationMm).toBeLessThanOrEqual(k.summary.capacityMm + 0.05);
   const coupled = k.contact.filter((c) => c >= 0.5).length;
-  expect(coupled).toBeGreaterThan(8);
+  expect(coupled).toBeGreaterThan(40);
+});
+
+it('al deslizar la sonda hacia el costado el apoyo no salta donde se acaba la pared medida (decisión 554)', () => {
+  const sp = startPointsFor(scene.torso, scene.identity).find((s) => s.id === 'intercostal')!;
+  const step = (i: number) => {
+    const k = probeContact(poseOf({ ...sp, phi: sp.phi + 0.15 + 0.002 * i, lift: 0 }), CONVEX_C35, scene.torso);
+    return {
+      support: k.contact.reduce((a, b) => a + b, 0) / k.contact.length,
+      walled: k.summary.wallSourceByNode!.some((s) => s !== 'skin' && s !== 'none'),
+    };
+  };
+  const steps = Array.from({ length: 21 }, (_, i) => step(i));
+  // El tramo cruza el borde: empieza con pared medida bajo la cara y acaba solo con piel.
+  expect([steps[0].walled, steps.at(-1)!.walled]).toEqual([true, false]);
+  for (const [i, s] of steps.entries()) expect(s.support, `paso ${i}`).toBeGreaterThan(0.9);
 });
 
 it('la compresión del flanco no quiebra la fascia al cruzar la zona sin pared medida', () => {

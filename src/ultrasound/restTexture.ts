@@ -1,4 +1,4 @@
-import type { Vec3 } from '../core/vec3';
+import { smoothstep, type Vec3 } from '../core/vec3';
 import { bowelSdf } from '../anatomy/organs/bowel';
 
 /** Perfil intramural estimado: muscular hipoecoica, submucosa ecogénica y mucosa hipoecoica.
@@ -12,17 +12,13 @@ export const REST_TEXTURE = {
   submucosaBack: 2.2,
   mucosaBack: 0.45,
 } as const;
-const smooth = (a: number, b: number, x: number): number => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 /** Lado TS de un par TS/GLSL (`tools/twins/registry.ts`). @twin textura-reposo */
 export function bowelWallProfile(depthMm: number): number {
   const p = REST_TEXTURE,
     e = p.edgeMm;
   let v = p.muscularisBack as number;
-  v += (p.submucosaBack - v) * smooth(p.muscularisEndMm - e, p.muscularisEndMm + e, depthMm);
-  return v + (p.mucosaBack - v) * smooth(p.submucosaEndMm - e, p.submucosaEndMm + e, depthMm);
+  v += (p.submucosaBack - v) * smoothstep(p.muscularisEndMm - e, p.muscularisEndMm + e, depthMm);
+  return v + (p.mucosaBack - v) * smoothstep(p.submucosaEndMm - e, p.submucosaEndMm + e, depthMm);
 }
 /** Solo para muestras clasificadas como pared intestinal. Profundidad desde su superficie exterior. */
 export function restTexture(m: Vec3, radii?: ArrayLike<number>): number {

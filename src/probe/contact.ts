@@ -343,10 +343,8 @@ export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeCo
   // δ: el menor que hace apoyar toda la cara, con el tope de la presión
   const rigid = measureFace(frameAt(0), tr, t, W);
   const capacity = CONTACT.pressMm + CONTACT.pressSoftMm * skinSoftness(pose);
-  const maxIndent =
-    t.person?.regional && !rigid.nodes.some((g) => g.regionalTarget !== null && g.regionalTarget !== undefined)
-      ? 0
-      : Math.max(0, capacity - Math.max(0, rigid.penetration));
+  // también donde ningún nodo tiene pared medida: sin apretón, perder el último apagaba la imagen de golpe (decisión 554)
+  const maxIndent = Math.max(0, capacity - Math.max(0, rigid.penetration));
   let q0 = shortfall(rigid);
   let indent = 0;
   let needed = 0;

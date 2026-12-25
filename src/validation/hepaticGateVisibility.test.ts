@@ -41,6 +41,11 @@ describe('sangre portal que se va de la puerta durante una captura (decisión 29
   it('suma tronco y ramas: el reparto entre ellas no es perder el vaso', () => {
     expect(portalGateDropout([portal(0, 0.9, 0), portal(0.5, 0.2, 0.7), portal(1, 0.2, 0.7)], 0, 1, 0.25)).toBe(false);
   });
+  it('la puerta que solo roza el vaso no mide su onda, aunque no pierda la mitad de su sangre (decisión 553)', () => {
+    const steady = (fill: number) => [portal(0, fill), portal(0.5, fill), portal(1, fill)];
+    expect(portalGateDropout(steady(0.2), 0, 1, 0.25)).toBe(true);
+    expect(portalGateDropout(steady(0.3), 0, 1, 0.25)).toBe(false);
+  });
   it('la puerta sin sangre portal no dice nada: eso lo juzgan la identidad y la calidad', () => {
     expect(
       portalGateDropout(

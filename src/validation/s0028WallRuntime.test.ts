@@ -567,14 +567,14 @@ it('conserva los campos fuente sin convertir autóctonos en QL ni rellenar músc
           expect(s0028SourceValue(p, 'posteriorMuscle').d).toBeLessThan(0);
           psoas++;
         }
-        // El músculo fuera de la banda de pared requiere su campo fuente.
-        if (c.tissue === Tissue.Muscle && c.wall !== 'band-D/E') {
+        // Músculo sin estrías de pared, solo dentro de ella; el de la espalda requiere su campo fuente (decisión 554).
+        if (c.tissue === Tissue.Muscle) expect(c.wall).toBe('band-D/E');
+        if (c.tissue === Tissue.QuadratusLumborum) {
           expect(s0028SourceValue(p, 'posteriorMuscle').d).toBeLessThan(0);
           autochthon++;
         }
         if (c.tissue === Tissue.Lung) lung++;
         if (c.tissue === Tissue.Cartilage) cartilage++;
-        expect(c.tissue).not.toBe(Tissue.QuadratusLumborum);
       }
   expect(psoas).toBeGreaterThan(0);
   expect(autochthon).toBeGreaterThan(0);

@@ -109,8 +109,8 @@ it('la ganancia sigue el medio exterior a lo largo de la superficie hepática', 
         const gain = liverCapsuleSiteGain(p, scene, BASELINE_CALIBER);
         const isFat = exterior === Tissue.MesentericFat || exterior === Tissue.RetroperitonealFat;
         expect(gain, `${p.join(',')} ${Tissue[exterior]}`).toBe(isFat ? fat : 1);
-        if (exterior === Tissue.Muscle && neighbor.wall !== 'band-D/E')
-          expect(s0028SourceValue(q, 'posteriorMuscle').d, q.join(',')).toBeLessThan(0);
+        if (exterior === Tissue.Muscle) expect(neighbor.wall, q.join(',')).toBe('band-D/E');
+        if (exterior === Tissue.QuadratusLumborum) expect(s0028SourceValue(q, 'posteriorMuscle').d, q.join(',')).toBeLessThan(0);
         const bin = isFat ? lit : dark;
         bin[exterior] = (bin[exterior] ?? 0) + 1;
       }
