@@ -12,7 +12,7 @@ test('A0/A1 reutilizados conservan todos sus bytes tras movimiento, profundidad,
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.goto('/?e2e=app&apnea&abdomen=atlas');
+  await page.goto('/?e2e=app&apnea');
   await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) >= 2, undefined, { timeout: BOOT_MS });
   await page.evaluate(comparisonState, { phase: 'prepare' as const, targetSeconds: 5 });
   const evidence: Array<{ state: string; hashes: string[]; serial: number; time: number; depthMm: number }> = [];

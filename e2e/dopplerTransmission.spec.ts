@@ -1,15 +1,21 @@
 import { expect, test } from '@playwright/test';
+import { S0028_TISSUE_LOOK } from '../src/anatomy/people/s0028/gpu';
 import { TISSUES } from '../src/anatomy/tissues';
 import { bootWithoutErrors, budget } from './support';
 
+/** Factor de atenuación que la persona sube a la GPU: su estómago y su colon, llenos, atenúan más que la tabla común. */
+const attenuation = (tissue: number): number =>
+  (S0028_TISSUE_LOOK as Readonly<Record<number, { readonly attenuation?: number }>>)[tissue]?.attenuation ?? 1;
+
 test('GPU acoustic prefixes integrate tissue-specific Doppler loss without altering B', async ({ page }, info) => {
   budget(240_000);
-  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=legacy');
+  const errors = await bootWithoutErrors(page);
   const report = await page.evaluate(
     (tissues) => {
       const t = window.__vexusTest!,
         sim = t.sim();
       t.setCompound(false);
+      const tissueAt = (p: number[]) => sim.anatomy.classifyWorld(p as [number, number, number], sim.sample);
       let checked = 0,
         boneChecks = 0,
         gasChecks = 0,
@@ -34,8 +40,11 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
             if (tr.mirrorHit[k] >= 0) break; // PW oracle is a direct path, not a reflected diaphragm path.
             const r = (row + 0.5) * step;
             const p = sim.frame.curvatureCenter.map((c, i) => c + (sim.transducer.curvatureRadius + r) * dir[i]);
-            const q = sim.anatomy.classifyWorld(p as [number, number, number], sim.sample);
-            if (q.boundaryDistance < 0.03) ambiguous = true;
+            const q = tissueAt(p);
+            // Otro tejido a 0,03 mm: float32 y float64 pueden caer a lados distintos. Se mira el tejido:
+            // `boundaryDistance` no siempre mide la distancia a otro.
+            for (const axis of [0, 1, 2])
+              for (const e of [-0.03, 0.03]) ambiguous ||= tissueAt(p.map((c, i) => c + (i === axis ? e : 0))).tissue !== q.tissue;
             if (Number(q.tissue) === 0 && !entered) continue;
             entered = true;
             if ([0, 10, 13].includes(q.tissue)) {
@@ -65,13 +74,14 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
       }
       return { checked, boneChecks, gasChecks, maxErrorDb, maxBError };
     },
-    TISSUES.map(({ alpha1, b }) => ({ alpha1, b })),
+    TISSUES.map(({ alpha1, b }, tissue) => ({ alpha1: alpha1 * attenuation(tissue), b })),
   );
   await info.attach('tissue-doppler-prefixes.json', { body: JSON.stringify(report, null, 2), contentType: 'application/json' });
   const tag = JSON.stringify(report);
-  expect(report.checked, tag).toBeGreaterThan(1000);
-  expect(report.boneChecks, tag).toBeGreaterThan(30);
-  expect(report.gasChecks, tag).toBeGreaterThan(30);
+  // medido: 3 341–3 424 muestras, 419–447 tras hueso y 193–198 tras gas
+  expect(report.checked, tag).toBeGreaterThan(2000);
+  expect(report.boneChecks, tag).toBeGreaterThan(200);
+  expect(report.gasChecks, tag).toBeGreaterThan(100);
   expect(report.maxErrorDb, tag).toBeLessThan(0.01);
   expect(report.maxBError, tag).toBeLessThan(1e-6);
   expect(errors).toEqual([]);
@@ -79,7 +89,7 @@ test('GPU acoustic prefixes integrate tissue-specific Doppler loss without alter
 
 test('el pulmón corta ambos Doppler y la ventana se recupera al espirar en s0028', async ({ page }) => {
   budget(240_000);
-  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
+  const errors = await bootWithoutErrors(page);
   const phases = await page.evaluate(() => {
     const hooks = window.__vexusTest!;
     const sim = hooks.sim();
