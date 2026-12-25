@@ -12,7 +12,7 @@ it('libera al menos 4 MB de descarga sin cambiar el formato residente Float32/Ui
   const surfaces = indexedSurfaces(raw);
   // Sin los cuatro campos que el torso no dibuja (539) y con los contornos lisos (564) la malla pasa de 31,8 a 15,3 MB. La
   // descodificación reutiliza el mismo buffer.
-  expect(M.rawBytes).toBe(15_329_340);
+  expect(M.rawBytes).toBe(15_324_528);
   for (const f of surfaces) {
     expect(f.positions).toBeInstanceOf(Float32Array);
     expect(f.indices).toBeInstanceOf(Uint32Array);
@@ -53,8 +53,8 @@ it('fija hashes, procedencia, marco, inventario y cada triángulo expandido', as
   expect(hash(new Uint8Array(raw))).toBe(SHA.decodedRaw);
   // Huella de la malla descodificada con el contorno ideal del hígado (560), el corazón alisado (537), sin los campos omitidos (539), con
   // las costillas de sección elíptica (561) y los contornos lisos de riñones, bazo, páncreas y vértebras (564), apoyados en la pared (559),
-  // con el reborde costal sin escalón: el hígado sube con ella hasta 6 mm en el flanco.
-  expect(SHA.decodedRaw).toBe('ee700b21ade6670fd29e8a349fca27e4b1838a0c1e6b0cc9831d2b02527ac214');
+  // con el reborde costal sin escalón y sus costillas dentro: el hígado se mueve con ella hasta 8 mm en el flanco.
+  expect(SHA.decodedRaw).toBe('82bb71cb867e7e450acba3f6476bd1504e32e7480c8ba8562771d4fd6e388a04');
   // Lo que el torso no dibuja no viaja (539): el resto del inventario, completo y en su orden.
   expect(M.omitted).toEqual(['bladder', 'digestiveTract', 'posteriorMuscle', 'lung']);
   expect(surfaces.map((f) => f.name)).toEqual(B.fields.map((f) => f.name).filter((n) => !(M.omitted as readonly string[]).includes(n)));

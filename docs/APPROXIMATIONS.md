@@ -738,7 +738,7 @@ una estimación de aspecto: ahí hay también músculo intercostal y posterior q
 
 Piel, fascia y cara interna de la pared son láminas lisas ajustadas al TAC: siguen a esta persona en grande y no al milímetro. Se pierden
 rasgos reales de pocos milímetros (una intersección tendinosa, un pliegue, el vientre de un músculo) y los escalones del reborde costal
-quedan repartidos: ahí una cara se mueve hasta 12–15 mm. En los flancos, donde la carta no medía la pared, es una estimación
+quedan repartidos: ahí una cara se mueve hasta 17 mm. En los flancos, donde la carta no medía la pared, es una estimación
 rotulada; la espalda sigue sin pared. Los órganos no entran en ella. La respiración usa la misma rampa por profundidad que antes, pero la
 cara de la que parte ha cambiado: con el diafragma 30 mm abajo, la punta de algunas ramas hepáticas baja distinto (`pvRightAnterior`, 20,1
 mm en vez de 28,5; `pvLeftLateral`, 21,7 en vez de 26,1; las demás se apartan 3,3 mm o menos). Las portas, la cava y las interlobares no

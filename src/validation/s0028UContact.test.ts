@@ -636,6 +636,7 @@ it('porta: la fascia externa pasa por delante de la costilla y la cara interna l
     [0.1, 0, 0],
     [-0.1, 0, 0],
     [0, -0.1, 0],
+    [0, 0.1, 0],
     [0, 0, -3],
   ]) {
     const k = probeContact({ ...portal, tilt: portal.tilt + tilt, rock: portal.rock + rock, lift }, CONVEX_C35, scene.torso),
@@ -648,8 +649,8 @@ it('porta: la fascia externa pasa por delante de la costilla y la cara interna l
       const wall = s0028WallAt(lineAt(k, n)(ribs[n]!));
       expect(wall?.kind === 'known' ? wall.depthMm - wall.outerMm : NaN, `línea ${n}`).toBeGreaterThan(0);
     }
-    // Altura en pantalla de la cara interna dos líneas fuera de cada borde: 0,6–1,1 mm de diferencia; antes de repartir la grasa del
-    // reborde costal (559) y comprimir el músculo bajo la hoja (561), 4,6–5,4.
+    // Altura en pantalla de la cara interna dos líneas fuera de cada borde: 0,2–1,0 mm de diferencia, y 1,4 con el balanceo de +0,1; antes
+    // de repartir la grasa del reborde costal (559) y comprimir el músculo bajo la hoja (561), 4,6–5,5.
     const height = (n: number) => {
       const cos = Math.sqrt(1 - nodeSin(n, CONVEX_C35.halfSector) ** 2);
       return (CONVEX_C35.curvatureRadius + k.summary.wallAlongMm[n] - k.nodes[n][1]) * cos;
@@ -657,5 +658,21 @@ it('porta: la fascia externa pasa por delante de la costilla y la cara interna l
     expect(Math.abs(height(last + 2) - height(first - 2)), `abanico ${tilt} balanceo ${rock}`).toBeLessThan(1.5);
     // Tampoco salta de una línea a la siguiente, ni donde el borde del sector ya no llega a la cara interna: 1,5 mm como mucho.
     for (let n = 1; n < 64; n++) expect(Math.abs(k.nodes[n][1] - k.nodes[n - 1][1]), `nodo ${n}`).toBeLessThan(2);
+  }
+});
+
+it('porta: la pared baja con las costillas del reborde costal y ninguna queda suelta por dentro de la cara interna', () => {
+  const portal = poseOf(startPointsFor(scene.torso, B).find((p) => p.id === 'portal')!);
+  for (const [z, rock] of [
+    [10, 0],
+    [20, 0],
+    [0, 0.17],
+  ]) {
+    const k = probeContact({ ...portal, z: portal.z + z, rock: portal.rock + rock }, CONVEX_C35, scene.torso),
+      loose = ribEntries(k).map((r, n) => (r === null ? null : r - k.summary.wallAlongMm[n]));
+    // Al borde del sector asoma la costilla más honda, la de 30 mm bajo la piel; la cara interna rebajada sin mirarla (559) la dejaba 6–8 mm
+    // por dentro, entre grasa y pulmón.
+    expect(loose.slice(48).filter((v) => v !== null).length, `z ${z} balanceo ${rock}`).toBeGreaterThan(2);
+    for (const [n, v] of loose.entries()) if (v !== null) expect(v, `z ${z} balanceo ${rock} línea ${n}`).toBeLessThan(1.5);
   }
 });

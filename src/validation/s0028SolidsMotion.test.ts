@@ -60,10 +60,11 @@ it('contacto: P3 conserva la carta P2 y su U; los 30 contactos s0028 quedan fija
   // La 517 reajusta D y s_D en cuatro huellas del flanco y tronco portal (|ΔD| < 0,35 mm). Marcos, acoplamiento y procedencia U idénticos.
   // Hasta la 559 era 72f1…09da: la pared idealizada y la parrilla rígida (561) cambian D y s_D en todos (1,1 mm de media en s_D), con los
   // mismos ejes y el acoplamiento a ≤ 0,06. La sonda se hunde lo mismo (≤ 0,12 mm) salvo en la epigástrica heredada, que no es una ventana
-  // (+1,85 mm). El reborde costal adelgazado de la 559 y el músculo comprimido bajo la hoja de la 561 cambian s_D en los contactos que
-  // apoyan entre costillas (3,9 mm como mucho en la porta, 0,3 de media en todos); en los de la cava, ≤ 0,1, con el mismo hundimiento.
+  // (+1,85 mm). El talud del reborde costal con sus costillas dentro (559) y el músculo comprimido bajo la hoja (561) cambian s_D en los
+  // contactos que apoyan entre costillas: 3,5 mm como mucho en la porta, 8,9 en la intercostal heredada y 0,3 de media en todos. En las
+  // ventanas de la cava, ≤ 0,1; la epigástrica heredada se hunde 0,7 mm menos.
   expect(createHash('sha256').update(JSON.stringify(values)).digest('hex')).toBe(
-    '983057bc00b4db73df87aa2e8613438db33d5917ba8561cf2e2cba379c92dea6',
+    '5a906ddea0abf53a20616790f95558a29318cdd4a2f1ea979cd9cc1f25c382a4',
   );
 });
 

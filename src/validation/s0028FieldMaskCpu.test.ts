@@ -164,7 +164,8 @@ it('s0028Owners da el mismo objeto con el mapa y leyendo todos los campos: tronc
     ].sort(),
   );
   expect(seen.owned).toBeGreaterThan(100_000);
-  expect(seen.conflict).toBeGreaterThan(30);
+  // Eran 31: con las costillas del reborde costal dentro de la pared (559) el hígado deja de chocar con el cartílago (19 puntos).
+  expect(seen.conflict).toBeGreaterThan(10);
   expect(seen.fat).toBeGreaterThan(5000);
   expect(seen.wall).toBeGreaterThan(5000);
   expect(seen.kidneyOutside).toBeGreaterThan(10_000);

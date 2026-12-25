@@ -17,10 +17,10 @@
         "rawBytes": 132572160,
         "fieldsRawBytes": 90689848,
         "paddingBytes": 29108936,
-        "gzipBytes": 8147087,
+        "gzipBytes": 8144291,
         "file": "abdominal-direct.gzip.bin",
-        "sha256Raw": "a9c62e73aeffdd093bd5c987e7425f3a8dac0ad157511dd1226e6036440471d1",
-        "sha256Gzip": "e76a767b52a6247129a402d2fbedbdaae74e1baee5305639607c70323d512e47",
+        "sha256Raw": "3c774ead4be9bc42f6bb4d3a1a5dc34d03a7dca0054a505abde19088c23562c3",
+        "sha256Gzip": "ea43be24a69ca538f300674b2cbcf29f13958e4780f4cd163bc6db99fb8519ef",
         "rawLimitBytes": 139921010,
         "textureMarginBytes": 7348850,
         "packingSeconds": 10.180271374993026,
@@ -683,10 +683,10 @@
         "rawBytes": 59234016,
         "fieldsRawBytes": 46570968,
         "paddingBytes": 12663048,
-        "gzipBytes": 4475712,
+        "gzipBytes": 4480373,
         "file": "thoracic-direct.gzip.bin",
-        "sha256Raw": "fff38ca8175047c7516c1dd013821f6c169274840cd27c7efa3b620528fd8eb0",
-        "sha256Gzip": "3c5fb602dc7990b631eb340656c1509d2a9f65a5b55346379e48fb695df7fbd2",
+        "sha256Raw": "5c218eb6fa90a4e000f12ee204c0549cc97bd815df5a954aae121f59dac4ee13",
+        "sha256Gzip": "c3225c4490fa94a4e3068765a53222f173647fc57e6ebf7f6063c0b7c02876ea",
         "rawLimitBytes": 60413664,
         "textureMarginBytes": 1179648,
         "packingSeconds": 3.523445333004929,
@@ -1060,30 +1060,30 @@
     "guarantee": "fixed array capacity, not sufficient anatomy or future triangle count",
     "file": "annotation-capacity.gzip.bin",
     "rawBytes": 5671296,
-    "downloadBytes": 439334,
+    "downloadBytes": 456078,
     "abdominalBytes": 4491648,
     "thoracicBytes": 1179648,
-    "sha256": "ce9e98f2f5f45973eebf0ec7ddfe8ba89add202ff319f9d09a8938c669a0ad1f",
+    "sha256": "f56f76639b2fddb226c8ba56f85ddb08dd3566f66ff6157a081af1d3a1cc1cce",
     "descriptorsDecoded": true,
-    "compressionCredit": 5231962,
-    "sha256Gzip": "cb37729f7b042960b149dc95b1b4f7a820297967691a705a41f5f28f9811ab2c",
+    "compressionCredit": 5215218,
+    "sha256Gzip": "d7622dbacce6746f321a1b64ea2e5fc8e3439ba84bd7ff773ee8a7c2b2118347",
     "downloadRule": "measure actual gzip again after every annotation phase"
   },
   "files": [
     {
       "file": "abdominal-direct.gzip.bin",
-      "bytes": 8147087,
-      "sha256": "e76a767b52a6247129a402d2fbedbdaae74e1baee5305639607c70323d512e47"
+      "bytes": 8144291,
+      "sha256": "ea43be24a69ca538f300674b2cbcf29f13958e4780f4cd163bc6db99fb8519ef"
     },
     {
       "file": "thoracic-direct.gzip.bin",
-      "bytes": 4475712,
-      "sha256": "3c5fb602dc7990b631eb340656c1509d2a9f65a5b55346379e48fb695df7fbd2"
+      "bytes": 4480373,
+      "sha256": "c3225c4490fa94a4e3068765a53222f173647fc57e6ebf7f6063c0b7c02876ea"
     },
     {
       "file": "annotation-capacity.gzip.bin",
-      "bytes": 439334,
-      "sha256": "cb37729f7b042960b149dc95b1b4f7a820297967691a705a41f5f28f9811ab2c"
+      "bytes": 456078,
+      "sha256": "d7622dbacce6746f321a1b64ea2e5fc8e3439ba84bd7ff773ee8a7c2b2118347"
     },
     {
       "file": "skin-polar.gzip.bin",
@@ -1207,7 +1207,7 @@
       398
     ],
     "payloadBytes": 757844,
-    "payloadSha256": "81d48b28e5dd6b27c5d10328438efed14218256b029e1b1801f7cd731c320d29",
+    "payloadSha256": "80717c56672db98197ef39b042ea514a4b2d06af1fbe7c5a201b9964c6e895a5",
     "channels": [
       "grossBandOuter",
       "grossBandInner",
@@ -1240,10 +1240,10 @@
   "wallP2Derived": {
     "format": "s0028-wall-derived-v1",
     "provenance": "E",
-    "payloadSha256": "81d48b28e5dd6b27c5d10328438efed14218256b029e1b1801f7cd731c320d29",
+    "payloadSha256": "80717c56672db98197ef39b042ea514a4b2d06af1fbe7c5a201b9964c6e895a5",
     "offsetBytes": 757844,
     "bytes": 371412,
-    "sha256": "973f1ad909acd381b4ac34b8d7b6473225548dce64a07330bbcaf298ac089196",
+    "sha256": "ad8d71fdd114dc1fb0239ae37fb908aca532ca7aad95d4b8c69a6b6ab899ffb6",
     "eMap": {
       "bytes": 370688,
       "radiusMm": 12.0,
@@ -1264,7 +1264,7 @@
       ]
     }
   },
-  "p3Solids": {"format":"s0028-p3-fat-pages-v1","provenance":"D","boxes":[{"side":"right","originMm":[-108.48527431275116,-89.21478450019774,-202.48879268882285],"dimensions":[81,81,96],"byteOffset":0,"byteLength":78732},{"side":"left","originMm":[8.514725687248841,-83.21478450019774,-194.98879268882285],"dimensions":[81,74,105],"byteOffset":78732,"byteLength":78672}],"flatten":"C xyz, z fastest; little-endian bits","pitchMm":1.5,"fatHU":[-190,-30],"supportMm":30,"excluded":"117 source masks; renal convex hull U","compartments":"U","offsetBytes":1129256,"encodedBytes":315392,"pageTableBytes":462,"pageCount":77,"sha256":"b15afed15db93e1a9a6bce014da141351b1fb0ba3e3470edb4db1a364819b36f","p2DerivedSha256":"973f1ad909acd381b4ac34b8d7b6473225548dce64a07330bbcaf298ac089196","clinicalValidation":false},
+  "p3Solids": {"format":"s0028-p3-fat-pages-v1","provenance":"D","boxes":[{"side":"right","originMm":[-108.48527431275116,-89.21478450019774,-202.48879268882285],"dimensions":[81,81,96],"byteOffset":0,"byteLength":78732},{"side":"left","originMm":[8.514725687248841,-83.21478450019774,-194.98879268882285],"dimensions":[81,74,105],"byteOffset":78732,"byteLength":78672}],"flatten":"C xyz, z fastest; little-endian bits","pitchMm":1.5,"fatHU":[-190,-30],"supportMm":30,"excluded":"117 source masks; renal convex hull U","compartments":"U","offsetBytes":1129256,"encodedBytes":315392,"pageTableBytes":462,"pageCount":77,"sha256":"e984433c876b04df2868bf543365309f814391e7ed05e8e06bf82a27a27a20f7","p2DerivedSha256":"ad8d71fdd114dc1fb0239ae37fb908aca532ca7aad95d4b8c69a6b6ab899ffb6","clinicalValidation":false},
   "wallIdealization": {
     "subcutaneousRemaining": 0.75
   }

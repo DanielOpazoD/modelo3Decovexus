@@ -15,8 +15,9 @@
  *    órganos medidos. Sin ella las fascias acababan en un corte recto a 12 mm del borde y la sonda perdía apoyo entre dos líneas. No
  *    decide cuánto se mueve un órgano al respirar: partía el diafragma donde linda con la espalda.
  *    La grasa de los flancos bajos, de hasta 45 mm, se adelgaza para que la cara interna no pase de `DEEPEST_MM`. En el reborde costal la
- *    pared medida pasa de 20 a 45 mm en 1 cm: se rebaja el lado grueso (`eased`), que si no la lámina hundía 6 mm el fino. Y la fascia
- *    externa pasa por delante de toda costilla.
+ *    pared medida pasa de 20 a 45 mm en 1 cm: se rebaja el lado grueso a un talud (`ramp`), que si no la lámina hundía 6 mm el fino, y
+ *    las costillas medidas sujetan la cara interna, que si no las dejaba sueltas por dentro. La fascia externa pasa por delante de toda
+ *    costilla medida y de casi todas las demás, en algún sitio a ras.
  * 3. `TRIMS` devuelve a la sonda el empuje de partida bajo la cava.
  * 4. Mapa E del bloque derivado, con la regla de `s0028-wall-derived.py`; las rampas respiratorias no se tocan.
  * 5. Grasa del TAC (P3): deja de reclamar los vóxeles que quedan dentro de la pared; dos dueños de un punto se dibujan como conflicto.
@@ -54,14 +55,23 @@ const MUSCLE_MIN_MM = 3;
 /** Tope (mm) de la cara interna bajo la piel: en los flancos bajos la profundidad llega ahí a su cresta, donde un punto equidista de dos
  * sitios de la piel, y los planos se quebraban. */
 const DEEPEST_MM = 45;
-/** Una costilla queda dentro del músculo, con la cara interna a estos mm de su borde superficial (mediana de lo medido). */
-const RIB_TO_FACE_MM = 5.5;
-/** …y la fascia externa a estos mm por delante de él, y su peso frente a un nodo medido: la lámina la deja a 1–3. [ESTIMADO] */
+/** Una costilla queda dentro del músculo, con la cara interna a estos mm de su borde superficial (mediana de lo medido)… */
+const RIB_TO_FACE_MM = 5.5,
+  /** …o, donde la pared engrosa de golpe y no caben, al menos a estos: la costilla no se despega de ella. [ESTIMADO] */
+  RIB_INSIDE_MM = 1,
+  /** Peso de una costilla medida que la pared rebajada dejaría suelta: con 500, la lámina hunde 1 mm más el lado fino del reborde costal.
+   * [ESTIMADO] */
+  RIB_HOLD_WEIGHT = 2000;
+/** La fascia externa pide pasar a estos mm por delante de la costilla, y su peso: la lámina la deja a 1 mm o más en 98 de cada 100 nodos.
+ * [ESTIMADO] */
 const RIB_COVER_MM = 4,
   RIB_COVER_WEIGHT = 30;
-/** Por encima de esta z (mm), la del reborde costal, la pared no engrosa más de estos mm por mm, contados desde estos mm de holgura. */
+/** Por encima de esta z (mm), la del reborde costal, la pared medida se rebaja a un talud y va sujeta a sus costillas. Con −50 queda fuera
+ * la última costilla que ve la porta y vuelve el escalón; más abajo se deformaría la pared de los flancos, que es buena. [ESTIMADO] */
 const MARGIN_Z_MM = -60,
+  /** Talud (mm de espesor por mm de piel). Con 0,6 u 0,8 la porta mide lo mismo, pero la cara interna se quiebra más al barrer. [ESTIMADO] */
   THICKEN_SLOPE = 0.4,
+  /** Holgura (mm) desde la que cuenta: con 0, las jorobas del TAC ya son escalón y el lado fino pierde 2 mm. [ESTIMADO] */
   THICKEN_SLACK_MM = 2;
 /** Holgura mínima (mm) entre la cara interna estimada y un órgano medido; en el riñón, el sitio de su grasa. */
 const ORGAN_GAPS_MM = { liver: 3, spleen: 3, digestiveTract: 5, kidneyRight: 22, kidneyLeft: 22 } as const;
@@ -367,8 +377,8 @@ const TRIMS: readonly { at: Vec3; fat: number; muscle: number }[] = [
   { at: [-11, 120, -102], fat: 1.1, muscle: 0 },
 ];
 
-/** Una frontera medida sin su escalón del reborde costal: ningún nodo pasa de otro más holgura y pendiente por lo que distan. */
-function eased(values: Float64Array, seeds: Float64Array): Float64Array {
+/** Lo más honda que queda una frontera medida sin escalones: ningún nodo pasa de otro más holgura y talud por lo que distan. */
+function ramp(values: Float64Array, seeds: Float64Array): Float64Array {
   const cap = values.map((v) => (Number.isNaN(v) ? Infinity : v + THICKEN_SLACK_MM));
   const lower = (i: number, dr: number, dc: number) => {
     const r = Math.floor(i / COLS) + dr,
@@ -389,13 +399,17 @@ function eased(values: Float64Array, seeds: Float64Array): Float64Array {
       ])
         lower(i, dr, dc);
     }
-  return values.map((v, i) => (seeds[3 * i + 2] > MARGIN_Z_MM ? Math.min(v, cap[i]) : v));
+  return cap;
 }
 
 /** Carta idealizada en sus teselas. Los nodos medidos conservan su procedencia; los demás, salvo la espalda, pasan a estimados. */
 export function idealChart(tiles: Uint16Array, seeds: Float64Array, from: Support, trims = TRIMS): Uint16Array {
-  const outer = eased(chartOf(tiles, 0, 0), seeds),
-    facing = eased(chartOf(tiles, 1, 0), seeds),
+  const margin = (i: number) => seeds[3 * i + 2] > MARGIN_Z_MM,
+    eased = (values: Float64Array, cap: Float64Array) => values.map((v, i) => (margin(i) ? Math.min(v, cap[i]) : v));
+  const [fascia, wall] = [chartOf(tiles, 0, 0), chartOf(tiles, 1, 0)],
+    room = ramp(wall, seeds),
+    outer = eased(fascia, ramp(fascia, seeds)),
+    facing = eased(wall, room),
     face = facing.map((v) => Math.min(v, DEEPEST_MM)),
     measured = (i: number) => !Number.isNaN(outer[i]),
     steps = columnSteps(seeds),
@@ -405,7 +419,13 @@ export function idealChart(tiles: Uint16Array, seeds: Float64Array, from: Suppor
     guide = guides(measured, seeds, from);
   // La cara interna se ajusta dos veces: con las costillas, y después con el músculo que el TAC deja ver entre dos grasas, siempre por
   // fuera de los órganos.
-  for (const [i, { rib }] of guide) if (rib < Infinity && !measured(i)) [face[i], known[i]] = [rib, GUIDE_WEIGHT];
+  for (const [i, { rib }] of guide) {
+    if (rib === Infinity) continue;
+    // La pared medida va con sus costillas: rebajar el escalón no las deja sueltas por dentro.
+    const held = Math.max(rib - RIB_TO_FACE_MM + RIB_INSIDE_MM, Math.min(rib, room[i]));
+    if (!measured(i)) [face[i], known[i]] = [rib, GUIDE_WEIGHT];
+    else if (margin(i) && face[i] < held) [face[i], known[i]] = [held, RIB_HOLD_WEIGHT];
+  }
   const first = sheet(face, known, steps);
   for (const [i, { limit, gaps }] of guide) {
     const gap = gaps.sort((a, b) => Math.abs(a[1] - first[i]) - Math.abs(b[1] - first[i]))[0];
@@ -432,16 +452,16 @@ export function idealChart(tiles: Uint16Array, seeds: Float64Array, from: Suppor
         if (!measured(i) && col > BACK_COLUMNS[0] && col < BACK_COLUMNS[1]) continue;
         let fat = 0,
           thick = Math.max(MUSCLE_MIN_MM, muscle[i]);
-        const fascia = inner[i] - thick;
+        const front = inner[i] - thick;
         for (const trim of trims) {
           const away = Math.hypot(...trim.at.map((v, k) => v - seeds[3 * i + k])) / TRIM_SIGMA_MM,
             w = away < 4 ? Math.exp(-0.5 * away * away) : 0;
           fat += w * trim.fat;
           thick += w * trim.muscle;
         }
-        out[at] = toHalf(fascia + fat);
+        out[at] = toHalf(front + fat);
         // La transversalis y la interfaz peritoneal son la misma línea en esta persona.
-        out[at + 1] = out[at + PAGE_WORDS] = toHalf(fascia + fat + thick);
+        out[at + 1] = out[at + PAGE_WORDS] = toHalf(front + fat + thick);
         if (!measured(i)) out[at + PAGE_WORDS + 1] = toHalf(ESTIMATED_CODE);
       }
   return out;
