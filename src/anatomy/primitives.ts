@@ -336,27 +336,6 @@ export function sdDiaphragm(p: Vec3, d: Diaphragm, torso: Torso): number {
   return sdDiaphragmSlope(p, d, torso)[0];
 }
 
-/** Navigator samples the zero of the same acoustic shell, not a separate smoothed roof. */
-export function diaphragmSurfaceZ(x: number, y: number, d: Diaphragm, torso: Torso): number {
-  const height = diaphragmHeight(x, y, d, torso);
-  if (!d.hepaticContact || Math.abs(sdDiaphragm([x, y, height], d, torso)) <= 1e-8) return height;
-  // At −12 mm the shell support vanishes by construction; above the sheet both
-  // distances are negative. This bracket follows the contact support, not a fit.
-  let lo = height - 12,
-    // The liver obstacle also operates where normal-contact support is zero.
-    // Its upper level is bounded by the same hepatic parallel-surface table.
-    hi = Math.max(height, (torso.person?.atlas ?? EMPTY_ATLAS).hepaticDomeValue(x, y)[0]) + 12;
-  if (sdDiaphragm([x, y, lo], d, torso) < 0 || sdDiaphragm([x, y, hi], d, torso) > 0)
-    throw new Error('Diaphragm surface exceeds its registered contact bracket');
-  // Numerical root precision keeps the body/rim solve stable; it adds no source resolution.
-  for (let i = 0; i < 24; i++) {
-    const z = (lo + hi) / 2;
-    if (sdDiaphragm([x, y, z], d, torso) > 0) lo = z;
-    else hi = z;
-  }
-  return (lo + hi) / 2;
-}
-
 export interface CylinderZ {
   kind: 'cylinderZ';
   x0: number;

@@ -57,9 +57,3 @@ export function labelSprite(text: string, color: string): THREE.Sprite {
   sprite.scale.set(6.4, 1.6, 1);
   return sprite;
 }
-
-/**
- * Sonda convexa: lente curva (huella 62 mm, radio 60 mm), cabezal, hombros,
- * mango con cintura, alivio de tracción y cable. Marco local: x lateral
- * (marcador), y elevación, z hacia el paciente (lente en z = 0, cuerpo en −z).
- */

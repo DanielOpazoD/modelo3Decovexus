@@ -1,5 +1,4 @@
 // @tier fast
-import type { Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { Interface } from '../anatomy/interfaces';
 import { STERNUM, sternumSd } from '../anatomy/organs/sternum';
@@ -7,7 +6,6 @@ import { ribCentre, sdRib, torsoDepth } from '../anatomy/primitives';
 import { Tissue } from '../anatomy/tissues';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
-import { buildSkeleton } from '../ui/navigator3d/body';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
 
 const s = new AnatomyScene(NORMAL_ADULT);
@@ -56,29 +54,5 @@ describe('cobertura costal y esternón acústico, decisión 166', () => {
     const g = s.faceGradient(p, BASELINE_CALIBER)!;
     expect(g.normal[1]).toBeGreaterThan(0.99);
     expect(g.norm).toBeCloseTo(1, 3);
-  });
-
-  it('las dos mallas esternales se extraen de la anatomía acústica, dentro de la resolución de extracción', () => {
-    const skeleton = buildSkeleton(s);
-    const meshes = skeleton.children.slice(24, 26) as Mesh[];
-    for (const mesh of meshes) {
-      const p = mesh.geometry.getAttribute('position');
-      expect(p.count).toBeGreaterThan(100);
-      let checked = 0;
-      for (let i = 0; i < p.count; i += 17) {
-        const q: Vec3 = [
-          (p.getX(i) * mesh.scale.x + mesh.position.x) * 10,
-          (p.getY(i) * mesh.scale.y + mesh.position.y) * 10,
-          (p.getZ(i) * mesh.scale.z + mesh.position.z) * 10,
-        ];
-        // La unión registrada cierra cada material dentro del volumen esternal: verificar también esa superficie,
-        // usando el campo de intersección, en vez de excluir una banda alrededor de la unión.
-        const part = Math.max(sternumSd(q, s.torso), mesh === meshes[0] ? STERNUM.zJunctionMm - q[2] : q[2] - STERNUM.zJunctionMm);
-        expect(Math.abs(part), JSON.stringify(q)).toBeLessThan(0.2);
-        checked++;
-      }
-      expect(checked).toBeGreaterThan(100);
-    }
-    for (const mesh of skeleton.children as Mesh[]) mesh.geometry.dispose();
   });
 });

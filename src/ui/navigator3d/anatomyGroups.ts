@@ -19,11 +19,9 @@ export function buildAnatomyGroups(
 } {
   return {
     skin: buildSkin(a),
-    skeleton: buildSkeleton(a, surfaces),
+    skeleton: buildSkeleton(surfaces),
     organs: buildOrgans(a, surfaces),
     vessels: buildVessels(a, caliber),
     windows: buildWindowMarks(a).add(buildOrientation(a)),
   };
 }
-
-/** Libera geometrías, materiales y texturas de un subárbol de three.js. */

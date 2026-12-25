@@ -19,7 +19,7 @@ const s0028Surfaces: PersonSurfaces['indexed'] = ['liver', 'thoracicBone'].map((
 it('conserva los triángulos y su iluminación plana sin duplicarlos en normales CPU/GPU', () => {
   installAnatomyBundle(S0028_BUNDLE);
   const scene = new AnatomyScene(NORMAL_ADULT);
-  const groups = [buildOrgans(scene, { indexed: s0028Surfaces }), buildSkeleton(scene, { indexed: s0028Surfaces })];
+  const groups = [buildOrgans(scene, { indexed: s0028Surfaces }), buildSkeleton({ indexed: s0028Surfaces })];
   for (const group of groups) {
     // La vesícula de s0028 es su pera en ayunas (decisión 413), generada de la misma distancia que la imagen: no es fuente.
     const source = group.children.filter((child) => child.name !== 'gallbladder');

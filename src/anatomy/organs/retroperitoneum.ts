@@ -64,7 +64,7 @@ export const QUADRATUS = {
 
 /** Atlas: estimated QL anchored to BP3D rib 12 / iliac crest, not to skin.
  * LAS mm. No segmented QL is present in the pinned source subset (182). */
-export const ATLAS_QUADRATUS = {
+const ATLAS_QUADRATUS = {
   zTop: -115,
   zBottom: -215,
   xMedial: 41,
