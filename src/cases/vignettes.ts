@@ -21,7 +21,7 @@ export const CASE_VIGNETTES: Readonly<Record<CaseId, string>> = {
   'tricuspid-regurgitation':
     'Varón de 59 años en control por insuficiencia tricuspídea grave (ecocardiograma del mes pasado, FEVI conservada). Asintomático, sin edemas y con el peso estable con su diurético habitual. Respira espontáneamente; ECG en ritmo sinusal.',
   'mechanical-ventilation':
-    'Mujer de 52 años intubada en la UCI por una neumonía grave, sedada, en ventilación controlada por volumen: PEEP 10 cmH₂O y frecuencia 16/min. Balance hídrico neutro en las últimas 48 h; ECG en ritmo sinusal.',
+    'Mujer de 52 años intubada en la UCI por una neumonía grave, sedada, en ventilación controlada por volumen: PEEP 12 cmH₂O y frecuencia 16/min. Balance hídrico neutro en las últimas 48 h; ECG en ritmo sinusal.',
   'cirrhosis-pulmonary-hypertension':
     'Varón de 61 años con cirrosis alcohólica y varices esofágicas ligadas; la ascitis está controlada con diuréticos. Un ecocardiograma reciente mostró hipertensión pulmonar con el ventrículo derecho dilatado. Ingresa por disnea y edemas en las piernas. Respira espontáneamente; ECG en ritmo sinusal.',
 };

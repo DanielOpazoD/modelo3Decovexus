@@ -48,7 +48,7 @@ export const CASE_TEACHING: Readonly<Record<CaseId, CaseTeaching>> = {
     trap:
       'Grado 1: VCI dilatada sin patrones orgánicos graves en la referencia de este escenario. La presión positiva ' +
       'modifica la presión pleural, la PAD y la VCI; no permite descartar congestión ni inferir volemia por sí sola. ' +
-      'La VCI mide ≈ 23 mm en pausa espiratoria y 23–26 mm durante ventilación. Documenta las condiciones respiratorias ' +
+      'La VCI mide ≈ 24 mm en pausa espiratoria y 25–28 mm durante ventilación. Documenta las condiciones respiratorias ' +
       'y compara adquisiciones compatibles. En pausa espiratoria los tres Doppler de referencia son normales. ' +
       'Con el ventilador ciclando, la adquisición hepática puede ser no medible o producir una inversión espuria ' +
       '(limitación del simulador); revisa señal, ECG y calidad antes de interpretar.',

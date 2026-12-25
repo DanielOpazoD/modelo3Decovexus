@@ -4,10 +4,11 @@ import { S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
 import { tubeQuery } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
 import { vesselApScale } from '../anatomy/scene';
-import { Tissue } from '../anatomy/tissues';
+import { DIAPHRAGM_THICKNESS_MM, Tissue } from '../anatomy/tissues';
 import { CASES } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
+import { s0028SourceValue } from './support/legacyPerson/s0028Source';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
 /**
@@ -107,6 +108,27 @@ it('s0028: la VCI conserva dos tramos de medida y recupera el perfil entre ellos
   ]) {
     for (const z of [lo, hi]) expect(nodes.find((n) => Math.abs(n.p[2] - z) < 1e-6)?.r, `ancla z ${z}`).toBe(reference);
     for (const n of nodes.filter((n) => n.p[2] >= lo && n.p[2] <= hi)) expect(n.r, `z ${n.p[2].toFixed(1)}`).toBe(reference);
+  }
+});
+
+it('s0028: el pulmón no toca la cava ni en su calibre máximo de cada caso (decisión 558)', () => {
+  // La separación de la 375 era la del reposo (20 mm): con la cava a 29–31 mm la pleura entraba en la luz y la recortaba por detrás.
+  for (const { id, scene, query, hi } of extremes) {
+    const cal = query.caliberFor(hi);
+    const cava = ['ivcInfra', 'ivcSupra'].map((v) => scene.vesselById.get(v as 'ivcInfra')!);
+    let closest = Infinity;
+    for (let x = -50; x <= 20; x += 1.5)
+      for (let y = -40; y <= 60; y += 1.5)
+        for (let z = -60; z <= 20; z += 1.5) {
+          const p: Vec3 = [x, y, z];
+          if (s0028SourceValue(p, 'lung').d > 0) continue;
+          for (const v of cava)
+            closest = Math.min(
+              closest,
+              tubeQuery(p, { ...v.tube, apScale: vesselApScale(v.id, v.tube.apScale, cal) }, cal.radiusScale(v.id)).d - v.wallMm,
+            );
+        }
+    expect(closest, `${id}: ${closest.toFixed(1)} mm entre la pared y el pulmón`).toBeGreaterThan(DIAPHRAGM_THICKNESS_MM / 2 - 0.5);
   }
 });
 

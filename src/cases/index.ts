@@ -150,19 +150,19 @@ export const TRICUSPID_REGURGITATION = trapCase(
 );
 
 /**
- * Ventilación con presión positiva sin patrones orgánicos graves de referencia: con PEEP 10 la pleural de fin de espiración sube 2,9 mmHg, así que
- * la PAD de 7 mmHg del caso deja una transmural de 7,7 (el sano, 8,7): la VCI ve la PAD absoluta y está dilatada y varía
- * poco (grado 1 por la VCI sola), cuando el mismo llenado respirando solo (PAD 4,1) la deja en 16 mm. PAD 7 y no 5: en
- * la pausa espiratoria, que es donde se miden las venas con el ventilador, la VCI con
- * PAD 5 medía 18,9 mm (grado 0) y la trampa desaparecía. La PEEP del caso no mueve la PAD: la PAD del caso es el punto
- * de trabajo del lazo (decisión 79).
+ * Ventilación con presión positiva sin patrones orgánicos graves de referencia: con PEEP 12 la pleural de fin de espiración sube 3,5 mmHg, así que
+ * la PAD de 8 mmHg del caso deja una transmural de 8,2 (el sano, 8,7): la VCI ve la PAD absoluta y está dilatada y varía
+ * poco (grado 1), cuando el mismo llenado respirando solo (PAD 4,5) la deja en 17 mm. PAD 8 y no 7: la sonda apoyada aplana la
+ * cava 3–4 mm, y con PAD 7 (23 mm en la fisiología) en la pausa espiratoria, que es donde se miden las venas con el ventilador, la
+ * imagen medía 19–20 mm (grado 0) y la trampa desaparecía (decisión 558). La PEEP del caso no mueve la PAD: la PAD del caso es el
+ * punto de trabajo del lazo (decisión 79).
  */
 export const MECHANICAL_VENTILATION = trapCase(
   NORMAL_ADULT,
   'mechanical-ventilation',
   'Trampa · VCI dilatada con ventilación mecánica',
   20260926,
-  { ventilation: 'positive-pressure', peepCmH2O: 10, respiratoryRateMin: 16, rapMeanMmHg: 7 },
+  { ventilation: 'positive-pressure', peepCmH2O: 12, respiratoryRateMin: 16, rapMeanMmHg: 8 },
 );
 
 /**

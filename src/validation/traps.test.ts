@@ -108,17 +108,18 @@ describe('Casos trampa: la discordancia que enseña cada uno (decisión 82)', ()
     });
 
     it(`ventilación con presión positiva, ${pattern}: VCI dilatada y grado 1 con el llenado de un corazón de VCI pequeña`, () => {
-      // medido: VCI 26,4/23,0 mm; PAD media 9,0/7,0 y transmural 7,7 (el sano, 8,7); S/D 1,6/1,8; PF 35/17 %
+      // medido: VCI 27,6/24,8 mm; PAD media 10,0/8,0 y transmural 8,2 (el sano, 8,7); S/D 1,7/1,8; PF 41/20 %; renal bifásico/continuo
       const r = observe(MECHANICAL_VENTILATION, pattern);
       expect(r.m.ivcMaxMm, r.tag).toBeGreaterThanOrEqual(21);
       expect(r.m.hepaticPattern, r.tag).toBe('normal');
       expect(r.m.portalPF, r.tag).toBeLessThan(50);
-      expect(r.m.renalPattern, r.tag).toBe('continuous');
+      // con el ventilador ciclando, dos venas quedan en leve (nunca en grave): sigue siendo grado 1
+      expect(r.m.renalPattern, r.tag).toBe(pattern === 'quiet' ? 'biphasic' : 'continuous');
       expect(r.grade().grade, r.tag).toBe(1);
       // en la pausa espiratoria, donde se miden las venas con el ventilador, también la porta es normal
       if (pattern === 'apnea-expiratory') expect(r.m.portalPF, r.tag).toBeLessThan(30);
       // control: el mismo corazón con el mismo llenado respirando solo (la PAD sin la subida pleural de la PEEP) tiene la
-      // VCI pequeña y grado 0 (medido 15,7/16,7 mm): la VCI dilatada es de la PAD absoluta, no del llenado
+      // VCI pequeña y grado 0 (medido 16,7/17,8 mm): la VCI dilatada es de la PAD absoluta, no del llenado
       const spont = observe(
         without(MECHANICAL_VENTILATION, {
           ventilation: 'spontaneous',

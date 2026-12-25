@@ -194,7 +194,7 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 - **La VCI se dilata antes que en la tabla de la ASE** (`ivc-law-steep`): la ley de tubo de la VCI da al sano con PAD
   6/7/8 mmHg 20,1/22,2/24,0 mm con 27/23/20 % de colapso, que la tabla leería como una PAD intermedia (8) la primera y
   de 15 las otras dos. Por eso la trampa de la
-  IT (PAD 8) y la de la ventilación (PAD 7) abren la puerta del VExUS con la PAD baja; en la clínica la VCI de una IT
+  IT (PAD 8) y la de la ventilación (PAD 8) abren la puerta del VExUS con la PAD baja; en la clínica la VCI de una IT
   grave o de un ventilado también puede estar dilatada, pero con este modelo no hace falta.
 - **La cirrosis no aplana la suprahepática** (`cirrhosis-hepatic-not-flattened`): la cirrosis del modelo es la
   resistencia intrahepática y la distensibilidad sinusoidal; las suprahepáticas no se estrechan ni pierden las ondas,

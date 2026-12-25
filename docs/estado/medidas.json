@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 286879
+   "actual": 287921
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 68347
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68347
+   "actual": 14410
   },
   {
    "what": "`cutMapView.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 20972
+   "actual": 20977
   },
   {
    "what": "`query.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47949
+   "actual": 47316
   },
   {
    "what": "`testHooks.js`",
@@ -345,7 +345,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68879
+   "actual": 68481
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -361,7 +361,7 @@
    "unit": "B",
    "decision": 317,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 6020187
+   "actual": 6130800
   },
   {
    "what": "`thoracic-surface.gzip.bin`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097374
+   "actual": 1097390
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1189099
+   "actual": 1189115
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -425,7 +425,7 @@
    "unit": "B",
    "decision": 318,
    "source": "src/anatomy/people/s0028/surfaces.ts",
-   "actual": 19359576
+   "actual": 19470189
   },
   {
    "what": "Cada `.gzip` fijado del paquete s0028 (por archivo)",
@@ -654,7 +654,7 @@
    }
   }
  ],
- "s0028DescriptorSha256": "e90918fcfe62c2089854b64c4fa00ba5ea18f1ce32e12d9930e3d95d08736a1c",
+ "s0028DescriptorSha256": "b0063557e755d9715c038875be49db3f267ae003d6d88f1572b31ddce54a0f4c",
  "tests": {
   "vitestFiles": 375,
   "slowFiles": 40,
