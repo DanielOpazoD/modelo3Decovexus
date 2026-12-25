@@ -65,10 +65,10 @@ for (const id of CASES)
       ['Pancreas', 50],
       ['Cartilage', 100],
       ['Psoas', 50],
-      // medido: 3507, 828, 273, 205 y 156
+      // medido: 3461, 643, 323, 171 y 156
       ['QuadratusLumborum', 1700],
-      ['Bone', 400],
-      ['RenalMedulla', 130],
+      ['Bone', 320],
+      ['RenalMedulla', 160],
       ['Diaphragm', 100],
       ['Fluid', 75],
     ] as const)

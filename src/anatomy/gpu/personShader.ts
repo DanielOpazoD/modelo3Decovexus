@@ -3,7 +3,7 @@ import type { PersonDescriptors } from '../anatomyBundle';
 import { gastricGlsl, GASTRIC_WALL } from '../organs/abdomen';
 import { GASTRIC_312 } from '../people/s0028/cpu';
 import { S0028_DEPTH_TEXTURE_WIDTH } from '../people/s0028/depthTexture';
-import { S0028_HEART_FACE_GLSL, S0028_MIRROR_GLSL, S0028_MYOCARDIUM_GLSL } from './s0028Heart.glsl';
+import { S0028_HEART_FACE_GLSL, S0028_MIRROR_ARG_GLSL, S0028_MIRROR_GLSL, S0028_MYOCARDIUM_GLSL } from './s0028Heart.glsl';
 import { S0028_READER_GLSL } from './s0028Solids.glsl';
 import { s0028WallShader } from './s0028Wall.glsl';
 import { APERTURE_PATH_POLICY_GLSL } from './anatomy.glsl';
@@ -171,7 +171,10 @@ vec2 thoracicValue(vec3 p){
     changed = replaceFunction(changed, 'float', 'heartFace', S0028_HEART_FACE_GLSL);
     changed = replaceFunction(changed, 'float', 'heartLook', S0028_MYOCARDIUM_GLSL);
   }
-  if (/float\s+mirrorDb\s*\(/.test(changed)) changed = replaceFunction(changed, 'float', 'mirrorDb', S0028_MIRROR_GLSL);
+  if (/float\s+mirrorDb\s*\(/.test(changed)) {
+    changed = replaceFunction(changed, 'float', 'mirrorDb', S0028_MIRROR_GLSL);
+    changed = changed.replace(/mirrorDb\s*\(\s*\w+\s*\(\s*\w+\s*\)(?=\s*\))/, (call) => call + S0028_MIRROR_ARG_GLSL);
+  }
   return s0028WallShader(changed, replaceFunction);
 }
 

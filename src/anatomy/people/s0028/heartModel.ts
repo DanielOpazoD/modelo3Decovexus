@@ -131,4 +131,6 @@ export const MYOCARDIUM_LOOK = {
   lungFromZ: [18, 30],
   /** Lo que pierde el haz al rebotar en él (dB, ida y vuelta). */
   lungMirrorDb: 35,
+  /** Lo que le falta al haz reflejado para salir por la piel (mm): hasta el primero no hay espejo; desde el segundo, entero (565). */
+  lungMirrorSkinMm: [100, 145],
 } as const;

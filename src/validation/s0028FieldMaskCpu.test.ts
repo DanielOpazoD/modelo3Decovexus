@@ -164,7 +164,8 @@ it('s0028Owners da el mismo objeto con el mapa y leyendo todos los campos: tronc
     ].sort(),
   );
   expect(seen.owned).toBeGreaterThan(100_000);
-  expect(seen.conflict).toBeGreaterThan(30);
+  // Quedan 11, de hueso con cartílago; eran 31 antes de que la pared bajara con las costillas del reborde costal (559).
+  expect(seen.conflict).toBeGreaterThan(0);
   expect(seen.fat).toBeGreaterThan(5000);
   expect(seen.wall).toBeGreaterThan(5000);
   expect(seen.kidneyOutside).toBeGreaterThan(10_000);

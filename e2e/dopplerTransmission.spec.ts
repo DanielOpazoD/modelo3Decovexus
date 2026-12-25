@@ -116,8 +116,9 @@ test('el pulmón corta ambos Doppler y la ventana se recupera al espirar en s002
     const sim = hooks.sim();
     const vesselPoint: [number, number, number] = [-19.1166, -5.3655, -25.7314];
     hooks.setCompound(false);
-    // Mismo plano y punto de la suprahepática, con la huella apoyada en el nuevo perfil cutáneo (489).
-    hooks.setPose({ phi: 3.58194, z: -60.0445, lift: 0, yaw: -0.15573, rock: -0.02762, tilt: -0.33021 });
+    // El mismo punto de la suprahepática, con la sonda 5 mm más arriba: con la pared ideal (559), más fina aquí, el receso del pulmón
+    // cruza la línea a esa altura.
+    hooks.setPose({ phi: 3.59994, z: -55.0445, lift: 0, yaw: -0.15573, rock: -0.02762, tilt: -0.3669 });
     return ['Apnea esp', 'Apnea insp', 'Apnea esp'].map((phase) => {
       const button = Array.from(document.querySelectorAll('button')).find((node) => node.textContent?.trim().startsWith(phase));
       if (!button) throw new Error(`Mando ausente: ${phase}`);

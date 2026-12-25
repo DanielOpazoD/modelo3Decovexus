@@ -173,7 +173,8 @@ it('una celda D/E vale a cualquier profundidad y una celda U no vale a ninguna',
     }
   // Posterior U/P3 a lo largo de su normal EDT: la celda U decide aunque cambie la profundidad. Sin cara interna; su peso
   // respiratorio es la rampa por profundidad de su fila (r2b-U, s0028UContact.test.ts), nulo cerca de la piel.
-  for (const phi of [0, 3.926991])
+  // (φ = 0 tiene pared estimada desde la decisión 559; su testigo pasa a φ = 5,4.)
+  for (const phi of [5.4, 3.926991])
     for (const d of [0, 20, 60]) {
       const skin = torsoSkinPoint(phi, -194, scene.torso),
         g = torsoDepthGradient(skin, scene.torso),
@@ -306,7 +307,7 @@ it('el marco usa cinco puntos del mismo cero y huella rígida de 13 mm, con norm
 
 it('posterior U no es aire, órgano ni anillo muscular; sus interfaces finas están ausentes', () => {
   expect(s0028WallSurface(1.5 * Math.PI, -130)).toMatchObject({ kind: 'unknown' });
-  const m: Vec3 = [105, -75, -160];
+  const m: Vec3 = [-80, -85, -160];
   expect(s0028WallAt(m)).toMatchObject({ kind: 'unknown' });
   const c = scene.classify(m, BASELINE_CALIBER);
   // Sin carta, la pared posterior sigue rotulada U; se dibuja como grasa estimada, no como un gris aparte (decisión 371).
@@ -473,8 +474,8 @@ it('el signo renal histórico es interior: −25,5 mm no significa una cara exte
   // Misma cara vieja de main, guardada por la auditoría de la persona; EDT negativa = dentro.
   const oldFace: Vec3 = [-121.00717820618311, 52.83236439756767, -142.6];
   expect(torsoDepth(oldFace, scene.torso)).toBeLessThan(0);
-  // La cara fija queda unos 6,5 mm más cerca del cero de la piel idealizada.
-  expect(torsoDepth(oldFace, scene.torso)).toBeCloseTo(-10.642588851660156, 6);
+  // La cara fija queda unos 6,5 mm más cerca del cero de la piel idealizada; el alisado de la profundidad (559) la mueve 0,05 mm.
+  expect(torsoDepth(oldFace, scene.torso)).toBeCloseTo(-10.6950234904362, 6);
 });
 
 it('el hígado fuente no se recorta con la W ni la cúpula procedurales de otra anatomía', () => {
@@ -568,6 +569,8 @@ it('el pulmón no toca la cava (decisión 375): entre su luz y la pleura quedan 
         if (!(d >= 0.2 && d < DIAPHRAGM_THICKNESS_MM - 0.2) || below || !front) continue;
         const cls = scene.classify(p, BASELINE_CALIBER);
         if (cls.solids?.state !== 'U' || cls.vesselHit) continue;
+        // La pared del corazón sano sigue hasta 3 mm fuera de su máscara (decisión 545): ahí no hay lámina que dibujar.
+        if (cls.tissue === Tissue.Myocardium && s0028SourceValue(p, 'heart').d < 3) continue;
         // Por delante del pulmón hay lámina sólo lejos de la piel: junto a la pared torácica anterior, nunca.
         if (deep > 61) {
           sheet++;

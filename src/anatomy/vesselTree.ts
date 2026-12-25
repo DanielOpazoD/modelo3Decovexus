@@ -636,9 +636,15 @@ export function buildHepaticBranches(
   branchCapacity = Infinity,
   /** Tope de ramas por vaso madre: con la capacidad justa, las últimas madres de la lista no se quedan sin ninguna. */
   perParent = Infinity,
+  /**
+   * Poda ya resuelta, para que retocar la cápsula no mueva las ramas: una letra por intento, en orden. De 0 a 7, veces que se acortó;
+   * «-», no cupo; «x», el origen quedaba fuera. La calcula `tools/anatomy/s0028-branch-pruning.ts`.
+   */
+  pruning = '',
 ): { branches: VesselDef[]; parents: VesselDef[] } {
   const rng = new SeededRandom(seed);
   const out: VesselDef[] = [];
+  let tries = 0;
   /** Primera rama de la madre en curso (para `perParent`). */
   let first = 0;
   const tapered = new Map<VesselDef, VesselDef>();
@@ -683,10 +689,11 @@ export function buildHepaticBranches(
   };
   /** Punto a distancia `len` de `origin` en `dir`, acortado hasta quedar ≥ 3 mm dentro del hígado y con la rama entera dentro. */
   const fitInside = (origin: Vec3, dir: Vec3, len0: number, fits: (end: Vec3) => boolean): { end: Vec3; len: number } | null => {
+    const mark = pruning[tries++];
     let len = len0;
     for (let i = 0; i < 8; i++) {
       const end = add(origin, scale(dir, len));
-      if (liverSdf(end) <= -3 && fits(end)) return { end, len };
+      if (mark ? +mark === i : liverSdf(end) <= -3 && fits(end)) return { end, len };
       len *= 0.75;
     }
     return null;
@@ -701,7 +708,9 @@ export function buildHepaticBranches(
     depth: number,
     peripheralFirst: boolean,
   ): void => {
-    if (depth > 2 || out.length >= branchCapacity || out.length - first >= perParent || liverSdf(origin) > -2) return; // el origen también debe estar en el parénquima
+    if (depth > 2 || out.length >= branchCapacity || out.length - first >= perParent) return;
+    // el origen también debe estar en el parénquima
+    if (pruning[tries] ? pruning[tries] === 'x' && ++tries : liverSdf(origin) > -2) return;
     for (let k = 0; k < 2; k++) {
       if (out.length >= branchCapacity || out.length - first >= perParent) return;
       // eje perpendicular aleatorio; ángulo de bifurcación alterno, y si esa dirección

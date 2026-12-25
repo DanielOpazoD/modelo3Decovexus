@@ -1101,7 +1101,7 @@ export const TWINS: readonly TwinPair[] = [
         title: 'compresión rígida s0028 (r3): el perfil se evalúa sobre σ(d) con la tabla (κ, d₁, L) del tramo; el default no la lee',
       },
     ],
-    gap: 'La jacobiana con σ′ (las normales bajo compresión) no se compara: la e2e compara tejido y cara en las ventanas comprimidas. rigidNode calcula la tabla en CPU; s0028RigidSector comprueba el anclaje en todo el sector. La tabla sigue en apnea (P4).',
+    gap: 'La jacobiana con σ′ (las normales bajo compresión) no se compara: la e2e compara tejido y cara en las ventanas comprimidas. rigidTable calcula la tabla en CPU; s0028RigidSector comprueba el anclaje en todo el sector. La tabla sigue en apnea (P4).',
   },
 
   // ——— CPU de la página ↔ Worker del corte ———
@@ -1118,7 +1118,7 @@ export const TWINS: readonly TwinPair[] = [
       {
         kind: 'worker',
         file: 'src/validation/s0028SolidsClassify.test.ts',
-        title: 'Worker real del corte: el riñón lleva su rótulo (corteza o médula, o «interior U») y el mapa coincide con la CPU bit a bit',
+        title: 'Worker real del corte: el riñón lleva su rótulo (corteza o médula) y el mapa coincide con la CPU bit a bit',
       },
       {
         kind: 'worker',

@@ -114,9 +114,37 @@ it('el corazón s0028 sale de sus propios campos y no del esquema ni de la cúpu
   expect(personShader(PASSES.FRAG_RAWFIELD_ECHO, { person: 'current' })).toContain(
     'float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }',
   );
-  expect(personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 's0028', bundle })).toContain(
-    'float mirrorDb(vec3 m){return mix(0.5,35.00000,max(0.8-0.02*abs(m.x),' + BEHIND_HEART_GLSL,
+  // El espejo pierde también lo que vuelve a la piel, con la dirección reflejada que A1 ya leyó: ni una lectura de textura más (565).
+  const segments = personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 's0028', bundle });
+  expect(segments).toContain(
+    'float mirrorDb(vec3 m,vec3 u){' +
+      'return mix(0.5,35.00000,max(max(0.8-0.02*abs(m.x),1.0-smoothstep(100.00000,145.00000,' +
+      'gl_FragCoord.y/uCoarseN*uDepth/max(-dot(u,uAxial),0.01))),' +
+      BEHIND_HEART_GLSL,
   );
+  expect(segments).toContain('db = mirrorDb(toMaterial(p),h1.xyz);');
+  expect(personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 'current' })).toContain('db = mirrorDb(toMaterial(p));');
+});
+
+it('detrás de la pleura que hace espejo hay cola sucia, y las réplicas dependen de la incidencia (565)', () => {
+  const at = (source: string, person: 's0028' | 'current') =>
+    personShader(source, person === 's0028' ? { person, bundle } : { person }).replace(/\s+/g, '');
+  const tail = 'gasSeg=float(s);gasKind=1.5;';
+  const look0 = 'pow((mirrorHit<0.0?0.5:PLEURA_RT*exp(-(0.5+0.5*dot(dir,dir0))/0.06)),float(';
+  const steered = 'pow((sMirror<0.0?0.5:PLEURA_RT*exp(-(0.5+0.5*dot(dir,dirK))/0.06)),float(';
+  for (const source of [PASSES.FRAG_TRANS_HITS, PASSES.FRAG_TRANS_HITS_INITIAL]) {
+    expect(at(source, 's0028').split(tail)).toHaveLength(2);
+    expect(at(source, 'current')).not.toContain(tail);
+  }
+  expect(at(PASSES.FRAG_RAWFIELD_ECHO, 's0028')).toContain(look0);
+  expect(at(PASSES.FRAG_RAWFIELD_ECHO, 's0028')).toContain('if(t1.w>1.0){');
+  expect(at(PASSES.FRAG_RAWFIELD_ECHO, 's0028')).not.toContain('if(t1.w>1.5){');
+  expect(at(PASSES.FRAG_RAWFIELD_STEERED, 's0028')).toContain(steered);
+  // La otra persona conserva la serie fija.
+  for (const source of [PASSES.FRAG_RAWFIELD_ECHO, PASSES.FRAG_RAWFIELD_STEERED]) {
+    expect(at(source, 'current')).toContain('pow(0.5,float(');
+    expect(at(source, 'current')).not.toContain('PLEURA_RT*exp(');
+  }
 });
 
 it('sin cortina pulmonar procedural en s0028: A0 no toma la pared regional por pleura ni B pone aire bajo ella', () => {
@@ -157,7 +185,7 @@ it('la reverberación tras gas no eleva bases negativas, en el default ni en s00
 });
 
 it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno (gemelo de la CPU)', () => {
-  // s0028RespiratoryWall / rampAt (s0028Wall.ts): celda D/E smoothstep(0, 25, −τ − cara interna); U smoothstep(p10, p90, −τ)
+  // s0028RespiratoryWall / rampAt (s0028Wall.ts): celda D/E smoothstep(0, 25, −τ − cara interna); U o añadida (559) smoothstep(p10, p90, −τ)
   // con la fila de la proyección recortada a [0, 180] y una lectura filtrada en la columna derivada.
   const source = personShader(PASSES.FRAG_RAWFIELD, { person: 's0028', bundle });
   const [x, y, z] = bundle.wallDerived.ramps.placement;
@@ -165,7 +193,7 @@ it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno
     `vec2 s28Ramp(float row){\n  return textureLod(uAbdominalAtlas,(vec3(${x}.0+row,${y}.0,${z}.0)+0.5)/vec3(textureSize(uAbdominalAtlas,0)),0.0).rg;\n}`,
   );
   expect(source).toMatch(
-    /vec4 b=s28WallSurface\(rc,o,i,e,f\);\s*float w;\s*if\(s28Valid\(g,s,depth,b\)\)w=smoothstep\(0\.0,25\.0,-depth-b\.z\);\s*else\{vec2 r=s28Ramp\(rc\.y\);w=smoothstep\(r\.x,r\.y,-depth\);\}/,
+    /vec4 b=s28WallSurface\(rc,o,i,e,f\);\s*float w;\s*if\(s28Valid\(g,s,depth,b\)&&!addedCell\)w=smoothstep\(0\.0,25\.0,-depth-b\.z\);\s*else\{vec2 r=s28Ramp\(rc\.y\);w=smoothstep\(r\.x,r\.y,-depth\);\}/,
   );
   const flankDepth = S0028_FLANK_SUPPORT.depth.map((n) => n.toFixed(1)).join(',');
   expect(source).toContain(`if(a>=1.0)return smoothstep(${flankDepth},-depth);`);
@@ -175,7 +203,9 @@ it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno
   float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(s28SpineOffset(m)));
   return s28RespWall(m)*mix(spine,${S0028_RENAL_SUPPORT.follow},s28RenalSupport(m));
 }`);
-  expect(source).toMatch(/if\(s28Valid\(g,s,depth,b\)\)gi=s28Grad\(e,f,g,xy\);\s*else\{ramp=s28Ramp\(rc\.y\);inside=-depth;gi=-g;\}/);
+  expect(source).toMatch(
+    /if\(s28Valid\(g,s,depth,b\)&&!addedCell\)gi=s28Grad\(e,f,g,xy\);\s*else\{ramp=s28Ramp\(rc\.y\);inside=-depth;gi=-g;\}/,
+  );
   expect(personShader(PASSES.FRAG_RAWFIELD, { person: 'current' })).not.toContain('s28Ramp');
 });
 

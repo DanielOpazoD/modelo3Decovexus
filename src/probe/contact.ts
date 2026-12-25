@@ -5,7 +5,6 @@ import {
   compressionSpanMm,
   nodeInterp,
   nodeSin,
-  rigidNode,
   tableAt,
   type CompressionNode,
   type ProbeCompression,
@@ -82,10 +81,25 @@ const WALL_SEARCH_FACTOR = 3;
  * tejido de debajo no (cota de deformación 32 entre dos nodos de piel y uno D/E; revisión de la PR #330).
  */
 const SKIN_ONLY_DEPTH_MM = 1.5;
-/** Separación lateral máxima entre dos apoyos que transmiten compresión al tejido intermedio. [ESTIMADO] */
-const WALL_SUPPORT_SPAN_MM = 24;
-/** Con la pared doblada (r_W > D*) el empuje se apaga dentro de la pared, a lo sumo a D* + esto (acota el alcance). */
+/** Con la pared doblada (r_W > D*) el empuje se apaga dentro de la pared, a lo sumo a D* + esto, antes de asentarla sobre las costillas. */
 const WALL_FADE_MAX_MM = 20;
+/**
+ * s0028: la pared es una lámina con rigidez y no se quiebra donde el empuje deja de alcanzar (r_W = D*). El máximo entre las dos
+ * posiciones de su cara interna se redondea en ± estos mm: en la esquina, la pared arrastra 3 mm a la vecina. Con el máximo exacto
+ * todos los planos hacían ahí una joroba. [ESTIMADO]
+ */
+const WALL_BEND_MM = 12;
+/**
+ * s0028: lo que puede faltarle a la pared bajo el borde de la cara (mm) para dar el contacto por conseguido: ahí ya la dobla la curva de
+ * `WALL_BEND_MM`. Sin las jorobas de la carta el nodo del borde pedía 0,8 mm más de presión en «epigastric» y «portal», y la cava medía
+ * 1 mm menos; con esta holgura la sonda se hunde lo mismo que antes (decisión 559). [ESTIMADO]
+ */
+const EDGE_GIVE_MM = 1.3;
+/** s0028: lo más que cambia el apoyo de la pared de un nodo al siguiente (mm; los nodos distan 1 mm en la cara). [ESTIMADO] */
+const WALL_SLOPE_MM = 2;
+/** s0028: pasadas de [1 2 1]/4 con que se alisa la cara interna de la pared entre nodos (unos ±2 nodos). */
+// [ESTIMADO]: elegidas a mano; hacen de rigidez de la lámina.
+const SHEET_PASSES = 6;
 /** Iteraciones de la búsqueda de δ (falsa posición de Illinois). */
 const PRESS_ITERATIONS = 8;
 
@@ -296,7 +310,7 @@ function nodeShortfall(g: NodeGeometry, wallTarget: number): number {
   if (g.rs === null) return Infinity;
   // s0028 sólo piel: sin pared que deba quedar paralela, sólo el gel de los bordes elevacionales
   if (g.regionalTarget === null) return g.gapElevation - CONTACT.gelMm;
-  return Math.max(g.rW - (g.regionalTarget ?? wallTarget), g.gapElevation - CONTACT.gelMm);
+  return Math.max(g.rW - (g.regionalTarget ? g.regionalTarget + EDGE_GIVE_MM : wallTarget), g.gapElevation - CONTACT.gelMm);
 }
 
 /** Resumen del contacto (para la UI, el banco y las pruebas). */
@@ -389,10 +403,14 @@ export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeCo
   // dentro de esta llamada y con la misma indentación; la presión extra y la
   // retirada parcial requieren evaluar su nuevo marco.
   const face = indent === 0 ? rigid : indent === supportedIndent ? supportingFace : measureFace(frame, tr, t, W);
-  const nodes: CompressionNode[] = [];
+  // s0028: donde la línea roza la pared, el cruce con su cara interna salta varios mm de una línea a la siguiente; el apoyo, no.
+  const wallAlong = face.nodes.map((g, k) =>
+    g.regionalTarget ? Math.min(...face.nodes.map((h, j) => h.rW + WALL_SLOPE_MM * Math.abs(j - k))) : g.rW,
+  );
+  let nodes: CompressionNode[] = [];
   const hover: number[] = [];
   const parallel: number[] = [];
-  for (const g of face.nodes) {
+  for (const [k, g] of face.nodes.entries()) {
     const localTarget = g.regionalTarget ?? target;
     if (g.rs === null) {
       nodes.push([0, 0, t.person?.regional ? SKIN_ONLY_DEPTH_MM : target]);
@@ -412,35 +430,32 @@ export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeCo
     // la piel hundida llega a la cara; la cara interna de la pared a D* (o a lo que la pared mida a lo largo de la
     // línea: se traslada entera) si el empuje alcanza; si no, el empuje se apaga dentro de la pared
     const s0 = Math.min(0, g.rs);
-    const T = g.rW - g.rs;
+    const rW = wallAlong[k];
+    const T = rW - g.rs;
     // s0028: la grasa cede bajo el elemento y la pared queda más fina; lo de debajo recibe menos empuje (s_D = s₀ + lo cedido ≤ 0)
     const yielded = Math.min(CONTACT.fatYieldShare * -s0, CONTACT.fatYieldMax * (g.fatMm ?? 0));
-    const D = Math.min(Math.max(g.rW, Math.min(localTarget, T) - yielded), localTarget + WALL_FADE_MAX_MM);
-    nodes.push([s0, Math.min(0, g.rW - D), D]);
+    const held = Math.min(localTarget, T) - yielded;
+    // s0028: la pared pasa de ir paralela a la cara a alejarse de ella con una curva, sin estirarse (D ≤ T si la cara la hunde)
+    const bend = t.person?.regional ? Math.max(0, WALL_BEND_MM - Math.abs(rW - held)) : 0;
+    const D = Math.min(Math.max(rW, held) + bend ** 2 / (4 * WALL_BEND_MM), rW - s0, localTarget + WALL_FADE_MAX_MM);
+    nodes.push([s0, Math.min(0, rW - D), D]);
     hover.push(1 - smoothstep(CONTACT.gelMm, CONTACT.gelMm + CONTACT.gelRampMm, Math.max(g.rs, g.gapElevation)));
     // la pared, respecto de la piel (un hueco de gel la baja entera, sin doblarla)
     parallel.push(1 - smoothstep(localTarget, localTarget + CONTACT.wallRampMm, g.rW - Math.max(0, g.rs)));
   }
-  // Dos apoyos próximos comparten carga a través de un hueco. Los rayos del hueco siguen acoplados por la piel y la
-  // clasificación conserva U. Cuando falta un apoyo lateral, el empuje sigue decayendo desde la piel.
-  if (t.person?.regional) {
-    const spacingMm = (2 * tr.curvatureRadius * Math.sin(tr.halfSector)) / (nodes.length - 1);
-    for (let i = 1; i < nodes.length - 1; i++) {
-      if (face.nodes[i].wallSource !== 'skin' || typeof face.nodes[i - 1].regionalTarget !== 'number') continue;
-      let end = i + 1;
-      while (face.nodes[end]?.wallSource === 'skin') end++;
-      const span = end - i + 1;
-      if (span * spacingMm > WALL_SUPPORT_SPAN_MM || typeof face.nodes[end]?.regionalTarget !== 'number') continue;
-      const left = nodes[i - 1];
-      const right = nodes[end];
-      for (let j = i; j < end; j++) {
-        const blend = (j - i + 1) / span;
-        const skin = nodes[j][0];
-        nodes[j] = [skin, Math.max(skin, left[1] + blend * (right[1] - left[1])), left[2] + blend * (right[2] - left[2])];
-      }
-      i = end - 1;
-    }
+  // s0028: la pared es una lámina, y su cara interna no copia los escalones de la piel del TAC de una línea a la siguiente. Tampoco
+  // aquí se estira la pared.
+  for (let pass = 0; pass < SHEET_PASSES; pass++) {
+    const before = nodes.map((node) => node[2]);
+    nodes.forEach(([skin, , own], k) => {
+      if (!face.nodes[k].regionalTarget) return;
+      const beside = (j: number) => (face.nodes[j]?.regionalTarget ? before[j] : own),
+        D = Math.min((2 * own + beside(k - 1) + beside(k + 1)) / 4, wallAlong[k] - skin);
+      nodes[k] = [skin, Math.min(0, wallAlong[k] - D), D];
+    });
   }
+  // s0028: los apoyos próximos y las costillas reparten la carga de la pared (`people/s0028/ribCage.ts`, decisión 561).
+  nodes = t.person?.regional?.s0028SeatWall(nodes, face.nodes, wallAlong, frame, tr) ?? nodes;
   // La pared paralela, erosionada un nodo: entre un nodo que apoya y otro cuya pared se dobla, la tabla interpolada
   // ya dobla la pared (la cara interna sube 10 mm en 1°); esas líneas no acoplan. Después, un filtro [1 2 1]/4: la
   // transición ocupa ~4 nodos (12 líneas) y lo que se extiende más allá de la erosión queda ≤ 1/8
@@ -479,10 +494,9 @@ export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeCo
 }
 
 /**
- * s0028 (r3): el nodo rígido de cada línea en el marco efectivo (`rigidNode`). Cada línea comparte el soporte de sus
+ * s0028 (r3): el nodo rígido de cada línea en el marco efectivo (`rigidSpan`). Cada línea comparte el soporte de sus
  * vecinas inmediatas. Una segunda línea a cada lado cubre la entrada oblicua de vértebras y sacro al respirar.
- * Un nodo sin riñón toma la d₁ del vecino más cercano que
- * lo tiene: entre ellos la interpolación lineal sólo adelgaza el tramo, sin moverlo.
+ * `rigidTable` alisa después la tabla entre líneas sin soltar esos huesos.
  */
 function s0028RigidNodes(frame: ProbeFrame, tr: Transducer, nodes: readonly CompressionNode[], person: AnatomyPerson): RigidNode[] {
   // Los parámetros que se evalúan en la línea del nodo: los de la B-spline en su σ, no el control.
@@ -494,19 +508,15 @@ function s0028RigidNodes(frame: ProbeFrame, tr: Transducer, nodes: readonly Comp
       E = [0, 1, 2].map((i) => frame.curvatureCenter[i] + dir[i] * tr.curvatureRadius) as Vec3;
     return person.regional!.s0028RigidSpan(E, dir, v[2] + compressionSpanMm(v[1]) + 120);
   });
-  const out = smooth.map((v, k) =>
-    rigidNode(
-      v,
+  return person.regional!.s0028RigidTable(
+    smooth,
+    smooth.map((_, k) =>
       [k - 1, k, k + 1]
         .flatMap((j) => spans[j]?.[0] ?? [])
         .concat(spans[k - 2]?.[2] ?? [], spans[k + 2]?.[2] ?? [])
         .sort((x, y) => x - y),
-      spans[k][1],
     ),
-  );
-  const renal = out.map((r, k) => (r[2] ? k : -1)).filter((k) => k >= 0);
-  return out.map((r, k) =>
-    r[2] || !renal.length ? r : [r[0], out[renal.reduce((a, b) => (Math.abs(b - k) < Math.abs(a - k) ? b : a))][1], 0],
+    spans.map((x) => x[1]),
   );
 }
 

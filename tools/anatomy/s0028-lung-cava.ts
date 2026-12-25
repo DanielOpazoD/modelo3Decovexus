@@ -4,26 +4,21 @@
  * El pulmón se retira hasta `GAP_MM` de la luz más llena de los ocho casos (resta del vaso dilatado: d' = max(d, GAP_MM − c), con c la
  * distancia a esa luz): con la separación del reposo, la cava dilatada salía recortada por detrás (decisión 558). Es un máximo, así
  * que se aplica sobre el recurso vigente (el corazón se modificó después); el resultado se fija en el descriptor y las mallas 3D se
- * rehacen con `build-s0028-surfaces.ts`.
+ * rehacen con `build-s0028-surfaces.ts`. Parte del atlas que dejan los contornos ideales (559 a 564): `s0028-ideal.ts` lo corre tras ellos.
  *
  *   node --import tsx tools/anatomy/s0028-lung-cava.ts [--write]
  */
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 import { HALF, toHalf } from '../../src/anatomy/halfFloat';
 import { S0028_BUNDLE as B } from '../../src/anatomy/people/s0028/descriptor';
 import { tubeQuery } from '../../src/anatomy/primitives';
 import { DIAPHRAGM_THICKNESS_MM } from '../../src/anatomy/tissues';
 import type { Vec3 } from '../../src/core/vec3';
+import { packAtlas, readAtlas, sha } from './s0028-atlas-file';
 import { loadS0028 } from './s0028Windows';
 
-const ASSET = 'src/anatomy/s0028/thoracic-direct.gzip.bin';
-const INPUT_RAW_SHA256 = 'bcd97f9ec40efb45344ea331f7883a23105509efc5be53f9de68023504813845';
-const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const INPUT_RAW_SHA256 = 'f6ad191a4457a44c2fd814cb175dce8af668432408ddcefd181ebe503ec1c426';
 
-const raw = new Uint8Array(gunzipSync(readFileSync(ASSET)));
+const raw = readAtlas('src/anatomy/s0028/thoracic-direct.gzip.bin');
 if (sha(raw) !== INPUT_RAW_SHA256)
   throw new Error('Este paso parte de otro atlas torácico: si el vigente es posterior, cambie INPUT_RAW_SHA256 por su huella');
 const words = new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2);
@@ -68,20 +63,8 @@ for (let k = 0; k < lung.dimensions[2]; k++)
       if (d < 0 && next >= 0) removed++;
       if (d < 0 && next >= 0) deepest = Math.max(deepest, -d);
     }
-// El zlib del sistema (el de Python) comprime este campo un 2,5 % mejor que el de Node: es el que fija el tamaño del recurso.
-const packed = new Uint8Array(
-  execFileSync(
-    'python3',
-    ['-c', 'import gzip,sys;sys.stdout.buffer.write(gzip.compress(sys.stdin.buffer.read(),compresslevel=9,mtime=0))'],
-    {
-      input: raw,
-      maxBuffer: 1 << 28,
-    },
-  ),
-);
 console.log(
   `separación ${GAP_MM} mm; nodos cambiados ${changed}; vóxeles que dejan de ser pulmón ${removed} (${((removed * lung.pitchMm ** 3) / 1000).toFixed(1)} ml)`,
 );
 console.log(`el vóxel retirado más profundo estaba ${deepest.toFixed(1)} mm dentro del pulmón`);
-console.log(`gzipBytes ${packed.byteLength}\nsha256Gzip ${sha(packed)}\nsha256Raw ${sha(raw)}`);
-if (process.argv.includes('--write')) writeFileSync(ASSET, packed);
+packAtlas('thoracic', raw, process.argv.includes('--write'));

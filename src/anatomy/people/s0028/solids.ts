@@ -10,6 +10,7 @@ import { S0028_BUNDLE as B } from './descriptor';
 import { buildS0028FieldMask, s0028FieldsNear, type S0028FieldsNear } from './fieldMask';
 import { S0028_MASK_FIELDS } from './fieldMaskFields';
 import { S0028_GALLBLADDER } from './gallbladder';
+import { rigidTable } from './rigid';
 import { intHalf, S0028_DISC, S0028_DISC_FATS, s0028FatPages, s0028PageUploads, s0028RenalPages, s0028WideFatPages } from './solidsData';
 import type { Tissue } from '../../tissues';
 import type { S0028WallSample } from './wall';
@@ -61,7 +62,10 @@ export interface S0028Ownership {
  */
 export const S0028_EVERY_FIELD_NEAR: S0028FieldsNear = () => -1;
 
-/** Etiquetas del interior renal (r5): el exportador offline las saca del propio TAC; 0 es U. */
+/**
+ * Etiquetas del interior renal (r5): el exportador offline las saca del propio TAC; 0 es U. Dentro del parénquima, el 5 es corteza y
+ * el 4 médula que miran al seno (decisión 564): el mismo material, sin cápsula.
+ */
 export const S0028_RENAL_LABEL = { U: 0, cortex: 1, medulla: 2, sinusFat: 3, collectingSystem: 4, sinusUnclassified: 5 } as const;
 /** Código por vóxel de cada etiqueta (U, corteza, médula, seno graso, colector, seno sin subclasificar): con el bit 3, hipótesis E. */
 export const S0028_RENAL_CODES: readonly number[] = [0, 9, 10, 3, 4, 13];
@@ -468,6 +472,7 @@ export function createSolidsQueries(assets: PersonAssets) {
     s0028WideFat,
     s0028RenalInterior,
     s0028RigidSpan,
+    s0028RigidTable: rigidTable,
     s0028Owners,
     s0028DiscDepth,
     s0028FieldMask,

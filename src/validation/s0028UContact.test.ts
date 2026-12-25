@@ -11,6 +11,7 @@ import { CONTACT, probeContact, type ProbeContact } from '../probe/contact';
 import { CONVEX_C35, type ProbePose } from '../probe/probe';
 import { S0028_BUNDLE as B } from './support/legacyPerson/anatomyBundle';
 import { loadS0028Fixture, s0028Raw } from './support/legacyPerson/loadS0028Fixture';
+import { s0028SourceValue } from './support/legacyPerson/s0028Source';
 import {
   s0028ContactFace,
   s0028ContactInside,
@@ -57,6 +58,55 @@ const lineAt = (k: ProbeContact, n: number) => {
     f.curvatureCenter[2] + dir[2] * (CONVEX_C35.curvatureRadius + r),
   ];
 };
+/** Distancia (mm) a la que cada línea entra en una costilla del atlas antes de 10 mm bajo la cara interna de la pared, sin comprimir. */
+const ribEntries = (k: ProbeContact) =>
+  k.summary.skinAlongMm.map((rs, n) => {
+    const at = lineAt(k, n);
+    for (let r = rs; r < Math.min(k.summary.wallAlongMm[n] + 10, rs + 80); r += 0.75) {
+      const { d, label } = s0028SourceValue(at(r), 'thoracicBone');
+      if (d < 0 && label < 25) return r;
+    }
+    return null;
+  });
+/** Líneas que cruzan una costilla. */
+const ribLines = (k: ProbeContact) => ribEntries(k).filter((r) => r !== null).length;
+/**
+ * Decisión 561: una costilla cruzada de través (más de 3 nodos; menos es la punta de una flotante) sostiene la pared, y su cara interna
+ * va con la hoja rígida de la parrilla en vez de a D* de la sonda en cada línea. Sin ella, la regla de cada nodo es la de siempre.
+ */
+const seatedOnRibs = (k: ProbeContact) => ribLines(k) > 3;
+/**
+ * Cara interna de la pared bajo cada nodo (D*), por su cuenta: el apoyo cambia ≤ 2 mm por nodo; la pared va paralela a la cara de la sonda o
+ * se aleja de ella con una curva de ± 12 mm, sin estirarse, y seis pasadas de [1 2 1]/4 la alisan entre nodos (decisión 559). Con `gives`,
+ * la grasa cede (decisión 360).
+ */
+const wallSheet = (k: ProbeContact, gives: boolean) => {
+  const { skinAlongMm: rs, wallAlongMm: rW } = k.summary;
+  const face = rs.map((r, n) => (rW[n] < Infinity ? s0028ContactFace(lineAt(k, n)(r)) : null)),
+    along = rW.map((_, n) => Math.min(...rW.map((r, j) => r + 2 * Math.abs(j - n)))),
+    s0 = rs.map((r) => Math.min(0, r));
+  const cap = rs.map((r, n) => {
+    if (!face[n]) return 0;
+    const q = s0028WallAt(lineAt(k, n)(r));
+    // Sin grasa separada en la carta (celda U), cede sobre la parte de la pared que se toma por grasa.
+    const fat = q?.kind === 'known' ? Math.max(0, q.outerMm - 1.5) : CONTACT.fatShareUnknown * face[n].interfaceMm;
+    return Math.min(CONTACT.fatYieldShare * -s0[n], CONTACT.fatYieldMax * fat);
+  });
+  let D = rs.map((r, n) => {
+    if (!face[n]) return NaN;
+    const target = face[n].interfaceMm + CONTACT.wallTolMm,
+      held = Math.min(target, along[n] - r) - (gives ? cap[n] : 0),
+      gap = Math.abs(along[n] - held),
+      bent = Math.max(along[n], held) + (gap < 12 ? (12 - gap) ** 2 / 48 : 0);
+    return Math.min(bent, along[n] - s0[n], target + 20);
+  });
+  for (let pass = 0; pass < 6; pass++)
+    D = D.map((own, n) => {
+      const [a, b] = [D[n - 1] ?? own, D[n + 1] ?? own].map((v) => (Number.isNaN(v) ? own : v));
+      return Math.min((2 * own + a + b) / 4, along[n] - s0[n]);
+    });
+  return { D, along, cap };
+};
 /** Rampa independiente de la del runtime: fila de la proyección EDT p − τ∇τ/max(|∇τ|², 1e-6), recortada a [0, 180]. */
 const rampFor = (p: Vec3) => {
   const ramps = new Uint16Array(capacity, B.wallDerived.ramps.offsetBytes + 4096, 362);
@@ -82,6 +132,11 @@ const BORDER_POSES = [
   { id: 'borde-flanco-alto', phi: 3.6, z: -50, yaw: 0 },
   { id: 'borde-torax', phi: 2.25, z: 10, yaw: 1.57 },
   { id: 'borde-pelvis', phi: 0.15, z: -170, yaw: 0 },
+  // La pared idealizada (decisión 559) llega hasta la espalda: el borde está ahora en φ = 3,90 y 5,60, aquí por debajo de las costillas.
+  { id: 'borde-espalda-derecha', phi: 3.94, z: -160, yaw: 1.57 },
+  { id: 'borde-espalda-izquierda', phi: 5.55, z: -160, yaw: 1.57 },
+  { id: 'borde-espalda-largo', phi: 3.9, z: -160, yaw: 0 },
+  { id: 'borde-espalda-alto', phi: 3.94, z: 10, yaw: 0 },
 ];
 const contactPoses = () => [...startPointsFor(scene.torso, B), ...BORDER_POSES];
 const spineWeight = (m: Vec3) =>
@@ -93,6 +148,7 @@ it('el bloque derivado sale del payload fijado: cada nodo conocido lleva su cara
   let withE = 0,
     without = 0,
     filled = 0,
+    added = 0,
     farthest = 0;
   for (let row = 0; row < 181; row++)
     for (let col = 0; col < 512; col++) {
@@ -100,6 +156,7 @@ it('el bloque derivado sale del payload fijado: cada nodo conocido lleva su cara
         code = HALF[e[(row * 512 + col) * 2 + 1]];
       if (knownCode(HALF[nodeWord(tiles, row, col, 1)])) {
         if (HALF[nodeWord(tiles, row, col, 1)] === 504) filled++;
+        if (HALF[nodeWord(tiles, row, col, 1)] === 2040) added++;
         expect(value).toBe(nodeWord(tiles, row, col, 0));
         expect(code).toBe(272);
         continue;
@@ -122,7 +179,9 @@ it('el bloque derivado sale del payload fijado: cada nodo conocido lleva su cara
   expect(withE).toBe(B.wallDerived.eMap.nodesWithE);
   // La carta ya trae los 2.147 huecos de la decisión 376, además de los 562 nodos E originales.
   expect(filled).toBe(2709);
-  expect(withE + without).toBe(57664 - 2147);
+  // La 559 añade pared estimada hasta la espalda, con su propio código.
+  expect(added).toBe(30720);
+  expect(withE + without).toBe(57664 - 2147 - 30720);
   expect(farthest).toBeLessThan(12.5);
   expect(farthest).toBeGreaterThan(11);
 });
@@ -237,20 +296,18 @@ it('acopla todo elemento que toca la piel (decisión 374): la pared vista de can
 it('un nodo U con vecino conocido a ≤12 mm comprime contra su cara E: D* = E + tolerancia, menos lo que cede su grasa', () => {
   let checked = 0;
   for (const sp of contactPoses()) {
-    const k = probeContact(poseOf(sp), CONVEX_C35, scene.torso);
+    const k = probeContact(poseOf(sp), CONVEX_C35, scene.torso),
+      { D, along } = wallSheet(k, true);
+    if (seatedOnRibs(k)) continue;
     k.summary.wallSourceByNode!.forEach((source, n) => {
       if (source !== 'E') return;
       const rs = k.summary.skinAlongMm[n],
         rW = k.summary.wallAlongMm[n];
       const face = s0028ContactFace(lineAt(k, n)(rs))!;
       expect(face.source).toBe('E');
-      const target = face.interfaceMm + CONTACT.wallTolMm;
-      // Decisión 360: sin grasa separada en la carta, cede sobre la parte de la pared que se toma por grasa.
-      const yielded = Math.min(CONTACT.fatYieldShare * -Math.min(0, rs), CONTACT.fatYieldMax * CONTACT.fatShareUnknown * face.interfaceMm);
-      const D = Math.min(Math.max(rW, Math.min(target, rW - rs) - yielded), target + 20);
       expect(k.nodes[n][0]).toBe(Math.min(0, rs));
-      expect(k.nodes[n][2]).toBeCloseTo(D, 9);
-      expect(k.nodes[n][1]).toBeCloseTo(Math.min(0, rW - D), 9);
+      expect(k.nodes[n][2]).toBeCloseTo(D[n], 9);
+      expect(k.nodes[n][1]).toBeCloseTo(Math.min(0, along[n] - D[n]), 9);
       // El cruce informado es la cara E del contacto: profundidad bajo ella cero.
       expect(Math.abs(s0028ContactInside(lineAt(k, n)(rW))!)).toBeLessThan(0.001);
       checked++;
@@ -263,32 +320,57 @@ it('la grasa de la pared cede bajo la cara (decisión 360): más en el centro qu
   let yielding = 0;
   for (const sp of startPointsFor(scene.torso, B)) {
     const k = probeContact(poseOf(sp), CONVEX_C35, scene.torso);
+    const seated = seatedOnRibs(k);
+    const { D: firm, cap } = wallSheet(k, false),
+      thinned = wallSheet(k, true).D;
     const yielded: number[] = [];
     k.summary.wallSourceByNode!.forEach((source, n) => {
       const [s0, sD, D] = k.nodes[n];
       // Sólo empuja: la cara interna nunca baja más que la piel ni sube hacia la sonda.
       expect(sD, `${sp.id} ${n}`).toBeLessThanOrEqual(0);
       expect(sD, `${sp.id} ${n}`).toBeGreaterThanOrEqual(s0 - 1e-9);
-      if (source !== 'D/E') return;
-      const rs = k.summary.skinAlongMm[n],
-        rW = k.summary.wallAlongMm[n],
-        q = s0028WallAt(lineAt(k, n)(rs))!;
-      if (q.kind !== 'known') return;
-      const fat = Math.max(0, q.outerMm - 1.5),
-        target = s0028ContactFace(lineAt(k, n)(rs))!.interfaceMm + CONTACT.wallTolMm;
-      const cap = Math.min(CONTACT.fatYieldShare * -s0, CONTACT.fatYieldMax * fat);
-      const firm = Math.min(Math.max(rW, Math.min(target, rW - rs)), target + 20);
-      // La pared queda más fina que sin ceder, a lo sumo en lo que cede su grasa; un elemento que no hunde la piel no la aprieta.
-      expect(firm - D, `${sp.id} ${n}`).toBeGreaterThanOrEqual(-1e-9);
-      expect(firm - D, `${sp.id} ${n}`).toBeLessThanOrEqual(cap + 1e-9);
-      if (s0 === 0) expect(D, `${sp.id} ${n}`).toBe(firm);
-      yielded[n] = firm - D;
+      if (source !== 'D/E' || seated) return;
+      expect(D, `${sp.id} ${n}`).toBeCloseTo(thinned[n], 9);
+      // La pared queda más fina que sin ceder, a lo sumo en lo que cede su grasa o la de los seis nodos vecinos, que la lámina reparte; donde
+      // ninguno hunde la piel nada la aprieta.
+      const most = Math.max(...cap.slice(Math.max(0, n - 6), n + 7));
+      expect(firm[n] - D, `${sp.id} ${n}`).toBeGreaterThanOrEqual(-1e-9);
+      expect(firm[n] - D, `${sp.id} ${n}`).toBeLessThanOrEqual(most + 1e-9);
+      yielded[n] = firm[n] - D;
     });
     const most = Math.max(0, ...yielded.filter((y) => y !== undefined));
     if (most > 3) yielding++;
   }
   // En la mayoría de las ventanas el centro de la huella cede más de 3 mm.
   expect(yielding).toBeGreaterThanOrEqual(6);
+});
+
+/**
+ * Lo que conserva de su espesor el tejido en el peor nodo. El 55 % de la decisión 561 vale hasta la costilla; hasta la cara interna, entre
+ * costillas, queda menos. Medido en las poses de inicio, 0,549 con la sonda apoyada (tronco portal) y 0,523 apretando 4 mm (intercostal).
+ */
+const LEAST_KEPT = [
+  { press: 0, least: 0.53 },
+  { press: 4, least: 0.51 },
+];
+it.each(LEAST_KEPT)('junto a una costilla (561), apretando $press mm, solo cambia la cara interna y el tejido conserva $least', (row) => {
+  const seated: string[] = [];
+  for (const sp of startPointsFor(scene.torso, B)) {
+    const k = probeContact(poseOf({ ...sp, lift: -row.press }), CONVEX_C35, scene.torso);
+    if (!seatedOnRibs(k)) continue;
+    seated.push(sp.id);
+    k.nodes.forEach(([s0, sD, D], n) => {
+      const tag = `${sp.id} ${n}`,
+        rs = k.summary.skinAlongMm[n];
+      if (Number.isNaN(rs)) return;
+      expect(s0, tag).toBe(Math.min(0, rs));
+      expect(sD, tag).toBeLessThanOrEqual(0);
+      expect(sD, tag).toBeGreaterThanOrEqual(s0 - 1e-9);
+      // El tejido entre la piel y el nivel D ocupaba D + sD − s0 antes de comprimir.
+      expect(D / (D + sD - s0), tag).toBeGreaterThan(row.least);
+    });
+  }
+  expect(seated.sort()).toEqual(['flank', 'intercostal', 'portal', 'portalTrunk', 'splenorenal']);
 });
 
 it('sin nodo conocido a ≤12 mm: sólo piel, sin resistencia de pared, y la cara acopla', () => {
@@ -313,14 +395,14 @@ it('sin nodo conocido a ≤12 mm: sólo piel, sin resistencia de pared, y la car
 it('al deslizar la sonda hacia el costado el apoyo no salta donde se acaba la pared medida (decisión 554)', () => {
   const sp = startPointsFor(scene.torso, scene.identity).find((s) => s.id === 'intercostal')!;
   const step = (i: number) => {
-    const k = probeContact(poseOf({ ...sp, phi: sp.phi + 0.15 + 0.002 * i, lift: 0 }), CONVEX_C35, scene.torso);
+    const k = probeContact(poseOf({ ...sp, phi: sp.phi + 0.51 + 0.002 * i, lift: 0 }), CONVEX_C35, scene.torso);
     return {
       support: k.contact.reduce((a, b) => a + b, 0) / k.contact.length,
       walled: k.summary.wallSourceByNode!.some((s) => s !== 'skin' && s !== 'none'),
     };
   };
   const steps = Array.from({ length: 21 }, (_, i) => step(i));
-  // El tramo cruza el borde: empieza con pared medida bajo la cara y acaba solo con piel.
+  // El tramo cruza el borde: empieza con pared bajo la cara y acaba solo con piel. Con la 559 el borde está 0,35 rad más atrás.
   expect([steps[0].walled, steps.at(-1)!.walled]).toEqual([true, false]);
   for (const [i, s] of steps.entries()) expect(s.support, `paso ${i}`).toBeGreaterThan(0.9);
 });
@@ -330,7 +412,10 @@ it('la compresión del flanco no quiebra la fascia al cruzar la zona sin pared m
   const pose = poseOf({ phi: 3.27173, z: -129.9244, yaw: -0.39732, rock: 0.19686, tilt: -0.21904646 });
   const k = probeContact(pose, CONVEX_C35, scene.torso);
   const sources = k.summary.wallSourceByNode!;
-  expect(sources.slice(34, 52)).toEqual(Array(18).fill('skin'));
+  // Hasta la decisión 559 esos 18 nodos no encontraban la cara interna y acoplaban sólo por la piel; ahora la encuentran, estimada.
+  expect(sources.slice(34, 52)).toEqual(Array(18).fill('D/E'));
+  const crossed = k.summary.wallAlongMm.slice(34, 52).map((r, i) => s0028WallAt(lineAt(k, 34 + i)(r)));
+  expect(crossed.filter((q) => q?.kind === 'known' && q.estimated).length).toBeGreaterThan(12);
   // A la altura de la fascia, antes había 5,2 mm de salto entre líneas separadas por 1,1 mm en la huella.
   const depth = 28;
   const shifts = Array.from({ length: 33 }, (_, i) => warpAt(lineAt(k, 25 + i)(depth), k).shift);
@@ -378,6 +463,7 @@ it('la respiración compone la rampa U de su fila con el apoyo interno y conserv
   const wall = scene.person.cpu.regional!;
   const support = scene.person.cpu.respiratorySupport!;
   let ramps = 0,
+    added = 0,
     withRenalSupport = 0;
   for (const [phi, z] of [
     [0, -200],
@@ -390,7 +476,12 @@ it('la respiración compone la rampa U de su fila con el apoyo interno y conserv
         g = torsoDepthGradient(s, scene.torso),
         n = Math.hypot(...g);
       const p: Vec3 = [s[0] - (d * g[0]) / n, s[1] - (d * g[1]) / n, s[2] - (d * g[2]) / n];
-      if (s0028InsideWall(p) !== null) continue;
+      // La pared añadida en 559 (φ = 0) se dibuja, pero el órgano sigue respirando como cuando su celda era U.
+      const cell = s0028WallAt(p);
+      if (cell?.kind === 'known') {
+        expect(cell.provenance[3]).toBe('E');
+        added++;
+      }
       const r = rampFor(p);
       expect(r.d1 - r.d0).toBeGreaterThan(1);
       const wallWeight = smoothstep(r.d0, r.d1, -r.tau);
@@ -422,6 +513,7 @@ it('la respiración compone la rampa U de su fila con el apoyo interno y conserv
       ramps++;
     }
   expect(ramps).toBeGreaterThan(15);
+  expect(added).toBeGreaterThan(3);
   expect(withRenalSupport).toBeGreaterThan(0);
   // Una celda D/E conserva smoothstep(0, 25, profundidad bajo su cara interna), bit a bit.
   for (const p of [[-115, 44, -108] as Vec3, [-115, 44, -140] as Vec3]) {
@@ -535,4 +627,79 @@ it('el peso respiratorio es de la persona: ningún caso lo cambia y el 3D lo gua
   const healthy = weights(scene);
   expect(new Set(healthy).size).toBeGreaterThan(5);
   for (const id of CASE_IDS) expect(weights(new AnatomyScene(findCase(id))), id).toEqual(healthy);
+});
+
+it('porta: la fascia externa pasa por delante de la costilla y la cara interna llega casi igual de honda a sus dos lados', () => {
+  const portal = poseOf(startPointsFor(scene.torso, B).find((p) => p.id === 'portal')!);
+  for (const [tilt, rock, lift] of [
+    [0, 0, 0],
+    [0.1, 0, 0],
+    [-0.1, 0, 0],
+    [0, -0.1, 0],
+    [0, 0.1, 0],
+    [0, 0, -3],
+  ]) {
+    const k = probeContact({ ...portal, tilt: portal.tilt + tilt, rock: portal.rock + rock, lift }, CONVEX_C35, scene.torso),
+      ribs = ribEntries(k),
+      // La costilla que no toca el borde del sector: su primera y su última línea.
+      first = ribs.findIndex((r, n) => n > 20 && r !== null),
+      last = ribs.findIndex((r, n) => n > first && r === null) - 1;
+    expect(last - first).toBeGreaterThan(6);
+    for (let n = first; n <= last; n++) {
+      const wall = s0028WallAt(lineAt(k, n)(ribs[n]!));
+      expect(wall?.kind === 'known' ? wall.depthMm - wall.outerMm : NaN, `línea ${n}`).toBeGreaterThan(0);
+    }
+    // Altura en pantalla de la cara interna dos líneas fuera de cada borde: 0,3–1,0 mm de diferencia, y 1,6 con el balanceo de +0,1; antes
+    // de repartir la grasa del reborde costal (559) y comprimir el músculo bajo la hoja (561), 4,6–5,5.
+    const height = (n: number) => {
+      const cos = Math.sqrt(1 - nodeSin(n, CONVEX_C35.halfSector) ** 2);
+      return (CONVEX_C35.curvatureRadius + k.summary.wallAlongMm[n] - k.nodes[n][1]) * cos;
+    };
+    expect(Math.abs(height(last + 2) - height(first - 2)), `abanico ${tilt} balanceo ${rock}`).toBeLessThan(1.7);
+    // Tampoco salta de una línea a la siguiente, ni donde el borde del sector ya no llega a la cara interna: 1,6 mm como mucho.
+    for (let n = 1; n < 64; n++) expect(Math.abs(k.nodes[n][1] - k.nodes[n - 1][1]), `nodo ${n}`).toBeLessThan(2);
+  }
+});
+
+it('la fascia externa pasa por delante de cada costilla: a ras del hueso, su línea sustituía al arco brillante (decisión 559)', () => {
+  const starts = startPointsFor(scene.torso, B);
+  let least = Infinity,
+    lines = 0;
+  for (const [id, z] of [
+    ['splenorenal', 0],
+    ['splenorenal', 10],
+    ['splenorenal', 20],
+    ['splenorenal', 25],
+    ['portal', 0],
+    ['portal', 20],
+    ['intercostal', 0],
+  ] as const) {
+    const pose = poseOf(starts.find((p) => p.id === id)!),
+      k = probeContact({ ...pose, z: pose.z + z }, CONVEX_C35, scene.torso);
+    for (const [n, r] of ribEntries(k).entries()) {
+      const wall = r === null ? undefined : s0028WallAt(lineAt(k, n)(r));
+      if (wall?.kind !== 'known') continue;
+      lines++;
+      least = Math.min(least, wall.depthMm - wall.outerMm);
+    }
+  }
+  expect(lines).toBeGreaterThan(60);
+  // En la esplenorrenal quedaba a 0,0 mm.
+  expect(least).toBeGreaterThan(1.5);
+});
+
+it('porta: la pared baja con las costillas del reborde costal y ninguna queda suelta por dentro de la cara interna', () => {
+  const portal = poseOf(startPointsFor(scene.torso, B).find((p) => p.id === 'portal')!);
+  for (const [z, rock] of [
+    [10, 0],
+    [20, 0],
+    [0, 0.17],
+  ]) {
+    const k = probeContact({ ...portal, z: portal.z + z, rock: portal.rock + rock }, CONVEX_C35, scene.torso),
+      loose = ribEntries(k).map((r, n) => (r === null ? null : r - k.summary.wallAlongMm[n]));
+    // Al borde del sector asoma la costilla más honda, la de 30 mm bajo la piel; la cara interna rebajada sin mirarla (559) la dejaba 6–8 mm
+    // por dentro, entre grasa y pulmón.
+    expect(loose.slice(48).filter((v) => v !== null).length, `z ${z} balanceo ${rock}`).toBeGreaterThan(2);
+    for (const [n, v] of loose.entries()) if (v !== null) expect(v, `z ${z} balanceo ${rock} línea ${n}`).toBeLessThan(1.5);
+  }
 });

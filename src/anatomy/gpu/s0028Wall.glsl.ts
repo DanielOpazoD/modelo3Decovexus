@@ -52,6 +52,8 @@ vec2 s28Slope(vec4 v,vec2 f){float a=v.x+f.x*(v.y-v.x),b=v.z+f.x*(v.w-v.z);retur
 // El nombre va antes de «p» en orden alfabético: la extensión de la ABI GLSL numera los símbolos nuevos por orden y uno posterior
 // movería los nombres de una extensión privada (personShaders.test.ts).
 bool estimatedCell;
+// Alguna esquina con el código 2040 (nodo añadido en 559): su pared se dibuja, pero el peso respiratorio sigue la rampa, como en U.
+bool addedCell;
 // xyz=fronteras, w=código nearest; U: w=-1 y fronteras NaN, sin fabricar una superficie.
 vec4 s28WallSurface(vec2 rc,out vec4 outer,out vec4 inner,out vec4 iface,out vec2 f){
   float nan=uintBitsToFloat(0x7fc00000u);
@@ -65,6 +67,7 @@ vec4 s28WallSurface(vec2 rc,out vec4 outer,out vec4 inner,out vec4 iface,out vec
   vec4 codes=vec4(e0.g,e1.g,e2.g,e3.g);
   // Código E, E, E (bits 3–8 a uno) en alguna esquina: la celda es una estimación (par de estimated en la CPU).
   estimatedCell=any(equal(mod(floor(codes/8.0),64.0),vec4(63.0)));
+  addedCell=any(greaterThan(codes,vec4(512.0)));
   if(!s28WallKnown(codes))return vec4(nan,nan,nan,-1.0);
   vec4 a=texelFetch(uAbdominalAtlas,at,0),b=texelFetch(uAbdominalAtlas,at+ivec3(1,0,0),0);
   vec4 c=texelFetch(uAbdominalAtlas,at+ivec3(0,1,0),0),d=texelFetch(uAbdominalAtlas,at+ivec3(1,1,0),0);
@@ -133,7 +136,7 @@ float s28RespWall(vec3 m){
   if(a>=1.0)return smoothstep(${flankDepth},-depth);
   vec4 b=s28WallSurface(rc,o,i,e,f);
   float w;
-  if(s28Valid(g,s,depth,b))w=smoothstep(0.0,25.0,-depth-b.z);
+  if(s28Valid(g,s,depth,b)&&!addedCell)w=smoothstep(0.0,25.0,-depth-b.z);
   else{vec2 r=s28Ramp(rc.y);w=smoothstep(r.x,r.y,-depth);}
   return a>0.0?mix(w,smoothstep(${flankDepth},-depth),a):w;
 }
@@ -195,6 +198,21 @@ vec4 muscleStriation(vec3 m){
 const S0028_PLEURA_GLSL = /* glsl */ `
       if (c.tissue == T_LUNG && mirrorSeg < 0.0 && (gasSeg >= 0.0 || c.n.z > -0.5 || abs(m.x) < 20.0) && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0) { gasSeg = float(s); gasKind = 2.0; } continue; }
       `;
+
+/**
+ * Detrás de la pleura que hace espejo (decisión 565). Antes solo había dos cosas: el tejido reflejado y tres réplicas fijas a 2, 3 y
+ * 4 veces la profundidad. Con el pulmón cerca de la pared, al inspirar, el camino reflejado sale por la piel y no trae nada: quedaban
+ * barras claras de extremos cortados sobre negro. La base mellada lo tapaba, porque mezclaba líneas con espejo y sin él. Tres piezas:
+ *  - tipo de gas 1,5 en A0: espejo que lleva además la cola sucia del pulmón (los umbrales de 1,5 siguen dando la cara lisa solo al
+ *    tipo 2). El pulmón pegado al corazón sigue en 1, sin cola: su eco es negro (545);
+ *  - cada ida y vuelta pleura–sonda vale R_t = 0,3 (la de la serie de la cortina, `PLEURA_RT`) por exp(−sen²α/0,06), con α la
+ *    incidencia de esa mirada en la pleura del mundo: 0,7 a 8°, 0,1 a 20° y nada a 40°. [EXTRAPOLACIÓN PROPIA]
+ *  - el espejo se apaga donde el haz reflejado vuelve a la piel (`mirrorDb`, `S0028_MIRROR_GLSL`).
+ * Tras el gas sin espejo las réplicas no cambian.
+ */
+const S0028_MIRROR_TAIL_GLSL = /* glsl */ ` if (dot(c.n, c.n) < 2.0) { gasSeg = float(s); gasKind = 1.5; }`;
+const S0028_REPLICA_GLSL = /* glsl */ `(mirrorHit < 0.0 ? 0.5 : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dir0)) / 0.06))`;
+const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? 0.5 : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dirK)) / 0.06))`;
 
 /**
  * Cara del pulmón que no hace espejo (decisión 547): línea lisa a la profundidad en que empieza el pulmón, con el brillo de la cara
@@ -271,7 +289,7 @@ vec3 respWeightGradient(vec3 m){
  vec4 b=s28WallSurface(rc,o,i,e,f);
  // Celda D/E: la cara interna regional (gradiente analítico); U: la rampa por profundidad de su fila y −∇τ.
  vec2 ramp=vec2(0.0,25.0);float inside=-depth-b.z;vec3 gi;
- if(s28Valid(g,s,depth,b))gi=s28Grad(e,f,g,xy);
+ if(s28Valid(g,s,depth,b)&&!addedCell)gi=s28Grad(e,f,g,xy);
  else{ramp=s28Ramp(rc.y);inside=-depth;gi=-g;}
  vec3 delta=s28SpineOffset(m);float r=length(delta);
  float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,r);
@@ -360,7 +378,15 @@ bool classifyWall(vec3 m,out Cls c,out float depth,out vec3 tn){
     changed = replace(changed, 'float', 'lungCurtainEdgeMm', 'float lungCurtainEdgeMm(vec3 m){return -1000.0;}');
   if (/bool\s+inLungRecess\s*\(/.test(changed))
     changed = replace(changed, 'bool', 'inLungRecess', 'bool inLungRecess(vec3 m,float insideWall){return s28PT(m,2)<0.0;}');
-  changed = changed.replace(/if\s*\(\s*c\.tissue\s*==\s*T_LUNG\s*&&\s*\w+\s*<\s*0\.0\s*\)\s*\{/g, (guard) => S0028_PLEURA_GLSL + guard);
+  changed = changed.replace(
+    /if\s*\(\s*c\.tissue\s*==\s*T_LUNG\s*&&\s*\w+\s*<\s*0\.0\s*\)\s*\{/g,
+    (guard) => S0028_PLEURA_GLSL + guard + S0028_MIRROR_TAIL_GLSL,
+  );
+  // Pasada B (565): cola sucia también detrás del espejo y réplicas según la incidencia. La sentencia se reconoce por su forma.
+  const replica = /uSteer/.test(changed) ? S0028_REPLICA_STEERED_GLSL : S0028_REPLICA_GLSL;
+  changed = changed
+    .replace(/if(\s*\(\s*\w+\.w\s*>\s*)1\.5(\s*\)\s*\{)/g, (_, open: string, close: string) => `if${open}1.0${close}`)
+    .replace(/pow\(\s*0\.5(?=\s*,\s*float\(\s*\w+\s*-\s*1\s*\)\s*\))/g, 'pow(' + replica);
   // La pleura es lisa: su cara no lleva los tramos y huecos del gas intestinal ni sus colas de cometa, y cae en el borde del pulmón (547).
   // El nombre va en una cadena para que el build no lo renombre.
   changed = changed.replace(

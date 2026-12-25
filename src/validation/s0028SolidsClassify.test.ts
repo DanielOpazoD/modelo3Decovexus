@@ -43,33 +43,29 @@ beforeAll(() => {
 const at = (p: Vec3) => scene.classify(p, BASELINE_CALIBER);
 const ids = (c: Classification) => c.solids?.owners.map((o) => o.id) ?? [];
 
-it('el abanico hepatorrenal encuentra columnas de corteza entre núcleos de médula del riñón derecho', () => {
-  const { originMm } = R.boxes[0];
-  const label = ([x, y, z]: Vec3) =>
-    scene.person.cpu.regional!.s0028RenalInterior([originMm[0] + 1.5 * x, originMm[1] + 1.5 * y, originMm[2] + 1.5 * z]);
-  // Perfiles que cortan los puentes medulares en dos planos del barrido, a ambos lados del seno.
-  expect([26, 27, 28, 29, 30, 31, 32, 33, 34].map((y) => label([13, y, 25]))).toEqual([2, 2, 2, 1, 1, 1, 2, 2, 2]);
-  expect([27, 28, 29, 30, 31, 32, 33, 34, 35].map((y) => label([23, y, 19]))).toEqual([2, 2, 2, 1, 1, 1, 2, 2, 2]);
-});
-
 /** Compartimentos que s0028 no identifica (decisión 321): los de la arquitectura analítica de la otra persona. */
 const NEVER = [Tissue.RenalCapsule, Tissue.RetroperitonealFat];
 const FATS = [Tissue.Fat, Tissue.MesentericFat, Tissue.PerirenalFat];
+/** Hasta dónde llega la grasa epicárdica (mm del corazón): 15, y de z 30 a z 20 baja a 5 (decisión 558). */
+const heartFat = (p: Vec3) => Math.min(15, Math.max(5, p[2] - 15));
 /**
- * Cómo se ve la grasa del TAC (decisión 351), con un oráculo propio: la de dentro de la cavidad es ecogénica (perirrenal en las
- * cajas junto al riñón, visceral en el resto) y solo el panículo conserva el material hipoecoico de la pared. «Dentro»: pasada la
- * cara interna de la pared conocida o, donde la carta no la conoce, a más de 50 mm de la piel.
+ * Cómo se ve la grasa según su sitio (decisión 563), con un oráculo propio: no depende de si el TAC rotuló ese vóxel. Dentro de la
+ * cavidad (pasada la cara interna de la pared o, donde la carta no la conoce, a más de 50 mm de la piel) es perirrenal a menos de 14 mm
+ * del riñón; junto a la pared, preperitoneal e hipoecoica, y más adentro, visceral. De la una a la otra se pasa en 12 mm (24 donde no hay
+ * carta), grano a grano: ahí valen las dos. Junto al corazón es epicárdica, hipoecoica (decisiones 380 y 558).
  */
-function fatLook(p: Vec3): Tissue {
-  // Donde la carta conoce la pared, la grasa con dueño propio ya está pasada su cara interna (dentro de la banda sería conflicto).
-  const q = s0028WallAt(p);
-  const visceral = q?.kind === 'known' || -torsoDepth(p, scene.torso) > 50;
-  // Pegada por dentro a la cara interna de la pared (menos de 15 mm) es preperitoneal: se ve como el panículo (decisión 352).
-  const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 33;
-  if (!visceral) return Tissue.Fat;
-  if (s0028CompatibleFat(p) !== null) return Tissue.PerirenalFat;
-  // La de junto al corazón (380 y 558) la comprueba su propia prueba, más abajo.
-  return preperitoneal ? Tissue.Fat : Tissue.MesentericFat;
+function fatLook(p: Vec3): Tissue[] {
+  const q = s0028WallAt(p),
+    skin = -torsoDepth(p, scene.torso),
+    known = q?.kind === 'known',
+    kidney = Math.min(s0028SourceValue(p, 'kidneyRight').d, s0028SourceValue(p, 'kidneyLeft').d);
+  if ((known || skin > 50) && kidney < 14) return [Tissue.PerirenalFat];
+  if (s0028SourceValue(p, 'heart').d < heartFat(p)) return [Tissue.Fat];
+  const t = Math.min(1, Math.max(0, p[1] / 50)),
+    from = known ? 5 + 16 * t * t * (3 - 2 * t) : 38,
+    deep = (known ? q.depthMm - q.interfaceMm : skin) - from,
+    width = known ? 12 : 24;
+  return deep < 0 ? [Tissue.Fat] : deep >= width ? [Tissue.MesentericFat] : [Tissue.Fat, Tissue.MesentericFat];
 }
 /**
  * Oráculo del interior renal (decisión 341), independiente del lector de la aplicación: expande por su cuenta los tramos
@@ -133,8 +129,11 @@ function wideFatOracle(p: Vec3): boolean {
   const bit = (v[0] * F.dimensions[1] + v[1]) * F.dimensions[2] + v[2];
   return ((HALF[new Uint16Array(capacity, 4096 + F.offsetBytes, F.byteCount)[bit >> 3]] >> (bit & 7)) & 1) === 1;
 }
-/** Corteza y médula sólo con dueño renal; seno y colector sólo sin él (hueco del hilio, fuera de la máscara). */
-const PARENCHYMA: Record<number, Tissue> = { 1: Tissue.RenalCortex, 2: Tissue.RenalMedulla };
+/**
+ * Con dueño renal, médula en las pirámides (2, y 4 junto al seno) y corteza en lo demás: un riñón sano no tiene parénquima sin
+ * clasificar (decisión 564). Seno y colector sólo sin dueño (hueco del hilio, fuera de la máscara).
+ */
+const parenchyma = (label: number): Tissue => (label === 2 || label === 4 ? Tissue.RenalMedulla : Tissue.RenalCortex);
 const SINUS: Record<number, Tissue> = { 3: Tissue.RenalSinus, 4: Tissue.RenalPelvis, 5: Tissue.RenalSinus };
 const RENAL = [Tissue.RenalCortex, Tissue.RenalMedulla, Tissue.RenalSinus, Tissue.RenalPelvis];
 /** Máscaras fuente P1 que P3 evalúa como dueños; los vasos fuente son de P5. */
@@ -151,12 +150,86 @@ function brick(name: string, step: number, visit: (p: Vec3, d: number) => void):
       }
 }
 
+it('riñón ideal (decisión 564): pirámides sueltas de tamaño regular, bajo la corteza y separadas por columnas por donde van los vasos', () => {
+  // Oráculo propio: los rótulos expandidos aquí. Una pirámide es un trozo conexo de médula (rótulos 2 y 4 dentro de la máscara).
+  R.boxes.forEach((box, side) => {
+    const [X, Y, Z] = box.dimensions,
+      name = side ? 'kidneyLeft' : 'kidneyRight',
+      cell = (x: number, y: number, z: number) => (x * Y + y) * Z + z,
+      medulla = new Uint8Array(X * Y * Z),
+      outside = new Uint8Array(X * Y * Z);
+    let parenchyma = 0;
+    for (let x = 0; x < X; x++)
+      for (let y = 0; y < Y; y++)
+        for (let z = 0; z < Z; z++) {
+          const label = RENAL_LABELS[side][cell(x, y, z)],
+            d = s0028SourceValue([box.originMm[0] + 1.5 * x, box.originMm[1] + 1.5 * y, box.originMm[2] + 1.5 * z], name).d;
+          if (d < 0) parenchyma++;
+          if (d < 0 && (label === 2 || label === 4)) medulla[cell(x, y, z)] = 1;
+          // Ni riñón ni seno: lo que hay al otro lado de la cápsula.
+          if (d > 0 && label === 0) outside[cell(x, y, z)] = 1;
+        }
+    // Corteza: ningún punto de fuera de la cápsula a menos de 6 mm de una pirámide (4 vóxeles; la corteza mide 6,5 mm o más).
+    let thin = 0;
+    const seen = medulla.slice(),
+      volumes: number[] = [];
+    for (let c = 0; c < seen.length; c++) {
+      if (!seen[c]) continue;
+      const stack = [c];
+      seen[c] = 0;
+      let cells = 0;
+      while (stack.length) {
+        const at = stack.pop()!,
+          [x, y, z] = [Math.floor(at / Z / Y), Math.floor(at / Z) % Y, at % Z];
+        cells++;
+        for (let i = -4; i <= 4; i++)
+          for (let j = -4; j <= 4; j++)
+            for (let k = -4; k <= 4; k++) {
+              const [u, v, w] = [x + i, y + j, z + k],
+                steps = i * i + j * j + k * k;
+              if (steps > 16 || u < 0 || v < 0 || w < 0 || u >= X || v >= Y || w >= Z) continue;
+              if (outside[cell(u, v, w)]) thin++;
+              // Vecinos con cualquier contacto, también por la esquina: dos pirámides no se tocan en ningún punto.
+              if (Math.max(Math.abs(i), Math.abs(j), Math.abs(k)) <= 1 && seen[cell(u, v, w)]) {
+                seen[cell(u, v, w)] = 0;
+                stack.push(cell(u, v, w));
+              }
+            }
+      }
+      volumes.push((cells * 3.375) / 1000);
+    }
+    expect(thin, name).toBe(0);
+    // Un riñón adulto tiene de 8 a 18. El umbral del TAC daba un bloque de 18 ml en el izquierdo y de 7,5 en el derecho.
+    expect(volumes.length, name).toBeGreaterThanOrEqual(8);
+    expect(volumes.length, name).toBeLessThanOrEqual(18);
+    expect(Math.max(...volumes), name).toBeLessThan(2.2);
+    expect(Math.min(...volumes), name).toBeGreaterThan(0.4);
+    // Lo que ocupan las pirámides: con el 7 % apenas se distinguían en la hepatorrenal; en un adulto son el 28–35 %.
+    const share = medulla.reduce((sum, v) => sum + v, 0) / parenchyma;
+    expect(share, name).toBeGreaterThan(0.15);
+    expect(share, name).toBeLessThan(0.25);
+  });
+  // Los vasos interlobares no se movieron: las pirámides se apartan de ellos. Cada milímetro de su eje, fuera de la médula.
+  let inside = 0;
+  for (const vessel of scene.vessels.filter((v) => v.id.startsWith('interlobar'))) {
+    const nodes = vessel.tube.nodes;
+    for (let i = 1; i < nodes.length; i++)
+      for (let t = 0; t <= 1; t += 0.2) {
+        const p = nodes[i].p.map((v, k) => nodes[i - 1].p[k] + (v - nodes[i - 1].p[k]) * t) as Vec3,
+          name = p[0] < 10 ? 'kidneyRight' : 'kidneyLeft';
+        if (!(s0028SourceValue(p, name).d < 0)) continue;
+        inside++;
+        expect([2, 4], `${vessel.id} ${p.join(',')}`).not.toContain(renalLabel(p));
+      }
+  }
+  expect(inside).toBeGreaterThan(500);
+});
+
 it('tramos del interior renal por orden de transición: coinciden con el rótulo independiente y la herramienta los reproduce', () => {
-  // Derechos: base 7ed9cee con las columnas aplicadas directamente en la matriz de rótulos (482).
-  // Izquierdos: matriz original de 7ed9cee, expandida del formato anterior (letra y longitud en base 36).
+  // Rótulos del riñón ideal (decisión 564), que escribe `s0028-organs-smooth.ts`; sus propiedades se comprueban arriba.
   const expected = [
-    '2cfd51912ebf8ccdf6a34afc057d4ee091262a6d9a4b22cde424d8a1f5ef8e79',
-    '16761886b537405c1c31f12666d06a302018edb2a34f1e2466fc779a252c1a38',
+    '75008ade67f7d6d45518983d13c7569fa14b7d2df869ffad79df5059fb06ab07',
+    '047edbd5dae5bcceb56d4d152190ba517632d448623ff91bf8a331dbdeecec25',
   ];
   RENAL_LABELS.forEach((labels, i) => {
     const b = R.boxes[i];
@@ -207,15 +280,14 @@ it('tramos del interior renal por orden de transición: coinciden con el rótulo
   expect(() => encodeS0028RenalRuns(new Uint8Array(41 + 63 + 62 ** 3))).toThrow(RangeError);
 });
 
-it('riñón s0028: dueño propio con borde D; corteza y médula sólo donde lo dice el rótulo del propio TAC, sin cápsula; dentro, sólo sus vasos renales', () => {
-  // Contrato sustituido (decisión 341): antes todo el interior era U. Ahora manda el rótulo offline; sin rótulo sigue U.
+it('riñón s0028: dueño propio con borde D; médula sólo donde lo dice su rótulo y corteza en lo demás, sin cápsula; dentro, sólo sus vasos renales', () => {
   // Nodos más profundos de cada máscara.
   for (const [p, id] of [
     [[-66.48527431275116, -33.71478450019774, -130.48879268882285], 'kidney_right'],
     [[56.51472568724884, -36.71478450019774, -80.98879268882285], 'kidney_left'],
   ] as const) {
     const c = at([...p]);
-    expect(c.tissue, id).toBe(PARENCHYMA[renalLabel([...p])] ?? Tissue.UnsegmentedSoftTissue);
+    expect(c.tissue, id).toBe(parenchyma(renalLabel([...p])));
     // A más de 1,2 mm de su borde O no dibuja la cara de la cápsula (r3: sólo el contorno acústico).
     expect(c.interface).toBe(Interface.None);
     expect(c.solids).toEqual({
@@ -241,7 +313,7 @@ it('riñón s0028: dueño propio con borde D; corteza y médula sólo donde lo d
       expect(NEVER, `${name} ${p.join(',')} d=${d}`).not.toContain(c.tissue);
       if (d < 0) {
         inside++;
-        // Un dueño único toma el tejido de su rótulo (sin rótulo, U); en una lámina de dos máscaras, conflicto conservado.
+        // Un dueño único toma el tejido de su rótulo; en una lámina de dos máscaras, conflicto conservado.
         expect(ids(c), p.join(',')).toContain(id);
         // Decisión 350: dentro del riñón sólo existen sus vasos, en el marco de su máscara; ninguno de otro territorio.
         if (c.vesselHit) {
@@ -251,9 +323,7 @@ it('riñón s0028: dueño propio con borde D; corteza y médula sólo donde lo d
           else expect([Tissue.VesselWallThin, Tissue.ArteryWall], `${p.join(',')} ${Tissue[c.tissue]}`).toContain(c.tissue);
           return;
         }
-        expect(c.tissue, p.join(',')).toBe(
-          c.solids?.state === 'conflict' ? Tissue.UnsegmentedSoftTissue : (PARENCHYMA[label] ?? Tissue.UnsegmentedSoftTissue),
-        );
+        expect(c.tissue, p.join(',')).toBe(c.solids?.state === 'conflict' ? Tissue.UnsegmentedSoftTissue : parenchyma(label));
         if (c.tissue === Tissue.RenalCortex) cortex++;
         if (c.tissue === Tissue.RenalMedulla) medulla++;
       } else {
@@ -267,9 +337,9 @@ it('riñón s0028: dueño propio con borde D; corteza y médula sólo donde lo d
     expect(shell).toBeGreaterThan(5000);
     // Las interlobares del modelo son del riñón derecho: ahí deben verse; el izquierdo sólo recibe su vena y su arteria.
     if (name === 'kidneyRight') expect(vessels).toBeGreaterThan(5);
-    // Corteza 82 % y médula 17 % de la máscara en el exportador; uno de cada ocho nodos aquí.
+    // Las pirámides son la sexta parte de la máscara; uno de cada ocho nodos aquí.
     expect(cortex).toBeGreaterThan(2000);
-    expect(medulla).toBeGreaterThan(300);
+    expect(medulla).toBeGreaterThan(500);
   }
 });
 
@@ -294,7 +364,7 @@ it('la pared idealizada deja al pulmón una sola identidad en su borde de contac
     [[-120.38, -21.21, 13.16], 'lung'],
     [[-118.88, -20.46, 13.91], 'lung'],
     [[-120.38, -18.96, 16.16], 'lung'],
-    [[-122.63, -18.21, 17.66], 'lung'],
+    [[-122.13, -17.71, 17.66], 'lung'],
   ] as const) {
     const c = at([...p]);
     expect(c.solids?.state, p.join(',')).toBe('known');
@@ -312,7 +382,8 @@ it('una pared estimada no disputa un órgano medido (decisión 376): en las celd
       for (let x = -210 + 0.37; x < 210; x += 3) {
         const p: Vec3 = [x, y, z],
           q = s0028WallAt(p);
-        if (q?.kind !== 'known' || !(q.depthMm >= 1.5 && q.depthMm < q.interfaceMm)) continue;
+        if (q?.kind !== 'known' || !(q.depthMm >= 1.5)) continue;
+        if (q.depthMm >= q.interfaceMm) continue;
         const o = s0028Owners(p, q),
           owners = o.owners.map((w) => w.id),
           // El hueso y el cartílago no cuentan: dentro de la pared son contenido suyo, nunca un segundo dueño.
@@ -328,18 +399,35 @@ it('una pared estimada no disputa un órgano medido (decisión 376): en las celd
           expect(s0028Owners(p, { ...q, estimated: false }).owners.map((w) => w.id)).toContain('wall');
         } else if (owners.includes('wall')) estimatedWall++;
       }
-  // Medido el 13-11-2026 a 3 mm: 109 puntos donde gana un órgano blando y 21.513 de pared estimada. El control va en cada punto:
-  // en pared medida casi no quedan choques que contar desde que los órganos se recortan contra ella (decisión 377).
-  expect(yielded).toBeGreaterThan(80);
+  // Eran 109 puntos a 3 mm donde ganaba un órgano blando; desde las decisiones 559 y 564 todos acaban en la cara interna de la pared,
+  // también donde es estimada, y sólo quedan sueltos. La regla se prueba entonces con una pared puesta a mano sobre nodos de órganos
+  // medidos, y ningún nodo de esos cuatro queda dentro de la suya.
+  expect(yielded).toBeLessThan(20);
   expect(estimatedWall).toBeGreaterThan(15000);
+  for (const name of ['liver', 'spleen', 'digestiveTract', 'lung'] as const) {
+    let ruled = 0;
+    brick(name, 3, (p, d) => {
+      if (!(d < 0)) return;
+      const q = s0028WallAt(p);
+      if (q?.kind !== 'known') return;
+      expect(q.depthMm, `${name} ${p.join(',')}`).toBeGreaterThanOrEqual(q.interfaceMm);
+      const over = { ...q, interfaceMm: q.depthMm + 2 };
+      if (s0028Owners(p, over).owners.some((o) => o.id === 'bone' || o.id === 'cartilage')) return;
+      ruled++;
+      expect(s0028Owners(p, { ...over, estimated: true }).owners.map((o) => o.id)).not.toContain('wall');
+      expect(s0028Owners(p, { ...over, estimated: false }).owners.map((o) => o.id)).toContain('wall');
+    });
+    expect(ruled, name).toBeGreaterThan(200);
+  }
 });
 
 it('testigos del censo de pared: dos dueños conservan U y el tejido liberado recupera su dueño', () => {
   // Eran nueve hasta la decisión 373 (el intestino deja de pisar la banda alisada), ocho hasta la 377, que recorta el hígado y el
   // bazo contra la pared, seis hasta la 387 (el riñón derecho alargado se aplana contra el intestino y deja de pisarlo) y cinco
-  // hasta la 413: la vesícula en ayunas es su pera, dentro de ella el intestino cede, y fuera ya no hay máscara contraída.
-  expect(conflicts.pairs).toHaveLength(3);
-  for (const gone of ['bowel+wall', 'liver+wall', 'spleen+wall', 'bowel+kidney_right', 'bowel+gallbladder'])
+  // hasta la 413: la vesícula en ayunas es su pera, dentro de ella el intestino cede, y fuera ya no hay máscara contraída. Con la 564
+  // el páncreas y el intestino se reparten el contacto y quedan dos pares.
+  expect(conflicts.pairs).toHaveLength(2);
+  for (const gone of ['bowel+wall', 'liver+wall', 'spleen+wall', 'bowel+kidney_right', 'bowel+gallbladder', 'bowel+pancreas'])
     expect(conflicts.pairs).not.toContain(gone);
   for (const [x, y, z, k] of conflicts.points) {
     const c = at([x, y, z]);
@@ -379,12 +467,13 @@ it('testigos del quiste de la e2e GPU (revisión de #336): dueño kidney_cyst_le
 });
 
 it('hueso dentro de la banda P2: contenido del complejo de pared (O), no choque', () => {
-  // Mismos segmentos costales, con los testigos dentro de la fascia registrada sobre la piel idealizada.
+  // Mismos segmentos costales, con los testigos dentro de la fascia registrada sobre la piel idealizada. Con la sección elíptica de la
+  // decisión 561 los dos últimos quedaban en el músculo de al lado: pasan al interior de la misma costilla.
   for (const p of [
     [125.51472568724884, -22.214784500197737, -115.48879268882285],
     [116.51472568724884, 59.28521549980226, -52.488792688822855],
-    [85.01472568724884, 68.28521549980226, -7.488792688822855],
-    [-110.98527431275116, 55.78521549980226, 13.511207311177145],
+    [86.51472568724884, 69.78521549980226, -7.488792688822855],
+    [-100.48527431275116, 63.28521549980226, 6.011207311177145],
   ] as Vec3[]) {
     const q = s0028WallAt(p);
     expect(q?.kind === 'known' && q.depthMm > q.outerMm && q.depthMm < q.interfaceMm, p.join(',')).toBe(true);
@@ -420,7 +509,7 @@ it('lumbosacro y sacro solapados: un solo dueño óseo, nunca conflicto hueso/hu
   }
 });
 
-it('U nunca se clasifica como tejido conocido en el compartimento posterior y renal, salvo el rótulo renal del propio TAC', () => {
+it('U nunca se clasifica como tejido conocido en el compartimento posterior y renal: grasa estimada, y seno donde lo dice su rótulo', () => {
   // Oráculo independiente de la implementación: sin máscara fuente (SDF < 0), sin bit de grasa D y fuera de la banda P2
   // conocida el punto es U. Caja de ambos riñones con 40 mm de margen, a 3 mm: 270.000 puntos. Las condiciones se evalúan
   // en línea y los fallos se reúnen para una sola aserción: un `expect` por punto costaba 30 s de los 60 del plazo.
@@ -440,10 +529,11 @@ it('U nunca se clasifica como tejido conocido en el compartimento posterior y re
           q = s0028WallAt(p);
         const fail = (what: string) => failures.length < 20 && failures.push(`${x},${y},${z}: ${what}`);
         if (NEVER.includes(c.tissue)) fail('compartimento de la otra persona ' + Tissue[c.tissue]);
-        // El material de grasa perirrenal solo viste a la grasa del TAC: nunca a un punto sin ese dueño.
-        if (c.tissue === Tissue.PerirenalFat && !owners.includes('compatible_fat')) fail('grasa perirrenal sin grasa del TAC');
+        // Qué grasa es lo dice su sitio, la rotulase o no el TAC; la de la pared es su propia capa.
+        if (FATS.includes(c.tissue) && !owners.includes('wall') && !fatLook(p).includes(c.tissue))
+          fail(Tissue[c.tissue] + ' fuera de su sitio');
         // Tejido renal sólo por rótulo: parénquima con dueño renal, seno sin él.
-        if (RENAL.includes(c.tissue) && c.tissue !== (owners.some((id) => id.startsWith('kidney')) ? PARENCHYMA[label] : SINUS[label]))
+        if (RENAL.includes(c.tissue) && c.tissue !== (owners.some((id) => id.startsWith('kidney')) ? parenchyma(label) : SINUS[label]))
           fail('tejido renal sin su rótulo');
         // La grasa D es el complemento de las máscaras: nunca comparte punto con un dueño fuente ni con un vaso fuente (P5),
         // tampoco en la lámina subvóxel; dentro de la banda P2 conocida es conflicto (dos dueños), nunca pared sin más.
@@ -480,8 +570,8 @@ it('U nunca se clasifica como tejido conocido en el compartimento posterior y re
             c.tissue === Tissue.Diaphragm
               ? c.approximation !== 'diaphragm-lung-base'
               : c.approximation === 'grasa-estimada'
-                ? // dentro de la cavidad, rotulado como estimación: grasa visceral (364) o preperitoneal (366)
-                  c.tissue !== Tissue.MesentericFat && c.tissue !== Tissue.Fat
+                ? // dentro de la cavidad, rotulado como estimación: grasa visceral (364), preperitoneal (366) o perirrenal (563)
+                  !FATS.includes(c.tissue)
                 : c.tissue !== (SINUS[label] ?? Tissue.UnsegmentedSoftTissue)
           )
             fail('U clasificado como ' + Tissue[c.tissue]);
@@ -503,7 +593,7 @@ it('U nunca se clasifica como tejido conocido en el compartimento posterior y re
   expect(known).toBeGreaterThan(10000);
 });
 
-it('grasa compatible D: vóxel con bit y sin máscara es grasa D; la envolvente renal sigue U salvo el seno rotulado', () => {
+it('grasa compatible D: vóxel con bit y sin máscara es grasa D; la envolvente renal sigue sin dueño y es grasa salvo el seno rotulado', () => {
   let fatChecked = 0,
     hull = 0;
   for (const row of fat.rows) {
@@ -514,16 +604,23 @@ it('grasa compatible D: vóxel con bit y sin máscara es grasa D; la envolvente 
     // Un vóxel fuera de su máscara puede estar dentro del SDF lineal de otra (lámina subvóxel): ahí manda ese dueño.
     if (SOURCES.some((f) => s0028SourceValue(p, f.name).d < 0)) continue;
     if (row.fat) {
+      const q = s0028WallAt(p);
+      if (q?.kind === 'known' && q.depthMm < q.interfaceMm) {
+        // La grasa del TAC que quedaba dentro de la pared es ya sólo pared (decisión 559).
+        expect(ids(c), JSON.stringify(row)).toEqual(['wall']);
+        continue;
+      }
       expect(ids(c), JSON.stringify(row)).toContain('compatible_fat');
       if (c.solids?.state === 'known' && !tube) {
-        expect(c.tissue).toBe(SINUS[renalLabel(p)] ?? fatLook(p));
+        const sinus = SINUS[renalLabel(p)];
+        expect(sinus === undefined ? fatLook(p) : [sinus], JSON.stringify(row)).toContain(c.tissue);
         expect(c.solids.owners).toEqual([{ id: 'compatible_fat', d: 0, certainty: 'D' }]);
         fatChecked++;
       }
     } else if (row.kind === 'envelope') {
       // Envolvente convexa renal (seno e hilio sin máscara): U aunque la cruce un vaso procedural E.
       expect(c.solids, JSON.stringify(row)).toEqual({ state: 'U', owners: [], kidneyMm: expect.any(Number) as number });
-      if (!tube) expect(c.tissue).toBe(SINUS[renalLabel(p)] ?? Tissue.UnsegmentedSoftTissue);
+      if (!tube) expect(c.tissue, JSON.stringify(row)).toBe(SINUS[renalLabel(p)] ?? Tissue.PerirenalFat);
       hull++;
     }
   }
@@ -553,7 +650,7 @@ it('vocabulario cerrado: ningún dueño es Gerota, cuadrado lumbar, diafragma po
   );
 });
 
-it('Worker real del corte: el riñón lleva su rótulo (corteza o médula, o «interior U») y el mapa coincide con la CPU bit a bit', async () => {
+it('Worker real del corte: el riñón lleva su rótulo (corteza o médula) y el mapa coincide con la CPU bit a bit', async () => {
   const posted: unknown[] = [];
   vi.stubGlobal('self', { postMessage: (m: unknown) => posted.push(m) });
   await import('../ui/cutMapWorker');
@@ -582,41 +679,53 @@ it('Worker real del corte: el riñón lleva su rótulo (corteza o médula, o «i
   setS0028Solids(capacity);
   const pose = startPointsFor(scene.torso, B).find((p) => p.id === 'renal')!;
   const frame = probeFrame({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, scene.torso, CONVEX_C35);
-  const req: CutMapRequest = {
-    type: 'map',
-    epoch: 1,
-    assetKey: scene.person.assetKey,
-    id: 2,
-    frame,
-    transducer: CONVEX_C35,
-    compression: null,
-    depthMm: 160,
-    sample,
-    width: 64,
-    height: 96,
-  };
-  await handler({ data: req });
-  vi.unstubAllGlobals();
-  const map = posted.find((m): m is CutMapResponse => (m as CutMapResponse).type === 'map')!;
-  expect(map, JSON.stringify(posted)).toBeDefined();
   const query = new AnatomyQuery(scene);
   const caliber = query.caliberFor(sample);
-  const dirs = cutMapDirections(frame, CONVEX_C35, 64);
+  /** El corte que devuelve el Worker y, por píxel, el punto material y la clase de la CPU, ya comprobado que coinciden. */
+  const cut = async (at: typeof frame, depthMm: number, id: number) => {
+    const req: CutMapRequest = {
+      type: 'map',
+      epoch: 1,
+      assetKey: scene.person.assetKey,
+      id,
+      frame: at,
+      transducer: CONVEX_C35,
+      compression: null,
+      depthMm,
+      sample,
+      width: 64,
+      height: 96,
+    };
+    await handler({ data: req });
+    const map = posted.find((m): m is CutMapResponse => (m as CutMapResponse).type === 'map' && (m as CutMapResponse).id === id)!;
+    expect(map, JSON.stringify(posted)).toBeDefined();
+    const dirs = cutMapDirections(at, CONVEX_C35, 64);
+    const cpu = Array.from({ length: 64 * 96 }, (_, i) => {
+      const r = CONVEX_C35.curvatureRadius + (depthMm * (Math.floor(i / 64) + 0.5)) / 96,
+        m = query.deformation.toMaterial(cutMapPoint(at.curvatureCenter, dirs[i % 64], r), sample.resp),
+        c = scene.classify(m, caliber);
+      expect([map.tissue[i], map.structure[i]], `corte ${id}: ${i % 64},${Math.floor(i / 64)}`).toEqual([
+        c.tissue,
+        structureIdentity(m, c.tissue, c.interface, scene, c.solids),
+      ]);
+      return { m, c };
+    });
+    return { map, cpu };
+  };
+  // La grasa P3 ya solo cambia el tejido donde disputa el sitio a la pared (decisión 563): un corte pasa por ahí. Sin él, un Worker que
+  // no instalase su bloque daría el mismo mapa que la CPU.
+  const [x, y, z] = conflicts.fatBand[17];
+  const wallCut = await cut(probeFrame({ phi: Math.atan2(y, x), z, yaw: 0, rock: 0, tilt: 0, lift: 0 }, scene.torso, CONVEX_C35), 60, 3);
+  expect(wallCut.cpu.filter(({ c }) => ids(c).sort().join() === 'compatible_fat,wall').length).toBeGreaterThan(5);
+  const { map, cpu } = await cut(frame, 160, 2);
+  vi.unstubAllGlobals();
   let kidney = 0,
     labelled = 0,
     interlobar = 0;
   for (let v = 0; v < 96; v++)
     for (let u = 0; u < 64; u++) {
-      const m = query.deformation.toMaterial(
-        cutMapPoint(frame.curvatureCenter, dirs[u], CONVEX_C35.curvatureRadius + (160 * (v + 0.5)) / 96),
-        sample.resp,
-      );
-      const c = scene.classify(m, caliber),
-        i = v * 64 + u;
-      expect([map.tissue[i], map.structure[i]], `${u},${v}`).toEqual([
-        c.tissue,
-        structureIdentity(m, c.tissue, c.interface, scene, c.solids),
-      ]);
+      const i = v * 64 + u,
+        { m, c } = cpu[i];
       // El canal Int8 nombra el vaso de la CPU: las ramas interlobares (al final de la lista, índices > 127) no se desbordan.
       if (c.vessel) {
         expect(scene.vessels[map.vessel[i]]?.id, `${u},${v}`).toBe(c.vessel);
@@ -631,12 +740,8 @@ it('Worker real del corte: el riñón lleva su rótulo (corteza o médula, o «i
           expect([Tissue.Blood, Tissue.VesselWallThin, Tissue.ArteryWall], `${u},${v}`).toContain(map.tissue[i]);
           continue;
         }
-        const tissue = PARENCHYMA[renalLabel(m)];
-        if (tissue !== undefined) labelled++;
-        expect([map.tissue[i], STRUCTURE_LABELS[map.structure[i]]], `${u},${v}`).toEqual([
-          tissue ?? Tissue.UnsegmentedSoftTissue,
-          tissue === undefined ? 'Riñón derecho · interior U' : 'Riñón derecho',
-        ]);
+        labelled++;
+        expect([map.tissue[i], STRUCTURE_LABELS[map.structure[i]]], `${u},${v}`).toEqual([parenchyma(renalLabel(m)), 'Riñón derecho']);
       }
     }
   expect(kidney).toBeGreaterThan(100);
@@ -764,7 +869,8 @@ it('contorno acústico renal (r3): el borde O de la máscara es la cara de la c�
       outside = 0,
       deep = 0,
       smoothed = 0,
-      kept = 0;
+      kept = 0,
+      hilum = 0;
     brick(name, 1, (node) => {
       const p: Vec3 = [node[0] + off[0], node[1] + off[1], node[2] + off[2]];
       const d = s0028SourceValue(p, name).d;
@@ -779,6 +885,12 @@ it('contorno acústico renal (r3): el borde O de la máscara es la cara de la c�
         return;
       }
       if (Math.abs(d) >= 1.2) return;
+      // La cápsula rodea al riñón: contra el seno (rótulos 3 a 5) no hay cara, allí salían trozos blancos sueltos (decisión 564).
+      if (renalLabel(p) >= 3) {
+        hilum++;
+        expect(c.interface, p.join(',')).not.toBe(Interface.RenalCapsule);
+        return;
+      }
       if (d < 0) inside++;
       else if (own.length && !['compatible_fat', 'kidney_cyst_left'].includes(own[0])) return;
       else outside++;
@@ -835,6 +947,7 @@ it('contorno acústico renal (r3): el borde O de la máscara es la cara de la c�
     expect(smoothed, name).toBeGreaterThan(5 * Math.max(1, kept));
     expect(inside, name).toBeGreaterThan(800);
     expect(outside, name).toBeGreaterThan(800);
+    expect(hilum, name).toBeGreaterThan(200);
     expect(deep, name).toBeGreaterThan(300);
   }
 });
@@ -865,7 +978,7 @@ it('grasa del abdomen a 3 mm (decisión 343): reproduce los testigos del TAC y s
     });
     for (const f of [...SOURCES, ...VESSELS]) expect(s0028SourceValue(p, f.name).d >= 0, `${row.cell.join(',')} ${f.name}`).toBe(true);
     if (!c.vesselHit && c.interface !== Interface.DuctLumen) {
-      expect(c.tissue, JSON.stringify(row.cell)).toBe(fatLook(p));
+      expect(fatLook(p), JSON.stringify(row.cell)).toContain(c.tissue);
       classifiedFat++;
     }
   }
@@ -892,8 +1005,8 @@ it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue sie
         const q = s0028WallAt(p);
         if (!(q?.kind === 'known' || -torsoDepth(p, scene.torso) > 50) || (owned && s0028CompatibleFat(p) !== null)) continue;
         const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 33,
-          near = s0028SourceValue(p, 'heart').d < Math.min(15, Math.max(5, p[2] - 15));
-        expect(c.tissue, p.join(',')).toBe(preperitoneal || near ? Tissue.Fat : Tissue.MesentericFat);
+          near = s0028SourceValue(p, 'heart').d < heartFat(p);
+        expect(fatLook(p), p.join(',')).toContain(c.tissue);
         if (preperitoneal) continue;
         if (!near) seen.beyond++;
         else if (owned) seen.epicardialD++;
@@ -904,6 +1017,38 @@ it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue sie
   expect(seen.epicardialD).toBeGreaterThan(45);
   expect(seen.epicardialU).toBeGreaterThan(1800);
   expect(seen.beyond).toBeGreaterThan(1200);
+});
+
+it('la grasa hipoecoica pasa a visceral poco a poco, sin línea ni borde de caja, y junto al hígado no se mezclan (decisión 563)', () => {
+  // Por tramos de 3 mm de la transición, la proporción de grano hipoecoico baja como la rampa; con un límite nítido iría de 1 a 0.
+  const bins = Array.from({ length: 4 }, () => [0, 0]);
+  let film = 0;
+  for (let z = -190.63; z < 20; z += 2)
+    for (let y = -100.41; y < 100; y += 2)
+      for (let x = -140.29; x < 140; x += 2) {
+        const p: Vec3 = [x, y, z];
+        if (torsoDepth(p, scene.torso) > -20 || fatLook(p).length < 2) continue;
+        const q = s0028WallAt(p);
+        if (q?.kind !== 'known') continue;
+        const c = at(p);
+        if (c.tissue !== Tissue.Fat && c.tissue !== Tissue.MesentericFat) continue;
+        const t = Math.min(1, Math.max(0, y / 50)),
+          ramp = (q.depthMm - q.interfaceMm - 5 - 16 * t * t * (3 - 2 * t)) / 12;
+        if (s0028SourceValue(p, 'liver').d < 2) {
+          // La cápsula refleja según la grasa que toca: grano a grano salpicaría de puntos blancos.
+          film++;
+          expect(c.tissue, p.join(',')).toBe(ramp < 0.5 ? Tissue.Fat : Tissue.MesentericFat);
+          continue;
+        }
+        const bin = bins[Math.floor(4 * ramp)];
+        bin[0]++;
+        if (c.tissue === Tissue.Fat) bin[1]++;
+      }
+  bins.forEach(([n, dark], i) => {
+    expect(n).toBeGreaterThan(1000);
+    expect(dark / n, `tramo ${i}`).toBeCloseTo(1 - (i + 0.5) / 4, 1);
+  });
+  expect(film).toBeGreaterThan(50);
 });
 
 it('el duodeno y el intestino delgado de s0028 llevan contenido, no líquido anecoico (decisión 384)', () => {

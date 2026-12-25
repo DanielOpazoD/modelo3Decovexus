@@ -4,6 +4,7 @@ import type { GastricWall } from './organs/abdomen';
 import type { GallbladderShape } from './organs/gallbladder';
 import type { createSourceQueries } from './people/s0028/atlas';
 import type { createHeartQueries } from './people/s0028/heart';
+import type { createRibQueries } from './people/s0028/ribCage';
 import type { createSolidsQueries } from './people/s0028/solids';
 import type { createWallQueries } from './people/s0028/wall';
 import type { PersonAssets, PersonIdentity } from './personAssets';
@@ -33,6 +34,8 @@ export interface AnatomyPerson {
   readonly gallbladder?: Pick<GallbladderShape, 'nodes' | 'blendMm'>;
   /** Tope de ramas hepáticas procedurales por vaso madre, cuando la persona ya trae ramas propias y los tubos van justos. */
   readonly hepaticBranchesPerParent?: number;
+  /** Poda ya resuelta de esas ramas (`pruning` de `buildHepaticBranches`): el árbol no cambia si se retoca el contorno del hígado. */
+  readonly branchPruning?: string;
   /**
    * Giro (rad) alrededor del eje largo del riñón de la fila de interlobares que mira a la ventana renal (decisiones 309 y 395); sin
    * él, `ATLAS_INTERIOR_TURN`, el de la otra persona.
@@ -57,7 +60,8 @@ export interface AnatomyPerson {
   readonly regional?: ReturnType<typeof createSourceQueries> &
     ReturnType<typeof createWallQueries> &
     ReturnType<typeof createSolidsQueries> &
-    ReturnType<typeof createHeartQueries>;
+    ReturnType<typeof createHeartQueries> &
+    ReturnType<typeof createRibQueries>;
   readonly fitBody: (profile: Float32Array, wallMm: number, skinMm: number) => Float32Array;
   readonly digestiveWallMm: (label: number) => number;
   readonly digestiveGas: (point: Vec3, label: number) => number;

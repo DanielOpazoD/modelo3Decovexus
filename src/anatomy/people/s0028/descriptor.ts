@@ -173,16 +173,16 @@ export const S0028_BUNDLE = freeze({
   abdominal: {
     textureDimensions: [189, 256, 685],
     rawBytes: 132572160,
-    gzipBytes: 8901441,
-    sha256Gzip: 'a713ee399ee2978d6d812215fd7173c6bcab41f5ed2f538e25547cd023c1e600',
-    sha256Raw: '8a512aa6e13e327518be8b1ab44b53043428630e1cff5dfa1064eae7079d0faf',
+    gzipBytes: 8144542,
+    sha256Gzip: 'df8145d23209356ef1feabdc5097416c8babcf3103b8be1e8e90265f8502e414',
+    sha256Raw: '7cf1ca8b45de0876d126b9190493ce99588104442eff5702142a50aa52708929',
   },
   thoracic: {
     textureDimensions: [193, 139, 552],
     rawBytes: 59234016,
-    gzipBytes: 6013753,
-    sha256Gzip: '7c8e2a901fd5d2d6ac271aad90ef69205c631ee7c070b66ec78969dbfd2e1abd',
-    sha256Raw: '7142710a4b77e358076f61f6389bddab31686e45b38f4e23b95a400612e8dcbc',
+    gzipBytes: 4513019,
+    sha256Gzip: '2a51c5414ad6442f784723d0a77d47bb519192a5e6c985adae1767de8b6b8236',
+    sha256Raw: '0ff48436e9577e22109b0e805837e83c33f72820c1a8274a36987e071ee90393',
   },
   capacity: S0028_WALL_PACKAGE.capacity,
   skin: {

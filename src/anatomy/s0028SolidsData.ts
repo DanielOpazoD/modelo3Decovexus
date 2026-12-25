@@ -22,7 +22,7 @@ export const S0028_SOLIDS_PACKAGE = {
   encodedBytes: 315392,
   pageTableBytes: 462,
   byteCount: 157404,
-  sha256: 'deac8eb8b2190e8a82d728139cf48e817cf01ee46028b67a822e418351af0e43',
+  sha256: 'e984433c876b04df2868bf543365309f814391e7ed05e8e06bf82a27a27a20f7',
   pages:
     '97c97d97e97f97g97i97j97k97l97m97o97p97q97r97s97u97v97w97x97ybt8bt9btac3oc3uc50c56c6cc6ic7oc7uc90c96caccaicbocbucd0cd6cecceicfocfuch0ch6cicciicjocjucl0cl6cmccmicnocnucp0cp6cqccqicrocruct0ct6cuccuicvocvucx0cx6cyccyiczoczud10d16d2cd2i',
 } as const;

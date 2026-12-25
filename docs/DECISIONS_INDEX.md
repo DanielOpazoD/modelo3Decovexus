@@ -354,7 +354,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [348](DECISIONS.md#L11632) | El diafragma de s0028 va bajo la base de su propio pulmón | vigente |
 | [349](DECISIONS.md#L11644) | La cava y las suprahepáticas de s0028 salen de su TAC | vigente |
 | [350](DECISIONS.md#L11657) | Los vasos renales de s0028 van en el marco de su riñón | vigente |
-| [351](DECISIONS.md#L11670) | Manda lo que se ve: grasa visceral ecogénica, espejo pleural y ventana de la cava en s0028 | vigente |
+| [351](DECISIONS.md#L11670) | Manda lo que se ve: grasa visceral ecogénica, espejo pleural y ventana de la cava en s0028 | la caja de la grasa, superada por la 563 |
 | [352](DECISIONS.md#L11683) | La pared de s0028 se lee por capas: fascias a los dos lados, músculo estriado y grasa preperitoneal | vigente |
 | [353](DECISIONS.md#L11696) | Los ejes de los troncos de s0028 reparten el giro entre sus nodos | vigente |
 | [354](DECISIONS.md#L11710) | Los vasos de s0028 son curvas y sus luces no se atraviesan | vigente |
@@ -367,7 +367,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [361](DECISIONS.md#L11803) | El borde anterior del hígado de s0028 se idealiza: lineal, liso y con una sola línea | vigente |
 | [362](DECISIONS.md#L11815) | La pleura de s0028 solo refleja como espejo en la base del pulmón | vigente |
 | [363](DECISIONS.md#L11826) | El estómago de s0028 no lleva burbuja de gas | vigente |
-| [364](DECISIONS.md#L11837) | Lo no rotulado dentro de la cavidad de s0028 se dibuja como grasa visceral | vigente |
+| [364](DECISIONS.md#L11837) | Lo no rotulado dentro de la cavidad de s0028 se dibuja como grasa visceral | la caja, superada por la 563 |
 | [365](DECISIONS.md#L11849) | Las suprahepáticas de s0028 se abren hacia la cava | el calibre, acotado por la 530 |
 | [366](DECISIONS.md#L11860) | La pared de s0028 se lee por capas: fascias continuas y músculo más oscuro que la grasa | vigente |
 | [367](DECISIONS.md#L11872) | El páncreas de s0028 es algo más ecogénico que el hígado | vigente |
@@ -485,7 +485,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [479](DECISIONS.md#L13089) | La arteria hepática se distingue del colédoco al abanicar | vigente |
 | [480](DECISIONS.md#L13097) | La luz portal atraviesa la bifurcación en la ventana subcostal | vigente |
 | [481](DECISIONS.md#L13105) | El primer cuadro al recuperar el plano se forma con ecos de ese plano | vigente |
-| [482](DECISIONS.md#L13113) | Las columnas corticales separan las pirámides derechas al abanicar | vigente |
+| [482](DECISIONS.md#L13113) | Las columnas corticales separan las pirámides derechas al abanicar | el número y la forma de las pirámides, superados por la 564 |
 | [483](DECISIONS.md#L13120) | El pulmón aireado corta el Doppler directo | vigente |
 | [484](DECISIONS.md#L13127) | El eco de la luz de la cava sigue al salto de impedancia | vigente |
 | [485](DECISIONS.md#L13134) | La arteria hepática acelera tras la eyección ventricular | vigente |
@@ -520,11 +520,11 @@ Generado por `npm run docs:index` — no editar a mano.
 | [514](DECISIONS.md#L13346) | El RVSI muestra los latidos que entraron en la medida | vigente |
 | [515](DECISIONS.md#L13354) | Revisar el cine y el Doppler de cada toma guardada | vigente |
 | [516](DECISIONS.md#L13362) | Un apoyo intercostal más limpio en la ventana renal de s0028 | vigente |
-| [517](DECISIONS.md#L13370) | La fascia del flanco derecho sigue una curva continua | vigente |
+| [517](DECISIONS.md#L13370) | La fascia del flanco derecho sigue una curva continua | superada por la 559 |
 | [518](DECISIONS.md#L13378) | Las sombras lumbares de la hepatorrenal conservan su posición al respirar | vigente |
 | [519](DECISIONS.md#L13386) | El contacto hepatorrenal de s0028 conserva el eco basal de la cápsula | vigente |
 | [520](DECISIONS.md#L13394) | La grasa del seno renal de s0028 tiene respuesta acústica propia | vigente |
-| [521](DECISIONS.md#L13402) | La médula renal de s0028 se distingue de las columnas corticales al abanicar | vigente |
+| [521](DECISIONS.md#L13402) | La médula renal de s0028 se distingue de las columnas corticales al abanicar | el brillo de la médula, cambiado por la 564 |
 | [522](DECISIONS.md#L13410) | Dos pares interlobares derechos siguen la corteza entre las pirámides de s0028 | vigente |
 | [523](DECISIONS.md#L13418) | El PW renal encuadra la arteria y la vena interlobares de la misma puerta | vigente |
 | [524](DECISIONS.md#L13426) | El PW interlobar conserva el rango al salir del plano y contrasta las pausas antes de informar el RVSI | vigente |
@@ -542,7 +542,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [536](DECISIONS.md#L13540) | Toda maniobra respiratoria empieza al final de una espiración | vigente |
 | [537](DECISIONS.md#L13553) | El contorno del corazón se alisa y se cierra | vigente |
 | [538](DECISIONS.md#L13563) | Al arrastrar la imagen, el tejido va con el cursor | vigente |
-| [539](DECISIONS.md#L13572) | El hígado llena su hueco y el torso solo dibuja lo que ayuda | vigente |
+| [539](DECISIONS.md#L13572) | El hígado llena su hueco y el torso solo dibuja lo que ayuda | el contorno del hígado, superado por la 560 |
 | [540](DECISIONS.md#L13582) | «Medir» guarda la toma válida y no congela la que no lo es | vigente |
 | [541](DECISIONS.md#L13590) | Sobre la imagen, solo lo que se mira | vigente |
 | [542](DECISIONS.md#L13599) | Ventanas encuadradas como en una exploración real | vigente |
@@ -562,3 +562,11 @@ Generado por `npm run docs:index` — no editar a mano.
 | [556](DECISIONS.md#L13735) | El resultado dice cada cifra una vez, y en el móvil «Medir» no se va de la pantalla | vigente |
 | [557](DECISIONS.md#L13744) | Con el PW abierto, el Color toma la escala más cercana, y el espectro se promedia al pintarlo | vigente |
 | [558](DECISIONS.md#L13755) | El pulmón de s0028 deja sitio a la cava más llena, y la trampa de ventilación vuelve a verse | vigente |
+| [559](DECISIONS.md#L13767) | Los planos de la pared de s0028 son lisos | vigente |
+| [560](DECISIONS.md#L13779) | El hígado de s0028 tiene un contorno ideal | vigente |
+| [561](DECISIONS.md#L13789) | Las costillas son regulares y la parrilla no se dobla con la sonda | vigente |
+| [562](DECISIONS.md#L13801) | Lo rígido bajo la sonda se reparte entre líneas vecinas | vigente |
+| [563](DECISIONS.md#L13809) | El lugar decide qué grasa es, no el vóxel | vigente |
+| [564](DECISIONS.md#L13817) | Los demás órganos, con el contorno liso y pirámides de riñón regulares | vigente |
+| [565](DECISIONS.md#L13828) | Al inspirar, detrás del pulmón hay sombra sucia, no barras | vigente |
+| [566](DECISIONS.md#L13838) | La arteria que comparte la puerta no abre una pausa en la vena renal | vigente |

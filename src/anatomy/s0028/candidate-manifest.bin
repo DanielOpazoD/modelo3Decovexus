@@ -17,10 +17,10 @@
         "rawBytes": 132572160,
         "fieldsRawBytes": 90689848,
         "paddingBytes": 29108936,
-        "gzipBytes": 8901441,
+        "gzipBytes": 8144542,
         "file": "abdominal-direct.gzip.bin",
-        "sha256Raw": "8a512aa6e13e327518be8b1ab44b53043428630e1cff5dfa1064eae7079d0faf",
-        "sha256Gzip": "a713ee399ee2978d6d812215fd7173c6bcab41f5ed2f538e25547cd023c1e600",
+        "sha256Raw": "7cf1ca8b45de0876d126b9190493ce99588104442eff5702142a50aa52708929",
+        "sha256Gzip": "df8145d23209356ef1feabdc5097416c8babcf3103b8be1e8e90265f8502e414",
         "rawLimitBytes": 139921010,
         "textureMarginBytes": 7348850,
         "packingSeconds": 10.180271374993026,
@@ -683,10 +683,10 @@
         "rawBytes": 59234016,
         "fieldsRawBytes": 46570968,
         "paddingBytes": 12663048,
-        "gzipBytes": 6020187,
+        "gzipBytes": 4513019,
         "file": "thoracic-direct.gzip.bin",
-        "sha256Raw": "bcd97f9ec40efb45344ea331f7883a23105509efc5be53f9de68023504813845",
-        "sha256Gzip": "c89ad0f4c05ec07abd0f3d5f3f50121c1725b576e0ff4173dc4c40b531b2b5d9",
+        "sha256Raw": "0ff48436e9577e22109b0e805837e83c33f72820c1a8274a36987e071ee90393",
+        "sha256Gzip": "2a51c5414ad6442f784723d0a77d47bb519192a5e6c985adae1767de8b6b8236",
         "rawLimitBytes": 60413664,
         "textureMarginBytes": 1179648,
         "packingSeconds": 3.523445333004929,
@@ -1024,9 +1024,9 @@
     ],
     "pitchMm": 3.0,
     "rawBytes": 2624832,
-    "gzipBytes": 1445574,
-    "sha256Raw": "d6edb22401f1658b71d3fa73a3889170c1b586d904e45b58f93eb279c86c55a3",
-    "sha256Gzip": "0953c241f57a36e5b8d4989accf76f82a4c4342cfaf399971b2fa0e3ef36c598",
+    "gzipBytes": 1522622,
+    "sha256Raw": "7f77f8f009d3e49b4b0b702874d67bfa4147e73e6c50fb848f9acf14f154fa82",
+    "sha256Gzip": "690407b311b6ab94a2eafbd9d5a73defc08784d961a226220f33385dee084e34",
     "file": "body-depth.gzip.bin",
     "sourceBodySha256": "c11a262ae02c681a186fb0cd59ac47c59b788d0518ab99fe874edc9c8c33b26d"
   },
@@ -1060,30 +1060,30 @@
     "guarantee": "fixed array capacity, not sufficient anatomy or future triangle count",
     "file": "annotation-capacity.gzip.bin",
     "rawBytes": 5671296,
-    "downloadBytes": 329489,
+    "downloadBytes": 456560,
     "abdominalBytes": 4491648,
     "thoracicBytes": 1179648,
-    "sha256": "b3618f6d2215709307ee8868de802d8af049b6a405b7f679af7c2e4cd74c1045",
+    "sha256": "04367343d69bce0428888fd7ae20f0a250f119edc689e2736e989b3f03425c75",
     "descriptorsDecoded": true,
-    "compressionCredit": 5341807,
-    "sha256Gzip": "7aed8bb7035664d04d5ab851725ed4d370bbd5f39f436c009b42b7ed56e7513d",
+    "compressionCredit": 5214736,
+    "sha256Gzip": "9fa5c34235be5d857a7ec43e81716a8be5a7548486fe7e156365f3d2f65bb83b",
     "downloadRule": "measure actual gzip again after every annotation phase"
   },
   "files": [
     {
       "file": "abdominal-direct.gzip.bin",
-      "bytes": 8901441,
-      "sha256": "a713ee399ee2978d6d812215fd7173c6bcab41f5ed2f538e25547cd023c1e600"
+      "bytes": 8144542,
+      "sha256": "df8145d23209356ef1feabdc5097416c8babcf3103b8be1e8e90265f8502e414"
     },
     {
       "file": "thoracic-direct.gzip.bin",
-      "bytes": 6020187,
-      "sha256": "c89ad0f4c05ec07abd0f3d5f3f50121c1725b576e0ff4173dc4c40b531b2b5d9"
+      "bytes": 4513019,
+      "sha256": "2a51c5414ad6442f784723d0a77d47bb519192a5e6c985adae1767de8b6b8236"
     },
     {
       "file": "annotation-capacity.gzip.bin",
-      "bytes": 329489,
-      "sha256": "7aed8bb7035664d04d5ab851725ed4d370bbd5f39f436c009b42b7ed56e7513d"
+      "bytes": 456560,
+      "sha256": "9fa5c34235be5d857a7ec43e81716a8be5a7548486fe7e156365f3d2f65bb83b"
     },
     {
       "file": "skin-polar.gzip.bin",
@@ -1207,7 +1207,7 @@
       398
     ],
     "payloadBytes": 757844,
-    "payloadSha256": "441166958f611fe545ac20098b660c3cb586a336f4c521b4bbafdedcc7c9536f",
+    "payloadSha256": "d9de00e451b9d7c6ca3a1a8706ba6addc1ae863fba6c7db9dca3c64eb7213d79",
     "channels": [
       "grossBandOuter",
       "grossBandInner",
@@ -1240,14 +1240,14 @@
   "wallP2Derived": {
     "format": "s0028-wall-derived-v1",
     "provenance": "E",
-    "payloadSha256": "441166958f611fe545ac20098b660c3cb586a336f4c521b4bbafdedcc7c9536f",
+    "payloadSha256": "d9de00e451b9d7c6ca3a1a8706ba6addc1ae863fba6c7db9dca3c64eb7213d79",
     "offsetBytes": 757844,
     "bytes": 371412,
-    "sha256": "5c74cdb8d3567520ba65c979c20a5d29c13f04e355181ef460d82dc3e366ccbf",
+    "sha256": "cb9475a0e9287c806581decafcfa58bf2ddc54637f3e81af795c330a24a3007e",
     "eMap": {
       "bytes": 370688,
       "radiusMm": 12.0,
-      "nodesWithE": 7165
+      "nodesWithE": 2272
     },
     "ramps": {
       "offsetBytes": 1128532,
@@ -1264,7 +1264,7 @@
       ]
     }
   },
-  "p3Solids": {"format":"s0028-p3-fat-pages-v1","provenance":"D","boxes":[{"side":"right","originMm":[-108.48527431275116,-89.21478450019774,-202.48879268882285],"dimensions":[81,81,96],"byteOffset":0,"byteLength":78732},{"side":"left","originMm":[8.514725687248841,-83.21478450019774,-194.98879268882285],"dimensions":[81,74,105],"byteOffset":78732,"byteLength":78672}],"flatten":"C xyz, z fastest; little-endian bits","pitchMm":1.5,"fatHU":[-190,-30],"supportMm":30,"excluded":"117 source masks; renal convex hull U","compartments":"U","offsetBytes":1129256,"encodedBytes":315392,"pageTableBytes":462,"pageCount":77,"sha256":"deac8eb8b2190e8a82d728139cf48e817cf01ee46028b67a822e418351af0e43","p2DerivedSha256":"5c74cdb8d3567520ba65c979c20a5d29c13f04e355181ef460d82dc3e366ccbf","clinicalValidation":false},
+  "p3Solids": {"format":"s0028-p3-fat-pages-v1","provenance":"D","boxes":[{"side":"right","originMm":[-108.48527431275116,-89.21478450019774,-202.48879268882285],"dimensions":[81,81,96],"byteOffset":0,"byteLength":78732},{"side":"left","originMm":[8.514725687248841,-83.21478450019774,-194.98879268882285],"dimensions":[81,74,105],"byteOffset":78732,"byteLength":78672}],"flatten":"C xyz, z fastest; little-endian bits","pitchMm":1.5,"fatHU":[-190,-30],"supportMm":30,"excluded":"117 source masks; renal convex hull U","compartments":"U","offsetBytes":1129256,"encodedBytes":315392,"pageTableBytes":462,"pageCount":77,"sha256":"e984433c876b04df2868bf543365309f814391e7ed05e8e06bf82a27a27a20f7","p2DerivedSha256":"cb9475a0e9287c806581decafcfa58bf2ddc54637f3e81af795c330a24a3007e","clinicalValidation":false},
   "wallIdealization": {
     "subcutaneousRemaining": 0.75
   }

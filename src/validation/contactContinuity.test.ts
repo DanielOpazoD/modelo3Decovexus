@@ -37,6 +37,7 @@ it('keeps the rigid contact plane continuous across skin knots in every window',
   }
 });
 
+// Los saltos al mover la sonda en las trece ventanas, en `contactJumps`.
 it('keeps pressure and the acquired face continuous across the observed subcostal drag', () => {
   // Actual pointer drag, independently recorded before the correction. Hold
   // its angles/azimuth while sliding through the failed pressure crossing.
@@ -56,17 +57,4 @@ it('keeps pressure and the acquired face continuous across the observed subcosta
     expect(Math.hypot(...before.frame.face.map((x, i) => x - next.frame.face[i]))).toBeLessThan(0.15);
     before = next;
   }
-  // La ventana subcostal de s0028, ±15 mm a pasos de 0,2 mm: la cara avanza a ritmo parejo. Un salto de J mm aparece como J en la
-  // diferencia entre dos avances seguidos (medido, 0,15 mm)
-  const sp = startPointsFor(s.torso, { person: 's0028' }).find((q) => q.id === 'subcostal')!;
-  const faces = Array.from(
-    { length: 151 },
-    (_, k) =>
-      probeContact({ ...sp, z: sp.z - 15 + k * 0.2, lift: 0, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 }, CONVEX_C35, s.torso).frame.face,
-  );
-  for (let k = 1; k < faces.length - 1; k++)
-    expect(
-      Math.hypot(...faces[k].map((x, i) => faces[k + 1][i] - 2 * x + faces[k - 1][i])),
-      `a ${(k * 0.2 - 15).toFixed(1)} mm de la pose`,
-    ).toBeLessThan(0.35);
 });
