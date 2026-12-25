@@ -200,7 +200,7 @@ const S0028_PLEURA_GLSL = /* glsl */ `
       `;
 
 /**
- * Detrás de la pleura que hace espejo (decisión 564). Antes solo había dos cosas: el tejido reflejado y tres réplicas fijas a 2, 3 y
+ * Detrás de la pleura que hace espejo (decisión 565). Antes solo había dos cosas: el tejido reflejado y tres réplicas fijas a 2, 3 y
  * 4 veces la profundidad. Con el pulmón cerca de la pared, al inspirar, el camino reflejado sale por la piel y no trae nada: quedaban
  * barras claras de extremos cortados sobre negro. La base mellada lo tapaba, porque mezclaba líneas con espejo y sin él. Tres piezas:
  *  - tipo de gas 1,5 en A0: espejo que lleva además la cola sucia del pulmón (los umbrales de 1,5 siguen dando la cara lisa solo al
@@ -382,7 +382,7 @@ bool classifyWall(vec3 m,out Cls c,out float depth,out vec3 tn){
     /if\s*\(\s*c\.tissue\s*==\s*T_LUNG\s*&&\s*\w+\s*<\s*0\.0\s*\)\s*\{/g,
     (guard) => S0028_PLEURA_GLSL + guard + S0028_MIRROR_TAIL_GLSL,
   );
-  // Pasada B (564): cola sucia también detrás del espejo y réplicas según la incidencia. La sentencia se reconoce por su forma.
+  // Pasada B (565): cola sucia también detrás del espejo y réplicas según la incidencia. La sentencia se reconoce por su forma.
   const replica = /uSteer/.test(changed) ? S0028_REPLICA_STEERED_GLSL : S0028_REPLICA_GLSL;
   changed = changed
     .replace(/if(\s*\(\s*\w+\.w\s*>\s*)1\.5(\s*\)\s*\{)/g, (_, open: string, close: string) => `if${open}1.0${close}`)

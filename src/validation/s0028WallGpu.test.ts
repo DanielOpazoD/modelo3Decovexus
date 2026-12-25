@@ -132,7 +132,7 @@ it('el corazón s0028 sale de sus propios campos y no del esquema ni de la cúpu
   expect(personShader(PASSES.FRAG_RAWFIELD_ECHO, { person: 'current' })).toContain(
     'float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }',
   );
-  // El espejo pierde también lo que vuelve a la piel, con la dirección reflejada que A1 ya leyó: ni una lectura de textura más (564).
+  // El espejo pierde también lo que vuelve a la piel, con la dirección reflejada que A1 ya leyó: ni una lectura de textura más (565).
   const segments = personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 's0028', bundle });
   expect(segments).toContain(
     'float mirrorDb(vec3 m,vec3 u){' +
@@ -144,7 +144,7 @@ it('el corazón s0028 sale de sus propios campos y no del esquema ni de la cúpu
   expect(personShader(PASSES.FRAG_TRANS_SEGMENTS, { person: 'current' })).toContain('db = mirrorDb(toMaterial(p));');
 });
 
-it('detrás de la pleura que hace espejo hay cola sucia, y las réplicas dependen de la incidencia (564)', () => {
+it('detrás de la pleura que hace espejo hay cola sucia, y las réplicas dependen de la incidencia (565)', () => {
   const at = (source: string, person: 's0028' | 'current') =>
     personShader(source, person === 's0028' ? { person, bundle } : { person }).replace(/\s+/g, '');
   const tail = 'gasSeg=float(s);gasKind=1.5;';

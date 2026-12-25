@@ -568,3 +568,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [562](DECISIONS.md#L13802) | Lo rígido bajo la sonda se reparte entre líneas vecinas | vigente |
 | [563](DECISIONS.md#L13810) | El lugar decide qué grasa es, no el vóxel | vigente |
 | [564](DECISIONS.md#L13818) | Los demás órganos, con el contorno liso y pirámides de riñón regulares | vigente |
+| [565](DECISIONS.md#L13828) | Al inspirar, detrás del pulmón hay sombra sucia, no barras | vigente |

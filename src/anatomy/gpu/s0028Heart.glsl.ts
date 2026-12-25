@@ -201,7 +201,7 @@ export const BEHIND_HEART_GLSL = `max((1.0-smoothstep(${f(LOOK.lungGapMm[0])},${
  * la pleura deja de hacer espejo: bajo una misma línea la sombra pasaba a hígado reflejado en un corte recto (decisión 558). Ahí pierde
  * 14 dB y queda del gris de la sombra vecina; con la pérdida entera salía entre las dos una banda negra.
  *
- * Y se apaga donde el haz reflejado vuelve a la piel (decisión 564): al inspirar, el pulmón baja junto a la pared y la pleura mira a la
+ * Y se apaga donde el haz reflejado vuelve a la piel (decisión 565): al inspirar, el pulmón baja junto a la pared y la pleura mira a la
  * sonda; el espejo repetía músculo y fascia y luego, fuera del cuerpo, nada: bloques negros. `u` es la dirección reflejada, y lo que le
  * falta para salir, la profundidad entre su parte hacia la sonda (la piel, como un plano) [EXTRAPOLACIÓN PROPIA].
  */

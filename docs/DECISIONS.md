@@ -13824,3 +13824,13 @@ grasas se pasa grano a grano, en 12 mm (24 donde la pared no está medida).
 [ESTIMADO] (corteza, 0,72): más oscuras, las pirámides se leían como quistes. El atlas abdominal baja de 8,9 a 8,1 MB y el torácico, de 6,0 a 4,5. Rugosidad en
 pantalla: bazo, de 0,78 a 0,36 mm; riñones, de 0,82 a 0,62.
 **Verificación.** `s0028SolidsClassify`, `s0028SolidsMotion`, `s0028RenalNetwork`, `s0028Precomputed` y láminas de antes y después.
+
+## 565. Al inspirar, detrás del pulmón hay sombra sucia, no barras
+
+**Contexto.** Con la base del pulmón lisa (564), al inspirar toda la pleura junto a la pared hacía de espejo: el haz reflejado salía por la piel y se veían músculo
+repetido, tres barras claras de borde cortado y negro entre ellas (gris 0–8).
+**Decisión.** Solo en s0028. El espejo se apaga cuando al haz reflejado le faltan menos de 145 mm para salir por la piel, del todo a 100 [EXTRAPOLACIÓN PROPIA]; las
+réplicas pesan según la incidencia, y detrás queda la cola sucia del pulmón. Descartado: apagarlo por profundidad, que borraba el hígado reflejado por el diafragma.
+**Consecuencias.** Esa zona queda en gris 50–67, y las líneas A apenas se ven aun con el haz perpendicular. La cava, el Doppler y el grado no cambian. Ni una lectura de
+textura más. En las miradas dirigidas el pulmón sigue sin cola.
+**Verificación.** `s0028WallGpu` y láminas de antes y después de diez ventanas en espiración e inspiración.
