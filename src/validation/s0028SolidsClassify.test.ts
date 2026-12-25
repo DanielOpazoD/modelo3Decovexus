@@ -66,11 +66,10 @@ function fatLook(p: Vec3): Tissue {
   const visceral = q?.kind === 'known' || -torsoDepth(p, scene.torso) > 50;
   // Pegada por dentro a la cara interna de la pared (menos de 15 mm) es preperitoneal: se ve como el panículo (decisión 352).
   const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 33;
-  // A menos de 15 mm del corazón es epicárdica, también hipoecoica (decisión 380).
-  const epicardial = s0028SourceValue(p, 'heart').d < 15;
   if (!visceral) return Tissue.Fat;
   if (s0028CompatibleFat(p) !== null) return Tissue.PerirenalFat;
-  return preperitoneal || epicardial ? Tissue.Fat : Tissue.MesentericFat;
+  // La de junto al corazón (380 y 558) la comprueba su propia prueba, más abajo.
+  return preperitoneal ? Tissue.Fat : Tissue.MesentericFat;
 }
 /**
  * Oráculo del interior renal (decisión 341), independiente del lector de la aplicación: expande por su cuenta los tramos
@@ -893,7 +892,7 @@ it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue sie
         const q = s0028WallAt(p);
         if (!(q?.kind === 'known' || -torsoDepth(p, scene.torso) > 50) || (owned && s0028CompatibleFat(p) !== null)) continue;
         const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 33,
-          near = s0028SourceValue(p, 'heart').d < (p[2] > 30 ? 15 : 5);
+          near = s0028SourceValue(p, 'heart').d < Math.min(15, Math.max(5, p[2] - 15));
         expect(c.tissue, p.join(',')).toBe(preperitoneal || near ? Tissue.Fat : Tissue.MesentericFat);
         if (preperitoneal) continue;
         if (!near) seen.beyond++;

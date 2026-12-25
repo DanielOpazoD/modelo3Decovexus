@@ -25,12 +25,13 @@ export const S0028_SCARPA_FRACTION = 0.45;
 export const S0028_PREPERITONEAL_MM = 33;
 /**
  * Distancia (mm) al corazón hasta la que la grasa es epicárdica o pericárdica (decisión 380): hipoecoica, como la del panículo. Con
- * el material brillante de la grasa visceral, entre el hígado y el corazón salía una banda blanca. Tras la cava, por debajo de z 30, son
- * 5 mm: con 15, el borde de esa grasa cruzaba hasta la pleura como un bloque oscuro de lado recto (decisión 558).
+ * el material brillante de la grasa visceral, entre el hígado y el corazón salía una banda blanca. Bajo el corazón baja, mm a mm entre z 30
+ * y 20, hasta 5: con 15, el borde de esa grasa cruzaba tras la cava hasta la pleura como un bloque oscuro de lado recto (decisión 558).
  */
 export const S0028_EPICARDIAL_MM = 15;
 export const S0028_EPICARDIAL_LOW_MM = 5;
-export const S0028_EPICARDIAL_LOW_Z = 30;
+/** La distancia es z menos esto, entre los dos límites. */
+export const S0028_EPICARDIAL_Z0 = 15;
 /** El contorno renal y el receso hepatorrenal conservan su tejido fuente dentro de este margen (364). */
 export const S0028_LIVER_GAP_KIDNEY_MM = 10;
 /** A menos de esto del hígado la pared no dibuja su línea de peritoneo: la cápsula hepática es esa misma línea, no una segunda. */

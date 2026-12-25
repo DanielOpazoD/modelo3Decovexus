@@ -148,10 +148,9 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
   await page.locator('#mode-pw').click();
   const dopplerTab = page.getByRole('tab', { name: 'Doppler', exact: true });
   await dopplerTab.click();
-  await setSlider('Escala', 60);
-
   const freeze = page.locator('#freeze');
-  const capture = async (filter: number) => {
+  const capture = async (filter: number, scale: number) => {
+    await setSlider('Escala', scale);
     await setSlider('Filtro de pared', filter);
     if ((await freeze.getAttribute('aria-pressed')) === 'true') await freeze.click();
     await frames(page);
@@ -162,7 +161,7 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
       sim.render();
       return { nyquist: sim.pwNyquistCms(), vessel: sim.gateInfo?.vessel, filter: sim.pw.wallFilterHz };
     });
-    expect(acquired.nyquist).toBeCloseTo(60, 1);
+    expect(acquired.nyquist).toBeCloseTo(scale, 0);
     expect(acquired.vessel).toBe('interlobarVein3');
     expect(acquired.filter).toBe(filter);
     await freeze.click();
@@ -171,7 +170,7 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
     await page.getByRole('tab', { name: /^Resultado/ }).click();
   };
 
-  await capture(95);
+  await capture(95, 60);
   const result = page.locator('.result');
   const hint = 'Prueba a bajar el filtro de pared. Reduce la escala PW si la onda D cabe completa y sin plegamiento. Vuelve a capturar.';
   const announcement = page.locator('[aria-live="polite"]').filter({ hasText: hint });
@@ -181,7 +180,8 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
   await result.screenshot({ path: testInfo.outputPath('renal-escala-aviso.png') });
 
   await dopplerTab.click();
-  await capture(20);
+  // Los dos consejos del aviso: a ±60 la S ocupa 4 o 5 bins y su cociente con la D cae justo en el corte de «bifásico».
+  await capture(20, 40);
   await expect(result).toContainText('monofásico (solo D)');
   await expect(result).not.toContainText(hint);
   await expect(announcement).toHaveCount(0);

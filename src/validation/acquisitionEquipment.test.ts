@@ -130,6 +130,21 @@ describe('estado solicitado y relojes efectivos', () => {
     expect([scale(low), scale(between), scale(apply(between, { type: 'mode', mode: 'color' }))]).toEqual([20, 40, 40]);
   });
 
+  it('con el PW a ±20 la escala Color sube con la tecla y con la barra, sin quedarse en su escalón (decisión 557)', () => {
+    const cache = new AcquisitionEquipment();
+    const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
+    const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
+    // El riñón de s0028 abre con el Color a ±20, y el ajuste automático puede dejar ahí también el PW.
+    const preset = apply(defaultEquipment(), ...windowPreset('renal', profile.geometry.f0Doppler, false, false, true));
+    let e = apply(preset, { type: 'mode', mode: 'triplex' });
+    e = apply(e, dopplerScaleCommand(e, profile, 'pw', 20));
+    expect(scale(e)).toBe(20);
+    for (const up of [dopplerScaleCommand(e, profile, 'color', 21), dopplerScaleCommand(e, profile, 'color', 50, true)]) {
+      expect(scale(apply(e, up))).toBe(40);
+      expect(scale(apply(e, up, { type: 'mode', mode: 'color' }))).toBe(40);
+    }
+  });
+
   it('la escala Color que se conserva al cerrar el PW cabe en su barra, aunque con el PW abierto la supere (decisión 557)', () => {
     const cache = new AcquisitionEquipment();
     const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);

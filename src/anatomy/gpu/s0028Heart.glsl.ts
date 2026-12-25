@@ -197,7 +197,8 @@ float heartFace(inout vec3 m,int face,vec3 at,float g){
 export const BEHIND_HEART_GLSL = `max((1.0-smoothstep(${f(LOOK.lungGapMm[0])},${f(LOOK.lungGapMm[1])},s28PT(m,3)))*smoothstep(${f(LOOK.lungFromZ[0])},${f(LOOK.lungFromZ[1])},m.z),smoothstep(5.0,20.0,min(m.x,m.y)))`;
 /**
  * Detrás del corazón, el pulmón casi no hace de espejo: su cara es curva, late y tiene grasa delante. El eco de detrás se apaga en vez
- * de repetir el tejido de delante, como bajo la cúpula del hígado. Hacia la línea media también se va apagando, desde 40 mm: a 20 mm
- * la pleura deja de hacer espejo, y bajo una misma línea la sombra pasaba a hígado reflejado en un corte recto (decisión 558).
+ * de repetir el tejido de delante, como bajo la cúpula del hígado. Hacia la línea media también se va apagando, de 40 a 20 mm, donde
+ * la pleura deja de hacer espejo: bajo una misma línea la sombra pasaba a hígado reflejado en un corte recto (decisión 558). Ahí pierde
+ * 14 dB y queda del gris de la sombra vecina; con la pérdida entera salía entre las dos una banda negra.
  */
 export const S0028_MIRROR_GLSL = /* glsl */ `float mirrorDb(vec3 m){return mix(0.5,${f(LOOK.lungMirrorDb)},max(0.8-0.02*abs(m.x),${BEHIND_HEART_GLSL}));}`;

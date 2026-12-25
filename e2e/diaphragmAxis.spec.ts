@@ -34,8 +34,9 @@ for (const reference of [false, true])
     });
     const { rows } = await page.evaluate((p) => window.__vexusTest!.corticalSamples(p), points);
     expect(rows).toHaveLength(488);
-    let faces = 0,
-      minDot = 1,
+    // el eje (los 244 primeros) y la cúpula, por separado: la singularidad que se vigila está en el eje
+    const faces = [0, 0];
+    let minDot = 1,
       maxError = 0,
       maxNormError = 0;
     for (const [i, r] of rows.entries()) {
@@ -43,12 +44,13 @@ for (const reference of [false, true])
       expect(r[7], `tejido ${i}`).toBe(r[0]);
       expect(r[8], `cara ${i}`).toBe(r[1]);
       if (r[1] !== Number(Interface.DiaphragmLiver)) continue;
-      faces++;
+      faces[i < 244 ? 0 : 1]++;
       maxError = Math.max(maxError, Math.abs(r[2] - r[9]));
       minDot = Math.min(minDot, r[3] * r[10] + r[4] * r[11] + r[5] * r[12]);
       maxNormError = Math.max(maxNormError, Math.abs(r[6] - r[13]));
     }
-    expect(faces).toBeGreaterThan(20);
+    expect(faces[0]).toBeGreaterThan(reference ? 20 : 5);
+    expect(faces[1]).toBeGreaterThan(20);
     expect(maxError).toBeLessThan(0.02);
     expect(minDot).toBeGreaterThan(0.99);
     expect(maxNormError).toBeLessThan(0.01);

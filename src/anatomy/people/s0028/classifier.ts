@@ -1,5 +1,5 @@
 /** @twin clasificacion */
-import { type Vec3 } from '../../../core/vec3';
+import { clamp, type Vec3 } from '../../../core/vec3';
 import { EMPTY_ATLAS } from '../../emptyAtlas';
 import { Interface } from '../../interfaces';
 import { abdomenQuery } from '../../organs/abdomen';
@@ -15,8 +15,8 @@ import {
   S0028_RENAL_FACE_MM,
   S0028_DIAPHRAGM_DEEP_MM,
   S0028_EPICARDIAL_LOW_MM,
-  S0028_EPICARDIAL_LOW_Z,
   S0028_EPICARDIAL_MM,
+  S0028_EPICARDIAL_Z0,
   S0028_SUBCUTANEOUS_REACH_MM,
 } from '../../people/s0028/solidsData';
 import type { AnatomyScene, Classification, VesselCaliber } from '../../scene';
@@ -134,7 +134,7 @@ export function s0028Diaphragm(
 /** Junto al corazón de s0028 la grasa es epicárdica (decisiones 380 y 558). */
 const nearHeart = (scene: AnatomyScene, m: Vec3) =>
   scene.person.cpu.regional!.s0028SourceValue(m, 'heart').d <
-  (m[2] > S0028_EPICARDIAL_LOW_Z ? S0028_EPICARDIAL_MM : S0028_EPICARDIAL_LOW_MM);
+  clamp(m[2] - S0028_EPICARDIAL_Z0, S0028_EPICARDIAL_LOW_MM, S0028_EPICARDIAL_MM);
 /** @twin clasificacion */
 export function classifyInside(
   scene: AnatomyScene,

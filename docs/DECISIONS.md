@@ -13757,7 +13757,7 @@ que su pico; dos iguales que se pisarían llevan uno. Arrastrar la escala, con r
 **Contexto.** La 375 apartó el pulmón de la cava en reposo. Llena, crece 8 mm hacia atrás: la pleura la recortaba y cuatro casos medían 21–25 mm con 29–31 en
 la fisiología. «VCI dilatada con ventilación mecánica» medía 19–20 mm y acababa en VExUS 0.
 **Decisión.** El pulmón se retira de la cava más llena de los ocho casos (32 mm), con el canto redondeado. A menos de 20 mm de la línea media ninguna pleura hace
-espejo, ni un rayo que ya encontró gas (matiza la 554): salía una segunda pleura; desde 40 mm se va apagando. Por debajo de z 30, la grasa oscura junto al
+espejo, ni un rayo que ya encontró gas (matiza la 554): salía una segunda pleura; de 40 a 20 mm se va apagando. De z 30 a 20, la grasa oscura junto al
 corazón baja de 15 a 5 mm (380): cruzaba ese hueco como un bloque; más arriba siguen los 15, sin los que salía una cuña blanca. Ventilación pasa a PAD 8,4 y
 PEEP 12, menos llena que el sano (transmural 8,6 frente a 8,7 mmHg), e IT a PAD 8,8.
 **Consecuencias.** La congestión grave mide 25–26 mm en los cuatro sitios y las dos trampas, 20,5–22; lo que falta es la presión de la sonda. Ventilando, porta y

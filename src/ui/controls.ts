@@ -72,7 +72,7 @@ export function slider(parent: HTMLElement, spec: SliderSpec): Syncable {
   input.onpointerdown = () => {
     drag = true;
   };
-  input.onkeydown = () => {
+  input.onkeydown = input.onchange = () => {
     drag = false;
   };
   input.addEventListener('input', () => {

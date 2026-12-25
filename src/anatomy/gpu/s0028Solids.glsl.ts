@@ -13,8 +13,8 @@ import {
   S0028_DISC,
   S0028_DISC_FATS,
   S0028_EPICARDIAL_LOW_MM,
-  S0028_EPICARDIAL_LOW_Z,
   S0028_EPICARDIAL_MM,
+  S0028_EPICARDIAL_Z0,
   S0028_SUBCUTANEOUS_REACH_MM,
   s0028FatPages,
   s0028RenalPages,
@@ -240,7 +240,7 @@ vec3 s28PGrad(vec3 p){
  */
 const S0028_CLASSIFY_GLSL = (tubes: string) => /* glsl */ `
 // Dentro de la cavidad, la grasa preperitoneal y la que toca el corazón son hipoecoicas; la demás es visceral (379, 380 y 558).
-bool nearWallOrHeart(vec3 m,float wall){return wall<${S0028_PREPERITONEAL_MM.toFixed(1)}||s28PT(m,3)<(m.z>${S0028_EPICARDIAL_LOW_Z.toFixed(1)}?${S0028_EPICARDIAL_MM.toFixed(1)}:${S0028_EPICARDIAL_LOW_MM.toFixed(1)});}
+bool nearWallOrHeart(vec3 m,float wall){return wall<${S0028_PREPERITONEAL_MM.toFixed(1)}||s28PT(m,3)<clamp(m.z-${S0028_EPICARDIAL_Z0.toFixed(1)},${S0028_EPICARDIAL_LOW_MM.toFixed(1)},${S0028_EPICARDIAL_MM.toFixed(1)});}
 void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
   // La pleura refleja como un espejo: necesita la normal de la superficie del pulmón de la persona (gradiente de su distancia).
   // Con la normal fija el reflejo salía en una dirección sin relación con el diafragma: raya saturada y cuñas negras.

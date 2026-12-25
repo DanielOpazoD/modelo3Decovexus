@@ -106,6 +106,17 @@ describe('una escala PW solo rotula su propia adquisición', () => {
     expect(s.offscreen.context.putImageData).toHaveBeenCalledTimes(2);
   });
 
+  it('cada columna se pinta promediada con la anterior (decisión 557)', () => {
+    const s = setup();
+    // 8 ms: el paso real entre columnas; las de `setup` están demasiado lejos para promediarse
+    s.columns[0].t = 0.892;
+    s.columns[1].powerDb.fill(-200);
+    s.view.draw(s.sim, s.columns, 1, 3);
+    expect(s.offscreen.context.putImageData).toHaveBeenCalledTimes(2);
+    const [strip] = s.offscreen.context.putImageData.mock.calls.at(-1) as [{ data: Uint8ClampedArray }];
+    expect(strip.data[0]).toBeGreaterThan(0);
+  });
+
   it('el borde de Nyquist es periódico y cada píxel muestrea su centro al mover la base o invertir', () => {
     for (const invert of [false, true])
       for (const baselineShift of [-0.2, 0, 0.25]) {

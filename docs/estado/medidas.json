@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 287854
+   "actual": 287861
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 68360
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68359
+   "actual": 14410
   },
   {
    "what": "`cutMapView.js`",
@@ -257,7 +257,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 36265
+   "actual": 36270
   },
   {
    "what": "`series.js`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097296
+   "actual": 1097303
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1189093
+   "actual": 1189106
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -513,11 +513,11 @@
     "sourceSha256": "5d658bfea9798b24aa5502c5fa9aa4930bdfeaef1c43c5d3c281931595ee5b40"
    },
    "s0028": {
-    "tokens": 464306,
-    "branches": 3232,
+    "tokens": 464312,
+    "branches": 3226,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "0b48c78fb77a8b0fb36bd61ccd2bf92b92ec7ea1c085f238a300e805e14fd59d"
+    "sourceSha256": "2082c6063baea9ad0c1403edd2a240464a986a1777437daaca962cab829ad2c8"
    }
   },
   {
@@ -532,11 +532,11 @@
     "sourceSha256": "0801a55efcb8cb8ed2afb1a8083543ca198b2874300d8a88a9d7ff5c0dee4fcd"
    },
    "s0028": {
-    "tokens": 202604,
-    "branches": 1370,
+    "tokens": 202606,
+    "branches": 1368,
     "slots": 137,
     "samplers": 16,
-    "sourceSha256": "60b6a923a7fb0eecfa101f8c1e899c018a8f50c5081d959323a9dff661faa503"
+    "sourceSha256": "4e5ab4cd68eb1b3464e410312db6496e8ac718016325cfb7a4cb9d6927822334"
    }
   },
   {
@@ -551,11 +551,11 @@
     "sourceSha256": "18d78b7bf7de5aa5b01d4d65538c3af941a3c3e00543e85fbaa2dd419d486f8b"
    },
    "s0028": {
-    "tokens": 161379,
-    "branches": 1075,
+    "tokens": 161381,
+    "branches": 1073,
     "slots": 136,
     "samplers": 10,
-    "sourceSha256": "2765d17a12b5b5e4c604811a00997c957b48f2169ce436f749de5aec1a82a33e"
+    "sourceSha256": "aa27a5fc122d66fa84634e18f1fd51f11e0ffb494c7958ccb8537140932b1853"
    }
   },
   {
@@ -570,11 +570,11 @@
     "sourceSha256": "9e1b6dba17cc578cbe9826d87932f93a73fce5e08abad301b9848469f88ef059"
    },
    "s0028": {
-    "tokens": 160170,
-    "branches": 1060,
+    "tokens": 160172,
+    "branches": 1058,
     "slots": 137,
     "samplers": 15,
-    "sourceSha256": "700410991f4aedeb0e34c1968f74866d32917c8d5850830046f2d01dd4367929"
+    "sourceSha256": "58ccc5b1cacf55f22c145a4dc93e880739d5b5d8170e14d6b5c52495c1db2d02"
    }
   },
   {
@@ -593,7 +593,7 @@
     "branches": 744,
     "slots": 138,
     "samplers": 15,
-    "sourceSha256": "1655867ada970fa0346770acddcec32078bd6ebc678d15f6e157060e9ce3c940"
+    "sourceSha256": "3426d30eddbc259845abda224391c9a8f8f6429b4023f6be4744ad135cd4ddbc"
    }
   },
   {
@@ -608,11 +608,11 @@
     "sourceSha256": "110fa0380279b1b6e11a480aa449ce258af12591adbb3c1cfc0b52063b85b081"
    },
    "s0028": {
-    "tokens": 190256,
-    "branches": 1442,
+    "tokens": 190260,
+    "branches": 1438,
     "slots": 101,
     "samplers": 6,
-    "sourceSha256": "8e2c31c548cefb8577b5e4f47555fc360ee47723ec43beda049a2d8985d979db"
+    "sourceSha256": "e438c025dc823954f6e033dd6a25f953a54ea2e3cfcdcf38ae1f21a2538a683e"
    }
   },
   {
@@ -627,11 +627,11 @@
     "sourceSha256": "dbdf28f6c5bbd0f25941e01ddfb01f1c26435bc938301511e3a346dc3d6d24e8"
    },
    "s0028": {
-    "tokens": 88488,
-    "branches": 698,
+    "tokens": 88490,
+    "branches": 696,
     "slots": 102,
     "samplers": 11,
-    "sourceSha256": "fa64c7e22707a4f3539f705831bf2b11c1ed678ee50bc89991cc499fc0e8c79e"
+    "sourceSha256": "f22ddf0db14e7a4a65cac1a623676969f84358d1483c9ec6483d1028be9d66d8"
    }
   },
   {
@@ -646,11 +646,11 @@
     "sourceSha256": "1a9bb4ba40c3591ac5e81311ccdd8aba11dd7c5b3cf2ec6d421b52c1578c9210"
    },
    "s0028": {
-    "tokens": 81136,
-    "branches": 635,
+    "tokens": 81138,
+    "branches": 633,
     "slots": 111,
     "samplers": 7,
-    "sourceSha256": "cae35cf2d77b438c0e3c18e60e2d1708a4b54a0f25f3b0f130cc0a5e950890d5"
+    "sourceSha256": "fbf18f9c817bced6a8b2a05f8dbe18f66c6670ea22192bff303a44124d4a01a8"
    }
   }
  ],
