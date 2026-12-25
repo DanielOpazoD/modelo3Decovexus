@@ -9,7 +9,8 @@ import type { createSourceQueries } from './atlas';
  *
  * Aquí la hoja que pasa por sus crestas se mueve como un plano: una recta del plano de imagen va a otra recta, nivelada hasta
  * `LEVEL_MAX`; lo que pase de ahí se ve como inclinación. Su empuje medio es el del contacto o, si es más, el que deja sin aplastar el
- * tejido de encima (`KEEP`). Solo cambia la tabla por nodo que ya viaja a la GPU.
+ * tejido de encima (`KEEP`). Donde la cara interna de la pared queda más honda que entre las costillas, el músculo de debajo se
+ * comprime como el de encima. Solo cambia la tabla por nodo que ya viaja a la GPU.
  */
 
 // Todos los valores de este bloque se eligieron a mano; ninguno es una medida. [ESTIMADO]
@@ -42,8 +43,18 @@ const BEND_MM = 6;
 /** Primera costilla bajo un nodo: distancia (mm) a la que entra la línea y cuánto cuenta (0–1). */
 export type RibHit = readonly [entryMm: number, weight: number] | null;
 
-/** La tabla de compresión con las costillas rígidas. Sin costilla que sostenga la pared sale igual. */
-export function seatOnRibs(nodes: CompressionNode[], ribs: readonly RibHit[], R: number, halfSector: number): CompressionNode[] {
+/** Media de `f` con los pesos `w`; un nodo sin peso no se consulta. */
+const average = (w: readonly number[], f: (k: number) => number) =>
+  w.reduce((m, v, k) => (v ? m + v * f(k) : m), 0) / w.reduce((a, b) => a + b, 0);
+
+/** La tabla de compresión con las costillas rígidas; `inner`, distancia (mm) a la cara interna. Sin costilla que sostenga la pared sale igual. */
+export function seatOnRibs(
+  nodes: CompressionNode[],
+  ribs: readonly RibHit[],
+  R: number,
+  halfSector: number,
+  inner: readonly number[] = [],
+): CompressionNode[] {
   const sin = nodes.map((_, k) => nodeSin(k, halfSector)),
     cos = sin.map((s) => Math.sqrt(1 - s * s)),
     r = ribs.map((rib) => R + (rib?.[0] ?? 0)),
@@ -53,9 +64,13 @@ export function seatOnRibs(nodes: CompressionNode[], ribs: readonly RibHit[], R:
       const width = rib ? (run(k, 1) + run(k, -1) - rib[1]) * r[k] * (sin[1] - sin[0]) : 0;
       return rib ? rib[1] * smoothstep(ACROSS_MM[0], ACROSS_MM[1], width) * (1 - smoothstep(ACROSS_MM[2], ACROSS_MM[3], width)) : 0;
     }),
-    total = held.reduce((a, b) => a + b, 0);
-  if (!total) return nodes;
-  const mean = (f: (k: number) => number) => held.reduce((m, w, k) => m + w * f(k), 0) / total,
+    /** Apoyo de la costilla más cercana hasta `reach` nodos hacia un lado (0, hacia los dos). */
+    support = (k: number, side: number, reach = REACH) =>
+      Math.max(...held.map((w, j) => (side * (j - k) < 0 ? 0 : w * (1 - smoothstep(0, reach, Math.abs(j - k)))))),
+    // Cuánto está cada nodo entre dos costillas, o bajo una.
+    between = nodes.map((_, k) => (Number.isFinite(inner[k]) ? support(k, 1) * support(k, -1) : 0));
+  if (!held.some((w) => w > 0)) return nodes;
+  const mean = (f: (k: number) => number) => average(held, f),
     x0 = mean((k) => r[k] * sin[k]),
     y0 = mean((k) => r[k] * cos[k]),
     x = r.map((d, k) => d * sin[k] - x0),
@@ -74,16 +89,25 @@ export function seatOnRibs(nodes: CompressionNode[], ribs: readonly RibHit[], R:
     lean = (side: number) =>
       worst((k) => (side * x[k] > 0 ? ((at(k, deep, seen) - rigid[k] + nodes[k][0]) * cos[k]) / Math.max(LEVER_MM, side * x[k]) : 0)),
     slope = seen + lean(-1) - lean(1),
-    /** Apoyo de la costilla más cercana hasta `reach` nodos hacia un lado (0, hacia los dos). */
-    support = (k: number, side: number, reach = REACH) =>
-      Math.max(...held.map((w, j) => (side * (j - k) < 0 ? 0 : w * (1 - smoothstep(0, reach, Math.abs(j - k))))));
-  return nodes.map(([s0, sD, D], k) => {
-    const held = smoothstep(0, ENGAGED_MM, push) * Math.min(1, support(k, 1) + support(k, -1)),
-      plane = rigid[k] - at(k, deep, slope),
+    hold = nodes.map((_, k) => smoothstep(0, ENGAGED_MM, push) * Math.min(1, support(k, 1) + support(k, -1)));
+  const seated = nodes.map(([s0, sD, D], k): CompressionNode => {
+    const plane = rigid[k] - at(k, deep, slope),
       // La costilla no se curva: la hoja solo se dobla fuera de ella.
       width = 1e-6 + BEND_MM * (1 - support(k, 0, 3)),
       shift = Math.min(0, Math.max(plane, s0) + Math.max(0, width - Math.abs(plane - s0)) ** 2 / (4 * width));
-    return [s0, sD + held * (shift - sD), Math.max(1, D + held * (rigid[k] - shift - D))];
+    return [s0, sD + hold[k] * (shift - sD), Math.max(1, D + hold[k] * (rigid[k] - shift - D))];
+  });
+  // Hondura de la cara interna, medida desde la hoja nivelada, y la que tiene entre las costillas.
+  const under = (k: number) => (R + inner[k] - seated[k][1]) * (cos[k] - slope * sin[k]),
+    flat = average(between, under);
+  return seated.map(([s0, sD, D], k) => {
+    const over = Number.isFinite(inner[k]) ? hold[k] * (under(k) - flat) : 0,
+      squeeze = (sD - s0) / D,
+      // La hoja no se mueve: su compresión sigue hacia abajo, como mucho hasta la cara interna.
+      most = Math.min(-sD, (squeeze * (inner[k] - sD - D)) / (1 + squeeze));
+    if (!(over > 0 && most > 0)) return [s0, sD, D];
+    const give = over / (1 + (over / most) ** 4) ** 0.25;
+    return [s0, sD + give, D + give / squeeze];
   });
 }
 
@@ -126,8 +150,13 @@ export function createRibQueries({ s0028SourceValue }: Pick<ReturnType<typeof cr
       return deepest ? [entry, Math.min(1, deepest / FULL_DEPTH_MM)] : null;
     });
 
-  /** Reparto de la carga del contacto (`probe/contact.ts`) entre la pared y las costillas. */
-  const s0028SeatWall = (nodes: CompressionNode[], face: readonly FaceNode[], frame: Frame, tr: Face): CompressionNode[] =>
-    seatOnRibs(nodes, hits(face, frame, tr), tr.curvatureRadius, tr.halfSector);
+  /** Reparto de la carga del contacto (`probe/contact.ts`) entre la pared y las costillas; `inner`, su cara interna sin saltos. */
+  const s0028SeatWall = (
+    nodes: CompressionNode[],
+    face: readonly FaceNode[],
+    inner: readonly number[],
+    frame: Frame,
+    tr: Face,
+  ): CompressionNode[] => seatOnRibs(nodes, hits(face, frame, tr), tr.curvatureRadius, tr.halfSector, inner);
   return { s0028SeatWall };
 }

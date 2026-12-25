@@ -29,6 +29,14 @@ export const ribCage: MutantManifest = {
       'ribCage',
     ),
     mutant('hoja-con-esquina', 'La pared pasa de la hoja a la piel en seco.', 'BEND_MM = 6', 'BEND_MM = 0', 'ribCage'),
+    mutant(
+      'cara-interna-con-escalon',
+      'La cara interna, más honda a un lado de la costilla, no se acerca a la de entre costillas.',
+      'if (!(over > 0 && most > 0)) return',
+      'if (over < Infinity) return',
+      'ribCage',
+    ),
+    mutant('costilla-que-cede', 'Al acercar la cara interna sube también la costilla.', 'D + give / squeeze]', 'D]', 'ribCage'),
   ],
 };
 

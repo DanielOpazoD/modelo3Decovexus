@@ -41,8 +41,8 @@ it('reproduce los recuentos D de r1 y su fixture fuente bit a bit (grasa, no gra
   });
   expect([fixture.counts.right, fixture.counts.left]).toEqual([106839, 122583]);
   // La decisión 559 quita la grasa que quedaba dentro de la pared, donde los dos dueños chocaban (que esos vóxeles son pared lo comprueba
-  // `s0028SolidsClassify.test.ts`).
-  expect(counts).toEqual([101850, 113562]);
+  // `s0028SolidsClassify.test.ts`). Con el reborde costal adelgazado la pared ocupa 63 vóxeles menos.
+  expect(counts).toEqual([101886, 113589]);
   let removed = 0;
   // Centro del vóxel en el marco de su caja (el punto redondeado a 1e-6 mm del fixture podría caer fuera de una cara).
   for (const row of fixture.rows) {

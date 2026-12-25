@@ -18,20 +18,21 @@ const PRESS = 14,
   HELD = 26;
 const wall = sin.map((_, k) => along(k, 32 - PRESS)),
   soft = sin.map((_, k): CompressionNode => [Math.min(0, along(k, -PRESS)), Math.min(0, wall[k] - HELD), HELD]);
-const seat = (table: CompressionNode[], ribs: readonly RibHit[]) => seatOnRibs(table, ribs, R, TR.halfSector);
+const seat = (table: CompressionNode[], ribs: readonly RibHit[], inner?: readonly number[]) =>
+  seatOnRibs(table, ribs, R, TR.halfSector, inner);
 /** Costillas de `width` nodos centradas en cada nodo de `centres`, sobre una recta de pendiente b. */
 const cage = (centres: readonly number[], b = 0, width = 10): RibHit[] =>
   sin.map((_, k) => (centres.some((c) => Math.abs(k - c) < width / 2) ? [along(k, 25 - PRESS, b), 1] : null));
+/** Dónde se ve, en el plano de la imagen, lo que está a `m` mm por la línea k. */
+const seen = (table: readonly CompressionNode[], k: number, m: number) => {
+  const [s0, sD, D] = table[k];
+  // Material m = r + s(r), con s recta entre la cara y D y constante cerca de D: se despeja r.
+  const r = m >= D + sD ? m - sD : (m - s0) / (1 + (sD - s0) / D);
+  return [(R + r) * sin[k], (R + r) * cos[k]];
+};
 /** Pendiente en pantalla de la recta que une los centros de dos costillas tras comprimir. */
 const slope = (table: readonly CompressionNode[], ribs: readonly RibHit[], [i, j]: readonly [number, number]) => {
-  const seen = (k: number) => {
-    const [s0, sD, D] = table[k],
-      m = ribs[k]![0];
-    // Material m = r + s(r), con s recta entre la cara y D y constante cerca de D: se despeja r.
-    const r = m >= D + sD ? m - sD : (m - s0) / (1 + (sD - s0) / D);
-    return [(R + r) * sin[k], (R + r) * cos[k]];
-  };
-  const [a, b] = [seen(i), seen(j)];
+  const [a, b] = [seen(table, i, ribs[i]![0]), seen(table, j, ribs[j]![0])];
   return (b[1] - a[1]) / (b[0] - a[0]);
 };
 
@@ -82,20 +83,38 @@ it('dos costillas paralelas a la piel siguen paralelas bajo la cara convexa', ()
 
 it('nivela la inclinación que absorbe el apoyo y deja ver la que pasa de ahí', () => {
   const pair = [16, 48] as const;
-  const seen = (b: number) => {
+  const left = (b: number) => {
     const ribs = cage(pair, b);
     return slope(seat(soft, ribs), ribs, pair);
   };
-  expect(Math.abs(seen(0.1))).toBeLessThan(0.05);
+  expect(Math.abs(left(0.1))).toBeLessThan(0.05);
   // `LEVEL_MAX` es 0,2: de una pendiente de 0,5 quedan a la vista unos 0,3.
-  expect(seen(0.5)).toBeGreaterThan(0.25);
-  expect(seen(-0.5)).toBeCloseTo(-seen(0.5), 2);
+  expect(left(0.5)).toBeGreaterThan(0.25);
+  expect(left(-0.5)).toBeCloseTo(-left(0.5), 2);
 });
 
-it('sólo empuja, no invierte la pared y no salta al entrar una costilla en el sector', () => {
+/** La cara interna, `mm` más honda más allá de la primera de dos costillas, con el paso repartido en su anchura. */
+const deeper = (mm: number, k0: number) => sin.map((_, k) => along(k, 32 - PRESS + mm * Math.min(1, Math.max(0, (k0 + 5 - k) / 10))));
+
+it('una cara interna más honda a un lado cruza la costilla casi a la misma profundidad, y la costilla apenas se mueve', () => {
+  const pair = [22, 42] as const,
+    ribs = cage(pair),
+    inner = deeper(3, pair[0]),
+    [before, after] = [seat(soft, ribs), seat(soft, ribs, inner)],
+    step = (table: CompressionNode[]) => seen(table, 14, inner[14])[1] - seen(table, 30, inner[30])[1];
+  expect(step(before)).toBeGreaterThan(2.5);
+  expect(step(after)).toBeLessThan(1.5);
+  expect(step(after)).toBeGreaterThan(-0.5);
+  ribs.forEach((rib, k) => {
+    // La hoja pasa 1,5 mm por encima de la entrada en el hueso: ahí la compresión sigue y lo sube 0,4 mm.
+    if (rib) expect(Math.abs(seen(after, k, rib[0])[1] - seen(before, k, rib[0])[1]), `${k}`).toBeLessThan(0.5);
+  });
+});
+
+it.each([undefined, 0, 6])('sólo empuja, no invierte la pared y no salta al entrar una costilla (cara interna +%s mm)', (mm) => {
   let previous: CompressionNode[] | null = null;
   for (let c = -8; c <= 72; c += 1) {
-    const table = seat(soft, cage([c, c + 32]));
+    const table = seat(soft, cage([c, c + 32]), mm === undefined ? mm : deeper(mm, c));
     table.forEach(([s0, sD, D], k) => {
       expect(s0, `${c} ${k}`).toBe(soft[k][0]);
       expect(sD, `${c} ${k}`).toBeLessThanOrEqual(1e-9);

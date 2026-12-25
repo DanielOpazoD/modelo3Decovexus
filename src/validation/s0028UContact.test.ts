@@ -58,16 +58,18 @@ const lineAt = (k: ProbeContact, n: number) => {
     f.curvatureCenter[2] + dir[2] * (CONVEX_C35.curvatureRadius + r),
   ];
 };
-/** Líneas que cruzan una costilla del atlas antes de 10 mm bajo la cara interna de la pared, en el tronco sin comprimir. */
-const ribLines = (k: ProbeContact) =>
-  k.summary.skinAlongMm.filter((rs, n) => {
+/** Distancia (mm) a la que cada línea entra en una costilla del atlas antes de 10 mm bajo la cara interna de la pared, sin comprimir. */
+const ribEntries = (k: ProbeContact) =>
+  k.summary.skinAlongMm.map((rs, n) => {
     const at = lineAt(k, n);
     for (let r = rs; r < Math.min(k.summary.wallAlongMm[n] + 10, rs + 80); r += 0.75) {
       const { d, label } = s0028SourceValue(at(r), 'thoracicBone');
-      if (d < 0 && label < 25) return true;
+      if (d < 0 && label < 25) return r;
     }
-    return false;
-  }).length;
+    return null;
+  });
+/** Líneas que cruzan una costilla. */
+const ribLines = (k: ProbeContact) => ribEntries(k).filter((r) => r !== null).length;
 /**
  * Decisión 561: una costilla cruzada de través (más de 3 nodos; menos es la punta de una flotante) sostiene la pared, y su cara interna
  * va con la hoja rígida de la parrilla en vez de a D* de la sonda en cada línea. Sin ella, la regla de cada nodo es la de siempre.
@@ -625,4 +627,35 @@ it('el peso respiratorio es de la persona: ningún caso lo cambia y el 3D lo gua
   const healthy = weights(scene);
   expect(new Set(healthy).size).toBeGreaterThan(5);
   for (const id of CASE_IDS) expect(weights(new AnatomyScene(findCase(id))), id).toEqual(healthy);
+});
+
+it('porta: la fascia externa pasa por delante de la costilla y la cara interna llega casi igual de honda a sus dos lados', () => {
+  const portal = poseOf(startPointsFor(scene.torso, B).find((p) => p.id === 'portal')!);
+  for (const [tilt, rock, lift] of [
+    [0, 0, 0],
+    [0.1, 0, 0],
+    [-0.1, 0, 0],
+    [0, -0.1, 0],
+    [0, 0, -3],
+  ]) {
+    const k = probeContact({ ...portal, tilt: portal.tilt + tilt, rock: portal.rock + rock, lift }, CONVEX_C35, scene.torso),
+      ribs = ribEntries(k),
+      // La costilla que no toca el borde del sector: su primera y su última línea.
+      first = ribs.findIndex((r, n) => n > 20 && r !== null),
+      last = ribs.findIndex((r, n) => n > first && r === null) - 1;
+    expect(last - first).toBeGreaterThan(6);
+    for (let n = first; n <= last; n++) {
+      const wall = s0028WallAt(lineAt(k, n)(ribs[n]!));
+      expect(wall?.kind === 'known' ? wall.depthMm - wall.outerMm : NaN, `línea ${n}`).toBeGreaterThan(0);
+    }
+    // Altura en pantalla de la cara interna dos líneas fuera de cada borde: 0,6–1,1 mm de diferencia; antes de repartir la grasa del
+    // reborde costal (559) y comprimir el músculo bajo la hoja (561), 4,6–5,4.
+    const height = (n: number) => {
+      const cos = Math.sqrt(1 - nodeSin(n, CONVEX_C35.halfSector) ** 2);
+      return (CONVEX_C35.curvatureRadius + k.summary.wallAlongMm[n] - k.nodes[n][1]) * cos;
+    };
+    expect(Math.abs(height(last + 2) - height(first - 2)), `abanico ${tilt} balanceo ${rock}`).toBeLessThan(1.5);
+    // Tampoco salta de una línea a la siguiente, ni donde el borde del sector ya no llega a la cara interna: 1,5 mm como mucho.
+    for (let n = 1; n < 64; n++) expect(Math.abs(k.nodes[n][1] - k.nodes[n - 1][1]), `nodo ${n}`).toBeLessThan(2);
+  }
 });

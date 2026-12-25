@@ -455,7 +455,7 @@ export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeCo
     });
   }
   // s0028: los apoyos próximos y las costillas reparten la carga de la pared (`people/s0028/ribCage.ts`, decisión 561).
-  nodes = t.person?.regional?.s0028SeatWall(nodes, face.nodes, frame, tr) ?? nodes;
+  nodes = t.person?.regional?.s0028SeatWall(nodes, face.nodes, wallAlong, frame, tr) ?? nodes;
   // La pared paralela, erosionada un nodo: entre un nodo que apoya y otro cuya pared se dobla, la tabla interpolada
   // ya dobla la pared (la cara interna sube 10 mm en 1°); esas líneas no acoplan. Después, un filtro [1 2 1]/4: la
   // transición ocupa ~4 nodos (12 líneas) y lo que se extiende más allá de la erosión queda ≤ 1/8
