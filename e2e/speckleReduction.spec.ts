@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, pickWindow } from './support';
+import { bootWithoutErrors, budget, pickWindow, windowAcquired, withinFrames } from './support';
 import { Tissue } from '../src/anatomy/tissues';
 import { detailMetrics, detailWitnesses, type SpeckleInternals } from './speckleProbe';
 import { GREY_CURVE } from '../src/ultrasound/greyMap';
@@ -10,10 +10,10 @@ import { GREY_CURVE } from '../src/ultrasound/greyMap';
  */
 test('la reducción de moteado cambia solo la presentación del modo B', async ({ page }, info) => {
   budget(180000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=atlas');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
   await pickWindow(page, 'intercostal');
-  await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) > 3);
+  await windowAcquired(page, 'intercostal');
   const result = await page.evaluate(
     ({ blood, liver }) => {
       const s = window.__vexusTest!.sim();
@@ -61,37 +61,35 @@ test('la reducción de moteado cambia solo la presentación del modo B', async (
         return out;
       };
       const stats = frames.map((f) => ({ liver: median(sample(f.gray, liver)), blood: median(sample(f.gray, blood)), peak: 0 }));
-      // Autocorrelación del grano en el hígado, en una ventana cuadrada alrededor del centro de la imagen de líneas casi verticales
+      // Autocorrelación del grano entre píxeles de hígado, en el centro de la imagen, de líneas casi verticales
+      const x0 = Math.round(W * 0.42);
+      const x1 = Math.round(W * 0.58);
+      // la máscara va de dos en dos píxeles y deja fuera 2 mm (4 o 5 píxeles) de borde: vale para el píxel siguiente
+      const inLiver = (x: number, y: number) => {
+        const i = (y & ~1) * W + (x & ~1);
+        return classes[i] === Number(liver) && inner[i] === 1;
+      };
       const acf = (gray: Uint8Array, dx: number, dy: number) => {
+        const pairs: [number, number][] = [];
+        for (let y = 0; y < H - dy; y++)
+          for (let x = x0; x < x1; x++)
+            if (inLiver(x, y) && inLiver(x + dx, y + dy)) pairs.push([gray[y * W + x], gray[(y + dy) * W + x + dx]]);
+        const mean = pairs.reduce((sum, [u]) => sum + u, 0) / pairs.length;
         let sxx = 0;
         let sxy = 0;
-        let n = 0;
-        let m = 0;
-        const x0 = Math.round(W * 0.42),
-          x1 = Math.round(W * 0.58),
-          y0 = Math.round(H * 0.2),
-          y1 = Math.round(H * 0.45);
-        for (let y = y0; y < y1; y++)
-          for (let x = x0; x < x1; x++) {
-            m += gray[y * W + x];
-            n++;
-          }
-        m /= n;
-        for (let y = y0; y < y1; y++)
-          for (let x = x0; x < x1; x++) {
-            const u = gray[y * W + x] - m;
-            const v = gray[(y + dy) * W + x + dx] - m;
-            sxx += u * u;
-            sxy += u * v;
-          }
-        return sxy / sxx;
+        for (const [u, v] of pairs) {
+          sxx += (u - mean) ** 2;
+          sxy += (u - mean) * (v - mean);
+        }
+        return { pairs: pairs.length, rho: sxy / sxx };
       };
       const color = [showLevel(0, true), showLevel(2, true)];
       return {
         envIdentical: envBefore.length === envAfter.length && envBefore.every((v, i) => v === envAfter[i]),
         tissues: stats,
-        lateral: frames.map((f) => acf(f.gray, 6, 0)),
-        axial: frames.map((f) => acf(f.gray, 0, 3)),
+        pairs: Math.min(acf(frames[0].gray, 6, 0).pairs, acf(frames[0].gray, 0, 3).pairs),
+        lateral: frames.map((f) => acf(f.gray, 6, 0).rho),
+        axial: frames.map((f) => acf(f.gray, 0, 3).rho),
         changed: frames.map((f) => f.gray.reduce((n, v, i) => n + (v !== frames[0].gray[i] ? 1 : 0), 0)),
         colorIgnores: color[0].gray.every((v, i) => v === color[1].gray[i]),
         glError: r.gl.getError(),
@@ -110,6 +108,7 @@ test('la reducción de moteado cambia solo la presentación del modo B', async (
     expect(Math.abs(result.tissues[level].liver - result.tissues[0].liver)).toBeLessThanOrEqual(3);
     expect(Math.abs(result.tissues[level].blood - result.tissues[0].blood)).toBeLessThanOrEqual(6);
   }
+  expect(result.pairs).toBeGreaterThan(5000);
   // Correlación mayor a lo largo de la línea; a lo largo del haz, casi igual
   expect(result.lateral[1]).toBeGreaterThan(result.lateral[0] + 0.02);
   expect(result.lateral[2]).toBeGreaterThan(result.lateral[1] + 0.02);
@@ -120,7 +119,7 @@ test('la reducción de moteado cambia solo la presentación del modo B', async (
 
 test('cambiar de nivel arranca la persistencia con el cuadro nuevo, sin mezclar niveles', async ({ page }) => {
   budget(120000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
   await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
   await pickWindow(page, 'intercostal');
   await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) > 3);
@@ -153,33 +152,55 @@ test('cambiar de nivel arranca la persistencia con el cuadro nuevo, sin mezclar 
 
 test('conserva bordes, luces de 3 mm y líneas pos-PSF en las tres fases nativas por G', async ({ page }, info) => {
   budget(180000);
-  // Las guardas se midieron con la imagen a 712 × 657 px; con más píxeles el borde sin filtrar sale más fino y la diferencia crece.
+  // Las guardas dependen de los píxeles por milímetro: con más, el borde sin filtrar sale más fino y la diferencia crece. Se fija la
+  // imagen a 712 × 657 px.
   await page.setViewportSize({ width: 1292, height: 754 });
-  await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+  await bootWithoutErrors(page, '?e2e=app');
   await expect.poll(() => page.locator('#gl').evaluate((c: HTMLCanvasElement) => [c.width, c.height])).toEqual([712, 657]);
-  await page.locator('#freeze').click();
-  const result = await page.evaluate(detailWitnesses);
-  const metrics = detailMetrics(result);
-  await info.attach('detail-witnesses.json', { body: JSON.stringify({ ...result, metrics }), contentType: 'application/json' });
-  expect(result.size).toEqual([192, 1024]);
-  expect(result.greyCurve).toBe(GREY_CURVE);
-  const grays = result.rows.flatMap((f) => f.levels.flatMap((l) => l.profile.map((q) => q.gray)));
-  expect(Math.min(...grays)).toBeGreaterThan(0);
-  expect(Math.max(...grays)).toBeLessThan(255);
-  expect(result.glError).toBe(0);
   // Guardas del banco, por nivel (decisión 313): el propietario aprobó perder este detalle a cambio de un filtro visible; no puede empeorar sin que se note.
-  const guards = { 1: { edge: 0.22, contrast: 0.95, peak: 0.88 }, 2: { edge: 0.41, contrast: 0.9, peak: 0.79 } } as const;
-  for (const m of metrics) {
-    const g = guards[m.level as 1 | 2];
-    expect.soft(m.edgeDeltaMaxMm, `nivel ${m.level}: ancho 10–90 en dB`).toBeLessThanOrEqual(g.edge);
-    expect.soft(m.contrastMin, `nivel ${m.level}: contraste vaso`).toBeGreaterThanOrEqual(g.contrast);
-    expect.soft(m.peakMin, `nivel ${m.level}: exceso de pico sobre fondo`).toBeGreaterThanOrEqual(g.peak);
+  // A 16,5 cm, la profundidad con que arranca s0028, se pierde algo más que a los 18 de aquella decisión
+  // (`speckle-reduction-detail-shallow`): guardas propias con lo medido.
+  const guards = {
+    165: { 1: { edge: 0.22, contrast: 0.94, peak: 0.88 }, 2: { edge: 0.5, contrast: 0.88, peak: 0.79 } },
+    180: { 1: { edge: 0.22, contrast: 0.95, peak: 0.88 }, 2: { edge: 0.41, contrast: 0.9, peak: 0.79 } },
+  } as const;
+  for (const depthMm of [165, 180] as const) {
+    await page.getByLabel('Profundidad', { exact: true }).evaluate((element, value) => {
+      const input = element as HTMLInputElement;
+      input.value = String(value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, depthMm);
+    await withinFrames(page, 3, `imagen a ${depthMm} mm`, async () => {
+      const depth = await page.evaluate(() => window.__vexusTest!.sim().displayed.bmode.depthMm);
+      return depth === depthMm || `${depth} mm`;
+    });
+    await page.locator('#freeze').click();
+    const result = await page.evaluate(detailWitnesses);
+    const metrics = detailMetrics(result);
+    await info.attach(`detail-witnesses-${depthMm}.json`, {
+      body: JSON.stringify({ ...result, metrics }),
+      contentType: 'application/json',
+    });
+    expect(result.size).toEqual([192, 1024]);
+    expect(result.greyCurve).toBe(GREY_CURVE);
+    const grays = result.rows.flatMap((f) => f.levels.flatMap((l) => l.profile.map((q) => q.gray)));
+    expect(Math.min(...grays)).toBeGreaterThan(0);
+    expect(Math.max(...grays)).toBeLessThan(255);
+    expect(result.glError).toBe(0);
+    for (const m of metrics) {
+      const g = guards[depthMm][m.level as 1 | 2],
+        tag = `${depthMm} mm, nivel ${m.level}: ${JSON.stringify(m)}`;
+      expect.soft(m.edgeDeltaMaxMm, `${tag} · ancho 10–90 en dB`).toBeLessThanOrEqual(g.edge);
+      expect.soft(m.contrastMin, `${tag} · contraste vaso`).toBeGreaterThanOrEqual(g.contrast);
+      expect.soft(m.peakMin, `${tag} · exceso de pico sobre fondo`).toBeGreaterThanOrEqual(g.peak);
+    }
+    await page.locator('#freeze').click();
   }
 });
 
 test('el mando suspendido no reinicia Color, y activar o suspender R sí descarta la historia incompatible', async ({ page }, info) => {
   budget(180000);
-  await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  await bootWithoutErrors(page, '?e2e=app');
   await page.locator('#freeze').click();
   const result = await page.evaluate(() => {
     const s = window.__vexusTest!.sim(),
@@ -261,7 +282,7 @@ test('el mando suspendido no reinicia Color, y activar o suspender R sí descart
 
 test('el cine conserva el reinicio 0→2→0 dentro de 20 ms al congelar y redimensionar', async ({ page }, info) => {
   budget(180000);
-  await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  await bootWithoutErrors(page, '?e2e=app');
   await pickWindow(page, 'intercostal');
   await page.locator('#freeze').click();
   const result = await page.evaluate(() => {
@@ -325,7 +346,7 @@ test('el cine conserva el reinicio 0→2→0 dentro de 20 ms al congelar y redim
 
 test('el directo y el cine conservan la persistencia B sin arrastrar el Color entre cuadros', async ({ page }) => {
   budget(90_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  const errors = await bootWithoutErrors(page, '?e2e=app');
   await page.locator('#freeze').click();
   const result = await page.evaluate(() => {
     const h = window.__vexusTest!;
@@ -405,7 +426,7 @@ test('el directo y el cine conservan la persistencia B sin arrastrar el Color en
 
 test('RM identifica la imagen adquirida en vivo, congelada y en cine con el control real', async ({ page }) => {
   budget(180000);
-  await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  await bootWithoutErrors(page, '?e2e=app');
   const setLevel = async (level: number) =>
     page.getByLabel('Reducción de moteado', { exact: true }).evaluate((el, value) => {
       if (!(el instanceof HTMLInputElement)) throw new Error('control de moteado no es input');
@@ -438,7 +459,7 @@ test('RM identifica la imagen adquirida en vivo, congelada y en cine con el cont
 // Variar sólo profundidad discrimina la antigua interpolación del log en G (hasta 38 grises de error).
 test('RM conserva el perfil axial cuando no hay variación lateral', async ({ page }, info) => {
   budget(180000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  const errors = await bootWithoutErrors(page, '?e2e=app');
   const result = await page.evaluate(() => {
     const s = window.__vexusTest!.sim(),
       r = s.renderer;

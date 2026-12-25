@@ -23,7 +23,6 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       const s = window.__vexusTest!.sim();
       return { torso: s.scene.torso, pose: s.pose, person: s.scene.identity.person };
     });
-    // la pose de la persona cargada (con E2E_ABDOMEN=s0028, la suya)
     const transverse = startPointsFor(poses.torso, { person: poses.person }).find((p) => p.id === 'epigastric')!;
     // Las láminas de imagen y el cine son evidencia en Metal, fuera de CI: en SwiftShader superan los 5 min por caso (decisión 314)
     for (const view of ['transverse'] as const) {

@@ -11,7 +11,7 @@ test('gradient stage preserves consumed float bytes in both looks and rejects al
     body: JSON.stringify(payload.provenance, null, 2),
     contentType: 'application/json',
   });
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=atlas');
+  const errors = await bootWithoutErrors(page, '?e2e=app');
   await page.locator('#freeze').click();
   const result = await page.evaluate(runGradientOracle, payload);
   await info.attach('gradient-stage-oracle.json', { body: JSON.stringify(result, null, 2), contentType: 'application/json' });

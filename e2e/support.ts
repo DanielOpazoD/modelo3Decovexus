@@ -40,7 +40,6 @@ export function expectSameImage(got: readonly number[], want: readonly number[],
 
 /** Wait for the selected physical pose to be acquired, not fifty unnecessary software-rendered frames. */
 export async function windowAcquired(page: Page, id: StartPoint['id']) {
-  // La pose de la persona cargada: con s0028 (E2E_ABDOMEN=s0028, el corte) son las suyas, no las de la otra persona.
   const { person, ...torso } = await page.evaluate(() => {
     const s = window.__vexusTest!.sim().scene,
       t = s.torso;
@@ -107,19 +106,7 @@ const paces = new WeakMap<Page, { bootMs: number; t0: number; f0: number }>();
  * exige vacía al final. Con `desk` abre además Ajustes y el plano anatómico, que el alumno encuentra cerrados (decisión 534): las
  * pruebas usan sus mandos.
  */
-/**
- * Repite una prueba con otra persona del abdomen (`E2E_ABDOMEN=s0028`): fija ese `abdomen` en la consulta del
- * arranque. Sin la variable, la consulta del spec sin cambios.
- */
-export function withAbdomen(query: string, abdomen = process.env.E2E_ABDOMEN): string {
-  if (!abdomen) return query;
-  const params = new URLSearchParams(query.replace(/^\?/, ''));
-  params.set('abdomen', abdomen);
-  return `?${params.toString()}`;
-}
-
-export async function bootWithoutErrors(page: Page, query = '?e2e=1&abdomen=legacy', { desk = true } = {}): Promise<string[]> {
-  query = withAbdomen(query);
+export async function bootWithoutErrors(page: Page, query = '?e2e=1', { desk = true } = {}): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => {

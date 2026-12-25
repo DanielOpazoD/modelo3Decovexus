@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { Tissue } from '../src/anatomy/tissues';
 import { bootWithoutErrors, budget, checkAfterEach, pickWindow } from './support';
-import { matchedBands, measureHepatorenal, type MatchedSample } from '../tools/fidelity/hepatorenalMeasurements';
+import { matchedBands, type MatchedSample } from '../tools/fidelity/hepatorenalMeasurements';
 
 async function acquiredTissueSamples(page: Page) {
   return page.evaluate(
@@ -44,49 +44,40 @@ async function acquiredTissueSamples(page: Page) {
 }
 
 checkAfterEach();
-for (const reference of [false, true])
-  test(`ventana hepatorrenal normal: adquisición y contraste emparejado (${reference ? 'referencia' : 's0028'})`, async ({
-    page,
-  }, info) => {
-    budget(240_000);
-    await bootWithoutErrors(page, reference ? '?e2e=1&abdomen=legacy&reference=1' : '?e2e=1&abdomen=s0028');
-    const card = page.locator('[data-window="hepatorenal"]');
-    await pickWindow(page, 'hepatorenal');
-    await expect(card).toHaveAttribute('aria-current', 'true');
-    await page.evaluate(() => {
-      const t = window.__vexusTest!;
-      t.goToStartPoint('hepatorenal');
-      t.setCompound(true);
-      t.setHarmonic(true);
-      t.frameCostMs(6);
-    });
-    await page.locator('#freeze').evaluate((b: HTMLButtonElement) => b.click());
-    await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('#gl').evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')!.finish());
-    const clip = await page.locator('#gl').boundingBox();
-    expect(clip).not.toBeNull();
-    const path = info.outputPath('hepatorenal.png');
-    await page.screenshot({ path, clip: clip!, animations: 'disabled' });
-    // La máscara de s0028 se calcula en el plano mostrado. La referencia conserva el protocolo histórico de 18 cm.
-    const acquisition = reference ? null : await acquiredTissueSamples(page);
-    if (acquisition) {
-      const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
-      const bands = acquisition.sinusBands.filter((b) => b && b.fat.length >= 30 && b.other.length >= 30);
-      expect(bands.length).toBeGreaterThanOrEqual(2);
-      for (const band of bands) expect(mean(band.fat)).toBeGreaterThan(mean(band.other));
-    }
-    const r = !acquisition
-      ? measureHepatorenal(path, { phi: 3.2, z: -80, yaw: 0, tilt: -0.4, rock: -0.2, lift: 0 }, true)
-      : matchedBands(acquisition.samples);
-    expect(r.bands.length).toBeGreaterThanOrEqual(3);
-    expect(r.matchedPixels).toBeGreaterThan(150);
-    expect(r.ratio).not.toBeNull();
-    // Guarda de apariencia sintética del caso normal, no umbral diagnóstico de esteatosis.
-    expect(r.ratio!).toBeGreaterThan(0.85);
-    expect(r.ratio!).toBeLessThan(1.35);
-    for (const b of r.bands) {
-      expect(b.liver.saturated).toBeLessThan(0.01);
-      expect(b.cortex.saturated).toBeLessThan(0.01);
-    }
-    info.annotations.push({ type: 'hepatorenal-matched-depth', description: JSON.stringify(r) });
+test('ventana hepatorrenal normal: adquisición y contraste emparejado (s0028)', async ({ page }, info) => {
+  budget(240_000);
+  await bootWithoutErrors(page, '?e2e=1');
+  const card = page.locator('[data-window="hepatorenal"]');
+  await pickWindow(page, 'hepatorenal');
+  await expect(card).toHaveAttribute('aria-current', 'true');
+  await page.evaluate(() => {
+    const t = window.__vexusTest!;
+    t.goToStartPoint('hepatorenal');
+    t.setCompound(true);
+    t.setHarmonic(true);
+    t.frameCostMs(6);
   });
+  await page.locator('#freeze').evaluate((b: HTMLButtonElement) => b.click());
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#gl').evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')!.finish());
+  const clip = await page.locator('#gl').boundingBox();
+  expect(clip).not.toBeNull();
+  await page.screenshot({ path: info.outputPath('hepatorenal.png'), clip: clip!, animations: 'disabled' });
+  const acquisition = await acquiredTissueSamples(page);
+  const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
+  const bands = acquisition.sinusBands.filter((b) => b && b.fat.length >= 30 && b.other.length >= 30);
+  expect(bands.length).toBeGreaterThanOrEqual(2);
+  for (const band of bands) expect(mean(band.fat)).toBeGreaterThan(mean(band.other));
+  const r = matchedBands(acquisition.samples);
+  expect(r.bands.length).toBeGreaterThanOrEqual(3);
+  expect(r.matchedPixels).toBeGreaterThan(150);
+  expect(r.ratio).not.toBeNull();
+  // Guarda de apariencia sintética del caso normal, no umbral diagnóstico de esteatosis.
+  expect(r.ratio!).toBeGreaterThan(0.85);
+  expect(r.ratio!).toBeLessThan(1.35);
+  for (const b of r.bands) {
+    expect(b.liver.saturated).toBeLessThan(0.01);
+    expect(b.cortex.saturated).toBeLessThan(0.01);
+  }
+  info.annotations.push({ type: 'hepatorenal-matched-depth', description: JSON.stringify(r) });
+});

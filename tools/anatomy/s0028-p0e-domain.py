@@ -58,7 +58,7 @@ def depth_axes(body, origin):
     return [np.arange(a, b+1, 2) for a, b in zip(lo, hi)], zi
 
 
-def run(source, model, out):
+def run(source, out):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -106,7 +106,6 @@ def run(source, model, out):
     source_points = np.fromfile(source/'skin-points.f32', '<f4').reshape(-1, 3)
     source_tree = cKDTree(source_points)
     old_profile = np.fromfile(source/'profile.bin', '<f4').reshape(14, 65)
-    planes = [p for p in json.loads((model/'planes.json').read_text())['planes'] if 'phi' in p]
     results = {}
     witnesses = []
     midpoint = None
@@ -116,14 +115,10 @@ def run(source, model, out):
         p = interpolate_xy(recovered, z, .37, origin[2])
         to_source = source_tree.query(p)[0]
         to_model = cKDTree(p).query(source_points)[0]
-        windows = {plane['id']: {
-            'sourceToProfile': skin.stats(to_model[skin.window_mask(source_points, old_profile, plane)]),
-            'profileToSource': skin.stats(to_source[skin.window_mask(p, old_profile, plane)])} for plane in planes}
         sd, pd = domain(source_points), domain(p)
         results[str(fraction)] = {
             'domain': {'sourceToProfile': skin.stats(to_model[sd]), 'profileToSource': skin.stats(to_source[pd])},
-            'outside': {'sourceToProfile': skin.stats(to_model[~sd]), 'profileToSource': skin.stats(to_source[~pd])},
-            'windows': windows}
+            'outside': {'sourceToProfile': skin.stats(to_model[~sd]), 'profileToSource': skin.stats(to_source[~pd])}}
         for name, pp, error, mask in [('profileToSource', p, to_source, pd), ('sourceToProfile', source_points, to_model, sd)]:
             ids = np.flatnonzero(mask); k = ids[np.argmax(error[mask])]
             witnesses.append({'fraction': fraction, 'direction': name, 'LASmm': pp[k].tolist(), 'errorMm': float(error[k])})
@@ -246,7 +241,7 @@ def run(source, model, out):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ['source', 'model', 'out']:
+    for name in ['source', 'out']:
         parser.add_argument('--'+name, type=Path, required=True)
     args = parser.parse_args()
-    run(args.source, args.model, args.out)
+    run(args.source, args.out)

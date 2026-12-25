@@ -3,11 +3,12 @@ import { Tissue } from '../src/anatomy/tissues';
 import { BOOT_MS, budget } from './support';
 
 /**
- * Gate de equivalencia TS ↔ GLSL de s0028, el de `equivalence.spec.ts` sobre la persona que va a quedar sola (decisión 340):
- * antes de retirar `legacy`, que hoy es la que vigila el invariante 1 en su conjunto, s0028 necesita el suyo. Las doce poses de
- * cada caso (tejido lejos de bordes, vaso y velocidad), el volumen del tronco (exacto lejos de las caras, ≥ 1 mm) y la cáscara
- * de las caras. La proyección de pared parte de los mismos nodos de profundidad en ambos backends. Aquí se exige
- * lo mismo en Metal y en SwiftShader, y la misma cota que a `legacy`.
+ * Gate de equivalencia TS ↔ GLSL: la prueba que sostiene el invariante 1 en su conjunto. En cada caso, las trece ventanas (tejido
+ * lejos de bordes, vaso y velocidad), el volumen del tronco (exacto lejos de las caras, ≥ 1 mm) y la cáscara de las caras. La
+ * proyección de pared parte de los mismos nodos de profundidad en ambos backends. Se exige lo mismo en Metal y en SwiftShader.
+ *
+ * El volumen no compara el tubo digestivo ni la grasa mesentérica y perirrenal, cuya distancia a la cara no llega a 1 mm: su
+ * paridad la sostienen las ventanas y `s0028SolidsGpu.spec.ts`.
  */
 const CASES = ['normal-adult', 'severe-congestion', 'af-moderate-congestion'] as const;
 
@@ -16,7 +17,7 @@ const CASES = ['normal-adult', 'severe-congestion', 'af-moderate-congestion'] as
 for (const id of CASES)
   test(`s0028 (${id}): la anatomía GLSL coincide con la TypeScript en tejido, vaso, velocidad y caras`, async ({ page }) => {
     budget(420_000);
-    await page.goto('/?e2e=1&abdomen=s0028');
+    await page.goto('/?e2e=1');
     await expect(page.locator('#status')).toContainText(/\d+ fps/, { timeout: BOOT_MS });
     await page.selectOption('#case-select', id);
     await expect.poll(() => page.evaluate(() => typeof window.__vexusTest?.equivalenceSweep), { timeout: 30_000 }).toBe('function');
@@ -47,8 +48,8 @@ for (const id of CASES)
     // el gate tiene dientes: las ventanas vasculares contienen sangre que comparar (medido en el sano: 57–875 celdas)
     for (const w of ['subxiphoid', 'epigastric', 'intercostal', 'subcostal', 'portal', 'portalSubcostal', 'renal'])
       expect(report.find((r) => r.id === w)!.bloodCells, `${id}/${w}`).toBeGreaterThan(40);
-    // Volumen: s0028 tiene más aire y pulmón que la otra persona; con 120 000 puntos pasan de 40 000 los interiores, y de 300 los
-    // de miocardio, cuya pared es fina (decisión 545).
+    // Volumen: con 120 000 puntos pasan de 40 000 los interiores, y de 300 los de miocardio, cuya pared es fina (decisión 545).
+    // Cada tejido lleva su mínimo: un acuerdo exacto no dice nada de un tejido sin puntos.
     const vol = await page.evaluate(() => window.__vexusTest!.volumeEquivalence(120_000));
     const vtag = `${id}/volumen: ${JSON.stringify(vol)}`;
     expect(vol.interiorPoints, vtag).toBeGreaterThan(40_000);
@@ -64,6 +65,12 @@ for (const id of CASES)
       ['Pancreas', 50],
       ['Cartilage', 100],
       ['Psoas', 50],
+      // medido: 3507, 828, 273, 205 y 156
+      ['QuadratusLumborum', 1700],
+      ['Bone', 400],
+      ['RenalMedulla', 130],
+      ['Diaphragm', 100],
+      ['Fluid', 75],
     ] as const)
       expect(vol.byTissue[tissue] ?? 0, `${vtag} ${tissue}`).toBeGreaterThan(min);
     expect(vol.bloodPoints, vtag).toBeGreaterThan(300);

@@ -40,7 +40,7 @@ jobs:
           preview_pid=$!
           trap 'kill "$preview_pid"' EXIT
           node --input-type=module -e 'for(let i=0;i<100;i++){try{if((await fetch("http://127.0.0.1:6614")).ok)process.exit(0)}catch{}await new Promise(r=>setTimeout(r,200))}process.exit(1)'
-          node tools/fidelity/acquisitionTiming.ts 'http://127.0.0.1:6614/?e2e=app&abdomen=atlas' ".validation/timing-$SCENARIO" "$SCENARIO"
+          node tools/fidelity/acquisitionTiming.ts 'http://127.0.0.1:6614/?e2e=app&abdomen=s0028' ".validation/timing-$SCENARIO" "$SCENARIO"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -4,7 +4,7 @@ import { bootWithoutErrors, budget, checkAfterEach, windowAcquired, pickWindow }
 
 checkAfterEach();
 // Las poses vecinas y las otras ventanas, con sus capturas, son evidencia en Metal, fuera de CI: en SwiftShader superan el plazo (decisión 315).
-// Los rayos de esas poses se comprueban en `ivcAtriumWindow.test.ts`.
+// Los rayos de esas poses se comprueban en `s0028Windows.test.ts`.
 test('VCI–AD: la ventana adquiere el B de su pose central', async ({ page }) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');

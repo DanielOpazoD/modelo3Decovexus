@@ -80,13 +80,13 @@ identificadores. Si un término nuevo entra en el código, entra aquí.
 
 ## Código
 
-| Término                    | Significado                                                                                          |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Marco anatómico**        | Levógiro: x = izquierda del paciente, y = anterior, z = craneal, z = 0 en el xifoides (decisión 22). |
-| **Marco material**         | Coordenadas del tejido sin la deformación respiratoria (`toMaterial`).                               |
-| **SDF**                    | Signed distance function: la anatomía son funciones de distancia con signo, las mismas en TS y GLSL. |
-| **Equivalencia TS ↔ GLSL** | Invariante central: la anatomía que mide la CPU es la que dibuja la GPU (`e2e/equivalence.spec.ts`). |
-| **Verdad fisiológica**     | Lo que el caso ES (`measurePhysiologyTruth`), frente a lo que el alumno MIDE sobre el espectro.      |
-| **Nivel lento**            | Prueba cuya primera línea es `// @tier slow`: fuera de `npm test`, dentro de `test:all`/`check`.     |
-| **`it.fails`**             | Contraejemplo de una limitación conocida: empezará a «pasar» cuando se resuelva.                     |
-| **`?e2e`**                 | Parámetro de URL que expone `window.__vexusTest` (ganchos de prueba estables).                       |
+| Término                    | Significado                                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Marco anatómico**        | Levógiro: x = izquierda del paciente, y = anterior, z = craneal, z = 0 en el xifoides (decisión 22).      |
+| **Marco material**         | Coordenadas del tejido sin la deformación respiratoria (`toMaterial`).                                    |
+| **SDF**                    | Signed distance function: la anatomía son funciones de distancia con signo, las mismas en TS y GLSL.      |
+| **Equivalencia TS ↔ GLSL** | Invariante central: la anatomía que mide la CPU es la que dibuja la GPU (`e2e/s0028Equivalence.spec.ts`). |
+| **Verdad fisiológica**     | Lo que el caso ES (`measurePhysiologyTruth`), frente a lo que el alumno MIDE sobre el espectro.           |
+| **Nivel lento**            | Prueba cuya primera línea es `// @tier slow`: fuera de `npm test`, dentro de `test:all`/`check`.          |
+| **`it.fails`**             | Contraejemplo de una limitación conocida: empezará a «pasar» cuando se resuelva.                          |
+| **`?e2e`**                 | Parámetro de URL que expone `window.__vexusTest` (ganchos de prueba estables).                            |

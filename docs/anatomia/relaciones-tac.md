@@ -40,7 +40,7 @@ referencia y `s0440`, el contraste. Los datos no entran en el repositorio.
 | Aorta y VCI respecto de la columna, a grandes rasgos                                        | ver `s0028-metrics.json` de la auditoría                                      |                                       | Sí                                |
 
 Las filas marcadas con fecha se revisaron el 07-11-2026 con las decisiones 328, 329 y 330; las
-medidas del modelo salen de `retroperitoneumRelations.test.ts`. La posición anteroposterior usa el centroide de la vértebra
+medidas del modelo salen de `s0028Relations.test.ts`. La posición anteroposterior usa el centroide de la vértebra
 a la altura de cada riñón (cuerpo, arco y transversas, como las máscaras de TotalSegmentator), no el de L1: el modelo y los
 TAC no tienen el riñón a la misma altura vertebral.
 

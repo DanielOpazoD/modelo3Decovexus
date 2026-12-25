@@ -1,14 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { AnatomyQuery } from '../anatomy/query';
 import { AcousticWindowUnavailableError, VenousSpectralAcquisition } from '../app/venousSpectral';
 import { NORMAL_ADULT } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
 import { DEFAULT_BMODE } from '../ultrasound/renderer';
-import { setReferenceBody } from './support/legacyPerson/referenceBody';
+import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
-afterEach(() => setReferenceBody());
 describe('territorios PW independientes, misma cadena física', () => {
   it('separar las tres ventanas conserva puertas, semillas, IQ y replay exactamente', () => {
     const p = { ...NORMAL_ADULT, respiratoryPattern: 'apnea-expiratory' as const };
@@ -43,25 +41,6 @@ describe('territorios PW independientes, misma cadena física', () => {
     }
     expect(JSON.stringify({ p, history })).toBe(source);
   });
-  it('una suprahepática inaccesible no impide adquirir porta y riñón reales', () => {
-    const bytes = readFileSync(new URL('../anatomy/reference-body.bin', import.meta.url));
-    setReferenceBody(new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
-    const p = { ...NORMAL_ADULT, respiratoryPattern: 'quiet' as const };
-    const query = new AnatomyQuery(new AnatomyScene(p));
-    const engine = new PhysiologyEngine(p, query.scene.vesselAreas());
-    for (let i = 0; i < 500; i++) engine.step();
-    const create = (i?: number) => new VenousSpectralAcquisition(query, engine.sample, p.seed, p, DEFAULT_BMODE, 'venous', 'standard', i);
-    expect(() => create()).toThrow(AcousticWindowUnavailableError);
-    expect(() => create(0)).toThrow(AcousticWindowUnavailableError);
-    const good = [create(1), create(2)];
-    const samples = Array.from({ length: 50 }, () => engine.step());
-    for (const a of good) {
-      a.push(samples, engine.clock.dt);
-      expect(a.gateInfo[0].vessel).not.toBeNull();
-      expect(a.chains[0].spectral.columns.length).toBeGreaterThan(10);
-      expect(a.chains[0].spectral.columns.every((c) => [...c.powerDb].every(Number.isFinite))).toBe(true);
-    }
-  });
   it('rechaza índices ajenos al dominio sin inventar una puerta', () => {
     const query = new AnatomyQuery(new AnatomyScene(NORMAL_ADULT));
     const engine = new PhysiologyEngine(NORMAL_ADULT, query.scene.vesselAreas());
@@ -69,5 +48,29 @@ describe('territorios PW independientes, misma cadena física', () => {
       expect(() => new VenousSpectralAcquisition(query, engine.sample, 1, NORMAL_ADULT, DEFAULT_BMODE, 'venous', 'standard', i)).toThrow(
         RangeError,
       );
+  });
+
+  // Con la inspiración sostenida (diafragma 30 mm más bajo), las ventanas de la porta y del riñón de s0028 dejan de cortar su vaso
+  describe('s0028', () => {
+    beforeAll(() => {
+      loadS0028Fixture();
+    }, 60_000);
+
+    it('una porta y un riñón inaccesibles no impiden adquirir la suprahepática real', () => {
+      const p = { ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' as const };
+      const query = new AnatomyQuery(new AnatomyScene(p));
+      const engine = new PhysiologyEngine(p, query.scene.vesselAreas());
+      for (let i = 0; i < 500; i++) engine.step();
+      const create = (i?: number) => new VenousSpectralAcquisition(query, engine.sample, p.seed, p, DEFAULT_BMODE, 'venous', 'standard', i);
+      for (const missing of [undefined, 1, 2]) expect(() => create(missing), String(missing)).toThrow(AcousticWindowUnavailableError);
+      const good = create(0);
+      good.push(
+        Array.from({ length: 50 }, () => engine.step()),
+        engine.clock.dt,
+      );
+      expect(good.gateInfo[0].vessel).toBe('hvRight');
+      expect(good.chains[0].spectral.columns.length).toBeGreaterThan(10);
+      expect(good.chains[0].spectral.columns.every((c) => [...c.powerDb].every(Number.isFinite))).toBe(true);
+    });
   });
 });

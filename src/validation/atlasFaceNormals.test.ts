@@ -1,40 +1,24 @@
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 import { uncompress } from '../anatomy/compression';
 import { Interface, interfaceReflectivity } from '../anatomy/interfaces';
 import { reflectionCoefficient, Tissue } from '../anatomy/tissues';
 import { startPointsFor } from '../app/startPoints';
-import { CASES } from '../cases';
+import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine } from '../probe/probe';
 import { ATLAS_LOBE_EPS_MM, atlasCapsuleLobeNormal, capsuleExteriorGain, INTERFACE_ECHO_GLSL } from '../ultrasound/interfaceEcho';
-import { setAbdominalAtlas } from './support/legacyPerson/abdominalAtlas';
-import { setAbdominalBody } from './support/legacyPerson/referenceBody';
+import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
-import { setThoracicAtlas } from './support/legacyPerson/thoracicAtlas';
 
 beforeAll(() => {
-  const load = (name: string) => {
-    const b = gunzipSync(readFileSync(`src/anatomy/${name}-atlas.gzip.bin`));
-    return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
-  };
-  setAbdominalAtlas(load('abdominal'));
-  setThoracicAtlas(load('thoracic'));
-  const b = readFileSync('src/anatomy/abdominal-body.bin');
-  setAbdominalBody(new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)));
-});
-afterAll(() => {
-  setAbdominalAtlas();
-  setThoracicAtlas();
-  setAbdominalBody();
-});
+  loadS0028Fixture();
+}, 60_000);
 
 /** Cruces de la cápsula por las líneas del plano central: posición y las dos normales, la local de la cara y la del lóbulo. */
 function capsuleCrossings(view: string) {
-  const scene = new AnatomyScene({ ...CASES.find((c) => c.id === 'normal-adult')!, respiratoryPattern: 'apnea-expiratory' });
-  const sp = startPointsFor(scene.torso, { person: 'current' }).find((p) => p.id === view)!;
+  const scene = new AnatomyScene({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-expiratory' });
+  const sp = startPointsFor(scene.torso, { person: 's0028' }).find((p) => p.id === view)!;
   const k = probeContact({ phi: sp.phi, z: sp.z, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso);
   const hits: Array<{ line: number; r: number; x: Vec3; local: readonly number[]; lobe: readonly number[] }> = [];
   for (let line = 0; line <= 240; line++) {
@@ -81,8 +65,12 @@ it.each(['subxiphoid', 'intercostal', 'portal'])(
   '%s: el lóbulo de la cápsula no ve el escalón de 1,5 mm del vóxel del atlas, que la normal local sí repite (el rosario de la imagen)',
   (view) => {
     const hits = capsuleCrossings(view);
-    expect(p95Jump(hits, 'local')).toBeGreaterThan(40);
-    expect(p95Jump(hits, 'lobe')).toBeLessThan(15);
+    const local = p95Jump(hits, 'local'),
+      lobe = p95Jump(hits, 'lobe');
+    // p95 del giro entre líneas vecinas en s0028, lóbulo/local en °/mm: 6,8/11,8, 2,9/7,3 y 3,9/8,2 (razón 0,57, 0,40 y 0,48);
+    // con un paso de 1 mm la razón sube a 0,75 en la subxifoidea y la portal
+    expect(lobe).toBeLessThan(10);
+    expect(lobe / local).toBeLessThan(0.7);
   },
 );
 
@@ -95,18 +83,30 @@ it('la GPU usa ese lóbulo solo en la cápsula del atlas, con el mismo paso; el 
   expect(glsl.indexOf('float g = faceShape')).toBeLessThan(glsl.indexOf('nm = normalize(v)'));
 });
 
-// Testigo de la revisión independiente: en este borde fino las cuatro distancias del tetraedro son iguales, y a un lado y a otro se daba la vuelta
+// Dos bordes finos del hígado de s0028: a ±3 mm, el tetraedro cae al otro lado del borde y su normal apunta al revés
 it('en un borde fino, donde el tetraedro se cancela o se da la vuelta, el lóbulo usa la normal local', () => {
-  const scene = new AnatomyScene(CASES.find((c) => c.id === 'normal-adult')!);
+  const scene = new AnatomyScene(NORMAL_ADULT);
   const inner = (p: Vec3) => scene.faceSdf(p, BASELINE_CALIBER, 'liverSurface')!;
-  for (const dx of [-1e-5, 0, 1e-5]) {
-    const m: Vec3 = [82.5 + dx, 42, -27];
-    expect(scene.classify(m, BASELINE_CALIBER).interface).toBe(Interface.LiverCapsule);
-    const local = scene.faceGradient(m, BASELINE_CALIBER, 'liverSurface')!.normal;
-    const lobe = atlasCapsuleLobeNormal(m, inner, local);
-    expect(Math.hypot(lobe[0], lobe[1], lobe[2])).toBeCloseTo(1, 9);
-    expect(lobe[0] * local[0] + lobe[1] * local[1] + lobe[2] * local[2]).toBeGreaterThan(0);
-  }
+  const e = ATLAS_LOBE_EPS_MM;
+  for (const [x, y, z] of [
+    [-46.985, 17.285, -67.489],
+    [65.515, 63.785, 0.011],
+  ])
+    for (const dx of [-1e-5, 0, 1e-5]) {
+      const m: Vec3 = [x + dx, y, z];
+      expect(scene.classify(m, BASELINE_CALIBER).interface).toBe(Interface.LiverCapsule);
+      const local = scene.faceGradient(m, BASELINE_CALIBER, 'liverSurface')!.normal;
+      const tetrahedron = [
+        [e, -e, -e],
+        [-e, -e, e],
+        [-e, e, -e],
+        [e, e, e],
+      ].reduce((sum, k) => sum + inner([m[0] + k[0], m[1] + k[1], m[2] + k[2]]) * (k[0] * local[0] + k[1] * local[1] + k[2] * local[2]), 0);
+      expect(tetrahedron, 'el testigo sigue siendo un borde fino').toBeLessThanOrEqual(0);
+      const lobe = atlasCapsuleLobeNormal(m, inner, local);
+      expect(Math.hypot(lobe[0], lobe[1], lobe[2])).toBeCloseTo(1, 9);
+      expect(lobe[0] * local[0] + lobe[1] * local[1] + lobe[2] * local[2]).toBeGreaterThan(0);
+    }
 });
 
 it('el residuo sin segmentar no enciende la cápsula como si fuera grasa; la grasa de verdad, sí', () => {

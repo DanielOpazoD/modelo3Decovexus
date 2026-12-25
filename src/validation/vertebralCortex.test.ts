@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { hasCurvatureCoherence, Interface, interfaceReflectivity, INTERFACES } from '../anatomy/interfaces';
 import { sdSpine, sdSpineDisc, SPINE_SHAPE } from '../anatomy/primitives';
@@ -7,85 +6,74 @@ import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { boneDiffuseWindow, faceLitFromProbe, faceProfile, interfaceEchoField } from '../ultrasound/interfaceEcho';
 import { rayAttenuationDb } from '../ultrasound/transmission';
-import { setReferenceBody, validateReferenceBody } from './support/legacyPerson/referenceBody';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
 
-const bytes = readFileSync('src/anatomy/reference-body.bin');
-const profile = validateReferenceBody(new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
 const face = Interface.VertebralCortex;
-for (const reference of [false, true])
-  describe(`cortical vertebral ${reference ? 'referencia' : 'legacy'}`, () => {
-    const scene = (() => {
-      setReferenceBody(reference ? profile : undefined);
-      try {
-        return new AnatomyScene(NORMAL_ADULT);
-      } finally {
-        setReferenceBody(undefined);
-      }
-    })();
-    it('la cara anterior vive fuera del hueso y la distancia proviene de la geometría', () => {
-      const s = scene.spine;
-      let count = 0;
-      for (const z of [-4, -3, -2].map((level) => SPINE_SHAPE.z0Mm + level * SPINE_SHAPE.levelMm))
-        for (const angle of [-0.5, 0, 0.5])
-          for (const delta of [0.08, 0.3, 0.7]) {
-            const a = s.r * SPINE_SHAPE.aspect,
-              b = s.r / SPINE_SHAPE.aspect;
-            const x = (a + delta) * Math.sin(angle),
-              y = (b + delta) * Math.cos(angle);
-            const p: Vec3 = [s.x0 + x, s.y0 + y, z];
-            const c = scene.classify(p, BASELINE_CALIBER);
-            if (c.interface !== face) continue; // otro órgano puede poseer una cara más cercana
-            count++;
-            expect(c.tissue).not.toBe(Tissue.Vertebra);
-            expect(c.interfaceDistance).toBeCloseTo(sdSpine(p, s), 10);
-            const g = scene.faceGradient(p, BASELINE_CALIBER)!;
-            // Derivada analítica de la distancia aproximada de la elipse, independiente del gradiente numérico usado al renderizar.
-            const k1 = Math.hypot(x / a, y / b),
-              k2 = Math.hypot(x / (a * a), y / (b * b));
-            const nx = ((2 * k1 - 1) * x) / (a * a * k1 * k2) - (k1 * (k1 - 1) * x) / (a ** 4 * k2 ** 3);
-            const ny = ((2 * k1 - 1) * y) / (b * b * k1 * k2) - (k1 * (k1 - 1) * y) / (b ** 4 * k2 ** 3);
-            const norm = Math.hypot(nx, ny);
-            expect(g.normal[0]).toBeCloseTo(nx / norm, 5);
-            expect(g.normal[1]).toBeCloseTo(ny / norm, 5);
-            expect(g.normal[2]).toBe(0);
-            expect(g.norm).toBeCloseTo(norm, 5);
-            const param = Math.atan2(y / b, x / a);
-            expect(g.curvature).toBeCloseTo((a * b) / Math.hypot(a * Math.sin(param), b * Math.cos(param)) ** 3, 12);
-            expect(g.axis).toEqual([0, 0, 1]);
-            expect(faceLitFromProbe(face, g.normal, [0, -1, 0])).toBe(true);
-            expect(faceLitFromProbe(face, g.normal, [0, 1, 0])).toBe(false);
-          }
-      expect(count).toBeGreaterThanOrEqual(20);
-    });
-    it('fuera de la banda no asigna una cortical a órganos remotos', () => {
-      const s = scene.spine;
-      for (const x of [-90, -60, 60, 90])
-        for (const y of [-10, 20, 50]) {
-          const p: Vec3 = [x, y, -70];
-          expect(sdSpine(p, s)).toBeGreaterThan(5);
-          expect(scene.classify(p, BASELINE_CALIBER).interface).not.toBe(face);
+describe('cortical vertebral', () => {
+  const scene = new AnatomyScene(NORMAL_ADULT);
+  it('la cara anterior vive fuera del hueso y la distancia proviene de la geometría', () => {
+    const s = scene.spine;
+    let count = 0;
+    for (const z of [-4, -3, -2].map((level) => SPINE_SHAPE.z0Mm + level * SPINE_SHAPE.levelMm))
+      for (const angle of [-0.5, 0, 0.5])
+        for (const delta of [0.08, 0.3, 0.7]) {
+          const a = s.r * SPINE_SHAPE.aspect,
+            b = s.r / SPINE_SHAPE.aspect;
+          const x = (a + delta) * Math.sin(angle),
+            y = (b + delta) * Math.cos(angle);
+          const p: Vec3 = [s.x0 + x, s.y0 + y, z];
+          const c = scene.classify(p, BASELINE_CALIBER);
+          if (c.interface !== face) continue; // otro órgano puede poseer una cara más cercana
+          count++;
+          expect(c.tissue).not.toBe(Tissue.Vertebra);
+          expect(c.interfaceDistance).toBeCloseTo(sdSpine(p, s), 10);
+          const g = scene.faceGradient(p, BASELINE_CALIBER)!;
+          // Derivada analítica de la distancia aproximada de la elipse, independiente del gradiente numérico usado al renderizar.
+          const k1 = Math.hypot(x / a, y / b),
+            k2 = Math.hypot(x / (a * a), y / (b * b));
+          const nx = ((2 * k1 - 1) * x) / (a * a * k1 * k2) - (k1 * (k1 - 1) * x) / (a ** 4 * k2 ** 3);
+          const ny = ((2 * k1 - 1) * y) / (b * b * k1 * k2) - (k1 * (k1 - 1) * y) / (b ** 4 * k2 ** 3);
+          const norm = Math.hypot(nx, ny);
+          expect(g.normal[0]).toBeCloseTo(nx / norm, 5);
+          expect(g.normal[1]).toBeCloseTo(ny / norm, 5);
+          expect(g.normal[2]).toBe(0);
+          expect(g.norm).toBeCloseTo(norm, 5);
+          const param = Math.atan2(y / b, x / a);
+          expect(g.curvature).toBeCloseTo((a * b) / Math.hypot(a * Math.sin(param), b * Math.cos(param)) ** 3, 12);
+          expect(g.axis).toEqual([0, 0, 1]);
+          expect(faceLitFromProbe(face, g.normal, [0, -1, 0])).toBe(true);
+          expect(faceLitFromProbe(face, g.normal, [0, 1, 0])).toBe(false);
         }
-    });
-    it('el interior no dibuja otra cortical ni moteado óseo', () => {
-      const s = scene.spine;
-      for (const depth of [0.1, 1, 5, 12]) {
-        const c = scene.classify([s.x0, s.y0 + s.r / SPINE_SHAPE.aspect - depth, -110], BASELINE_CALIBER);
-        expect(c.tissue).toBe(Tissue.Vertebra);
-        expect(c.interface).toBe(Interface.None);
-      }
-      expect(TISSUES[Tissue.Vertebra].backscatter).toBe(0);
-    });
-    it('el arco rectangular provisional no inventa barras corticales', () => {
-      const s = scene.spine;
-      for (const side of [-1, 1]) {
-        const p: Vec3 = [s.x0 + side * (s.archHalfWidth + 0.3), (s.archY0 + s.archY1) / 2, -110];
-        expect(scene.classify(p, BASELINE_CALIBER).interface).not.toBe(face);
-        const anterior: Vec3 = [s.x0 + side * 24, s.archY1 + 0.3, -110];
-        expect(scene.classify(anterior, BASELINE_CALIBER).interface).not.toBe(face);
-      }
-    });
+    expect(count).toBeGreaterThanOrEqual(20);
   });
+  it('fuera de la banda no asigna una cortical a órganos remotos', () => {
+    const s = scene.spine;
+    for (const x of [-90, -60, 60, 90])
+      for (const y of [-10, 20, 50]) {
+        const p: Vec3 = [x, y, -70];
+        expect(sdSpine(p, s)).toBeGreaterThan(5);
+        expect(scene.classify(p, BASELINE_CALIBER).interface).not.toBe(face);
+      }
+  });
+  it('el interior no dibuja otra cortical ni moteado óseo', () => {
+    const s = scene.spine;
+    for (const depth of [0.1, 1, 5, 12]) {
+      const c = scene.classify([s.x0, s.y0 + s.r / SPINE_SHAPE.aspect - depth, -110], BASELINE_CALIBER);
+      expect(c.tissue).toBe(Tissue.Vertebra);
+      expect(c.interface).toBe(Interface.None);
+    }
+    expect(TISSUES[Tissue.Vertebra].backscatter).toBe(0);
+  });
+  it('el arco rectangular provisional no inventa barras corticales', () => {
+    const s = scene.spine;
+    for (const side of [-1, 1]) {
+      const p: Vec3 = [s.x0 + side * (s.archHalfWidth + 0.3), (s.archY0 + s.archY1) / 2, -110];
+      expect(scene.classify(p, BASELINE_CALIBER).interface).not.toBe(face);
+      const anterior: Vec3 = [s.x0 + side * 24, s.archY1 + 0.3, -110];
+      expect(scene.classify(anterior, BASELINE_CALIBER).interface).not.toBe(face);
+    }
+  });
+});
 describe('respuesta acústica de cortical vertebral', () => {
   it('no toma la normal de cápsulas o vasos ni añade ecos a caras suprimidas', () => {
     const scene = new AnatomyScene(NORMAL_ADULT);

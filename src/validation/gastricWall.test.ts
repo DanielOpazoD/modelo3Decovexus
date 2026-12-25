@@ -1,23 +1,24 @@
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ABDOMINAL_FIELDS } from '../anatomy/abdominalAtlasData';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { Interface } from '../anatomy/interfaces';
 import { ABDOMEN_GLSL, GASTRIC_WALL, abdomenQuery, digestiveGasPlane, gastricBoundary, gastricFold } from '../anatomy/organs/abdomen';
+import { GASTRIC_312 as W } from '../anatomy/people/s0028/cpu';
+import { S0028_BUNDLE } from '../anatomy/people/s0028/descriptor';
 import { TISSUES, Tissue } from '../anatomy/tissues';
 import type { Vec3 } from '../core/vec3';
-import { abdominalAtlasValue, setAbdominalAtlas } from './support/legacyPerson/abdominalAtlas';
+import { abdominalAtlasValue } from './support/legacyPerson/abdominalAtlas';
+import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { fixturePerson } from './support/legacyPerson/state';
 
 beforeAll(() => {
-  const raw = gunzipSync(readFileSync('src/anatomy/abdominal-atlas.gzip.bin'));
-  setAbdominalAtlas(new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2));
-});
-afterAll(() => setAbdominalAtlas());
+  loadS0028Fixture();
+}, 60_000);
 
-/** Puntos del estómago del atlas: su distancia, su normal y su clasificación, los que no ocupa otro órgano. */
+/** La pared del estómago se sitúa por la serosa o por la luz, según cuál quede más cerca. */
+const ofWall = (c: { interface: Interface }) => c.interface === Interface.BowelSerosa || c.interface === Interface.BowelLumen;
+
+/** Puntos del estómago de s0028: su distancia, su normal y su clasificación, los que no ocupa otro órgano. */
 function stomachPoints(step: number): Array<{ p: Vec3; d: number; c: NonNullable<ReturnType<typeof abdomenQuery>> }> {
-  const f = ABDOMINAL_FIELDS[1];
+  const f = S0028_BUNDLE.fields.find((field) => field.name === 'digestiveTract')!;
   const out = [];
   for (let z = 0; z < f.dimensions[2]; z += step)
     for (let y = 0; y < f.dimensions[1]; y += step)
@@ -28,7 +29,7 @@ function stomachPoints(step: number): Array<{ p: Vec3; d: number; c: NonNullable
         if (q.d >= 0 || q.label !== 1) continue;
         const c = abdomenQuery(p, fixturePerson().cpu);
         // otro órgano del atlas puede ocupar un vóxel de la superficie
-        if (!c || ![Interface.BowelSerosa, Interface.BowelLumen].includes(c.interface)) continue;
+        if (!c || !ofWall(c)) continue;
         out.push({ p, d: q.d, c });
       }
   return out;
@@ -45,25 +46,23 @@ describe('estómago con algo de líquido (decisión 310)', () => {
     for (const { p, d, c } of pts) {
       const depth = -d;
       const { fold } = gastricFold(p);
-      const wall = GASTRIC_WALL.baseMm + GASTRIC_WALL.foldMm * (0.5 + 0.5 * fold);
+      const wall = W.baseMm + W.foldMm * (0.5 + 0.5 * fold);
       counts.set(c.tissue, (counts.get(c.tissue) ?? 0) + 1);
-      if (depth < GASTRIC_WALL.serosaMm) expect(c.tissue).toBe(Tissue.SoftCapsule);
-      else if (depth < GASTRIC_WALL.muscularisMm) expect(c.tissue).toBe(Tissue.GutMuscularis);
+      if (depth < W.serosaMm) expect(c.tissue).toBe(Tissue.SoftCapsule);
+      else if (depth < W.muscularisMm) expect(c.tissue).toBe(Tissue.GutMuscularis);
       else if (depth < wall)
         expect(c.tissue).toBe(
-          depth < GASTRIC_WALL.submucosaMm + GASTRIC_WALL.submucosaFoldMm * fold || wall - depth < GASTRIC_WALL.mucosalLineMm
-            ? Tissue.GutSubmucosa
-            : Tissue.Bowel,
+          depth < W.submucosaMm + W.submucosaFoldMm * fold || wall - depth < W.mucosalLineMm ? Tissue.GutSubmucosa : Tissue.Bowel,
         );
       else expect(c.tissue).toBe(digestiveGasPlane(p, 1, fixturePerson().cpu) > 0 ? Tissue.BowelGas : Tissue.GastricContents);
     }
     for (const t of [Tissue.GutMuscularis, Tissue.GutSubmucosa, Tissue.Bowel, Tissue.GastricContents])
       expect(counts.get(t) ?? 0).toBeGreaterThan(50);
-    expect(GASTRIC_WALL.muscularisMm).toBeLessThan(GASTRIC_WALL.baseMm);
+    expect(W.muscularisMm).toBeLessThan(W.baseMm);
   });
 
   it('la pared no es exagerada: fina, con pliegues bajos y una submucosa continua, no lóbulos brillantes (decisión 312)', () => {
-    const w = GASTRIC_WALL;
+    const w = W;
     expect(w.baseMm + w.foldMm).toBeLessThanOrEqual(6);
     expect(w.foldMm).toBeLessThanOrEqual(2);
     // En toda la vuelta queda línea de submucosa y queda mucosa bajo ella
@@ -92,39 +91,32 @@ describe('estómago con algo de líquido (decisión 310)', () => {
       return [r * Math.cos(a), r * Math.sin(a), z];
     });
     const moved = (p: Vec3, d: Vec3, s: number) => abdomenQuery([p[0] + d[0] * s, p[1] + d[1] * s, p[2] + d[2] * s], fixturePerson().cpu);
-    // Otro órgano del atlas puede quedar a menos de la frontera del estómago: esa cara no es de esta pared
-    const changed = (c: Query, after: Query | null) =>
-      after !== null && after.interface === Interface.BowelSerosa && after.tissue !== c.tissue;
+    // Otro órgano puede quedar a menos de la frontera del estómago: esa cara no es de esta pared
+    const changed = (c: Query, after: Query | null) => after !== null && ofWall(after) && after.tissue !== c.tissue;
     const check = (p: Vec3, c: Query) => dirs.filter((d) => changed(c, moved(p, d, 0.95 * c.boundaryDistance))).length;
-    // Revisiones de Sol: la fase del pliegue saltaba de capa dentro de la frontera declarada
+    // Testigos: sin la cota del pliegue (`rate`), la fase salta de capa dentro de la frontera declarada en cada uno
     for (const p of [
-      [21, 54, -117],
-      [36, 54, -117],
+      [52, 23.5, -69],
+      [70, -3.5, -15],
+      [70, -3.5, -12],
     ] as Vec3[])
-      expect(check(p, abdomenQuery(p, fixturePerson().cpu)!)).toBe(0);
-    const witness: Vec3 = [13.5, 39, -117];
-    const c = abdomenQuery(witness, fixturePerson().cpu)!;
-    expect(changed(c, moved(witness, [-0.429857439, 0.393784626, 0.8125], 0.95 * c.boundaryDistance))).toBe(false);
-    // Revisión de Sol: junto al eje la fase se acelera, y la frontera debe encogerse con ella
-    const nearAxis: Vec3 = [40.8481, 45.472, -116];
-    expect(check(nearAxis, abdomenQuery(nearAxis, fixturePerson().cpu)!)).toBe(0);
-    for (const rho of [0.0001, 0.001, 0.01, 0.1])
-      for (let i = 0; i < 32; i++) {
-        const a = (i * Math.PI) / 16;
-        const m: Vec3 = [
-          GASTRIC_WALL.axisMm[0] + GASTRIC_WALL.axisPerMm[0] * -116 + rho * Math.cos(a),
-          GASTRIC_WALL.axisMm[1] + GASTRIC_WALL.axisPerMm[1] * -116 + rho * Math.sin(a),
-          -116,
-        ];
-        const q = abdomenQuery(m, fixturePerson().cpu);
-        if (q) expect(check(m, q), `ρ ${rho}, ángulo ${i}`).toBe(0);
-      }
+      expect(check(p, abdomenQuery(p, fixturePerson().cpu)!), p.join(' ')).toBe(0);
+    // Junto al eje la fase se acelera, y la frontera debe encogerse con ella: el eje cruza la pared de s0028 en estas dos alturas
+    for (const z of [-70, -13.75])
+      for (const rho of [0.0001, 0.001, 0.01, 0.1])
+        for (let i = 0; i < 32; i++) {
+          const a = (i * Math.PI) / 16;
+          const m: Vec3 = [W.axisMm[0] + W.axisPerMm[0] * z + rho * Math.cos(a), W.axisMm[1] + W.axisPerMm[1] * z + rho * Math.sin(a), z];
+          const q = abdomenQuery(m, fixturePerson().cpu)!;
+          expect([Tissue.GutSubmucosa, Tissue.Bowel], `z ${z}, ρ ${rho}, ángulo ${i}`).toContain(q.tissue);
+          expect(check(m, q), `z ${z}, ρ ${rho}, ángulo ${i}`).toBe(0);
+        }
     let trials = 0;
     let band = 0;
     let changes = 0;
     for (const { p, d, c } of stomachPoints(5)) {
       trials += dirs.length;
-      if (-d >= GASTRIC_WALL.muscularisMm && -d < GASTRIC_WALL.baseMm + GASTRIC_WALL.foldMm) band += dirs.length;
+      if (-d >= W.muscularisMm && -d < W.baseMm + W.foldMm) band += dirs.length;
       changes += check(p, c);
     }
     expect(trials).toBeGreaterThan(2000);
@@ -133,16 +125,13 @@ describe('estómago con algo de líquido (decisión 310)', () => {
   });
 
   it('el pliegue no depende de la dirección del gradiente del atlas y su frontera es útil: la franja no se declara casi cero', () => {
-    const bands = stomachPoints(5).filter(
-      ({ d, c }) => -d >= GASTRIC_WALL.muscularisMm && -d < GASTRIC_WALL.baseMm && c.tissue !== Tissue.GastricContents,
-    );
+    const bands = stomachPoints(5).filter(({ d, c }) => -d >= W.muscularisMm && -d < W.baseMm && c.tissue !== Tissue.GastricContents);
     expect(bands.length).toBeGreaterThan(100);
-    // Decisión 332 (evolución): la cota absoluta 0,1 mm era la de las capas de la 312; con la muscular de 1,6 mm la franja tiene capas
-    // más finas y la frontera ideal baja (mediana 0,145 → 0,114 mm). Lo que se fija es lo que la cota del pliegue le quita: frente a
-    // la frontera sin pliegue (rate 0), la declarada conserva ≥ 75 % (0,836 en main, 0,855 aquí; con phaseRate ×4, 0,62)
+    // Lo que la cota del pliegue le quita: frente a la frontera sin pliegue (rate 0), la declarada conserva ≥ 75 %
+    // (medido en s0028: 0,82; con phaseRate ×4, 0,64)
     const ideal = bands.map(({ p, d }) => {
       const { fold } = gastricFold(p);
-      return gastricBoundary(-d, d + GASTRIC_WALL.baseMm + GASTRIC_WALL.foldMm * (0.5 + 0.5 * fold), fold, 0, 1e3);
+      return gastricBoundary(-d, d + W.baseMm + W.foldMm * (0.5 + 0.5 * fold), fold, 0, 1e3, W);
     });
     expect(median(bands.map(({ c }) => c.boundaryDistance)) / median(ideal)).toBeGreaterThan(0.75);
     // La fase varía a lo más a su ritmo declarado: la cota de la que sale la frontera
@@ -169,7 +158,7 @@ describe('estómago con algo de líquido (decisión 310)', () => {
       lumen = 0;
     for (const { p, d, c } of stomachPoints(5)) {
       const { fold } = gastricFold(p);
-      const inner = d + GASTRIC_WALL.baseMm + GASTRIC_WALL.foldMm * (0.5 + 0.5 * fold);
+      const inner = d + W.baseMm + W.foldMm * (0.5 + 0.5 * fold);
       expect(c.interface).toBe(Math.abs(d) < Math.abs(inner) ? Interface.BowelSerosa : Interface.BowelLumen);
       if (c.interface === Interface.BowelSerosa) serosa++;
       else lumen++;
@@ -197,8 +186,8 @@ describe('estómago con algo de líquido (decisión 310)', () => {
     expect(thickness.length).toBeGreaterThan(200);
     const sorted = [...thickness].sort((a, b) => a - b),
       q = (f: number) => sorted[Math.floor(f * (sorted.length - 1))];
-    // Recorrido p10–p90 del grosor: 2,54 mm con los pliegues de 2 mm de la 312, 1,40 con 0,5 mm y 1,30 sin pliegues (el suelo
-    // de la medida: la normal del atlas no es la de la pared en toda la vuelta). La cota separa pliegues de más de ~1 mm
+    // Recorrido p10–p90 del grosor en s0028: 2,76 mm con pliegues de 2 mm, 1,60 con los de 0,5 mm y 1,46 sin pliegues (el suelo de
+    // la medida: la normal del contorno no es la de la pared en toda la vuelta). La cota separa pliegues de más de ~1 mm
     expect(q(0.9) - q(0.1), JSON.stringify({ p10: q(0.1), p50: q(0.5), p90: q(0.9) })).toBeLessThan(1.8);
   });
 

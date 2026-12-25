@@ -1,50 +1,22 @@
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
-import { afterEach, expect, it } from 'vitest';
-import { MAX_NODES, MAX_TUBES, MAX_TUBE_SEGMENTS } from '../anatomy/gpu/anatomy.glsl';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { tubeGridReach } from '../anatomy/gpu/tubeGrid';
 import { AnatomyQuery } from '../anatomy/query';
 import { Tissue } from '../anatomy/tissues';
-import { CASES, NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
+import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
 import type { VesselId } from '../physiology/vessels';
-import { setAbdominalAtlas } from './support/legacyPerson/abdominalAtlas';
-import { setAbdominalBody } from './support/legacyPerson/referenceBody';
+import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { AnatomyScene } from './support/legacyPerson/scene';
-import { setThoracicAtlas } from './support/legacyPerson/thoracicAtlas';
 import { junctionWitness } from './support/vascularJunctions';
 
-function atlas() {
-  for (const [name, set] of [
-    ['abdominal', setAbdominalAtlas],
-    ['thoracic', setThoracicAtlas],
-  ] as const) {
-    const b = gunzipSync(readFileSync(`src/anatomy/${name}-atlas.gzip.bin`));
-    set(new Uint16Array(b.buffer, b.byteOffset, b.byteLength / 2));
-  }
-  const b = readFileSync('src/anatomy/abdominal-body.bin');
-  setAbdominalBody(new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4));
-}
-afterEach(() => {
-  setAbdominalAtlas();
-  setThoracicAtlas();
-  setAbdominalBody();
-});
+describe.each([false, true])('aorta, atlas=%s', (withAtlas) => {
+  beforeAll(() => {
+    if (withAtlas) loadS0028Fixture();
+  }, 60_000);
 
-it.each(CASES)('$id: capacidad con atlas, adicional al margen sin atlas intacto', (patient) => {
-  atlas();
-  const scene = new AnatomyScene(patient);
-  const tubes = [...scene.vessels, ...scene.ducts].map((v) => v.tube);
-  expect(scene.hasAbdominalAtlas).toBe(true);
-  expect(tubes.length).toBeLessThanOrEqual(MAX_TUBES);
-  expect(tubes.reduce((n, t) => n + t.nodes.length, 0)).toBeLessThanOrEqual(MAX_NODES);
-  expect(Math.max(...tubes.map((t) => t.nodes.length - 1))).toBeLessThanOrEqual(MAX_TUBE_SEGMENTS);
-});
-
-for (const withAtlas of [false, true])
   it.each([NORMAL_ADULT, SEVERE_CONGESTION])(`$id: esfera, alcance y ostia todo el ciclo, atlas=${withAtlas}`, (patient) => {
-    if (withAtlas) atlas();
     const scene = new AnatomyScene(patient);
+    expect(scene.identity.person === 's0028').toBe(withAtlas);
     const query = new AnatomyQuery(scene);
     const engine = new PhysiologyEngine(patient, scene.vesselAreas());
     const aorta = scene.vesselById.get('aorta')!;
@@ -70,3 +42,4 @@ for (const withAtlas of [false, true])
       }
     }
   });
+});
