@@ -679,41 +679,53 @@ it('Worker real del corte: el riñón lleva su rótulo (corteza o médula) y el 
   setS0028Solids(capacity);
   const pose = S0028_POINTS.find((p) => p.id === 'renal')!;
   const frame = probeFrame({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, scene.torso, CONVEX_C35);
-  const req: CutMapRequest = {
-    type: 'map',
-    epoch: 1,
-    assetKey: scene.person.assetKey,
-    id: 2,
-    frame,
-    transducer: CONVEX_C35,
-    compression: null,
-    depthMm: 160,
-    sample,
-    width: 64,
-    height: 96,
-  };
-  await handler({ data: req });
-  vi.unstubAllGlobals();
-  const map = posted.find((m): m is CutMapResponse => (m as CutMapResponse).type === 'map')!;
-  expect(map, JSON.stringify(posted)).toBeDefined();
   const query = new AnatomyQuery(scene);
   const caliber = query.caliberFor(sample);
-  const dirs = cutMapDirections(frame, CONVEX_C35, 64);
+  /** El corte que devuelve el Worker y, por píxel, el punto material y la clase de la CPU, ya comprobado que coinciden. */
+  const cut = async (at: typeof frame, depthMm: number, id: number) => {
+    const req: CutMapRequest = {
+      type: 'map',
+      epoch: 1,
+      assetKey: scene.person.assetKey,
+      id,
+      frame: at,
+      transducer: CONVEX_C35,
+      compression: null,
+      depthMm,
+      sample,
+      width: 64,
+      height: 96,
+    };
+    await handler({ data: req });
+    const map = posted.find((m): m is CutMapResponse => (m as CutMapResponse).type === 'map' && (m as CutMapResponse).id === id)!;
+    expect(map, JSON.stringify(posted)).toBeDefined();
+    const dirs = cutMapDirections(at, CONVEX_C35, 64);
+    const cpu = Array.from({ length: 64 * 96 }, (_, i) => {
+      const r = CONVEX_C35.curvatureRadius + (depthMm * (Math.floor(i / 64) + 0.5)) / 96,
+        m = query.deformation.toMaterial(cutMapPoint(at.curvatureCenter, dirs[i % 64], r), sample.resp),
+        c = scene.classify(m, caliber);
+      expect([map.tissue[i], map.structure[i]], `corte ${id}: ${i % 64},${Math.floor(i / 64)}`).toEqual([
+        c.tissue,
+        structureIdentity(m, c.tissue, c.interface, scene, c.solids),
+      ]);
+      return { m, c };
+    });
+    return { map, cpu };
+  };
+  // La grasa P3 ya solo cambia el tejido donde disputa el sitio a la pared (decisión 563): un corte pasa por ahí. Sin él, un Worker que
+  // no instalase su bloque daría el mismo mapa que la CPU.
+  const [x, y, z] = conflicts.fatBand[17];
+  const wallCut = await cut(probeFrame({ phi: Math.atan2(y, x), z, yaw: 0, rock: 0, tilt: 0, lift: 0 }, scene.torso, CONVEX_C35), 60, 3);
+  expect(wallCut.cpu.filter(({ c }) => ids(c).sort().join() === 'compatible_fat,wall').length).toBeGreaterThan(5);
+  const { map, cpu } = await cut(frame, 160, 2);
+  vi.unstubAllGlobals();
   let kidney = 0,
     labelled = 0,
     interlobar = 0;
   for (let v = 0; v < 96; v++)
     for (let u = 0; u < 64; u++) {
-      const m = query.deformation.toMaterial(
-        cutMapPoint(frame.curvatureCenter, dirs[u], CONVEX_C35.curvatureRadius + (160 * (v + 0.5)) / 96),
-        sample.resp,
-      );
-      const c = scene.classify(m, caliber),
-        i = v * 64 + u;
-      expect([map.tissue[i], map.structure[i]], `${u},${v}`).toEqual([
-        c.tissue,
-        structureIdentity(m, c.tissue, c.interface, scene, c.solids),
-      ]);
+      const i = v * 64 + u,
+        { m, c } = cpu[i];
       // El canal Int8 nombra el vaso de la CPU: las ramas interlobares (al final de la lista, índices > 127) no se desbordan.
       if (c.vessel) {
         expect(scene.vessels[map.vessel[i]]?.id, `${u},${v}`).toBe(c.vessel);

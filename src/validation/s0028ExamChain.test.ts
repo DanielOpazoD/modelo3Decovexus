@@ -52,7 +52,12 @@ function examine(base: PatientState) {
   const observed: Record<string, unknown> = {};
   for (const ter of TERRITORIES) {
     const contact = probeAt(session, ter.window);
-    const best = placeGate(session, contact, [...ter.vessels], { acoustic: false, maxDepthMm: 170 });
+    // El tronco se mide en el centro de su sección visible, donde pulsa quien mira la imagen: `placeGate` no distingue el centro a partir
+    // de 3 mm de la pared y, por una centésima de ángulo, iba a un extremo: 2 de 16 tomas de la congestión grave, «intermitentes».
+    const best =
+      ter.kind === 'portal'
+        ? visibleCentre(session, contact, 'pvTrunk')
+        : placeGate(session, contact, [...ter.vessels], { acoustic: false, maxDepthMm: 170 });
     expect(best, `${base.id}: ${ter.kind} sin vaso en la ventana ${ter.window}`).not.toBeNull();
     const prfHz = Math.min(
       ter.kind === 'renal' ? 6000 : prfFromNyquistCms(40, CONVEX_C35.f0Doppler),
@@ -102,14 +107,14 @@ describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)',
     expect(patterns.length).toBeGreaterThanOrEqual(32);
   });
 
-  it('en el centro visible de la interlobar 1, la arteria que comparte la puerta no la hace bifásica (decisión 566)', () => {
-    // El azar del moteado deja alguna toma suelta con un hueco más largo que el recuperable. En la fibrilación, además, el valle de algún
-    // latido (2,4 cm/s) queda bajo el suelo de la banda a 6 kHz; a la escala de la aplicación todas salen continuas.
-    for (const [base, window, takes, least] of [
-      [NORMAL_ADULT, 'renal', 10, 9],
-      [NORMAL_ADULT, 'hepatorenal', 5, 4],
-      [AF_MODERATE_CONGESTION, 'hepatorenal', 10, 7],
-    ] as const) {
+  // El azar del moteado deja alguna toma suelta con un hueco más largo que el recuperable. En la fibrilación, además, el valle de algún
+  // latido (2,4 cm/s) queda bajo el suelo de la banda a 6 kHz; a la escala de la aplicación todas salen continuas.
+  for (const [base, window, takes, least] of [
+    [NORMAL_ADULT, 'renal', 10, 9],
+    [NORMAL_ADULT, 'hepatorenal', 5, 4],
+    [AF_MODERATE_CONGESTION, 'hepatorenal', 10, 7],
+  ] as const)
+    it(`${base.label}, ${window}: en el centro visible de la interlobar 1, la arteria que comparte la puerta no la hace bifásica (566)`, () => {
       const read = Array.from({ length: takes }, (_, i) => {
         const session = openSession(base, 'apnea-expiratory', i * 1000),
           contact = probeAt(session, window),
@@ -118,9 +123,8 @@ describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)',
         return m?.quality.issue ?? m?.pattern;
       });
       const continuous = read.filter((r) => r === 'continuous').length;
-      expect(continuous, `${base.id}, ${window}: ${read.join(', ')}`).toBeGreaterThanOrEqual(least);
-    }
-  });
+      expect(continuous, read.join(', ')).toBeGreaterThanOrEqual(least);
+    });
 
   it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {
     const session = openSession(SEVERE_CONGESTION, 'apnea-expiratory');
