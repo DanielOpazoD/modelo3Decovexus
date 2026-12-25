@@ -1,6 +1,6 @@
 import { glslFloat } from './receiver';
 import { valueNoise } from './speckleField';
-import type { Vec3 } from '../core/vec3';
+import { smoothstep, type Vec3 } from '../core/vec3';
 
 /**
  * Cara y sombra sucia del gas intestinal (decisión 325). Antes, el primer gas de una línea (A0, tipo 2) solo apagaba lo
@@ -38,11 +38,6 @@ export const GAS_FACE = {
   salt: 71.3,
 } as const;
 
-const smooth = (a: number, b: number, x: number): number => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
 /**
  * Gemelo de `bowelGas` (GLSL): para el punto del primer gas `pGas` (mm) y el paso de A0, el retroceso de la cara desde
  * gasHit hacia la sonda (mm, en [0, paso)), la ganancia de su eco y el peso de la estría (0–1).
@@ -54,7 +49,7 @@ export function bowelGas(pGas: Vec3, stepMm: number): [number, number, number] {
   const u = valueNoise(q, GAS_FACE.salt);
   const v = valueNoise(q, GAS_FACE.salt + 7);
   const w = valueNoise(qs, GAS_FACE.salt + 13);
-  return [smooth(0.2, 0.8, v) * stepMm, GAS_FACE.faceMin + (1 - GAS_FACE.faceMin) * smooth(0.3, 0.7, u), smooth(0.55, 0.75, w)];
+  return [smoothstep(0.2, 0.8, v) * stepMm, GAS_FACE.faceMin + (1 - GAS_FACE.faceMin) * smoothstep(0.3, 0.7, u), smoothstep(0.55, 0.75, w)];
 }
 
 /** Gemelo de `bowelGasTail` (GLSL): la ganancia de la cola sucia a d mm bajo el gas con el peso de estría `streak`. @twin gas-intestinal */
