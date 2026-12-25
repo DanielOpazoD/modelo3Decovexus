@@ -4,6 +4,8 @@ on:
     paths:
       - 'src/anatomy/scene.ts'
       - 'src/anatomy/people/s0028/**'
+      - 'src/anatomy/s0028/**'
+      - 'src/anatomy/s0028*'
       - 'src/anatomy/gpu/**'
       - 'src/anatomy/organs/liver.ts'
       - 'src/anatomy/organs/gallbladder.ts'
@@ -15,6 +17,8 @@ on:
       - 'tools/fidelity/captureBMode.ts'
       - 'src/ultrasound/speckleField.ts'
       - 'src/ultrasound/retroTexture.ts'
+      - 'src/ultrasound/restTexture.ts'
+      - 'src/ultrasound/wallTexture.ts'
       - 'src/anatomy/interfaces.ts'
       - 'src/anatomy/tissues.ts'
       - 'src/ultrasound/interfaceEcho.ts'

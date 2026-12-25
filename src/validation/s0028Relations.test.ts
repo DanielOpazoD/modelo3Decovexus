@@ -118,6 +118,15 @@ it('los vasos renales conservan sus relaciones con la cava, la aorta y la mesent
       for (const { p, r } of along(id))
         for (const organ of ['liver', 'spleen'] as const) expect(s0028SourceValue(p, organ).d - r, `${id} ${organ}`).toBeGreaterThan(5);
   }
+  // Defecto conocido (`s0028-renal-vessels-cross-organs`): el eje de las venas entra 3,7 mm (derecha) y 2,9 mm (izquierda) en el tubo
+  // digestivo de la fuente. El tope impide que empeore; las arterias pasan por fuera.
+  for (const [id, limit] of [
+    ['renalVeinRight', -4],
+    ['renalVeinLeft', -4],
+    ['renalArteryRight', 0],
+    ['renalArteryLeft', 0],
+  ] as const)
+    for (const { p } of along(id)) expect(s0028SourceValue(p, 'digestiveTract').d, `${id} digestivo`).toBeGreaterThan(limit);
 });
 
 for (const base of [NORMAL_ADULT, SEVERE_CONGESTION])

@@ -63,6 +63,38 @@ it('contacto: P3 conserva la carta P2 y su U; los 30 contactos s0028 quedan fija
   );
 });
 
+it('respirando, los pliegues del campo cruzan el haz en la esplenorrenal y el corazón, y no crecen', () => {
+  // Defecto conocido (`s0028-wall-direct`): junto a la pared el campo respiratorio se pliega y el material salta a lo largo del haz.
+  const query = new AnatomyQuery(scene),
+    resp = { ...sample.resp, diaphragmCaudalMm: 10 },
+    folds: Record<string, number> = {};
+  for (const id of ['splenorenal', 'heart4c'] as const) {
+    const pose = startPointsFor(scene.torso, B).find((p) => p.id === id)!,
+      { frame } = probeContact({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso);
+    folds[id] = 0;
+    for (let line = 0; line < 129; line++) {
+      const a = CONVEX_C35.halfSector * (line / 64 - 1),
+        ray = add(scale(frame.axial, Math.cos(a)), scale(frame.lateral, Math.sin(a))),
+        at = (r: number) => query.deformation.toMaterial(add(frame.curvatureCenter, scale(ray, CONVEX_C35.curvatureRadius + r)), resp);
+      for (let r = 1; r <= 160; r++) {
+        let lo = r - 1,
+          hi = r;
+        // 1 mm de haz no estira el material más de 2: por encima se busca si hay un salto de verdad
+        if (length(sub(at(hi), at(lo))) < 2) continue;
+        while (hi - lo > 1e-4) {
+          const mid = (lo + hi) / 2;
+          if (length(sub(at(mid), at(lo))) > length(sub(at(hi), at(mid)))) hi = mid;
+          else lo = mid;
+        }
+        if (length(sub(at(hi), at(lo))) > 1) folds[id]++;
+      }
+    }
+  }
+  // Medido con 10 mm de descenso, el de la respiración tranquila: 212 y 92 saltos de más de 1 mm en 129 líneas de 16 cm.
+  expect(folds.splenorenal, JSON.stringify(folds)).toBeLessThan(240);
+  expect(folds.heart4c, JSON.stringify(folds)).toBeLessThan(120);
+});
+
 it('reposo y compresión: dueños evaluados en el material, invariantes de límites y U nunca conocido', () => {
   const query = new AnatomyQuery(scene);
   for (const id of ['renal', 'hepatorenal', 'intercostal', 'subcostal']) {

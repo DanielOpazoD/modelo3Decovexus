@@ -569,6 +569,8 @@ test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no
     const limits = { diaphragm: view.startPoint === 'subxiphoid' ? 0.15 : 0.02, morison: 0.02, gallbladder: 0.02 };
     for (const face of ['diaphragm', 'morison', 'gallbladder'] as const)
       if (Number.isFinite(d.faceSaturated[face])) expect(d.faceSaturated[face], tag).toBeLessThanOrEqual(limits[face]);
+    // el eco propio del diafragma, sin la pleura que tiene detrás: 0 en las cuatro vistas
+    if (Number.isFinite(d.diaphragmSaturated)) expect(d.diaphragmSaturated, tag).toBeLessThanOrEqual(0.02);
     const capsule = d.capsule[0];
     if (capsule.walls >= 10) expect(capsule.ratio, tag).toBeGreaterThanOrEqual(1.4);
     const peritoneum = d.peritoneum[0];
@@ -591,6 +593,13 @@ test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no
       expect(bin.mirrorOffsetMm - bin.mirrorFloorMm, tag).toBeLessThanOrEqual(0.05);
     }
   }
+  // La vesícula no corta ninguna de las cuatro vistas: aquí sí (0,014–0,017; con su eco 30 dB más alto, 0,30). Sin vesícula da NaN y falla.
+  const gallbladder = await page.evaluate(
+    () =>
+      window.__vexusTest!.fidelity({ startPoint: 'portal', pose: { tiltDeg: 18 }, display: true, compound: false }).display!.faceSaturated
+        .gallbladder,
+  );
+  expect(gallbladder, 'saturación junto a la vesícula').toBeLessThanOrEqual(0.05);
   // la prueba no puede pasar vacía: la línea del peritoneo, la luz y el diafragma se midieron
   expect(seen.peritoneum).toBeGreaterThan(0);
   expect(seen.lumen).toBeGreaterThanOrEqual(2);
@@ -952,10 +961,10 @@ test('el fundido del ancla del moteado no da saltos: la textura y la correlació
     .locator('button', { hasText: /Apnea\s*esp/ })
     .first()
     .click();
-  // Hacia el lado negativo la sonda se hunde igual en los 16 cuadros. Hacia el positivo, desde 11° el hundimiento cambia hasta
+  // Hacia el lado negativo la sonda se hunde igual en los 20 cuadros, que pasan un fundido entero y empiezan el segundo. Hacia el positivo, desde 11° el hundimiento cambia hasta
   // 2,7 mm de un cuadro al siguiente: la imagen salta en profundidad y esa pérdida de correlación no es del fundido.
   const frames = await page.evaluate(() =>
-    window.__vexusTest!.speckleCrossfade({ startPoint: 'intercostal', stepDeg: -1, frames: 16, compound: false }),
+    window.__vexusTest!.speckleCrossfade({ startPoint: 'intercostal', stepDeg: -1, frames: 20, compound: false }),
   );
   const tag = JSON.stringify(frames);
   expect(
@@ -1485,7 +1494,7 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   page,
 }) => {
   budget(300_000);
-  const errors = await bootWithoutErrors(page);
+  const errors = await bootWithoutErrors(page, '?e2e=app');
   // el anillo guarda cuadros a ≤ 20 Hz del reloj de la simulación (con SwiftShader, todos: ≤ 0,25 s por cuadro)
   const span = () =>
     page.evaluate(() => {
@@ -1528,10 +1537,10 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   const back = await cineShot(page);
   const tag = JSON.stringify({ end: { t: end.t, x: end.cursorX }, back: { t: back.t, x: back.cursorX }, target, times: end.times });
   expect(Math.abs(back.t! - (end.tEnd! - 1)), tag).toBeLessThan(0.3);
-  // otra imagen (en apnea, el ruido del receptor de cada cuadro: 0,70–0,75 grises de media; el mismo cuadro daría 0) y el cursor,
-  // ~1 s a la izquierda
+  // otra imagen: respirando, el tejido se mueve en 1 s (de 2,6 a 8,8 grises de media según la fase; si el cine enseñara siempre el
+  // último cuadro, como mucho 1,3) y el cursor, ~1 s a la izquierda
   const mad = back.gray.reduce((a, g, i) => a + Math.abs(g - end.gray[i]), 0) / back.gray.length;
-  expect(mad, tag).toBeGreaterThan(0.4);
+  expect(mad, tag).toBeGreaterThan(2);
   const pxPerSec = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
     const ecg = document.getElementById('ecg') as HTMLCanvasElement;
