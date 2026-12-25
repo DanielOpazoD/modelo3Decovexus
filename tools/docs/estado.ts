@@ -84,8 +84,11 @@ export interface ShaderRow {
   name: string;
   tokenLimit: number;
   branchLimit: number;
-  current: { tokens: number; branches: number; slots: number; samplers: number; sourceSha256: string };
-  s0028: { tokens: number; branches: number; slots: number; samplers: number; sourceSha256: string };
+  tokens: number;
+  branches: number;
+  slots: number;
+  samplers: number;
+  sourceSha256: string;
 }
 
 export interface Medidas {
@@ -208,7 +211,7 @@ export function staticCeilings(repo: string): Ceiling[] {
       source: 'src/anatomy/people/s0028/runtime.ts',
     },
     {
-      what: 'Samplers por programa (las dos personas)',
+      what: 'Samplers por programa',
       limit: SAMPLER_GUARD,
       unit: 'samplers',
       decision: 317,
@@ -267,26 +270,21 @@ export function bundleRows(dist: string): Measured[] {
   ];
 }
 
-/** Las ocho filas de `shaderLimits.test.ts` medidas en las dos personas. */
+/** Las ocho filas de `shaderLimits.test.ts`, medidas en los programas de s0028. */
 export function shaderRows(): ShaderRow[] {
-  return shaderCosts(
-    (s) => personShader(s, { person: 's0028', bundle: S0028_BUNDLE }),
-    (s) => personShader(s, { person: 'current' }),
-  ).map((r) => ({
-    name: r.name,
-    tokenLimit: r.tokenLimit,
-    branchLimit: r.branchLimit,
-    current: pick(r.current),
-    s0028: pick(r.specialized),
-  }));
+  return shaderCosts((s) => personShader(s, { person: 's0028', bundle: S0028_BUNDLE })).map(
+    ({ name, tokenLimit, branchLimit, specialized: { tokens, branches, slots, samplers, sourceSha256 } }) => ({
+      name,
+      tokenLimit,
+      branchLimit,
+      tokens,
+      branches,
+      slots,
+      samplers,
+      sourceSha256,
+    }),
+  );
 }
-const pick = (m: { tokens: number; branches: number; slots: number; samplers: number; sourceSha256: string }): ShaderRow['current'] => ({
-  tokens: m.tokens,
-  branches: m.branches,
-  slots: m.slots,
-  samplers: m.samplers,
-  sourceSha256: m.sourceSha256,
-});
 
 /** Medida completa (necesita `dist` del build de este árbol). */
 export function measure(repo: string, main: string, date: string): Medidas {
@@ -307,8 +305,8 @@ export function measure(repo: string, main: string, date: string): Medidas {
           .filter((b) => /^`(abdominal-direct|thoracic-direct|annotation-capacity|skin-polar)\.gzip\.bin`$/.test(b.what))
           .map((b) => b.actual ?? 0),
       );
-    if (c.unit === 'samplers') return Math.max(...shaders.flatMap((s) => [s.current.samplers, s.s0028.samplers]));
-    if (c.unit === 'ranuras') return Math.max(...shaders.flatMap((s) => [s.current.slots, s.s0028.slots]));
+    if (c.unit === 'samplers') return Math.max(...shaders.map((s) => s.samplers));
+    if (c.unit === 'ranuras') return Math.max(...shaders.map((s) => s.slots));
     return null;
   };
   return {
@@ -340,19 +338,15 @@ export function renderTable(m: Medidas): string {
       (r) => `| ${r.what} | ${n(r.limit)} | ${n(r.actual)} | ${margin(r)} | ${r.unit} | ${dec(r.decision)} | \`${r.source}\` |`,
     ),
     '',
-    'Programas especializados (`shaderLimits.test.ts`, decisiones 309 y 320): tokens y ramas expandidos de `main`, por persona.',
+    'Programas especializados (`shaderLimits.test.ts`, decisiones 309 y 320): tokens y ramas expandidos de `main`.',
     '',
-    '| Programa | Tokens default / s0028 / techo | Uso | Ramas default / s0028 / techo | Uso | Ranuras | Samplers |',
+    '| Programa | Tokens / techo | Uso | Ramas / techo | Uso | Ranuras | Samplers |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
-    ...m.shaders.map((s) => {
-      const t = Math.max(s.current.tokens, s.s0028.tokens),
-        b = Math.max(s.current.branches, s.s0028.branches);
-      return (
-        `| \`${s.name}\` | ${n(s.current.tokens)} / ${n(s.s0028.tokens)} / ${n(s.tokenLimit)} | ${pct(t, s.tokenLimit)} | ` +
-        `${n(s.current.branches)} / ${n(s.s0028.branches)} / ${n(s.branchLimit)} | ${pct(b, s.branchLimit)} | ` +
-        `${Math.max(s.current.slots, s.s0028.slots)} | ${Math.max(s.current.samplers, s.s0028.samplers)} |`
-      );
-    }),
+    ...m.shaders.map(
+      (s) =>
+        `| \`${s.name}\` | ${n(s.tokens)} / ${n(s.tokenLimit)} | ${pct(s.tokens, s.tokenLimit)} | ` +
+        `${n(s.branches)} / ${n(s.branchLimit)} | ${pct(s.branches, s.branchLimit)} | ${s.slots} | ${s.samplers} |`,
+    ),
     '',
     TABLE_END,
   ].join('\n');
@@ -360,7 +354,7 @@ export function renderTable(m: Medidas): string {
 
 const stamp = (m: Medidas): string => `Medido en el candidato basado en main \`${m.main}\` el ${m.date} con \`tools/docs/estado.ts\`.`;
 
-/** Programas por persona: samplers, ranuras y uso de los techos (página de imagen). */
+/** Programas: samplers, ranuras y uso de los techos (página de imagen). */
 export function renderShaders(m: Medidas): string {
   const b = BLOCKS['docs/estado/imagen.md'];
   const pct = (a: number, l: number): string => `${Math.round((100 * a) / l)} %`;
@@ -369,19 +363,17 @@ export function renderShaders(m: Medidas): string {
     '',
     stamp(m),
     '',
-    '| Programa | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |',
+    '| Programa | Samplers | Ranuras | Uso de tokens | Uso de ramas |',
     '| --- | ---: | ---: | ---: | ---: |',
     ...m.shaders.map(
-      (s) =>
-        `| \`${s.name}\` | ${s.current.samplers} / ${s.s0028.samplers} | ${s.current.slots} / ${s.s0028.slots} | ` +
-        `${pct(Math.max(s.current.tokens, s.s0028.tokens), s.tokenLimit)} | ${pct(Math.max(s.current.branches, s.s0028.branches), s.branchLimit)} |`,
+      (s) => `| \`${s.name}\` | ${s.samplers} | ${s.slots} | ${pct(s.tokens, s.tokenLimit)} | ${pct(s.branches, s.branchLimit)} |`,
     ),
     '',
     b.end,
   ].join('\n');
 }
 
-/** Presupuestos de la persona s0028 (página de anatomía). */
+/** Presupuestos de s0028 (página de anatomía). */
 export function renderS0028(m: Medidas): string {
   const b = BLOCKS['docs/estado/anatomia.md'];
   const pick = (re: RegExp): Measured[] => m.rows.filter((r) => re.test(r.what));

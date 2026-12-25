@@ -104,9 +104,7 @@ describe('Páginas de estado vigente (decisión 322, punto 9)', () => {
 
   it('publica la clausura JS de s0028 con su techo', () => {
     const rows = medidas().rows.filter((r) => r.source === 'tools/ci/personBundles.ts');
-    expect(rows.map((r) => [r.what, r.limit])).toEqual([
-      ['JS clausura s0028 (Workers y ganchos incluidos)', S0028_JS_BUDGET],
-    ]);
+    expect(rows.map((r) => [r.what, r.limit])).toEqual([['JS clausura s0028 (Workers y ganchos incluidos)', S0028_JS_BUDGET]]);
     for (const row of rows) {
       expect(row.actual).toBeGreaterThan(0);
       expect(row.actual).toBeLessThanOrEqual(row.limit);
@@ -115,7 +113,7 @@ describe('Páginas de estado vigente (decisión 322, punto 9)', () => {
   });
 
   it.each([
-    { what: 'Samplers por programa (las dos personas)', limit: SAMPLER_GUARD },
+    { what: 'Samplers por programa', limit: SAMPLER_GUARD },
     { what: 'Ranuras vec4 de uniforms por programa', limit: SLOT_GUARD },
   ])('$what: la página publica la guarda real de shaderLimits', ({ what, limit }) => {
     const row = read('docs/estado/presupuestos.md')
@@ -132,8 +130,7 @@ describe('Páginas de estado vigente (decisión 322, punto 9)', () => {
     expect(live.map((s) => [s.name, s.tokenLimit, s.branchLimit])).toEqual(m.shaders.map((s) => [s.name, s.tokenLimit, s.branchLimit]));
     for (const s of m.shaders) {
       const now = live.find((x) => x.name === s.name)!;
-      if (now.current.sourceSha256 === s.current.sourceSha256) expect(now.current, `${s.name} default`).toEqual(s.current);
-      if (now.s0028.sourceSha256 === s.s0028.sourceSha256) expect(now.s0028, `${s.name} s0028`).toEqual(s.s0028);
+      if (now.sourceSha256 === s.sourceSha256) expect(now, s.name).toEqual(s);
     }
     // la cuenta de las texturas es la de la carga instalada
     const loader = read('src/anatomy/people/s0028/runtime.ts').replace(/\s+/g, ' ');

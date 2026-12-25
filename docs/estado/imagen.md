@@ -3,16 +3,6 @@
 Actualizado: 2026-12-25 sobre main `7105f35a`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
-## A0 nativa current (339)
-
-A0 usa dos draws: clasificación directa de centros y bucle original de impactos/reflejos/pleura.
-No cambia la pasada B nativa ni la resolución192×1024. Ocho imágenes idénticas al rediseño sin
-optimización;24 estados A0 bit a bit. Banco MetalM4:−46,91% GPU agregado frente a adaf672,
-mediana y p95 por cada una de ocho escenas≤base. No FPS ni garantía universal de hardware/poses.
-SwiftShader conserva su reparto, que s0028 usa en cualquier GPU (decisión 406). Objetivos adicionales
-1.004.544B nominales e índice vascular de 8 mm (también s0028, decisión 397), techo4MiB. No memoria total ni coste frío.
-Ver decisión339 y evidencia original; aceptación completa/CI se acreditan por separado.
-
 ## Pasadas por cuadro
 
 La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara qué lee y escribe cada pasada, y
@@ -35,9 +25,8 @@ Fuera del grafo: el cine y la línea M guardan y devuelven cuadros sin lecturas 
 envolvente en R16F y el color en RG32F (decisión 254). A0 y A1 se reutilizan mientras sus entradas no cambien
 (decisión 256).
 
-Con atlas, B y A0 se ejecutan en etapas (B: clasificación, elevación, gradiente y eco) con SwiftShader o un renderer no
-identificable, para que el JIT de la CI compile cada una, y con s0028 en cualquier GPU (decisión 406). Solo la otra persona
-conserva en Metal B directa (`FRAG_RAWFIELD`); el oráculo compila allí también el gradiente por etapas (decisión 240).
+B y A0 se ejecutan en etapas en cualquier GPU (B: clasificación, elevación, gradiente y eco; decisión 406): el JIT de la CI
+compila cada una y la GPU nativa tarda menos que con el programa único. El índice vascular es una rejilla de 8 mm (decisión 397).
 
 ## Programas
 
@@ -45,23 +34,23 @@ conserva en Metal B directa (`FRAG_RAWFIELD`); el oráculo compila allí tambié
 que incluyen todos los que clasifican; la persona s0028 especializa los programas antes de compilarlos (`personShader`,
 decisiones 318, 320 y 321). El build quita comentarios, renombra y compacta el GLSL (`tools/build/glslMinify.ts`).
 
-Los ocho programas con techo de coste, medidos en las dos personas (techos de tokens y ramas: decisiones 309 y 320;
+Los ocho programas con techo de coste (techos de tokens y ramas: decisiones 309 y 320;
 samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
 Medido en el candidato basado en main `7105f35a` el 2026-12-25 con `tools/docs/estado.ts`.
 
-| Programa                  | Samplers default / s0028 | Ranuras default / s0028 | Uso de tokens (peor persona) | Uso de ramas |
-| ------------------------- | -----------------------: | ----------------------: | ---------------------------: | -----------: |
-| `FRAG_RAWFIELD`           |                  10 / 10 |               136 / 136 |                         92 % |         92 % |
-| `FRAG_RAWFIELD_ECHO`      |                  16 / 16 |               137 / 137 |                         92 % |         92 % |
-| `FRAG_RAWFIELD_CLASS`     |                  10 / 10 |               136 / 136 |                         92 % |         92 % |
-| `FRAG_RAWFIELD_ELEVATION` |                  15 / 15 |               137 / 137 |                         92 % |         92 % |
-| `FRAG_RAWFIELD_GRADIENT`  |                  15 / 15 |               138 / 138 |                         92 % |         91 % |
-| `FRAG_TRANS_HITS`         |                    6 / 6 |               101 / 101 |                         92 % |         92 % |
-| `FRAG_TRANS_HITS_GRID`    |                  11 / 11 |               102 / 102 |                         92 % |         92 % |
-| `FRAG_COLOR`              |                    7 / 7 |               111 / 111 |                         92 % |         93 % |
+| Programa                  | Samplers | Ranuras | Uso de tokens | Uso de ramas |
+| ------------------------- | -------: | ------: | ------------: | -----------: |
+| `FRAG_RAWFIELD`           |       10 |     136 |          34 % |         29 % |
+| `FRAG_RAWFIELD_ECHO`      |       16 |     137 |          35 % |         29 % |
+| `FRAG_RAWFIELD_CLASS`     |       10 |     136 |          35 % |         28 % |
+| `FRAG_RAWFIELD_ELEVATION` |       15 |     137 |          35 % |         28 % |
+| `FRAG_RAWFIELD_GRADIENT`  |       15 |     138 |          36 % |         27 % |
+| `FRAG_TRANS_HITS`         |        6 |     101 |          37 % |         32 % |
+| `FRAG_TRANS_HITS_GRID`    |       11 |     102 |          35 % |         31 % |
+| `FRAG_COLOR`              |        7 |     111 |          33 % |         29 % |
 
 <!-- fin de programas -->
 
@@ -91,14 +80,6 @@ En la portal subcostal se ve un antro poco distendido (478), la porta continua a
 PW estima la calidad por latido y amplía el espectro con su botón (504–505, 511). El espectro y la imagen conservan su tamaño al congelar y medir (534, corrige la 528). «Medir» pide la apnea si el paciente respira (544), guarda la toma válida y no congela la que no lo es (540). La franja renal abre alta para ver la arteria y la vena de la misma puerta. Base y autoescala consideran ambas bandas, con mandos manuales independientes (523). La autoescala amplía el rango en cualquiera de las tres venas y, en el tope, el aviso pide reducir la profundidad (551). «Marcar mi plano» recupera la pose por caso y ventana (504). Barrer con B + PW, sin Color, bajó la mediana de respuesta al barrer el riñón de 190 a 108 ms en Metal/M5 Max (513). [Espectro en el mismo latido](../fidelity/evidence/s0028-pw-renal-doble.webp)
 Color y PW llevan su escala junto a su señal; el sector rotula la puerta (506). El directo y el cine persisten el gris B y muestran el Color adquirido (507). El Color integra la sección del haz Doppler según foco y profundidad. [Barrido interlobar sin guías](../fidelity/evidence/s0028-haz-color-renal.webp). El PW renal conserva el rango al perder una banda. Si la vena sale de la puerta, la consola pide recolocarla. El RVSI señala las pausas corroboradas (512, 514, 524–526). «Revisar intento» recupera hasta 48 cuadros originales por territorio PW con sus trazados y ajustes (515). En la exploración renal de s0028, Color conserva ±20 cm/s al abrir PW a ±40 cm/s. Una puerta de 4 mm centrada entre la arteria y la vena adquiere ambos espectros. En el barrido hepatorrenal normal se distinguieron ambos sentidos en 18 de 25 cuadros (527). [Color y PW en el mismo latido](../fidelity/evidence/s0028-par-interlobar-color-pw.webp)
 
-## Rejilla vascular nativa (decisión338)
-
-Metal conserva sus pasadas y ahora usa la misma selección conservadora de tubos que staged-atlas.
-En ocho estados, la geometría/paredes337 produce ocho imágenes idénticas con y sin el índice.
-Dos bancos pareados completos:−42,78%GPU frente a curvas sin optimizar y−45,54% frente a main98280b5;
-mediana/p95 por estado mejoran. Resolución192×1024/PSF/semillas intactas. No se infieren FPS,
-memoria total ni coste3D/Worker/compositor. Tablas observadas149.504–184.320B; techo existente4MiB.
-
 ## Cadencia al mover la sonda (decisión 342)
 
 Con la sonda quieta el bucle va a 60 fps; al girarla o deslizarla, a 37–49 (Apple M4, Metal; antes 19–21; con carga ajena, 32–38
@@ -106,7 +87,7 @@ frente a 17–19). La ecografía tarda 7–9 ms de GPU por cuadro. Lo que queda 
 resolver el contacto de la sonda cuesta unos 5 ms por pose (`bodyDepth`) y, si el cuadro termina tarde, la siguiente RAF llega antes
 que la valla o que la reserva de turno.
 
-## Cadencia y apertura B de s0028
+## Cadencia y apertura B
 
 El banco del 16-11-2026 dio 58–62 fps con sonda quieta y 26–37 fps en movimiento (M4, Metal, con carga ajena).
 B por etapas y el nuevo ritmo del bucle redujeron el coste de GPU a 5–7 ms por cuadro (decisiones 405 y 406).
