@@ -8,7 +8,7 @@ import type { Simulator } from '../../app/simulator';
 import type { Store } from '../../app/store';
 import type { MeasurementQuality } from '../../doppler/measureQuality';
 import { unsteady } from '../../doppler/qualityIssue';
-import { CAPTURE_BEATS } from '../../doppler/spectral';
+import { CAPTURE_BEATS, WALL_SETTLE_S } from '../../doppler/spectral';
 import type { AutomaticRenalStasis, RenalStasisCycle, SpectralInterval } from '../../doppler/renalStasis';
 import type { ProtocolVessel } from '../../doppler/vesselIdentity';
 import type { Territory } from '../../vexus/classification';
@@ -172,9 +172,16 @@ export class SpectralConsole {
     if (!kind || beat <= this.#liveBeat) return;
     this.#liveBeat = beat;
     const s = this.sim();
+    const scale = Math.round(s.pwNyquistCms());
+    /** La petición que lleva la escala hacia `target`; null si la profundidad no deja moverla. */
+    const rescale = (target: number) => {
+      const command = dopplerScaleCommand(s.equipment, s.profile, 'pw', target);
+      return command.type === 'pw' && command.patch.prfHz !== s.equipment.pw.prfHz ? command.patch : null;
+    };
     if (s.pw.scaleAuto !== false) {
-      // El encuadre también funciona cuando el componente venoso todavía no es medible.
-      const start = Math.max(this.#after, end - 3.5);
+      // El encuadre también funciona cuando el componente venoso todavía no es medible. Las primeras columnas tras mover la puerta
+      // aún contienen muestras del sitio anterior.
+      const start = Math.max(this.#after + WALL_SETTLE_S, end - 3.5);
       const columns = s.spectral.columns.filter((c) => c.t >= start && c.t <= end && c.prfHz === s.pw.prfHz);
       const factor = autoScaleFactor(
         columns,
@@ -182,17 +189,14 @@ export class SpectralConsole {
         s.pw.wallFilterHz,
         kind === 'renal' ? undefined : windowPwPrfHz(s.transducer.f0Doppler),
       );
-      const scale = Math.round(s.pwNyquistCms());
       const [min, max] = dopplerScaleBounds('pw', s.pw.angleCorrection);
       const target = clamp(Math.round(scale * factor), min, max);
       // Un latido plegado basta para ampliar; reducir exige tres, por si falta el pico de alguno.
-      if (target !== scale && (factor > 1 || count >= 3)) {
-        const command = dopplerScaleCommand(s.equipment, s.profile, 'pw', target);
-        if (command.type === 'pw' && command.patch.prfHz !== s.equipment.pw.prfHz) {
-          this.dispatch({ type: 'pw', patch: { ...command.patch, scaleAuto: true } });
-          this.#liveMessage = null;
-          return;
-        }
+      const patch = target !== scale && (factor > 1 || count >= 3) ? rescale(target) : null;
+      if (patch) {
+        this.dispatch({ type: 'pw', patch: { ...patch, scaleAuto: true } });
+        this.#liveMessage = null;
+        return;
       }
     }
     const observed = this.measurements.observePw(kind, this.#after, end);
@@ -215,8 +219,8 @@ export class SpectralConsole {
     }
     const hint =
       quality.issue === 'aliasing'
-        ? // Con la autoescala en su tope, solo un eco que vuelva antes deja subir la PRF (decisión 551).
-          s.pw.scaleAuto === false
+        ? // En el tope, solo un eco que vuelva antes deja subir la PRF (decisión 551).
+          rescale(scale + 1)
           ? 'Revisa la escala PW · '
           : 'Reduce la profundidad · '
         : quality.issue === 'wall-filter'

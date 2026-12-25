@@ -703,12 +703,13 @@ Las tres raíces interlobares de s0028 (las de la otra persona en su marco renal
 de −0,4π que en la otra persona las orienta hacia su ventana renal (decisión 309). Un riñón real las tiene alrededor de todo el
 seno; el modelo solo dibuja esta fila, la que se interroga en VExUS. Es una regla de orientación, no una segmentación del TAC.
 
-### s0028: área de flujo de las suprahepáticas (392)
+### s0028: área de flujo de las suprahepáticas (392) y de la porta derecha (551)
 
 Las suprahepáticas de s0028 fluyen con el área de referencia del adulto (`vesselTree.ts`: radios 5,6 / 4,5 / 4,2 mm y 6 en el
 tronco común, desembocadura de 8–10 mm, B.2), no con la de su TAC (3,4 / 2,8 / 2,7 y 2,8): la segmentación de una vena fina,
 que además se estrechaba antes de la cava. La imagen conserva el calibre de la decisión 365 (8 mm en la desembocadura): la
-velocidad es uniforme por vaso (decisión 6) y no se lee del calibre que se ve.
+velocidad es uniforme por vaso (decisión 6) y no se lee del calibre que se ve. La porta derecha hace lo mismo: en el TAC mide 3,9 mm
+de radio, menos que la izquierda, y con esa área correría 1,4 veces más que el tronco.
 
 ### s0028: aspecto de la pared (366)
 

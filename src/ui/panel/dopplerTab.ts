@@ -146,18 +146,23 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       format: (v) => `±${v} cm/s`,
     }),
   );
-  ctx.track(
-    button(
-      w,
-      'Autoescala',
-      () => {
-        const enable = s().pw.scaleAuto === false;
-        // Una señal ya plegada puede parecer lenta. Reabrir el rango del preajuste permite observar ambos sentidos.
-        ctx.dispatch({ type: 'pw', patch: { ...(enable && { prfHz: windowPwPrfHz(s().transducer.f0Doppler) }), scaleAuto: enable } });
-      },
-      () => s().pw.scaleAuto !== false,
-    ),
+  const autoScale = button(
+    w,
+    'Autoescala',
+    () => {
+      const enable = s().pw.scaleAuto === false;
+      // Una señal ya plegada puede parecer lenta. Reabrir el rango del preajuste permite observar ambos sentidos.
+      ctx.dispatch({ type: 'pw', patch: { ...(enable && { prfHz: windowPwPrfHz(s().transducer.f0Doppler) }), scaleAuto: enable } });
+    },
+    () => s().pw.scaleAuto !== false,
   );
+  ctx.track({
+    sync: () => {
+      // Encuadra la vena elegida: en el paso de la cava no hay ninguna.
+      autoScale.el.hidden = !target.value;
+      autoScale.sync();
+    },
+  });
   ctx.track(
     slider(w, {
       label: 'Línea de base',

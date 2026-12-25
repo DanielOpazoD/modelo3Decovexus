@@ -3,7 +3,7 @@ import { AcquisitionEquipment } from '../app/acquisitionEquipment';
 import { windowPwPrfHz } from '../app/dopplerScale';
 import type { EquipmentCommand } from '../app/equipment';
 import { DEFAULT_PW, defaultEquipment, type Simulator } from '../app/simulator';
-import { C_RECONSTRUCTION_MM_S, nyquistVelocityCms } from '../core/units';
+import { C_RECONSTRUCTION_MM_S, nyquistVelocityCms, prfFromNyquistCms } from '../core/units';
 import type { SpectralColumn } from '../doppler/spectral';
 import { Store } from '../app/store';
 import type { MeasureTab, PreparedPw } from '../ui/panel/measureTab';
@@ -172,6 +172,11 @@ function mount() {
     },
     setPw: (enabled: boolean) => (sim.pw.enabled = enabled),
     manualScale: () => (sim.pw.scaleAuto = false),
+    askScale: (cms: number) => {
+      sim.equipment = { ...sim.equipment, pw: { ...sim.equipment.pw, prfHz: prfFromNyquistCms(cms, F0), scaleAuto: false } };
+      apply();
+      view.sync();
+    },
     imageDepth: (depthMm: number) => {
       sim.equipment = { ...sim.equipment, bmode: { ...sim.equipment.bmode, depthMm } };
       apply();
@@ -236,7 +241,7 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     expect(m.patches).toHaveLength(2);
   });
 
-  it('en el tope que permite la profundidad pide reducirla; con la escala elegida a mano, revisar la escala', () => {
+  it('en el tope que permite la profundidad pide reducirla; si la escala aún puede subir, revisar la escala', () => {
     const m = mount();
     m.load();
     m.reject('aliasing');
@@ -260,6 +265,30 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     expect(manual.patches).toHaveLength(0);
     expect(manual.scale()).toBe(40);
     expect(manual.el('pw-placement').textContent).toMatch(/^Revisa la escala PW · /);
+    manual.imageDepth(200);
+    manual.askScale(80);
+    manual.flow(4.1, 60);
+    expect(manual.scale()).toBe(top);
+    expect(manual.el('pw-placement').textContent).toMatch(/^Reduce la profundidad · /);
+
+    // La calidad de la porta declara plegado antes de que el trazado llegue al borde: la autoescala no actúa y la profundidad no ayuda.
+    const inside = mount();
+    inside.load();
+    inside.reject('aliasing');
+    inside.imageDepth(110);
+    inside.flow(4.1, 20);
+    expect(inside.patches).toHaveLength(0);
+    expect(inside.el('pw-placement').textContent).toMatch(/^Revisa la escala PW · /);
+  });
+
+  it('las muestras del sitio anterior, aún en las primeras columnas tras mover la puerta, no cambian la escala', () => {
+    const m = mount();
+    m.load();
+    m.imageDepth(110);
+    m.moveGate();
+    m.flow(0.06, 60);
+    m.flow(1.1, 20);
+    expect(m.patches).toHaveLength(0);
   });
 });
 

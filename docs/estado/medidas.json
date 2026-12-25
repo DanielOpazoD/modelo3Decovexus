@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "date": "2026-12-24",
- "main": "1ff1ae8c",
+ "date": "2026-12-25",
+ "main": "9c26eefc",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 286719
+   "actual": 286788
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 20961
+   "actual": 20972
   },
   {
    "what": "`query.js`",
@@ -337,7 +337,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 48026
+   "actual": 47868
   },
   {
    "what": "`testHooks.js`",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097432
+   "actual": 1097354
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1189108
+   "actual": 1189030
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
