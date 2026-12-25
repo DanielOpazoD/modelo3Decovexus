@@ -347,11 +347,11 @@ it('la grasa de la pared cede bajo la cara (decisión 360): más en el centro qu
 
 /**
  * Lo que conserva de su espesor el tejido en el peor nodo. El 55 % de la decisión 561 vale hasta la costilla; hasta la cara interna, entre
- * costillas, queda menos. Medido en la porta, la peor: 0,539 con la sonda apoyada y 0,488 apretando 4 mm.
+ * costillas, queda menos. Medido, 0,545 con la sonda apoyada (tronco portal) y 0,525 apretando 4 mm (intercostal).
  */
 const LEAST_KEPT = [
-  { press: 0, least: 0.5 },
-  { press: 4, least: 0.48 },
+  { press: 0, least: 0.53 },
+  { press: 4, least: 0.51 },
 ];
 it.each(LEAST_KEPT)('junto a una costilla (561), apretando $press mm, solo cambia la cara interna y el tejido conserva $least', (row) => {
   const seated: string[] = [];

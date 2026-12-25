@@ -27,9 +27,11 @@ const SWEEPS = {
  * 2,8 mm al deslizar la intercostal, 2,1 al rodear la renal y 1,6 al balancear la esplenorrenal. Se afinan los tres pasos más bruscos de
  * cada barrido hasta 1/128 (0,008 mm o 0,008°): un movimiento continuo se queda en nada y un salto conserva su tamaño.
  */
-it('la cara de la sonda no salta en ninguna ventana al deslizar, girar, balancear ni inclinar', () => {
-  const apart = (a: Vec3, b: Vec3) => Math.hypot(...a.map((x, i) => x - b[i]));
-  for (const sp of S0028_POINTS) {
+it.each(S0028_POINTS.map((p) => p.id))(
+  '%s: la cara de la sonda no salta al deslizar, girar, balancear ni inclinar',
+  (id) => {
+    const apart = (a: Vec3, b: Vec3) => Math.hypot(...a.map((x, i) => x - b[i]));
+    const sp = S0028_POINTS.find((p) => p.id === id)!;
     const pose = { ...sp, lift: 0, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
     for (const [axis, [half, step]] of Object.entries(SWEEPS)) {
       const face = (u: number) => probeContact({ ...pose, [axis]: pose[axis as keyof typeof SWEEPS] + u }, CONVEX_C35, s.torso).frame.face;
@@ -51,8 +53,9 @@ it('la cara de la sonda no salta en ninguna ventana al deslizar, girar, balancea
           else [from, a] = [middle, m];
         }
         // Medido, 0,06 mm.
-        expect(apart(a, b), `${sp.id}, ${axis} ${(axis === 'z' ? from : from / DEG).toFixed(2)}`).toBeLessThan(0.15);
+        expect(apart(a, b), `${axis} ${(axis === 'z' ? from : from / DEG).toFixed(2)}`).toBeLessThan(0.15);
       }
     }
-  }
-}, 180_000);
+  },
+  180_000,
+);

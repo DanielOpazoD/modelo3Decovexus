@@ -52,6 +52,34 @@ function examine(base: PatientState) {
   return { truth: measurePhysiologyTruth(engine, { fromT: engine.clock.t - 10, toT: engine.clock.t }), hepatic, portal, renal };
 }
 
+/**
+ * En la congestión grave la S medida (5,8–7,2 cm/s) queda en 0,24–0,30 de la D, junto al corte de 0,30: el ensanche del espectro suma lo mismo a
+ * las dos ondas. Una toma suelta sale «bifásica» el 16 % de las veces (27 de 168; 25 de 168 con la anatomía del TAC), así que decide la mayoría de
+ * 124 tomas en cuatro semillas.
+ */
+function usualRenal(base: PatientState) {
+  const votes = new Map<string, number>();
+  for (let seed = 0; seed < 4; seed++) {
+    const session = openSession(base, 'apnea-expiratory', seed),
+      contact = probeAt(session, 'renal'),
+      best = placeGate(session, contact, ['interlobarVein1', 'interlobarVein2', 'interlobarVein3'], { acoustic: false, maxDepthMm: 170 })!;
+    const { captures } = acquire(session, contact, best, 'renal', {
+      prfHz: Math.min(6000, Math.floor((0.9 * 1_540_000) / (2 * best.r))),
+      gateMm: Math.min(4, 2 * best.bd),
+      seconds: 20.5,
+      firstAt: 8.5,
+      captureEvery: 0.4,
+    });
+    for (const { m } of captures) {
+      const pattern = m && !m.quality.issue ? m.pattern : 'sin medida';
+      votes.set(pattern, (votes.get(pattern) ?? 0) + 1);
+    }
+  }
+  const total = [...votes.values()].reduce((a, b) => a + b, 0);
+  const [pattern, count] = [...votes].sort((a, b) => b[1] - a[1])[0];
+  return { pattern: pattern as CaptureResult['renal']['pattern'], share: count / total };
+}
+
 describe('s0028: casos trampa y congestión grave por la cadena del alumno (decisiones 82 y 395)', () => {
   // Medido el 15-11-2026: PIA 0, IT 2, VM 1, cirrosis 3 (antes de la 395, 2) y grave 3, con la renal de la verdad en los cinco.
   for (const [base, expectedGrade] of [
@@ -66,12 +94,14 @@ describe('s0028: casos trampa y congestión grave por la cadena del alumno (deci
       expect(hepatic.pattern).toBe(truth.hepaticPattern);
       expect(classifyPortal(portal.pulsatilityFraction) === 'severe').toBe(classifyPortal(truth.portalPF) === 'severe');
       expect(Math.abs(portal.pulsatilityFraction - truth.portalPF)).toBeLessThan(10);
-      expect(renal.pattern).toBe(truth.renalPattern);
+      const usual = base === SEVERE_CONGESTION ? usualRenal(base) : { pattern: renal.pattern, share: 1 };
+      expect(usual.pattern).toBe(truth.renalPattern);
+      expect(usual.share).toBeGreaterThan(0.6);
       const grade = classifyVexusC({
         ivcMaxDiameterMm: truth.ivcMaxMm,
         hepatic: hepatic.pattern,
         portalPulsatilityFraction: portal.pulsatilityFraction,
-        renal: renal.pattern,
+        renal: usual.pattern,
       });
       expect(grade.grade).toBe(expectedGrade);
     });

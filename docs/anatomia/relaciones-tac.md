@@ -174,7 +174,7 @@ unos 25 mm por delante del eje cava en z −80.
 Las decisiones 530 a 533 idealizan las suprahepáticas media y derecha, los discos, las cavidades cardíacas y el lóbulo izquierdo del
 hígado. Las relaciones de esta lista no cambian: cambia el contorno y cada órgano conserva sus vecinos (el caudado sigue apoyado en la cava).
 La fila «Hígado» de la tabla de volúmenes es anterior a la 533. Desde la 539 el hígado se apoya en el diafragma, bajo el corazón, y en la
-pared, como en una persona, y desde la 560 su contorno es liso: 1.464 ml. La 537 alisa el contorno del corazón (de 439 a 455 ml).
+pared, como en una persona, y desde la 560 su contorno es liso: 1.472 ml. La 537 alisa el contorno del corazón (de 439 a 455 ml).
 Desde la 545 las cavidades de s0028 son las de su TAC, con la forma de un corazón sano promedio: VI 78 ml, VD 79, AI 37 y AD 52 en telediástole.
 
 | Relación básica                                                                                       | Modelo                                                                                                                                                                                                                                                 | s0028 / s0440                                                                                                         | ¿Se cumple?                                                                                                     |

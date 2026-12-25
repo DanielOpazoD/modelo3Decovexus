@@ -15,6 +15,8 @@ modelo, no para el contorno de s0028.
   modelo.
 - **La pared abdominal queda en la mitad baja de lo real** (`near-field-partial-compensation`, decisiones 308 y 310): con +8 dB nominales y su textura, la franja de 3–25 mm queda en 0,92–1,03 veces el hígado, frente a 0,80–1,65 en seis ecografías reales. Dos metas de la decisión 62 quedan relajadas: `lineSaturated` ≤ 3,5 % (308, por el propietario) y `fatToLiver` ≤ 0,92 (0,72 en la 308, por el propietario; 0,92 en la 310, declarado para que pueda revertirlo). Las líneas siguen siendo más regulares que en una pared real, sobre todo cerca de la piel.
 - **La frontera de clasificación del riñón no descuenta los tubos ni la compresión** (`kidney-boundary-ignores-tubes`, decisión 305): una interlobar o su pared pueden estar dentro de la distancia declarada a la frontera, y la guarda de la elevación puede reutilizar el tejido del centro junto a ellas; es anterior y vale para todos los órganos. Esa distancia se mide en material: con la compresión de la sonda, fuera del plano central, hay un testigo de seno a corteza a 0,90 × la frontera, que no activa la guarda. En material, entre las regiones del riñón, 0 cruces en 1,6 millones de ensayos; solo la pelvis tiene una cota demostrada, y el 0,75 sale de una medida. Dentro de la pelvis la frontera no pasa de 0,9 mm, así que las comprobaciones CPU/GPU que exigen ≥ 1 mm ya no miran ese tejido.
+- **La médula es menor que la real** (`renal-medulla-atlas-thin`, decisión 564): con pirámides ideales, el 17 % del parénquima en
+  volumen, frente al 28–35 % (Liefke 2022, Radiology 1983). Si se llenan más, las columnas de corteza por donde van los vasos se borran.
 - **El estómago tiene un solo estado** (`gastric-single-state`, decisiones 310, 312, 332 y 478): pared estratificada con pliegues y contenido con ecos puntuales fijos. En s0028 el antro superficial representa una sección poco distendida, con las otras regiones basadas en el TAC. La contracción es estática. El vaciamiento, la peristalsis y el nivel hidroaéreo quedan fuera del modelo. Los grosores, los pliegues y la población de ecos son extrapolaciones. El espesor del haz mezcla las capas en la epigástrica, donde el plano cruza la pared anterior a unos 45° en elevación.
 - **GLSL de la anatomía retirada** (`kidney-atlas-stretched`, `reference-thorax-incomplete`, decisión 567): el riñón estirado del
   atlas y su tórax parcial siguen en la fuente GLSL común. `s0028` no los dibuja; se retiran con ese código.
@@ -506,6 +508,9 @@ modelo, no para el contorno de s0028.
 - **La resolución de las pausas renales depende de la PRF** (`renal-pause-resolution-prf`): la
   verdad cuenta como interrupción una pausa de ≥ 20 ms (decisión 26), lo que resuelve el espectro de
   128 muestras a ~4 kHz. A 1,5–2,6 kHz la captura pierde pausas de 20–30 ms; a 6 kHz ve las de 10 ms.
+  Con la arteria dentro de la puerta, una pausa más corta que la ventana de análisis puede leerse continua (566), y a 6 kHz una vena lenta
+  (valle de 2,2–2,4 cm/s) puede salir bifásica en falso. En la congestión grave la S se lee junto al corte de 0,3·D y una de cada seis tomas
+  sale bifásica, con la verdad monofásica (S/D 0,22).
   Con el filtro de pared muy alto (300 Hz) un valle justo por encima del corte cuenta como línea de
   base y el patrón pasa a bifásico. Los casos actuales no tienen pausas de 10–40 ms.
   Para el RVSI automático, una pausa debe abarcar una ventana de análisis y estar acompañada de flujo venoso resoluble.
@@ -709,10 +714,9 @@ Lo que se midió buscando deuda de imagen y se dejó como está, con la cifra qu
 `s0028-wall-direct`: P2 r2b integra la pared regional en CPU, Worker del corte, 3D y GPU con la regla directa. Usa
 logical-surface-v2, cobertura offline 90,98 %, aceptada por el propietario el 04-11-2026 (decisión 320). La aprobación de la pared
 y la adquisición sigue pendiente. Los 267 huecos cerrados de la carta (hasta 200 nodos) se rellenan al cargarla por interpolación,
-rotulados como estimación, y ceden ante un órgano medido (decisión 376). El U abierto del dorso y los flancos queda como
-tejido no segmentado U, sin cara interna para la clasificación. Para la sonda (r2b-U), un nodo U toma la cara E estimada del nodo
-conocido más cercano a ≤ 12 mm. Si queda fuera de ese alcance, acopla por la piel, con el mismo apretón del operador (554). Dos apoyos de pared a ≤ 24 mm comparten
-compresión en el tramo intermedio (517, estimado). La respiración U sigue una rampa por fila (p10/p90 de
+rotulados como estimación, y ceden ante un órgano medido (decisión 376). La espalda queda como tejido no segmentado U, sin cara interna
+para la clasificación; los flancos llevan una pared estimada, que se dibuja y apoya la sonda pero no decide cuánto baja un órgano al respirar (559). Para la sonda (r2b-U), un nodo U toma la cara E estimada del nodo
+conocido más cercano a ≤ 12 mm. Si queda fuera de ese alcance, acopla por la piel, con el mismo apretón del operador (554). La respiración U sigue una rampa por fila (p10/p90 de
 la cara interna conocida), con un salto en la frontera con la celda D/E. Desde la decisión 374 acopla todo elemento que toca la
 piel. Donde la pared se dobla bajo la cara, la tabla de compresión interpolada puede deformarla algo. La fracción U de celdas,
 los pliegues y las proyecciones sin prueba se registran por ventana en la [migración](anatomia/migracion-s0028.md). Intercostal

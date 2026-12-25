@@ -87,6 +87,7 @@ export const KNOWN_LIMITATIONS: ReadonlySet<string> = new Set([
   'reference-thorax-incomplete',
   'near-field-partial-compensation',
   'kidney-boundary-ignores-tubes',
+  'renal-medulla-atlas-thin',
   'schematic-static-heart',
   'mediastinal-mirror-normal-approx',
   'vertebra-continuous-geometry',

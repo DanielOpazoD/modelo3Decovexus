@@ -4,7 +4,7 @@
  *
  * Medidas de un adulto sano (decisiones 68 y 87): corteza de 7–10 mm, papila de unos 4 mm y al menos 2 mm de columna entre vecinas.
  * Cada pirámide se ensancha hasta la columna que la separa de la siguiente, así que todas juntas son la sexta parte del parénquima (en
- * una persona, de un quinto a un tercio; más no cabe con esta corteza y sin fundir dos vecinas). Los vasos interlobares no se mueven:
+ * un adulto, 28–35 %; más no cabe con esta corteza y sin fundir dos vecinas). Los vasos interlobares no se mueven:
  * el reparto los deja en las columnas, y donde uno roza una pirámide es ella la que se aparta.
  */
 import { add, dot, length, normalize, scale, sub, type Vec3 } from '../../src/core/vec3';
@@ -45,7 +45,7 @@ export type VesselSamples = readonly (readonly [Vec3, number])[];
 
 /**
  * `depth`: mm bajo la cápsula; `sinus`: mm al seno (negativo dentro); `nodes`: los puntos de la rejilla del riñón. Devuelve la distancia con
- * signo a la pirámide más cercana y las pirámides. `plane`: el plano largo del riñón, por su eje y el hilio. El
+ * signo a la pirámide más cercana. `plane`: el plano largo del riñón, por su eje y el hilio. El
  * reparto es determinista: las siembra de una en una donde más médula ganan y después recoloca cada una, con las demás quietas, mientras
  * el total mejore.
  */
