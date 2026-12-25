@@ -13719,7 +13719,7 @@ apoyo caía de 1,00 a 0,41 en 0,5 mm. Al girar la cava 3–9°, el pulmón de de
 **Decisión.** El operador aprieta igual con pared medida o sin ella (corrige la r2b-U). El pulmón que el haz encuentra de frente (coseno mayor de 0,8) no hace
 espejo (completa la 362). El músculo de la espalda usa el material del cuadrado lumbar, estriado, como en la otra persona (328, 390).
 **Consecuencias.** Mayor salto de apoyo de la intercostal en 40 mm, de 0,59 a menos de 0,01 por paso. Queda una franja clara de borde recto junto a la cava girada.
-**Verificación.** `s0028UContact`, `s0028WallRuntime`, `s0028WallGpu` y láminas de antes y después. Falta la equivalencia CPU/GPU en el navegador.
+**Verificación.** `s0028UContact`, `s0028WallRuntime`, `s0028WallGpu`, `s0028Equivalence` en Metal (tejido y vaso, 100 %) y láminas de antes y después.
 
 ## 555. La puerta de partida no elige vena, y la cava no se marca como aorta
 
