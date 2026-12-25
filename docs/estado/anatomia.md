@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-12-25 sobre main `8317bf6d`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-12-26 sobre main `8317bf6d`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -56,7 +56,7 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
   solape hígado/pared de unos 11 mm³ sigue declarado como conflicto.
 - El arco renal derecho acompaña la inspiración (467, 477). Lleva borde D, interior del TAC (341), 16 pares interlobares (402) y 17 pirámides estimadas en cada riñón (564). Dos pares secundarios derechos discurren por las columnas vecinas (522). Un par izquierdo conecta una columna cortical con el hilio (486).
   Seno graso y colector D, con vasos e interfaces E. La boca del hilio y lo que queda sin rotular siguen U.
-- La cava lleva el radio de la fisiología del hilio a la suprahepática derecha y el pedículo portal pasa 6,5 mm por delante del TAC: las dos luces no se funden al dilatarse (529). Las suprahepáticas media y derecha siguen el plano de su ventana (530), los discos intervertebrales son cartílago estimado (531), el diafragma ya no rodea el corazón (532), el contorno de su saco está alisado (537) y el hígado tiene un contorno ideal, con el borde inferior en cuña y el lóbulo izquierdo unos 45 mm más corto que en el TAC (560). Los demás órganos van alisados (564). El perfil retrohepático reaparece entre los sitios de medida (464). El corazón es el promedio de 19 adultos sanos llevado a las cámaras de esta persona, con valvas, papilares y un latido propio (545): se ve entero en la ventana «Corazón». La entrada de la cava sigue la aurícula derecha del latido (509) y el tabique interauricular la separa de la izquierda. Sin flujo dentro de las cámaras.
+- La cava lleva el radio de la fisiología del hilio a la suprahepática derecha y el pedículo portal pasa 6,5 mm por delante del TAC: las dos luces no se funden al dilatarse (529). Las suprahepáticas media y derecha siguen el plano de su ventana (530) y las uniones de la porta son curvas (568), los discos intervertebrales son cartílago estimado (531), el diafragma ya no rodea el corazón (532), el contorno de su saco está alisado (537) y el hígado tiene un contorno ideal, con el borde inferior en cuña y el lóbulo izquierdo unos 45 mm más corto que en el TAC (560). Los demás órganos van alisados (564). El perfil retrohepático reaparece entre los sitios de medida (464). El corazón es el promedio de 19 adultos sanos llevado a las cámaras de esta persona, con valvas, papilares y un latido propio (545): se ve entero en la ventana «Corazón». La entrada de la cava sigue la aurícula derecha del latido (509) y el tabique interauricular la separa de la izquierda. Sin flujo dentro de las cámaras.
 - La silueta del navegador continúa la piel abdominal hacia los hombros registrados y una base de cuello idealizada. La sonda se apoya en el tramo compartido con el campo acústico (510).
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).
   Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto. Las ventanas portal e intercostal altas con pulmón se difieren a P7–P8.
@@ -67,7 +67,7 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `8317bf6d` el 2026-12-25 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `8317bf6d` el 2026-12-26 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |

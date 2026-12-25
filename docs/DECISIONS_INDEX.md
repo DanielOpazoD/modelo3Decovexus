@@ -388,7 +388,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [382](DECISIONS.md#L12046) | El job principal de CI tiene un tope de 40 minutos | vigente |
 | [383](DECISIONS.md#L12057) | La hepatorrenal y la intercostal de s0028 cambian de pose tras la primera valoración | vigente |
 | [384](DECISIONS.md#L12070) | El intestino delgado de s0028 lleva contenido y su vía biliar no cruza el duodeno | vigente |
-| [385](DECISIONS.md#L12083) | La porta derecha de s0028 continúa en su rama anterior y la intrahepática la sigue | vigente |
+| [385](DECISIONS.md#L12083) | La porta derecha de s0028 continúa en su rama anterior y la intrahepática la sigue | la curva de la unión, superada por la 568 |
 | [386](DECISIONS.md#L12095) | La subcostal portal de s0028 enseña la porta principal en eje largo | vigente |
 | [387](DECISIONS.md#L12106) | El riñón derecho de s0028 mide 110 mm | vigente |
 | [388](DECISIONS.md#L12118) | En la intercostal de s0028 ninguna costilla cae sobre la suprahepática | superada por 530 |
@@ -571,3 +571,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [565](DECISIONS.md#L13828) | Al inspirar, detrás del pulmón hay sombra sucia, no barras | vigente |
 | [566](DECISIONS.md#L13838) | La arteria que comparte la puerta no abre una pausa en la vena renal | vigente |
 | [567](DECISIONS.md#L13849) | s0028 es la única anatomía del programa | vigente |
+| [568](DECISIONS.md#L13861) | Las uniones de la porta de s0028 son curvas | vigente |

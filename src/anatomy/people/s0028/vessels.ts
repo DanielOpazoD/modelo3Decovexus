@@ -40,12 +40,12 @@ function closest(nodes: readonly TubeNode[], q: Vec3): Hit {
   return best;
 }
 
-/** Tramo (entre los nodos i e i + 1) del punto a la longitud de arco `at` y el radio del eje ahí, lineal entre esos nodos. */
-function radiusAt(nodes: readonly TubeNode[], at: number): { i: number; r: number } {
+/** Radio del eje a la longitud de arco `at`, lineal entre sus nodos. */
+function radiusAt(nodes: readonly TubeNode[], at: number): number {
   const s = arcs(nodes),
     i = Math.min(nodes.length - 2, Math.max(0, s.findIndex((x) => x > at) - 1)),
     t = s[i + 1] > s[i] ? Math.min(1, Math.max(0, (at - s[i]) / (s[i + 1] - s[i]))) : 0;
-  return { i, r: nodes[i].r + (nodes[i + 1].r - nodes[i].r) * t };
+  return nodes[i].r + (nodes[i + 1].r - nodes[i].r) * t;
 }
 /** El vaso que da nombre al id, no sus ramas procedurales, que lo comparten. */
 const trunkOf = (vessels: readonly VesselDef[], id: string) => vessels.find((v) => v.id === id && v.flowFactor === undefined);
@@ -95,7 +95,7 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
         return pull;
       });
       if (!ends[0] && !ends[1]) continue;
-      const shift = (at: number): Vec3 => add(add([0, 0, 0], ends[0] ?? [0, 0, 0], 1 - at / length), ends[1] ?? [0, 0, 0], at / length);
+      const shift = (at: number): Vec3 => lerp(ends[0] ?? [0, 0, 0], ends[1] ?? [0, 0, 0], at / length);
       setNodes(
         v,
         old.map((n, i) => ({ ...n, p: add(n.p, shift(s[i])) })),
@@ -115,8 +115,8 @@ export function placeS0028Vessels(vessels: VesselDef[]): void {
       v.tube.nodes.map((n) => layVein(v.id, n)),
     );
   flareHepaticVeins(vessels);
+  shapePortalTree(vessels);
   fitJunctions(vessels);
-  continuePortalBranches(vessels);
   startRenalVeinsAtHilum(vessels);
 }
 
@@ -191,50 +191,49 @@ function startRenalVeinsAtHilum(vessels: VesselDef[]): void {
       setNodes(v, v.tube.nodes.slice(1));
 }
 
-/** Distancia (mm) entre el extremo de una porta y el origen de otra a partir de la cual dejan de ser una continuación. */
-const CONTINUATION_MM = 4;
+/** Nodo medio de la curva que sale de `a` hacia `u` y llega a `b` según `w` (Hermite); el alisado posterior la completa. */
+function bend(a: TubeNode, u: Vec3, b: TubeNode, w: Vec3): TubeNode {
+  const reach = distance(a.p, b.p) / 8;
+  return { p: add(add(lerp(a.p, b.p, 0.5), u, reach / Math.hypot(...u)), w, -reach / Math.hypot(...w)), r: (a.r + b.r) / 2 };
+}
+
 /**
- * Una rama portal que nace junto al extremo de su madre es su continuación (decisión 385). En el TAC de s0028 la porta derecha
- * sobrepasaba 2,5 mm el origen de su rama anterior y giraba 33° hacia ella: la tapa de la madre quedaba colgando y la ventana
- * intrahepática mostraba un gancho, una rama «que se separa de golpe». La madre termina en el origen de la rama, la rama arranca
- * en la dirección de la madre y no se ensancha tras la unión; la curva la pone el alisado posterior. Solo construcción.
+ * La porta idealizada (decisión 568): en el TAC sus uniones son tubos rectos que se cruzan en codo, con calibres que saltan. Aquí
+ * la mesentérica entra en la dirección del tronco, la derecha sigue sin esquina en su rama anterior y el calibre decrece de la
+ * confluencia a la periferia.
+ * El área de flujo (`refRadius`) no cambia. Solo construcción.
+ * [EXTRAPOLACIÓN PROPIA]
  */
-function continuePortalBranches(vessels: VesselDef[]): void {
-  const portal = vessels.filter((v) => v.flowFactor === undefined && (v.id.startsWith('pv') || v.id.startsWith('portal')));
-  for (const child of portal)
-    for (const mother of portal) {
-      if (mother === child) continue;
-      const nodes = mother.tube.nodes,
-        start = child.tube.nodes[0],
-        end = nodes[nodes.length - 1].p,
-        tangent = add(end, nodes[nodes.length - 2].p, -1),
-        norm = Math.hypot(...tangent),
-        u: Vec3 = [tangent[0] / norm, tangent[1] / norm, tangent[2] / norm],
-        beyond = add(end, start.p, -1);
-      // Continuación con exceso: el origen de la rama queda cerca del extremo y por detrás de él a lo largo de la madre.
-      if (Math.hypot(...beyond) > CONTINUATION_MM || beyond[0] * u[0] + beyond[1] * u[1] + beyond[2] * u[2] < 0.5) continue;
-      const { i, r } = radiusAt(nodes, closest(nodes, start.p).s);
-      setNodes(mother, [...nodes.slice(0, i + 1), { p: start.p, r }]);
-      // Del origen al tercer nodo, una curva de Hermite que sale en la dirección de la madre y llega con la de la rama; sustituye al
-      // segundo nodo medido, que es el que hacía la esquina.
-      const old = child.tube.nodes,
-        target = old[2].p,
-        span = distance(target, start.p),
-        arrive = add(old[3].p, old[1].p, -1),
-        arriveNorm = Math.hypot(...arrive),
-        hermite = (h: number): Vec3 => {
-          const h2 = h * h,
-            h3 = h2 * h;
-          let p = add([0, 0, 0], start.p, 2 * h3 - 3 * h2 + 1);
-          p = add(p, u, (h3 - 2 * h2 + h) * span);
-          p = add(p, target, -2 * h3 + 3 * h2);
-          return add(p, arrive, ((h3 - h2) * span) / arriveNorm);
-        };
-      // La rama no pasa del calibre con que nace: medida, la anterior empezaba 0,4 mm más gruesa que el final de su madre.
-      let widest = start.r;
-      const rest = old.slice(2).map((n) => ({ ...n, r: (widest = Math.min(widest, n.r)) }));
-      const curve = [0.25, 0.5, 0.75].map((h) => ({ p: hermite(h), r: start.r }));
-      setNodes(child, [start, ...curve, ...rest]);
+function shapePortalTree(vessels: VesselDef[]): void {
+  const [trunk, right, anterior, posterior] = ['pvTrunk', 'pvRight', 'pvRightAnterior', 'pvRightPosterior'].map(
+      (id) => trunkOf(vessels, id)!.tube.nodes,
+    ),
+    along = (nodes: readonly TubeNode[], i: number): Vec3 => add(nodes[i].p, nodes[i - 1].p, -1),
+    taper = (nodes: readonly TubeNode[], from: number, to: number) => {
+      const s = arcs(nodes);
+      nodes.forEach((n, i) => (n.r = from + ((to - from) * s[i]) / s.at(-1)!));
+    };
+  // El tronco sale de la confluencia sin su cuello y la mesentérica entra en él según su dirección: una Y, no un codo.
+  trunk.splice(1, 2);
+  taper(trunk, 5.7, 5.6);
+  // Sin el atlas abdominal no hay mesentérica.
+  const smv = trunkOf(vessels, 'portalSmv')?.tube.nodes,
+    mouth = { p: trunk[1].p, r: 5 };
+  smv?.push(bend(smv.at(-1)!, along(smv, smv.length - 1), mouth, along(trunk, 2)), mouth);
+  // La derecha termina donde nace su rama anterior, que la continúa sin esquina (decisión 385).
+  const birth = anterior[0];
+  right.splice(-1, 1, birth);
+  anterior[1].p = lerp(right.at(-2)!.p, birth.p, 1.5);
+  // La izquierda conserva su calibre: si naciera tan ancha como la derecha, su flujo opuesto mancharía el color de la bifurcación.
+  taper(right, 5.4, 3.6);
+  // La posterior se abre de la derecha en una curva que no sale del plano de la epigástrica: antes se veía sólo su muñón.
+  const out = along(right, 2);
+  posterior.splice(1, 2, bend(posterior[0], add([0, -1, -0.2], out, 1 / Math.hypot(...out)), posterior[3], along(posterior, 4)));
+  // Las ramas propias de los ejes que se han movido los siguen en su unión.
+  for (const v of vessels)
+    if (v.flowFactor !== undefined && /^pvRightPosterior|^hvMiddle/.test(v.id)) {
+      const root = v.tube.nodes.at(v.id.startsWith('hv') ? -1 : 0)!;
+      root.p = closest(trunkOf(vessels, v.id)!.tube.nodes, root.p).point;
     }
 }
 
@@ -269,7 +268,7 @@ export function layVein(id: string, n: TubeNode): TubeNode {
  * La izquierda llega a la confluencia en línea recta desde 28 mm antes. Un nodo a 13 mm deja que `layVein` la tienda hasta ahí: sin él,
  * salía de su plano en ese tramo y la desembocadura se veía estrangulada (decisión 547). Entra en el tronco común 7 mm después que la
  * media: así la cortan a la vez su ventana y la del eje largo de la cava, que pasa por el centro de esta (548). Su tributaria la sigue
- * en la unión.
+ * en la unión. La media también llega recta, sin los dos nodos anteriores al último (568): su codo rozaba la cava en la intercostal portal.
  */
 function bendBeforeConfluence(vessels: VesselDef[]): void {
   const [left, trunk, tributary] = ['hvLeft', 'hvCommonTrunk', 'hvLeftTributary'].map((id) => trunkOf(vessels, id)!.tube.nodes),
@@ -280,6 +279,7 @@ function bendBeforeConfluence(vessels: VesselDef[]): void {
     end = tributary.at(-1)!;
   left.push({ p: lerp(a.p, p, t), r: a.r + (b.r - a.r) * t }, { ...b, p });
   end.p = closest(left, end.p).point;
+  trunkOf(vessels, 'hvMiddle')!.tube.nodes.splice(6, 2);
 }
 
 /** Calibre mínimo (radio, mm) con que una suprahepática principal llega a la cava, y tramo final en que se abre hasta él. */
@@ -373,7 +373,7 @@ function fitJunctions(vessels: VesselDef[]): void {
         // Solo si llega al interior del otro eje: dos extremos que se tocan son hermanos o continuación, no madre e hija.
         if (hit.d > 2.5 || hit.s < 2 || hit.s > s[s.length - 1] - 2) continue;
         // Radio de la otra luz en ese punto, lineal entre sus nodos.
-        limit = Math.min(limit, radiusAt(axis, hit.s).r);
+        limit = Math.min(limit, radiusAt(axis, hit.s));
       }
       if (limit < nodes[end].r) nodes[end].r = limit;
     }
@@ -385,7 +385,8 @@ function fitJunctions(vessels: VesselDef[]): void {
  * Vasos sin máscara cuyo trayecto heredado de la otra persona atravesaba la luz de otro vaso de s0028 (decisión 354): nodos
  * interiores (x, y, z, radio) en mm LAS; los extremos marcados con `keep` conservan el que ya tenían (su unión o su órgano).
  * - `portalSmv`: seguida corte a corte en el propio TAC (su realce portal, 130–150 HU) desde la confluencia: baja por delante del
- *   hueco entre la cava y la aorta, no por dentro de la cava. Entera de la tabla; muere en el primer nodo del tronco portal.
+ *   hueco entre la cava y la aorta, no por dentro de la cava. Entera de la tabla, sin su ondulación de 2 mm a la altura de −120;
+ *   `shapePortalTree` la lleva hasta el tronco portal.
  * - `sma`, `renalArteryRight` y las hepáticas: no se distinguen en esta fase del TAC. Trazadas por relación anatómica [EXTRAPOLACIÓN PROPIA]: la
  *   mesentérica nace de la cara anterior de la aorta, cruza por delante de la vena renal izquierda y baja a la izquierda de su
  *   vena; la renal derecha pasa por detrás de la cava. La hepática común atravesaba el tronco portal por su centro: sale del
@@ -402,7 +403,6 @@ const ROUTES: Partial<Record<VesselDef['id'], { keep: readonly ('first' | 'last'
       [2.3, 21.8, -147, 3.2],
       [1.8, 20.6, -138, 3.8],
       [1.7, 19.5, -129, 4.4],
-      [-0.8, 18.7, -120, 4.8],
       [0.6, 19.5, -111, 4.9],
       [1.7, 18.4, -102, 5],
     ],
@@ -451,21 +451,12 @@ const ROUTES: Partial<Record<VesselDef['id'], { keep: readonly ('first' | 'last'
   },
 };
 function reroute(vessels: VesselDef[]): void {
-  const confluence = S0028_TRUNKS.pvTrunk[1][0];
   for (const v of vessels) {
     const route = ROUTES[v.id];
     if (!route || v.flowFactor !== undefined) continue;
     const old = v.tube.nodes,
       inner = route.nodes.map(tubeNode);
-    setNodes(v, [
-      ...(route.keep.includes('first') ? [old[0]] : []),
-      ...inner,
-      ...(route.keep.includes('last')
-        ? [old[old.length - 1]]
-        : v.id === 'portalSmv'
-          ? [{ p: [confluence[0], confluence[1], confluence[2]] as Vec3, r: 4.5 }]
-          : []),
-    ]);
+    setNodes(v, [...(route.keep.includes('first') ? [old[0]] : []), ...inner, ...(route.keep.includes('last') ? [old.at(-1)!] : [])]);
   }
 }
 
@@ -500,7 +491,7 @@ function catmullRom(p0: Vec3, p1: Vec3, p2: Vec3, p3: Vec3, t: number): Vec3 {
     t2 = t1 + knot(p1, p2),
     t3 = t2 + knot(p2, p3),
     u = t1 + t * (t2 - t1);
-  const mix = (a: Vec3, b: Vec3, ta: number, tb: number): Vec3 => add(add([0, 0, 0], a, (tb - u) / (tb - ta)), b, (u - ta) / (tb - ta));
+  const mix = (a: Vec3, b: Vec3, ta: number, tb: number): Vec3 => lerp(a, b, (u - ta) / (tb - ta));
   const a1 = mix(p0, p1, 0, t1),
     a2 = mix(p1, p2, t1, t2),
     a3 = mix(p2, p3, t2, t3);
@@ -520,11 +511,7 @@ export function smoothAxis(nodes: readonly TubeNode[], maxSegments = S0028_TUBE_
   const n = nodes.length;
   if (n < 3) return [...nodes];
   const at = (i: number): Vec3 =>
-    i < 0
-      ? add(nodes[0].p, add(nodes[1].p, nodes[0].p, -1), -1)
-      : i >= n
-        ? add(nodes[n - 1].p, add(nodes[n - 2].p, nodes[n - 1].p, -1), -1)
-        : nodes[i].p;
+    i < 0 ? lerp(nodes[0].p, nodes[1].p, -1) : i >= n ? lerp(nodes[n - 1].p, nodes[n - 2].p, -1) : nodes[i].p;
   const FINE = 12,
     fine: TubeNode[] = [nodes[0]];
   for (let i = 0; i + 1 < n; i++)
@@ -567,10 +554,17 @@ export function smoothAxis(nodes: readonly TubeNode[], maxSegments = S0028_TUBE_
  */
 export function smoothS0028Vessels(vessels: VesselDef[]): void {
   for (const v of vessels)
-    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con diez (la arteria esplénica, con nueve): los
+    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con diez (la arteria esplénica, con nueve; la
+    // mesentérica, con once, porque su curva sigue dentro del tronco): los
     // nodos de la escena tienen techo (`MAX_NODES`) y las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
     if (v.flowFactor === undefined && (v.id in S0028_TRUNKS || SMOOTHED.includes(v.id)))
-      setNodes(v, smoothAxis(v.tube.nodes, v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : v.id === 'splenicArtery' ? 9 : 10));
+      setNodes(
+        v,
+        smoothAxis(
+          v.tube.nodes,
+          v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : v.id === 'splenicArtery' ? 9 : v.id === 'portalSmv' ? 11 : 10,
+        ),
+      );
   shapeIvcBetweenMeasurementSites(vessels);
   for (const v of vessels) if (!/^(ivc|hv|renal)/.test(v.id)) setNodes(v, v.tube.nodes.map(liftPedicle));
 }

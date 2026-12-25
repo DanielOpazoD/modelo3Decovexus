@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "main": "8317bf6d",
  "rows": [
   {
@@ -73,7 +73,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 75951
+   "actual": 75887
   },
   {
    "what": "`cutMapView.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1160601
+   "actual": 1160537
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -475,7 +475,7 @@
   "vitestFiles": 353,
   "slowFiles": 38,
   "e2eSpecs": 70,
-  "e2eTestCalls": 144,
+  "e2eTestCalls": 145,
   "e2eShards": 12,
   "pythonContracts": 14
  }
