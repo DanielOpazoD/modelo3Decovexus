@@ -347,7 +347,7 @@ it('la grasa de la pared cede bajo la cara (decisión 360): más en el centro qu
 
 /**
  * Lo que conserva de su espesor el tejido en el peor nodo. El 55 % de la decisión 561 vale hasta la costilla; hasta la cara interna, entre
- * costillas, queda menos. Medido, 0,545 con la sonda apoyada (tronco portal) y 0,525 apretando 4 mm (intercostal).
+ * costillas, queda menos. Medido en las poses de inicio, 0,549 con la sonda apoyada (tronco portal) y 0,523 apretando 4 mm (intercostal).
  */
 const LEAST_KEPT = [
   { press: 0, least: 0.53 },
@@ -649,14 +649,14 @@ it('porta: la fascia externa pasa por delante de la costilla y la cara interna l
       const wall = s0028WallAt(lineAt(k, n)(ribs[n]!));
       expect(wall?.kind === 'known' ? wall.depthMm - wall.outerMm : NaN, `línea ${n}`).toBeGreaterThan(0);
     }
-    // Altura en pantalla de la cara interna dos líneas fuera de cada borde: 0,2–1,0 mm de diferencia, y 1,4 con el balanceo de +0,1; antes
+    // Altura en pantalla de la cara interna dos líneas fuera de cada borde: 0,3–1,0 mm de diferencia, y 1,6 con el balanceo de +0,1; antes
     // de repartir la grasa del reborde costal (559) y comprimir el músculo bajo la hoja (561), 4,6–5,5.
     const height = (n: number) => {
       const cos = Math.sqrt(1 - nodeSin(n, CONVEX_C35.halfSector) ** 2);
       return (CONVEX_C35.curvatureRadius + k.summary.wallAlongMm[n] - k.nodes[n][1]) * cos;
     };
-    expect(Math.abs(height(last + 2) - height(first - 2)), `abanico ${tilt} balanceo ${rock}`).toBeLessThan(1.5);
-    // Tampoco salta de una línea a la siguiente, ni donde el borde del sector ya no llega a la cara interna: 1,5 mm como mucho.
+    expect(Math.abs(height(last + 2) - height(first - 2)), `abanico ${tilt} balanceo ${rock}`).toBeLessThan(1.7);
+    // Tampoco salta de una línea a la siguiente, ni donde el borde del sector ya no llega a la cara interna: 1,6 mm como mucho.
     for (let n = 1; n < 64; n++) expect(Math.abs(k.nodes[n][1] - k.nodes[n - 1][1]), `nodo ${n}`).toBeLessThan(2);
   }
 });

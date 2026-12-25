@@ -323,11 +323,15 @@ const others = distanceTo(
   N,
   mm,
 );
-const ribsAway = distanceTo(
-  Uint8Array.from(old, (d, c) => (d < 0 && isRib(label[c]) ? 1 : 0)),
-  N,
-  mm,
-);
+// La máscara de las costillas con signo: su borde queda a medio vóxel del centro, por fuera y por dentro.
+const inRibs = Uint8Array.from(old, (d, c) => (d < 0 && isRib(label[c]) ? 1 : 0)),
+  ribsAway = distanceTo(inRibs, N, mm),
+  ribsDeep = distanceTo(
+    inRibs.map((v) => 1 - v),
+    N,
+    mm,
+  ),
+  toRibs = (c: number) => (inRibs[c] ? mm / 2 - ribsDeep[c] : ribsAway[c] - mm / 2);
 const next = others.map((d) => d - mm / 2);
 let worst = 0,
   sum = 0,
@@ -353,7 +357,7 @@ for (const rib of ribs) {
       s = nearest.s,
       // La elipse no sale de la máscara del TAC (su borde, a medio vóxel del centro): ninguna línea que antes pasaba junto a una
       // costilla queda ahora tapada, ni su punta entra en un plano que no la cortaba.
-      d = Math.max(nearest.d, ribsAway[c] - mm / 2),
+      d = Math.max(nearest.d, toRibs(c)),
       ideal = smoothstep(NECK_MM[0], NECK_MM[1], s);
     // Cerca de la columna, el campo del TAC de esta costilla (donde ella era el hueso más cercano).
     const own = label[c] === rib.label ? old[c] : Infinity,

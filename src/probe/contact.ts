@@ -81,7 +81,7 @@ const WALL_SEARCH_FACTOR = 3;
  * tejido de debajo no (cota de deformación 32 entre dos nodos de piel y uno D/E; revisión de la PR #330).
  */
 const SKIN_ONLY_DEPTH_MM = 1.5;
-/** Con la pared doblada (r_W > D*) el empuje se apaga dentro de la pared, a lo sumo a D* + esto (acota el alcance). */
+/** Con la pared doblada (r_W > D*) el empuje se apaga dentro de la pared, a lo sumo a D* + esto, antes de asentarla sobre las costillas. */
 const WALL_FADE_MAX_MM = 20;
 /**
  * s0028: la pared es una lámina con rigidez y no se quiebra donde el empuje deja de alcanzar (r_W = D*). El máximo entre las dos

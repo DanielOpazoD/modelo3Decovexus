@@ -507,8 +507,9 @@ modelo, no para el contorno de s0028.
   antes, una copia de la puerta con −10 dB fijos). En la app la puerta la pone el alumno.
 - **La resolución de las pausas renales depende de la PRF** (`renal-pause-resolution-prf`): la
   verdad cuenta como interrupción una pausa de ≥ 20 ms (decisión 26), lo que resuelve el espectro de
-  128 muestras a ~4 kHz. A 1,5–2,6 kHz la captura pierde pausas de 20–30 ms; a 6 kHz ve las de 10 ms.
-  Con la arteria dentro de la puerta, una pausa más corta que la ventana de análisis puede leerse continua (566), y a 6 kHz una vena lenta
+  128 muestras a ~4 kHz. A 1,5–2,6 kHz la captura pierde pausas de 20–30 ms; a 6 kHz ve las de 30 ms.
+  Una pausa más corta que la ventana de análisis (21 ms a 6 kHz, 49 a 2,6) puede leerse continua si la señal es fuerte, con la arteria
+  dentro de la puerta o sin ella (566), y a 6 kHz una vena lenta
   (valle de 2,2–2,4 cm/s) puede salir bifásica en falso. En la congestión grave la S se lee junto al corte de 0,3·D y una de cada seis tomas
   sale bifásica, con la verdad monofásica (S/D 0,22).
   Con el filtro de pared muy alto (300 Hz) un valle justo por encima del corte cuenta como línea de

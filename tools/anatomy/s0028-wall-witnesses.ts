@@ -30,6 +30,9 @@ const FAT = 'compatible_fat+wall',
   FIRM_MM = 0.3;
 
 type Point = [number, number, number];
+/** Lo que el archivo cuenta de esta corrida, a continuación de su historia. */
+const METHOD = ` La decisión 559 idealiza la pared: siguen los testigos que siguen en choque; los de grasa y pared se completan hasta ${MOST.points}, y ${MOST.fatBand} en el panículo, con puntos separados ${APART_MM} mm que aguantan ${FIRM_MM} mm en los tres ejes; y «cleared» registra el dueño único de cada punto liberado, que ahora puede ser también la pared.`;
+
 interface Conflicts {
   method: string;
   pairs: string[];
@@ -90,6 +93,7 @@ conflicts.cleared = conflicts.cleared.flatMap(({ point }) => {
   if (o.state !== 'known' || o.owners.length !== 1) return [];
   return [{ point, owner: o.owners[0].id, tissue: Tissue[scene.classify(point, BASELINE_CALIBER).tissue] }];
 });
+conflicts.method += METHOD;
 console.log(`en choque ${conflicts.points.length} (grasa y pared ${fatPoints.length}); en el panículo ${fatBand.length}`);
 console.log(`liberados ${conflicts.cleared.length}, de la pared ${conflicts.cleared.filter((c) => c.owner === 'wall').length}`);
 save(CONFLICTS, conflicts);

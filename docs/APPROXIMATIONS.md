@@ -409,9 +409,8 @@ músculo estriado (no hay máscara de rectos ni oblicuos); la fascia superficial
 pegada por dentro a la pared se dibuja hipoecoica como preperitoneal: 33 mm por delante y unos 17 en el flanco (533 y 563). Son reglas
 para que la pared se lea como en una ecografía [EXTRAPOLACIÓN PROPIA]; ninguna es una medida de esta persona.
 
-En el flanco derecho (517), la unión entre grasa y músculo sigue una superficie cuadrática ajustada a la carta registrada, con
-una transición local acotada a 4 mm. La piel, las caras posteriores y la costilla siguen sus propios campos. La posición de
-la fascia en ese tramo es una idealización docente.
+En los flancos la fascia y la cara interna siguen la carta ideal (559), que se estima donde el TAC no las midió: su posición ahí es una
+idealización docente.
 
 ### s0028: vasos sin máscara, trazados por relación anatómica (354)
 
@@ -456,7 +455,10 @@ literatura dice que la grasa subcutánea es muy compresible y que el hígado ced
 reparto. El perfil es lineal en toda la pared, así que el músculo adelgaza en la misma proporción que la grasa. Donde la carta no
 separa la grasa (celdas sin datos con cara estimada) se toma el 70 % de la pared.
 Bajo la sonda la pared se dobla como una lámina (559). Las costillas no ceden ni giran: la hoja que las lleva baja como un plano, nivelado
-hasta 11°, y el tejido de encima conserva al menos el 55 % de su espesor; entre dos costillas puede quedar algo menos (el mínimo, 54 % en el tronco portal y 52 % en la intercostal apretando 4 mm).
+hasta 11°, y el tejido de encima conserva alrededor del 55 % de su espesor o más (53 en el peor caso medido). Entre dos costillas queda
+menos: en las poses de inicio, 55 % en el tronco portal y 52 en la intercostal apretando 4 mm; a pocos grados de la porta, hasta un 42 % y,
+apretando, un 38 (antes, 62 y 57). En el corazón queda más que antes. Con la compresión casi nula, la línea del borde del tronco portal
+puede saltar 2 mm al mover la sonda.
 Los 11°, el 55 %, la curva de ± 6 mm con que la pared se dobla más allá de ellas y los demás umbrales de `ribCage.ts` son estimaciones,
 no medidas [ESTIMADO]. Las ramas del hígado y del riñón cambian de sitio en la imagen unos milímetros respecto de la versión anterior, no
 en el cuerpo. El riñón y el hueso no se comprimen, y su efecto se reparte entre líneas (562).
@@ -569,7 +571,7 @@ una estimación de aspecto: ahí hay también músculo intercostal y posterior q
 
 Piel, fascia y cara interna de la pared son láminas lisas ajustadas al TAC: siguen a esta persona en grande y no al milímetro. Se pierden
 rasgos reales de pocos milímetros (una intersección tendinosa, un pliegue, el vientre de un músculo) y los escalones del reborde costal
-quedan repartidos: ahí una cara se mueve hasta 17 mm. En los flancos, donde la carta no medía la pared, es una estimación
+quedan repartidos: ahí una cara se mueve hasta 17 mm, y en el flanco bajo, donde la grasa se adelgaza, hasta 21. En los flancos, donde la carta no medía la pared, es una estimación
 rotulada; la espalda sigue sin pared. Los órganos no entran en ella. La respiración usa la misma rampa por profundidad que antes, pero la
 cara de la que parte ha cambiado: con el diafragma 30 mm abajo, la punta de algunas ramas hepáticas baja distinto (`hvMiddle`, 9,6
 mm en vez de 15,1, y sus ramas hasta 5,8 menos; `hvMiddleTributary`, 13,4 en vez de 17,8; `pvLeftLateral`, 22,0 en vez de 26,4; las demás se apartan 3,2 mm o menos). Las portas, la cava y las interlobares no

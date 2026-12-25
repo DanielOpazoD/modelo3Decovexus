@@ -17,7 +17,7 @@
    "unit": "B",
    "decision": 317,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 8144291
+   "actual": 8144542
   },
   {
    "what": "`anatomy.glsl.js`",
@@ -41,7 +41,7 @@
    "unit": "B",
    "decision": 320,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 455912
+   "actual": 456560
   },
   {
    "what": "`bootstrap.js`",
@@ -249,7 +249,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3347699
+   "actual": 3353810
   },
   {
    "what": "`surfaces.js`",
@@ -281,7 +281,7 @@
    "unit": "B",
    "decision": 317,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 4480373
+   "actual": 4513019
   },
   {
    "what": "`three.js`",
@@ -313,7 +313,7 @@
    "unit": "B",
    "decision": 318,
    "source": "src/anatomy/people/s0028/surfaces.ts",
-   "actual": 17333236
+   "actual": 17372892
   },
   {
    "what": "Cada `.gzip` fijado del paquete s0028 (por archivo)",
@@ -321,7 +321,7 @@
    "unit": "B",
    "decision": 317,
    "source": "src/anatomy/people/s0028/runtime.ts",
-   "actual": 8144291
+   "actual": 8144542
   },
   {
    "what": "Textura abdominal s0028 en memoria (RAW)",
@@ -470,7 +470,7 @@
    "sourceSha256": "07044fc5d9ecd0daa583d6c6220f15707b0e89b209785dbc621a1e681f2bf4a7"
   }
  ],
- "s0028DescriptorSha256": "80c33e2881a9a440692fb87714a3098c47fa992f508eeff060267fbd1eaccb10",
+ "s0028DescriptorSha256": "d11cf1535e8828b66f42037010e1cbb50297653e6d3c29363e2125fc6e85f9d4",
  "tests": {
   "vitestFiles": 353,
   "slowFiles": 38,

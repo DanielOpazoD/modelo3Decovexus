@@ -202,18 +202,20 @@ describe('interrupción del flujo renal medida sobre el espectro', () => {
     }
   });
 
-  it('una pausa real de 20–60 ms sigue siendo pausa aunque la arteria comparta la puerta (decisión 566)', () => {
-    for (const [prf, gap] of [
-      [6000, 20],
-      [6000, 40],
-      [6000, 60],
-      [2600, 40],
+  it('una pausa real sigue siendo pausa aunque la arteria comparta la puerta, a 20 y a 30 dB (decisión 566)', () => {
+    for (const [prf, gap, snrDb] of [
+      [6000, 20, 20],
+      [6000, 40, 20],
+      [6000, 60, 20],
+      [2600, 40, 20],
+      [6000, 30, 30],
+      [2600, 50, 30],
     ] as const)
       for (const seed of [1, 2]) {
-        const tag = `${prf} Hz, pausa ${gap} ms, semilla ${seed}`;
+        const tag = `${prf} Hz, pausa ${gap} ms, ${snrDb} dB, semilla ${seed}`;
         const read = (s: number) =>
           measure(
-            acquire((t) => vein(t, s, 25, gap), prf, 20, 20, seed, interlobarArtery),
+            acquire((t) => vein(t, s, 25, gap), prf, snrDb, 20, seed, interlobarArtery),
             0,
             20,
           );
@@ -221,6 +223,19 @@ describe('interrupción del flujo renal medida sobre el espectro', () => {
         expect(m.quality.issue, tag).toBeNull();
         expect(m.pattern, tag).toBe('biphasic');
         expect(read(5).pattern, tag).toBe('monophasic');
+      }
+  });
+
+  it('límite: con señal fuerte una pausa más corta que la ventana se lee continua, con la arteria y sin ella (decisión 566)', () => {
+    // La ventana dura 21 ms a 6 kHz y 49 ms a 2,6 kHz: la vena de los lados la llena. Con 20 dB, la de 20 ms aún se ve (arriba).
+    for (const other of [undefined, interlobarArtery])
+      for (const seed of [1, 2]) {
+        const m = measure(
+          acquire((t) => vein(t, 20, 25, 20), 6000, 30, 20, seed, other),
+          0,
+          20,
+        );
+        expect(m.pattern, `${other ? 'con arteria' : 'sola'}, semilla ${seed}`).toBe('continuous');
       }
   });
 
