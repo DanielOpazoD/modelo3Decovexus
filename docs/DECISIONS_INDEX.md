@@ -562,3 +562,9 @@ Generado por `npm run docs:index` — no editar a mano.
 | [556](DECISIONS.md#L13735) | El resultado dice cada cifra una vez, y en el móvil «Medir» no se va de la pantalla | vigente |
 | [557](DECISIONS.md#L13744) | Con el PW abierto, el Color toma la escala más cercana, y el espectro se promedia al pintarlo | vigente |
 | [558](DECISIONS.md#L13755) | El pulmón de s0028 deja sitio a la cava más llena, y la trampa de ventilación vuelve a verse | vigente |
+| [559](DECISIONS.md#L13767) | Los planos de la pared de s0028 son lisos | vigente |
+| [560](DECISIONS.md#L13778) | El hígado de s0028 tiene un contorno ideal | vigente |
+| [561](DECISIONS.md#L13787) | Las costillas son regulares y la parrilla no se dobla con la sonda | vigente |
+| [562](DECISIONS.md#L13798) | Lo rígido bajo la sonda se reparte entre líneas vecinas | vigente |
+| [563](DECISIONS.md#L13806) | El lugar decide qué grasa es, no el vóxel | vigente |
+| [564](DECISIONS.md#L13814) | Los demás órganos, con el contorno liso y pirámides de riñón regulares | vigente |

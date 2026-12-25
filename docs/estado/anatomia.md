@@ -1,6 +1,6 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-12-25 sobre main `5536d290`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-12-25 sobre main `a25e4681`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
@@ -84,20 +84,20 @@ Todos los techos de la aplicación, con su fuente, están en `docs/estado/presup
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `5536d290` el 2026-12-25 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `a25e4681` el 2026-12-25 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  19.353.142 |  5.646.858 | 318      |
-| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.901.441 | 10.608.561 | 317      |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  17.326.245 |  7.673.755 | 318      |
+| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.146.119 | 11.363.883 | 317      |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | 317      |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | 317      |
-| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.901.441 |    147.520 | 317      |
-| `annotation-capacity.gzip.bin`                      |     856.999 |     329.489 |    527.510 | 320      |
+| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.146.119 |    902.842 | 317      |
+| `annotation-capacity.gzip.bin`                      |     856.999 |     447.365 |    409.634 | 320      |
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | 321      |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | 317      |
-| `surfaces.gzip.bin`                                 |   9.672.026 |   3.203.498 |  6.468.528 | 318      |
-| `thoracic-direct.gzip.bin`                          |   6.020.187 |   6.013.753 |       6434 | 317      |
+| `surfaces.gzip.bin`                                 |   9.672.026 |   3.350.579 |  6.321.447 | 318      |
+| `thoracic-direct.gzip.bin`                          |   6.020.187 |   4.477.221 |  1.542.966 | 317      |
 
 <!-- fin de presupuestos s0028 -->
 

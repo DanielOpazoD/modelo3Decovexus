@@ -13763,3 +13763,59 @@ PEEP 12, menos llena que el sano (transmural 8,6 frente a 8,7 mmHg), e IT a PAD 
 **Consecuencias.** La congestión grave mide 25–26 mm en los cuatro sitios y las dos trampas, 20,5–22; lo que falta es la presión de la sonda. Ventilando, porta y
 riñón quedan en leve. El recurso torácico no crece. En el sano quedan unos 7 mm de tejido entre la cava y la pleura.
 **Verificación.** `s0028IvcSite.test`, `s0028WallRuntime.test`, `traps.test`, y la cava medida con clics en la app en cinco casos.
+
+## 559. Los planos de la pared de s0028 son lisos
+
+**Contexto.** El responsable pidió que músculo, fascia y grasa fueran líneas lisas, de anatomía perfecta. Los del TAC tenían jorobas de 2–4 mm y acababan en un
+corte a 12 mm de lo medido.
+**Decisión.** Se corrige el dato, no la imagen: `s0028-wall-ideal.ts` ajusta con láminas lisas la piel, la cara interna y el músculo, y todo el contorno salvo la
+espalda lleva pared; la no medida es una estimación rotulada (código 2040). Esa pared se dibuja y apoya la sonda, pero no decide cuánto se mueve un órgano al
+respirar. El contacto dobla la pared como una lámina, y la grasa del TAC cede dentro de ella. Con pared en los flancos sobra el puente entre apoyos de la 517.
+**Consecuencias.** Rugosidad media en las diez ventanas: fascia, de 0,36 a 0,14 mm; cara interna, de 0,42 a 0,16. La cava cambia 0,2 mm o menos. Fuera de las
+ventanas la sonda puede hundirse varios mm más o menos que antes. Es una idealización propia, no una medida ni una validación clínica.
+**Verificación.** `s0028UContact`, `s0028WallChart`, `s0028WallRuntime`, `s0028Windows` y los mutantes de contacto y de pared.
+
+## 560. El hígado de s0028 tiene un contorno ideal
+
+**Contexto.** «Haz más lisos los bordes del hígado». El relleno de la 539 dejaba caras planas, un cuerno junto al corazón y una cola que en cuatro cámaras se veía
+como una isla. Alisar el órgano entero limaba 15 mm del borde inferior.
+**Decisión.** `s0028-liver-ideal.ts` alisa por separado la envoltura (pared, diafragma y pericardio) y la cara visceral, y las corta en cuña, con la punta de 3–4 mm
+de radio. El lóbulo izquierdo acaba 46 mm antes que en el TAC. La poda de ramas y la unión del cístico pasan a ser datos. Sustituye a `s0028-liver-lobe.ts`.
+**Consecuencias.** 1.464 ml (1.354 en el TAC). Rugosidad de la cápsula en pantalla, de 0,48 a 0,25 mm. Los vasos, la cava y el Doppler no cambian.
+**Verificación.** `s0028Capsule`, `s0028Vessels`, `s0028ExamChain` y láminas de antes y después.
+
+## 561. Las costillas son regulares y la parrilla no se dobla con la sonda
+
+**Contexto.** En la intercostal y la porta, las dos costillas miraban a lados distintos (−18° y +28°): la pared se curvaba con la cara de la sonda y cada costilla
+giraba con ella. Su sección salía en trazos. Enderezar solo la imagen movía los vasos; dejar la costilla quieta aplastaba el tejido al 48 %.
+**Decisión.** `s0028-ribs.ts` da a cada costilla una sección elíptica alineada con la parrilla. En el contacto (`ribCage.ts`) la hoja baja como un plano, nivelado
+hasta 11° [ESTIMADO], y el tejido de encima conserva al menos el 55 % [ESTIMADO]. Más allá de las costillas la pared se dobla en ± 6 mm, sin esquina. La punta de
+una flotante y una costilla cortada a lo largo no sostienen la pared.
+**Consecuencias.** Intercostal, −1° y −1°; porta, +2° y +3°. El tejido queda más comprimido (en la porta, del 76 al 54 %). El
+techo de JS de s0028 sube 1,25 KiB (1.190.400 B); lo pasaba en 1,1.
+**Verificación.** `ribCage` (con mutantes), `s0028UContact`, `s0028Windows` y `s0028RigidSector`.
+
+## 562. Lo rígido bajo la sonda se reparte entre líneas vecinas
+
+**Contexto.** El hueso y el riñón no ceden, y cada línea de la imagen lo calculaba por su cuenta: la compresión saltaba hasta 2,4 mm entre dos vecinas y la cápsula
+del riñón salía mellada.
+**Decisión.** `rigidTable` (`people/s0028/rigid.ts`) promedia entre líneas la compresión del tejido, la zona rígida y la entrada del riñón. El hueso sigue quieto.
+**Consecuencias.** Ningún salto pasa de 1,1 mm. Los vasos del riñón cambian de sitio en la imagen hasta 3,5 mm; en el cuerpo, nada.
+**Verificación.** `s0028RigidSector` y `s0028ExamChain`.
+
+## 563. El lugar decide qué grasa es, no el vóxel
+
+**Contexto.** La grasa rotulada por el TAC y la estimada tenían reglas distintas, y sus límites eran los de una caja: salían bordes rectos y bloques en el flanco.
+**Decisión.** Lo que ningún órgano reclama es perirrenal a menos de 14 mm del riñón, hipoecoica junto a la pared o al corazón (558) y visceral en el resto. Entre dos
+grasas se pasa grano a grano, en 12 mm (24 donde la pared no está medida).
+**Consecuencias.** Sustituye las reglas de caja de la 351 y la 364. No añade lecturas de textura. Los espesores son estimados.
+**Verificación.** `s0028SolidsClassify`, `s0028TissueLook` y sus mutantes; `s0028Equivalence` en la GPU.
+
+## 564. Los demás órganos, con el contorno liso y pirámides de riñón regulares
+
+**Contexto.** La máscara del TAC dejaba mellas de 1–4 mm en riñones, bazo, páncreas, intestino, vértebras y base del pulmón, y la médula en bloques de hasta 18 ml.
+**Decisión.** `s0028-organs-smooth.ts` alisa cada órgano sin salir de la pared ni entrar en los vasos. `s0028RenalPyramids.ts` pone 17 pirámides en el riñón derecho y
+18 en el izquierdo, entre los vasos interlobares. `s0028-ideal.ts` corre toda la cadena (559 a 564) en una orden, y dos pasadas dan los mismos bytes.
+**Consecuencias.** Los volúmenes cambian menos del 5 %. La médula es el 7–9 % del riñón, menos que la real. El atlas abdominal baja de 8,9 a 8,1 MB y el torácico,
+de 6,0 a 4,5. Rugosidad en pantalla: bazo, de 0,78 a 0,36 mm; riñones, de 0,82 a 0,62.
+**Verificación.** `s0028SolidsClassify`, `s0028SolidsMotion`, `s0028RenalNetwork`, `s0028Precomputed` y láminas de antes y después.

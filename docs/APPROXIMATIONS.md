@@ -558,28 +558,27 @@ en el marco de cada máscara renal (centroide, eje principal, muesca hiliar): qu
 pirámides ni las columnas del rótulo del TAC. La arteria esplénica, sin máscara, acompaña a la vena esplénica de la persona a 5 mm.
 Todo ello es [EXTRAPOLACIÓN PROPIA]. No es validación clínica.
 
-Desde la decisión 482, los núcleos del rótulo derecho sirven de base a ocho pirámides estimadas,
-talladas con el vértice hacia el seno. Se idealiza la distinción entre médula y columnas corticales
-dentro del parénquima de s0028. El TAC de partida no individualiza las pirámides.
+Desde la decisión 564 la médula son pirámides regulares, 17 en el riñón derecho y 18 en el izquierdo, repartidas entre los vasos
+interlobares y con el vértice hacia el seno. Son una idealización: el TAC de partida no individualiza las pirámides. Ocupan del 7 al
+9 % del riñón, menos que en una persona (28–35 %), porque entre 7 mm de corteza y el seno no caben más altas.
 
 La decisión 486 coloca un par izquierdo en una columna de corteza y lo conecta a los extremos de la
 arteria y la vena del hilio. Diámetros y caudales se escalan con las interlobares derechas y el modelo
 reparte el lecho renal por igual entre ambos lados. Se conserva el plano de la ventana esplenorrenal.
 
-### s0028: aspecto de la grasa del TAC (351)
+### s0028: qué grasa es cada una (563)
 
-El TAC dice dónde hay grasa, no cómo se ve. En s0028 la grasa de dentro de la cavidad lleva el material ecogénico de la grasa
-perirrenal (en las cajas de 1,5 mm junto al riñón) o de la visceral (en el resto), y solo la del panículo el hipoecoico de la pared.
-«Dentro» es pasada la cara interna de la pared conocida; donde la carta no conoce la celda, a más de 50 mm de la piel, un umbral
-fijo tomado del espesor de la pared de esta persona. Es una regla de aspecto [EXTRAPOLACIÓN PROPIA], no una segmentación de
-compartimentos grasos.
+Lo que ningún órgano reclama dentro de la cavidad es grasa, la rotule el TAC o no. Su aspecto lo decide el lugar: perirrenal a menos de
+14 mm del riñón, hipoecoica junto a la pared y al corazón, y visceral en el resto. Entre la hipoecoica y la visceral se pasa grano a
+grano, en 12 mm (24 donde la pared no está medida). «Dentro» es pasada la cara interna de la pared conocida; donde la carta no conoce la
+celda, a más de 50 mm de la piel. Son espesores de adulto [EXTRAPOLACIÓN PROPIA], no una segmentación de compartimentos grasos.
 
 ### s0028: capas de la pared que el TAC no resuelve (352)
 
 La carta de s0028 da el espesor del panículo y de la banda blanda de la pared. Lo demás es aspecto estimado: la banda se dibuja como
-músculo estriado (no hay máscara de rectos ni oblicuos); la fascia superficial se pone al 45 % del espesor de la grasa; y la grasa a
-menos de 33 mm por dentro de la cara interna de la pared (533; antes 15) se dibuja hipoecoica como preperitoneal. Son reglas para que la
-pared se lea como en una ecografía [EXTRAPOLACIÓN PROPIA]; ninguna es una medida de esta persona.
+músculo estriado (no hay máscara de rectos ni oblicuos); la fascia superficial se pone al 45 % del espesor de la grasa; y la grasa
+pegada por dentro a la pared se dibuja hipoecoica como preperitoneal: 33 mm por delante y unos 17 en el flanco (533 y 563). Son reglas
+para que la pared se lea como en una ecografía [EXTRAPOLACIÓN PROPIA]; ninguna es una medida de esta persona.
 
 En el flanco derecho (517), la unión entre grasa y músculo sigue una superficie cuadrática ajustada a la carta registrada, con
 una transición local acotada a 4 mm. La piel, las caras posteriores y la costilla siguen sus propios campos. La posición de
@@ -627,8 +626,9 @@ La pared cede el 40 % de lo que la cara hunde la piel, con tope de un tercio del
 literatura dice que la grasa subcutánea es muy compresible y que el hígado cede un 12–15 % con presión ligera, pero no da el
 reparto. El perfil es lineal en toda la pared, así que el músculo adelgaza en la misma proporción que la grasa. Donde la carta no
 separa la grasa (celdas sin datos con cara estimada) se toma el 70 % de la pared.
-En la decisión 517 los apoyos de pared separados hasta 24 mm comparten carga en la franja intermedia. La distancia es estimada
-y las celdas conservan sus rótulos de procedencia.
+Bajo la sonda la pared se dobla como una lámina (559). Las costillas no ceden ni giran: la hoja que las lleva baja como un plano, nivelado
+hasta 11°, y el tejido de encima conserva al menos el 55 % de su espesor (561). Los 11°, el 55 % y la curva de ± 6 mm con que la pared
+se dobla más allá de ellas son estimaciones, no medidas. El riñón y el hueso no se comprimen, y su efecto se reparte entre líneas (562).
 
 ### s0028: hígado idealizado en su cara anterior (361)
 
@@ -658,8 +658,8 @@ campo de distancia. La geometría representa un estado fijo.
 
 ### s0028: grasa visceral donde el TAC no rotula (364)
 
-Dentro de la cavidad, un punto sin máscara ni grasa por densidad se dibuja como grasa visceral (rotulado `grasa-estimada`). El TAC no
-lo afirma: es la hipótesis más simple para que el fondo no muestre la rejilla de 3 mm. En la pared no se aplica.
+Dentro de la cavidad, un punto sin máscara ni grasa por densidad se dibuja como grasa (rotulado `grasa-estimada`), con el aspecto que
+le toca por su lugar (563). El TAC no lo afirma: es la hipótesis más simple para que el fondo no muestre la rejilla de 3 mm.
 
 ### s0028: calibre idealizado de las suprahepáticas (365)
 
@@ -692,10 +692,11 @@ se mueven, y la rama posterior derecha solo en su unión. Una persona real oblig
 El TAC no los rotula. Son cartílago donde había grasa a menos de 7 mm de las vértebras, dentro de una columna de 18 mm de radio (14 en el tórax) que
 sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No tienen núcleo ni anillo.
 
-### s0028: lóbulo izquierdo del hígado idealizado (533 y 539)
+### s0028: contorno del hígado idealizado (560)
 
-El hígado llena la grasa que lo separaba del diafragma, el corazón y la pared, y su borde inferior es una cuña lisa. Gana 104,6 ml sobre
-el atlas de partida: es un lóbulo de adulto apoyado en sus vecinos, no el de este TAC. No cambian el caudado ni ningún otro órgano.
+El hígado llena la grasa que lo separaba del diafragma, el corazón y la pared, sus caras son lisas y su borde inferior es una cuña roma.
+Tiene 1.464 ml (1.354 en el atlas de partida). El lóbulo izquierdo acaba en cuña 46 mm antes que en el TAC, que lo prolongaba con un
+muñón de 7 cm² sobre el estómago. Es un hígado de adulto sano apoyado en sus vecinos, no el de este TAC. No cambia ningún otro órgano ni ningún vaso.
 
 ### s0028: interlobares hacia el borde convexo (395)
 
@@ -721,16 +722,26 @@ músculo con retrodispersión 0,24. Son valores de aspecto, elegidos mirando las
 La cortical de costillas y vértebras se dibuja con pendiente de rugosidad 0,5 y, en el cuerpo lumbar, como un cilindro de 22 mm
 de radio. Son valores de aspecto para que se vea como un arco continuo; no salen de una medida.
 
+Cada costilla es una elipse que recorre su propio eje (561): el eje y el alto salen del TAC, alisados, y el grosor es el 45 % del alto. La
+parrilla ocupa 223 ml, frente a 268 en la máscara. La cabeza, el cuello y el ángulo, junto a la columna, conservan su forma.
+
 ### s0028: grasa de pared donde no hay carta (371)
 
 Donde la carta de pared no conoce la celda, el tejido sin máscara se dibuja como grasa de pared (rotulado `grasa-estimada`). Es
 una estimación de aspecto: ahí hay también músculo intercostal y posterior que el modelo no separa.
 
-### s0028: carta de pared alisada (373)
+### s0028: pared abdominal ideal (559)
 
-Las fronteras de la pared se alisan al cargar la carta (gaussiana de 2 celdas sobre los nodos conocidos). Quita el ruido de vóxel
-del TAC y también rasgos reales de pocos milímetros (una intersección tendinosa, un pliegue): la pared es regular, no la de esa
-persona al milímetro.
+Piel, fascia y cara interna de la pared son láminas lisas ajustadas al TAC: siguen a esta persona en grande y no al milímetro. Se pierden
+rasgos reales de pocos milímetros (una intersección tendinosa, un pliegue, el vientre de un músculo) y los escalones del reborde costal
+quedan repartidos: ahí una cara se mueve hasta 12–15 mm. En los flancos, donde la carta no medía la pared, es una estimación
+rotulada; la espalda sigue sin pared. Los órganos no entran en ella. La respiración usa la misma rampa por profundidad que antes.
+
+### s0028: contornos lisos de los demás órganos (564)
+
+Riñones, bazo, páncreas, intestino, músculo posterior, vértebras y base del pulmón se alisan sin entrar en la pared ni en los vasos. El
+borde se mueve medio milímetro de media y su volumen, menos del 5 %. Las mellas de 1–4 mm de la máscara se toman por ruido del TAC; si
+alguna era un rasgo real de esta persona, se pierde.
 
 ### s0028: acoplamiento por contacto con la piel (374)
 
@@ -739,21 +750,9 @@ puede deformar algo la pared; antes esas líneas se apagaban para no mostrarlo.
 
 ### s0028: pulmón retirado de la cava y diafragma por delante del pulmón (375)
 
-El pulmón se retira hasta 3,5 mm de la luz de la cava (3,3 ml menos que en el TAC), lo justo para la pared del vaso y una lámina de
-diafragma de 2,5 mm. Esa lámina se dibuja también por delante del pulmón lejos de la piel, con espesor fijo: el pilar real es más
+El pulmón se retira de la cava más llena de los ocho casos (558; 17 ml menos que en el TAC), lo justo para la pared del vaso y una lámina
+de diafragma de 2,5 mm. Esa lámina se dibuja también por delante del pulmón lejos de la piel, con espesor fijo: el pilar real es más
 grueso y de grosor variable.
-
-### s0028: huecos de la carta de pared rellenados (376)
-
-Los 267 huecos cerrados de la carta (2.147 nodos) se rellenan por interpolación desde su borde y quedan rotulados como estimación
-(E, E, E). No es una medida: donde un órgano del TAC ocupa ese sitio, gana el órgano. El U abierto del dorso y los flancos no se
-rellena.
-
-### s0028: pared regularizada a mayor escala y órganos recortados contra ella (377)
-
-La carta de pared se alisa con 5 celdas (unos 10 mm de arco), sin mezclar vecinos que difieren más de 7 mm: se pierden las
-ondulaciones de hasta esa altura, también las reales (el vientre de un músculo), y se conservan los escalones grandes como el
-reborde costal. El hígado, el bazo y el pulmón se recortan donde pisaban esa pared (0,5 ml, 0,03 ml y 0,5 ml).
 
 ### s0028: cápsula hepática frente a grasa perirrenal (378)
 
@@ -782,7 +781,7 @@ capturas con el criterio del responsable, sin referencia cuantitativa.
 ### s0028: riñón derecho de 110 mm (387)
 
 El riñón derecho de s0028 no es el de su TAC: está estirado ×1,21 a lo largo de su eje largo, con el centro, el ancho y el
-grosor fijos, hasta 110 mm de polo a polo. Su corteza, su médula y su seno son los del TAC estirados igual, y sus polos se
+grosor fijos, hasta 110 mm de polo a polo. Su seno es el del TAC estirado igual, y sus polos se
 aplanan contra hígado, intestino, psoas, vasos y pared donde los pisarían. Es un riñón de adulto promedio sobre la posición de
 esta persona, no una medida.
 
