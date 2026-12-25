@@ -25,7 +25,8 @@ const SWEEPS = {
 /**
  * Un apoyo que cambia de golpe hace saltar la imagen en profundidad. Con la pared y las costillas del TAC, la cara de la sonda saltaba
  * 2,8 mm al deslizar la intercostal, 2,1 al rodear la renal y 1,6 al balancear la esplenorrenal. Se afinan los tres pasos más bruscos de
- * cada barrido hasta 1/128 (0,008 mm o 0,008°): un movimiento continuo se queda en nada y un salto conserva su tamaño.
+ * cada barrido hasta 1/128 (0,008 mm o 0,008°): un movimiento continuo se queda en nada y un salto conserva su tamaño. Solo mide la
+ * cara: el tejido a 45 mm aún salta más de 1 mm en 16 de 130 pasos así afinados (7,4 como mucho; con el TAC, 65 y 16,2).
  */
 it.each(START_POINTS.map((p) => p.id))(
   '%s: la cara de la sonda no salta al deslizar, girar, balancear ni inclinar',

@@ -63,9 +63,10 @@ it('contacto: P3 conserva la carta P2 y su U; los 30 contactos s0028 quedan fija
   // (+1,85 mm). El talud del reborde costal con sus costillas dentro (559) y el músculo comprimido bajo la hoja (561) cambian s_D en los
   // contactos que apoyan entre costillas: 3,5 mm como mucho en la porta, 8,9 en la intercostal heredada y 0,3 de media en todos. En las
   // ventanas de la cava, ≤ 0,1; la epigástrica heredada se hunde 0,7 mm menos. La fascia, 2,5 mm por delante de cada costilla medida
-  // (559), los cambia 0,05 mm de media y 2,6 como mucho, en la porta; la sonda se hunde lo mismo.
+  // (559), los cambia 0,05 mm de media y 2,6 como mucho, en la porta; la sonda se hunde lo mismo. El interior de las costillas, con su
+  // profundidad verdadera (561), 0,02 mm de media y 2 en un nodo que roza el borde de una.
   expect(createHash('sha256').update(JSON.stringify(values)).digest('hex')).toBe(
-    'ad9a8935fdf467708bf892627cfd6ab8f9e4b5e0e9262a0adb395d714d096799',
+    '765c26a8a29be601f0909c76b21378a03bb14022ef95f9910a90875061aaf907',
   );
 });
 

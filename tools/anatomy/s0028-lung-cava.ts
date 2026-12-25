@@ -16,7 +16,7 @@ import type { Vec3 } from '../../src/core/vec3';
 import { packAtlas, readAtlas, sha } from './s0028-atlas-file';
 import { loadS0028 } from './s0028Windows';
 
-const INPUT_RAW_SHA256 = 'dd9046ea7337d55deeb2e9735ba2c96d479c71859e58396f6ade9aa150f2c1fb';
+const INPUT_RAW_SHA256 = 'f6ad191a4457a44c2fd814cb175dce8af668432408ddcefd181ebe503ec1c426';
 
 const raw = readAtlas('src/anatomy/s0028/thoracic-direct.gzip.bin');
 if (sha(raw) !== INPUT_RAW_SHA256)

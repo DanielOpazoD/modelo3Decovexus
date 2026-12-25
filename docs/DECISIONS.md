@@ -13794,7 +13794,7 @@ giraba con ella. Su sección salía en trazos. Enderezar solo la imagen movía l
 hasta 11° [ESTIMADO], y el tejido de encima de la costilla conserva al menos el 55 % [ESTIMADO]. Más allá de las costillas la pared se dobla en ± 6 mm, sin esquina.
 La punta de una flotante y una costilla cortada a lo largo no sostienen la pared.
 **Consecuencias.** Inclinación: 1° o menos en las dos ventanas. En la porta, la cara interna queda a la misma altura a los dos lados de la costilla (1,1 mm de
-diferencia; antes, 4,6). Entre costillas el tejido queda más comprimido: en la porta conserva el 62 % (antes, 76) y, apretando 4 mm, el 55 (antes, 70). Las ramas del
+diferencia; antes, 4,6). Entre costillas el tejido queda más comprimido: en la porta conserva el 62 % (antes, 76) y, apretando 4 mm, el 55 (antes, 70); a pocos grados, hasta 42 y 38. Las ramas del
 hígado bajo las costillas cambian de sitio en la imagen hasta 3,9 mm (7 en una punta de 0,3 mm de radio); en el cuerpo, nada.
 **Verificación.** `ribCage` (con mutantes), `s0028UContact`, `s0028Windows` y `s0028RigidSector`.
 
@@ -13843,5 +13843,5 @@ textura más. En las miradas dirigidas el pulmón sigue sin cola.
 flancos. No cambian el umbral de pausa, los del patrón ni los avisos de calidad. Con 65 ms ya se perdía una pausa real. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Sano, 10 de 10 continuas; fibrilación, 13 de 20 a 6 kHz (4 antes). A esa escala siguen saliendo bifásicas en falso las venas cuyo valle (2,2–2,4 cm/s)
 cae bajo el suelo de la banda: fibrilación, hipertensión abdominal e insuficiencia tricuspídea. A cambio, con la arteria dentro, una pausa más corta que la ventana de
-análisis puede salir continua (valle real de 1,7–2 cm/s: 10 de 56 tomas; antes, 2). Con un valle de 1,4 cm/s o menos no se perdió ninguna.
+análisis puede salir continua, como ya pasaba con la vena sola: con 30 dB, las de 20 ms a 6 kHz y las de 30 ms a 2,6 kHz. Se ven siempre desde 30 y 50 ms (8 semillas, 20–30 dB).
 **Verificación.** `renalInterruption` y `s0028ExamChain`; las dos fallan sin el cambio.
