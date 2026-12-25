@@ -33,7 +33,7 @@ para s0028, en fuente y transformados por el build. `personShaders.test.ts` la c
 - **Techo JS** (`tools/ci/personBundles.ts`): si los datos nuevos lo pasan, súbelo con la cifra medida y su decisión, y actualiza
   `personBundles.test.ts`.
 - **Estado**: `npx vite build && node --import tsx tools/docs/estado.ts --write` cuando cambien techos o tamaños.
-- **Ventana o pose**: listas de las e2e (`equivalence`, `s0028Equivalence`, `referenceAdult`, `windowSelector`),
+- **Ventana o pose**: listas de las e2e (`s0028Equivalence`, `windowSelector`),
   `s0028RigidSector` (costillas bajo la cara), `compression`, el manifiesto de mutantes `tools/mutants/manifests/startPoints.ts`
   (su `from` es la línea literal de la pose) y la capa lenta.
 

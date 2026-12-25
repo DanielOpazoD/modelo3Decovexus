@@ -31,7 +31,7 @@ mira las láminas; una tabla no recoge lo que ahí se ve. La aceptación es la l
    `src/anatomy/gpu/anatomy.glsl.ts` (misma fórmula), con sus uniforms en `anatomy/gpu/sceneUniforms.ts`.
    Antes de tocar GLSL o datos de la persona, recorre `docs/engineering/cambio-glsl.md` (huellas, gemelos, ABI).
    Los órganos nuevos van como módulo en `src/anatomy/organs/` (TS y GLSL juntos, mismo nombre).
-   La e2e `equivalence.spec.ts` exige acuerdo exacto en 50 000 puntos; en la app, pestaña Docente.
+   La e2e `s0028Equivalence.spec.ts` exige acuerdo exacto en 120 000 puntos; en la app, pestaña Docente.
 2. **Marco levógiro**: x = izquierda del paciente. El navegador 3D lo espeja con `scale.x = −1`.
 3. **Ramas procedurales** (`flowFactor` definido) comparten id con su vaso madre: exclúyelas de
    `vesselById`/`vesselAreas` o las velocidades se multiplican.

@@ -115,12 +115,11 @@ reales. No lanzar otra carga local intensiva a la vez. Un cambio solo documental
 no necesita repetir capturas anatómicas locales; la colección completa permanece en CI.
 
 Los negativos de la ronda 223 muestran dos dependencias E2E que la selección de Vitest por imports
-no cubre. Al cambiar coordenadas de inicio, incluir `probeRigidTranslation.spec.ts` (llegada exacta
-independiente), `hepatorenalVisibleWindow.spec.ts` y `probeFreeNavigation.spec.ts`. Al cambiar
-`bootWithoutErrors`, incluir `startupFailure.spec.ts` y el arranque real con dos vistas de
-`renalCutTracking.spec.ts`. La prueba de fallo sintético conserva el identificador del error;
-la de adquisición conserva el primer cuadro GPU. Así se detectan incompatibilidades en el ciclo
-focalizado antes de esperar una CI completa. Sus plazos y aserciones permanecen intactos.
+no cubre. Al cambiar coordenadas de inicio, incluir `hepatorenalVisibleWindow.spec.ts` y
+`probeFreeNavigation.spec.ts`. Al cambiar `bootWithoutErrors`, incluir `startupFailure.spec.ts` y el
+arranque real con dos vistas de `renalCutTracking.spec.ts`. La prueba de fallo sintético conserva el
+identificador del error; la de adquisición conserva el primer cuadro GPU. Así se detectan
+incompatibilidades en el ciclo focalizado antes de esperar una CI completa. Sus plazos y aserciones permanecen intactos.
 
 La ronda 252 encontró una regresión de contraste hepático que no apareció en los
 nuevos tests geométricos: `wallDisplayTwin.test.ts` es lento y la selección

@@ -76,22 +76,6 @@ export function twinStatus(pair: Pick<TwinPair, 'evidence' | 'gap'>): TwinStatus
 }
 
 const E = {
-  equivalence: {
-    kind: 'gpu',
-    file: 'e2e/equivalence.spec.ts',
-    title: 'la anatomía GLSL coincide con la TypeScript en tejido, vaso y velocidad',
-  },
-  reference: {
-    kind: 'gpu',
-    file: 'e2e/referenceAdult.spec.ts',
-    title: 'el adulto de referencia carga el mismo campo corporal para imagen y consulta TS/GPU',
-  },
-  atlas: { kind: 'gpu', file: 'e2e/abdominalAtlas.spec.ts', title: 'abdomen de producción: todos los campos y velocidades CPU/GPU' },
-  thoracic: {
-    kind: 'gpu',
-    file: 'e2e/thoracicAtlas.spec.ts',
-    title: 'all 24 registered ribs agree in production CPU/GPU and preserve intercostal spaces',
-  },
   faceNormals: {
     kind: 'gpu',
     file: 'e2e/smoke.spec.ts',
@@ -163,9 +147,6 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/gpu/s0028Solids.glsl.ts', symbols: ['classifyWith', 'classifyInside'], templates: ['S0028_CLASSIFY_GLSL'] },
     ],
     evidence: [
-      E.equivalence,
-      E.reference,
-      E.atlas,
       { ...E.s0028Solids, scope: 'clasificación s0028 con los dueños P3: nodos, cajas de grasa, conflictos, planos y ventanas' },
       { ...E.s0028Wall, scope: 'clasificación s0028 en la banda de la pared y testigos sólidos' },
       { ...E.s0028Equivalence, scope: 'clasificación s0028 en las diez ventanas, 80 000 puntos del tronco y la cáscara de sus caras' },
@@ -175,6 +156,7 @@ export const TWINS: readonly TwinPair[] = [
         title: 'la GLSL: classify es classifyWith(m, true) y la cortina solo se mira con withCurtain',
       },
     ],
+    gap: '`classifyInside` y `classifyWall` de `people/default` y las de `anatomyGlsl` no corren en s0028: ya no se comparan en la GPU.',
   },
   {
     id: 'cara-gradiente',
@@ -184,13 +166,13 @@ export const TWINS: readonly TwinPair[] = [
     gpu: [{ file: 'src/anatomy/gpu/anatomy.glsl.ts', symbols: ['faceGradient'], templates: ['anatomyGlsl', 'ANATOMY_GLSL'] }],
     evidence: [
       E.faceNormals,
-      { kind: 'gpu', file: 'e2e/vertebralCortex.spec.ts', title: 'cortical vertebral: cara, normales y hueso CPU/GPU' },
       {
         kind: 'texto',
         file: 'src/validation/faceGradient.test.ts',
         title: 'GLSL: el gradiente sin normalizar de los tubos, la norma de las diferencias centrales y δ con |∇|',
       },
     ],
+    gap: 'La rama de la cortical vertebral (`VertebralCortex`) ya no se compara: s0028 dibuja sus vértebras con la cara ósea (`RibCortex`).',
   },
   {
     id: 'pared-interna',
@@ -245,7 +227,6 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      E.equivalence,
       { ...E.s0028Equivalence, scope: 'vasos s0028: vaso y velocidad en las diez ventanas y en 80 000 puntos del tronco' },
       { ...E.s0028HeartTubes, scope: 'tubos de s0028 junto a su pared, también dentro del corazón (decisión 398)' },
       {
@@ -270,14 +251,13 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      E.equivalence,
-      { kind: 'gpu', file: 'e2e/vertebralCortex.spec.ts', title: 'cortical vertebral: cara, normales y hueso CPU/GPU' },
       {
         kind: 'texto',
         file: 'src/validation/spine.test.ts',
         title: 'GLSL: la columna con las constantes de SPINE_SHAPE, la cara tras la clasificación y el eco de la cortical',
       },
     ],
+    gap: 'Sin comparación numérica: s0028 toma sus vértebras de los campos óseos (pares `atlas-abdominal` y `atlas-toracico`) y sus discos de su clasificador, y no dibuja estas funciones.',
   },
   {
     id: 'tronco-primitivas',
@@ -324,12 +304,10 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/gpu/personShader.ts', symbols: ['torsoDepth', 'torsoNormal', 'torsoDepthGrad'], templates: ['personShader'] },
     ],
     evidence: [
-      E.equivalence,
-      E.reference,
       { ...E.s0028Wall, scope: 'banda de la pared s0028' },
       { ...E.s0028Solids, scope: S0028_CLASSIFICATION },
     ],
-    gap: 'En s0028, `torsoDepth`, `torsoNormal` y `torsoDepthGrad` de `personShader` se comparan por su resultado en la clasificación s0028 (`s0028WallGpu.spec.ts`, `s0028SolidsGpu.spec.ts`), no valor a valor.',
+    gap: 'En s0028, `torsoDepth`, `torsoNormal` y `torsoDepthGrad` de `personShader` se comparan por su resultado en la clasificación s0028 (`s0028WallGpu.spec.ts`, `s0028SolidsGpu.spec.ts`), no valor a valor. `bodyGradient`, `sdEllipsoid`, `sdSphere`, `ribDistanceLowerBound`, `sdRib` y `sdRibBone` no corren en s0028: sin comparación.',
   },
   {
     id: 'cupula',
@@ -344,10 +322,14 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      E.equivalence,
-      { kind: 'gpu', file: 'e2e/diaphragmAxis.spec.ts', title: 'eje diafragmático sin singularidad CPU/GPU' },
-      { kind: 'gpu', file: 'e2e/diaphragmJunction.spec.ts', title: 'unión diafragmática y tejidos vecinos CPU/GPU' },
+      {
+        kind: 'texto',
+        file: 'src/validation/pleura.test.ts',
+        title: 'en los puntos de partida con cortina el borde mide 5–15 mm (10–90 %) y baja con la inspiración',
+        scope: 'el borde de la cortina llama a `domeHeight` donde la CPU a `diaphragmHeight`; no fija su fórmula',
+      },
     ],
+    gap: 'Sin comparación numérica: la cúpula de s0028 sale de la distancia a su pulmón y su corazón (par `s0028-diafragma`) y no llama a estas funciones.',
   },
   {
     id: 'deformacion',
@@ -375,7 +357,7 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      { ...E.equivalence, scope: 'mundo → material con respiración y compresión, en la clasificación' },
+      { ...E.s0028Equivalence, scope: 'mundo → material con respiración y compresión, en la clasificación de las ventanas' },
       E.facets,
       {
         kind: 'gpu',
@@ -453,18 +435,8 @@ export const TWINS: readonly TwinPair[] = [
         templates: ['personShader'],
       },
     ],
-    evidence: [
-      E.atlas,
-      { kind: 'gpu', file: 'e2e/atlasQuadratusCaps.spec.ts', title: 'Atlas renal muscle ends agree in production through probe movement' },
-      { kind: 'gpu', file: 'e2e/hepaticContact.spec.ts', title: 'registered hepatic contact agrees across the production classifiers' },
-      {
-        kind: 'gpu',
-        file: 'e2e/registeredRoof.spec.ts',
-        title: 'techo registrado y vecinos mantienen tejidos, interfaces y normales CPU/GPU',
-      },
-      { ...E.s0028Solids, scope: S0028_CLASSIFICATION },
-    ],
-    gap: 'El lector s0028 de `personShader` (`abdominalAtlasValue` y las cúpulas vacías) se compara por su resultado en la clasificación s0028 (`s0028SolidsGpu.spec.ts`, `s0028WallGpu.spec.ts`), no valor a valor.',
+    evidence: [{ ...E.s0028Solids, scope: S0028_CLASSIFICATION }],
+    gap: 'El lector s0028 de `personShader` (`abdominalAtlasValue` y las cúpulas vacías) se compara por su resultado en la clasificación s0028 (`s0028SolidsGpu.spec.ts`, `s0028WallGpu.spec.ts`), no valor a valor. La cúpula registrada de `ABDOMINAL_ATLAS_GLSL` no corre en s0028: sin comparación.',
   },
   {
     id: 'atlas-toracico',
@@ -485,12 +457,8 @@ export const TWINS: readonly TwinPair[] = [
       },
       { file: 'src/anatomy/gpu/personShader.ts', symbols: ['thoracicValue', 'thoracicMaterial'], templates: ['personShader'] },
     ],
-    evidence: [
-      E.thoracic,
-      { kind: 'gpu', file: 'e2e/thoracicCoverage.spec.ts', title: 'doce pares, extremos libres y esternón: misma barrera CPU/GPU' },
-      { ...E.s0028Solids, scope: S0028_CLASSIFICATION },
-    ],
-    gap: 'La sustitución s0028 de `thoracicValue` y `thoracicMaterial` (`personShader`) se compara por su resultado en la clasificación s0028 (`s0028SolidsGpu.spec.ts`), no valor a valor.',
+    evidence: [{ ...E.s0028Solids, scope: S0028_CLASSIFICATION }],
+    gap: 'La sustitución s0028 de `thoracicValue` y `thoracicMaterial` (`personShader`) se compara por su resultado en la clasificación s0028 (`s0028SolidsGpu.spec.ts`), no valor a valor. `thoracicGradient` no corre en s0028, y ninguna e2e lee la tangente y la curvatura de `thoracicFrame`.',
   },
   {
     id: 'volumen-fuente',
@@ -498,7 +466,13 @@ export const TWINS: readonly TwinPair[] = [
     kind: 'cpu-glsl',
     cpu: [{ file: 'src/anatomy/sourceVolume.ts', symbols: ['sourceDistance'] }],
     gpu: [{ file: 'src/anatomy/sourceVolume.ts', symbols: ['sourceDistancePrecise'], templates: ['SOURCE_DISTANCE_GLSL'] }],
-    evidence: [E.thoracic, E.atlas],
+    evidence: [
+      {
+        ...E.s0028Equivalence,
+        scope: 'distancia de las caras de los campos s0028 (cortical ósea, cápsulas), que leen los ocho nodos, a menos de 0,02 mm',
+      },
+      { ...E.s0028Solids, scope: S0028_CLASSIFICATION },
+    ],
   },
   {
     id: 'cartilago-referencia',
@@ -506,7 +480,14 @@ export const TWINS: readonly TwinPair[] = [
     kind: 'cpu-glsl',
     cpu: [{ file: 'src/anatomy/referenceCartilage.ts', symbols: ['referenceCartilage'] }],
     gpu: [{ file: 'src/anatomy/gpu/referenceCartilage.glsl.ts', symbols: ['referenceCartilage'], templates: ['CARTILAGE_GLSL'] }],
-    evidence: [E.equivalence, E.reference],
+    evidence: [
+      {
+        kind: 'texto',
+        file: 'src/validation/cartilageGlsl.test.ts',
+        title: 'cartílago costal: la GLSL lee las secciones de la TS y cierra la misma distancia',
+      },
+    ],
+    gap: 'Es del adulto de referencia, en retirada: s0028 toma su cartílago de su propio campo. Su comparación en la GPU se retiró.',
   },
   {
     id: 'moteado-anatomia',
@@ -543,7 +524,7 @@ export const TWINS: readonly TwinPair[] = [
     ],
     evidence: [
       {
-        ...E.equivalence,
+        ...E.s0028Equivalence,
         scope: '`FRAG_TISSUEMAP` sitúa cada celda con `lineDir`/`pointOnLine` de la GLSL y el barrido TS con `pointOnLine`',
       },
     ],
@@ -623,6 +604,7 @@ export const TWINS: readonly TwinPair[] = [
       { ...E.s0028Solids, scope: 'tejido y cara en la caja del corazón, a menos de 4 mm de su saco, en cuatro fases del latido' },
       { ...E.s0028Equivalence, scope: 'plano de cuatro cámaras y las demás ventanas que cruzan el corazón' },
       { ...E.s0028HeartTubes, scope: 'cava y aorta dentro del saco' },
+      { kind: 'gpu', file: 'e2e/ivcAtrium.spec.ts', title: 'bloque cardíaco registrado conserva paridad CPU/GPU con suelo y vecinos' },
     ],
     gap: 'Desplazamiento, distancias y valvas se comparan por su resultado en la clasificación (tejido, cara y distancia), no valor a valor.',
   },
@@ -641,8 +623,8 @@ export const TWINS: readonly TwinPair[] = [
     kind: 'cpu-glsl',
     cpu: [{ file: 'src/anatomy/organs/bowel.ts', symbols: ['bowelQuery', 'bowelSdf', 'bowelGasSdf'] }],
     gpu: [{ file: 'src/anatomy/organs/bowel.ts', symbols: ['bowelQuery', 'bowelSdf', 'bowelGasSdf'], templates: ['BOWEL_GLSL'] }],
-    evidence: [{ ...E.equivalence, scope: 'clasificación del tronco del abdomen antiguo, con sus asas' }, E.organNames],
-    gap: 'Son las asas del abdomen antiguo, en retirada; su comparación propia (cara, normal y compresión) se retiró.',
+    evidence: [E.organNames],
+    gap: 'Son las asas del abdomen antiguo, en retirada; su comparación en la GPU se retiró.',
   },
   {
     id: 'organo-esternon',
@@ -650,10 +632,8 @@ export const TWINS: readonly TwinPair[] = [
     kind: 'cpu-glsl',
     cpu: [{ file: 'src/anatomy/organs/sternum.ts', symbols: ['sternumHalfWidth', 'sternumSd'] }],
     gpu: [{ file: 'src/anatomy/organs/sternum.ts', symbols: ['sternumHalfWidth', 'sternumSd'], templates: ['STERNUM_GLSL'] }],
-    evidence: [
-      { kind: 'gpu', file: 'e2e/thoracicCoverage.spec.ts', title: 'doce pares, extremos libres y esternón: misma barrera CPU/GPU' },
-      E.organNames,
-    ],
+    evidence: [E.organNames],
+    gap: 'Es el esternón paramétrico de la persona antigua, en retirada: el de s0028 sale de su campo óseo. Su comparación en la GPU se retiró.',
   },
   {
     id: 'organo-pared',
@@ -734,7 +714,6 @@ export const TWINS: readonly TwinPair[] = [
         file: 'src/validation/wallRegionField.test.ts',
         title: 'la GLSL escribe los mismos números que WALL.region',
       },
-      E.equivalence,
       {
         kind: 'texto',
         file: 'src/validation/wall.test.ts',
@@ -748,6 +727,7 @@ export const TWINS: readonly TwinPair[] = [
         scope: 'caras y normales de la pared s0028 (sustituciones de `s0028WallShader`)',
       },
     ],
+    gap: 'De `WALL_GLSL`, s0028 solo ejecuta `wallArc` y `wallArcGradient`: las caras y las costillas paramétricas (`wallFace`, `wallPlaneDepth`, `nearestRib`, `ribCurvature`…) quedan sin comparación, salvo `wallRegion` y `wallDepths`, que `wallTextureParity.spec.ts` compara sueltas.',
   },
   {
     id: 'organo-rinon',
@@ -797,11 +777,10 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      E.equivalence,
-      { kind: 'gpu', file: 'e2e/renalEnvelope.spec.ts', title: 'renal adipose/fascial volume agrees on CPU/GPU during probe movement' },
       { kind: 'texto', file: 'src/validation/renalSinus.test.ts', title: 'la GLSL aplica las mismas fronteras que TS' },
       E.organNames,
     ],
+    gap: 'Sin comparación numérica: el riñón de s0028 es rotulado (pares `s0028-interior-renal` y `s0028-gradiente-renal`) y no llama a estas funciones.',
   },
   {
     id: 'organo-ligamentos',
@@ -816,7 +795,6 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      E.equivalence,
       {
         kind: 'texto',
         file: 'src/validation/organs.test.ts',
@@ -824,6 +802,7 @@ export const TWINS: readonly TwinPair[] = [
       },
       E.organNames,
     ],
+    gap: 'Son láminas de la persona antigua, en retirada: s0028 no las dibuja. Su comparación en la GPU se retiró.',
   },
   {
     id: 'organo-cortina',
@@ -838,7 +817,7 @@ export const TWINS: readonly TwinPair[] = [
       },
       { file: 'src/anatomy/gpu/s0028Wall.glsl.ts', symbols: ['lungCurtainEdgeMm', 'inLungRecess'], templates: ['s0028WallShader'] },
     ],
-    evidence: [{ ...E.equivalence, scope: '`lungCurtainDistance` dentro de la clasificación' }, E.organNames],
+    evidence: [E.organNames],
     gap: '`inLungRecess` y `lungCurtainEdgeMm` solo los usa A0 (cruce de la pleura): sin comparación numérica. En s0028 las dos quedan vacías (sin cortina procedural), también sin comparación.',
   },
   {
@@ -852,10 +831,13 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/gpu/s0028Solids.glsl.ts', symbols: ['s28GbPear', 's28GbJoin'], templates: ['S0028_SOLIDS_GLSL'] },
     ],
     evidence: [
-      { kind: 'gpu', file: 'e2e/gallbladderGradient.spec.ts', title: 'pared vesicular: gradiente de la unión suave CPU/GPU' },
-      E.equivalence,
+      {
+        ...E.s0028Equivalence,
+        scope: 'luz y pared de la vesícula de s0028 (`s28GbPear`, `gbSegment`), con su cara, en las ventanas y el volumen',
+      },
       E.organNames,
     ],
+    gap: 'La `gallbladderSdf` de la GLSL no corre en s0028, y el gradiente de la pera solo se compara donde el banco de normales de `smoke.spec.ts` encuentra su cara.',
   },
   {
     id: 'organo-higado',
@@ -892,8 +874,6 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/gpu/s0028Wall.glsl.ts', symbols: ['visceralHeight'], templates: ['s0028WallShader'] },
     ],
     evidence: [
-      E.equivalence,
-      { kind: 'gpu', file: 'e2e/hepaticBoundary.spec.ts', title: 'plano retrohepático: cápsula y tejido blando CPU/GPU' },
       {
         kind: 'texto',
         file: 'src/validation/liverCapsuleMedium.test.ts',
@@ -902,7 +882,7 @@ export const TWINS: readonly TwinPair[] = [
       E.organNames,
       { ...E.s0028Solids, scope: S0028_CLASSIFICATION },
     ],
-    gap: 'La sustitución s0028 de `visceralHeight` (`s0028WallShader`) se compara por su resultado en la clasificación s0028 (`s0028SolidsGpu.spec.ts`), no valor a valor.',
+    gap: 'La sustitución s0028 de `visceralHeight` (`s0028WallShader`) se compara por su resultado en la clasificación s0028 (`s0028SolidsGpu.spec.ts`), no valor a valor. La envolvente, la cara visceral y el recorte de `LIVER_GLSL` no corren en s0028: sin comparación.',
   },
   {
     id: 'organo-retroperitoneo',
@@ -923,7 +903,6 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      E.equivalence,
       { kind: 'gpu', file: 'e2e/posteriorMuscles.spec.ts', title: 'production quadratus field closes at the wall in GPU as in CPU' },
       {
         kind: 'texto',
@@ -932,6 +911,7 @@ export const TWINS: readonly TwinPair[] = [
       },
       E.organNames,
     ],
+    gap: 'Solo se compara `quadratusSdf`, suelta. s0028 toma sus músculos y su grasa de los campos: `psoasSdf`, `paravertebralSdf` y `retroperitoneum` no corren, y `retroFatSdf` solo decide el realce del peritoneo.',
   },
   {
     id: 'organo-corazon',
@@ -951,8 +931,6 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      E.equivalence,
-      { kind: 'gpu', file: 'e2e/ivcAtrium.spec.ts', title: 'bloque cardíaco registrado conserva paridad CPU/GPU con suelo y vecinos' },
       {
         kind: 'texto',
         file: 'src/validation/heart.test.ts',
@@ -960,6 +938,7 @@ export const TWINS: readonly TwinPair[] = [
       },
       E.organNames,
     ],
+    gap: 'Es el corazón esquemático de la persona antigua, en retirada: el de s0028 es `s0028-corazon`. Su comparación en la GPU se retiró.',
   },
 
   // ——— Persona s0028 (decisiones 317–321) ———
