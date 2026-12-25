@@ -1,5 +1,8 @@
 # Abdomen común: alcance y reproducción
 
+**Histórico.** Este atlas se retiró con la decisión 565. Sus binarios, manifiestos y recetas están en la historia de git (commit b26c8d33);
+en el programa solo sigue `abdominal-body.bin`, el perfil de piel de s0028.
+
 Decisión 178. Adulto anatómico de referencia; propiedades acústicas, bazo, capas digestivas y ramas entre anclajes son estimados. No es una segmentación de TC ni una validación clínica. Las superficies fuente contienen contactos incompatibles y costuras; las modificaciones derivadas se registran explícitamente.
 
 Los ejes, contornos y tamaños de páncreas, estómago, duodeno, yeyuno, íleon, colon, vejiga, hígado, riñones y vesícula parten de BodyParts3D 4.0. El tramo inferior del elemento denominado «descending colon» en la fuente incluye el asa distal: el atlas no suministra una etiqueta sigmoidea independiente, y no se afirma segmentación específica del sigmoides. Un componente conectado no demuestra longitud completa humana ni ausencia de conexiones entre asas adyacentes. La vejiga fuente está poco llena (~76 ml exteriores); no se representa una vejiga distendida de 200–400 ml.
@@ -8,7 +11,7 @@ La caja torácica, diafragma y corazón conservan aproximaciones previas. El con
 
 ## Datos y derivación
 
-Ver [atribución/licencia](ABDOMINAL-ATLAS-NOTICE.md) y [manifiesto](abdominal-atlas-manifest.json). Se exige el ZIP fuente SHA-256 `9fbc713fffeee924a5a657d9813d84d7eb957bded63adb854931dd5e3eb61c97` y la tabla `3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea`.
+Ver [atribución/licencia](ABDOMINAL-ATLAS-NOTICE.md) y manifiesto (`abdominal-atlas-manifest.json`). Se exige el ZIP fuente SHA-256 `9fbc713fffeee924a5a657d9813d84d7eb957bded63adb854931dd5e3eb61c97` y la tabla `3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea`.
 
 En un entorno Python aislado: numpy 2.5.3, scipy 1.18.1, trimesh 5.1.1, shapely 2.1.2 y rtree. No son dependencias de navegador. Con los archivos fuente en una carpeta externa:
 
