@@ -171,7 +171,7 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   Las diez dieron su patrón de referencia a ±60. En la aplicación, a ±60 con filtro a 95 Hz, la captura oblicua del grave
   queda sin resolver. Al volver a adquirir con el filtro a 20 Hz, se distingue el patrón monofásico.
 - **La ventana renal pide apnea para la puerta** (`renal-window-apnea-gate`, decisiones 303 y 309): respirando, la búsqueda automática de puerta no encuentra la vena interlobar en el plano en una parte de las sesiones, y ninguna captura se acepta. Hay que afinar con el movimiento o pedir apnea.
-- **Exclusión junto al borde de la banda** (`hepatic-edge-exclusion`, decisión 299): una onda suprahepática en el último 15 % de la banda se rechaza como `aliasing` aunque no se haya plegado; el alumno sube la escala y la mide. No es una detección exhaustiva: en un testigo sintético de banda estrecha, una S anterógrada a +1,2–1,7 de Nyquist reaparece más adentro y pasa, también antes de este cambio. En la cadena del producto, sin capturas falsas aceptadas (paneles de la decisión).
+- **Exclusión junto al borde de la banda** (`hepatic-edge-exclusion`, decisión 299): una onda suprahepática en el último 15 % de la banda se rechaza como `aliasing` aunque no se haya plegado; el alumno sube la escala (en su tope, reduce la profundidad) y la mide. No es una detección exhaustiva: en un testigo sintético de banda estrecha, una S anterógrada a +1,2–1,7 de Nyquist reaparece más adentro y pasa, también antes de este cambio. En la cadena del producto, sin capturas falsas aceptadas (paneles de la decisión).
 
 ### Confusores de los casos trampa (decisión 82)
 

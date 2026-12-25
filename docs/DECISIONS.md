@@ -13680,3 +13680,14 @@ velocidad media del tejido en la celda, se filtra y recupera su fase. Se centra 
 2 puntos. Vale para las dos personas; el PW no cambia.
 **Verificación.** `colorWallFilter`; la e2e `lowFilterAcquisition`, que ahora compara cortes en la porta subcostal, donde el tejido se mueve a lo largo del haz,
 y exige hígado limpio al respirar y destello al apretar; el mutante `color-sin-seguir-al-tejido`.
+
+## 551. La escala PW acompaña a la vena y la porta derecha no corre más que el tronco
+
+**Contexto.** Con la puerta bien puesta en la porta intercostal, dos casos congestivos pedían «Revisa la escala PW» y no se podían medir: la autoescala solo
+actuaba en el riñón. Con el flujo invertido la onda no cabía en ninguna escala alcanzable, porque el TAC da a la porta derecha 3,9 mm de radio, menos que a la
+izquierda, y corría 1,4 veces más que el tronco. En los sanos es al revés: 25,4 y 20,7 cm/s (Verma 2023, decisión 296).
+**Decisión.** La autoescala amplía el rango en las tres venas desde el primer latido plegado y vuelve al de la ventana si la señal es lenta; solo en el riñón baja
+de ahí. La porta derecha fluye con el área de referencia, como las suprahepáticas (392). En el tope que permite la profundidad, el aviso pide reducirla.
+**Consecuencias.** Porta derecha del sano, de 31 a 21 cm/s en el centro; con el flujo invertido, de 60 a 40. La fracción pulsátil y la imagen 2D no cambian.
+La suprahepática intercostal con presión intraabdominal alta aún se pliega a 20 cm y se mide a 14 cm.
+**Verificación.** `spectralConsole`, `pwAutoBaseline`, `s0028Vessels`, el mutante `porta-derecha-con-area-del-tac` y los ocho casos en la app.

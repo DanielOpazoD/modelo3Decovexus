@@ -26,7 +26,7 @@ export const CASE_TEACHING: Readonly<Record<CaseId, CaseTeaching>> = {
       'colapsable) con la PAD media en 13–14 mmHg. La suprahepática no encaja con esa VCI: desemboca en la cava justo bajo ' +
       'el diafragma, por encima del tramo comprimido, y en el simulador las ondas de la aurícula le llegan sin pasar por él, ' +
       'así que conserva la S invertida de la IT funcional con la PAD alta (sin la IT sería ' +
-      'S < D). La PIA estrecha también la luz suprahepática y acelera la D. Suba la escala PW si se pliega. ' +
+      'S < D). La PIA estrecha también la luz suprahepática y acelera la D. Si se pliega, suba la escala PW o reduzca la profundidad. ' +
       'Una S invertida sola no prueba la congestión (la IT la da también sin ella): lo que impide concluir grado 0 ' +
       'es esa discordancia con la viñeta (presión vesical 16, oliguria, VD disfuncionante). Con «Presión ' +
       'intraabdominal alta» marcada, una VCI < 20 mm ya no cierra el grado en 0: el resultado da el intervalo (0–2 con ' +

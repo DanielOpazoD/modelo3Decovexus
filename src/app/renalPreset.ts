@@ -1,4 +1,5 @@
 import { prfFromNyquistCms } from '../core/units';
+import { windowPwPrfHz } from './dopplerScale';
 import type { EquipmentCommand } from './equipment';
 
 /** Ajuste inicial modificable para buscar vasos interlobares, sin elegir la puerta por el alumno. */
@@ -10,7 +11,7 @@ export function renalPreset(f0Doppler: number, atlas: boolean, s0028 = false): r
     { type: 'color', patch: { theta0: -0.35, theta1: 0.35, r0: atlas ? 60 : 45, r1: 125, prfHz, wallFilterHz: 50, gainDb: 6 } },
     {
       type: 'pw',
-      patch: { scaleAuto: true, prfHz: prfFromNyquistCms(40, f0Doppler), wallFilterHz: 20, angleCorrection: 0, invert: false },
+      patch: { scaleAuto: true, prfHz: windowPwPrfHz(f0Doppler), wallFilterHz: 20, angleCorrection: 0, invert: false },
     },
   ];
 }

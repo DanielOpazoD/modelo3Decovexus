@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AutoPwBaseline, renalScaleFactor } from '../doppler/autoBaseline';
+import { AutoPwBaseline, autoScaleFactor } from '../doppler/autoBaseline';
 import type { SpectralColumn } from '../doppler/spectral';
 
 const prf = 2000;
@@ -66,11 +66,11 @@ it('la escala renal reserva el pico arterial aunque la banda venosa continua sea
   for (const c of samples) {
     if (c.t % 0.8 < 0.18) c.powerDb.fill(-35, 103, 112);
   }
-  expect(renalScaleFactor(samples, prf, 20)).toBe(1);
+  expect(autoScaleFactor(samples, prf, 20)).toBe(1);
   for (const c of samples) c.powerDb.fill(-32, 118, 124);
-  expect(renalScaleFactor(samples, prf, 20)).toBeGreaterThan(1);
+  expect(autoScaleFactor(samples, prf, 20)).toBeGreaterThan(1);
   expect(
-    renalScaleFactor(
+    autoScaleFactor(
       trace([
         [-0.13, -0.045],
         [0.06, 0.15],
@@ -79,11 +79,11 @@ it('la escala renal reserva el pico arterial aunque la banda venosa continua sea
       20,
     ),
   ).toBeLessThan(1);
-  expect(renalScaleFactor(trace([[-0.49, -0.44]]), prf, 20)).toBeGreaterThan(1);
-  expect(renalScaleFactor(trace([]), prf, 20)).toBe(1);
+  expect(autoScaleFactor(trace([[-0.49, -0.44]]), prf, 20)).toBeGreaterThan(1);
+  expect(autoScaleFactor(trace([]), prf, 20)).toBe(1);
   const flash = trace([]);
   flash[0].powerDb.fill(-22, 118, 124);
-  expect(renalScaleFactor(flash, prf, 20)).toBe(1);
+  expect(autoScaleFactor(flash, prf, 20)).toBe(1);
 });
 
 it('conserva la escala renal si al abanicar queda una banda lenta aislada con ecos contralaterales breves', () => {
@@ -91,6 +91,20 @@ it('conserva la escala renal si al abanicar queda una banda lenta aislada con ec
     const one = trace([polarity === 1 ? [0.04, 0.12] : [-0.12, -0.04]]);
     const bin = polarity === 1 ? 49 : 76;
     for (const c of one.slice(0, 6)) c.powerDb.fill(-30, bin, bin + 3);
-    expect(renalScaleFactor(one, prf, 20)).toBe(1);
+    expect(autoScaleFactor(one, prf, 20)).toBe(1);
   }
+});
+
+it('las demás venas amplían la escala al llegar al borde y vuelven a la de su ventana, nunca por debajo', () => {
+  const wide = 1.6 * prf;
+  const fast = trace([[0.12, 0.47]]);
+  expect(autoScaleFactor(fast, prf, 20, prf)).toBe(1.6);
+  // Ampliada, la misma vena ocupa menos banda y la escala se queda donde está.
+  expect(autoScaleFactor(trace([[0.08, 0.3]]), wide, 20, prf)).toBe(1);
+  // Una vena lenta tras rozar una arteria recupera la escala de la ventana, y también una puerta que se quedó sin señal.
+  const slow = trace([[-0.1, -0.05]]);
+  expect(autoScaleFactor(slow, wide, 20, prf)).toBeCloseTo(prf / wide, 6);
+  expect(autoScaleFactor(slow, prf, 20, prf)).toBe(1);
+  expect(autoScaleFactor(trace([]), wide, 20, prf)).toBeCloseTo(prf / wide, 6);
+  expect(autoScaleFactor(trace([]), prf, 20, prf)).toBe(1);
 });

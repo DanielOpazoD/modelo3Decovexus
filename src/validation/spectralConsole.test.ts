@@ -1,8 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Simulator } from '../app/simulator';
+import { AcquisitionEquipment } from '../app/acquisitionEquipment';
+import { windowPwPrfHz } from '../app/dopplerScale';
+import type { EquipmentCommand } from '../app/equipment';
+import { DEFAULT_PW, defaultEquipment, type Simulator } from '../app/simulator';
+import { C_RECONSTRUCTION_MM_S, nyquistVelocityCms, prfFromNyquistCms } from '../core/units';
+import type { SpectralColumn } from '../doppler/spectral';
 import { Store } from '../app/store';
 import type { MeasureTab, PreparedPw } from '../ui/panel/measureTab';
 import { SpectralConsole } from '../ui/panel/spectralConsole';
+import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { FakeElement, fakeDocument } from './support/fakeDom';
 
 /**
@@ -14,6 +20,9 @@ beforeEach(() => vi.stubGlobal('document', fakeDocument()));
 afterEach(() => vi.unstubAllGlobals());
 
 type Fake = FakeElement & { ariaDisabled: string | null; onclick: (e: { detail: number }) => void };
+
+const F0 = CONVEX_C35_PROFILE.geometry.f0Doppler;
+const PW = { ...DEFAULT_PW, enabled: true, prfHz: windowPwPrfHz(F0) };
 
 function mount() {
   const ids = new Map<string, Fake>();
@@ -31,7 +40,14 @@ function mount() {
     pose: {},
     bmode: { focusMm: 90 },
     mmode: { enabled: false },
-    pw: { enabled: true, theta: 0, depthMm: 90, gateMm: 4 },
+    pw: { ...PW },
+    equipment: { ...defaultEquipment(), pw: { ...PW } },
+    profile: CONVEX_C35_PROFILE,
+    transducer: CONVEX_C35_PROFILE.geometry,
+    spectral: { columns: [] as SpectralColumn[] },
+    pwNyquistCms(): number {
+      return nyquistVelocityCms(this.pw.prfHz, F0);
+    },
     pwChain: { revision: 0, captureSpan: (after: number, now: number) => (now > Math.max(after, 0) ? [Math.max(after, 0), now] : null) },
     physiology: {
       clock: { t },
@@ -80,13 +96,26 @@ function mount() {
     Object.assign(sim, { apnea: true, breathing: false, acquisitionEpoch: sim.acquisitionEpoch + 1 });
     sim.sample.resp = { cycling: false, volumeRate: -0.6 };
   });
+  /** Ajustes que pide la consola: se aplican como en el equipo y dejan constancia. */
+  const patches: Extract<EquipmentCommand, { type: 'pw' }>['patch'][] = [];
+  const apply = () => {
+    const { geometry, colorLineSpacingRad } = CONVEX_C35_PROFILE;
+    sim.pw = new AcquisitionEquipment().get(sim.equipment, geometry.lines, colorLineSpacingRad, C_RECONSTRUCTION_MM_S).pw;
+    sim.pwChain.revision++;
+  };
+  const dispatch = (command: EquipmentCommand) => {
+    if (command.type !== 'pw') return;
+    patches.push(command.patch);
+    sim.equipment = { ...sim.equipment, pw: { ...sim.equipment.pw, ...command.patch } };
+    apply();
+  };
   const measure = Object.assign(new FakeElement('button'), { ariaDisabled: null }) as unknown as HTMLButtonElement;
   const view = new SpectralConsole(
     measure,
     () => sim as unknown as Simulator,
     store,
     measurements as unknown as MeasureTab,
-    () => undefined,
+    dispatch,
     () => sim.physiology.clock.t,
     () => undefined,
     holdBreath,
@@ -123,7 +152,36 @@ function mount() {
     },
     /** Otra serie del mismo paciente: un bolo, por ejemplo. */
     intervene: () => sim.acquisitionEpoch++,
+    patches,
+    scale: () => Math.round(sim.pwNyquistCms()),
+    /** Una vena de velocidad constante (cm/s) desde ahora; se registra a la PRF de cada momento. */
+    flow: (dt: number, cms: number) => {
+      const fft = 128;
+      const fraction = cms / (2 * sim.pwNyquistCms());
+      for (let t = 0; t < dt; t += 0.02) {
+        const powerDb = new Float32Array(fft).fill(-54);
+        for (let k = 0; k < fft; k++) {
+          const f = k / fft - 0.5;
+          if (f > 0.03 && f <= fraction) powerDb[k] = -29;
+        }
+        sim.spectral.columns.push({ t: sim.physiology.clock.t + t, prfHz: sim.pw.prfHz, powerDb });
+      }
+      sim.physiology.clock.t += dt;
+      view.sync();
+      view.tick(true);
+    },
     setPw: (enabled: boolean) => (sim.pw.enabled = enabled),
+    manualScale: () => (sim.pw.scaleAuto = false),
+    askScale: (cms: number) => {
+      sim.equipment = { ...sim.equipment, pw: { ...sim.equipment.pw, prfHz: prfFromNyquistCms(cms, F0), scaleAuto: false } };
+      apply();
+      view.sync();
+    },
+    imageDepth: (depthMm: number) => {
+      sim.equipment = { ...sim.equipment, bmode: { ...sim.equipment.bmode, depthMm } };
+      apply();
+      view.sync();
+    },
     moveGate: () => {
       sim.pw.depthMm++;
       view.sync();
@@ -157,6 +215,80 @@ describe('Consola PW: la toma en apnea', () => {
     m.advance(2);
     expect(m.el('pw-progress').textContent).toBe('2 de 4 latidos adquiridos');
     expect(m.available()).toBe(true);
+  });
+});
+
+describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
+  it('la porta que llega al borde amplía la escala en el primer latido; una vena lenta la devuelve a la de su ventana', () => {
+    const m = mount();
+    m.load();
+    m.imageDepth(110);
+    expect(m.scale()).toBe(40);
+    m.flow(1.1, 39);
+    const wide = m.scale();
+    expect(wide).toBeGreaterThan(50);
+    expect(m.patches[0]).toMatchObject({ scaleAuto: true });
+    expect(m.el('pw-progress').textContent).toBe('0 de 4 latidos adquiridos');
+    m.flow(4.1, 39);
+    expect(m.scale()).toBe(wide);
+    expect(m.el('pw-placement').textContent).toBe('4 de 4 latidos utilizables');
+    m.moveGate();
+    m.flow(2.1, 12);
+    expect(m.scale()).toBe(wide);
+    m.flow(1.1, 12);
+    expect(m.scale()).toBe(40);
+    m.flow(4.1, 12);
+    expect(m.patches).toHaveLength(2);
+  });
+
+  it('en el tope que permite la profundidad pide reducirla; si la escala aún puede subir, revisar la escala', () => {
+    const m = mount();
+    m.load();
+    m.reject('aliasing');
+    m.imageDepth(200);
+    for (let i = 0; i < 4; i++) m.flow(1.1, 60);
+    const top = m.scale();
+    expect(top).toBeLessThan(45);
+    const asked = m.patches.length;
+    m.flow(4.1, 60);
+    expect(m.patches).toHaveLength(asked);
+    expect(m.el('pw-placement').textContent).toMatch(/^Reduce la profundidad · /);
+    m.imageDepth(110);
+    m.flow(1.1, 60);
+    expect(m.scale()).toBeGreaterThan(top);
+
+    const manual = mount();
+    manual.load();
+    manual.reject('aliasing');
+    manual.manualScale();
+    manual.flow(4.1, 60);
+    expect(manual.patches).toHaveLength(0);
+    expect(manual.scale()).toBe(40);
+    expect(manual.el('pw-placement').textContent).toMatch(/^Revisa la escala PW · /);
+    manual.imageDepth(200);
+    manual.askScale(80);
+    manual.flow(4.1, 60);
+    expect(manual.scale()).toBe(top);
+    expect(manual.el('pw-placement').textContent).toMatch(/^Reduce la profundidad · /);
+
+    // La calidad de la porta declara plegado antes de que el trazado llegue al borde: la autoescala no actúa y la profundidad no ayuda.
+    const inside = mount();
+    inside.load();
+    inside.reject('aliasing');
+    inside.imageDepth(110);
+    inside.flow(4.1, 20);
+    expect(inside.patches).toHaveLength(0);
+    expect(inside.el('pw-placement').textContent).toMatch(/^Revisa la escala PW · /);
+  });
+
+  it('las muestras del sitio anterior, aún en las primeras columnas tras mover la puerta, no cambian la escala', () => {
+    const m = mount();
+    m.load();
+    m.imageDepth(110);
+    m.moveGate();
+    m.flow(0.06, 60);
+    m.flow(1.1, 20);
+    expect(m.patches).toHaveLength(0);
   });
 });
 

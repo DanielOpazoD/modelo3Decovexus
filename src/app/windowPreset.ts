@@ -1,5 +1,6 @@
 import { prfFromNyquistCms } from '../core/units';
 import { TGC_BANDS } from '../ultrasound/tgcBands';
+import { windowPwPrfHz } from './dopplerScale';
 import type { EquipmentCommand } from './equipment';
 import { portalPreset } from './portalPreset';
 import { renalPreset } from './renalPreset';
@@ -70,7 +71,7 @@ export function windowPreset(
         depthMm: 90,
         gateMm: 4,
         scaleAuto: true,
-        prfHz: prfFromNyquistCms(40, f0Hz),
+        prfHz: windowPwPrfHz(f0Hz),
         wallFilterHz: 20,
         gainDb: 0,
         sweepMmS: 50,

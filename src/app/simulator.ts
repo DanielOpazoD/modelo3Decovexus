@@ -48,7 +48,7 @@ export interface PwSettings extends PwCursor {
   baselineShift: number;
   /** En ausencia de ajuste guardado, encuadra las bandas de PW en la pantalla. */
   baselineAuto?: boolean;
-  /** Escala automática del espectro interlobar en vivo. */
+  /** Escala automática del espectro en vivo de la vena elegida (decisión 551). */
   scaleAuto?: boolean;
   invert: boolean;
   /** Corrección angular del usuario (rad). */

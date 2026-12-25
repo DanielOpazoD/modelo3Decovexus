@@ -62,6 +62,8 @@ const svg = (tag: string, attrs: Record<string, string>) => {
   return el;
 };
 
+const REFERENCE_NOTE = 'Referencia fisiológica · velocidad media Q/A, no espectro PW adquirido. Simultaneidad virtual docente.';
+
 /** Vista docente observadora. Pausar esta ventana no pausa ni altera al paciente. */
 export class VenousViewer {
   readonly dialog = element('dialog');
@@ -148,7 +150,7 @@ export class VenousViewer {
     actions.appendChild(heading);
     this.#case = note(header);
     this.#case.className = 'venous-case';
-    const description = note(d, 'Referencia fisiológica · velocidad media Q/A, no espectro PW adquirido. Simultaneidad virtual docente.');
+    const description = note(d, REFERENCE_NOTE);
     this.#description = description;
     description.id = controlId('referencia-fisiologica');
     d.setAttribute('aria-describedby', description.id);
@@ -401,10 +403,7 @@ export class VenousViewer {
     d.appendChild(cursorLabel);
     this.#readout = note(d);
     this.#readout.className = 'venous-readout';
-    note(
-      d,
-      'Modelo en desarrollo: taponamiento y compliance diastólica VD aún no implementados. Esta vista no cambia la congelación del paciente.',
-    );
+    note(d, 'Esta vista no cambia la congelación del paciente.');
     // El modal nativo maneja foco y Escape. Sus teclas no disparan atajos del ecógrafo de fondo.
     d.addEventListener('keydown', (e) => e.stopPropagation());
     d.addEventListener('cancel', () => this.clear());
@@ -709,7 +708,7 @@ export class VenousViewer {
   #draw(): void {
     this.#description.textContent = this.#spectralMode
       ? 'PW simulado · IQ → filtro → espectro. Tres ventanas anatómicas virtuales: haz, puerta y atenuación del ecógrafo. Velocidad axial sin corrección angular. Sin validación clínica.'
-      : 'Referencia fisiológica · velocidad media Q/A, no espectro PW adquirido. Simultaneidad virtual docente.';
+      : REFERENCE_NOTE;
     (this.dialog.querySelector('.venous-reference-scale') as HTMLElement).hidden = this.#spectralMode;
     this.dialog.classList.toggle('venous-pw-mode', this.#spectralMode);
     for (let i = 0; i < 3; i++) {
