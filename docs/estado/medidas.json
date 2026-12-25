@@ -301,9 +301,9 @@
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1189120,
+   "limit": 1165568,
    "unit": "B",
-   "decision": 545,
+   "decision": 567,
    "source": "tools/ci/personBundles.ts",
    "actual": 1160601
   },

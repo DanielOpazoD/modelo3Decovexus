@@ -36,7 +36,8 @@ export interface PersonBundleGraph {
 // Decisión 509: +768 B en s0028 para el movimiento del reservorio auricular y su unión con la cava.
 // Decisiones 510–512: +4 KiB en s0028, incluidos los 3 KiB de código compartido.
 // Decisión 545: +9,5 KiB en s0028 para su corazón (movimiento, válvulas, cuerdas y grano del miocardio, en TS y GLSL); lo pasaba en 8,6 KiB.
-export const S0028_JS_BUDGET = TOTAL_JS_BUDGET + 89.25 * KB;
+// Decisión 567: −23 KiB al retirar las otras dos anatomías; quedan unos 5 KiB de margen.
+export const S0028_JS_BUDGET = TOTAL_JS_BUDGET + 66.25 * KB;
 
 export function measurePersonBundles(graph: PersonBundleGraph, limit = S0028_JS_BUDGET) {
   const chunks = new Map(graph.chunks.map((c) => [c.file, c]));

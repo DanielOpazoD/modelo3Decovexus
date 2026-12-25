@@ -46,8 +46,8 @@ describe('clausura completa de s0028', () => {
     expect(result.worker.bytes).toBe(42);
     expect(result.totalJsBytes).toBe(86);
   });
-  it('fija el techo de la decisión 545', () => {
-    expect(S0028_JS_BUDGET).toBe(1_189_120);
+  it('fija el techo de la decisión 567', () => {
+    expect(S0028_JS_BUDGET).toBe(1_165_568);
   });
   it('acepta su techo y rechaza +1 B', () => {
     const g = fixture();

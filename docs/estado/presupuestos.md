@@ -63,7 +63,7 @@ Medido en el candidato basado en main `69ed0014` el 2026-12-25 con `tools/docs/e
 | `thoracic-direct.gzip.bin`                          |   6.020.187 |   4.480.373 |  1.539.814 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
 | `three.js`                                          |     385.024 |     365.553 |     19.471 | B        | 307      | `tools/ci/bundleBudgets.ts`            |
 | `units.js`                                          |     122.880 |         400 |    122.480 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| JS clausura s0028 (Workers y ganchos incluidos)     |   1.189.120 |   1.160.601 |     28.519 | B        | 545      | `tools/ci/personBundles.ts`            |
+| JS clausura s0028 (Workers y ganchos incluidos)     |   1.165.568 |   1.160.601 |       4967 | B        | 567      | `tools/ci/personBundles.ts`            |
 | Descarga del paquete s0028 (gzip)                   |  25.000.000 |  17.333.236 |  7.666.764 | B        | 318      | `src/anatomy/people/s0028/surfaces.ts` |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.144.291 | 11.365.711 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
@@ -93,8 +93,8 @@ Programas especializados (`shaderLimits.test.ts`, decisiones 309 y 320): tokens 
 ## Lectura
 
 - El JS del programa se mide como una clausura con Workers, worklet y ganchos incluidos (decisión 322, punto 3), y todos los
-  archivos de `dist` pertenecen a ella. Su techo es 1.189.120 B (decisión 545, `tools/ci/personBundles.ts`); al retirar las
-  otras anatomías queda margen y el techo no se ha bajado todavía (decisión 567).
+  archivos de `dist` pertenecen a ella. Su techo es 1.165.568 B (`tools/ci/personBundles.ts`): se bajó 23 KiB al
+  retirar las otras anatomías (decisión 567).
 - Los activos s0028 están fijados uno a uno (decisiones 317–321); la descarga del paquete completo tiene su propio techo
   de 25.000.000 B (decisión 318). Las texturas RAW se comprueban al cargar, con la misma cuenta que la tabla.
 - Los programas tienen techo de tokens y ramas expandidos (decisión 309) porque el JIT de SwiftShader de la CI muere por

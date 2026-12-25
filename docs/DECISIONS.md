@@ -13851,7 +13851,7 @@ análisis puede salir continua (valle real de 1,7–2 cm/s: 10 de 56 tomas; ante
 19,9 MB de atlas. **Opciones.** Un aviso para los enlaces antiguos: descartado, el programa nunca los ofreció y la dirección abre lo mismo sin ellos.
 **Decisión.** Se retiran del producto `default` (atlas de BodyParts3D y `?reference=1`) y `legacy`. `?abdomen=` y `?reference=` no se leen. Las trece ventanas
 van escritas enteras en `S0028_POINTS`. La escena procedural queda en `src/validation/support/legacyPerson` para las pruebas del motor (399).
-**Consecuencias.** La imagen, las medidas y las ventanas no cambian. El JS baja de 1.184.461 a 1.156.818 B; el techo no se toca aún. Se borran los cuatro atlas
+**Consecuencias.** La imagen, las medidas y las ventanas no cambian. El JS baja 27,6 kB y su techo, 23 KiB (1.165.568 B). Se borran los cuatro atlas
 y `reference-body.bin`, y los segmentos de Couinaud del torso 3D, que solo tenía el hígado procedural. Pendiente: el GLSL de la otra persona, que aún viaja en
 la fuente común, y sus ramas en `scene.ts` y `renderer.ts`.
 **Verificación.** Los textos GLSL de s0028, los resultados de CPU y mallas y los lienzos en Metal, idénticos. `s0028StartPoints.test`, `personShaders.test`,

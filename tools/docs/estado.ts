@@ -168,7 +168,7 @@ const JS_CEILING: Ceiling = {
   what: 'JS clausura s0028 (Workers y ganchos incluidos)',
   limit: S0028_JS_BUDGET,
   unit: 'B',
-  decision: 545,
+  decision: 567,
   source: 'tools/ci/personBundles.ts',
 };
 
