@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { GASTRIC_WALL } from '../src/anatomy/organs/abdomen';
 import { S0028_BUNDLE } from '../src/anatomy/people/s0028/descriptor';
+import { S0028_GUT_LAYER_FADE } from '../src/anatomy/people/s0028/solidsData';
 import { Tissue } from '../src/anatomy/tissues';
 import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
 
@@ -16,7 +17,7 @@ test('epigastric stomach: folded wall and contents agree on CPU/GPU, without flo
   await pickWindow(page, 'epigastric');
   await windowAcquired(page, 'epigastric');
   const result = await page.evaluate(
-    ({ contents, wall, label, grid, wallMm, margin }) => {
+    ({ contents, wall, label, grid, wallMm, margin, fades }) => {
       const s = window.__vexusTest!.sim();
       s.advance(0);
       s.advance(0);
@@ -53,9 +54,9 @@ test('epigastric stomach: folded wall and contents agree on CPU/GPU, without flo
       // La pared entera, también fuera del plano: puntos materiales hasta un poco más allá de sus pliegues, fuera de la rejilla
       // del campo y con margen frente a su filtrado. La frontera de cada capa es la que se compara.
       const wallPoints: number[] = [];
-      for (let z = 0; z < grid.dimensions[2] - 1; z += 3)
-        for (let y = 0; y < grid.dimensions[1] - 1; y += 3)
-          for (let x = 0; x < grid.dimensions[0] - 1; x += 3) {
+      for (let z = 0; z < grid.dimensions[2] - 1; z += 2)
+        for (let y = 0; y < grid.dimensions[1] - 1; y += 2)
+          for (let x = 0; x < grid.dimensions[0] - 1; x += 2) {
             const p = [x, y, z].map((v, i) => grid.originMm[i] + (v + 0.37) * grid.pitchMm) as [number, number, number];
             const q = source(p, 'digestiveTract');
             if (q.d < 0 && -q.d <= wallMm && q.label % 128 === label) wallPoints.push(...s.anatomy.deformation.toWorld(p, a.sample.resp));
@@ -67,7 +68,8 @@ test('epigastric stomach: folded wall and contents agree on CPU/GPU, without flo
       for (let i = 0; i < world.length / 3; i++) {
         const p = [world[3 * i], world[3 * i + 1], world[3 * i + 2]] as [number, number, number];
         const q = s.anatomy.classifyWorld(p, a.sample);
-        if (q.boundaryDistance < margin) continue;
+        // Ni en el umbral en que una capa se funde con la pared (564): la normal difiere hasta 0,003 entre CPU y GPU.
+        if (q.boundaryDistance < margin || fades.some((v) => Math.abs(Math.abs(q.boundaryNormal[1]) - v) < 0.005)) continue;
         wallCounts[Number(q.tissue)] = (wallCounts[Number(q.tissue)] ?? 0) + 1;
         if (Number(q.tissue) !== gpuWall.tissue[i])
           wallMismatches.push({ p, cpu: q.tissue, gpu: gpuWall.tissue[i], bd: q.boundaryDistance });
@@ -94,6 +96,7 @@ test('epigastric stomach: folded wall and contents agree on CPU/GPU, without flo
       grid: { originMm: [...field.originMm], dimensions: [...field.dimensions], pitchMm: field.pitchMm },
       wallMm: GASTRIC_WALL.baseMm + GASTRIC_WALL.foldMm + 2,
       margin: 0.02,
+      fades: Object.values(S0028_GUT_LAYER_FADE),
     },
   );
   await info.attach('gastric-wall.json', { body: JSON.stringify(result), contentType: 'application/json' });

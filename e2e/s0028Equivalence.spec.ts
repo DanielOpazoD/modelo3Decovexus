@@ -65,9 +65,9 @@ for (const id of CASES)
       ['Pancreas', 50],
       ['Cartilage', 100],
       ['Psoas', 50],
-      // medido: 3507, 828, 273, 205 y 156
+      // medido: 3461, 249 (828 con las costillas del TAC, más gruesas), 273, 175 y 156
       ['QuadratusLumborum', 1700],
-      ['Bone', 400],
+      ['Bone', 120],
       ['RenalMedulla', 130],
       ['Diaphragm', 100],
       ['Fluid', 75],
