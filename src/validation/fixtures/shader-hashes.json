@@ -155,10 +155,6 @@
     "FRAG_RESP_QUERY": {
       "default": "6d8dc8bf4994f2a3ea9f93a2fa23bbb0447732ccbf17710ad76bff54f4924bd7",
       "s0028": "382635c91163b5eabd2cfb9ef01843db3555ea88e9270dedc650e6b0d1240aba"
-    },
-    "FRAG_TRIAD_QUERY": {
-      "default": "3a93d0b307a41017638e8a788a729087a60a38f302aa611adbec764c85af24ce",
-      "s0028": "3a93d0b307a41017638e8a788a729087a60a38f302aa611adbec764c85af24ce"
     }
   },
   "productionTransforms": {
@@ -317,10 +313,6 @@
     "FRAG_RESP_QUERY": {
       "default": "877fdb37526b4739f7b6e772ceaa83fffd3b882228cd5fefa569c248165f1bde",
       "s0028": "1e9978b85b9b3dd1cede458f3c972b583da8adf964b1bf816220bb45bce1430a"
-    },
-    "FRAG_TRIAD_QUERY": {
-      "default": "2c8dc5ec45dab7cc9e97c0b299022996691698397133d407c90a8462773feb1f",
-      "s0028": "2c8dc5ec45dab7cc9e97c0b299022996691698397133d407c90a8462773feb1f"
     }
   }
 }

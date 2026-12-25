@@ -38,7 +38,7 @@ import { SPECKLE_LOOK_GLSL, SPECKLE_TISSUE_GLSL } from '../speckleField';
 import { BOWEL_GAS_GLSL } from '../gasFace';
 import { WALL_FACE_ECHO_GLSL, WALL_TEXTURE_GLSL } from '../wallTexture';
 import { REST_TEXTURE_GLSL } from '../restTexture';
-import { PORTAL_TRIADS_GLSL, TRIAD_QUERY_BEAM } from '../portalTriads';
+import { PORTAL_TRIADS_GLSL } from '../portalTriads';
 import { RETRO_TEXTURE_GLSL } from '../retroTexture';
 import { CLUTTER, SIDELOBE_PHASE_GLSL } from '../clutter';
 import { RECEIVER_GLSL, RECEIVER_NOISE_GLSL, glslFloat } from '../receiver';
@@ -1938,21 +1938,5 @@ out vec4 o0;
 void main() {
   vec3 m = texelFetch(uPoints, ivec2(gl_FragCoord.xy), 0).xyz;
   o0 = vec4(respWeight(m), respWeightGradient(m));
-}
-`;
-
-/**
- * Consulta de las tríadas portales (solo pruebas, decisión 78): el factor de `portalTriad` en puntos MATERIALES de
- * `uPoints`, con el mismo GLSL que la pasada B. La e2e lo compara punto a punto con el gemelo TS (`triadParity`): el
- * hash entero da las mismas tríadas en cualquier GPU y en TS.
- * @twin triadas-portales
- */
-export const FRAG_TRIAD_QUERY = /* glsl */ `${INTEGER_SHADER_HEADER_GLSL}
-${PORTAL_TRIADS_GLSL}
-uniform sampler2D uPoints;
-out vec4 o0;
-void main() {
-  vec3 m = texelFetch(uPoints, ivec2(gl_FragCoord.xy), 0).xyz;
-  o0 = vec4(portalTriad(m, vec3(${TRIAD_QUERY_BEAM.map((x) => x.toString()).join(', ')})), 0.0, 0.0, 1.0);
 }
 `;

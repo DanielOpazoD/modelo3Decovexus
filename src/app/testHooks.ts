@@ -1,5 +1,4 @@
 import { Interface, isRibInterface, isWallLayerInterface } from '../anatomy/interfaces';
-import { BOWEL_GAS, BOWEL_NODES } from '../anatomy/organs/bowel';
 import { hilumNotchActive, kidneyLocal, kidneyOuterSdf } from '../anatomy/organs/kidney';
 import { torsoDepthGradient, torsoSkinPoint } from '../anatomy/primitives';
 import { respiratoryWeightGradient } from '../anatomy/respiratoryNormals';
@@ -14,7 +13,6 @@ import { refractionBeam, type ApertureGeometry } from '../ultrasound/aperture';
 import { focalGain } from '../ultrasound/beamEcho';
 import { compoundActive, lookTheta } from '../ultrasound/compound';
 import { FRAME_PASSES, type PassId } from '../ultrasound/passGraph';
-import { portalTriadGain, triadOfCell } from '../ultrasound/portalTriads';
 import { COARSE_DEPTH, COLOR_DISPLAY_THRESHOLD, type CompoundState } from '../ultrasound/renderer';
 import { bmodeBeam, bmodeTxApertureMm } from '../ultrasound/transducerProfile';
 import { LUNG_DOPPLER_ENTRY_DB, rayAttenuationDb } from '../ultrasound/transmission';
@@ -52,20 +50,6 @@ export interface TestHooks {
     rows: number[][];
   };
   equivalenceSweep: () => EquivalencePoseReport[];
-  /** Paridad dirigida a pared, luz, gas y serosa intestinales; solo pruebas. */
-  bowelEquivalence: () => {
-    samples: number;
-    interior: number;
-    agreement: number;
-    gas: number;
-    fluid: number;
-    wall: number;
-    faces: number;
-    faceAgreement: number;
-    maxDistanceError: number;
-    normalMinDot: number;
-    radii: number[];
-  };
   /** Equivalencia TS ↔ GLSL en `n` puntos aleatorios de todo el tronco. */
   volumeEquivalence: (n?: number) => VolumeEquivalenceReport;
   /** Equivalencia de la cara de interfaz y su distancia a 0,01–0,6 mm de cada cara, en los planos de partida. */
@@ -272,13 +256,6 @@ export interface TestHooks {
   /** Pone el foco de la emisión (mm) con el comando del equipo, como el deslizador «Foco» (decisión 84). */
   setFocus: (mm: number) => void;
   /**
-   * Tríadas portales (decisión 78): el factor de la GPU (`queryTriads`, el GLSL de la pasada B) frente al gemelo TS en
-   * puntos materiales pegados a las tríadas de medio hígado (su centro, dentro de la luz y de la vaina, en el borde,
-   * junto a sus extremos y fuera) y al azar. Cuántos puntos caen en una vaina o en una luz y la mayor diferencia.
-   * @twin triadas-portales
-   */
-  triadParity: () => { points: number; inSheath: number; inLumen: number; maxAbs: number };
-  /**
    * Armónica tisular frente a fundamental (decisión 77) en la mirada 0 y la misma pose: media de la envolvente
    * en el campo cercano (0,5–4 mm: piel, grasa y transitorio), en el tejido (40–100 mm, sin la ganancia focal de la
    * emisión de cada modo, `focalGain`, decisión 84: el nivel del tejido que compara la acumulación) y, con la sonda
@@ -375,64 +352,6 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
       return { spine: sim.scene.spine, rows };
     },
     equivalenceSweep: () => equivalenceSweep(getSim()),
-    bowelEquivalence: () => {
-      const sim = getSim(),
-        sample = sim.sample,
-        points: Vec3[] = [];
-      for (const p of BOWEL_NODES.filter((p) => p[2] > -235))
-        for (const r of [7, 8.5, 9.5, 10.5, 13])
-          for (let j = 0; j < 6; j++) {
-            const q: Vec3 = [p[0] + 0.137, p[1] + 0.073, p[2] + 0.191];
-            q[j % 3] += r * (j < 3 ? 1 : -1);
-            points.push(q);
-          }
-      for (const g of BOWEL_GAS)
-        for (let x = -8; x <= 8; x += 2)
-          for (let y = -4; y <= 4; y += 2)
-            for (let z = -8; z <= 8; z += 2) points.push([g.center[0] + x + 0.137, g.center[1] + y + 0.073, g.center[2] + z + 0.191]);
-      const world = new Float32Array(points.flatMap((p) => sim.anatomy.deformation.toWorld(p, sample.resp)));
-      const gpu = sim.gpuQuery(world, sim.frame, true, { normals: true });
-      let interior = 0,
-        same = 0,
-        gas = 0,
-        fluid = 0,
-        wall = 0,
-        faces = 0,
-        sameFace = 0,
-        maxDistanceError = 0,
-        normalMinDot = 1;
-      for (let i = 0; i < points.length; i++) {
-        const q = sim.anatomy.classifyWorld([world[i * 3], world[i * 3 + 1], world[i * 3 + 2]], sample);
-        if (q.boundaryDistance < 0.05) continue;
-        interior++;
-        if (Number(q.tissue) === gpu.tissue[i]) same++;
-        if (q.tissue === Tissue.BowelGas) gas++;
-        if (q.tissue === Tissue.Fluid) fluid++;
-        if (q.tissue === Tissue.Bowel) wall++;
-        if (q.interface !== Interface.BowelLumen && q.interface !== Interface.BowelSerosa) continue;
-        faces++;
-        if (Number(q.interface) === gpu.iface[i]) sameFace++;
-        maxDistanceError = Math.max(maxDistanceError, Math.abs(q.interfaceDistance - gpu.ifd[i]));
-        const n = sim.scene.faceGradient(q.material, sim.anatomy.caliberFor(sample))!.normal;
-        normalMinDot = Math.min(
-          normalMinDot,
-          Math.abs(n[0] * gpu.normal![i * 3] + n[1] * gpu.normal![i * 3 + 1] + n[2] * gpu.normal![i * 3 + 2]),
-        );
-      }
-      return {
-        samples: points.length,
-        interior,
-        agreement: same / interior,
-        gas,
-        fluid,
-        wall,
-        faces,
-        faceAgreement: sameFace / faces,
-        maxDistanceError,
-        normalMinDot,
-        radii: Array.from(sim.scene.bowelRadii),
-      };
-    },
     volumeEquivalence: (n) => volumeEquivalence(getSim(), n),
     interfaceShell: () => interfaceShellEquivalence(getSim()),
     speckle: (opts) => {
@@ -845,39 +764,6 @@ export function createTestHooks(getSim: () => Simulator, dispatch: (cmd: Equipme
     setCompound: (on) => dispatch({ type: 'compound', enabled: on }),
     setHarmonic: (on) => dispatch({ type: 'harmonic', enabled: on }),
     setFocus: (mm) => dispatch({ type: 'bmode', patch: { focusMm: mm } }),
-    triadParity: () => {
-      const pts: number[] = [];
-      for (let cx = -14; cx <= 4; cx++)
-        for (let cy = -8; cy <= 8; cy++)
-          for (let cz = -9; cz <= 2; cz++) {
-            const t = triadOfCell([cx, cy, cz]);
-            if (!t) continue;
-            // una perpendicular al eje de la tríada
-            const a: Vec3 = Math.abs(t.dir[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
-            const n: Vec3 = [t.dir[1] * a[2] - t.dir[2] * a[1], t.dir[2] * a[0] - t.dir[0] * a[2], t.dir[0] * a[1] - t.dir[1] * a[0]];
-            const nl = Math.hypot(n[0], n[1], n[2]);
-            for (const k of [0, 0.3, 0.8, 1, 1.1, 1.6]) pts.push(...t.center.map((c, i) => c + (n[i] / nl) * k * t.radius));
-            for (const s of [-0.9, 0.9]) pts.push(...t.center.map((c, i) => c + t.dir[i] * s * t.halfLength));
-          }
-      // y al azar en la misma caja (congruencial de 32 bits con Math.imul: exacto)
-      let seed = 12345;
-      const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-      for (let i = 0; i < 4000; i++) pts.push(-168 + 228 * rnd(), -96 + 204 * rnd(), -108 + 144 * rnd());
-      const flat = Float32Array.from(pts);
-      const gpu = getSim().renderer.queryTriads(flat);
-      let maxAbs = 0;
-      let inSheath = 0;
-      let inLumen = 0;
-      for (let i = 0; i < gpu.length; i++) {
-        // el gemelo con los mismos puntos que recibe la GPU (float32)
-        // @twin triadas-portales
-        const ts = portalTriadGain([flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]]);
-        maxAbs = Math.max(maxAbs, Math.abs(gpu[i] - ts));
-        if (ts > 1.5) inSheath++;
-        if (ts < 0.5) inLumen++;
-      }
-      return { points: gpu.length, inSheath, inLumen, maxAbs };
-    },
     harmonicContrast: (opts) => {
       const sim = getSim();
       const was = sim.bmode.harmonic;

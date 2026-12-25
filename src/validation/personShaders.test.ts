@@ -56,10 +56,10 @@ function programs(privateExtension = false) {
 type Hashes = Record<string, { default: string; s0028: string }>;
 const MODES = ['source', 'productionTransforms'] as const;
 let current: ReturnType<typeof programs> | undefined;
-/** Los 40 programas ensamblados una sola vez por archivo: cada ensamblado tarda varios segundos. */
+/** Los 39 programas ensamblados una sola vez por archivo: cada ensamblado tarda varios segundos. */
 const now = () => (current ??= programs());
 
-it('los 40 programas, default y s0028, fuente y transformados, son los de la foto vigente (decisión 414)', () => {
+it('los 39 programas, default y s0028, fuente y transformados, son los de la foto vigente (decisión 414)', () => {
   expect(abi.base).toMatch(/^[0-9a-f]{40}$/);
   const result = now();
   // Mantenimiento, tras un cambio DELIBERADO de GLSL: `VEXUS_UPDATE_SHADER_HASHES=s0028 npx vitest run
@@ -84,7 +84,7 @@ it('los 40 programas, default y s0028, fuente y transformados, son los de la fot
     for (const mode of MODES) (pinned as Record<string, Hashes>)[mode] = next[mode];
   }
   for (const mode of MODES) {
-    expect(Object.keys(result[mode])).toHaveLength(40);
+    expect(Object.keys(result[mode])).toHaveLength(39);
     expect(result[mode]).toEqual(pinned[mode]);
   }
 });

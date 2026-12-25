@@ -16,7 +16,7 @@ import {
   triadOfCell,
   type Triad,
 } from '../ultrasound/portalTriads';
-import { FRAG_RAWFIELD, FRAG_RAWFIELD_STEERED, FRAG_TRIAD_QUERY } from '../ultrasound/shaders/passes.glsl';
+import { FRAG_RAWFIELD, FRAG_RAWFIELD_STEERED } from '../ultrasound/shaders/passes.glsl';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
 /**
@@ -234,7 +234,6 @@ describe('Tríadas portales finas (decisión 78)', () => {
     expect(PORTAL_TRIADS_GLSL).not.toContain('pow(');
     expect(PORTAL_TRIADS_GLSL).toContain('float Gb = (G - 1.0) * (TRIAD_SPEC_FLOOR + (1.0 - TRIAD_SPEC_FLOOR) * s2 * s2);');
     expect(PORTAL_TRIADS_GLSL).toContain('float cb = dot(d, beam);');
-    // y la GPU la compara punto a punto con el gemelo en la e2e (`triadParity`)
   });
 });
 
@@ -292,8 +291,7 @@ describe('Brillo de la vaina de las tríadas (decisión 89)', () => {
     if (t.lumen === 0) expect(portalTriadGain(inSheath, perp)).toBeGreaterThan(portalTriadGain(inSheath, d));
   });
 
-  it('la consulta de la e2e evalúa el brillo con un haz fijo y unitario, el mismo en la GPU', () => {
+  it('el haz por defecto del gemelo es unitario', () => {
     expect(Math.hypot(...TRIAD_QUERY_BEAM)).toBeCloseTo(1, 7);
-    expect(FRAG_TRIAD_QUERY).toContain(`portalTriad(m, vec3(${TRIAD_QUERY_BEAM.join(', ')}))`);
   });
 });

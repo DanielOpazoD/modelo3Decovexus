@@ -115,8 +115,8 @@ export interface Triad {
 }
 
 /**
- * Haz con que la consulta de las tríadas (`FRAG_TRIAD_QUERY`, la e2e de paridad) evalúa su brillo: una dirección
- * cualquiera, fija, que no es un eje (las tríadas se ven en todas sus orientaciones).
+ * Haz con que las pruebas evalúan el brillo de las tríadas: una dirección cualquiera, fija, que no es un eje
+ * (las tríadas se ven en todas sus orientaciones).
  */
 export const TRIAD_QUERY_BEAM: Vec3 = [0.3, -0.4, -0.8660254];
 
