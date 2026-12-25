@@ -471,6 +471,7 @@ export class AnatomyScene {
       (m) => Math.min(hepaticBranchMargin(m), this.ligamentumVenosumSdf(m)),
       this.hasAbdominalAtlas ? HEPATIC_TUBE_CEILING - this.vessels.length - tree.ducts.length : Infinity,
       person.cpu.hepaticBranchesPerParent,
+      person.cpu.branchPruning,
     );
     // la forma orgánica de las suprahepáticas y la porta (decisión 90): su semilla es su índice en la lista de la GPU (el H2.w
     // de la textura de escena, la del ruido de su radio) y su clase, la de su sistema

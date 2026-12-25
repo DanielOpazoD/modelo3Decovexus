@@ -175,7 +175,7 @@ interface Profile {
   gDepth: number;
 }
 
-function profile(depth: number, s0: number, sD: number, D: number): Profile {
+export function profile(depth: number, s0: number, sD: number, D: number): Profile {
   if (depth <= 0) return { g: s0, gd: 0, g0: 1, gD: 0, gDepth: 0 };
   if (depth < D) {
     const t = depth / D;
@@ -194,64 +194,12 @@ function profile(depth: number, s0: number, sD: number, D: number): Profile {
 
 const IDENTITY_RIGID: RigidNode = [1, 0, 0];
 /**
- * Tope de κ. La pared (d < D, la solución del contacto P2) no se toca: sólo se reparametriza la caída del empuje bajo su
- * cara interna, donde g' ≤ 1,5·|s_D|/S ≤ 0,25 y κ·g' ≤ 0,75. Un hueso o cartílago dentro de la pared (costillas bajo la
- * cara) no se puede dejar quieto sin aplastar la pared: sigue como antes (lo resuelve el contacto con hueso, P8).
- */
-const RIGID_KAPPA_MAX = 3;
-/**
  * σ(d) y dσ/dd de un nodo rígido: d en la pared (d < D); bajo ella κ fuera del tramo renal [d₁, d₁ + L] y 0 dentro.
  * @twin s0028-compresion-rigida
  */
-function rigidDepth(d: number, [kappa, d1, L]: RigidNode, D: number): [number, number] {
+export function rigidDepth(d: number, [kappa, d1, L]: RigidNode, D: number): [number, number] {
   if (d < D) return [d, 1];
   return [D + kappa * (d - D - Math.min(Math.max(d - d1, 0), L)), d > d1 && d < d1 + L ? 0 : kappa];
-}
-
-/**
- * s0028 (r3): el nodo rígido de una línea (parámetros (s₀, s_D, D) ya suavizados por la B-spline, los que se evalúan en
- * ella) con huesos o cartílagos a las profundidades rígidas `bones` y tramos renales `renal` ([entrada, salida], …). La
- * caída del empuje acaba en Z: el primer hueso bajo la pared al que llega con κ ≤ 3 (queda quieto) o, sin él, donde ya
- * acababa (D + S). El riñón delante de Z, de su primera entrada a su última salida antes de Z, se traslada entero:
- * κ = S/(Z − D − L) y d₁ resuelve d₁ + g(σ(d₁)) = entrada (monótona). Si un tramo renal cruza Z, o el riñón no cabe con
- * κ ≤ 3, la caída se retrasa tras él (κ = 1; el alcance crece en L, que acaba en la salida del tramo que cruza o del último que
- * empiece antes del final de la caída ya retrasada, Z + L: decisión 360). Los
- * tramos más allá de Z no cuentan: con un riñón a cada lado de una vértebra (flanco), la vértebra queda quieta.
- */
-export function rigidNode(n: CompressionNode, bones: readonly number[], renal: readonly number[]): RigidNode {
-  const D = n[2],
-    S = compressionSpanMm(n[1]),
-    ahead = (limit: number): number => Math.max(0, ...renal.filter((x, i) => i % 2 && x <= limit)) - (renal[0] ?? 0);
-  let Z = D + S;
-  for (const bone of bones) {
-    if (bone - Math.max(0, ahead(bone)) >= D + S) break;
-    if (bone > D && S / Math.max(bone - D - Math.max(0, ahead(bone)), 1e-3) <= RIGID_KAPPA_MAX) {
-      Z = bone;
-      break;
-    }
-  }
-  let L = Math.max(0, ahead(Z)),
-    kappa = S / Math.max(Z - D - L, 1e-3);
-  const cross = renal.findIndex((x, i) => !(i % 2) && x < Z && renal[i + 1] > Z);
-  if (cross >= 0 || kappa > RIGID_KAPPA_MAX) {
-    kappa = 1;
-    if (cross >= 0) {
-      L = renal[cross + 1] - renal[0];
-      // Retrasada en L, la caída acaba en Z + L: un tramo renal que empiece antes también se traslada entero (decisión 360).
-      for (let i = cross + 2; i < renal.length; i += 2) if (renal[i] < Z + L) L = renal[i + 1] - renal[0];
-    }
-  }
-  if (!L) return [kappa, 0, 0];
-  const k1 = renal[0],
-    at = (m: number) => m + profile(rigidDepth(m, [kappa, Infinity, 0], D)[0], n[0], n[1], n[2]).g;
-  let lo = k1 - 1,
-    hi = k1 - n[0] + 1;
-  for (let i = 0; i < 40; i++) {
-    const m = (lo + hi) / 2;
-    if (at(m) < k1) lo = m;
-    else hi = m;
-  }
-  return [kappa, Math.max(D, (lo + hi) / 2), L];
 }
 
 /** B-spline cúbica convexa: mantiene s₀ ≤ s_D ≤ 0, D > 0 y el alcance

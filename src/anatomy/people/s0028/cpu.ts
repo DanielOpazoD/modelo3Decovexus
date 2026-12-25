@@ -17,6 +17,7 @@ import { GASTRIC_WALL } from '../../organs/abdomen';
 import { orthonormalBasis } from '../../primitives';
 import { Tissue } from '../../tissues';
 import { placeS0028RenalNetwork } from './renalNetwork';
+import { createRibQueries } from './ribCage';
 import { lumbarOffset, rightRenalSupport, rightRenalSupportGradient, S0028_RENAL_SUPPORT } from './respiratorySupport';
 
 /** Giro de la fila de interlobares de s0028 alrededor del eje largo de su riñón (decisión 395): 0, hacia el borde convexo. */
@@ -53,6 +54,7 @@ export function createS0028Cpu(assets: PersonAssets): InstalledCpuPerson {
     ...createWallQueries(assets, source),
     ...createSolidsQueries(assets),
     ...createHeartQueries(assets),
+    ...createRibQueries(source),
   });
   const cpu: AnatomyPerson = {
     classifyInside,
@@ -66,6 +68,9 @@ export function createS0028Cpu(assets: PersonAssets): InstalledCpuPerson {
     gallbladder: S0028_GALLBLADDER,
     // Con 23 ramas propias del TAC quedan 55 tubos para las procedurales: seis por madre llegan a las once (decisión 358).
     hepaticBranchesPerParent: 6,
+    // El árbol que salió del contorno de la decisión 539; cabe en el ideal (560), que no lo vuelve a sortear.
+    branchPruning:
+      '2----0----00110-0-10---00-----0----20-1---020-0--2---2--2---2-1-1---1-1--201----0-0--000x-0-0x1-0--0----001--2-------1--01-0-0-1-0--0',
     lumbarBodyRadiusMm: S0028_LUMBAR_BODY_RADIUS_MM,
     // Su fila de interlobares va hacia el borde convexo (−v de su marco renal), que en su ventana renal mira a la sonda: con el giro
     // de la otra persona (−0,4π) iban de delante atrás y el alumno las tomaba a 57° del haz (decisión 395).
