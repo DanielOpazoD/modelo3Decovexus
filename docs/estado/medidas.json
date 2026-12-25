@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-25",
- "main": "a25e4681",
+ "main": "7105f35a",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -656,11 +656,11 @@
  ],
  "s0028DescriptorSha256": "696c50b951d64518a1683a39f2b9025532d6e06738ddf6c2f9569e8d51237fcb",
  "tests": {
-  "vitestFiles": 375,
-  "slowFiles": 40,
-  "e2eSpecs": 94,
-  "e2eTestCalls": 172,
+  "vitestFiles": 354,
+  "slowFiles": 37,
+  "e2eSpecs": 70,
+  "e2eTestCalls": 144,
   "e2eShards": 12,
-  "pythonContracts": 20
+  "pythonContracts": 14
  }
 }
