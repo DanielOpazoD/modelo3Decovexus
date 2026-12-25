@@ -175,7 +175,7 @@ it('la reverberación tras gas no eleva bases negativas, en el default ni en s00
 });
 
 it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno (gemelo de la CPU)', () => {
-  // s0028RespiratoryWall / rampAt (s0028Wall.ts): celda D/E smoothstep(0, 25, −τ − cara interna); U smoothstep(p10, p90, −τ)
+  // s0028RespiratoryWall / rampAt (s0028Wall.ts): celda D/E smoothstep(0, 25, −τ − cara interna); U o añadida (559) smoothstep(p10, p90, −τ)
   // con la fila de la proyección recortada a [0, 180] y una lectura filtrada en la columna derivada.
   const source = personShader(PASSES.FRAG_RAWFIELD, { person: 's0028', bundle });
   const [x, y, z] = bundle.wallDerived.ramps.placement;
@@ -183,7 +183,7 @@ it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno
     `vec2 s28Ramp(float row){\n  return textureLod(uAbdominalAtlas,(vec3(${x}.0+row,${y}.0,${z}.0)+0.5)/vec3(textureSize(uAbdominalAtlas,0)),0.0).rg;\n}`,
   );
   expect(source).toMatch(
-    /vec4 b=s28WallSurface\(rc,o,i,e,f\);\s*float w;\s*if\(s28Valid\(g,s,depth,b\)\)w=smoothstep\(0\.0,25\.0,-depth-b\.z\);\s*else\{vec2 r=s28Ramp\(rc\.y\);w=smoothstep\(r\.x,r\.y,-depth\);\}/,
+    /vec4 b=s28WallSurface\(rc,o,i,e,f\);\s*float w;\s*if\(s28Valid\(g,s,depth,b\)&&!addedCell\)w=smoothstep\(0\.0,25\.0,-depth-b\.z\);\s*else\{vec2 r=s28Ramp\(rc\.y\);w=smoothstep\(r\.x,r\.y,-depth\);\}/,
   );
   const flankDepth = S0028_FLANK_SUPPORT.depth.map((n) => n.toFixed(1)).join(',');
   expect(source).toContain(`if(a>=1.0)return smoothstep(${flankDepth},-depth);`);
@@ -193,7 +193,9 @@ it('la GPU s0028 conserva las rampas de pared y las compone con el apoyo interno
   float spine=smoothstep(uSpine.z+5.0,uSpine.z+35.0,length(s28SpineOffset(m)));
   return s28RespWall(m)*mix(spine,${S0028_RENAL_SUPPORT.follow},s28RenalSupport(m));
 }`);
-  expect(source).toMatch(/if\(s28Valid\(g,s,depth,b\)\)gi=s28Grad\(e,f,g,xy\);\s*else\{ramp=s28Ramp\(rc\.y\);inside=-depth;gi=-g;\}/);
+  expect(source).toMatch(
+    /if\(s28Valid\(g,s,depth,b\)&&!addedCell\)gi=s28Grad\(e,f,g,xy\);\s*else\{ramp=s28Ramp\(rc\.y\);inside=-depth;gi=-g;\}/,
+  );
   // El default no cambia (hash por programa en la prueba de arriba).
   expect(personShader(PASSES.FRAG_RAWFIELD, { person: 'current' })).not.toContain('s28Ramp');
 });

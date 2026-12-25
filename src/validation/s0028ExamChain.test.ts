@@ -64,7 +64,8 @@ describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)',
     session.anatomy.setProbeCompression(contact);
     const centered = placeGate(session, contact, ['interlobarVein1']);
     expect(centered).not.toBeNull();
-    const gate = { ...centered!, theta: centered!.theta + 0.012, r: centered!.r + 1 };
+    // El límite estaba a 1 mm del centro: la pared ideal (559) comprime la vena un poco más y ahora está a 0,75.
+    const gate = { ...centered!, theta: centered!.theta + 0.012, r: centered!.r + 0.75 };
     const { captures, track } = acquire(session, contact, gate, 'renal', { prfHz: 1364, seconds: 5, wallFilterHz: 20 });
     const m = captures.at(-1)?.m;
     expect(m?.quality.issue).toBeNull();

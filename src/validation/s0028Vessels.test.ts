@@ -346,6 +346,18 @@ it('solo se mueven los troncos y los vasos que nacían de ellos; cada uno sigue 
   expect(toAxis(axis(scene, 'pvRightAnterior'), axis(scene, 'hepaticArtery').at(-1)!.p)).toBeLessThan(8);
 });
 
+it('las ramas hepáticas, fijadas con su poda, caben enteras en el hígado ideal (decisión 560)', () => {
+  const branches = scene.vessels.filter((v) => v.flowFactor !== undefined && /^[ph]v/.test(v.id));
+  expect(branches).toHaveLength(72);
+  for (const { id, tube } of branches) {
+    const [a, b] = tube.nodes;
+    for (let t = 0; t <= 1; t += 1 / 64) {
+      const p = a.p.map((v, i) => v + (b.p[i] - v) * t) as Vec3;
+      expect(s0028SourceValue(p, 'liver').d + a.r + (b.r - a.r) * t, `${id} ${p.join()}`).toBeLessThan(0);
+    }
+  }
+});
+
 it('la vía biliar de s0028 no atraviesa la luz del duodeno y su cístico nace en su vesícula (decisión 384)', () => {
   // Oráculo propio: las máscaras del tubo digestivo y de la vesícula de la fuente, leídas aquí sobre el eje de cada conducto.
   const duct = (s: AnatomyScene, id: string) => s.ducts.find((d) => d.id === id)!.tube.nodes;

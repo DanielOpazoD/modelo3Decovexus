@@ -5,6 +5,7 @@ import { contact } from './contact';
 import { cutMapWorker } from './cutMapWorker';
 import { elevationShare } from './elevationShare';
 import { passes } from './passes';
+import { ribCage, rigid } from './ribCage';
 import { s0028Classifier } from './s0028Classifier';
 import { s0028Gallbladder } from './s0028Gallbladder';
 import { heartTiming, heartWindow, obliqueFaces, s0028Heart } from './s0028Heart';
@@ -19,6 +20,8 @@ import { tubeGrid } from './tubeGrid';
 
 export const MANIFESTS: readonly MutantManifest[] = [
   contact,
+  ribCage,
+  rigid,
   s0028Wall,
   s0028WallGlsl,
   s0028Solids,

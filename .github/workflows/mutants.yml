@@ -8,6 +8,8 @@ on:
     paths:
       - 'src/probe/contact.ts'
       - 'src/anatomy/people/s0028/wall.ts'
+      - 'src/anatomy/people/s0028/ribCage.ts'
+      - 'src/anatomy/people/s0028/rigid.ts'
       - 'src/anatomy/gpu/s0028Wall.glsl.ts'
       - 'src/anatomy/people/s0028/solids.ts'
       - 'src/anatomy/people/s0028/classifier.ts'
@@ -27,6 +29,8 @@ on:
       - 'src/ultrasound/interfaceEcho.ts'
       - 'tools/anatomy/s0028Windows.ts'
       - 'src/validation/s0028UContact.test.ts'
+      - 'src/validation/ribCage.test.ts'
+      - 'src/validation/s0028RigidSector.test.ts'
       - 'src/validation/s0028WallRuntime.test.ts'
       - 'src/validation/s0028WallGpu.test.ts'
       - 'src/validation/shaderLimits.test.ts'

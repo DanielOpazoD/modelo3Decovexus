@@ -46,7 +46,9 @@ it('s0028: la grasa visceral se distingue del hígado y del riñón, y el conten
 it('s0028: las pirámides conservan ecos internos y se separan de las columnas corticales al abanicar (521)', () => {
   const medulla = back(Tissue.RenalMedulla);
   expect(medulla).toBeGreaterThan(back(Tissue.Blood));
-  expect(medulla).toBeLessThanOrEqual(back(Tissue.RenalCortex) / 4);
+  // Unos 10 dB por debajo de la corteza: a 12 las pirámides se leían como quistes, y a 7 no se veían (decisión 564).
+  expect(medulla).toBeLessThanOrEqual(back(Tissue.RenalCortex) / 2.5);
+  expect(medulla).toBeGreaterThanOrEqual(back(Tissue.RenalCortex) / 3.5);
 });
 
 it('s0028: el músculo de la pared, más oscuro que su grasa y estriado; Scarpa, más tenue que las otras caras (decisión 390)', () => {

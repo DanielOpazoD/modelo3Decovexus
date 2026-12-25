@@ -1,6 +1,7 @@
 // @tier slow
 import { beforeAll, expect, it } from 'vitest';
-import { compressionSample, rigidNode, tableAt, uncompress } from '../anatomy/compression';
+import { compressionSample, tableAt, uncompress } from '../anatomy/compression';
+import { rigidSpan } from '../anatomy/people/s0028/rigid';
 import { AnatomyQuery } from '../anatomy/query';
 import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
@@ -27,10 +28,13 @@ import type { AnatomyScene } from './support/legacyPerson/scene';
  * hepatorrenal (11,1 mm): su pose nueva apoya entre costillas y, con el diafragma 10 mm más bajo, una queda bajo el borde de la cara.
  * Desde la decisión 408, la esplenorrenal (5,1 mm): apoya entre costillas en la línea axilar posterior izquierda. Desde la 545, la
  * del corazón (9,2 mm): se apoya bajo el xifoides e, inclinada hacia la cabeza, tiene los cartílagos del reborde bajo el borde de la cara.
+ * Desde la 561, la porta intrahepática (8,0 mm): como en el flanco, su costilla ya acompañaba a la pared (9,2 mm) por encima de D; con la
+ * hoja rígida, D queda por encima de ella y la prueba la ve.
  */
 const RIBS_UNDER_FACE = new Set([
   'subcostal',
   'intercostal',
+  'portal',
   'portalTrunk',
   'subxiphoid',
   'renal',
@@ -106,12 +110,33 @@ it('compresión rígida s0028: vértebras y sacro quietos en todo el sector de l
 
 it('reserva rígida: limita L a la salida del tramo renal que cruza Z, sin incluir otro riñón posterior', () => {
   // D + S = 90 mm. Sólo [70, 100] cruza Z; [150, 170] no prolonga la reserva.
-  const alone = rigidNode([-20, -10, 30], [], [70, 100]);
-  expect(alone[0]).toBe(1);
-  expect(alone[2]).toBe(30);
-  expect(rigidNode([-20, -10, 30], [], [70, 100, 150, 170])).toEqual(alone);
+  const alone = rigidSpan([-20, -10, 30], [], [70, 100]);
+  expect(alone).toMatchObject({ kappa: 1, L: 30 });
+  expect(rigidSpan([-20, -10, 30], [], [70, 100, 150, 170])).toEqual(alone);
   // Un hueso entre ambos tramos no está dentro del riñón: conserva el anclaje en 90 mm.
-  const anchored = rigidNode([-20, -10, 30], [90], [50, 65]);
-  expect(anchored[0]).toBeGreaterThan(1);
-  expect(rigidNode([-20, -10, 30], [90], [50, 65, 150, 170])).toEqual(anchored);
+  const anchored = rigidSpan([-20, -10, 30], [90], [50, 65]);
+  expect(anchored.kappa).toBeGreaterThan(1);
+  expect(rigidSpan([-20, -10, 30], [90], [50, 65, 150, 170])).toEqual(anchored);
+});
+
+it('la compresión no salta entre líneas vecinas: la cápsula del riñón sale lisa (decisión 562)', () => {
+  // Desplazamiento a 90 mm de la cara cada 0,36°. Con cada línea por su cuenta había saltos de 2,4 mm en la renal, 2,2 en la
+  // esplenorrenal y 1,0 en el flanco.
+  for (const id of ['renal', 'splenorenal', 'flank', 'hepatorenal']) {
+    const pose = startPointsFor(scene.torso, B).find((p) => p.id === id)!,
+      k = probeContact({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso),
+      f = k.frame;
+    let last = NaN,
+      jump = 0;
+    for (let i = 0; i <= 192; i++) {
+      const th = (i / 96 - 1) * CONVEX_C35.halfSector,
+        p = f.curvatureCenter.map(
+          (c, j) => c + (f.axial[j] * Math.cos(th) + f.lateral[j] * Math.sin(th)) * (CONVEX_C35.curvatureRadius + 90),
+        ) as Vec3,
+        shift = compressionSample(p, k).shift;
+      if (i) jump = Math.max(jump, Math.abs(shift - last));
+      last = shift;
+    }
+    expect(jump, id).toBeLessThan(1.1);
+  }
 });

@@ -48,22 +48,22 @@ it('el contacto superficial de la hepatorrenal mantiene la grasa entre la pared 
   expect(scene.classify([-109.655, -19.373, -117.283], BASELINE_CALIBER).tissue).toBe(Tissue.Fat);
 });
 
-it('la cápsula reconstruida cierra la escotadura sin ocupar la fascia de la pared', () => {
-  // Los dos testigos parenquimatosos estaban en el hueco de la cápsula anterior.
+it('la cápsula cierra la escotadura en cuña sin ocupar la fascia de la pared', () => {
+  // Los testigos estaban en el hueco de la cápsula anterior; el primero y el de la cara van 2 mm más adentro: ahí el borde es una cuña (560).
   for (const p of [
-    [-107.471, -19.649, -115.654],
+    [-105.4, -19.649, -115.654],
     [-105.78, -19.907, -114.098],
   ] satisfies Vec3[]) {
     expect(scene.classify(p, BASELINE_CALIBER).tissue).toBe(Tissue.Liver);
     expect(s0028InsideWall(p)!).toBeGreaterThan(1);
   }
-  const face: Vec3 = [-108.571, -19.649, -115.654];
+  const face: Vec3 = [-107.1, -19.649, -115.654];
   expect(scene.classify(face, BASELINE_CALIBER).tissue).toBe(Tissue.LiverCapsule);
   expect(s0028InsideWall(face)!).toBeGreaterThan(1);
 });
 
 it('el reflejo del barrido hepatorrenal conserva la amplitud propia de la cápsula', () => {
-  const p: Vec3 = [-88.136, -9.971, -128.044];
+  const p: Vec3 = [-88.136, -9.971, -124.2];
   const c = scene.classify(p, BASELINE_CALIBER);
   expect(c.interface).toBe(Interface.LiverCapsule);
   const g = scene.faceGradient(p, BASELINE_CALIBER, 'liverSurface')!;
@@ -118,8 +118,9 @@ it('la ganancia sigue el medio exterior a lo largo de la superficie hepática', 
   // el medio y la ganancia en cada punto, incluido el origen del músculo.
   expect(dark[Tissue.PerirenalFat]).toBeGreaterThan(40);
   // La cúpula y la cuña del lóbulo izquierdo (533) se apartan de la grasa visceral que rotula el TAC, y
-  // la de los primeros 33 mm bajo la pared cuenta ya como preperitoneal: medido, 382.
-  expect(lit[Tissue.MesentericFat]).toBeGreaterThan(340);
+  // la de los primeros 33 mm bajo la pared cuenta ya como preperitoneal. Eran 382; sin la cola del lóbulo izquierdo ni las
+  // arrugas de la cara visceral (560), 256.
+  expect(lit[Tissue.MesentericFat]).toBeGreaterThan(240);
   expect(dark[Tissue.Fat]).toBeGreaterThan(300);
   expect(dark[Tissue.Fat] + (dark[Tissue.Muscle] ?? 0)).toBeGreaterThan(600);
   expect(dark[Tissue.Diaphragm]).toBeGreaterThan(300);
@@ -152,8 +153,8 @@ it('la grasa preperitoneal lleva el peritoneo sobre el hígado, a su distancia d
         const p: Vec3 = [liver.originMm[0] + 1.5 * i, liver.originMm[1] + 1.5 * j, liver.originMm[2] + 1.5 * k];
         const c = scene.classify(p, BASELINE_CALIBER);
         if (c.tissue !== Tissue.Fat || c.solids?.owners[0]?.id !== 'compatible_fat') continue;
-        // Junto al riñón manda su cara, que queda más cerca.
-        if (c.interface === Interface.RenalCapsule) continue;
+        // Junto al riñón y a la costilla manda su cara, que queda más cerca.
+        if (c.interface === Interface.RenalCapsule || c.interface === Interface.RibCortex) continue;
         const inside = s0028InsideWall(p),
           liverMm = s0028SourceValue(p, 'liver').d,
           tag = p.join(',');
@@ -171,8 +172,9 @@ it('la grasa preperitoneal lleva el peritoneo sobre el hígado, a su distancia d
         }
       }
   // En un nodo de cada dos, 1.246 con la línea: el lóbulo izquierdo idealizado (533) toca menos grasa rotulada; junto a él, la
-  // grasa estimada lleva la misma línea (prueba del contacto superficial).
-  expect(drawn).toBeGreaterThan(1200);
+  // grasa estimada lleva la misma línea (prueba del contacto superficial). Con el contorno ideal (560) son 909: el hígado llena la
+  // grasa que había hasta la pared y acaba 46 mm antes por la izquierda.
+  expect(drawn).toBeGreaterThan(860);
   expect(far).toBeGreaterThan(5000);
   expect(uncharted).toBeGreaterThan(100);
 });

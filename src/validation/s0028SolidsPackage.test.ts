@@ -32,22 +32,28 @@ it('el bloque P3 va tras el derivado P2 final, sin tocar su payload ni su bloque
   expect([wall?.payloadBytes, wall?.derivedBytes, wall?.p3Bytes]).toEqual([757844, 371412, S.encodedBytes + S.pageTableBytes]);
 });
 
-it('reproduce los recuentos D de r1 y su fixture fuente bit a bit (grasa, no grasa y envolvente renal U)', () => {
+it('reproduce los recuentos D de r1 y su fixture fuente bit a bit (grasa, no grasa y envolvente renal U), salvo dentro de la pared', () => {
   const words = new Uint16Array(raw(), 4096 + B.solids.offsetBytes, B.solids.byteCount);
   const counts = B.solids.boxes.map((b) => {
     let n = 0;
     for (let i = b.byteOffset; i < b.byteOffset + b.byteLength; i++) for (let k = HALF[words[i]]; k; k >>= 1) n += k & 1;
     return n;
   });
-  expect(counts).toEqual([fixture.counts.right, fixture.counts.left]);
-  expect(counts).toEqual([106839, 122583]);
+  expect([fixture.counts.right, fixture.counts.left]).toEqual([106839, 122583]);
+  // La decisión 559 quita la grasa que quedaba dentro de la pared, donde los dos dueños chocaban (que esos vóxeles son pared lo comprueba
+  // `s0028SolidsClassify.test.ts`).
+  expect(counts).toEqual([101850, 113562]);
+  let removed = 0;
   // Centro del vóxel en el marco de su caja (el punto redondeado a 1e-6 mm del fixture podría caer fuera de una cara).
   for (const row of fixture.rows) {
     const box = B.solids.boxes.find((b) => b.side === row.side)!;
     const p = box.originMm.map((o, k) => o + 1.5 * row.index[k]) as Vec3;
     expect(Math.max(...p.map((v, k) => Math.abs(v - row.pointLASmm[k])))).toBeLessThan(1e-5);
-    expect(s0028CompatibleFat(p), JSON.stringify(row)).toBe(row.fat);
+    const now = s0028CompatibleFat(p);
+    if (row.fat && now === false) removed++;
+    else expect(now, JSON.stringify(row)).toBe(row.fat);
   }
+  expect(removed).toBeLessThan(0.1 * fixture.rows.length);
   // Fuera de ambas cajas la grasa no está evaluada: null, no «sin grasa».
   expect(s0028CompatibleFat([0, 120, 40])).toBeNull();
 });

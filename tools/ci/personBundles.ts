@@ -36,7 +36,8 @@ export interface PersonBundleGraph {
 // Decisión 509: +768 B en s0028 para el movimiento del reservorio auricular y su unión con la cava.
 // Decisiones 510–512: +4 KiB en s0028, incluidos los 3 KiB de código compartido.
 // Decisión 545: +9,5 KiB en s0028 para su corazón (movimiento, válvulas, cuerdas y grano del miocardio, en TS y GLSL); lo pasaba en 8,6 KiB.
-export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 89.25 * KB;
+// Decisión 561: +1,25 KiB en s0028 para su parrilla costal rígida bajo la sonda, que la pasaba en 1,1 KiB; default baja.
+export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 90.5 * KB;
 export const DEFAULT_JS_BUDGET = TOTAL_JS_BUDGET;
 export const S0028_JS_BUDGET = PERSON_JS_CEILING;
 

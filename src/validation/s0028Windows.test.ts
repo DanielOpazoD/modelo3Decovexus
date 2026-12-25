@@ -57,8 +57,11 @@ it('la piel se acerca a la fascia al reducir un cuarto del panículo de s0028', 
     expect(deep.kind, id).toBe('known');
     if (surface.kind !== 'known' || deep.kind !== 'known') continue;
     expect(Math.abs(surface.depthMm), id).toBeLessThan(0.1);
-    expect(Math.abs(surface.outerMm - 1.5 - 0.75 * originalFat), id).toBeLessThan(1.5);
-    expect(Math.abs(deep.depthMm - deep.outerMm), id).toBeLessThan(3);
+    // En la esplenorrenal la carta fuente pasa de 20 a 40 mm de grasa en 1 cm; la pared idealizada reparte ese escalón y su fascia baja
+    // 2,5–3,1 mm (decisión 559).
+    const step = id === 'splenorenal' ? 1.5 : 0;
+    expect(Math.abs(surface.outerMm - 1.5 - 0.75 * originalFat), id).toBeLessThan(1.5 + step);
+    expect(Math.abs(deep.depthMm - deep.outerMm), id).toBeLessThan(3 + step);
   }
 });
 
@@ -72,8 +75,33 @@ it('cada ventana de s0028 muestra su hito: dentro del sector, sin hueso ni pulm�
     // La esplenorrenal entra entre costillas con el receso pulmonar por encima del bazo (decisión 408).
     // Detrás de su riñón, los discos cierran los huecos por los que el haz seguía entre vértebras (531): sin ellos da 0,610 y con
     // ellos 0,587, con el riñón igual de visible (`seen`, `centred`).
-    const least = id === 'splenorenal' ? 0.58 : ['intercostal', 'subcostal', 'subxiphoid'].includes(id) ? 0.6 : 0.75;
-    expect(q.clear, tag).toBeGreaterThanOrEqual(least);
+    // La porta intrahepática mira entre dos costillas (561): el paso de 4 mm de esta medida se saltaba una línea que ya cruzaba la
+    // costilla (0,754) y ahora no se la salta (0,716). Con paso de 0,5 mm mejora, de 0,681 a 0,700; la prueba siguiente cuenta esas líneas.
+    const special: Record<string, number> = { splenorenal: 0.58, intercostal: 0.6, subcostal: 0.6, subxiphoid: 0.6, portal: 0.7 };
+    expect(q.clear, tag).toBeGreaterThanOrEqual(special[id] ?? 0.75);
+  }
+});
+
+it('las costillas ideales no tapan más líneas que las del TAC (decisión 561)', () => {
+  const { anatomy, scene, sample } = person,
+    LINES = 193;
+  // Líneas que cruzan hueso antes de 60 mm con las costillas y el contacto anteriores (c91694b3), con paso de 0,25 mm.
+  const before = { intercostal: 57, portal: 51, flank: 63, portalTrunk: 52 };
+  for (const [id, most] of Object.entries(before)) {
+    const contact = probeContact(poseOf(id, 's0028'), CONVEX_C35, scene.torso);
+    anatomy.setProbeCompression(contact);
+    let covered = 0;
+    for (let i = 0; i < LINES; i++) {
+      const theta = ((2 * i + 1) / LINES - 1) * CONVEX_C35.halfSector;
+      for (let r = 0; r < 60; r += 0.25) {
+        if (anatomy.classifyWorld(pointOnLine(contact.frame, CONVEX_C35, theta, r), sample).tissue !== Tissue.Bone) continue;
+        covered++;
+        break;
+      }
+    }
+    expect(covered, id).toBeLessThanOrEqual(most);
+    // Con dientes: las cuatro ventanas miran entre costillas.
+    expect(covered, id).toBeGreaterThan(30);
   }
 });
 
@@ -84,9 +112,10 @@ it('las poses de la otra persona no sirven en s0028: la porta intrahepática y l
   expect(foreign.intercostal.seen).toBeLessThan(0.5);
   // Hasta la decisión 374 el control era su acoplamiento (< 0,9): contaba como desacopladas las líneas que ven la pared de canto.
   // Desde la decisión 387 el riñón derecho mide 110 mm y la pose ajena lo alcanza a través del hígado en 5 de sus 25 líneas
-  // (0,5, la mitad de lo que pide una ventana; antes, 4). El control pasa a comparar las dos poses: la propia gana por 2 puntos.
+  // (0,5, la mitad de lo que pide una ventana; antes, 4). El control pasa a comparar las dos poses: la propia gana por 1,5 puntos.
+  // Eran 2,4: con el contorno ideal del hígado (560), que cierra la escotadura del borde derecho, la ajena gana una línea.
   expect(foreign.hepatorenal.seen).toBeLessThanOrEqual(0.5);
-  expect(foreign.hepatorenal.score).toBeLessThan(scores('s0028').hepatorenal.score - 2);
+  expect(foreign.hepatorenal.score).toBeLessThan(scores('s0028').hepatorenal.score - 1.4);
 });
 
 it('la esplenorrenal deja libres el riñón izquierdo y el bazo en las dos apneas y al abanicar', () => {
@@ -264,12 +293,14 @@ it('la intrahepática sigue la porta derecha y no corta la grasa junto a la ves�
     fat: sectorFraction(person.anatomy, person.sample, pose, fat, [30, 110]),
   });
   const now = measure(poseOf('portal', 's0028')),
-    before = measure({ phi: 2.8, z: -65, lift: 0, yaw: -0.996, rock: 0.097, tilt: 0.067 });
-  // Medido el 14-11-2026: luz portal continua de 80,8 mm y 7,9 % de grasa; la pose anterior, 54,1 mm y 11,6 %.
+    before = measure({ phi: 2.8, z: -65, lift: 0, yaw: -0.996, rock: 0.097, tilt: 0.067 }),
+    lower = measure({ ...poseOf('portal', 's0028'), z: poseOf('portal', 's0028').z - 10 });
+  // Medido el 25-12-2026: luz portal continua de 83 mm y 8,9 % de grasa; la pose anterior, 34 mm. Su grasa (12 %) la llena ya el
+  // contorno ideal del hígado (560) y el control pasa a la propia pose 1 cm más abajo, que vuelve a cortarla: 11,3 %.
   expect(now.lumen).toBeGreaterThan(72);
   expect(now.fat).toBeLessThan(0.095);
   expect(before.lumen).toBeLessThan(60);
-  expect(before.fat).toBeGreaterThan(0.105);
+  expect(lower.fat).toBeGreaterThan(0.105);
 });
 
 it('la subxifoidea enseña la cava entrando en la aurícula derecha, en el centro y en sus vecinas (decisión 391)', () => {
@@ -486,7 +517,8 @@ it('el riñón derecho de s0028 mide 110 mm, sin pisar a sus vecinos, y la venta
         const t = d[0] * long[0] + d[1] * long[1] + d[2] * long[2],
           w = d[0] * hilum[0] + d[1] * hilum[1] + d[2] * hilum[2];
         [lo, hi, wlo, whi] = [Math.min(lo, t), Math.max(hi, t), Math.min(wlo, w), Math.max(whi, w)];
-        if ([1, 2].includes(regional.s0028RenalInterior(p))) labelled++;
+        // Corteza (1, y 5 junto al seno) o médula (2, y 4 junto al seno).
+        if ([1, 2, 4, 5].includes(regional.s0028RenalInterior(p))) labelled++;
         if ((i + j + k) % 3 === 0 && person.scene.classify(p, BASELINE_CALIBER).solids?.state === 'conflict') conflicts++;
       }
   // Medido el 14-11-2026: 109,6 mm de polo a polo, 59,0 de ancho, 128,2 ml, 98,4 % con corteza o médula, ningún conflicto.
