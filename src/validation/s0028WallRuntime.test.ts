@@ -402,6 +402,37 @@ it('el cruce informado coincide con la cara interna regional física de cada nod
   expect(checked).toBeGreaterThan(0);
 });
 
+it('encuentra el primer cruce real de la pared al deslizar, apretar y retirar la sonda', () => {
+  const tr = CONVEX_C35;
+  for (const id of ['epigastric', 'renal'] as const) {
+    const sp = startPointsFor(scene.torso, B).find((p) => p.id === id)!,
+      pose = { ...sp, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
+    for (const lift of [-4, 0, 1.5, 3, 8])
+      for (const dz of [-1, 0, 1]) {
+        const contact = probeContact({ ...pose, z: sp.z + dz, lift }, tr, scene.torso),
+          f = contact.frame;
+        for (let k = 24; k <= 30; k++) {
+          const s = nodeSin(k, tr.halfSector),
+            c = Math.sqrt(1 - s * s),
+            tag = `${id} lift${lift} dz${dz} nodo${k}`;
+          const at = (r: number) =>
+            f.curvatureCenter.map((v, i) => v + (tr.curvatureRadius + r) * (f.axial[i] * c + f.lateral[i] * s)) as Vec3;
+          const skin = contact.summary.skinAlongMm[k],
+            wall = contact.summary.wallAlongMm[k];
+          // La piel y la cara se miden en el marco final, con la presión o la retirada ya aplicadas.
+          expect(Math.abs(torsoDepth(at(skin), scene.torso)), tag).toBeLessThan(0.001);
+          expect(Math.abs(s0028InsideWall(at(wall))!), tag).toBeLessThan(0.001);
+          let first = skin;
+          while (s0028InsideWall(at(first))! < 0 && first < skin + 120) first += 0.05;
+          expect(Math.abs(wall - first), tag).toBeLessThan(0.051);
+        }
+      }
+    const lifted = probeContact({ ...pose, lift: 30 }, tr, scene.torso);
+    expect(Math.min(...lifted.summary.skinAlongMm), id).toBeGreaterThan(4.5);
+    expect(Math.max(...lifted.contact), id).toBe(0);
+  }
+});
+
 it('prepara el hueco cerrado como E y el runtime conserva U y rechaza datos corruptos', () => {
   const capacity = s0028Raw('annotation-capacity'),
     skin = s0028Raw('skin-polar');

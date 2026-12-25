@@ -1,5 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
-import { S0028_DISC as DISC } from '../anatomy/people/s0028/solidsData';
+import { Interface } from '../anatomy/interfaces';
+import { S0028_DISC as DISC, S0028_LUMBAR_BODY_RADIUS_MM } from '../anatomy/people/s0028/solidsData';
 import { tubeQuery } from '../anatomy/primitives';
 import { S0028_TRUNKS } from '../anatomy/s0028TrunksData';
 import { Tissue } from '../anatomy/tissues';
@@ -79,6 +80,31 @@ it('los discos unen los cuerpos y dejan libre el canal medular (decisión 531)',
   // Bajo L5-S1 no hay cuerpos que unir: la grasa presacra sigue siendo grasa.
   const presacral = Array.from({ length: 41 * 41 }, (_, i): Vec3 => [(i % 41) - 7, Math.floor(i / 41) - 45, -240]);
   expect(presacral.filter((p) => tissue(p) === Tissue.Cartilage)).toEqual([]);
+});
+
+it('la cortical lumbar registrada no hereda la curvatura ni el eje de la columna analítica (decisión 368)', () => {
+  // La cara anterior de tres cuerpos lumbares, desde delante.
+  const points = [-168, -136, -100].map((z) => {
+    const p: Vec3 = [spine(z).x, 30, z];
+    while (bone(p) > 0.4) p[1] -= 0.1;
+    expect(scene.classify(p, BASELINE_CALIBER).interface, `z ${z}`).toBe(Interface.RibCortex);
+    return p;
+  });
+  const faces = () => points.map((p) => scene.faceGradient(p, BASELINE_CALIBER)!);
+  const before = faces(),
+    { r, x0, y0 } = scene.spine;
+  try {
+    Object.assign(scene.spine, { r: 1.7 * r, x0: x0 + 30, y0: y0 - 20 });
+    expect(faces()).toEqual(before);
+  } finally {
+    Object.assign(scene.spine, { r, x0, y0 });
+  }
+  for (const face of before) {
+    expect(face.curvature).toBe(1 / S0028_LUMBAR_BODY_RADIUS_MM);
+    expect(face.axis).toEqual([0, 0, 1]);
+    // Mira hacia delante, a la sonda.
+    expect(face.normal[1]).toBeGreaterThan(0.8);
+  }
 });
 
 it('la aorta conserva su pared junto a los discos (decisión 531)', () => {

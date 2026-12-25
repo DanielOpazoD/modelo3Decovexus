@@ -394,11 +394,10 @@ export function sectorFraction(
 }
 
 /**
- * Aurícula derecha de s0028 en una pose (decisión 391), con el contrato de la otra persona (`support/ivcAtriumWindow.ts`): 97
- * rayos cada 0,5 mm; un rayo es claro si está acoplado, a más de 5° del borde, cruza el diafragma o la pared del corazón antes
- * de la aurícula, recorre en ella al menos 8 mm sin nada delante que tape (hueso, cartílago, pulmón ni gas) y se aceptan cinco
- * rayos claros vecinos y 20 mm de anchura. Sin el «a través del hígado» de la otra persona: el lóbulo izquierdo de s0028 no llega
- * delante de su aurícula (grasa de 30–40 mm entre la pared y el diafragma), rasgo de esta persona.
+ * Aurícula derecha de s0028 en una pose (decisión 391): 97 rayos cada 0,5 mm; un rayo es claro si está acoplado, a más de 5° del
+ * borde, cruza el diafragma o la pared del corazón antes de la aurícula, recorre en ella al menos 8 mm sin nada delante que tape
+ * (hueso, cartílago, pulmón ni gas) y se aceptan cinco rayos claros vecinos y 20 mm de anchura. No exige pasar por el hígado: el
+ * lóbulo izquierdo no llega delante de la aurícula (grasa de 30–40 mm entre la pared y el diafragma), rasgo de esta persona.
  */
 export function s0028AtriumWindow(anatomy: AnatomyQuery, sample: PhysiologySample, pose: ProbePose) {
   const contact = probeContact(pose, TR, anatomy.scene.torso);

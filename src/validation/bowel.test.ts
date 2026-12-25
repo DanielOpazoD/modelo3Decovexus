@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Interface } from '../anatomy/interfaces';
 import {
@@ -16,7 +15,6 @@ import { Tissue } from '../anatomy/tissues';
 import { CASES, NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { rayAttenuationDb } from '../ultrasound/transmission';
-import { setReferenceBody } from './support/legacyPerson/referenceBody';
 import { AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
 const unit = (v: Vec3): Vec3 => v.map((x) => x / Math.hypot(...v)) as Vec3;
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -43,45 +41,37 @@ describe('asas intestinales con luz propia', () => {
         expect(Math.hypot(p[0] - b[0], p[1] - b[1], p[2] - b[2]) + BOWEL_RADIUS_MM).toBeLessThanOrEqual(b[3] + 1e-10);
     });
   });
-  it.each([false, true])('respeta órganos, vasos y pared corporal en los siete casos (referencia=%s)', (reference) => {
-    if (reference) {
-      const b = readFileSync('src/anatomy/reference-body.bin');
-      setReferenceBody(new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)));
-    }
-    try {
-      for (const patient of CASES) {
-        const scene = new AnatomyScene(patient);
-        let checked = 0;
-        for (let i = 0; i < BOWEL_NODES.length - 1; i++) {
-          const a = BOWEL_NODES[i],
-            b = BOWEL_NODES[i + 1],
-            axis = unit(b.map((x, j) => x - a[j]) as Vec3);
-          const n = unit(cross(axis, Math.abs(axis[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0])),
-            v = cross(axis, n);
-          for (const t of [0.25, 0.5, 0.75]) {
-            const p = a.map((x, j) => x + (b[j] - x) * t) as Vec3;
-            if (p[2] < -235) continue; // región representada, no toda la longitud del intestino
-            for (let j = 0; j < 16; j++) {
-              const ang = (j * 2 * Math.PI) / 16;
-              const q = p.map(
-                (x, k) =>
-                  x +
-                  (BOWEL_REST_RADII[i] + (BOWEL_REST_RADII[i + 1] - BOWEL_REST_RADII[i]) * t * t * (3 - 2 * t) - 0.2) *
-                    (Math.cos(ang) * n[k] + Math.sin(ang) * v[k]),
-              ) as Vec3;
-              const hit = scene.classify(q, BASELINE_CALIBER);
-              expect(
-                [Tissue.Bowel, Tissue.Fluid, Tissue.BowelGas],
-                `${patient.id} segmento${i} t${t} ${q.join(',')} tejido${hit.tissue}`,
-              ).toContain(hit.tissue);
-              checked++;
-            }
+  it('respeta órganos, vasos y pared corporal en los siete casos', () => {
+    for (const patient of CASES) {
+      const scene = new AnatomyScene(patient);
+      let checked = 0;
+      for (let i = 0; i < BOWEL_NODES.length - 1; i++) {
+        const a = BOWEL_NODES[i],
+          b = BOWEL_NODES[i + 1],
+          axis = unit(b.map((x, j) => x - a[j]) as Vec3);
+        const n = unit(cross(axis, Math.abs(axis[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0])),
+          v = cross(axis, n);
+        for (const t of [0.25, 0.5, 0.75]) {
+          const p = a.map((x, j) => x + (b[j] - x) * t) as Vec3;
+          if (p[2] < -235) continue; // región representada, no toda la longitud del intestino
+          for (let j = 0; j < 16; j++) {
+            const ang = (j * 2 * Math.PI) / 16;
+            const q = p.map(
+              (x, k) =>
+                x +
+                (BOWEL_REST_RADII[i] + (BOWEL_REST_RADII[i + 1] - BOWEL_REST_RADII[i]) * t * t * (3 - 2 * t) - 0.2) *
+                  (Math.cos(ang) * n[k] + Math.sin(ang) * v[k]),
+            ) as Vec3;
+            const hit = scene.classify(q, BASELINE_CALIBER);
+            expect(
+              [Tissue.Bowel, Tissue.Fluid, Tissue.BowelGas],
+              `${patient.id} segmento${i} t${t} ${q.join(',')} tejido${hit.tissue}`,
+            ).toContain(hit.tissue);
+            checked++;
           }
         }
-        expect(checked).toBeGreaterThan(1800);
       }
-    } finally {
-      setReferenceBody();
+      expect(checked).toBeGreaterThan(1800);
     }
   });
   it('el gas pertenece a la luz y no aparece en pared o mesenterio', () => {

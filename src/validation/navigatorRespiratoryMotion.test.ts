@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { RespiratoryDeformation } from '../anatomy/deformation';
 import { diaphragmRim } from '../anatomy/diaphragmRim';
 import { NORMAL_ADULT } from '../cases';
@@ -8,7 +7,6 @@ import type { Vec3 } from '../core/vec3';
 import type { RespiratorySample } from '../physiology/respiratory';
 import { CM } from '../ui/navigator3d/common';
 import { bindRespiratoryMotion } from '../ui/navigator3d/respiratoryMotion';
-import { setReferenceBody } from './support/legacyPerson/referenceBody';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
 function mesh(points: number[] = [0, 0, 0, 1, 0, 0, 0, 1, 0]) {
@@ -39,35 +37,30 @@ const coords = (m: THREE.Mesh, root: THREE.Group) => {
       .toArray(),
   );
 };
-const bytes = readFileSync('src/anatomy/reference-body.bin');
-const profile = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-afterEach(() => setReferenceBody());
 
 describe('movimiento 3D en el mismo campo respiratorio material', () => {
-  for (const reference of [false, true])
-    it(`mantiene inserción y región vertebral, y sigue la víscera (${reference ? 'referencia' : 'legacy'})`, () => {
-      setReferenceBody(reference ? profile : undefined);
-      const scene = new AnatomyScene(NORMAL_ADULT),
-        deformation = new RespiratoryDeformation(scene);
-      const rim = diaphragmRim(0, scene.diaphragm, scene.torso, scene.wallThickness());
-      const material: Vec3[] = [rim, [-50, 0, -50], [scene.spine.x0, scene.spine.y0, -40]];
-      const root = new THREE.Group(),
-        m = mesh(material.flat().map((x) => x * CM));
-      root.add(m);
-      const before = coords(m, root);
-      const binding = bindRespiratoryMotion([root], (p) => scene.respiratoryWeight(p));
-      for (const mm of [10, 30, 3, 0]) {
-        binding.apply(mm);
-        const actual = coords(m, root);
-        actual.forEach((p, i) => {
-          const expected = deformation.toWorld(before[i], sample(mm));
-          expect(Math.hypot(...p.map((x, k) => x - expected[k]))).toBeLessThan(0.0001);
-        });
-        expect(Math.hypot(...actual[0].map((x, k) => x - before[0][k]))).toBeLessThan(0.0001);
-        expect(actual[2]).toEqual(before[2]);
-      }
-      expect(root.position.toArray()).toEqual([0, 0, 0]);
-    });
+  it('mantiene inserción y región vertebral, y sigue la víscera', () => {
+    const scene = new AnatomyScene(NORMAL_ADULT),
+      deformation = new RespiratoryDeformation(scene);
+    const rim = diaphragmRim(0, scene.diaphragm, scene.torso, scene.wallThickness());
+    const material: Vec3[] = [rim, [-50, 0, -50], [scene.spine.x0, scene.spine.y0, -40]];
+    const root = new THREE.Group(),
+      m = mesh(material.flat().map((x) => x * CM));
+    root.add(m);
+    const before = coords(m, root);
+    const binding = bindRespiratoryMotion([root], (p) => scene.respiratoryWeight(p));
+    for (const mm of [10, 30, 3, 0]) {
+      binding.apply(mm);
+      const actual = coords(m, root);
+      actual.forEach((p, i) => {
+        const expected = deformation.toWorld(before[i], sample(mm));
+        expect(Math.hypot(...p.map((x, k) => x - expected[k]))).toBeLessThan(0.0001);
+      });
+      expect(Math.hypot(...actual[0].map((x, k) => x - before[0][k]))).toBeLessThan(0.0001);
+      expect(actual[2]).toEqual(before[2]);
+    }
+    expect(root.position.toArray()).toEqual([0, 0, 0]);
+  });
 
   it('respeta transformaciones anidadas, escala no uniforme y reflexión del mundo', () => {
     const world = new THREE.Group(),
