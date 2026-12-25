@@ -5,14 +5,10 @@ Córrela entera antes de `git push`; el gancho solo corre la capa rápida.
 
 ## 1. Huellas de los programas (decisión 414)
 
-`src/validation/fixtures/shader-hashes.json` es la foto vigente de los 39 programas ensamblados, para la persona por defecto y
-para s0028, en fuente y transformados por el build. `personShaders.test.ts` la compara en cada ejecución.
+`src/validation/fixtures/shader-hashes.json` es la foto vigente de los 39 programas ensamblados de s0028, en fuente y transformados
+por el build. `personShaders.test.ts` la compara en cada ejecución.
 
-- Cambio solo de la anatomía de s0028:
-  `VEXUS_UPDATE_SHADER_HASHES=s0028 npx vitest run src/validation/personShaders.test.ts`. Solo reescribe las huellas de s0028;
-  si algún programa default cambió, la prueba sigue fallando: es la guarda de que la persona no toca lo común.
-- Cambio de los programas comunes:
-  `VEXUS_UPDATE_SHADER_HASHES=all npx vitest run src/validation/personShaders.test.ts`.
+- Tras un cambio deliberado: `VEXUS_UPDATE_SHADER_HASHES=1 npx vitest run src/validation/personShaders.test.ts` la reescribe.
 - El diff de la foto en la PR dice qué programas cambiaron: revísalo y cítalo en la descripción (cuántos, y por qué esos).
 
 ## 2. Reglas del GLSL que vigilan las pruebas
