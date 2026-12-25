@@ -76,25 +76,28 @@ function examine(base: PatientState) {
 }
 
 describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)', () => {
-  it('las puertas renales hasta 2 mm fuera del centro miden la vena continua, sin pausas', () => {
-    // Una sola puerta en el borde de la vena dependía de centésimas de milímetro de pared y de la semilla. Lo que debe cumplirse es del
-    // conjunto: doce puertas alrededor del centro visible por tres semillas, casi todas válidas y ninguna con un patrón falso.
+  // Una sola puerta en el borde de la vena dependía de centésimas de milímetro de pared y de la semilla. Lo que debe cumplirse es del
+  // conjunto: doce puertas alrededor del centro visible por tres semillas, casi todas válidas y ninguna con un patrón falso.
+  describe('las puertas renales hasta 2 mm fuera del centro miden la vena continua, sin pausas', () => {
     const pose = { phi: 3.27173, z: -129.9244, yaw: -0.39732, rock: 0.19686, tilt: -0.13178, lift: 0 };
-    const patterns: string[] = [];
-    for (const seed of [0, 1000, 2000]) {
+    const SEEDS = [0, 1000, 2000];
+    const valid: Record<number, number> = {};
+    // Cada semilla en su caso: con cobertura, en la CI, las tres juntas rozaban el plazo.
+    it.each(SEEDS)('semilla %i: ninguna puerta válida con un patrón falso', (seed) => {
       const session = openSession(NORMAL_ADULT, 'apnea-expiratory', seed);
       for (let i = 0; i < 1000; i++) session.engine.step();
       const contact = probeContact(pose, CONVEX_C35, session.scene.torso);
       session.anatomy.setProbeCompression(contact);
       const centre = visibleCentre(session, contact, 'interlobarVein1');
+      valid[seed] = 0;
       for (const dr of [-1, 0, 1, 2])
         for (const dTheta of [-0.012, 0, 0.012]) {
           const gate = { ...centre, theta: centre.theta + dTheta, r: centre.r + dr };
           const { captures, track } = acquire(session, contact, gate, 'renal', { prfHz: 1364, seconds: 5, wallFilterHz: 20 });
           const m = captures.at(-1)?.m;
           if (!m || m.quality.issue) continue;
-          const tag = `semilla ${seed}, ${dr} mm, ${dTheta} rad`;
-          patterns.push(m.pattern);
+          const tag = `${dr} mm, ${dTheta} rad`;
+          valid[seed]++;
           expect(m.pattern, tag).toBe('continuous');
           expect(m.anterogradeSign, tag).toBe(-1);
           expect(automaticRenalStasis(m, track, 128 / 1364, m.measuredBeats, false), tag).toEqual({
@@ -103,28 +106,38 @@ describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)',
             cycles: m.measuredBeats.slice(-3).map(({ tR, rr }) => ({ beat: [tR, tR + rr], pauses: [] })),
           });
         }
-    }
-    expect(patterns.length).toBeGreaterThanOrEqual(32);
+    });
+    it('casi todas son válidas: 32 de 36', () => {
+      expect(Object.keys(valid), 'las semillas deben correr antes').toHaveLength(SEEDS.length);
+      expect(SEEDS.reduce((sum, seed) => sum + valid[seed], 0)).toBeGreaterThanOrEqual(32);
+    });
   });
 
   // El azar del moteado deja alguna toma suelta con un hueco más largo que el recuperable. En la fibrilación, además, el valle de algún
   // latido (2,4 cm/s) queda bajo el suelo de la banda a 6 kHz; a la escala de la aplicación todas salen continuas.
-  for (const [base, window, takes, least] of [
-    [NORMAL_ADULT, 'renal', 10, 9],
-    [NORMAL_ADULT, 'hepatorenal', 5, 4],
-    [AF_MODERATE_CONGESTION, 'hepatorenal', 10, 7],
-  ] as const)
-    it(`${base.label}, ${window}: en el centro visible de la interlobar 1, la arteria que comparte la puerta no la hace bifásica (566)`, () => {
-      const read = Array.from({ length: takes }, (_, i) => {
+  describe.each([
+    { base: NORMAL_ADULT, window: 'renal', takes: 10, least: 9 },
+    { base: NORMAL_ADULT, window: 'hepatorenal', takes: 5, least: 4 },
+    { base: AF_MODERATE_CONGESTION, window: 'hepatorenal', takes: 10, least: 7 },
+  ] as const)(
+    '$base.label, $window: la arteria que comparte la puerta no hace bifásica la interlobar 1 (decisión 566)',
+    ({ base, window, takes, least }) => {
+      const read: string[] = [];
+      // Cada toma en su caso: con cobertura, en la CI, una sola tarda más de medio minuto.
+      it.each(Array.from({ length: takes }, (_, i) => i))('toma %i, en su centro visible', (i) => {
         const session = openSession(base, 'apnea-expiratory', i * 1000),
           contact = probeAt(session, window),
           gate = visibleCentre(session, contact, 'interlobarVein1');
         const m = acquire(session, contact, gate, 'renal', { prfHz: 6000, seconds: 8.5, wallFilterHz: 20 }).captures.at(-1)?.m;
-        return m?.quality.issue ?? m?.pattern;
+        expect(m).toBeTruthy();
+        read[i] = m!.quality.issue ?? m!.pattern;
       });
-      const continuous = read.filter((r) => r === 'continuous').length;
-      expect(continuous, read.join(', ')).toBeGreaterThanOrEqual(least);
-    });
+      it(`continuas, ${least} de ${takes} o más`, () => {
+        expect(read, 'las tomas deben correr antes').toHaveLength(takes);
+        expect(read.filter((r) => r === 'continuous').length, read.join(', ')).toBeGreaterThanOrEqual(least);
+      });
+    },
+  );
 
   it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {
     const session = openSession(SEVERE_CONGESTION, 'apnea-expiratory');
