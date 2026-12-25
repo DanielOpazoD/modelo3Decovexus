@@ -30,7 +30,8 @@ const PORT = 6613;
 const CLOSURE_MM = 0.002;
 /**
  * El campo de s0028 se pliega junto a la pared (el peso salta entre celdas vecinas de la carta): ahí un punto del mundo tiene varios
- * materiales y la inversa devuelve otro que el de partida. Trinquete de la fracción de puntos plegados por desplazamiento (mm):
+ * materiales y la inversa devuelve otro que el de partida. Un punto con determinante negativo está plegado aunque la inversa dé con
+ * él: entre motores solo se le pide que elijan el mismo. Trinquete de la fracción de puntos plegados por desplazamiento (mm):
  * medido 1,13 % a 10 mm y 5,15 % a 30 mm, el más hondo a 24,1 mm de la cara interna de la pared.
  */
 const FOLDED_MAX: Record<number, number> = { 0: 0, 10: 0.015, 30: 0.06 };
@@ -42,6 +43,8 @@ const FOLDED_PARITY_MM = metal ? 0.1 : 0.01;
  * Normal y cota de la deformación, relativas a la cota, que crece como 1/jacobiano: medido 0,0008 en SwiftShader y 0,0009 en Metal.
  */
 const NORMAL_TOLERANCE = 0.002;
+/** Redondeo del determinante en la GPU (float de 32 bits, ocho ulp de 1). La cota es su inverso, así que lo amplifica por su valor. */
+const DETERMINANT_ROUNDING = 2 ** -20;
 
 const out = process.env.RESP_INVERSE_OUT ?? '/tmp/vexus-respiratory-inverse';
 mkdirSync(out, { recursive: true });
@@ -119,17 +122,15 @@ try {
       deformation.compression = compressed ? contact : null;
       const resp = { ...sample.resp, diaphragmCaudalMm: mm };
       const toWorld = (m: Vec3): Vec3 => deformation.toWorld(m, resp).map(Math.fround) as Vec3;
+      const determinantAt = (m: Vec3): number =>
+        1 + mm * respiratoryWeightGradient(scene, m).reduce((sum, value, j) => sum + value * RespiratoryDeformation.direction[j], 0);
       const world = materials.map(toWorld);
       const cpu = world.map((p) => deformation.toMaterial(p, resp));
       const normalMaterials = materials.map((m) => m.map((x, j) => Math.fround(x + [0.371, 0.217, 0.113][j])) as Vec3);
       const normalWorld = normalMaterials.map(toWorld);
       let minimumRespiratoryDeterminant = Infinity;
       const cpuNormals = normalMaterials.map((m, i) => {
-        const gradient = respiratoryWeightGradient(scene, m);
-        minimumRespiratoryDeterminant = Math.min(
-          minimumRespiratoryDeterminant,
-          1 + mm * gradient.reduce((sum, value, j) => sum + value * RespiratoryDeformation.direction[j], 0),
-        );
+        minimumRespiratoryDeterminant = Math.min(minimumRespiratoryDeterminant, determinantAt(m));
         const w = anatomyWarpAt(scene, normalWorld[i], m, mm, deformation.compression);
         return { value: warpNormal(w, NORMALS[i % 4]), bound: warpBound(w) };
       });
@@ -234,7 +235,7 @@ try {
           b = distance(actual, m),
           c = distance(actual, cpu[i]);
         let ok = [a, b, c].every(Number.isFinite);
-        if (a >= CLOSURE_MM) {
+        if (a >= CLOSURE_MM || determinantAt(m) < 0) {
           const depth = scene.insideWallMm(m);
           folded++;
           foldedDepthMm = Math.max(foldedDepthMm, depth);
@@ -265,7 +266,7 @@ try {
         if (
           ![err, be].every(Number.isFinite) ||
           err > NORMAL_TOLERANCE ||
-          be > NORMAL_TOLERANCE ||
+          be > NORMAL_TOLERANCE + DETERMINANT_ROUNDING * expected.bound ||
           Math.hypot(...actual) > bound * Math.hypot(...NORMALS[i % 4]) * (1 + 1e-6) + 0.0001
         ) {
           normalFailed++;
