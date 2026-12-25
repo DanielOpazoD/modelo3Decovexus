@@ -641,11 +641,8 @@ export const TWINS: readonly TwinPair[] = [
     kind: 'cpu-glsl',
     cpu: [{ file: 'src/anatomy/organs/bowel.ts', symbols: ['bowelQuery', 'bowelSdf', 'bowelGasSdf'] }],
     gpu: [{ file: 'src/anatomy/organs/bowel.ts', symbols: ['bowelQuery', 'bowelSdf', 'bowelGasSdf'], templates: ['BOWEL_GLSL'] }],
-    evidence: [
-      { kind: 'gpu', file: 'e2e/bowel.spec.ts', title: 'asas: luz, gas, pared y serosa coinciden en CPU/GPU' },
-      { kind: 'gpu', file: 'e2e/bowel.spec.ts', title: 'asas: compresión local reversible y gemelo GPU' },
-      E.organNames,
-    ],
+    evidence: [{ ...E.equivalence, scope: 'clasificación del tronco del abdomen antiguo, con sus asas' }, E.organNames],
+    gap: 'Son las asas del abdomen antiguo, en retirada; su comparación propia (cara, normal y compresión) se retiró.',
   },
   {
     id: 'organo-esternon',
@@ -1664,16 +1661,12 @@ export const TWINS: readonly TwinPair[] = [
     gpu: [{ file: 'src/ultrasound/portalTriads.ts', symbols: ['triadPcg', 'portalTriad'], templates: ['PORTAL_TRIADS_GLSL'] }],
     evidence: [
       {
-        kind: 'gpu',
-        file: 'e2e/equivalence.spec.ts',
-        title: 'las tríadas portales de la GPU son las del gemelo TS, punto a punto (decisión 78)',
-      },
-      {
         kind: 'texto',
         file: 'src/validation/portalTriads.test.ts',
         title: 'el hash es entero y sin simetrías: cada célula y cada parámetro, su número; la GPU recibe los mismos',
       },
     ],
+    gap: 'Solo se dibujan en el abdomen antiguo, en retirada; en s0028 no se aplican. Su comparación punto a punto en la GPU se retiró.',
   },
   {
     id: 'textura-reposo',

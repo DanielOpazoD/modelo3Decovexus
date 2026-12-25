@@ -108,7 +108,6 @@ import {
   FRAG_TRANS_PREFIX,
   FRAG_TRANS_PREFIX_STEERED,
   FRAG_TRANS_SEGMENTS,
-  FRAG_TRIAD_QUERY,
   TISSUE_VEC4,
   VERT,
 } from './shaders/passes.glsl';
@@ -438,7 +437,6 @@ export class UltrasoundRenderer {
   private pMStrip: GLProgram;
   private pQuery: GLProgram | null = null;
   private pQueryGrad: GLProgram | null = null;
-  private pTriadQuery: GLProgram | null = null;
   private pRespQuery: GLProgram | null = null;
   /** Tiempo de GPU por pasada (asíncrono; null sin la extensión). */
   private readonly timer: GpuPassTimer<PassId>;
@@ -805,7 +803,6 @@ export class UltrasoundRenderer {
       this.pMStrip,
       this.pQuery,
       this.pQueryGrad,
-      this.pTriadQuery,
       this.pRespQuery,
     ])
       p?.dispose();
@@ -2273,31 +2270,6 @@ export class UltrasoundRenderer {
       this.pRespQuery.tex('uPoints', 0, pts);
       drawFullscreen(gl);
       return this.readRgba(target, 0);
-    } finally {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      deleteTarget(gl, target);
-      gl.deleteTexture(pts);
-    }
-  }
-
-  /**
-   * Factor de las tríadas portales (`portalTriad`, decisión 78) en puntos MATERIALES (x, y, z por punto), con el GLSL
-   * de la pasada B. Solo pruebas: programa propio y lectura bloqueante.
-   */
-  queryTriads(points: Float32Array): Float32Array {
-    const gl = this.gl;
-    const n = Math.floor(points.length / 3);
-    const [pts, target] = this.queryTarget(points, 1);
-    try {
-      this.pTriadQuery ??= GLProgram.link(gl, VERT, FRAG_TRIAD_QUERY, 'triadQuery');
-      bindTarget(gl, target);
-      this.pTriadQuery.use();
-      this.pTriadQuery.tex('uPoints', 0, pts);
-      drawFullscreen(gl);
-      const out = this.readRgba(target, 0);
-      const g = new Float32Array(n);
-      for (let i = 0; i < n; i++) g[i] = out[i * 4];
-      return g;
     } finally {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       deleteTarget(gl, target);

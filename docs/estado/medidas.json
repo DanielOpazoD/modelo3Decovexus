@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-25",
- "main": "5536d290",
+ "main": "a25e4681",
  "rows": [
   {
    "what": "`abdominal-atlas.gzip.bin`",
@@ -41,7 +41,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 22518
+   "actual": 22523
   },
   {
    "what": "`anatomyScene.js`",
@@ -65,7 +65,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 287861
+   "actual": 285316
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68360
+   "actual": 14410
   },
   {
    "what": "`cpu.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 68358
   },
   {
    "what": "`cutMapView.js`",
@@ -185,7 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 33461
+   "actual": 33460
   },
   {
    "what": "`personAssets.js`",
@@ -209,7 +209,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 20977
+   "actual": 20972
   },
   {
    "what": "`query.js`",
@@ -345,7 +345,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 68481
+   "actual": 66387
   },
   {
    "what": "`thoracic-atlas.gzip.bin`",
@@ -401,7 +401,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 110155
+   "actual": 110152
   },
   {
    "what": "JS clausura default (Workers y ganchos incluidos)",
@@ -409,7 +409,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1097303
+   "actual": 1092660
   },
   {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
@@ -417,7 +417,7 @@
    "unit": "B",
    "decision": 515,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1189106
+   "actual": 1184461
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -658,8 +658,8 @@
  "tests": {
   "vitestFiles": 375,
   "slowFiles": 40,
-  "e2eSpecs": 95,
-  "e2eTestCalls": 175,
+  "e2eSpecs": 94,
+  "e2eTestCalls": 172,
   "e2eShards": 12,
   "pythonContracts": 20
  }

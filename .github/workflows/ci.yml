@@ -177,14 +177,6 @@ jobs:
             .validation/e2e-execution.json
             .validation/e2e-startup.jsonl
           retention-days: 14
-      - name: Guardar las capturas intestinales
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: bowel-visuals-${{ matrix.shard }}
-          path: test-results/**/bowel-*.png
-          retention-days: 7
-          if-no-files-found: ignore
       - name: Guardar el visor venoso
         if: always()
         uses: actions/upload-artifact@v7

@@ -5,7 +5,7 @@ Córrela entera antes de `git push`; el gancho solo corre la capa rápida.
 
 ## 1. Huellas de los programas (decisión 414)
 
-`src/validation/fixtures/shader-hashes.json` es la foto vigente de los 40 programas ensamblados, para la persona por defecto y
+`src/validation/fixtures/shader-hashes.json` es la foto vigente de los 39 programas ensamblados, para la persona por defecto y
 para s0028, en fuente y transformados por el build. `personShaders.test.ts` la compara en cada ejecución.
 
 - Cambio solo de la anatomía de s0028:
