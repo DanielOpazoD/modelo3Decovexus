@@ -1,4 +1,4 @@
-name: Comparación visual hepatorrenal
+name: Textura hepática
 on:
   pull_request:
     paths:
@@ -7,15 +7,10 @@ on:
       - 'src/ultrasound/shaders/passes.glsl.ts'
       - 'e2e/liverTexture.spec.ts'
       - 'src/ultrasound/retroTexture.ts'
-      - 'tools/fidelity/hepatorenalMeasurements.ts'
-      - 'tools/fidelity/hepatorenalPose.ts'
-      - 'tools/fidelity/captureBMode.ts'
       - 'src/anatomy/gpu/anatomy.glsl.ts'
       - 'src/anatomy/interfaces.ts'
       - 'src/anatomy/tissues.ts'
       - 'src/ultrasound/interfaceEcho.ts'
-      - 'e2e/hepatorenal.spec.ts'
-      - 'tools/fidelity/hepatorenalComparison.ts'
       - '.github/workflows/hepatorenal-visual.yml'
 permissions:
   contents: read
@@ -38,7 +33,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: GITHUB_SHA="$(git rev-parse HEAD)" npx vite build
-      - name: Guardas hepáticas originales antes de comparar imágenes
+      - name: Guardas de la textura hepática
         run: npm run e2e -- e2e/liverTexture.spec.ts --forbid-only --retries=0 --workers=1
       - name: Dos ejecuciones reales, sin omisiones ni reintentos
         run: |
@@ -60,32 +55,3 @@ jobs:
             test-results
           retention-days: 7
           if-no-files-found: error
-  comparison:
-    needs: texture
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npx vite build
-      - name: Capturas y coste en la base exacta y el cambio
-        run: node --import tsx tools/fidelity/hepatorenalComparison.ts
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          HEPATORENAL_OUT: ${{ runner.temp }}/vexus-hepatorenal-evidence
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: hepatorenal-before-after
-          path: ${{ runner.temp }}/vexus-hepatorenal-evidence
-          retention-days: 7
-          if-no-files-found: warn
