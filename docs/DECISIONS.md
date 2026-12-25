@@ -11667,7 +11667,7 @@ interlobar media. El techo JS de s0028 sube 8 KiB, a 1.112.064 B (usa 1.104.076)
 estimado: no sigue las pirámides del rótulo del TAC.
 **Verificación.** Dentro de las máscaras renales solo hay vasos renales (`s0028SolidsClassify.test.ts`); captura en color; Metal.
 
-## 351. Manda lo que se ve: grasa visceral ecogénica, espejo pleural y ventana de la cava en s0028
+## 351. Manda lo que se ve: grasa visceral ecogénica, espejo pleural y ventana de la cava en s0028 [Estado: la caja de la grasa, superada por la 563]
 
 **Contexto.** El responsable señaló dos imágenes de s0028 que pasaban sus pruebas y no parecían ecografías: el riñón «cubierto por
 líquido libre» y una línea hiperecogénica en la cava. Causas: toda la grasa del TAC llevaba el material hipoecoico del panículo
@@ -11834,7 +11834,7 @@ sangre ahí. Delante de ese tramo está la burbuja de gas del estómago lleno de
 su TAC en ese punto: un rasgo de la persona (burbuja anterior en decúbito) que se retira por criterio docente.
 **Verificación.** Láminas de la subxifoidea; perfil de tejidos por línea (gas a 45–52 mm solo en las líneas tapadas).
 
-## 364. Lo no rotulado dentro de la cavidad de s0028 se dibuja como grasa visceral
+## 364. Lo no rotulado dentro de la cavidad de s0028 se dibuja como grasa visceral [Estado: la caja, superada por la 563]
 
 **Contexto.** Detrás de la cava se veía un mosaico de bloques claros y oscuros: la grasa del abdomen va en una rejilla de 3 mm y
 las celdas vecinas sin rótulo se dibujaban con otro gris (2,8 dB menos). El paquete de s0028 tenía 251 B de margen.
@@ -13110,7 +13110,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** Se abre una época nueva para el cine. Si se reconstruye la historia al redimensionar un cine congelado, se toma el plano de su cuadro.
 **Verificación.** Tres regresiones fallan con la historia anterior. El regreso a 0° se reabre desde el primer cuadro del barrido original en Metal.
 
-## 482. Las columnas corticales separan las pirámides derechas al abanicar
+## 482. Las columnas corticales separan las pirámides derechas al abanicar [Estado: el número y la forma de las pirámides, superados por la 564]
 
 **Contexto.** 6.557 de los 6.560 vóxeles medulares del rótulo derecho formaban un solo bloque. Una primera separación produjo un cambio visual tenue.
 **Decisión.** Reconstruir ocho pirámides desde los núcleos del rótulo, estrechas hacia el seno, con corteza entre ellas. [EXTRAPOLACIÓN PROPIA]
@@ -13367,7 +13367,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** La sombra reaparece al abanicar hacia la costilla. La ventana sigue requiriendo afinar la puerta durante la respiración. El ensayo de señal débil conserva el plano excéntrico de la interlobar 1.
 **Verificación.** Barrido de ±5° en 25 cuadros pareados. La sombra cruzó el riñón en 16 → 7 cuadros y la sección en sombra llegó a 22 → 12 %. Prueba de ambas apneas y abanico de ±3°. El ensayo de revisión espera el cuadro presentado tras avanzar la fisiología.
 
-## 517. La fascia del flanco derecho sigue una curva continua
+## 517. La fascia del flanco derecho sigue una curva continua [Estado: superada por la 559]
 
 **Contexto.** En el plano renal oblicuo la unión entre grasa y músculo hacía un zigzag. El cruce de la carta y el salto de compresión entre líneas lo acentuaban.
 **Opciones.** Extender la carga alisó el salto y dejó el quiebre de la fascia. Se ajustó también la geometría en coordenadas de la carta registrada.
@@ -13399,7 +13399,7 @@ La prueba de abanico en inspiración tranquila de `s0028Windows` falla con la po
 **Consecuencias.** Cada plano del haz consulta el atlas renal en coordenadas materiales. La regla es compartida por ambos riñones de s0028. El barrido de referencia se adquirió en el derecho.
 **Verificación.** En 25 pares sin guías a ±5°, el contraste seno–parénquima a igual profundidad pasa de 58 a 76 niveles de gris sobre 255 (mediana). Se contrastó la localización con el TAC original y el aspecto con la [ecografía en eje largo de Turk et al., figura 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
 
-## 521. La médula renal de s0028 se distingue de las columnas corticales al abanicar
+## 521. La médula renal de s0028 se distingue de las columnas corticales al abanicar [Estado: el brillo de la médula, cambiado por la 564]
 
 **Contexto.** En la hepatorrenal, las pirámides se confundían con la corteza pese a las columnas ya presentes en el atlas (482). Se cotejó el plano del haz con el TAC original, corrigiendo el alargamiento renal de 387, y con la [ecografía en eje largo de Turk et al., figura 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148226/#F2).
 **Opciones.** Con la misma geometría se ensayaron amplitudes medulares de 0,18 y 0,11 frente a 0,28. La más baja acentuaba un óvalo casi negro al salir del eje.
@@ -13569,7 +13569,7 @@ rotan la sonda. En Color y PW, un dedo coloca la caja o la puerta, como el rató
 **Verificación.** `probeTranslation.test`: desde las doce ventanas y en los cuatro sentidos, 10 mm de cursor mueven la cara de 8 a 11,5 mm por su
 eje y menos de 2,5 por el otro. `probeFreeNavigation.spec` compara dos pasos iguales con un 5 % de margen; los ángulos, exactos.
 
-## 539. El hígado llena su hueco y el torso solo dibuja lo que ayuda
+## 539. El hígado llena su hueco y el torso solo dibuja lo que ayuda [Estado: el contorno del hígado, superado por la 560]
 
 **Contexto.** El lóbulo izquierdo quedaba suelto en 1–3 cm de grasa y la 533 lo recortaba aún más. El torso cargaba vejiga, intestino, músculo
 posterior y pulmón sin dibujarlos.
@@ -13782,7 +13782,7 @@ interna se quiebra junto al cartílago costal. Lo demás que cambia está en APP
 como una isla. Alisar el órgano entero limaba 15 mm del borde inferior.
 **Decisión.** `s0028-liver-ideal.ts` alisa por separado la envoltura (pared, diafragma y pericardio) y la cara visceral, y las corta en cuña, con la punta de 3–4 mm
 de radio. El lóbulo izquierdo acaba unos 45 mm antes que en el TAC. La poda de ramas y la unión del cístico pasan a ser datos. Sustituye a `s0028-liver-lobe.ts`.
-**Consecuencias.** El volumen casi no cambia: 1.458 ml antes y 1.464 ahora, contados igual (1.354 antes del relleno de la 539). Rugosidad de la cápsula en pantalla, de
+**Consecuencias.** El volumen casi no cambia: 1.458 ml antes y 1.472 ahora, contados igual (1.354 antes del relleno de la 539). Rugosidad de la cápsula en pantalla, de
 0,48 a 0,25 mm. Los vasos, la cava y el Doppler no cambian.
 **Verificación.** `s0028Capsule`, `s0028Vessels`, `s0028ExamChain` y láminas de antes y después.
 
@@ -13820,8 +13820,9 @@ grasas se pasa grano a grano, en 12 mm (24 donde la pared no está medida).
 **Decisión.** `s0028-organs-smooth.ts` alisa cada órgano sin salir de la pared ni entrar en los vasos. `s0028RenalPyramids.ts` pone 17 pirámides en cada riñón, de 0,6 a
 2 ml, con la base bajo 6,5 mm de corteza y columnas de 2,75 mm por donde van los vasos. `s0028-ideal.ts` corre toda la cadena (559 a 564) en una orden, y dos pasadas
 dan los mismos bytes. La retrodispersión de la médula sube de 0,18 (521) a 0,24 [ESTIMADO] (corteza, 0,72): con 0,18, las de los polos salían como manchas redondas.
-**Consecuencias.** Los volúmenes cambian menos del 5 %. La médula es el 17 % del parénquima (en una persona, de un quinto a un tercio): más llena, las columnas se borran. El
-atlas abdominal baja de 8,9 a 8,1 MB y el torácico, de 6,0 a 4,5. Rugosidad en pantalla: bazo, de 0,78 a 0,36 mm; riñones, de 0,82 a 0,62.
+**Consecuencias.** Los volúmenes cambian menos del 5 %. La médula es el 17 % del parénquima (en un adulto, 28–35 %: `renal-medulla-atlas-thin`): más llena, las columnas
+se borran. Las capas del tubo digestivo se funden con la pared al verse de canto [ESTIMADO]. El atlas abdominal baja de 8,9 a 8,1 MB y el torácico, de 6,0 a 4,5.
+Rugosidad en pantalla: bazo, de 0,78 a 0,36 mm; riñones, de 0,82 a 0,62.
 **Verificación.** `s0028SolidsClassify`, `s0028SolidsMotion`, `s0028RenalNetwork`, `s0028Precomputed` y láminas de antes y después.
 
 ## 565. Al inspirar, detrás del pulmón hay sombra sucia, no barras

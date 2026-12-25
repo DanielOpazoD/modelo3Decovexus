@@ -204,7 +204,7 @@ it('riñón ideal (decisión 564): pirámides sueltas de tamaño regular, bajo l
     expect(volumes.length, name).toBeLessThanOrEqual(18);
     expect(Math.max(...volumes), name).toBeLessThan(2.2);
     expect(Math.min(...volumes), name).toBeGreaterThan(0.4);
-    // Lo que ocupan las pirámides: con el 7 % apenas se distinguían en la hepatorrenal; en un adulto son de un quinto a un tercio.
+    // Lo que ocupan las pirámides: con el 7 % apenas se distinguían en la hepatorrenal; en un adulto son el 28–35 %.
     const share = medulla.reduce((sum, v) => sum + v, 0) / parenchyma;
     expect(share, name).toBeGreaterThan(0.15);
     expect(share, name).toBeLessThan(0.25);

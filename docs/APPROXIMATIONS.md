@@ -98,7 +98,7 @@ El banco externo no midió el modo M ni la armónica. [Referencia del pulso](fid
 | Audio                                              | Hilbert FIR 63 taps → z⁺/z⁻; remuestreo cúbico en el worklet; tanh(6·x) como limitador.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Ecualización real del canal de audio.                                                                                    |
 | Medición observada                                 | Espectro promediado 3 × 3; envolvente = percentil 92 de la banda contigua a la línea de base (bins > suelo + 6 dB, corte tras 3 bins vacíos); mediana temporal de 5 columnas; extremos por ventana al cuantil 0,97; «anterógrado» del signo de D (suprahepática) o del signo dominante (porta); vena interlobar leída en su lado (el arterial es el de mayor S/D).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Trazado automático como el equipo; identificación del vaso por el alumno.                                                |
 | PF portal con el valle en el filtro de pared (419) | El suelo de la traza es el mayor de `firstFlowBin` (máx(filtro + 37,5 Hz; 2·PRF/N) en la rejilla de la FFT) y 1,5 × filtro, más 1 bin. Con el valle en ese suelo (Vmín en él, o un hueco de ≥ 40 ms con los dos bordes a ≤ suelo + 1 bin; con calidad limpia y Vmín > 0, hasta suelo + 1 bin + 0,1·Vmáx, porque la traza suavizada de una banda débil no llega al primer bin, decisión 433), Vmín se sobreestima y la PF medida es una cota inferior (también si un solo borde queda en esa banda en más de la mitad de los latidos, cuando el valle sale de golpe; Vmín cuenta como suelo solo estrictamente por debajo de suelo + 1 bin; decisión 443): con calidad limpia y todo latido ≥ PF grave + 10 se acepta como «PF ≥ X %» (grave); si no, «no medible». El mensaje solo pide bajar el filtro si eso baja el suelo. El margen de 10 puntos es la tolerancia de la decisión 94 [EXTRAPOLACIÓN PROPIA]; medido: cotas de 79–84 % con verdad 100–104 % (grave tras +150 mL, filtro a 10 y 20 Hz). | Cota inferior honesta en lugar de un rechazo que el alumno no puede resolver.                                            |
-| Resolución de la medición renal (446, 447)         | En la ventana diastólica se excusan los tramos sin sangre más breves que la ventana de análisis (fftSize/PRF: 39 ms a ±50 cm/s), como mucho una por latido y con la vena en ≥ 50 % de su ventana. Una S leída en el suelo de la envolvente + 1 bin cabe en [0, suelo + ½ bin]: si 0,3·D cae en ese intervalo el patrón es «fases no resolubles». [EXTRAPOLACIÓN PROPIA]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Ni intermitencia por el moteado ni una bifásica falsa por el suelo de la banda.                                          |
+| Resolución de la medición renal (446, 447, 566)    | En la ventana diastólica se excusan los tramos sin sangre más breves que la ventana de análisis (fftSize/PRF: 39 ms a ±50 cm/s), como mucho una por latido y con la vena en ≥ 50 % de su ventana. Una S leída en el suelo de la envolvente + 1 bin cabe en [0, suelo + ½ bin]: si 0,3·D cae en ese intervalo el patrón es «fases no resolubles». Con la arteria en la puerta, un hueco de hasta 50 ms se rellena si el lado de la vena sigue a 12 dB del ruido y a la velocidad de sus flancos (566). [EXTRAPOLACIÓN PROPIA]                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Ni intermitencia por el moteado ni una bifásica falsa por el suelo de la banda.                                          |
 
 ## Vacíos que la iteración 1 no cubre
 
@@ -559,8 +559,8 @@ pirámides ni las columnas del rótulo del TAC. La arteria esplénica, sin másc
 Todo ello es [EXTRAPOLACIÓN PROPIA]. No es validación clínica.
 
 Desde la decisión 564 la médula son pirámides regulares, 17 en cada riñón, repartidas entre los vasos interlobares y con el vértice
-hacia el seno. Son una idealización: el TAC de partida no individualiza las pirámides. Ocupan el 17 % del parénquima, menos que en una persona
-(de un quinto a un tercio): con más, las columnas de corteza se estrechan y dos vecinas se leen como una banda oscura. Su brillo (0,24,
+hacia el seno. Son una idealización: el TAC de partida no individualiza las pirámides. Ocupan el 17 % del parénquima, cerca de la mitad que en un
+adulto (28–35 %, Liefke 2022 y Radiology 1983): con más, las columnas de corteza se estrechan y dos vecinas se leen como una banda oscura. Su brillo (0,24,
 frente a 0,72 de la corteza) se eligió mirando la imagen, no midiéndola [ESTIMADO].
 
 La decisión 486 coloca un par izquierdo en una columna de corteza y lo conecta a los extremos de la
@@ -628,7 +628,7 @@ literatura dice que la grasa subcutánea es muy compresible y que el hígado ced
 reparto. El perfil es lineal en toda la pared, así que el músculo adelgaza en la misma proporción que la grasa. Donde la carta no
 separa la grasa (celdas sin datos con cara estimada) se toma el 70 % de la pared.
 Bajo la sonda la pared se dobla como una lámina (559). Las costillas no ceden ni giran: la hoja que las lleva baja como un plano, nivelado
-hasta 11°, y el tejido de encima conserva al menos el 55 % de su espesor; entre dos costillas puede quedar algo menos (cifras en la 561).
+hasta 11°, y el tejido de encima conserva al menos el 55 % de su espesor; entre dos costillas puede quedar algo menos (el mínimo, 54 % en el tronco portal y 52 % en la intercostal apretando 4 mm).
 Los 11°, el 55 %, la curva de ± 6 mm con que la pared se dobla más allá de ellas y los demás umbrales de `ribCage.ts` son estimaciones,
 no medidas [ESTIMADO]. Las ramas del hígado y del riñón cambian de sitio en la imagen unos milímetros respecto de la versión anterior, no
 en el cuerpo. El riñón y el hueso no se comprimen, y su efecto se reparte entre líneas (562).
@@ -649,6 +649,9 @@ Las capas de pared de ese tramo se estiman a partir de la misma carta con un sua
 
 El umbral que separa la base (espejo) de las demás caras (sombra sucia) es de aspecto: componente caudal de la normal media mayor
 de 0,5. No modela la curvatura real de la pleura ni las líneas A.
+
+Desde la 565 el espejo se apaga cuando al haz reflejado le faltan menos de 145 mm para salir por la piel, del todo a 100: con la base del
+pulmón lisa repetía la pared en barras. Las dos distancias se eligieron mirando la imagen [EXTRAPOLACIÓN PROPIA].
 
 ### s0028: estómago sin gas (363)
 
@@ -698,7 +701,7 @@ sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No
 ### s0028: contorno del hígado idealizado (560)
 
 El hígado llena la grasa que lo separaba del diafragma, el corazón y la pared, sus caras son lisas y su borde inferior es una cuña roma.
-Tiene 1.464 ml, casi los mismos que con el relleno de la 539 (1.458; antes de él, 1.354). El lóbulo izquierdo acaba en cuña unos 45 mm
+Tiene 1.472 ml, casi los mismos que con el relleno de la 539 (1.458; antes de él, 1.354). El lóbulo izquierdo acaba en cuña unos 45 mm
 antes que en el TAC, que lo prolongaba con un muñón de 7 cm² sobre el estómago. Es un hígado de adulto sano apoyado en sus vecinos, no el
 de este TAC. No cambia ningún otro órgano ni ningún vaso.
 
@@ -740,8 +743,8 @@ Piel, fascia y cara interna de la pared son láminas lisas ajustadas al TAC: sig
 rasgos reales de pocos milímetros (una intersección tendinosa, un pliegue, el vientre de un músculo) y los escalones del reborde costal
 quedan repartidos: ahí una cara se mueve hasta 17 mm. En los flancos, donde la carta no medía la pared, es una estimación
 rotulada; la espalda sigue sin pared. Los órganos no entran en ella. La respiración usa la misma rampa por profundidad que antes, pero la
-cara de la que parte ha cambiado: con el diafragma 30 mm abajo, la punta de algunas ramas hepáticas baja distinto (`pvRightAnterior`, 20,1
-mm en vez de 28,5; `pvLeftLateral`, 21,7 en vez de 26,1; las demás se apartan 3,3 mm o menos). Las portas, la cava y las interlobares no
+cara de la que parte ha cambiado: con el diafragma 30 mm abajo, la punta de algunas ramas hepáticas baja distinto (`hvMiddle`, 9,6
+mm en vez de 15,1, y sus ramas hasta 5,8 menos; `hvMiddleTributary`, 13,4 en vez de 17,8; `pvLeftLateral`, 22,0 en vez de 26,4; las demás se apartan 3,2 mm o menos). Las portas, la cava y las interlobares no
 cambian.
 
 Sin las jorobas del TAC, la sonda empujaba distinto y la cava medía hasta 1,2 mm más o menos. Para conservar su diámetro, la carta lleva
@@ -756,7 +759,8 @@ En el reborde costal el espesor crece a 0,4 mm por mm como mucho. De las costill
 ### s0028: contornos lisos de los demás órganos (564)
 
 Riñones, bazo, páncreas, intestino, músculo posterior, vértebras y base del pulmón se alisan sin entrar en la pared ni en los vasos. El
-borde se mueve medio milímetro de media y su volumen, menos del 5 %. Las mellas de 1–4 mm de la máscara se toman por ruido del TAC; si
+borde se mueve medio milímetro de media y su volumen, menos del 5 %. Las capas del tubo digestivo se funden con la pared según se ven más de
+canto: primero la serosa, luego la muscular y al final la submucosa [ESTIMADO]. Las mellas de 1–4 mm de la máscara se toman por ruido del TAC; si
 alguna era un rasgo real de esta persona, se pierde.
 
 ### s0028: acoplamiento por contacto con la piel (374)

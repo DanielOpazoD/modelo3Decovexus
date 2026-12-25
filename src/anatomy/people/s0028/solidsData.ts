@@ -63,7 +63,7 @@ export const s0028FatGrain = (m: Vec3): number => {
   const v = S0028_FAT_GRAIN.reduce((sum, w, i) => sum + w * Math.floor(m[i]), 0);
   return v - Math.floor(v);
 };
-/** Inclinación (|y| de la normal) por debajo de la que cada capa del tubo digestivo deja de verse: primero la fina, al final la muscular (564). */
+/** Inclinación (|y| de la normal) por debajo de la que cada capa del tubo digestivo deja de verse: primero la serosa, luego la muscular y al final la submucosa (564). */
 export const S0028_GUT_LAYER_FADE: Readonly<Record<number, number>> = {
   [Tissue.SoftCapsule]: 0.75,
   [Tissue.GutMuscularis]: 0.65,

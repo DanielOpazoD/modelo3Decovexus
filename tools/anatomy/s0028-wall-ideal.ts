@@ -368,7 +368,7 @@ function guides(measured: (i: number) => boolean, seeds: Float64Array, from: Sup
  * Correcciones de la carta bajo la cava (mm de grasa y de músculo en una campana de `TRIM_SIGMA_MM` centrada en ese punto de la piel).
  * Sin las jorobas del TAC la sonda empujaba el hígado hasta 1 mm más en unas líneas y menos en otras, y la cava, que cede con él, medía
  * hasta 1,2 mm distinto en la misma ventana. Ajustadas a mano para que su cuerda más larga mida lo de partida (≤ 0,2 mm), sana y
- * congestiva, con la sonda apoyada y apretando 4 mm; en la renal, que la corta de canto, no se llega (cifras en la 559). [ESTIMADO]
+ * congestiva, con la sonda apoyada y apretando 4 mm; en la renal, que la corta de canto, no se llega (cifras en APPROXIMATIONS). [ESTIMADO]
  */
 const TRIM_SIGMA_MM = 18;
 const TRIMS: readonly { at: Vec3; fat: number; muscle: number }[] = [
