@@ -12,7 +12,7 @@ para s0028, en fuente y transformados por el build. `personShaders.test.ts` la c
   `VEXUS_UPDATE_SHADER_HASHES=s0028 npx vitest run src/validation/personShaders.test.ts`. Solo reescribe las huellas de s0028;
   si algún programa default cambió, la prueba sigue fallando: es la guarda de que la persona no toca lo común.
 - Cambio de los programas comunes:
-  `VEXUS_UPDATE_SHADER_HASHES=all npx vitest run src/validation/personShaders.test.ts src/validation/s0028WallGpu.test.ts`.
+  `VEXUS_UPDATE_SHADER_HASHES=all npx vitest run src/validation/personShaders.test.ts`.
 - El diff de la foto en la PR dice qué programas cambiaron: revísalo y cítalo en la descripción (cuántos, y por qué esos).
 
 ## 2. Reglas del GLSL que vigilan las pruebas

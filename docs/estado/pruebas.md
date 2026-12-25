@@ -18,14 +18,14 @@ Medido en el candidato basado en main `a25e4681` el 2026-12-25 con `tools/docs/e
 
 <!-- fin de capas -->
 
-| Capa               | Qué protege                                                                                                                 | Cuándo corre                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Unitarias rápidas  | DSP, unidades, clasificador VExUS, anatomía por puntos, sonda, contratos estáticos (GLSL, docs, capas)                      | `npm test`, gancho de push, `check` |
-| Lentas             | fisiología emergente por caso, cadena Doppler y cadena completa del alumno (decisión 94)                                    | `npm run test:slow`, `check`, CI    |
-| Cobertura          | umbrales globales que solo suben y dos fases con sello por commit. Las escalas de s0028 van en matrices IQ (498)            | `check`, CI                         |
-| e2e                | arranque, casos, medición, contexto WebGL y equivalencia TS ↔ GLSL de legacy y de s0028 con SwiftShader (decisiones 30, 57) | CI en doce fragmentos               |
-| Contratos Python   | fuente y exportadores del TAC de la migración s0028                                                                         | local, al tocar `tools/anatomy`     |
-| Banco de fidelidad | textura e interfaces en GPU real                                                                                            | a mano en cada PR de imagen         |
+| Capa               | Qué protege                                                                                                      | Cuándo corre                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Unitarias rápidas  | DSP, unidades, clasificador VExUS, anatomía por puntos, sonda, contratos estáticos (GLSL, docs, capas)           | `npm test`, gancho de push, `check` |
+| Lentas             | fisiología emergente por caso, cadena Doppler y cadena completa del alumno (decisión 94)                         | `npm run test:slow`, `check`, CI    |
+| Cobertura          | umbrales globales que solo suben y dos fases con sello por commit. Las escalas de s0028 van en matrices IQ (498) | `check`, CI                         |
+| e2e                | arranque, casos, medición, contexto WebGL y equivalencia TS ↔ GLSL de s0028 con SwiftShader (decisiones 30, 57)  | CI en doce fragmentos               |
+| Contratos Python   | fuente y exportadores del TAC de la migración s0028                                                              | local, al tocar `tools/anatomy`     |
+| Banco de fidelidad | textura e interfaces en GPU real                                                                                 | a mano en cada PR de imagen         |
 
 `hepaticReversalScale.test.ts` reproduce en la capa rápida cómo las medianas independientes invierten la relación S/D al
 variar los picos entre latidos (decisión 449). La matriz `examChain.test.ts` verifica la misma relación sobre la IQ de FA con

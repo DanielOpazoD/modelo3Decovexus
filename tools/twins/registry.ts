@@ -149,7 +149,7 @@ export const TWINS: readonly TwinPair[] = [
     evidence: [
       { ...E.s0028Solids, scope: 'clasificación s0028 con los dueños P3: nodos, cajas de grasa, conflictos, planos y ventanas' },
       { ...E.s0028Wall, scope: 'clasificación s0028 en la banda de la pared y testigos sólidos' },
-      { ...E.s0028Equivalence, scope: 'clasificación s0028 en las diez ventanas, 80 000 puntos del tronco y la cáscara de sus caras' },
+      { ...E.s0028Equivalence, scope: 'clasificación s0028 en las trece ventanas, 120 000 puntos del tronco y la cáscara de sus caras' },
       {
         kind: 'texto',
         file: 'src/validation/pleura.test.ts',
@@ -227,7 +227,7 @@ export const TWINS: readonly TwinPair[] = [
       },
     ],
     evidence: [
-      { ...E.s0028Equivalence, scope: 'vasos s0028: vaso y velocidad en las diez ventanas y en 80 000 puntos del tronco' },
+      { ...E.s0028Equivalence, scope: 'vasos s0028: vaso y velocidad en las trece ventanas y en 120 000 puntos del tronco' },
       { ...E.s0028HeartTubes, scope: 'tubos de s0028 junto a su pared, también dentro del corazón (decisión 398)' },
       {
         kind: 'texto',
@@ -1053,7 +1053,7 @@ export const TWINS: readonly TwinPair[] = [
     cpu: [{ file: 'src/anatomy/people/s0028/fieldMask.ts', symbols: ['s0028FieldMaskCell', 's0028FieldsNear'] }],
     gpu: [{ file: 'src/anatomy/gpu/s0028Solids.glsl.ts', symbols: ['nearS28'], templates: ['S0028_READER_GLSL'] }],
     evidence: [
-      { ...E.s0028Equivalence, scope: 'clasificación s0028 con el mapa: diez ventanas, 80 000 puntos y la cáscara de sus caras' },
+      { ...E.s0028Equivalence, scope: 'clasificación s0028 con el mapa: trece ventanas, 120 000 puntos y la cáscara de sus caras' },
       { ...E.s0028Solids, scope: 'dueños, conflictos y grasa de s0028 con el mapa' },
     ],
   },

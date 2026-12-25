@@ -17,14 +17,13 @@ no una segmentación nueva; legacy/s0028 no reciben esta geometría. Evidencia y
 La fidelidad se mide contra un humano real, no contra un promedio (decisión 311). Hay dos personas y dos variantes de
 prueba de la primera:
 
-| Persona | Cómo se elige     | Fuente                                                                                           | Uso                                               |
-| ------- | ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| default | `?abdomen=atlas`  | atlas abdominal y torácico registrados más la escena procedural (vasos, pared en capas, órganos) | hasta que se retire (corte, decisión 340)         |
-| legacy  | `?abdomen=legacy` | escena procedural sin atlas                                                                      | gate TS ↔ GLSL de la CI (decisiones 30, 57 y 166) |
-| s0028   | por defecto       | un TAC real (caso s0028)                                                                         | la aplicación desde el corte (decisión 340)       |
+| Persona | Cómo se elige     | Fuente                                                                                           | Uso                                         |
+| ------- | ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| default | `?abdomen=atlas`  | atlas abdominal y torácico registrados más la escena procedural (vasos, pared en capas, órganos) | hasta que se retire (corte, decisión 340)   |
+| legacy  | `?abdomen=legacy` | escena procedural sin atlas                                                                      | hasta que se retire                         |
+| s0028   | por defecto       | un TAC real (caso s0028)                                                                         | la aplicación desde el corte (decisión 340) |
 
-`?reference=1` carga además el perfil corporal del adulto de referencia (`reference-body.bin`); la e2e de equivalencia lo
-cubre con legacy. Tras P8, el corte sustituye el default por s0028 cuando pase la lista de relaciones del TAC (decisiones
+`?reference=1` carga además el perfil corporal del adulto de referencia (`reference-body.bin`). Tras P8, el corte sustituye el default por s0028 cuando pase la lista de relaciones del TAC (decisiones
 317 y 322). Medida el 13-11-2026 sobre la propia persona s0028, la lista se cumple en sus 21 filas; falta
 que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
 
@@ -52,13 +51,13 @@ que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
 Tres implementaciones de la misma anatomía: TS en la página (medición, PW), TS en el Worker del corte y GLSL (imagen,
 color). La regla «anatomía TS = GLSL» (`CLAUDE.md`, invariante 1) se comprueba con e2e que comparan la GPU con la CPU.
 
-| Bloque                    | default                                                      | s0028                                                                                                                  |
-| ------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Clasificación de un punto | página, Worker y GLSL                                        | página, Worker y GLSL con los dueños de P3 (decisión 321)                                                              |
-| Campos de los órganos     | atlas registrados en las tres                                | lector directo B en las tres; GLSL especializado por persona (decisión 318)                                            |
-| Pared                     | capas con relieve y costillas (decisiones 62 y 88)           | regla directa (320); músculo oscuro y estriado, Scarpa tenue (390)                                                     |
-| Superficies 3D            | mallas del navegador sobre el mismo campo                    | mallas exactas precalculadas (decisiones 318 y 319)                                                                    |
-| Paridad en la CI          | `equivalence.spec.ts`, `abdominalAtlas.spec.ts` y regionales | `s0028WallGpu.spec.ts`, `s0028SolidsGpu.spec.ts`, `diaphragmAxis.spec.ts` (decisión 491). CPU = Worker bit a bit (321) |
+| Bloque                    | default                                            | s0028                                                                                                                                              |
+| ------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clasificación de un punto | página, Worker y GLSL                              | página, Worker y GLSL con los dueños de P3 (decisión 321)                                                                                          |
+| Campos de los órganos     | atlas registrados en las tres                      | lector directo B en las tres; GLSL especializado por persona (decisión 318)                                                                        |
+| Pared                     | capas con relieve y costillas (decisiones 62 y 88) | regla directa (320); músculo oscuro y estriado, Scarpa tenue (390)                                                                                 |
+| Superficies 3D            | mallas del navegador sobre el mismo campo          | mallas exactas precalculadas (decisiones 318 y 319)                                                                                                |
+| Paridad en la CI          | ninguna: se retira                                 | `s0028Equivalence.spec.ts`, `s0028WallGpu.spec.ts`, `s0028SolidsGpu.spec.ts`, `diaphragmAxis.spec.ts` (decisión 491). CPU = Worker bit a bit (321) |
 
 El default no cambia con s0028: la decisión 321 lo comprueba en 82.251 puntos, 10 marcos y 30 contactos idénticos a main
 y en el hash de los programas GLSL; cada PR del programa estructural lo vuelve a demostrar (decisión 322).
