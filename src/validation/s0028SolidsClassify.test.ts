@@ -169,7 +169,7 @@ it('riñón ideal (decisión 564): pirámides sueltas de tamaño regular, bajo l
           // Ni riñón ni seno: lo que hay al otro lado de la cápsula.
           if (d > 0 && label === 0) outside[cell(x, y, z)] = 1;
         }
-    // Corteza: ningún punto de fuera de la cápsula a menos de 6 mm de una pirámide (4 vóxeles; la corteza mide 7 mm o más).
+    // Corteza: ningún punto de fuera de la cápsula a menos de 6 mm de una pirámide (4 vóxeles; la corteza mide 6,5 mm o más).
     let thin = 0;
     const seen = medulla.slice(),
       volumes: number[] = [];
@@ -202,12 +202,12 @@ it('riñón ideal (decisión 564): pirámides sueltas de tamaño regular, bajo l
     // Un riñón adulto tiene de 8 a 18. El umbral del TAC daba un bloque de 18 ml en el izquierdo y de 7,5 en el derecho.
     expect(volumes.length, name).toBeGreaterThanOrEqual(8);
     expect(volumes.length, name).toBeLessThanOrEqual(18);
-    expect(Math.max(...volumes), name).toBeLessThan(1.2);
-    expect(Math.min(...volumes), name).toBeGreaterThan(0.1);
-    // Lo que ocupan las pirámides: el umbral del TAC daba 16 %, casi todo en esos bloques.
+    expect(Math.max(...volumes), name).toBeLessThan(2.2);
+    expect(Math.min(...volumes), name).toBeGreaterThan(0.4);
+    // Lo que ocupan las pirámides: con el 7 % apenas se distinguían en la hepatorrenal; en un adulto son de un quinto a un tercio.
     const share = medulla.reduce((sum, v) => sum + v, 0) / parenchyma;
-    expect(share, name).toBeGreaterThan(0.05);
-    expect(share, name).toBeLessThan(0.15);
+    expect(share, name).toBeGreaterThan(0.15);
+    expect(share, name).toBeLessThan(0.25);
   });
   // Los vasos interlobares no se movieron: las pirámides se apartan de ellos. Cada milímetro de su eje, fuera de la médula.
   let inside = 0;
@@ -228,8 +228,8 @@ it('riñón ideal (decisión 564): pirámides sueltas de tamaño regular, bajo l
 it('tramos del interior renal por orden de transición: coinciden con el rótulo independiente y la herramienta los reproduce', () => {
   // Rótulos del riñón ideal (decisión 564), que escribe `s0028-organs-smooth.ts`; sus propiedades se comprueban arriba.
   const expected = [
-    '6a806d3bccbfa207fba11dc1d837cff38ae0c0bf445bc176c8b4740e3c17e0d3',
-    '4d30c4e73a4233cc62ad73dd68d375aa461ea3c8c0ddb52216fb60e0e6d18ebb',
+    '75008ade67f7d6d45518983d13c7569fa14b7d2df869ffad79df5059fb06ab07',
+    '047edbd5dae5bcceb56d4d152190ba517632d448623ff91bf8a331dbdeecec25',
   ];
   RENAL_LABELS.forEach((labels, i) => {
     const b = R.boxes[i];
@@ -337,9 +337,9 @@ it('riñón s0028: dueño propio con borde D; médula sólo donde lo dice su ró
     expect(shell).toBeGreaterThan(5000);
     // Las interlobares del modelo son del riñón derecho: ahí deben verse; el izquierdo sólo recibe su vena y su arteria.
     if (name === 'kidneyRight') expect(vessels).toBeGreaterThan(5);
-    // Las pirámides regulares son del 7 al 9 % de la máscara (el umbral del TAC daba 17 %); uno de cada ocho nodos aquí.
+    // Las pirámides son la sexta parte de la máscara; uno de cada ocho nodos aquí.
     expect(cortex).toBeGreaterThan(2000);
-    expect(medulla).toBeGreaterThan(200);
+    expect(medulla).toBeGreaterThan(500);
   }
 });
 

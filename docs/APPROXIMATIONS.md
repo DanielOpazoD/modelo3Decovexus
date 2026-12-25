@@ -558,9 +558,10 @@ en el marco de cada máscara renal (centroide, eje principal, muesca hiliar): qu
 pirámides ni las columnas del rótulo del TAC. La arteria esplénica, sin máscara, acompaña a la vena esplénica de la persona a 5 mm.
 Todo ello es [EXTRAPOLACIÓN PROPIA]. No es validación clínica.
 
-Desde la decisión 564 la médula son pirámides regulares, 17 en el riñón derecho y 18 en el izquierdo, repartidas entre los vasos
-interlobares y con el vértice hacia el seno. Son una idealización: el TAC de partida no individualiza las pirámides. Ocupan del 7 al
-9 % del riñón, menos que en una persona (28–35 %), porque entre 7 mm de corteza y el seno no caben más altas.
+Desde la decisión 564 la médula son pirámides regulares, 17 en cada riñón, repartidas entre los vasos interlobares y con el vértice
+hacia el seno. Son una idealización: el TAC de partida no individualiza las pirámides. Ocupan el 17 % del parénquima, menos que en una persona
+(de un quinto a un tercio): con más, las columnas de corteza se estrechan y dos vecinas se leen como una banda oscura. Su brillo (0,24,
+frente a 0,72 de la corteza) se eligió mirando la imagen, no midiéndola [ESTIMADO].
 
 La decisión 486 coloca un par izquierdo en una columna de corteza y lo conecta a los extremos de la
 arteria y la vena del hilio. Diámetros y caudales se escalan con las interlobares derechas y el modelo

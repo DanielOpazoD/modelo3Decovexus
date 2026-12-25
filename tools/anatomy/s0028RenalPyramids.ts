@@ -2,43 +2,39 @@
  * Pirámides renales de s0028 (decisión 564): conos redondeados con la punta (papila) junto al seno y la base convexa, paralela a la
  * cápsula, bajo `CORTEX_MM` de corteza. Las del umbral del TAC eran bloques grandes que se leían como un quiste o una dilatación.
  *
- * Medidas de un adulto sano (decisiones 68 y 87): corteza de 7–10 mm, base de 10–15 mm de ancho, papila de unos 4 y al menos 2 mm de
- * columna entre vecinas. Los vasos interlobares no se mueven: cada pirámide ocupa el hueco que ellos dejan, así que van por las columnas,
- * y de ese hueco sale su tamaño, desigual como en un riñón real.
+ * Medidas de un adulto sano (decisiones 68 y 87): corteza de 7–10 mm, papila de unos 4 mm y al menos 2 mm de columna entre vecinas.
+ * Cada pirámide se ensancha hasta la columna que la separa de la siguiente, así que todas juntas son la sexta parte del parénquima (en
+ * una persona, de un quinto a un tercio; más no cabe con esta corteza y sin fundir dos vecinas). Los vasos interlobares no se mueven:
+ * el reparto los deja en las columnas, y donde uno roza una pirámide es ella la que se aparta.
  */
-import { add, cross, dot, length, normalize, scale, sub, type Vec3 } from '../../src/core/vec3';
+import { add, dot, length, normalize, scale, sub, type Vec3 } from '../../src/core/vec3';
 
-const CORTEX_MM = 7;
-/** Radio (mm) de la papila, que asoma al seno, y de la base, menor y mayor. */
-const PAPILLA_MM = 2.25;
-const BASE_MM = [4.5, 6.5] as const;
-/** Separación (mm) mínima entre dos pirámides y entre una pirámide y la pared de un vaso. */
-const COLUMN_MM = 2.5;
-const VESSEL_MM = 0.5;
+/** Corteza (mm) entre la cápsula y la base: algo menos que en el adulto, para que quepa la médula. El borde rotulado no baja de 6. */
+const CORTEX_MM = 6.5;
+/** Radio (mm) de la papila, que asoma al seno, y el mayor de la base, sin vecinas. */
+const PAPILLA_MM = 2;
+const BASE_MM = 10;
+/** Ancho (mm) de la columna de corteza entre dos pirámides. */
+const COLUMN_MM = 2.75;
+/** Separación (mm) entre una pirámide y la pared de un vaso, y la menor hasta su eje: la imagen lo pinta al menos así de ancho. */
+const VESSEL_MM = 0.75;
+const VESSEL_CORE_MM = 1.5;
 /** Largo (mm) admitido, de la papila a la base. */
-const HEIGHT_MM = [6, 15] as const;
-/** Pirámides de un riñón, como mucho. */
-const MOST = 18;
-/** Lo que resta al tamaño de una pirámide cada mm que se aparta del plano largo, al elegir la siguiente. */
-const PLANE_WEIGHT = 0.15;
-/** Radio (mm) de las esquinas. */
+const HEIGHT_MM = [6, 20] as const;
+/** Pirámides de cada riñón (un adulto tiene de 8 a 18). */
+const COUNT = 17;
+/** Lo que pesa de más, en el reparto, lo que cae en el plano largo del riñón (el que se busca al explorar), y su semiancho (mm). */
+const PLANE_WEIGHT = 0.6;
+const PLANE_MM = 7;
+/** Lo que resta al reparto cada milímetro de vaso que queda un milímetro dentro de una pirámide (en puntos de la rejilla). */
+const VESSEL_WEIGHT = 2;
+/** Radio (mm) de las esquinas y del promedio que alisa el borde. */
 const ROUND_MM = 1.5;
 
 interface Pyramid {
-  /** Papila, base y dirección; radio de la base. */
+  /** Papila, en el borde del seno, y centro de la base. */
   readonly tip: Vec3;
   readonly base: Vec3;
-  readonly axis: Vec3;
-  readonly height: number;
-  readonly radius: number;
-}
-/** Distancia con signo (mm) al cono, sin contar su base, que la corta la profundidad bajo la cápsula. */
-function coneDistance(p: Vec3, c: Pick<Pyramid, 'tip' | 'axis' | 'height' | 'radius'>): number {
-  const q = sub(p, c.tip),
-    s = dot(q, c.axis),
-    slope = (c.radius - PAPILLA_MM) / c.height,
-    radial = length(sub(q, scale(c.axis, s))) - (PAPILLA_MM + slope * Math.max(s, 0));
-  return Math.max(radial / Math.hypot(1, slope), -1 - s);
 }
 const smax = (a: number, b: number) => {
   const h = Math.max(ROUND_MM - Math.abs(a - b), 0) / ROUND_MM;
@@ -50,7 +46,8 @@ export type VesselSamples = readonly (readonly [Vec3, number])[];
 /**
  * `depth`: mm bajo la cápsula; `sinus`: mm al seno (negativo dentro); `nodes`: los puntos de la rejilla del riñón. Devuelve la distancia con
  * signo a la pirámide más cercana y las pirámides. `plane`: el plano largo del riñón, por su eje y el hilio. El
- * reparto es voraz y determinista: siempre la mayor que cabe.
+ * reparto es determinista: las siembra de una en una donde más médula ganan y después recoloca cada una, con las demás quietas, mientras
+ * el total mejore.
  */
 export function renalPyramids(
   depth: (p: Vec3) => number,
@@ -58,85 +55,106 @@ export function renalPyramids(
   nodes: readonly Vec3[],
   vessels: VesselSamples,
   plane: { readonly center: Vec3; readonly normal: Vec3 },
-): { distance: (p: Vec3) => number; pyramids: readonly Pyramid[] } {
+): { distance: (p: Vec3) => number } {
   const gradient = (f: (p: Vec3) => number, p: Vec3): Vec3 =>
     normalize(
       [0, 1, 2].map(
         (a) => f(p.map((v, i) => v + (i === a ? 1.5 : 0)) as Vec3) - f(p.map((v, i) => v - (i === a ? 1.5 : 0)) as Vec3),
       ) as unknown as Vec3,
     );
-  const candidates: Pyramid[] = [];
-  for (const tip of nodes) {
-    if (Math.abs(sinus(tip) - 0.5) > 0.75) continue;
-    const out = gradient(depth, tip),
-      away = gradient(sinus, tip);
-    // Hacia la cápsula y lejos del seno: donde las dos direcciones discrepan (la boca del hilio) no hay pirámide.
-    if (dot(out, away) > -0.2) continue;
-    const straight = normalize(sub(scale(away, 1), scale(out, 1))),
-      side = normalize(cross(straight, Math.abs(straight[2]) < 0.8 ? [0, 0, 1] : [1, 0, 0])),
-      other = cross(straight, side);
-    for (const [a, b] of [
-      [0, 0],
-      [0.3, 0],
-      [-0.3, 0],
-      [0, 0.3],
-      [0, -0.3],
-    ]) {
-      const axis = normalize(add(straight, add(scale(side, a), scale(other, b))));
-      let height = 0;
-      while (height < HEIGHT_MM[1] + 1 && depth(add(tip, scale(axis, height))) > CORTEX_MM) height += 0.5;
-      if (height < HEIGHT_MM[0] || height > HEIGHT_MM[1]) continue;
-      candidates.push({ tip, axis, height, base: add(tip, scale(axis, height)), radius: 0 });
-    }
-  }
-  /** El mayor radio de base con que `c` no toca ningún vaso ni las pirámides puestas. */
-  const placed: Pyramid[] = [];
-  const room = (c: Pyramid): number => {
-    let radius = Math.min(BASE_MM[1], 0.75 * c.height + 2);
-    for (const p of placed) {
-      // Dos conos vecinos: se comparan a alturas iguales, papila, mitad y base.
-      for (const t of [0, 0.5, 1]) {
-        const at = (x: Pyramid) => add(x.tip, scale(x.axis, t * x.height)),
-          gap = length(sub(at(c), at(p))) - COLUMN_MM - (PAPILLA_MM + (p.radius - PAPILLA_MM) * t);
-        if (t === 0) {
-          if (gap < PAPILLA_MM) return 0;
-        } else radius = Math.min(radius, PAPILLA_MM + (gap - PAPILLA_MM) / t);
-      }
-    }
-    if (radius < BASE_MM[0]) return 0;
-    for (const [v, r] of vessels) {
-      if (length(sub(v, c.tip)) > c.height + 14) continue;
-      while (radius >= BASE_MM[0] && depth(v) > CORTEX_MM - r - VESSEL_MM && coneDistance(v, { ...c, radius }) < r + VESSEL_MM)
-        radius -= 0.25;
-      if (radius < BASE_MM[0]) return 0;
-    }
-    return radius;
+  /** Altura de un punto en la zona medular: 0 en el seno y 1 bajo la corteza, siga por donde siga la pirámide. */
+  const heightAt = (p: Vec3) => {
+    const s = Math.max(sinus(p), 0);
+    return s / Math.max(s + depth(p) - CORTEX_MM, 1e-3);
   };
-  let open = candidates;
-  while (placed.length < MOST) {
-    let best: Pyramid | null = null,
-      score = -Infinity;
-    const next: Pyramid[] = [];
-    for (const c of open) {
-      const radius = room(c);
-      if (!radius) continue;
-      next.push(c);
-      // Primero las que caen en el plano largo del riñón, el que se busca en la exploración; a igual tamaño, junto a una ya puesta.
-      const near = placed.reduce((m, p) => Math.min(m, length(sub(p.base, c.base))), 60),
-        aside = Math.abs(dot(sub(c.base, plane.center), plane.normal));
-      const value = radius - 0.02 * near - PLANE_WEIGHT * aside;
-      if (!best || value > score) [best, score] = [{ ...c, radius }, value];
-    }
-    if (!best) break;
-    placed.push(best);
-    open = next;
+  const radius = (height: number) => PAPILLA_MM + (BASE_MM - PAPILLA_MM) * height;
+  /** Distancia (mm) al eje de la pirámide, a la misma altura. */
+  const aside = (c: Pyramid, p: Vec3, height: number) =>
+    length(p.map((v, a) => v - c.tip[a] - height * (c.base[a] - c.tip[a])) as unknown as Vec3);
+
+  const candidates: Pyramid[] = [];
+  for (const base of nodes) {
+    if (Math.abs(depth(base) - CORTEX_MM - 0.75) > 0.75) continue;
+    const tall = sinus(base) + 0.75;
+    if (tall < HEIGHT_MM[0] || tall > HEIGHT_MM[1]) continue;
+    let tip = base;
+    for (let n = 0; n < 60 && sinus(tip) > 0.25; n++) tip = add(tip, scale(gradient(sinus, tip), -0.5));
+    // Hacia la cápsula y lejos del seno: donde las dos direcciones discrepan (la boca del hilio) no hay pirámide.
+    if (sinus(tip) > 0.5 || dot(gradient(depth, base), normalize(sub(tip, base))) < 0.55) continue;
+    candidates.push({ tip, base });
   }
+
+  // El reparto: los puntos de la zona medular suman, más cerca del plano largo; los de los vasos restan lo que entran.
+  const point = (p: Vec3, weight: number) => ({ p, height: heightAt(p), weight });
+  const points = [
+    ...nodes
+      .filter((p, i) => i % 2 === 0 && depth(p) > CORTEX_MM)
+      .map((p) => point(p, 1 + PLANE_WEIGHT * Math.exp(-((dot(sub(p, plane.center), plane.normal) / PLANE_MM) ** 2)))),
+    ...vessels.filter(([v]) => depth(v) > CORTEX_MM - 1 && sinus(v) > 0.5).map(([v]) => point(v, -VESSEL_WEIGHT)),
+  ];
+  const reach = candidates.map((c) => Float32Array.from(points, (q) => aside(c, q.p, q.height)));
+  const FAR = 99;
+  /** Las dos pirámides más cercanas a cada punto, sin contar la `skip`. */
+  const nearestTwo = (set: readonly number[], skip: number) => {
+    const first = new Float32Array(points.length).fill(FAR),
+      second = first.slice();
+    set.forEach((c, k) => {
+      if (k === skip) return;
+      reach[c].forEach((x, i) => {
+        if (x < first[i]) [first[i], second[i]] = [x, first[i]];
+        else if (x < second[i]) second[i] = x;
+      });
+    });
+    return [first, second] as const;
+  };
+  const chosen: number[] = [];
+  let total = 0;
+  /** Pone la pirámide `k` donde el total es mayor, a no más de `near` mm de donde estaba. */
+  const place = (k: number, near: number) => {
+    const [first, second] = nearestTwo(chosen, k),
+      from = chosen[k];
+    total = -Infinity;
+    candidates.forEach((c, j) => {
+      if (from !== undefined && length(sub(c.base, candidates[from].base)) > near) return;
+      let sum = 0;
+      points.forEach(({ height, weight }, i) => {
+        const x = reach[j][i],
+          a = Math.min(first[i], x),
+          b = x < first[i] ? first[i] : Math.min(second[i], x),
+          inside = Math.min(radius(height) - a, (b - a - COLUMN_MM) / 2);
+        if (inside > 0) sum += weight > 0 ? weight : weight * Math.min(inside, 4);
+      });
+      if (sum > total) [total, chosen[k]] = [sum, j];
+    });
+  };
+  while (chosen.length < COUNT) place(chosen.length, Infinity);
+  for (let sweep = 0; sweep < 20; sweep++) {
+    const before = total;
+    for (let k = 0; k < COUNT; k++) place(k, sweep < 3 ? Infinity : 8);
+    if (total - before < 1) break;
+  }
+  const pyramids = chosen.map((j) => candidates[j]);
+
+  const sharp = (p: Vec3) => {
+    const height = heightAt(p);
+    let a = FAR,
+      b = FAR;
+    for (const c of pyramids) {
+      const x = aside(c, p, height);
+      if (x < a) [a, b] = [x, a];
+      else if (x < b) b = x;
+    }
+    return smax(smax(a - radius(height), (COLUMN_MM - b + a) / 2), CORTEX_MM - depth(p));
+  };
   return {
-    pyramids: placed,
     distance: (p) => {
-      let d = 16;
-      for (const c of placed) if (length(sub(p, c.tip)) < c.height + c.radius + 8) d = Math.min(d, coneDistance(p, c));
-      return smax(d, CORTEX_MM - depth(p));
+      if (depth(p) < CORTEX_MM - 2) return 16;
+      // Promedio con los seis vecinos: el borde rotulado queda liso y la pirámide, de una pieza.
+      let sum = sharp(p);
+      for (let a = 0; a < 3; a++)
+        for (const s of [-ROUND_MM, ROUND_MM]) sum += Math.min(sharp(p.map((v, i) => v + (i === a ? s : 0)) as unknown as Vec3), 4);
+      const clear = vessels.reduce((m, [v, r]) => Math.min(m, length(sub(p, v)) - Math.max(r + VESSEL_MM, VESSEL_CORE_MM)), 16);
+      return Math.max(sum / 7, -clear, CORTEX_MM - 0.5 - depth(p), 0.5 - sinus(p));
     },
   };
 }

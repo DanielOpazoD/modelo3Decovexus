@@ -569,3 +569,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [563](DECISIONS.md#L13810) | El lugar decide qué grasa es, no el vóxel | vigente |
 | [564](DECISIONS.md#L13818) | Los demás órganos, con el contorno liso y pirámides de riñón regulares | vigente |
 | [565](DECISIONS.md#L13828) | Al inspirar, detrás del pulmón hay sombra sucia, no barras | vigente |
+| [566](DECISIONS.md#L13838) | La arteria que comparte la puerta no abre una pausa en la vena renal | vigente |

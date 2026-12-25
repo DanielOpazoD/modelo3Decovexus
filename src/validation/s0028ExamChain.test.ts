@@ -1,17 +1,20 @@
 // @tier slow
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
+import { Tissue } from '../anatomy/tissues';
 import { buildVesselTree } from '../anatomy/vesselTree';
+import type { GatePlacement } from '../app/gatePlacement';
 import { ABDOMINAL_HYPERTENSION, AF_MODERATE_CONGESTION, NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { prfFromNyquistCms } from '../core/units';
 import { automaticRenalStasis, type CaptureResult } from '../doppler/capture';
 import type { PatientState } from '../physiology/patientState';
-import { probeContact } from '../probe/contact';
-import { CONVEX_C35 } from '../probe/probe';
+import type { VesselId } from '../physiology/vessels';
+import { probeContact, type ProbeContact } from '../probe/contact';
+import { CONVEX_C35, pointOnLine } from '../probe/probe';
 import { classifyPortal, classifyVexusC } from '../vexus/classification';
 import { measurePhysiologyTruth } from '../vexus/measurements';
 import { AnatomyScene } from './support/legacyPerson/scene';
-import { acquire, openSession, placeGate, probeAt } from './support/studentChain';
+import { acquire, openSession, placeGate, probeAt, type ChainSession } from './support/studentChain';
 
 /**
  * La cadena del alumno de `examChain.test.ts` sobre s0028 (decisión 392): puerta PW desde sus propias ventanas → espectro →
@@ -29,6 +32,19 @@ const TERRITORIES = [
   { kind: 'portal', window: 'portalTrunk', vessels: ['pvTrunk'] },
   { kind: 'renal', window: 'renal', vessels: ['interlobarVein1', 'interlobarVein2', 'interlobarVein3'] },
 ] as const;
+
+/** Donde pulsa quien mira la imagen: el punto de la sección visible del vaso más alejado de su pared, sin mirar el ángulo ni la ventana. */
+function visibleCentre(session: ChainSession, contact: ProbeContact, vessel: VesselId): GatePlacement {
+  let best: GatePlacement | null = null;
+  for (let theta = -0.56; theta < 0.57; theta += 0.008)
+    for (let r = 25; r < 160; r += 0.8) {
+      const c = session.anatomy.classifyWorld(pointOnLine(contact.frame, CONVEX_C35, theta, r), session.engine.sample);
+      if (c.vessel === vessel && c.tissue === Tissue.Blood && !(c.boundaryDistance <= (best?.bd ?? 0)))
+        best = { theta, r, bd: c.boundaryDistance, cosAngle: 1, vessel };
+    }
+  if (!best) throw new Error(`${vessel} no se ve`);
+  return best;
+}
 
 function examine(base: PatientState) {
   const session = openSession(base, 'apnea-expiratory');
@@ -55,27 +71,55 @@ function examine(base: PatientState) {
 }
 
 describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)', () => {
-  it('una puerta renal algo excéntrica recupera la señal venosa breve junto al suelo de banda', () => {
-    const session = openSession(NORMAL_ADULT, 'apnea-expiratory');
-    for (let i = 0; i < 1000; i++) session.engine.step();
-    // Este corte conserva la toma excéntrica que reproduce la pérdida de señal en la interlobar 1.
+  it('las puertas renales hasta 2 mm fuera del centro miden la vena continua, sin pausas', () => {
+    // Una sola puerta en el borde de la vena dependía de centésimas de milímetro de pared y de la semilla. Lo que debe cumplirse es del
+    // conjunto: doce puertas alrededor del centro visible por tres semillas, casi todas válidas y ninguna con un patrón falso.
     const pose = { phi: 3.27173, z: -129.9244, yaw: -0.39732, rock: 0.19686, tilt: -0.13178, lift: 0 };
-    const contact = probeContact(pose, CONVEX_C35, session.scene.torso);
-    session.anatomy.setProbeCompression(contact);
-    const centered = placeGate(session, contact, ['interlobarVein1']);
-    expect(centered).not.toBeNull();
-    // El límite estaba a 1 mm del centro: la pared ideal (559) comprime la vena un poco más y ahora está a 0,75.
-    const gate = { ...centered!, theta: centered!.theta + 0.012, r: centered!.r + 0.75 };
-    const { captures, track } = acquire(session, contact, gate, 'renal', { prfHz: 1364, seconds: 5, wallFilterHz: 20 });
-    const m = captures.at(-1)?.m;
-    expect(m?.quality.issue).toBeNull();
-    expect(m?.pattern).toBe('continuous');
-    expect(m?.anterogradeSign).toBe(-1);
-    expect(automaticRenalStasis(m!, track, 128 / 1364, m!.measuredBeats, false)).toEqual({
-      fraction: 0,
-      beats: 3,
-      cycles: m!.measuredBeats.slice(-3).map(({ tR, rr }) => ({ beat: [tR, tR + rr], pauses: [] })),
-    });
+    const patterns: string[] = [];
+    for (const seed of [0, 1000, 2000]) {
+      const session = openSession(NORMAL_ADULT, 'apnea-expiratory', seed);
+      for (let i = 0; i < 1000; i++) session.engine.step();
+      const contact = probeContact(pose, CONVEX_C35, session.scene.torso);
+      session.anatomy.setProbeCompression(contact);
+      const centre = visibleCentre(session, contact, 'interlobarVein1');
+      for (const dr of [-1, 0, 1, 2])
+        for (const dTheta of [-0.012, 0, 0.012]) {
+          const gate = { ...centre, theta: centre.theta + dTheta, r: centre.r + dr };
+          const { captures, track } = acquire(session, contact, gate, 'renal', { prfHz: 1364, seconds: 5, wallFilterHz: 20 });
+          const m = captures.at(-1)?.m;
+          if (!m || m.quality.issue) continue;
+          const tag = `semilla ${seed}, ${dr} mm, ${dTheta} rad`;
+          patterns.push(m.pattern);
+          expect(m.pattern, tag).toBe('continuous');
+          expect(m.anterogradeSign, tag).toBe(-1);
+          expect(automaticRenalStasis(m, track, 128 / 1364, m.measuredBeats, false), tag).toEqual({
+            fraction: 0,
+            beats: 3,
+            cycles: m.measuredBeats.slice(-3).map(({ tR, rr }) => ({ beat: [tR, tR + rr], pauses: [] })),
+          });
+        }
+    }
+    expect(patterns.length).toBeGreaterThanOrEqual(32);
+  });
+
+  it('en el centro visible de la interlobar 1, la arteria que comparte la puerta no la hace bifásica (decisión 566)', () => {
+    // El azar del moteado deja alguna toma suelta con un hueco más largo que el recuperable. En la fibrilación, además, el valle de algún
+    // latido (2,4 cm/s) queda bajo el suelo de la banda a 6 kHz; a la escala de la aplicación todas salen continuas.
+    for (const [base, window, takes, least] of [
+      [NORMAL_ADULT, 'renal', 10, 9],
+      [NORMAL_ADULT, 'hepatorenal', 5, 4],
+      [AF_MODERATE_CONGESTION, 'hepatorenal', 10, 7],
+    ] as const) {
+      const read = Array.from({ length: takes }, (_, i) => {
+        const session = openSession(base, 'apnea-expiratory', i * 1000),
+          contact = probeAt(session, window),
+          gate = visibleCentre(session, contact, 'interlobarVein1');
+        const m = acquire(session, contact, gate, 'renal', { prfHz: 6000, seconds: 8.5, wallFilterHz: 20 }).captures.at(-1)?.m;
+        return m?.quality.issue ?? m?.pattern;
+      });
+      const continuous = read.filter((r) => r === 'continuous').length;
+      expect(continuous, `${base.id}, ${window}: ${read.join(', ')}`).toBeGreaterThanOrEqual(least);
+    }
   });
 
   it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {

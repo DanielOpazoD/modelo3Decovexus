@@ -13818,11 +13818,11 @@ grasas se pasa grano a grano, en 12 mm (24 donde la pared no está medida).
 ## 564. Los demás órganos, con el contorno liso y pirámides de riñón regulares
 
 **Contexto.** La máscara del TAC dejaba mellas de 1–4 mm en riñones, bazo, páncreas, intestino, vértebras y base del pulmón, y la médula en bloques de hasta 18 ml.
-**Decisión.** `s0028-organs-smooth.ts` alisa cada órgano sin salir de la pared ni entrar en los vasos. `s0028RenalPyramids.ts` pone 17 pirámides en el riñón derecho y
-18 en el izquierdo, entre los vasos interlobares. `s0028-ideal.ts` corre toda la cadena (559 a 564) en una orden, y dos pasadas dan los mismos bytes.
-**Consecuencias.** Los volúmenes cambian menos del 5 %. La médula es el 7–9 % del riñón (antes, el 16; en una persona, el 28–35) y su retrodispersión sube de 0,18 a 0,24
-[ESTIMADO] (corteza, 0,72): más oscuras, las pirámides se leían como quistes. El atlas abdominal baja de 8,9 a 8,1 MB y el torácico, de 6,0 a 4,5. Rugosidad en
-pantalla: bazo, de 0,78 a 0,36 mm; riñones, de 0,82 a 0,62.
+**Decisión.** `s0028-organs-smooth.ts` alisa cada órgano sin salir de la pared ni entrar en los vasos. `s0028RenalPyramids.ts` pone 17 pirámides en cada riñón, de 0,6 a
+2 ml, con la base bajo 6,5 mm de corteza y columnas de 2,75 mm por donde van los vasos. `s0028-ideal.ts` corre toda la cadena (559 a 564) en una orden, y dos pasadas
+dan los mismos bytes. La retrodispersión de la médula sube de 0,18 (521) a 0,24 [ESTIMADO] (corteza, 0,72): con 0,18, las de los polos salían como manchas redondas.
+**Consecuencias.** Los volúmenes cambian menos del 5 %. La médula es el 17 % del parénquima (en una persona, de un quinto a un tercio): más llena, las columnas se borran. El
+atlas abdominal baja de 8,9 a 8,1 MB y el torácico, de 6,0 a 4,5. Rugosidad en pantalla: bazo, de 0,78 a 0,36 mm; riñones, de 0,82 a 0,62.
 **Verificación.** `s0028SolidsClassify`, `s0028SolidsMotion`, `s0028RenalNetwork`, `s0028Precomputed` y láminas de antes y después.
 
 ## 565. Al inspirar, detrás del pulmón hay sombra sucia, no barras
@@ -13834,3 +13834,14 @@ réplicas pesan según la incidencia, y detrás queda la cola sucia del pulmón.
 **Consecuencias.** Esa zona queda en gris 50–67, y las líneas A apenas se ven aun con el haz perpendicular. La cava, el Doppler y el grado no cambian. Ni una lectura de
 textura más. En las miradas dirigidas el pulmón sigue sin cola.
 **Verificación.** `s0028WallGpu` y láminas de antes y después de diez ventanas en espiración e inspiración.
+
+## 566. La arteria que comparte la puerta no abre una pausa en la vena renal
+
+**Contexto.** Con la puerta en el centro visible de la interlobar 1, a 6 kHz, el sano salía «bifásico» en 7 de 10 tomas. La arteria vecina entra en el volumen de muestra
+(4 % de la potencia) y su flujo opuesto llena los mismos bins bajos: el criterio de espejo de 6 dB borraba la vena 24–37 ms y se leía como pausa.
+**Decisión.** `recoverRenalBand` rellena un hueco de hasta 50 ms si el lado de la vena sigue a 12 dB del ruido, un bin sobre la banda del filtro y a la velocidad de sus
+flancos. No cambian el umbral de pausa, los del patrón ni los avisos de calidad. Con 65 ms ya se perdía una pausa real. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Sano, 10 de 10 continuas; fibrilación, 13 de 20 a 6 kHz (4 antes). A esa escala siguen saliendo bifásicas en falso las venas cuyo valle (2,2–2,4 cm/s)
+cae bajo el suelo de la banda: fibrilación, hipertensión abdominal e insuficiencia tricuspídea. A cambio, con la arteria dentro, una pausa más corta que la ventana de
+análisis puede salir continua (valle real de 1,7–2 cm/s: 10 de 56 tomas; antes, 2). Con un valle de 1,4 cm/s o menos no se perdió ninguna.
+**Verificación.** `renalInterruption` y `s0028ExamChain`; las dos fallan sin el cambio.

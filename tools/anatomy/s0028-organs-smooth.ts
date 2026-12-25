@@ -349,14 +349,13 @@ const labels: Uint8Array[] = [];
   };
   const bodyAt = (c: number): Vec3 => nodeAt(f, (c % N[0]) - PAD, (Math.floor(c / N[0]) % N[1]) - PAD, Math.floor(c / N[0] / N[1]) - PAD);
   const solidAt = reader(solid);
-  const { distance: medulla, pyramids } = renalPyramids(
+  const { distance: medulla } = renalPyramids(
     (p) => -solidAt(p),
     reader(hollow),
     cells.filter((c) => next[c] < 0).map(bodyAt),
     renalVessels,
     { center: S0028_KIDNEY_FRAMES[side].center, normal: FLANK_PLANE[side] },
   );
-  console.log(`${name}: ${pyramids.length} pirámides, base ${pyramids.map((p) => (2 * p.radius).toFixed(0)).join(' ')} mm`);
   const fatty = soft(3),
     fluid = soft(4),
     other = soft(5);
@@ -371,6 +370,9 @@ const labels: Uint8Array[] = [];
     label[c] = l;
   }
   labels.push(Uint8Array.from(cells, (c) => S0028_RENAL_CODES[label[c]]));
+  const parenchyma = cells.filter((c) => next[c] < 0),
+    pyramids = parenchyma.filter((c) => label[c] === 2 || label[c] === 4);
+  console.log(`${name}: pirámides, ${((100 * pyramids.length) / parenchyma.length).toFixed(1)} % del parénquima`);
   console.log(
     `${name}: parénquima ${ml(inside(v.d))} → ${ml(inside(next))} ml; contorno entero ${ml(inside(both))} → ${ml(inside(solid))} ml`,
   );

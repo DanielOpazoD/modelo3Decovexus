@@ -27,8 +27,8 @@ export const S0028_INTERFACE_LOOK = Object.freeze({
  * estómago y su colon están llenos: contenido ecogénico y grueso que atenúa, no líquido. Valores [EXTRAPOLACIÓN PROPIA].
  */
 export const S0028_TISSUE_LOOK = Object.freeze({
-  // Calibración visual de las pirámides frente a las columnas corticales en el barrido hepatorrenal (521).
-  // Era 0,18: con las pirámides regulares se leían como quistes (564). [ESTIMADO]
+  // Calibración visual de las pirámides frente a las columnas corticales en el barrido hepatorrenal (521); con la forma de la 564,
+  // a 0,18 las de los polos salían como manchas redondas. [ESTIMADO]
   [Tissue.RenalMedulla]: { backscatter: 0.24 },
   [Tissue.PerirenalFat]: { backscatter: 3 },
   [Tissue.MesentericFat]: { backscatter: 2.6 },
