@@ -13763,3 +13763,15 @@ PEEP 12, menos llena que el sano (transmural 8,6 frente a 8,7 mmHg), e IT a PAD 
 **Consecuencias.** La congestión grave mide 25–26 mm en los cuatro sitios y las dos trampas, 20,5–22; lo que falta es la presión de la sonda. Ventilando, porta y
 riñón quedan en leve. El recurso torácico no crece. En el sano quedan unos 7 mm de tejido entre la cava y la pleura.
 **Verificación.** `s0028IvcSite.test`, `s0028WallRuntime.test`, `traps.test`, y la cava medida con clics en la app en cinco casos.
+
+## 565. s0028 es la única anatomía del programa
+
+**Contexto.** La 401 dejó s0028 por defecto y las otras dos anatomías seguían dentro: dos rutas de carga, ramas en ventanas, navegador y herramientas, y
+19,9 MB de atlas. **Opciones.** Un aviso para los enlaces antiguos: descartado, el programa nunca los ofreció y la dirección abre lo mismo sin ellos.
+**Decisión.** Se retiran del producto `default` (atlas de BodyParts3D y `?reference=1`) y `legacy`. `?abdomen=` y `?reference=` no se leen. Las trece ventanas
+van escritas enteras en `S0028_POINTS`. La escena procedural queda en `src/validation/support/legacyPerson` para las pruebas del motor (399).
+**Consecuencias.** La imagen, las medidas y las ventanas no cambian. El JS baja de 1.184.461 a 1.156.972 B; el techo no se toca aún. Se borran los cuatro atlas
+y `reference-body.bin`, y los segmentos de Couinaud del torso 3D, que solo tenía el hígado procedural. Pendiente: el GLSL de la otra persona, que aún viaja en
+la fuente común, y sus ramas en `scene.ts` y `renderer.ts`.
+**Verificación.** Los 78 textos GLSL de s0028 y 269 resultados de CPU y mallas, idénticos a los de antes. `s0028StartPoints.test`, `personShaders.test`,
+`personBundles.test`, `personBoundary` y el gate `s0028Equivalence.spec`.

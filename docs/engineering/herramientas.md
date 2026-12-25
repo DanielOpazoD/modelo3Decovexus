@@ -27,7 +27,7 @@ en el sentido del flujo; `<tubo>` es un id de la escena (`pvTrunk`, `hepaticArte
 
 Abren en Chromium la aplicación que ya está sirviendo alguien y pulsan la ventana como haría el alumno. **Necesitan el Chromium
 de Playwright (`npx playwright install chromium`) y un servidor con los ganchos de prueba: `npm run dev` (puerto 6600).** No
-construyen ni arrancan nada; la URL decide la persona. La primera línea dice qué GPU dibujó: con otra carga en el equipo tardan
+construyen ni arrancan nada. La primera línea dice qué GPU dibujó: con otra carga en el equipo tardan
 más, y sin GPU real (SwiftShader) las cifras de coste no significan nada.
 
 | Herramienta                       | Para qué sirve                                                                                                                                                                                                                | Comando                                                                                                                                 |
@@ -35,7 +35,7 @@ más, y sin GPU real (SwiftShader) las cifras de coste no significan nada.
 | `tools/fidelity/window-plates.ts` | Láminas del modo B de las ventanas pedidas (todas si no se nombra ninguna), en `<carpeta>/b-<ventana>.png`: la de antes y después de una PR de imagen y la que se pone junto al TAC del mismo plano.                          | `node --import tsx tools/fidelity/window-plates.ts 'http://localhost:6600/?person=s0028' .cache/laminas/antes portalSubcostal`          |
 | `tools/fidelity/window-parity.ts` | Discrepancias de tejido CPU/GPU en el plano de una ventana, sobre una rejilla densa: acuerdo, tabla de pares CPU→GPU y las primeras discrepancias con su punto, borde, dueños y pared. Dice dónde falla lo que la e2e vigila. | `node --import tsx tools/fidelity/window-parity.ts 'http://localhost:6600/?person=s0028' portalSubcostal`                               |
 | `tools/fidelity/tissue-map.ts`    | Mapa en caracteres de lo que la CPU clasifica en una región del plano (θ en rad, profundidad en mm), orientado como la pantalla, con su leyenda de tejidos.                                                                   | `node --import tsx tools/fidelity/tissue-map.ts 'http://localhost:6600/?person=s0028' portalSubcostal --theta=-0.25:0.1 --depth=60:110` |
-| `tools/fidelity/bench.ts`         | Banco de fidelidad del modo B (decisión 52): textura, interfaces, cuadros por segundo y coste del cuadro por vista. La cifra de coste de una PR de imagen sale de aquí (`docs/REGLAS.md`).                                    | `npm run fidelity -- --abdomen s0028 --out /tmp/fidelity.json`                                                                          |
+| `tools/fidelity/bench.ts`         | Banco de fidelidad del modo B (decisión 52): textura, interfaces, cuadros por segundo y coste del cuadro por vista. La cifra de coste de una PR de imagen sale de aquí (`docs/REGLAS.md`).                                    | `npm run fidelity -- --out /tmp/fidelity.json`                                                                                          |
 | `tools/fidelity/blind-pairs.ts`   | Pares ciegos simulador–ecografía real para jueces (`docs/fidelity/juez-ciego.md`).                                                                                                                                            | `npm run fidelity:blind -- --out /tmp/ciego`                                                                                            |
 
 ## Orden habitual

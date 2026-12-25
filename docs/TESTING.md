@@ -160,7 +160,7 @@ congelada o con `n` que no sea un entero ≥ 1.
   misma pasada y `repeatCount: 0` como referencia: un cuadro con repetición recalcula A0/A1 (decisión 256),
   y la medida sin `repeatPass`, con el reloj quieto, los reutiliza. Así se atribuye ΔB (`'rawField'`) o ΔA
   (`'transmission'` y las etapas A0–A2) en Metal, que no separa el tiempo de las pasadas (decisión 47). B y
-  A0 por etapas (s0028 en cualquier GPU, cualquier atlas en SwiftShader, A0 de `current` en Metal) no se
+  A0 por etapas (en cualquier GPU) no se
   repiten: `'rawField'` o `'transmissionHits'` lanzan, porque solo se repetiría su último dibujo. Una
   pasada de cadencia de color exige `forceColor`. Cada
   repetición dibuja en un destino de prueba propio (dos alternados, con el tamaño y los formatos de la

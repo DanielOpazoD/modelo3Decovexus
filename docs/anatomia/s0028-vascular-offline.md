@@ -84,9 +84,11 @@ nice -n 10 <venv-propio>/bin/python -I tools/anatomy/s0028-vessels_test.py
 nice -n 10 <venv-propio>/bin/python -I tools/anatomy/s0028-vessels-plates_test.py
 nice -n 10 <venv-propio>/bin/python -I tools/anatomy/s0028-vessels-export.py --case-dir <caso> --out <extraccion>
 nice -n 10 node --import tsx tools/anatomy/s0028-vessels-planes.ts <planos-s0028>
-nice -n 10 node --import tsx tools/anatomy/s0028-vessels-planes.ts <planos-antiguos> --current
 nice -n 10 <venv-propio>/bin/python -I tools/anatomy/s0028-vessels-plates.py --case-dir <caso> --extraction <extraccion> --planes <planos-s0028> --old-planes <planos-antiguos> --out <laminas>
 ```
+
+Desde la decisión 565 el programa no lleva el modelo antiguo: `<planos-antiguos>` solo se puede volver a exportar desde el commit
+`b26c8d33` o uno anterior, con `--current`.
 
 Los diez planos usan poses intactas del menú y la sonda convexa: rectángulos físicos de 301×301 a 0,75 mm,
 sin respiración ni compresión. Columnas 1–4: TAC, grafo con radios del paquete, procedural vigente en ese mismo

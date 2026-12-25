@@ -75,16 +75,6 @@ describe('Documentación', () => {
     expect(read('README.md')).toContain('`?docente`');
   });
 
-  it('imagen.md y ARCHITECTURE.md acotan la B directa a la otra persona: s0028 va por etapas en cualquier GPU (406)', () => {
-    for (const doc of ['docs/estado/imagen.md', 'docs/ARCHITECTURE.md'])
-      for (const p of read(doc)
-        .split(/\n\s*\n/)
-        .filter((p) => /B directa|A0 original/.test(p))) {
-        expect(p, doc).toContain('s0028');
-        expect(p, doc).toMatch(/\b406\b/);
-      }
-  });
-
   it('APPROXIMATIONS da la escala, el filtro y la caja de los preajustes renal y portal', () => {
     const f0 = CONVEX_C35.f0Doppler;
     const color = (cs: readonly EquipmentCommand[]) => cs.flatMap((c) => (c.type === 'color' ? [c.patch] : []))[0];

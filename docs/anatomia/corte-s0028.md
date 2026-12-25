@@ -1,5 +1,8 @@
 # Corte a s0028: qué está listo, qué falta y en qué orden
 
+**Producto cortado el 25-12-2026 (decisión 565).** El programa solo lleva `s0028`; falta el GLSL de la otra persona y sus ramas en
+la escena compartida. El resto de esta página es el plan de noviembre, con el resultado de cada paso al final.
+
 Actualizado: 2026-11-15. El corte deja s0028 como la única anatomía y retira `default` y `legacy` (decisión 340, `docs/REGLAS.md`). El
 responsable lo aprobó el 15-11-2026 tras revisar la página [Revisión del corte s0028](https://claude.ai/artifact/VAVUYUcufbFQnwXk9TXZcQ)
 y la aplicación, con el coste medido (decisión 401): s0028 es la persona por defecto desde la PR 66.
@@ -25,7 +28,7 @@ la imagen, solo para medir), el cuadro baja de 21–23 a 12,6–14 ms. Aprobado 
 ventanas, solo 1,7–2,3 de los 19 campos quedan a menos de 16 mm de cada muestra, así que caerían casi todas las lecturas. Sería
 exacto: la trilineal está acotada por sus nodos, así que «el campo no baja de M en la celda» se calcula sin muestreo. Solo cambia la
 GPU (la CPU sigue leyéndolo todo y el gate de equivalencia lo comprueba). Costaría un dato nuevo de unos 360 kB y vigilar los techos
-de SwiftShader, que el GLSL de s0028 tiene al 92 %.
+de SwiftShader (s0028 usa cerca de un tercio: `docs/estado/presupuestos.md`).
 
 **Pruebas.** Inventario de la e2e completa con `E2E_ABDOMEN=s0028` en la CI (PR 64, 15-11, sin los fragmentos 4 y 9): de 170
 pruebas pasan 78 y fallan 92.
@@ -41,7 +44,7 @@ donde la CPU da pared (decisión 398, PR 68). La lista por prueba va en la descr
 
 ## Qué se borra
 
-- Producto: `src/anatomy/people/default` (lo comparten `default` y `legacy`), sus atlas y superficies (19,9 MB comprimidos en el
+- Producto (hecho): `src/anatomy/people/default` (lo comparten `default` y `legacy`), sus atlas y superficies (19,9 MB comprimidos en el
   repositorio), la rama de `selectPerson` y lo que solo existe para ellas en el renderizador (A0 y rejilla propias, decisión 339).
 - Pruebas (decisión 399, aprobada por el responsable el 15-11-2026): la escena procedural de apoyo
   (`validation/support/legacyPerson`, que usan 173 archivos unitarios y que también monta s0028 en `loadS0028`) sigue como apoyo
@@ -51,7 +54,9 @@ donde la CPU da pared (decisión 398, PR 68). La lista por prueba va en la descr
 ## Orden propuesto
 
 1. Hecho: persona por defecto s0028 (PR 66, decisión 401), con la otra en `?abdomen=atlas`. No se borra nada.
-2. Las e2e genéricas que fallan con s0028 se arreglan o se fijan a la otra persona con su motivo.
-3. El gate de equivalencia de `legacy` cede el sitio al de s0028.
-4. Se retira la otra persona del producto: código, atlas, presupuestos y paquete, con las cifras de memoria y descarga en la PR.
-5. Se decide qué pruebas unitarias se portan y cuáles se retiran con ella.
+2. Hecho: las e2e corren con s0028; las propias de la otra persona se retiraron.
+3. Hecho: el gate de equivalencia es el de s0028 (`e2e/s0028Equivalence.spec.ts`).
+4. Hecho en el producto (decisión 565): código de carga, ventanas, navegador, herramientas y 19,9 MB de atlas. Pendiente: el GLSL
+   de la otra persona, sus ramas en `scene.ts` y `renderer.ts`, y bajar el techo de JS.
+5. Hecho: la escena procedural sigue en `validation/support/legacyPerson` para las pruebas del motor; con los atlas cayeron las
+   que medían sus mallas.

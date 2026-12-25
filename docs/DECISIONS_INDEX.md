@@ -562,3 +562,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [556](DECISIONS.md#L13735) | El resultado dice cada cifra una vez, y en el móvil «Medir» no se va de la pantalla | vigente |
 | [557](DECISIONS.md#L13744) | Con el PW abierto, el Color toma la escala más cercana, y el espectro se promedia al pintarlo | vigente |
 | [558](DECISIONS.md#L13755) | El pulmón de s0028 deja sitio a la cava más llena, y la trampa de ventilación vuelve a verse | vigente |
+| [565](DECISIONS.md#L13767) | s0028 es la única anatomía del programa | vigente |

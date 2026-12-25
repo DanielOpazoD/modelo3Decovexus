@@ -79,8 +79,7 @@ funciones de cadenas sin etiqueta son las sustituciones por persona (12 en `pers
 mide aparte con el banco de fidelidad. El sexto, `transmision-doppler`, es el contrafactual de la decisión 174, código
 muerto en los dos lados: ningún programa incluye su GLSL.
 
-**Parcial (9).** La e2e compara la persona por defecto; desde la r3 de P3, la especialización s0028 de `personShader.ts` y
-`s0028Wall.glsl.ts` se compara por su resultado en la clasificación s0028 (`s0028SolidsGpu.spec.ts`, `s0028WallGpu.spec.ts`:
+**Parcial (9).** La especialización s0028 de `personShader.ts` y `s0028Wall.glsl.ts` se compara por su resultado en la clasificación s0028 (`s0028SolidsGpu.spec.ts`, `s0028WallGpu.spec.ts`:
 tejido y cara), no valor a valor (`tronco-primitivas`, `atlas-abdominal`, `atlas-toracico`, `organo-abdomen`,
 `organo-higado`, `s0028-lector`). `s0028-compresion-rigida` compara tejido y cara en las ventanas comprimidas, no la
 jacobiana con σ′. Los otros dos: `deformacion` (la velocidad del tejido para el Doppler no se compara; la de la sangre,
