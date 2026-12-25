@@ -448,6 +448,22 @@ it('cada tarjeta con Doppler enmarca en su caja de color el sitio de la puerta s
   }
 });
 
+it('la puerta de partida no toca ningún vaso en las siete ventanas Doppler: el alumno elige la vena (decisión 555)', () => {
+  // A 90 mm caía en el borde de la rama portal derecha y dentro del tronco: la app aceptaba una toma que nadie había puesto.
+  for (const id of ['portal', 'portalSubcostal', 'subcostal', 'intercostal', 'renal', 'hepatorenal', 'splenorenal'] as const) {
+    const pw = { theta: NaN, depthMm: NaN };
+    for (const c of windowPreset(id, CONVEX_C35.f0Doppler, true, true, true)) if (c.type === 'pw') Object.assign(pw, c.patch);
+    const contact = probeContact(poseOf(id, 's0028'), CONVEX_C35, person.scene.torso);
+    person.anatomy.setProbeCompression(contact);
+    const { frame } = contact;
+    for (let dr = -8; dr <= 8; dr++)
+      for (let lat = -5; lat <= 5; lat++) {
+        const p = add(pointOnLine(frame, CONVEX_C35, pw.theta, pw.depthMm + dr), scale(frame.lateral, lat));
+        expect(person.anatomy.classifyWorld(p, person.sample).vessel, `${id} ${dr} ${lat}`).toBeNull();
+      }
+  }
+});
+
 it('el riñón derecho de s0028 mide 110 mm, sin pisar a sus vecinos, y la ventana renal lo enseña casi entero (decisión 387)', () => {
   // Valoración del responsable del 14-11-2026: «el riñón parece corto». El de su TAC medía 91 mm y 108 ml; se alarga a lo
   // largo de su eje, con el centro y el ancho fijos. Oráculo: el campo del riñón y el interior renal, leídos aquí punto a punto.

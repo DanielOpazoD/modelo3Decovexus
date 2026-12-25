@@ -1354,6 +1354,7 @@ button.mode.active {
     padding: 8px;
   }
   .img-hud > div,
+  .frozen .hud-br,
   .img-hud,
   .cine-bar,
   #doppler-change {
@@ -1582,9 +1583,10 @@ button.mode.active {
     overflow-wrap: anywhere;
   }
   .modebar {
-    gap: 8px;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
     padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
   }
   .modes,
   .knobs {

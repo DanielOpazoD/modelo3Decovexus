@@ -1,5 +1,5 @@
 import type { ObservedPortal } from '../doppler/spectralMeasure';
-import { PF_THRESHOLDS, portalPulsatilityText, pulsatilityValueText } from './panel/vexusText';
+import { PF_THRESHOLDS, pulsatilityValueText } from './panel/vexusText';
 
 /** Sample variability only: no population interval or guarantee about unrecorded beats. */
 export function portalBeatSummary(
@@ -12,5 +12,5 @@ export function portalBeatSummary(
     hi = Math.max(...values);
   const crossing = PF_THRESHOLDS.filter((t) => lo < t && hi >= t);
   const range = m.pulsatilityLowerBound ? 'cotas en' : 'rango entre';
-  return `PF ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)} · ${range} ${m.beats} latidos ${pulsatilityValueText(lo)}–${pulsatilityValueText(hi)} %${crossing.length ? ` · cruza ${crossing.join('/')} %: ampliar registro` : ''}`;
+  return `${range} ${m.beats} latidos ${pulsatilityValueText(lo)}–${pulsatilityValueText(hi)} %${crossing.length ? ` · cruza ${crossing.join('/')} %: ampliar registro` : ''}`;
 }

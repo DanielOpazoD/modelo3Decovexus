@@ -86,8 +86,9 @@ test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capt
     await expect.poll(() => spectralPixels(page)).toBe(0);
     await test.info().attach(`pw-empty-${name}`, { body: await page.locator('#spectrum').screenshot(), contentType: 'image/png' });
     await page.getByRole('tab', { name: 'Resultado' }).click();
-    await expect(page.locator('.result')).toContainText('captura previa');
-    expect((await page.locator('.result').textContent())!.replace(' · captura previa', '')).toBe(captured);
+    // Lo medido no cambia, y su toma sigue a mano: con ella delante sobra «captura previa» (decisión 556).
+    expect(await page.locator('.result').textContent()).toBe(captured);
+    await expect(page.locator('.result [data-review-pw="portal"]')).toBeVisible();
     // Sin señal nueva no hay qué medir: queda repetir la toma.
     await expect(page.locator('#measure')).toBeDisabled();
     await expect(page.locator('#pw-repeat')).toBeVisible();

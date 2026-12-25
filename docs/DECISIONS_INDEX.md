@@ -558,3 +558,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [552](DECISIONS.md#L13695) | Con el paciente respirando, la línea del PW dice una sola cosa | vigente |
 | [553](DECISIONS.md#L13705) | La puerta que solo roza la porta no mide su pulsatilidad | vigente |
 | [554](DECISIONS.md#L13714) | Al mover la sonda, la imagen no se apaga ni inventa sombras (s0028) | vigente |
+| [555](DECISIONS.md#L13723) | La puerta de partida no elige vena, y la cava no se marca como aorta | vigente |
+| [556](DECISIONS.md#L13732) | El resultado dice cada cifra una vez, y en el móvil «Medir» no se va de la pantalla | vigente |

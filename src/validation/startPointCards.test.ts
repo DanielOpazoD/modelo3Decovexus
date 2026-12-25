@@ -58,6 +58,18 @@ describe('Tarjetas de ventanas: la ventana actual', () => {
         expect(currentStartPoint({ phi: sp.phi, z: sp.z, yaw: sp.yaw, tilt: (sp.tilt ?? 0) + fan }, body), `${sp.id} ${fan}`).toBe(sp.id);
   });
 
+  it('bajar la sonda siguiendo la cava no la lleva a la ventana de la aorta, y bajar por la aorta no saca de ella (decisión 555)', () => {
+    const { torso: body } = loadS0028().scene;
+    const points = startPointsFor(body, { person: 's0028' });
+    const cava = points.find((s) => s.id === 'subxiphoid')!,
+      aorta = points.find((s) => s.id === 'aortaSagittal')!;
+    const at = (phi: number, dz: number) => currentStartPoint({ phi, z: aorta.z + dz, yaw: cava.yaw, tilt: 0 }, body);
+    for (const dz of [-15, -8, 0, 8, 15]) {
+      expect(at(cava.phi, dz), `cava ${dz}`).not.toBe('aortaSagittal');
+      expect(at(aorta.phi, dz), `aorta ${dz}`).toBe('aortaSagittal');
+    }
+  });
+
   it('la ventana actual es la del giro de la sonda: la subxifoidea (sagital) y la epigástrica (transversa) a 32 mm (decisión 83)', () => {
     // 1,5 cm a la derecha de la línea media, a la altura de las dos: 15 mm de la epigástrica y 17 de la subxifoidea
     const between = { phi: Math.acos(-15 / torso.a), z: -20, tilt: 0 };

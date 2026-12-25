@@ -51,7 +51,8 @@ export function startPointDistanceMm(
 
 /**
  * La ventana en la que está la sonda: el punto de partida más cercano a ≤ `maxMm` cuyo giro difiere del de la sonda
- * menos de `CURRENT_WINDOW_YAW`, o ninguno. La del corazón manda sobre la epigástrica desde `HEART_WINDOW_TILT`.
+ * menos de `CURRENT_WINDOW_YAW`, o ninguno. La del corazón manda sobre la epigástrica desde `HEART_WINDOW_TILT`. La cava y la
+ * aorta corren paralelas, a 9 mm: siguiendo la cava no se está en la aorta mientras la sonda quede, de lado, más cerca de la cava.
  */
 export function currentStartPoint(
   pose: Pick<ProbePose, 'phi' | 'z' | 'yaw' | 'tilt'>,
@@ -60,7 +61,10 @@ export function currentStartPoint(
 ): StartPointId | null {
   let best: StartPointId | null = null;
   let bestMm = maxMm;
-  for (const sp of startPointsFor(torso, torso.person?.assets.identity ?? CURRENT_BUNDLE)) {
+  const points = startPointsFor(torso, torso.person?.assets.identity ?? CURRENT_BUNDLE);
+  const aside = (id: StartPointId) => yawDelta(pose.phi, points.find((p) => p.id === id)!.phi);
+  for (const sp of points) {
+    if (sp.id === 'aortaSagittal' && aside('subxiphoid') < aside(sp.id)) continue;
     // escrito para que un giro NaN no cuente como ventana
     if (!(yawDelta(pose.yaw, sp.yaw) < CURRENT_WINDOW_YAW)) continue;
     const d = startPointDistanceMm(pose, sp, torso);
