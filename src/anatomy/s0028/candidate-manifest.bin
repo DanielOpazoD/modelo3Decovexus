@@ -1060,13 +1060,13 @@
     "guarantee": "fixed array capacity, not sufficient anatomy or future triangle count",
     "file": "annotation-capacity.gzip.bin",
     "rawBytes": 5671296,
-    "downloadBytes": 456078,
+    "downloadBytes": 455912,
     "abdominalBytes": 4491648,
     "thoracicBytes": 1179648,
-    "sha256": "f56f76639b2fddb226c8ba56f85ddb08dd3566f66ff6157a081af1d3a1cc1cce",
+    "sha256": "9bf3e0395ef1c3cf5bb2211df3014be92800a8bd9012b0cda44b3e94502f0eb4",
     "descriptorsDecoded": true,
-    "compressionCredit": 5215218,
-    "sha256Gzip": "d7622dbacce6746f321a1b64ea2e5fc8e3439ba84bd7ff773ee8a7c2b2118347",
+    "compressionCredit": 5215384,
+    "sha256Gzip": "8780725138f5a4fddb6b3e79293473c69ac7ab95fc5285897d3c8a652ba16e27",
     "downloadRule": "measure actual gzip again after every annotation phase"
   },
   "files": [
@@ -1082,8 +1082,8 @@
     },
     {
       "file": "annotation-capacity.gzip.bin",
-      "bytes": 456078,
-      "sha256": "d7622dbacce6746f321a1b64ea2e5fc8e3439ba84bd7ff773ee8a7c2b2118347"
+      "bytes": 455912,
+      "sha256": "8780725138f5a4fddb6b3e79293473c69ac7ab95fc5285897d3c8a652ba16e27"
     },
     {
       "file": "skin-polar.gzip.bin",
@@ -1207,7 +1207,7 @@
       398
     ],
     "payloadBytes": 757844,
-    "payloadSha256": "80717c56672db98197ef39b042ea514a4b2d06af1fbe7c5a201b9964c6e895a5",
+    "payloadSha256": "e635b02317870a410e83c6fc9241df26baabe9350e2f905a35dd395a30a61930",
     "channels": [
       "grossBandOuter",
       "grossBandInner",
@@ -1240,7 +1240,7 @@
   "wallP2Derived": {
     "format": "s0028-wall-derived-v1",
     "provenance": "E",
-    "payloadSha256": "80717c56672db98197ef39b042ea514a4b2d06af1fbe7c5a201b9964c6e895a5",
+    "payloadSha256": "e635b02317870a410e83c6fc9241df26baabe9350e2f905a35dd395a30a61930",
     "offsetBytes": 757844,
     "bytes": 371412,
     "sha256": "ad8d71fdd114dc1fb0239ae37fb908aca532ca7aad95d4b8c69a6b6ab899ffb6",

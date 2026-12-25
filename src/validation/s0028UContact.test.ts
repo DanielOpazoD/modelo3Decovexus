@@ -661,6 +661,33 @@ it('porta: la fascia externa pasa por delante de la costilla y la cara interna l
   }
 });
 
+it('la fascia externa pasa por delante de cada costilla: a ras del hueso, su línea sustituía al arco brillante (decisión 559)', () => {
+  const starts = startPointsFor(scene.torso, B);
+  let least = Infinity,
+    lines = 0;
+  for (const [id, z] of [
+    ['splenorenal', 0],
+    ['splenorenal', 10],
+    ['splenorenal', 20],
+    ['splenorenal', 25],
+    ['portal', 0],
+    ['portal', 20],
+    ['intercostal', 0],
+  ] as const) {
+    const pose = poseOf(starts.find((p) => p.id === id)!),
+      k = probeContact({ ...pose, z: pose.z + z }, CONVEX_C35, scene.torso);
+    for (const [n, r] of ribEntries(k).entries()) {
+      const wall = r === null ? undefined : s0028WallAt(lineAt(k, n)(r));
+      if (wall?.kind !== 'known') continue;
+      lines++;
+      least = Math.min(least, wall.depthMm - wall.outerMm);
+    }
+  }
+  expect(lines).toBeGreaterThan(60);
+  // En la esplenorrenal quedaba a 0,0 mm.
+  expect(least).toBeGreaterThan(1.5);
+});
+
 it('porta: la pared baja con las costillas del reborde costal y ninguna queda suelta por dentro de la cara interna', () => {
   const portal = poseOf(startPointsFor(scene.torso, B).find((p) => p.id === 'portal')!);
   for (const [z, rock] of [

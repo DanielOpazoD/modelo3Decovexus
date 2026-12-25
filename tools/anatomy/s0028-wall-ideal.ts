@@ -62,10 +62,12 @@ const RIB_TO_FACE_MM = 5.5,
   /** Peso de una costilla medida que la pared rebajada dejaría suelta: con 500, la lámina hunde 1 mm más el lado fino del reborde costal.
    * [ESTIMADO] */
   RIB_HOLD_WEIGHT = 2000;
-/** La fascia externa pide pasar a estos mm por delante de la costilla, y su peso: la lámina la deja a 1 mm o más en 98 de cada 100 nodos.
- * [ESTIMADO] */
+/** La fascia externa pide pasar a estos mm por delante de la costilla. [ESTIMADO] */
 const RIB_COVER_MM = 4,
-  RIB_COVER_WEIGHT = 30;
+  /** Donde la lámina no la deja al menos a estos, la petición pesa más en la vuelta siguiente: a ras del hueso y con la sonda apoyada, la
+   * línea de la fascia sustituía al arco brillante de la costilla. [ESTIMADO] */
+  RIB_CLEAR_MM = 2.5,
+  RIB_COVER_WEIGHTS = [30, 300, 3000];
 /** Por encima de esta z (mm), la del reborde costal, la pared medida se rebaja a un talud y va sujeta a sus costillas. Con −50 queda fuera
  * la última costilla que ve la porta y vuelve el escalón; más abajo se deformaría la pared de los flancos, que es buena. [ESTIMADO] */
 const MARGIN_Z_MM = -60,
@@ -436,12 +438,16 @@ export function idealChart(tiles: Uint16Array, seeds: Float64Array, from: Suppor
     if (limit < (known[i] ? face[i] : first[i])) [face[i], known[i]] = [limit, LIMIT_WEIGHT];
   }
   const inner = sheet(face, known, steps);
-  for (const [i, { rib }] of guide) {
-    const cover = inner[i] - (rib - RIB_TO_FACE_MM - RIB_COVER_MM);
-    // Una costilla que asoma por detrás de la cara interna no manda sobre la fascia.
-    if (measured(i) && rib < inner[i] + RIB_TO_FACE_MM && cover > band[i]) [band[i], bandWeights[i]] = [cover, RIB_COVER_WEIGHT];
+  let muscle: Float64Array = band;
+  for (const weight of RIB_COVER_WEIGHTS) {
+    for (const [i, { rib }] of guide) {
+      const toRib = inner[i] - (rib - RIB_TO_FACE_MM);
+      // Una costilla que asoma por detrás de la cara interna no manda sobre la fascia.
+      if (measured(i) && toRib > 0 && muscle[i] < toRib + (muscle === band ? RIB_COVER_MM : RIB_CLEAR_MM))
+        [band[i], bandWeights[i]] = [toRib + RIB_COVER_MM, weight];
+    }
+    muscle = sheet(band, bandWeights, steps);
   }
-  const muscle = sheet(band, bandWeights, steps);
   const out = tiles.slice();
   for (let tile = 0; tile < 16; tile++)
     for (let y = 0; y < 91; y++)
