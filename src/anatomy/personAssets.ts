@@ -2,7 +2,7 @@ import { validateReferenceBody } from './referenceBody';
 import type { SourceVolume } from './sourceVolume';
 
 export interface PersonIdentity {
-  readonly person: string;
+  readonly person: 'current' | 'legacy' | 's0028';
   readonly frameId: string;
   readonly revision: string;
   readonly manifestSha256: string;

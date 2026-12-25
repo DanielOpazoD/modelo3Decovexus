@@ -16,7 +16,7 @@ function acquisition() {
     liveTransducer: structuredClone(CONVEX_C35),
     pose,
     livePose: { ...pose },
-    anatomyMode: 's0028',
+    anatomyMode: 's0028' as const,
     caseId: 'normal-adult',
     color: { ...DEFAULT_COLOR, enabled: false },
     presentedFrame: 31,
@@ -119,7 +119,7 @@ describe('integridad de la evidencia de adquisición', () => {
     expect(() => validateAcquisition(acquisition(), { ...expected, time })).toThrow('requested time');
   });
   it('rechaza otra anatomía o un paciente distinto en una comparación declarada s0028 normal', () => {
-    expect(() => validateAcquisition({ ...acquisition(), anatomyMode: 'otra' }, expected)).toThrow('domain');
+    expect(() => validateAcquisition({ ...acquisition(), anatomyMode: 'legacy' }, expected)).toThrow('domain');
     expect(() => validateAcquisition({ ...acquisition(), caseId: 'severe-congestion' }, expected)).toThrow('domain');
   });
   it('rechaza color, errores de render y geometría no finita', () => {

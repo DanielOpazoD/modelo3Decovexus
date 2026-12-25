@@ -8,7 +8,7 @@ export interface PersonDescriptors {
   readonly depth: SourceVolume;
 }
 export interface AnatomyIdentity {
-  readonly person: string;
+  readonly person: 'current' | 'legacy' | 's0028';
   readonly frameId: string;
   readonly revision: string;
 }
