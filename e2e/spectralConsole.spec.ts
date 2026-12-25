@@ -78,6 +78,9 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
       const { theta, depthMm, gateMm } = window.__vexusTest!.sim().pw;
       return { theta, depthMm, gateMm };
     });
+  // La puerta de partida no elige la vena (decisión 555): la pone el alumno.
+  await expect(page.locator('#pw-placement')).toHaveText('Pulsa sobre la vena');
+  expect(await page.evaluate(() => window.__vexusTest!.placeGate(['pvTrunk']))).toBe(true);
   const placed = await gate();
   const expand = page.getByRole('button', { name: 'Ampliar espectro', exact: true });
   await expand.press('Enter');
