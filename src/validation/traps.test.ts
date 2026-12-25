@@ -87,7 +87,7 @@ describe('Casos trampa: la discordancia que enseña cada uno (decisión 82)', ()
     });
 
     it(`IT grave con PAD casi normal, ${pattern}: grado 2 por la S invertida sin congestión`, () => {
-      // medido: PAD media 7,0/8,0 mmHg; VCI 24,3/25,2 mm; S −4,4/−4,6 cm/s; PF 33/34 %; renal continuo
+      // medido: PAD media 7,9/8,8 mmHg; VCI 25,6/26,4 mm; S/D −0,33/−0,39; PF 36/38 %; renal continuo
       const r = observe(TRICUSPID_REGURGITATION, pattern);
       // los estudios que comparan el VExUS con la PAD toman > 12 mmHg como congestión
       expect(r.rap, r.tag).toBeLessThan(9);
@@ -108,7 +108,7 @@ describe('Casos trampa: la discordancia que enseña cada uno (decisión 82)', ()
     });
 
     it(`ventilación con presión positiva, ${pattern}: VCI dilatada y grado 1 con el llenado de un corazón de VCI pequeña`, () => {
-      // medido: VCI 27,6/24,8 mm; PAD media 10,0/8,0 y transmural 8,2 (el sano, 8,7); S/D 1,7/1,8; PF 41/20 %; renal bifásico/continuo
+      // medido: VCI 28,0/25,4 mm; PAD media 10,4/8,4 y transmural 8,6 (el sano, 8,7); S/D 1,7/1,8; PF 43/21 %; renal bifásico/continuo
       const r = observe(MECHANICAL_VENTILATION, pattern);
       expect(r.m.ivcMaxMm, r.tag).toBeGreaterThanOrEqual(21);
       expect(r.m.hepaticPattern, r.tag).toBe('normal');

@@ -42,6 +42,23 @@ describe('Deslizador', () => {
     expect(out.textContent).toBe('±30 cm/s');
     expect(input.value).toBe('30');
   });
+
+  it('distingue el arrastre, con el puntero pulsado, del paso de teclado', () => {
+    stubDocument();
+    const host = new FakeElement('div'),
+      set = vi.fn();
+    slider(host as unknown as HTMLElement, { label: 'Escala', min: 4, max: 60, step: 1, get: () => 10, set });
+    const [input] = findAll(host, (e) => e.tagName === 'INPUT');
+    input.value = '11';
+    input.dispatch('input');
+    input.states.add(':active');
+    input.value = '12';
+    input.dispatch('input');
+    expect(set.mock.calls).toEqual([
+      [11, false],
+      [12, true],
+    ]);
+  });
 });
 
 describe('Mandos avanzados de la imagen 2D', () => {

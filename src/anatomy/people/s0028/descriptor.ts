@@ -180,9 +180,9 @@ export const S0028_BUNDLE = freeze({
   thoracic: {
     textureDimensions: [193, 139, 552],
     rawBytes: 59234016,
-    gzipBytes: 6012088,
-    sha256Gzip: '1ed887b8fa1dea8aa35834bcb6c8bbe55adc014dac117ae449ef691695c5874c',
-    sha256Raw: 'c03cc992309c34a078dd30a311255a436b4fd70c1757ce3853c8a7054450d712',
+    gzipBytes: 6013753,
+    sha256Gzip: '7c8e2a901fd5d2d6ac271aad90ef69205c631ee7c070b66ec78969dbfd2e1abd',
+    sha256Raw: '7142710a4b77e358076f61f6389bddab31686e45b38f4e23b95a400612e8dcbc',
   },
   capacity: S0028_WALL_PACKAGE.capacity,
   skin: {

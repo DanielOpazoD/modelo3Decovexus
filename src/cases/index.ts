@@ -132,9 +132,9 @@ export const ABDOMINAL_HYPERTENSION = trapCase(
 
 /**
  * Insuficiencia tricuspídea grave con la PAD casi normal: la S se invierte por el chorro regurgitante y la VCI de
- * 24 mm abre la puerta del VExUS con la PAD en 8 mmHg (media del ciclo 7): grado 2 con discordancia portal/renal.
- * Esa PAD media no excluye carga venosa pulsátil. IT 0,9 y PAD 8 en vez de 0,8 y 7: con 0,8 la S invertida
- * era de −4 cm/s, a un paso del umbral, y la VCI de 22,2 mm quedaba en la zona de ±2 mm del corte. Que la VCI de esa PAD
+ * 26 mm abre la puerta del VExUS con la PAD en 8,8 mmHg (media del ciclo 7,9): grado 2 con discordancia portal/renal.
+ * Esa PAD media no excluye carga venosa pulsátil. IT 0,9 en vez de 0,8: con 0,8 la S invertida era de −4 cm/s, a un paso
+ * del umbral. PAD 8,8 en vez de 8: aplanada por la sonda, la VCI medía 19,4–20,1 mm en la imagen, encima del corte (558). Que la VCI de esa PAD
  * ya pase de 20 mm es de la ley de la VCI del modelo (`ivc-law-steep`).
  */
 export const TRICUSPID_REGURGITATION = trapCase(
@@ -144,15 +144,15 @@ export const TRICUSPID_REGURGITATION = trapCase(
   20260925,
   {
     tricuspidRegurgitation: 0.9,
-    rapMeanMmHg: 8,
+    rapMeanMmHg: 8.8,
     rvFunction: 0.7,
   },
 );
 
 /**
  * Ventilación con presión positiva sin patrones orgánicos graves de referencia: con PEEP 12 la pleural de fin de espiración sube 3,5 mmHg, así que
- * la PAD de 8 mmHg del caso deja una transmural de 8,2 (el sano, 8,7): la VCI ve la PAD absoluta y está dilatada y varía
- * poco (grado 1), cuando el mismo llenado respirando solo (PAD 4,5) la deja en 17 mm. PAD 8 y no 7: la sonda apoyada aplana la
+ * la PAD de 8,4 mmHg del caso deja una transmural de 8,6 (el sano, 8,7): la VCI ve la PAD absoluta y está dilatada y varía
+ * poco (grado 1), cuando el mismo llenado respirando solo (PAD 4,9) la deja en 18 mm. PAD 8,4 y no 7: la sonda apoyada aplana la
  * cava 3–4 mm, y con PAD 7 (23 mm en la fisiología) en la pausa espiratoria, que es donde se miden las venas con el ventilador, la
  * imagen medía 19–20 mm (grado 0) y la trampa desaparecía (decisión 558). La PEEP del caso no mueve la PAD: la PAD del caso es el
  * punto de trabajo del lazo (decisión 79).
@@ -162,7 +162,7 @@ export const MECHANICAL_VENTILATION = trapCase(
   'mechanical-ventilation',
   'Trampa · VCI dilatada con ventilación mecánica',
   20260926,
-  { ventilation: 'positive-pressure', peepCmH2O: 12, respiratoryRateMin: 16, rapMeanMmHg: 8 },
+  { ventilation: 'positive-pressure', peepCmH2O: 12, respiratoryRateMin: 16, rapMeanMmHg: 8.4 },
 );
 
 /**

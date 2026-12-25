@@ -472,8 +472,8 @@ function drawCaptureOverlay(
       if (Math.abs(x - (last.get(m.label) ?? -Infinity)) < w) continue;
       last.set(m.label, x);
       ctx.fillStyle = '#ffd166';
-      // por fuera de la onda, que es del mismo color
-      const below = y < 14 * k || (y > base && y + 16 * k < H);
+      // por fuera de la onda, que es del mismo color; el mínimo, hacia la línea de base: la onda vuelve a crecer a su derecha
+      const below = y < 14 * k || (y > base !== /mín/.test(m.label) && y + 16 * k < H);
       ctx.fillText(m.label, x + w > ctx.canvas.width ? x - w : x + 4 * k, below ? y + 13 * k : y - 4 * k);
     }
   }

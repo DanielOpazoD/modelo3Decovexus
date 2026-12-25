@@ -875,14 +875,14 @@ it('grasa del abdomen a 3 mm (decisión 343): reproduce los testigos del TAC y s
   expect(classifiedFat).toBeGreaterThan(40);
 });
 
-it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue siendo visceral (decisión 380)', () => {
+it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue siendo visceral (decisiones 380 y 558)', () => {
   // Oráculo propio: la carta de pared y la distancia al corazón de su máscara, leídas aquí. Vale para la grasa D del TAC
   // y para lo que el TAC no rotula dentro de la cavidad, que se dibuja como la grasa de al lado.
   const heart = B.fields.find((f) => f.name === 'heart')!;
   const seen = { epicardialD: 0, epicardialU: 0, beyond: 0 };
-  for (let k = -12; k < heart.dimensions[2] + 12; k += 3)
-    for (let j = -12; j < heart.dimensions[1] + 12; j += 3)
-      for (let i = -12; i < heart.dimensions[0] + 12; i += 3) {
+  for (let k = -12; k < heart.dimensions[2] + 12; k += 2)
+    for (let j = -12; j < heart.dimensions[1] + 12; j += 2)
+      for (let i = -12; i < heart.dimensions[0] + 12; i += 2) {
         const p: Vec3 = [heart.originMm[0] + 1.5 * i, heart.originMm[1] + 1.5 * j, heart.originMm[2] + 1.5 * k];
         const c = at(p);
         if (c.vesselHit || c.interface === Interface.DuctLumen) continue;
@@ -893,15 +893,15 @@ it('la grasa junto al corazón es epicárdica e hipoecoica; más lejos sigue sie
         const q = s0028WallAt(p);
         if (!(q?.kind === 'known' || -torsoDepth(p, scene.torso) > 50) || (owned && s0028CompatibleFat(p) !== null)) continue;
         const preperitoneal = q?.kind === 'known' && q.depthMm - q.interfaceMm < 33,
-          near = s0028SourceValue(p, 'heart').d < 15;
+          near = s0028SourceValue(p, 'heart').d < 5;
         expect(c.tissue, p.join(',')).toBe(preperitoneal || near ? Tissue.Fat : Tissue.MesentericFat);
         if (preperitoneal) continue;
         if (!near) seen.beyond++;
         else if (owned) seen.epicardialD++;
         else seen.epicardialU++;
       }
-  // En un nodo de cada tres, 54 de grasa D junto al corazón y fuera de la preperitoneal. Eran 164 cuando el hígado quedaba suelto en
-  // esa grasa: ahora la ocupa hasta el diafragma (decisión 539).
+  // En un nodo de cada dos: con la franja de 5 mm (decisión 558), uno de cada tres dejaba 19 de grasa D junto al corazón y fuera de la
+  // preperitoneal. El hígado ocupa buena parte de esa grasa hasta el diafragma (decisión 539).
   expect(seen.epicardialD).toBeGreaterThan(45);
   expect(seen.epicardialU).toBeGreaterThan(1800);
   expect(seen.beyond).toBeGreaterThan(1200);

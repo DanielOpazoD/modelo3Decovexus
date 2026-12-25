@@ -57,7 +57,7 @@ it('s0028 dibuja las fascias de la pared con reflectividad uniforme y solo refle
   // El espejo pleural queda detrás de una guarda propia: una cara que no mira hacia los pies se trata como gas.
   const hits = personShader(PASSES.FRAG_TRANS_HITS, { person: 's0028', bundle });
   // y el pulmón pegado al corazón, cuyo espejo `mirrorDb` casi apaga: la sombra sucia dibujaba gris donde el eco real es negro (545)
-  expect(hits).toContain('(c.n.z > -0.5 || (abs(m.x) < 20.0 && dot(c.n, dir) < -0.8)) && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0)');
+  expect(hits).toContain('(gasSeg >= 0.0 || c.n.z > -0.5 || abs(m.x) < 20.0) && dot(c.n, c.n) < 2.0) { if (gasSeg < 0.0)');
   expect(hits).toContain('*(1.0+step(0.5,' + BEHIND_HEART_GLSL);
   expect(PASSES.FRAG_TRANS_HITS).not.toMatch(/c\.n\.z > -0\.5/);
 });

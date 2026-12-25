@@ -24,7 +24,8 @@ export interface SliderSpec {
   max: number | (() => number);
   step: number;
   get: () => number;
-  set: (v: number) => void;
+  /** `drag`: el puntero está pulsado sobre la barra; sin él, el paso es de teclado. */
+  set: (v: number, drag: boolean) => void;
   format?: (v: number) => string;
 }
 
@@ -67,7 +68,7 @@ export function slider(parent: HTMLElement, spec: SliderSpec): Syncable {
     out.textContent = fmt(spec.get());
   };
   input.addEventListener('input', () => {
-    spec.set(Number(input.value));
+    spec.set(+input.value, input.matches(':active'));
     // lo alcanzado, no lo pedido: una meseta de PRF o una pose acotada no se rotulan con el valor de la barra
     sync();
   });

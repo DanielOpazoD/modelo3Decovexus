@@ -35,12 +35,15 @@ const FULLEST: Record<string, number> = { ivcInfra: 1.62, ivcSupra: 1.4 };
 /** Pared de la cava, media lámina del diafragma (la otra media cede contra el vaso lleno) y un resto para la rejilla de 1,5 mm. */
 const GAP_MM = Math.max(...cava.map((v) => v.wallMm)) + DIAPHRAGM_THICKNESS_MM / 2 + 0.2;
 const full = cava.map((v) => ({ tube: { ...v.tube, apScale: 1 }, scale: FULLEST[v.id] }));
-/** Máximo con el canto redondeado: donde el corte llega al borde inferior del pulmón, la pleura acababa en una esquina recta. */
-const ROUND_MM = 16;
+/**
+ * Máximo con el canto redondeado: donde el corte llega al borde inferior del pulmón, la pleura acababa en una esquina recta. Con más
+ * radio, en la intercostal la línea del diafragma se quedaba corta antes de llegar a la cava.
+ */
+const ROUND_MM = 8;
 const roundedMax = (a: number, b: number) => Math.max(a, b) + Math.max(0, ROUND_MM - Math.abs(a - b)) ** 2 / (4 * ROUND_MM);
 const lung = B.fields.find((f) => f.name === 'lung')!;
 const [W, H] = B.thoracic.textureDimensions;
-// Caja de los ejes de la cava con el alcance del cambio: fuera de ella nada puede cambiar.
+// Caja de los ejes de la cava con el alcance del cambio: fuera de ella solo queda pulmón profundo, que no se dibuja.
 const reach = GAP_MM + 16 + Math.max(...full.flatMap((v) => v.tube.nodes.map((n) => n.r * v.scale)));
 const lo = [0, 1, 2].map((a) => Math.min(...cava.flatMap((v) => v.tube.nodes.map((n) => n.p[a]))) - reach);
 const hi = [0, 1, 2].map((a) => Math.max(...cava.flatMap((v) => v.tube.nodes.map((n) => n.p[a]))) + reach);

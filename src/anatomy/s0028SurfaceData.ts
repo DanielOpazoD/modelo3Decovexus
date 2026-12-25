@@ -5,7 +5,7 @@ export const S0028_SURFACE = {
   revision: 's0028-p0e-P0c-direct-v1',
   units: 'mm',
   format: 'indexed-delta32-v1',
-  sourceBundleSha256: '8c4765364e2e504371de0e28a3f859c6e528014e4436c57757df400924188e06',
+  sourceBundleSha256: '648aee79c33844d1d585aed028356864b03ffedf0c84595f3674265278c7e09b',
   rawBytes: 16524636,
   gzipBytes: 3203498,
   sha256Raw: '3ed4c75aff6b4383633f024b1f53ea0acc3122008ba08632dc20a414d51a3664',

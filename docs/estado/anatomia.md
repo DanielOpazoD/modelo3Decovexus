@@ -88,7 +88,7 @@ Medido en el candidato basado en main `4f6c231c` el 2026-12-25 con `tools/docs/e
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  19.351.477 |  5.648.523 | 318      |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  19.353.142 |  5.646.858 | 318      |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.901.441 | 10.608.561 | 317      |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | 317      |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | 317      |
@@ -97,7 +97,7 @@ Medido en el candidato basado en main `4f6c231c` el 2026-12-25 con `tools/docs/e
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | 321      |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | 317      |
 | `surfaces.gzip.bin`                                 |   9.672.026 |   3.203.498 |  6.468.528 | 318      |
-| `thoracic-direct.gzip.bin`                          |   6.020.187 |   6.012.088 |       8099 | 317      |
+| `thoracic-direct.gzip.bin`                          |   6.020.187 |   6.013.753 |       6434 | 317      |
 
 <!-- fin de presupuestos s0028 -->
 

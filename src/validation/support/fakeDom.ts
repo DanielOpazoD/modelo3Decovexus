@@ -106,6 +106,13 @@ export class FakeElement {
     this.attrs.delete(k);
   }
 
+  /** Pseudoclases vigentes (`:active` mientras se arrastra); el DOM falso no resuelve otros selectores. */
+  readonly states = new Set<string>();
+
+  matches(selector: string): boolean {
+    return this.states.has(selector);
+  }
+
   toggleAttribute(k: string, on: boolean): void {
     if (on) this.attrs.set(k, '');
     else this.attrs.delete(k);

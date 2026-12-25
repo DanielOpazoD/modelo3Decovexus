@@ -21,9 +21,8 @@ import {
 } from './vexusText';
 import { VenousViewer } from './venousViewer';
 
-/** Niveles de PEEP de la botonera (cmH₂O). */
-type PeepLevel = '0' | '5' | '10' | '15';
-const PEEP_LEVELS: PeepLevel[] = ['0', '5', '10', '15'];
+/** Niveles de PEEP de la botonera (cmH₂O): 12 es la del caso ventilado. */
+const PEEP_LEVELS = ['0', '5', '10', '12', '15'];
 /** Un bolo o un diurético de la botonera (mL). */
 const FLUID_STEP_ML = { bolusSmall: 250, bolusLarge: 500, diuresis: 500 } as const;
 
@@ -178,15 +177,11 @@ export class TeacherTab {
     peepRow.appendChild(peepLabel);
     // una PEEP pedida fuera de la botonera (por la API) no enciende ningún botón
     this.#ctx
-      .segmented<PeepLevel | 'otra'>(
+      .segmented(
         peepRow,
         PEEP_LEVELS.map((v) => [v, v]),
-        () => {
-          const target = String(sim().physiology.circulation.state.peepTargetCmH2O);
-          return (PEEP_LEVELS as string[]).includes(target) ? (target as PeepLevel) : 'otra';
-        },
+        () => String(sim().physiology.circulation.state.peepTargetCmH2O),
         (v) => {
-          if (v === 'otra') return;
           const cmH2O = Number(v);
           // la PEEP ya pedida (vigente o en transición) no cambia al paciente: ni intervención ni mediciones archivadas
           if (cmH2O === sim().physiology.circulation.state.peepTargetCmH2O)

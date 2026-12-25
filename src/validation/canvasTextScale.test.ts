@@ -184,6 +184,20 @@ describe('texto de los lienzos en píxeles CSS (misión, objetivo 6)', () => {
     }
   });
 
+  it('el mínimo se rotula hacia la línea de base: la onda vuelve a crecer a su derecha y lo tachaba (decisión 557)', () => {
+    for (const invert of [false, true])
+      for (const label of ['Vmín', 'mín'] as const) {
+        const s = scene(1);
+        s.pw.invert = invert;
+        s.capture.marks = [{ t: 0.3, fHz: -300, label }];
+        const c = canvas(900, 160, 1);
+        new SpectrogramView(c.element).draw(s.sim, s.columns, 1, 3, null, s.capture);
+        const y = c.texts.find((t) => t.text === label)!.y;
+        // el punto queda a 24 px de la línea de base (80)
+        expect(Math.sign(y - (invert ? 80 - 24 : 80 + 24)), `${label}, invertido ${invert}`).toBe(invert ? 1 : -1);
+      }
+  });
+
   it('el aviso de PW apagado se parte por palabras sin dejar «—» al principio de una línea', () => {
     const text = 'Doppler pulsado desactivado — pulse PW y coloque la puerta en un vaso';
     for (let width = 200; width <= 440; width += 4) {

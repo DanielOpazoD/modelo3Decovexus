@@ -66,7 +66,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       max: dopplerScaleBounds('color')[1],
       step: 1,
       get: () => Math.round(nyquistVelocityCms(s().color.prfHz, s().transducer.f0Doppler)),
-      set: (v) => ctx.dispatch(dopplerScaleCommand(s().equipment, s().profile, 'color', v)),
+      set: (v, drag) => ctx.dispatch(dopplerScaleCommand(s().equipment, s().profile, 'color', v, drag)),
       format: (v) => `±${v} cm/s`,
     }),
   );
@@ -142,7 +142,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       max: () => dopplerScaleBounds('pw', s().pw.angleCorrection)[1],
       step: 1,
       get: () => Math.round(s().pwNyquistCms()),
-      set: (v) => ctx.dispatch(dopplerScaleCommand(s().equipment, s().profile, 'pw', v)),
+      set: (v, drag) => ctx.dispatch(dopplerScaleCommand(s().equipment, s().profile, 'pw', v, drag)),
       format: (v) => `±${v} cm/s`,
     }),
   );

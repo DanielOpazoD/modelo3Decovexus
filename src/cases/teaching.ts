@@ -22,11 +22,11 @@ export const CASE_TEACHING: Readonly<Record<CaseId, CaseTeaching>> = {
   'abdominal-hypertension': {
     context: { raisedIntraAbdominalPressure: true },
     trap:
-      'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación. La presión intraabdominal, por encima de la PAD, comprime la VCI abdominal (≈ 14–16 mm y ' +
+      'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación. La presión intraabdominal, por encima de la PAD, comprime la VCI abdominal (≈ 14–16 mm, ≈ 11 en la imagen, y ' +
       'colapsable) con la PAD media en 13–14 mmHg. La suprahepática no encaja con esa VCI: desemboca en la cava justo bajo ' +
       'el diafragma, por encima del tramo comprimido, y en el simulador las ondas de la aurícula le llegan sin pasar por él, ' +
-      'así que conserva la S invertida de la IT funcional con la PAD alta (sin la IT sería ' +
-      'S < D). La PIA estrecha también la luz suprahepática y acelera la D. Si se pliega, suba la escala PW o reduzca la profundidad. ' +
+      'así que conserva la S invertida de la IT funcional con la PAD alta. ' +
+      'La PIA estrecha también la luz suprahepática y acelera la D: si se pliega, sube la escala PW. ' +
       'Una S invertida sola no prueba la congestión (la IT la da también sin ella): lo que impide concluir grado 0 ' +
       'es esa discordancia con la viñeta (presión vesical 16, oliguria, VD disfuncionante). Con «Presión ' +
       'intraabdominal alta» marcada, una VCI < 20 mm ya no cierra el grado en 0: el resultado da el intervalo (0–2 con ' +
@@ -37,8 +37,8 @@ export const CASE_TEACHING: Readonly<Record<CaseId, CaseTeaching>> = {
   'tricuspid-regurgitation': {
     context: {},
     trap:
-      'VExUS 2 con discordancia entre territorios. La IT invierte la S hepática con PAD media de 7–8 mmHg en este modelo. ' +
-      'La VCI mide ≈ 24–25 mm, la porta es leve (≈ 33–40 %) y el riñón continuo. La PAD media no describe por sí sola ' +
+      'VExUS 2 con discordancia entre territorios. La IT invierte la S hepática con PAD media de 8–9 mmHg en este modelo. ' +
+      'La VCI es de ≈ 26 mm (≈ 21 en la imagen: la sonda la aplana), la porta es leve (≈ 35–42 %) y el riñón continuo. La PAD media no describe por sí sola ' +
       'la exposición venosa pulsátil: no superar un corte de una cohorte no demuestra ausencia de congestión. ' +
       'Conserva el hallazgo hepático y relaciónalo con las otras venas y la clínica (sin edemas, peso estable). ' +
       'El grado no demuestra lesión renal ni prescribe tratamiento.',
@@ -48,7 +48,7 @@ export const CASE_TEACHING: Readonly<Record<CaseId, CaseTeaching>> = {
     trap:
       'Grado 1: VCI dilatada sin patrones orgánicos graves en la referencia de este escenario. La presión positiva ' +
       'modifica la presión pleural, la PAD y la VCI; no permite descartar congestión ni inferir volemia por sí sola. ' +
-      'La VCI mide ≈ 24 mm en pausa espiratoria y 25–28 mm durante ventilación. Documenta las condiciones respiratorias ' +
+      'La VCI es de ≈ 25 mm en pausa (≈ 22 en la imagen: la sonda la aplana) y 25–28 ventilando. Documenta las condiciones respiratorias ' +
       'y compara adquisiciones compatibles. En pausa espiratoria los tres Doppler de referencia son normales. ' +
       'Con el ventilador ciclando, la adquisición hepática puede ser no medible o producir una inversión espuria ' +
       '(limitación del simulador); revisa señal, ECG y calidad antes de interpretar.',

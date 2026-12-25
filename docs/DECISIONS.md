@@ -13747,8 +13747,8 @@ pegada al borde inferior, y la página baja hasta lo que abren «Medir» y «Aju
 pintaba de azul por dentro, como un flujo invertido. El borde del Color salía en dientes de sierra: la prioridad (53) miraba el gris de un solo píxel, moteado
 incluido. El espectro salía salpicado de puntos negros, y S, D y Vmáx se escribían sobre la propia onda.
 **Decisión.** El Color toma el múltiplo del PW más cercano a lo pedido, hasta 1,5 veces más (matiza la 269; el riñón sigue a ±20, 527), y su prioridad mira el
-gris medio de nueve puntos. La consola pinta la potencia media con la columna anterior y los dos bins vecinos. Cada rótulo va por fuera de la onda, y dos
-iguales que se pisarían llevan uno.
+gris medio de nueve puntos. La consola pinta la potencia media con la columna anterior y los dos bins vecinos. Cada pico se rotula por fuera de la onda y cada
+mínimo hacia la línea de base; dos iguales que se pisarían llevan uno. Arrastrar la escala pide el valor de la barra; las teclas saltan a la siguiente.
 **Consecuencias.** La medida, el audio y la IQ no cambian, y la cadencia del Color no baja. A ±40 el Color se ve algo más oscuro que a ±20.
 **Verificación.** `colorTiming.test`, `spectralPresentation.test`, `canvasTextScale.test`, `colorPriority.spec`, `spectralConsole.spec` y ocho ventanas.
 
@@ -13756,8 +13756,9 @@ iguales que se pisarían llevan uno.
 
 **Contexto.** La 375 apartó el pulmón de la cava en reposo. Llena, crece 8 mm hacia atrás: la pleura la recortaba y cuatro casos medían 21–25 mm con 29–31 en
 la fisiología. «VCI dilatada con ventilación mecánica» medía 19–20 mm y acababa en VExUS 0.
-**Decisión.** El pulmón se retira de la cava más llena de los ocho casos (32 mm), con el canto redondeado. El caso de ventilación pasa a PAD 8 y PEEP 12: sigue
-menos lleno que el sano (transmural 8,2 frente a 8,7 mmHg).
-**Consecuencias.** La congestión grave mide 26–27 mm en los cuatro sitios; lo que falta es la presión de la sonda. Ventilando, porta y riñón quedan en leve.
-En el sano quedan unos 7 mm de tejido entre la cava y la pleura. El recurso torácico no crece. Desaparece la franja clara junto a la cava girada (554).
+**Decisión.** El pulmón se retira de la cava más llena de los ocho casos (32 mm), con el canto redondeado. A menos de 20 mm de la línea media ninguna pleura hace
+espejo, ni un rayo que ya encontró gas (matiza la 554): salía una segunda pleura. La grasa oscura junto al corazón baja de 15 a 5 mm (380): cruzaba ese hueco como
+un bloque. Ventilación pasa a PAD 8,4 y PEEP 12, menos llena que el sano (transmural 8,6 frente a 8,7 mmHg), e IT a PAD 8,8.
+**Consecuencias.** La congestión grave mide 25–26 mm en los cuatro sitios y las dos trampas, 20,5–22; lo que falta es la presión de la sonda. Ventilando, porta y riñón quedan en leve.
+El recurso torácico no crece. En el sano quedan unos 7 mm de tejido entre la cava y la pleura.
 **Verificación.** `s0028IvcSite.test`, `s0028WallRuntime.test`, `traps.test`, y la cava medida con clics en la app en cinco casos.

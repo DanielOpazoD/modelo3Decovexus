@@ -105,6 +105,27 @@ describe('estado solicitado y relojes efectivos', () => {
     expect(scale(colorOnly(plus(t, 'color')), 'color')).toBe(scale(colorOnly(t), 'color'));
   });
 
+  it('al arrastrar la barra la escala no salta de ida y vuelta, y la alcanzada se conserva al cerrar el PW (decisión 557)', () => {
+    const cache = new AcquisitionEquipment();
+    const apply = (s: EquipmentSettings, ...cmds: readonly EquipmentCommand[]) => cmds.reduce((x, c) => reduceEquipment(x, c, ctx), s);
+    const scale = (s: EquipmentSettings) => Math.round(nyquistVelocityCms(read(cache, s).color.prfHz, profile.geometry.f0Doppler));
+    const preset = apply(defaultEquipment(), ...windowPreset('subcostal', profile.geometry.f0Doppler, false, false));
+    let e = apply(preset, { type: 'mode', mode: 'triplex' });
+    const seen: number[] = [scale(e)];
+    for (const values of [Array.from({ length: 36 }, (_, i) => 40 - i), Array.from({ length: 36 }, (_, i) => 5 + i)]) {
+      for (const v of values) {
+        e = apply(e, dopplerScaleCommand(e, profile, 'color', v, true));
+        if (scale(e) !== seen.at(-1)) seen.push(scale(e));
+      }
+    }
+    const turn = seen.indexOf(Math.min(...seen));
+    expect(seen.length).toBeGreaterThan(4);
+    expect(seen.slice(0, turn + 1)).toEqual(seen.slice(0, turn + 1).sort((a, b) => b - a));
+    expect(seen.slice(turn)).toEqual(seen.slice(turn).sort((a, b) => a - b));
+    expect(seen.at(-1)).toBe(40);
+    expect(scale(apply(e, { type: 'mode', mode: 'color' }))).toBe(40);
+  });
+
   it.each([
     ['color', 31, 2013],
     ['pw', 40, 2597],
