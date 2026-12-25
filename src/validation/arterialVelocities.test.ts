@@ -104,7 +104,7 @@ describe('arterias del adulto sano frente a valores publicados', () => {
   });
 
   it('la hepática acelera después de la apertura aórtica y conserva flujo diastólico anterógrado', () => {
-    const e = new PhysiologyEngine({ ...patient, rrVariability: 0 }, areas, { hepaticEjection: true });
+    const e = new PhysiologyEngine({ ...patient, rrVariability: 0 }, areas);
     while (e.clock.t < 8) e.step();
     const beat = e.rhythm.beatsBetween(6, 8)[0];
     const cycle = e.samples.filter((s) => s.t >= beat.tR && s.t < beat.tR + beat.rr);
