@@ -6,8 +6,12 @@
  * - `s0028-conflict-witnesses.json`: conserva los puntos que siguen en choque, completa los de grasa del TAC con la pared (hasta 30, y 19
  *   en el panículo) y apunta quién es ahora el dueño único de cada punto liberado.
  * - `s0028-wall-chart.json`: rehace la proyección directa de cada punto sobre la carta, sin el lector del simulador.
+ *
+ * Parte siempre de los testigos fijados en c91694b3, no de los del árbol: el resultado depende solo de ellos y de los recursos instalados,
+ * y repetirlo, o probar antes otra pared, no lo cambia.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { Tissue } from '../../src/anatomy/tissues';
 import { HALF } from '../../src/anatomy/halfFloat';
 import type { Vec3 } from '../../src/core/vec3';
@@ -35,7 +39,7 @@ interface Conflicts {
 }
 const { scene, capacity } = loadS0028Fixture(),
   regional = scene.person.cpu.regional!;
-const read = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T,
+const read = <T>(path: string) => JSON.parse(execFileSync('git', ['cat-file', 'blob', `c91694b3:${path}`], { encoding: 'utf8' })) as T,
   save = (path: string, value: unknown) => process.argv.includes('--write') && writeFileSync(path, JSON.stringify(value, null, 2) + '\n');
 
 const owners = (p: Vec3) => regional.s0028Owners(p, regional.s0028WallAt(p));

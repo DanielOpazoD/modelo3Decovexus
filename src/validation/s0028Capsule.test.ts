@@ -173,7 +173,7 @@ it('la grasa preperitoneal lleva el peritoneo sobre el hígado, a su distancia d
       }
   // En un nodo de cada dos, 1.246 con la línea: el lóbulo izquierdo idealizado (533) toca menos grasa rotulada; junto a él, la
   // grasa estimada lleva la misma línea (prueba del contacto superficial). Con el contorno ideal (560) son 909: el hígado llena la
-  // grasa que había hasta la pared y acaba 46 mm antes por la izquierda.
+  // grasa que había hasta la pared y acaba 45 mm antes por la izquierda.
   expect(drawn).toBeGreaterThan(860);
   expect(far).toBeGreaterThan(5000);
   expect(uncharted).toBeGreaterThan(100);

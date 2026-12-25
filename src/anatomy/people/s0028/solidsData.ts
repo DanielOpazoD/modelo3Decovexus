@@ -33,6 +33,8 @@ export const S0028_EPICARDIAL_MM = 15;
 export const S0028_EPICARDIAL_LOW_MM = 5;
 /** La distancia es z menos esto, entre los dos límites. */
 export const S0028_EPICARDIAL_Z0 = 15;
+// Los espesores de grasa, desde aquí hasta `S0028_LIVER_FAT_MM`, y las inclinaciones de `S0028_GUT_LAYER_FADE` se eligieron a mano; ni el
+// TAC ni ninguna fuente los dan para esta persona. [ESTIMADO]
 /**
  * Espesor (mm) de la grasa perirrenal alrededor de cada riñón (decisión 563): la cápsula adiposa de un adulto mide 1–2 cm. Sale de la
  * distancia al riñón, así que su contorno (Gerota) es una curva paralela a él; antes seguía los vóxeles «grasos» de dos cajas del TAC.

@@ -6,6 +6,7 @@ import { compressionSpanMm, profile, rigidDepth, type CompressionNode, type Rigi
  */
 const RIGID_KAPPA_MAX = 3;
 /** Desviación (nodos, 1,1° cada uno) del alisado de la tabla rígida entre líneas. */
+// [ESTIMADO]: elegida a mano; con ella ningún salto entre líneas pasa de 1,1 mm (562).
 const RIGID_SMOOTH_NODES = 2;
 
 /**

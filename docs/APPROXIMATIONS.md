@@ -627,8 +627,10 @@ literatura dice que la grasa subcutánea es muy compresible y que el hígado ced
 reparto. El perfil es lineal en toda la pared, así que el músculo adelgaza en la misma proporción que la grasa. Donde la carta no
 separa la grasa (celdas sin datos con cara estimada) se toma el 70 % de la pared.
 Bajo la sonda la pared se dobla como una lámina (559). Las costillas no ceden ni giran: la hoja que las lleva baja como un plano, nivelado
-hasta 11°, y el tejido de encima conserva al menos el 55 % de su espesor (561). Los 11°, el 55 % y la curva de ± 6 mm con que la pared
-se dobla más allá de ellas son estimaciones, no medidas. El riñón y el hueso no se comprimen, y su efecto se reparte entre líneas (562).
+hasta 11°, y el tejido de encima conserva al menos el 55 % de su espesor; entre dos costillas puede quedar algo menos (cifras en la 561).
+Los 11°, el 55 %, la curva de ± 6 mm con que la pared se dobla más allá de ellas y los demás umbrales de `ribCage.ts` son estimaciones,
+no medidas [ESTIMADO]. Las ramas del hígado y del riñón cambian de sitio en la imagen unos milímetros respecto de la versión anterior, no
+en el cuerpo. El riñón y el hueso no se comprimen, y su efecto se reparte entre líneas (562).
 
 ### s0028: hígado idealizado en su cara anterior (361)
 
@@ -695,8 +697,9 @@ sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No
 ### s0028: contorno del hígado idealizado (560)
 
 El hígado llena la grasa que lo separaba del diafragma, el corazón y la pared, sus caras son lisas y su borde inferior es una cuña roma.
-Tiene 1.464 ml (1.354 en el atlas de partida). El lóbulo izquierdo acaba en cuña 46 mm antes que en el TAC, que lo prolongaba con un
-muñón de 7 cm² sobre el estómago. Es un hígado de adulto sano apoyado en sus vecinos, no el de este TAC. No cambia ningún otro órgano ni ningún vaso.
+Tiene 1.464 ml, casi los mismos que con el relleno de la 539 (1.458; antes de él, 1.354). El lóbulo izquierdo acaba en cuña unos 45 mm
+antes que en el TAC, que lo prolongaba con un muñón de 7 cm² sobre el estómago. Es un hígado de adulto sano apoyado en sus vecinos, no el
+de este TAC. No cambia ningún otro órgano ni ningún vaso.
 
 ### s0028: interlobares hacia el borde convexo (395)
 
@@ -735,7 +738,14 @@ una estimación de aspecto: ahí hay también músculo intercostal y posterior q
 Piel, fascia y cara interna de la pared son láminas lisas ajustadas al TAC: siguen a esta persona en grande y no al milímetro. Se pierden
 rasgos reales de pocos milímetros (una intersección tendinosa, un pliegue, el vientre de un músculo) y los escalones del reborde costal
 quedan repartidos: ahí una cara se mueve hasta 12–15 mm. En los flancos, donde la carta no medía la pared, es una estimación
-rotulada; la espalda sigue sin pared. Los órganos no entran en ella. La respiración usa la misma rampa por profundidad que antes.
+rotulada; la espalda sigue sin pared. Los órganos no entran en ella. La respiración usa la misma rampa por profundidad que antes, pero la
+cara de la que parte ha cambiado: con el diafragma 30 mm abajo, la punta de algunas ramas hepáticas baja distinto (`pvRightAnterior`, 20,1
+mm en vez de 28,5; `pvLeftLateral`, 21,7 en vez de 26,1; las demás se apartan 3,3 mm o menos). Las portas, la cava y las interlobares no
+cambian.
+
+Sin las jorobas del TAC, la sonda empujaba distinto y la cava medía hasta 1,2 mm más o menos. Para conservar su diámetro, la carta lleva
+cinco correcciones de grasa y músculo de hasta 1,8 mm (`TRIMS`, en `tools/anatomy/s0028-wall-ideal.ts`) y el contacto da por apoyado un
+borde al que le faltan hasta 1,3 mm (`EDGE_GIVE_MM`). Son ajustes a mano, no anatomía [ESTIMADO]. Lo que aun así cambia está en la 559.
 
 ### s0028: contornos lisos de los demás órganos (564)
 

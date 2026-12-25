@@ -4,7 +4,7 @@
  *
  *   git cat-file blob c91694b3:src/anatomy/s0028/abdominal-direct.gzip.bin > A.gz
  *   git cat-file blob c91694b3:src/anatomy/s0028/annotation-capacity.gzip.bin > C.gz
- *   node --import tsx tools/anatomy/s0028-wall-ideal.ts A.gz C.gz [--write] [--organs]
+ *   node --import tsx tools/anatomy/s0028-wall-ideal.ts A.gz C.gz [--write]
  *
  * 1. Piel (EDT de 3 mm). Venía de una máscara de vóxel y a más de 15 mm de la piel estaba redondeada a 1/4 mm: su gradiente, con el que
  *    cada punto se proyecta sobre la carta, bailaba y a 25 mm de hondo movía la lectura unos 2 mm. Se alisa con una gaussiana de
@@ -21,8 +21,8 @@
  *
  * Parte siempre de la piel, la carta y los órganos de A.gz y C.gz (c91694b3, fijados por hash); del árbol lee las costillas, y en él
  * escribe solo la piel, la carta y esa grasa: se puede repetir en cualquier orden. Va después de `s0028-ribs.ts` y antes de los pasos de
- * los órganos, que respetan la cara nueva; `--organs` los recorta contra ella para probar la pared sin esos pasos. Después:
- * `build-s0028-surfaces.ts`. No es una medida ni validación clínica. [EXTRAPOLACIÓN PROPIA]
+ * los órganos, que respetan la cara nueva. Después: `build-s0028-surfaces.ts`. No es una medida ni validación clínica.
+ * [EXTRAPOLACIÓN PROPIA]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { smoothstep, type Vec3 } from '../../src/core/vec3';
@@ -66,13 +66,8 @@ const GUIDE_WEIGHT = 0.3,
 const E_RADIUS_MM = 12;
 /** Nodo estimado en sus tres fronteras, como los de la decisión 376, y también en la cuarta: se dibuja pero no interviene al respirar. */
 const ESTIMATED_CODE = 2040;
-/** Holgura y radio (mm) de la unión suave entre un órgano y la pared, y banda en la que se escribe (decisión 377). */
-const MARGIN_MM = 0.25,
-  BLEND_MM = 2,
-  NEAR_MM = 3,
-  /** Tope de los campos de distancia del atlas. */
-  FAR_MM = 16;
-const TRIMMED = ['liver', 'spleen', 'digestiveTract', 'lung'] as const;
+/** Tope de los campos de distancia del atlas. */
+const FAR_MM = 16;
 /** Los recursos de c91694b3: la piel y la carta de las decisiones 489 y 517, y los órganos medidos. */
 const INPUT_SHA256 = {
   abdominal: '8a512aa6e13e327518be8b1ab44b53043428630e1cff5dfa1064eae7079d0faf',
@@ -347,8 +342,8 @@ function guides(measured: (i: number) => boolean, seeds: Float64Array, from: Sup
 /**
  * Correcciones de la carta bajo la cava (mm de grasa y de músculo en una campana de `TRIM_SIGMA_MM` centrada en ese punto de la piel).
  * Sin las jorobas del TAC la sonda empujaba el hígado hasta 1 mm más en unas líneas y menos en otras, y la cava, que cede con él, medía
- * hasta 1,2 mm distinto en la misma ventana. Ajustadas para que mida lo de partida (≤ 0,2 mm) en las diez ventanas, sana y congestiva, con
- * la sonda apoyada y apretando 4 mm.
+ * hasta 1,2 mm distinto en la misma ventana. Ajustadas a mano para que su cuerda más larga mida lo de partida (≤ 0,2 mm), sana y
+ * congestiva, con la sonda apoyada y apretando 4 mm; en la renal, que la corta de canto, no se llega (cifras en la 559). [ESTIMADO]
  */
 const TRIM_SIGMA_MM = 18;
 const TRIMS: readonly { at: Vec3; fat: number; muscle: number }[] = [
@@ -470,60 +465,7 @@ export function clipFat(capacity: ArrayBuffer, wallAt: WallAt): number {
   return removed;
 }
 
-// ---------------------------------------------------------------- 4. Órganos apoyados en la pared
-
-/** Máximo suave polinómico: igual al máximo cuando los operandos distan más de `BLEND_MM`. */
-const smax = (a: number, b: number) => {
-  const h = Math.max(BLEND_MM - Math.abs(a - b), 0) / BLEND_MM;
-  return Math.max(a, b) + (h * h * BLEND_MM) / 4;
-};
-/** Recorta en `atlas` cada campo de `TRIMMED` contra la cara interna de la pared. Devuelve lo recortado por campo. */
-export function trimOrgans(
-  asset: 'abdominal' | 'thoracic',
-  atlas: Uint16Array,
-  wallAt: WallAt,
-): Record<string, { ml: number; deepestMm: number }> {
-  const [W, H] = B[asset].textureDimensions,
-    report: Record<string, { ml: number; deepestMm: number }> = {};
-  for (const field of B.fields.filter((f) => f.asset === asset && (TRIMMED as readonly string[]).includes(f.name))) {
-    const [nx, ny, nz] = field.dimensions,
-      [ox, oy, oz] = field.offset;
-    let removed = 0,
-      deepestMm = 0;
-    for (let k = 0; k < nz; k++)
-      for (let j = 0; j < ny; j++)
-        for (let i = 0; i < nx; i++) {
-          const at = 2 * (((k + oz) * H + j + oy) * W + i + ox),
-            d = HALF[atlas[at]];
-          const far = d >= 2 * NEAR_MM;
-          if (far && (field.name !== 'lung' || d >= FAR_MM)) continue;
-          const q = wallAt([
-            field.originMm[0] + i * field.pitchMm,
-            field.originMm[1] + j * field.pitchMm,
-            field.originMm[2] + k * field.pitchMm,
-          ]);
-          // También en lo estimado: la lámina ya se detuvo ante los órganos, y lo que aún roza es un resalte de pocos milímetros.
-          if (q?.kind !== 'known') continue;
-          const band = q.interfaceMm! - q.depthMm + MARGIN_MM;
-          if (far) {
-            // Dentro de la pared y lejos del pulmón nadie lee esta distancia: una meseta compensa en la descarga el borde reescrito.
-            if (band > NEAR_MM) atlas[at] = toHalf(FAR_MM);
-            continue;
-          }
-          if (!(band > d) && !(Math.abs(d) < NEAR_MM && Math.abs(band) < NEAR_MM)) continue;
-          // Se apaga entre 3 y 6 mm fuera del órgano: allí ya manda la pared y reescribir el campo sólo encarece la descarga.
-          const next = Math.round(16 * Math.min(FAR_MM, d + (smax(d, band) - d) * (1 - smoothstep(NEAR_MM, 2 * NEAR_MM, d)))) / 16;
-          if (!(next > d)) continue;
-          atlas[at] = next === 0 ? 0 : toHalf(next);
-          if (d < 0 && next >= 0) {
-            removed++;
-            deepestMm = Math.max(deepestMm, -d);
-          }
-        }
-    report[field.name] = { ml: (removed * field.pitchMm ** 3) / 1000, deepestMm };
-  }
-  return report;
-}
+// ---------------------------------------------------------------- 4. Escritura
 
 const deepen = (atlas: Uint16Array, depth: Float64Array): void => {
   const { dimensions: n, offset: o } = B.depth,
@@ -614,7 +556,7 @@ function install(abdominal: Uint8Array, thoracic: Uint8Array, capacity: Uint8Arr
   replaceIn(WALL_DATA, [...inData, [`bytes: ${B.manifest.bytes},`, `bytes: ${pinned.byteLength},`], [B.manifest.sha256, sha(pinned)]]);
 }
 
-function main([abdominalPath, capacityPath]: string[], write: boolean, organs: boolean): void {
+function main([abdominalPath, capacityPath]: string[], write: boolean): void {
   const base = 'src/anatomy/s0028',
     raw = (path: string) => readAtlas(path).slice().buffer;
   const source = new Uint16Array(raw(abdominalPath)),
@@ -625,21 +567,16 @@ function main([abdominalPath, capacityPath]: string[], write: boolean, organs: b
   if (sha(bytesOf(source)) !== INPUT_SHA256.abdominal || sha(new Uint8Array(capacity)) !== INPUT_SHA256.capacity)
     throw new Error('Los dos argumentos son el atlas abdominal y la reserva de c91694b3 (véase la cabecera)');
   const { nodesWithE } = idealizeWall(source, thoracic, skin, abdominal, capacity);
-  // La pared nueva se consulta con el mismo lector que usa el simulador; la grasa y los órganos se escriben en copias.
+  // La pared nueva se consulta con el mismo lector que usa el simulador; la grasa se escribe en una copia.
   const body = validateReferenceBody(new Float32Array(Uint8Array.from(readFileSync('src/anatomy/abdominal-body.bin')).buffer)),
     wallAt = installS0028Cpu({ abdominal, thoracic, body, capacity, skin }).cpu.regional!.s0028WallAt as WallAt,
-    stored = { abdominal: abdominal.slice(), thoracic: thoracic.slice(), capacity: capacity.slice(0) };
-  console.log(`grasa del TAC dentro de la pared: ${(clipFat(stored.capacity, wallAt) * 0.003375).toFixed(2)} ml`);
-  if (organs)
-    for (const asset of ['abdominal', 'thoracic'] as const)
-      for (const [name, r] of Object.entries(trimOrgans(asset, stored[asset], wallAt)))
-        console.log(`${name}: ${r.ml.toFixed(1)} ml recortados; el punto más hondo, a ${r.deepestMm.toFixed(1)} mm del borde`);
-  install(bytesOf(stored.abdominal), bytesOf(stored.thoracic), new Uint8Array(stored.capacity), nodesWithE, write);
+    stored = capacity.slice(0);
+  console.log(`grasa del TAC dentro de la pared: ${(clipFat(stored, wallAt) * 0.003375).toFixed(2)} ml`);
+  install(bytesOf(abdominal), bytesOf(thoracic), new Uint8Array(stored), nodesWithE, write);
 }
 
 if (process.argv[1]?.endsWith('s0028-wall-ideal.ts'))
   main(
     process.argv.slice(2).filter((a) => !a.startsWith('--')),
     process.argv.includes('--write'),
-    process.argv.includes('--organs'),
   );

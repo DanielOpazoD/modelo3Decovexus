@@ -76,7 +76,7 @@ it('cada ventana de s0028 muestra su hito: dentro del sector, sin hueso ni pulm�
     // Detrás de su riñón, los discos cierran los huecos por los que el haz seguía entre vértebras (531): sin ellos da 0,610 y con
     // ellos 0,587, con el riñón igual de visible (`seen`, `centred`).
     // La porta intrahepática mira entre dos costillas (561): el paso de 4 mm de esta medida se saltaba una línea que ya cruzaba la
-    // costilla (0,754) y ahora no se la salta (0,716). Con paso de 0,5 mm mejora, de 0,681 a 0,700; la prueba siguiente cuenta esas líneas.
+    // costilla (0,754) y ahora no se la salta (0,714). Con paso de 0,5 mm queda igual, de 0,710 a 0,709; la prueba siguiente cuenta esas líneas.
     const special: Record<string, number> = { splenorenal: 0.58, intercostal: 0.6, subcostal: 0.6, subxiphoid: 0.6, portal: 0.7 };
     expect(q.clear, tag).toBeGreaterThanOrEqual(special[id] ?? 0.75);
   }

@@ -12,6 +12,7 @@ import type { createSourceQueries } from './atlas';
  * tejido de encima (`KEEP`). Solo cambia la tabla por nodo que ya viaja a la GPU.
  */
 
+// Todos los valores de este bloque se eligieron a mano; ninguno es una medida. [ESTIMADO]
 /** Empuje medio (mm) sobre las costillas con que la hoja manda entera: una en el borde de la cara, sin apretar, no sostiene nada. */
 const ENGAGED_MM = 3;
 /** Hondura (mm) de la línea dentro de la costilla con que cuenta entera: entra y sale del sector sin saltos. */

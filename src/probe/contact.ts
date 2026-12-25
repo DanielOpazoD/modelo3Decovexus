@@ -98,6 +98,7 @@ const EDGE_GIVE_MM = 1.3;
 /** s0028: lo más que cambia el apoyo de la pared de un nodo al siguiente (mm; los nodos distan 1 mm en la cara). [ESTIMADO] */
 const WALL_SLOPE_MM = 2;
 /** s0028: pasadas de [1 2 1]/4 con que se alisa la cara interna de la pared entre nodos (unos ±2 nodos). */
+// [ESTIMADO]: elegidas a mano; hacen de rigidez de la lámina.
 const SHEET_PASSES = 6;
 /** Iteraciones de la búsqueda de δ (falsa posición de Illinois). */
 const PRESS_ITERATIONS = 8;

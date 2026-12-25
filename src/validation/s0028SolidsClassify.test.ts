@@ -401,7 +401,7 @@ it('una pared estimada no disputa un órgano medido (decisión 376): en las celd
       }
   // Eran 109 puntos a 3 mm donde ganaba un órgano blando; desde las decisiones 559 y 564 todos acaban en la cara interna de la pared,
   // también donde es estimada, y sólo quedan sueltos. La regla se prueba entonces con una pared puesta a mano sobre nodos de órganos
-  // medidos, y ningún nodo de esos tres queda dentro de la suya.
+  // medidos, y ningún nodo de esos cuatro queda dentro de la suya.
   expect(yielded).toBeLessThan(20);
   expect(estimatedWall).toBeGreaterThan(15000);
   for (const name of ['liver', 'spleen', 'digestiveTract', 'lung'] as const) {

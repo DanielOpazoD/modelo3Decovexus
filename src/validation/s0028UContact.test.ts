@@ -343,10 +343,18 @@ it('la grasa de la pared cede bajo la cara (decisión 360): más en el centro qu
   expect(yielding).toBeGreaterThanOrEqual(6);
 });
 
-it('junto a una costilla (decisión 561) cambia la cara interna, no la piel: sólo empuja y el tejido no se aplasta a menos de la mitad', () => {
+/**
+ * Lo que conserva de su espesor el tejido en el peor nodo. El 55 % de la decisión 561 vale hasta la costilla; hasta la cara interna, entre
+ * costillas, queda menos. Medido en la porta, la peor: 0,539 con la sonda apoyada y 0,488 apretando 4 mm.
+ */
+const LEAST_KEPT = [
+  { press: 0, least: 0.5 },
+  { press: 4, least: 0.48 },
+];
+it.each(LEAST_KEPT)('junto a una costilla (561), apretando $press mm, solo cambia la cara interna y el tejido conserva $least', (row) => {
   const seated: string[] = [];
   for (const sp of startPointsFor(scene.torso, B)) {
-    const k = probeContact(poseOf(sp), CONVEX_C35, scene.torso);
+    const k = probeContact(poseOf({ ...sp, lift: -row.press }), CONVEX_C35, scene.torso);
     if (!seatedOnRibs(k)) continue;
     seated.push(sp.id);
     k.nodes.forEach(([s0, sD, D], n) => {
@@ -357,7 +365,7 @@ it('junto a una costilla (decisión 561) cambia la cara interna, no la piel: só
       expect(sD, tag).toBeLessThanOrEqual(0);
       expect(sD, tag).toBeGreaterThanOrEqual(s0 - 1e-9);
       // El tejido entre la piel y el nivel D ocupaba D + sD − s0 antes de comprimir.
-      expect(D / (D + sD - s0), tag).toBeGreaterThan(0.5);
+      expect(D / (D + sD - s0), tag).toBeGreaterThan(row.least);
     });
   }
   expect(seated.sort()).toEqual(['flank', 'intercostal', 'portal', 'portalTrunk', 'splenorenal']);

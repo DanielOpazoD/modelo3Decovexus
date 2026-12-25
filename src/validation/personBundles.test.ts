@@ -67,7 +67,7 @@ describe('clausuras completas por persona', () => {
     expect(result.s0028.bytes).toBe(86);
     expect(result.totalJsBytes).toBe(106);
   });
-  it('fija los techos de las decisiones 515, 545 y 561', () => {
+  it('fija los techos de las decisiones 515 y 545', () => {
     expect(DEFAULT_JS_BUDGET).toBe(1_097_728);
     expect(S0028_JS_BUDGET).toBe(1_189_120);
     expect(PERSON_JS_CEILING).toBe(1_189_120);
