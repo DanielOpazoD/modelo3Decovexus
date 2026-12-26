@@ -1,13 +1,13 @@
 # Estado vigente: pruebas
 
-Actualizado: 2026-12-26 sobre main `8317bf6d`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
+Actualizado: 2026-12-26 sobre main `e0cebf3a`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
 estrategia está en `docs/TESTING.md`; el procedimiento de aceptación y fusión, en `CONTRIBUTING.md`.
 
 ## Capas
 
 <!-- capas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `8317bf6d` el 2026-12-26 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `e0cebf3a` el 2026-12-26 con `tools/docs/estado.ts`.
 
 | Capa                                    |  Cuántas | Dónde                                   |
 | --------------------------------------- | -------: | --------------------------------------- |

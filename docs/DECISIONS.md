@@ -13867,3 +13867,15 @@ salir del plano de la epigástrica. El calibre decrece de la confluencia a la pe
 **Consecuencias.** La mesentérica entra a 20°. El tronco mide 11,4 mm en todo su largo (antes, de 10,8 a 13). La cava, el área de flujo y el grado no cambian. Quedan
 fuera de la luz el 15 % de los testigos portales del TAC (antes, el 13): en la confluencia, el tercio medio del tronco y la porción umbilical.
 **Verificación.** `s0028Vessels`, tres mutantes y [lámina de antes y después](fidelity/evidence/s0028-porta-en-curva.webp).
+
+## 569. El ensanche del espectro no hace bifásica la vena renal de la congestión grave
+
+**Contexto.** A ±92 cm/s, con S/D 0,22–0,23 de verdad, la congestión grave salía «bifásica» en 17 de 124 tomas y la cirrosis, en 44; a ±40, la escala inicial, ninguna.
+La ventana de Hann y el suavizado 3 × 3 ensanchan las dos ondas. A la S, que es la pequeña, le pesa más: a ±92 la frontera bajaba de 0,30 a 0,23; a ±40 quedaba en 0,29.
+**Opciones.** Declararlas «no resolubles» rechaza bifásicas reales de hasta 0,36. Restar un bin entero corrige ±92, pero a ±40 sube la frontera a 0,31.
+**Decisión.** Por encima del intervalo de la 447, `renalPatternFromPeaks` compara S y D sin medio bin, el mismo exceso de lectura que ya suponía esa decisión. Las velocidades
+que ve el alumno no cambian. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Grave y cirrosis, 248 de 248 monofásicas a ±92. En 1.800 tomas junto a la frontera (S/D 0,24–0,36, de ±30 a ±92) los errores bajan de 341 a 197 (con un bin,
+272): 125 falsas bifásicas (antes 310) y 72 falsas monofásicas (antes 31), estas con S/D ≤ 0,34. A ±80 mejora poco: con S/D 0,26–0,30
+salen bifásicas la mitad de las monofásicas.
+**Verificación.** `classification` y `s0028Traps` fallan sin el cambio, y también si se resta un bin.

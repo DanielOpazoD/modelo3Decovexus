@@ -212,6 +212,22 @@ describe('Clasificación VExUS C (base A.1, guía §6/§21)', () => {
     expect(renalPatternFromPeaks(3.125, 12, 4, 1.77, res)).toBe('continuous');
   });
 
+  // Decisión 569. A ±92 cm/s un bin son 1,44 cm/s. El espectro ensancha las dos ondas y la S, que es la pequeña, subía al 30 % de D.
+  it('renal: lo que el espectro añade a S y a D no hace bifásica una vena monofásica (decisión 569)', () => {
+    const res = { floorCms: 2.8875, stepCms: 1.44375 };
+    // lo leído en la congestión grave y en la cirrosis, con S/D 0,22–0,23 de verdad: 5 bins de S frente a 16 de D
+    expect(renalPatternFromPeaks(7.21875, 23.1, 0, 1.77)).toBe('biphasic');
+    expect(renalPatternFromPeaks(7.21875, 23.1, 0, 1.77, res)).toBe('monophasic');
+    // una S de un bin más ya es una bifásica, y sigue siéndolo
+    expect(renalPatternFromPeaks(8.6625, 23.1, 0, 1.77, res)).toBe('biphasic');
+    // la frontera es S − ½ bin = 0,3 · (D − ½ bin)
+    const s = (d: number) => res.stepCms / 2 + 0.3 * (d - res.stepCms / 2);
+    expect(renalPatternFromPeaks(s(23.1) + 1e-6, 23.1, 0, 1.77, res)).toBe('biphasic');
+    expect(renalPatternFromPeaks(s(23.1) - 1e-6, 23.1, 0, 1.77, res)).toBe('monophasic');
+    // con inversión clara, fuera del esquema como siempre
+    expect(renalPatternFromPeaks(8.6625, 23.1, -5, 1.77, res)).toBe('reversal-out-of-scheme');
+  });
+
   it('fronteras: VCI 20 mm inclusiva, VCI ausente, VCI normal cierra el caso aunque falte todo, porta hepatófuga', () => {
     const normal = { hepatic: 'normal' as const, portalPulsatilityFraction: 10, renal: 'continuous' as const };
     expect(classifyVexusC({ ivcMaxDiameterMm: 20, ...normal }).grade).toBe(1);
