@@ -206,7 +206,7 @@ describe('Clasificación VExUS C (base A.1, guía §6/§21)', () => {
     // un bin sobre esa lectura: la onda queda entre el suelo y lo leído
     expect(renalPatternFromPeaks(3.906, 12, 0, 1.77, res)).toBe('indeterminate');
     expect(renalPatternFromPeaks(3.906, 13.1, 0, 1.77, res)).toBe('monophasic');
-    expect(renalPatternFromPeaks(3.906, 7.5, 0, 1.77, res)).toBe('biphasic');
+    expect(renalPatternFromPeaks(3.906, 7.5, 0, 1.77, res)).toBe('indeterminate');
     // clara sobre el suelo, como siempre; y la continuidad no cambia
     expect(renalPatternFromPeaks(4.7, 12, 0, 1.77, res)).toBe('biphasic');
     expect(renalPatternFromPeaks(3.125, 12, 4, 1.77, res)).toBe('continuous');
@@ -226,6 +226,28 @@ describe('Clasificación VExUS C (base A.1, guía §6/§21)', () => {
     expect(renalPatternFromPeaks(s(23.1) - 1e-6, 23.1, 0, 1.77, res)).toBe('monophasic');
     // con inversión clara, fuera del esquema como siempre
     expect(renalPatternFromPeaks(8.6625, 23.1, -5, 1.77, res)).toBe('reversal-out-of-scheme');
+  });
+
+  // Decisión 570. En una vena lenta o casi perpendicular al haz el suelo se come el valle de un flujo continuo.
+  it('renal: un valle bajo el suelo no es una pausa si el suelo pasa de 0,3 del pico (decisión 570)', () => {
+    // el ajuste inicial, ±40 cm/s y 20 Hz: el suelo en 3 bins
+    const res = { floorCms: 1.875, stepCms: 0.625 };
+    expect(renalPatternFromPeaks(3.75, 3.75, 0, 1.6)).toBe('biphasic');
+    expect(renalPatternFromPeaks(3.75, 3.75, 0, 1.6, res)).toBe('indeterminate');
+    // la frontera es suelo = 0,3 · pico, sea el pico la S o la D. En ella no se resuelve: un pico de 10 bins con el valle bajo el suelo lo
+    // dan la interlobar 1 bifásica del grave tras 500 mL (S de 7 bins) y la continua de la insuficiencia tricuspídea (S de 6)
+    expect(renalPatternFromPeaks(7 * res.stepCms, 10 * res.stepCms, 0, 1.6, res)).toBe('indeterminate');
+    expect(renalPatternFromPeaks(7 * res.stepCms, 10.5 * res.stepCms, 0, 1.6, res)).toBe('biphasic');
+    const peak = res.floorCms / 0.3;
+    for (const [s, d] of [
+      [1, 0.8],
+      [0.8, 1],
+    ]) {
+      expect(renalPatternFromPeaks(s * (peak + 0.01), d * (peak + 0.01), 0, 1.6, res)).toBe('biphasic');
+      expect(renalPatternFromPeaks(s * (peak - 0.01), d * (peak - 0.01), 0, 1.6, res)).toBe('indeterminate');
+    }
+    // el valle que se ve sobre el suelo sigue siendo continuo
+    expect(renalPatternFromPeaks(3.75, 3.75, 2.5, 1.6, res)).toBe('continuous');
   });
 
   it('fronteras: VCI 20 mm inclusiva, VCI ausente, VCI normal cierra el caso aunque falte todo, porta hepatófuga', () => {

@@ -675,7 +675,7 @@ export class MeasureTab {
     const k = usable(this.lastRenal);
     const renalHint =
       k?.pattern === 'indeterminate'
-        ? 'Prueba a bajar el filtro de pared. Reduce la escala PW si la onda D cabe completa y sin plegamiento. Vuelve a capturar.'
+        ? 'Busca una vena más paralela al haz. Si el filtro de pared pasa de 20 Hz o la escala de ±40 cm/s, bájalos. Vuelve a capturar.'
         : '';
     const ivcMax = this.#ivcMaxMm;
     // el contexto marcado entra en el grado: un territorio poco fiable cuenta como no evaluado (decisión 82)

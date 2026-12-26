@@ -13879,3 +13879,14 @@ que ve el alumno no cambian. [EXTRAPOLACIÓN PROPIA]
 272): 125 falsas bifásicas (antes 310) y 72 falsas monofásicas (antes 31), estas con S/D ≤ 0,34. A ±80 mejora poco: con S/D 0,26–0,30
 salen bifásicas la mitad de las monofásicas.
 **Verificación.** `classification` y `s0028Traps` fallan sin el cambio, y también si se resta un bin.
+
+## 570. El valle de una vena lenta no es una pausa
+
+**Contexto.** En la ventana hepatorrenal la puerta cae en la interlobar 3, a 80° del haz: el sano se lee a 3,1 cm/s con el suelo en 1,9 y, sin valle a la vista, salía
+«bifásico» a la escala inicial. También en la interlobar 1 con IT o PIA alta. Todas las falsas de la muestra tenían el suelo a 0,33 del pico o más.
+**Opciones.** Llamarla «continua» sin ver el valle sería otra invención. Un corte de 0,36 pierde menos bifásicas, pero deja 43 de 153 falsas en vez de 9.
+**Decisión.** `renalPatternFromPeaks` solo acepta la pausa si el suelo queda por debajo de 0,3 del pico, lo que «monofásico» ya exigía de D; si no, `indeterminate`. El aviso
+pide una vena más paralela al haz, y bajar filtro o escala solo si pasan de los iniciales: por debajo, el suelo no baja. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Falsas bifásicas: de 227 a 0 en 2.687 tomas de venas continuas, y de 168 a 14 en 700 con puertas al azar. Coste: tras retirar 500 mL al grave, la interlobar 1
+y la ventana hepatorrenal pasan de «bifásico», correcto, a «no resoluble»; el caso ventilado, ahí, pierde el grado 1. Con la vena que elige la búsqueda en la ventana renal nada cambia.
+**Verificación.** `classification` y `s0028Traps` (sano y ventilado, 248 tomas) fallan sin el cambio.

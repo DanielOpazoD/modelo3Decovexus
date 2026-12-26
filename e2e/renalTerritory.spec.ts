@@ -117,7 +117,8 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
 
   await capture(95, 60);
   const result = page.locator('.result');
-  const hint = 'Prueba a bajar el filtro de pared. Reduce la escala PW si la onda D cabe completa y sin plegamiento. Vuelve a capturar.';
+  const hint =
+    'Busca una vena más paralela al haz. Si el filtro de pared pasa de 20 Hz o la escala de ±40 cm/s, bájalos. Vuelve a capturar.';
   const announcement = page.locator('[aria-live="polite"]').filter({ hasText: hint });
   await expect(result).toContainText('fases no resolubles');
   await expect(result).toContainText(hint);

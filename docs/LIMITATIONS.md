@@ -118,15 +118,20 @@ modelo, no para el contorno de s0028.
 - **Las suprahepáticas no agotan el caudal hepático** (`hepatic-doppler-flow-not-conserved`, decisión 299): con todo el caudal de la red en estas luces, la S del sano sería 43–51 cm/s, y los dos estudios abiertos comparables dan 21–23. Para leer lo publicado, las colectoras llevan el 51,7 % de ese caudal: S 24,0 cm/s en la derecha y 22,6 en la media (23,1 ± 6,0, Sudhamshu 2006; 21 ± 1,9 en otra fase, Teichgräber 1997). El resto no pasa por ningún tubo; el caudal completo sigue en la red y en la cava. No se encontraron cifras abiertas de ecocardiografía, más cerca de la cava, para contrastarlas. La verdad, que mide la vena derecha, no depende de esta escala (`S_REVERSAL_FLOOR_CMS`). La A en apnea (−3,2) queda por debajo de la de inspiración intermedia publicada (−8 ± 1,1); respirando, −6,2. Falta una calibración conjunta de caudal, área y presión auricular.
 - **El suelo de la S invertida está referido a la vena derecha** (`hepatic-reversal-floor-right-vein`, decisión 299): 1,124 cm/s es el mismo caudal retrógrado que los 2 cm/s de antes en la derecha, la de la verdad. En la media y el tronco común equivale a 2,55 y 2,34 cm/s de antes, y la captura no sabe qué vena mide: cerca del umbral, una S levemente retrógrada de esas venas puede leerse positiva (grave tras diuresis de 350 mL, −2,48 → +1,93 cm/s en la media). En 24 adquisiciones completas de derecha y media tras diuresis, ninguna aceptada contradijo a la verdad.
 - **A escala alta, la S renal junto al suelo de la banda no siempre resuelve el patrón** (`renal-high-scale-monophasic`,
-  decisiones 309, 447, 456 y 569): la envolvente lee en el suelo + 1 bin una S que está bajo el suelo, en él o hasta ½ bin más arriba;
+  decisiones 309, 447, 456, 569 y 570): la envolvente lee en el suelo + 1 bin una S que está bajo el suelo, en él o hasta ½ bin más arriba;
   el patrón solo se decide si la frontera 0,3·D queda fuera de lo que esa lectura admite, y si no sale «fases no
   resolubles» y el grado queda incompleto. Con la congestión grave en apnea (filtro 20 Hz) ninguna captura aceptada sale
-  bifásica de ±40 a ±80, pero quedan sin resolver 12 de 37 a ±40, 10 de 98 a ±50, 30 de 39 a ±60 y 7 de 64 a ±80; tras un
+  bifásica de ±40 a ±80 en la vena que elige la búsqueda, pero quedan sin resolver 12 de 37 a ±40, 10 de 98 a ±50, 30 de 39 a ±60 y 7 de 64 a ±80; tras un
   diurético ya con efecto (bifásica de verdad, S/D ≥ 0,38) ninguna del grave sale monofásica y a ±80 quedan sin resolver 45 de 48. A ±30 aún salen 2 de 39
   bifásicas falsas (antes 6). Por encima de esa zona, S y D se comparan sin medio bin, parte de lo que añade el espectro (569): el grave y la
   cirrosis de s0028 (S/D 0,22–0,23) salen monofásicos también a ±92 cm/s. Con S/D entre 0,24 y 0,34 una toma puede dar cualquiera de los dos:
   a ±80 salen bifásicas la mitad de las monofásicas de 0,26–0,30, y en el caso refractario tras retirar 500 mL (0,31–0,32), 12 de 312 tomas
-  salen monofásicas.
+  salen monofásicas. Si el suelo llega a 0,3 del pico, la pausa tampoco se decide (570): una vena lenta o casi perpendicular al haz
+  sale «fases no resolubles», sea continua (la interlobar 3 del sano desde la ventana hepatorrenal) o bifásica (la interlobar 1 del grave tras
+  retirar 500 mL). En ese mismo grave la interlobar 2, la que elige la búsqueda, sale continua en 25 de 32 tomas: su valle, de 0,7 cm/s, se lee
+  a 2,2, sobre el suelo.
+  Queda otra falsa bifásica con la causa sin confirmar, quizá la arteria vecina: en la interlobar 3 de la ventana renal, a 84° del haz y con
+  puerta de 4 mm, a ±40, ±60 y ±80 salen así 17, 25 y 34 de 48 tomas del grave y 1, 28 y 38 del sano.
   En el banco PW aislado, con la puerta inicial optimizada, s0028 dio el patrón de referencia en 32/32 a ±60 y ±80.
   Con un haz oblicuo (~58°) en s0028 y filtro a 20 Hz, quedaron sin resolver 9/10 del grave con y sin diuresis a ±80.
   Las diez dieron su patrón de referencia a ±60. En la aplicación, a ±60 con filtro a 95 Hz, la captura oblicua del grave
