@@ -1,10 +1,12 @@
 // @tier slow
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
+import type { StartPoint } from '../app/startPoints';
 import {
   ABDOMINAL_HYPERTENSION,
   CIRRHOSIS_PULMONARY_HYPERTENSION,
   MECHANICAL_VENTILATION,
+  NORMAL_ADULT,
   PORTAL_REVERSAL_CONGESTION,
   SEVERE_CONGESTION,
   TRICUSPID_REGURGITATION,
@@ -57,17 +59,23 @@ function examine(base: PatientState) {
  * salían «bifásicas» 17 de 124 tomas del grave y 44 de 124 de la cirrosis. `diuresisMl` se retira antes de medir, con 100 s de efecto.
  */
 const SEEDS = [0, 1, 2, 3];
-function renalTakes(base: PatientState, seed: number, diuresisMl = 0) {
+function renalTakes(
+  base: PatientState,
+  seed: number,
+  o: { diuresisMl?: number; window?: StartPoint['id']; prfHz?: number; wallFilterHz?: number } = {},
+) {
+  const { diuresisMl = 0, window = 'renal', prfHz = 6000, wallFilterHz } = o;
   const session = openSession(base, 'apnea-expiratory', seed);
   if (diuresisMl) {
     const until = session.engine.clock.t + 100;
     session.engine.intervene({ kind: 'diuresis', volumeMl: diuresisMl });
     while (session.engine.clock.t < until) session.engine.step();
   }
-  const contact = probeAt(session, 'renal'),
+  const contact = probeAt(session, window),
     best = placeGate(session, contact, ['interlobarVein1', 'interlobarVein2', 'interlobarVein3'], { acoustic: false, maxDepthMm: 170 })!;
   const { captures } = acquire(session, contact, best, 'renal', {
-    prfHz: Math.min(6000, Math.floor((0.9 * 1_540_000) / (2 * best.r))),
+    prfHz: Math.min(prfHz, Math.floor((0.9 * 1_540_000) / (2 * best.r))),
+    wallFilterHz,
     gateMm: Math.min(4, 2 * best.bd),
     seconds: 20.5,
     firstAt: 8.5,
@@ -91,7 +99,23 @@ describe('s0028: casos trampa y congestión grave por la cadena del alumno (deci
   // El límite del otro lado: S/D 0,31–0,32 de verdad. Descontando un bin entero salían monofásicas 92 de estas 124 tomas. La mitad se lee
   // con S en 5 bins y D en 15, a 0,15 bins del corte: si un cambio de la señal la pone roja, mira primero esas lecturas.
   it.each(SEEDS)('fallo derecho refractario tras retirar 500 mL, semilla %i: las 31 tomas salen bifásicas a ±92 cm/s', (seed) => {
-    expect(renalTakes(PORTAL_REVERSAL_CONGESTION, seed, 500)).toEqual({ truth: 'biphasic', read: Array(31).fill('biphasic') });
+    expect(renalTakes(PORTAL_REVERSAL_CONGESTION, seed, { diuresisMl: 500 })).toEqual({
+      truth: 'biphasic',
+      read: Array(31).fill('biphasic'),
+    });
+  });
+
+  // Desde la ventana hepatorrenal la puerta cae en la interlobar 3, a 80° del haz. Se lee a unos 3 cm/s con el suelo en 1,9: el valle no se
+  // ve, pero no es una pausa (decisión 570).
+  describe.each([NORMAL_ADULT, MECHANICAL_VENTILATION])('$label, desde la ventana hepatorrenal', (base) => {
+    it.each(SEEDS)('semilla %i: ninguna de las 31 tomas de la renal sale bifásica a ±40 cm/s', (seed) => {
+      // la escala y el filtro con que la app abre el riñón
+      const prfHz = prfFromNyquistCms(40, CONVEX_C35.f0Doppler);
+      const { truth, read } = renalTakes(base, seed, { window: 'hepatorenal', prfHz, wallFilterHz: 20 });
+      expect(truth).toBe('continuous');
+      expect(read).toHaveLength(31);
+      expect(read.filter((p) => p !== 'continuous' && p !== 'indeterminate')).toEqual([]);
+    });
   });
 
   // Medido el 15-11-2026: PIA 0, IT 2, VM 1, cirrosis 3 (antes de la 395, 2) y grave 3, con la renal de la verdad en los cinco.

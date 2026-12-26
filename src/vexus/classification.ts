@@ -280,6 +280,9 @@ export interface RenalSResolution {
  * frontera de 0,3·D queda fuera de ese intervalo; si cae dentro, sus fases no se resuelven a esa escala. Más arriba, S y D se
  * comparan sin el medio bin que el espectro añade a las dos (decisión 569): pesa más en la S, que es la pequeña, y a ±92 cm/s la
  * frontera bajaba a 0,23 de D. La verdad no lo pasa: su S es exacta.
+ *
+ * Un valle bajo el suelo solo es una pausa si el suelo queda por debajo de 0,3 del pico, lo que «monofásico» ya exige de D: en una vena
+ * lenta o casi perpendicular al haz, el valle de un flujo continuo también cae ahí (decisión 570).
  */
 export function renalPatternFromPeaks(
   sPeak: number,
@@ -297,13 +300,13 @@ export function renalPatternFromPeaks(
   if (vMax <= floorCms) return 'indeterminate';
   if (dPeak <= floorCms) return 'systolic-only';
   if (vMin > Math.max(floorCms, RENAL_INTERRUPTION_FRACTION * vMax)) return 'continuous';
-  const frontier = RENAL_BIPHASIC_S_FRACTION * dPeak;
-  if (sResolution && sPeak <= sResolution.floorCms + 2 * sResolution.stepCms) {
-    const atFloor = sPeak <= sResolution.floorCms + sResolution.stepCms;
-    const lo = atFloor ? 0 : sResolution.floorCms;
-    const hi = atFloor ? sResolution.floorCms + RENAL_READING_EXCESS_BINS * sResolution.stepCms : sPeak;
-    if (hi < frontier) return 'monophasic';
-    if (lo < frontier) return 'indeterminate';
+  if (sResolution) {
+    const { floorCms: floor, stepCms: step } = sResolution;
+    if (floor >= RENAL_BIPHASIC_S_FRACTION * vMax) return 'indeterminate';
+    if (sPeak <= floor + 2 * step) {
+      const highest = sPeak <= floor + step ? floor + RENAL_READING_EXCESS_BINS * step : sPeak;
+      return highest < RENAL_BIPHASIC_S_FRACTION * dPeak ? 'monophasic' : 'indeterminate';
+    }
   }
   const excess = RENAL_READING_EXCESS_BINS * (sResolution?.stepCms ?? 0);
   if (sPeak - excess >= RENAL_BIPHASIC_S_FRACTION * (dPeak - excess)) return vMin < -0.2 * vMax ? 'reversal-out-of-scheme' : 'biphasic';
