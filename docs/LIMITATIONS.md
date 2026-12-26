@@ -301,7 +301,8 @@ modelo, no para el contorno de s0028.
   pericondrio y sin el relieve de la decisión 88 (el eco de cada cruce queda a ≤ 1,3 dB del completo: con la pendiente
   de la capa el bucle de la serie subía ~3 s la compilación de B con SwiftShader).
 - **El eco de interfaz es un modelo de dos escalas simplificado** (`interface-echo-two-scale`, decisiones 57 y 65):
-  las facetas son un ruido de valor anclado (σ_t = max(tan 5°, 0,5·s), célula de 3 mm) y no una rugosidad medida, y
+  las facetas son un ruido de valor anclado (σ_t = max(tan 5°, 0,5·s), con la s de la tabla de la cara aunque el aspecto de
+  la persona ensanche su lóbulo, decisión 572; célula de 3 mm) y no una rugosidad medida, y
   se evalúan en el plano central de la rodaja (la rodaja de 3–5 mm promediaría parte de la fragmentación); su fase es
   la 0 común de la cara, así que la PSF suma las facetas vecinas en amplitud y la imagen sigue su amplitud media, que a
   10–20° queda hasta 1–4 dB bajo el lóbulo del conjunto (la media de la potencia por muestra sí lo conserva); el ruido

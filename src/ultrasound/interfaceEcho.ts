@@ -110,7 +110,8 @@ export const IFACE_GRADIENT_MAX = 1.5;
  * 0–20° daba 1,26–1,29 en la subxifoidea]; `cellMm`: célula del ruido de valor que la da, con correlación
  * 0,67 a media célula y 0,18 a una (1,5 y 3 mm), del orden del haz lateral (FWHM 1,4–2 mm) [EXTRAPOLACIÓN PROPIA];
  * sales fijas (la anatomía del paciente no depende de la semilla del moteado), independientes entre las tres
- * componentes (correlación 0,001 con 19,19 de separación) y entre caras.
+ * componentes (correlación 0,001 con 19,19 de separación) y entre caras. σ_t es de la cara: el aspecto por persona
+ * (`interfaceLook`) ensancha el lóbulo, no inclina más las facetas (decisión 572).
  */
 export const FACET = {
   tiltMin: Math.tan((5 * Math.PI) / 180),
@@ -304,8 +305,10 @@ export function interfaceAmplitude(id: Interface, kDb = IFACE_K_DB): number {
 }
 
 /**
- * Uniform `uIface` de la pasada B: un vec4 por cara, (A, 2·k0·σz, 1/(4s²), dos lados), con A la
- * amplitud de `interfaceAmplitude`; ceros para `Interface.None`.
+ * Uniform `uIface` de la pasada B: un vec4 por cara, (A, 2·k0·σz, 1/(4s²), dos lados + σ_t²), con A la
+ * amplitud de `interfaceAmplitude`; ceros para `Interface.None`. La parte entera de w dice si la cara es de dos lados y la
+ * fracción lleva σ_t², la inclinación de sus facetas (`facetTiltRms`, < 0,5). El aspecto por persona ensancha el lóbulo
+ * (s) sin inclinar más las facetas: σ_t sale de la pendiente de la tabla (decisión 572).
  */
 export function interfaceUniforms(
   k0: number,
@@ -320,7 +323,12 @@ export function interfaceUniforms(
       // de amplitud (decisión 390), que decide cuánto brilla frente a las demás.
       slope = look[i]?.slopeRms ?? p.slopeRms;
     out.set(
-      [interfaceAmplitude(id, kDb) * (look[i]?.gain ?? 1), 2 * k0 * p.roughnessMm, 1 / (4 * slope * slope), p.twoSided ? 1 : 0],
+      [
+        interfaceAmplitude(id, kDb) * (look[i]?.gain ?? 1),
+        2 * k0 * p.roughnessMm,
+        1 / (4 * slope * slope),
+        (p.twoSided ? 1 : 0) + facetTiltRms(Math.min(p.slopeRms, slope)) ** 2,
+      ],
       4 * i,
     );
   }
@@ -417,16 +425,26 @@ export function facetSlope(s: number): number {
  * Eco especular de la faceta (gemelo de `faceEcho` en la GLSL de `interfaceEcho`): el lóbulo de su pendiente propia s_f en
  * su incidencia (cosF, `facetCosine`), con la amplitud que conserva la energía (A_i·s/s_f) y la coherencia de la
  * rugosidad fina de frente, χ(0). δ, la distancia por la normal al cruce con la incidencia de la cara (no la de la
- * faceta: el perfil está en la cara).
+ * faceta: el perfil está en la cara). `look`: el aspecto por persona, que ensancha el lóbulo sin inclinar las facetas.
  * @twin eco-interfaz
  */
-export function facetEchoField(id: Interface, cosF: number, curv: number, delta: number, k0: number, kDb = IFACE_K_DB): number {
-  if (!uniformCache || uniformCache.k0 !== k0 || uniformCache.kDb !== kDb) uniformCache = { k0, kDb, u: interfaceUniforms(k0, kDb) };
-  const u = uniformCache.u.subarray(4 * id, 4 * id + 4);
+export function facetEchoField(
+  id: Interface,
+  cosF: number,
+  curv: number,
+  delta: number,
+  k0: number,
+  kDb = IFACE_K_DB,
+  look?: Parameters<typeof interfaceUniforms>[2],
+): number {
+  if (!look && (!uniformCache || uniformCache.k0 !== k0 || uniformCache.kDb !== kDb))
+    uniformCache = { k0, kDb, u: interfaceUniforms(k0, kDb) };
+  // Con el aspecto de una persona (`interfaceLook`), su fila del uniform: la que lee la GLSL de esa persona
+  const u = (look ? interfaceUniforms(k0, kDb, look) : uniformCache!.u).subarray(4 * id, 4 * id + 4);
   const d = delta - (u[3] > 0.5 ? 0 : IFACE_SHIFT_MM);
   if (Math.abs(d) > IFACE_REACH_MM || cosF < IFACE_MIN_COS) return 0;
-  // (s_f/s)² = 1 − σ_t²/s², con s² = 1/(4·u[2]) (la del uniform, en float32 como la GLSL)
-  const kf = Math.min(1 - 4 * FACET.tiltMin * FACET.tiltMin * u[2], 1 - FACET.tiltRatio * FACET.tiltRatio);
+  // (s_f/s)² = 1 − σ_t²/s², con s² = 1/(4·u[2]) y σ_t² la fracción de u[3] (las del uniform, en float32 como la GLSL)
+  const kf = 1 - 4 * (u[3] % 1) * u[2];
   const c2 = cosF * cosF;
   const lobe = Math.exp(((-(1 - c2) / c2) * u[2]) / kf) / c2;
   const chi0 = Math.exp(-0.5 * u[1] * u[1]);
@@ -558,7 +576,7 @@ export function interfaceEchoGlsl(cachedGradient = false): string {
   return /* glsl */ `
 ${cachedGradient ? CACHED_FACE_GRADIENT_GLSL : ''}
 ${FACET_COSINE_GLSL}
-uniform vec4 uIface[${INTERFACE_COUNT}]; // (A, 2·k0·σz, 1/(4s²), dos lados) — interfaceEcho.ts
+uniform vec4 uIface[${INTERFACE_COUNT}]; // (A, 2·k0·σz, 1/(4s²), dos lados + σ_t²) — interfaceEcho.ts
 uniform float uIfaceK0;                 // 2π/λ (1/mm)
 #define IFACE_SIGMA_H ${IFACE_SIGMA_H_MM.toFixed(4)}
 #define IFACE_SHIFT ${IFACE_SHIFT_MM.toFixed(4)}
@@ -568,8 +586,6 @@ uniform float uIfaceK0;                 // 2π/λ (1/mm)
 // facetas y componente difusa (decisión 65): constantes, sin ranuras de uniforms
 #define FACET_CELL ${FACET.cellMm.toFixed(4)}
 #define FACET_GAIN ${(1 / VALUE_NOISE_SD).toFixed(6)}
-#define FACET_TILT2 ${(FACET.tiltMin * FACET.tiltMin).toFixed(8)}
-#define FACET_RHO2 ${(FACET.tiltRatio * FACET.tiltRatio).toFixed(8)}
 #define FACET_SALT ${FACET.salt.toFixed(4)}
 #define FACET_SALT_C ${FACET.componentSaltStep.toFixed(4)}
 #define FACET_SALT_F ${FACET.faceSaltStep.toFixed(4)}
@@ -672,10 +688,12 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
   if (c.iface == IF_PERITONEUM && retroFatSdf(m) < 0.0 && liverSdf(m, dB) > IFACE_ACROSS && domeSd(m) > DIAPHRAGM_MM + IFACE_ACROSS && quadratusSdf(m, 0.0, 1e3) > 0.0) gain *= IFACE_RETRO_PERITONEUM;
   // perfil en la distancia por la normal (faceDelta): integra 1 a lo largo del rayo aunque |∇| ≠ 1
   float g = faceShape(c.iface, c.ifd / (fg.w * cosI)) * gain;
+  // La cortical del TAC corre a menudo junto al haz, como un platillo vertebral: su pulso llega a la línea vecina (decisiones 546 y 572)
+  if (uAbdominalAtlasEnabled != 0 && c.iface == IF_RIB) g = obliqueShape(c.ifd / (fg.w * cosI) - IFACE_SHIFT, cosI, r);
   g = heartFace(m, c.iface, vec3(c.ifd / (fg.w * cosI), cosI, r), g);
   // la faceta (decisión 65): la normal inclinada por el campo anclado, sin su componente normal
   vec4 P = uIface[c.iface];
-  vec3 t = facetTilt(m, c.iface, sqrt(max(FACET_TILT2, 0.25 * FACET_RHO2 / P.z)));
+  vec3 t = facetTilt(m, c.iface, sqrt(fract(P.w)));
   // Cápsula del atlas: el lóbulo mira la normal media, no el escalón del vóxel; el perfil sigue a la distancia local (decisión 301)
   if (c.iface == IF_LIVER_CAPSULE && uAbdominalAtlasEnabled != 0) {
     vec2 e = vec2(3.0, -3.0); // ATLAS_LOBE_EPS_MM
@@ -684,7 +702,7 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
     if (dot(v, nm) > 0.0) nm = normalize(v);
   }
   float cosF = facetCosine(nm, dir, t, w);
-  // su lóbulo propio (s_f² = s² − σ_t², σ_t = max(tan 5°, ρ·s): kf = (s_f/s)²) en cosF con la rugosidad fina de frente,
+  // su lóbulo propio (s_f² = s² − σ_t², σ_t² en la fracción de P.w: kf = (s_f/s)²) en cosF con la rugosidad fina de frente,
   // χ(0); la difusa: κ_d·R_ef = IFACE_DIFFUSE·P.x·2s por √(1 − χ(0)²), la energía que la rugosidad fina saca de la
   // coherente, con Lambert (cosI) y, en la cortical costal, la transmisión de la onda longitudinal en la cara, 0 desde el
   // ángulo crítico (boneDiffuseWindow, decisión 88); en las capas de la pared, su lóbulo (wallDiffuseLobe, decisión 327)
@@ -692,7 +710,7 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
   float zw = cosI + BONE_Z_RATIO * ctw;
   float wd = (c.iface == IF_RIB || c.iface == IF_VERTEBRAL_CORTEX) ? cosI * ctw * (1.0 + BONE_Z_RATIO) * (1.0 + BONE_Z_RATIO) / (zw * zw)
     : c.iface >= IF_FIRST_WALL && c.iface <= IF_LAST_WALL ? wallDiffuseLobe(cosI) : 1.0;
-  return vec2(faceEcho(c.iface, cosF, min(1.0 - 4.0 * FACET_TILT2 * P.z, 1.0 - FACET_RHO2), 1.0, curv, g),
+  return vec2(faceEcho(c.iface, cosF, 1.0 - 4.0 * fract(P.w) * P.z, 1.0, curv, g),
               IFACE_DIFFUSE * P.x * inversesqrt(P.z) * sqrt(max(0.0, 1.0 - exp(-P.y * P.y))) * cosI * wd * g);
 }
 // Pleura: su eco se centra en el cruce exacto del espejo de la pasada A (no sale de classify), una vez

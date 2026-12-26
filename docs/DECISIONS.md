@@ -13903,3 +13903,15 @@ es de la válvula: 0,8 en el refractario y 0,9 en la IT grave con PAD casi norma
 **Consecuencias.** Patrones falsos: de 173 a 78 (36 inversiones renales que el espectro no separa de la arteria, 20 renales a menos de un bin del corte, 19 portas junto al 30 %
 y 3 hepáticas). El refractario sigue en grado 3 tras 1 L. Vale para el ajuste de partida: a otra escala el valle de 1,6–2,2 cm/s sale bifásico o continuo según la rejilla de la FFT.
 **Verificación.** `classification`, `circulation`, `interventions` y `s0028Traps` (grave tras 500 mL, 124 tomas) fallan sin el cambio. Con el valle sobre 2,2 cm/s, ninguna de 469 tomas sale con pausa.
+
+## 572. Un hueso visto de refilón no da destellos
+
+**Contexto.** En la porta subcostal, el platillo de una vértebra, visto a 65–75° a través del disco, salía como tres trazos blancos sueltos. Leídas las texturas de B en Metal: la
+GLSL inclinaba las facetas de la cortical con la pendiente de su aspecto (0,5 de la 368: 14° rms, hasta unos 44°) y no con la de su tabla (5°), como el gemelo TS. Y su pulso, de
+0,14 mm, dejaba un guion por línea: la 546 no incluía el hueso.
+**Opciones.** Bajar la pendiente del aspecto devuelve al arco vertebral los destellos de la 368. Acotar solo la cortical dejaba la misma divergencia con el gemelo en el diafragma.
+**Decisión.** La inclinación de las facetas de cada cara, σ_t², viaja en la fracción de `uIface.w` y sale de la pendiente de su tabla: el aspecto por persona ensancha el lóbulo y
+no inclina las facetas. La cortical del TAC reparte su pulso hasta la línea vecina con `obliqueShape` (546); la parte que cae dentro del hueso, hasta el 40 % de refilón, no se dibuja.
+**Consecuencias.** En esos puntos el eco baja de 20–56 a 0,2–2,6 (22 dB o más) y el arco vertebral queda parejo: 15–26 entre 12° y 48° (antes 17–72). El diafragma conserva
+sus facetas de 6°. Cambia la huella de los 12 programas de B. Sin aspecto propio la cuenta es la misma.
+**Verificación.** `s0028TissueLook` falla sin el cambio (la faceta a 2σ devolvía el 63 % del eco de frente; ahora, bajo el 2 %), `interfaceEcho`, `personShaders`; láminas de las ocho ventanas.

@@ -341,7 +341,9 @@ describe('Uniforms y GLSL del eco de interfaz', () => {
       expect(interfaceAmplitude(i)).toBeCloseTo(a, 12);
       expect(u[4 * i + 1]).toBeCloseTo(2 * K0 * p.roughnessMm, 5);
       expect(u[4 * i + 2]).toBeCloseTo(1 / (4 * p.slopeRms ** 2), 4);
-      expect(u[4 * i + 3]).toBe(p.twoSided ? 1 : 0);
+      // w: dos lados en la parte entera y σ_t² de las facetas en la fracción (decisión 572)
+      expect(Math.floor(u[4 * i + 3])).toBe(p.twoSided ? 1 : 0);
+      expect(u[4 * i + 3] % 1).toBeCloseTo(facetTiltRms(p.slopeRms) ** 2, 6);
     }
     // el gemelo es el producto de los factores con la amplitud de la tabla
     let seed = 7;
@@ -538,7 +540,7 @@ describe('Facetas y componente difusa de las caras (decisión 65)', () => {
     // el de la 65 (la media sobre las facetas): el lóbulo solo
     expect(db(mean(30) / mean(0))).toBeLessThan(-5);
     // y la especular de la faceta no lee cosθ en su χ
-    expect(INTERFACE_ECHO_GLSL).toContain('faceEcho(c.iface, cosF, min(1.0 - 4.0 * FACET_TILT2 * P.z, 1.0 - FACET_RHO2), 1.0, curv, g)');
+    expect(INTERFACE_ECHO_GLSL).toContain('faceEcho(c.iface, cosF, 1.0 - 4.0 * fract(P.w) * P.z, 1.0, curv, g)');
   });
 
   it('la difusa: κ_d·R_ef·√(1 − χ(0)²)·cosθ con el perfil de la cara de pico 1, incoherente y más débil que la especular de frente', () => {
@@ -675,8 +677,8 @@ describe('Facetas y componente difusa de las caras (decisión 65)', () => {
     const echo = INTERFACE_ECHO_GLSL.replace(/\s+/g, ' ');
     expect(echo).toContain(`#define FACET_CELL ${FACET.cellMm.toFixed(4)}`);
     expect(echo).toContain(`#define FACET_GAIN ${(1 / VALUE_NOISE_SD).toFixed(6)}`);
-    expect(echo).toContain(`#define FACET_TILT2 ${(FACET.tiltMin * FACET.tiltMin).toFixed(8)}`);
-    expect(echo).toContain(`#define FACET_RHO2 ${(FACET.tiltRatio * FACET.tiltRatio).toFixed(8)}`);
+    // σ_t² ya no es una constante de la GLSL: va por cara en el uniform (decisión 572)
+    expect(echo).not.toMatch(/FACET_TILT2|FACET_RHO2/);
     expect(echo).toContain(`#define IFACE_DIFFUSE ${IFACE_DIFFUSE_PER_A.toPrecision(6)}`);
     expect(echo).toContain(`#define IFACE_RETRO_PERITONEUM ${RETRO_PERITONEUM_GAIN.toFixed(6)}`);
     expect(echo).toContain(`#define IFACE_ACROSS ${WALL_ACROSS_MM.toFixed(4)}`);
@@ -696,10 +698,14 @@ describe('Facetas y componente difusa de las caras (decisión 65)', () => {
     expect(echo).toContain('vec3 nm = fg.xyz;');
     expect(echo.indexOf('vec3 nm = fg.xyz;')).toBeLessThan(echo.indexOf('fg = vec4(gw /'));
     expect(echo).toContain('float cosF = facetCosine(nm, dir, t, w);');
-    // σ_t = max(tan 5°, ρ·s) con s² = 1/(4·P.z): la inclinación y el lóbulo propio de la faceta
-    expect(echo).toContain('vec3 t = facetTilt(m, c.iface, sqrt(max(FACET_TILT2, 0.25 * FACET_RHO2 / P.z)));');
+    // σ_t² = max(tan 5°, ρ·s)² de la tabla de la cara, en la fracción de P.w: la inclinación y el lóbulo propio de la faceta
+    expect(echo).toContain('vec3 t = facetTilt(m, c.iface, sqrt(fract(P.w)));');
+    // la cortical del TAC reparte su pulso entre líneas cuando corre junto al haz (decisiones 546 y 572)
     expect(echo).toContain(
-      'return vec2(faceEcho(c.iface, cosF, min(1.0 - 4.0 * FACET_TILT2 * P.z, 1.0 - FACET_RHO2), 1.0, curv, g), IFACE_DIFFUSE * P.x * inversesqrt(P.z) * sqrt(max(0.0, 1.0 - exp(-P.y * P.y))) * cosI * wd * g);',
+      'if (uAbdominalAtlasEnabled != 0 && c.iface == IF_RIB) g = obliqueShape(c.ifd / (fg.w * cosI) - IFACE_SHIFT, cosI, r);',
+    );
+    expect(echo).toContain(
+      'return vec2(faceEcho(c.iface, cosF, 1.0 - 4.0 * fract(P.w) * P.z, 1.0, curv, g), IFACE_DIFFUSE * P.x * inversesqrt(P.z) * sqrt(max(0.0, 1.0 - exp(-P.y * P.y))) * cosI * wd * g);',
     );
     // la ventana del ángulo crítico de la cortical costal (decisión 88): la de `boneDiffuseWindow`
     expect(echo).toContain(`#define BONE_CRITICAL_SIN2 ${(BONE_CRITICAL_SIN * BONE_CRITICAL_SIN).toFixed(8)}`);

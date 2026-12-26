@@ -559,6 +559,10 @@ músculo con retrodispersión 0,24. Son valores de aspecto, elegidos mirando las
 La cortical de costillas y vértebras se dibuja con pendiente de rugosidad 0,5 y, en el cuerpo lumbar, como un cilindro de 22 mm
 de radio. Son valores de aspecto para que se vea como un arco continuo; no salen de una medida.
 
+Esa pendiente ensancha el lóbulo del eco, no inclina las facetas: siguen siendo las de 5° de la tabla de la cara (572). Cuando la
+cortical corre junto al haz, su pulso se reparte hasta la línea vecina como el de la pleura (546). El reparto es simétrico y la
+cortical solo se dibuja por fuera del hueso, así que de refilón se pierde hasta el 40 % de ese eco, que ya era débil.
+
 Cada costilla es una elipse que recorre su propio eje (561): el eje y el alto salen del TAC, alisados, y el grosor es el 45 % del alto. La
 parrilla ocupa 223 ml, frente a 268 en la máscara. La cabeza, el cuello y el ángulo, junto a la columna, conservan su forma.
 
