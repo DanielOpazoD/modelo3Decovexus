@@ -24,7 +24,7 @@ export const s0028Classifier: MutantManifest = {
       origin: 'P3 r2 (decisión 321); reanclado tras la cara renal de r3',
       breaks: 's0028 recupera los riñones analíticos de la otra persona (arquitectura, estiramiento W 0,8 y grasa perirrenal).',
       from: 'export function classifyInside(',
-      to: "import { classifyKidneys } from '../default/classifier';\nexport function classifyInside(...args: Parameters<typeof originalInside>): Classification {\n  return classifyKidneys(args[0], args[1]).cls ?? originalInside(...args);\n}\nfunction originalInside(",
+      to: "import { classifyKidneys } from '../../../validation/support/legacyPerson/default/classifier';\nexport function classifyInside(...args: Parameters<typeof originalInside>): Classification {\n  return classifyKidneys(args[0], args[1]).cls ?? originalInside(...args);\n}\nfunction originalInside(",
       tests: ['src/validation/s0028SolidsClassify.test.ts'],
     },
     {
