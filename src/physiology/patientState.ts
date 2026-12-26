@@ -44,6 +44,11 @@ export interface PatientState {
   /** Conductancia regurgitante tricuspídea relativa, 0–1 (0 ausente … 1 masiva). */
   tricuspidRegurgitation: number;
   /**
+   * Parte de esa regurgitación que no sigue al llenado, 0–1: una lesión de la válvula (un cable, un velo roto) no cierra al
+   * descongestionar. Omitida = 0: funcional, sigue al anillo (`TR_LOAD_EXPONENT` en `circulation.ts`).
+   */
+  organicTricuspidFraction?: number;
+  /**
    * Volumen estresado relativo al basal del avatar (hoja: 1,0; 0,6–1,5): fija los caudales de la red en el caso. Los
    * mililitros que añaden o quitan las intervenciones van aparte, en el lazo (`circulation.ts`).
    */
@@ -97,6 +102,7 @@ export function validatePatient(p: PatientState): void {
   inRange(p.raCompliance, 0.1, 2, 'raCompliance');
   inRange(p.atrialFunction, 0, 1, 'atrialFunction');
   inRange(p.tricuspidRegurgitation, 0, 1, 'tricuspidRegurgitation');
+  inRange(p.organicTricuspidFraction ?? 0, 0, 1, 'organicTricuspidFraction');
   inRange(p.stressedVolume, 0.4, 2, 'stressedVolume');
   inRange(p.venousReservoirCompliance ?? 1, 0.5, 2, 'venousReservoirCompliance');
   inRange(p.intraAbdominalPressureMmHg, 0, 40, 'intraAbdominalPressureMmHg');

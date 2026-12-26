@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-26",
- "main": "eea874fb",
+ "main": "144683fb",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 284280
+   "actual": 284598
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -169,7 +169,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 21059
+   "actual": 21099
   },
   {
    "what": "`query.js`",
@@ -265,7 +265,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47139
+   "actual": 47236
   },
   {
    "what": "`testHooks.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1160542
+   "actual": 1160997
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

@@ -16,7 +16,7 @@ import type { CaptureResult } from '../doppler/capture';
 import type { PatientState } from '../physiology/patientState';
 import type { VesselId } from '../physiology/vessels';
 import { CONVEX_C35 } from '../probe/probe';
-import { classifyPortal, classifyVexusC } from '../vexus/classification';
+import { RENAL_ENVELOPE_FACTOR, classifyPortal, classifyVexusC } from '../vexus/classification';
 import { measurePhysiologyTruth } from '../vexus/measurements';
 import { acquire, openSession, placeGate, probeAt } from './support/studentChain';
 
@@ -97,12 +97,38 @@ describe('s0028: casos trampa y congestión grave por la cadena del alumno (deci
   });
 
   // El límite del otro lado: S/D 0,31–0,32 de verdad. Descontando un bin entero salían monofásicas 92 de estas 124 tomas. La mitad se lee
-  // con S en 5 bins y D en 15, a 0,15 bins del corte: si un cambio de la señal la pone roja, mira primero esas lecturas.
-  it.each(SEEDS)('fallo derecho refractario tras retirar 500 mL, semilla %i: las 31 tomas salen bifásicas a ±92 cm/s', (seed) => {
-    expect(renalTakes(PORTAL_REVERSAL_CONGESTION, seed, { diuresisMl: 500 })).toEqual({
-      truth: 'biphasic',
-      read: Array(31).fill('biphasic'),
-    });
+  // con S en 5 bins y D en 15, a 0,15 bins del corte: si un cambio de la señal la pone roja, mira primero esas lecturas. Con la IT toda
+  // funcional, como era el caso hasta la decisión 571: con su parte orgánica la vena sigue monofásica tras el diurético.
+  it.each(SEEDS)(
+    'fallo derecho refractario con la IT funcional tras retirar 500 mL, semilla %i: las 31 tomas salen bifásicas a ±92 cm/s',
+    (seed) => {
+      expect(renalTakes({ ...PORTAL_REVERSAL_CONGESTION, organicTricuspidFraction: 0 }, seed, { diuresisMl: 500 })).toEqual({
+        truth: 'biphasic',
+        read: Array(31).fill('biphasic'),
+      });
+    },
+  );
+
+  // Decisión 571. Tras retirar 500 mL la vena del grave se para entre la S y la D, pero su valle se traza en el suelo + 1 bin (2,5 cm/s):
+  // contado como flujo, salían «continuas» 8 de 12 tomas con la escala y el filtro con que la app abre el riñón.
+  it.each(SEEDS)(
+    'congestión grave tras retirar 500 mL, semilla %i: la renal sale bifásica con el ajuste de partida (decisión 571)',
+    (seed) => {
+      const prfHz = prfFromNyquistCms(40, CONVEX_C35.f0Doppler);
+      const { truth, read } = renalTakes(SEVERE_CONGESTION, seed, { diuresisMl: 500, prfHz, wallFilterHz: 20 });
+      expect(truth).toBe('biphasic');
+      expect(read).toHaveLength(31);
+      expect(read.filter((p) => p !== 'biphasic')).toEqual([]);
+    },
+  );
+
+  // La verdad decide el patrón con lo que leería la envolvente en esa puerta: el centro de la luz por el coseno del ángulo.
+  it('el factor de la envolvente renal es el de la puerta que busca la técnica en la ventana renal (decisión 571)', () => {
+    const session = openSession(NORMAL_ADULT, 'apnea-expiratory');
+    const best = placeGate(session, probeAt(session, 'renal'), ['interlobarVein2'], { acoustic: false, maxDepthMm: 170 })!;
+    const n = session.scene.vesselById.get('interlobarVein2')!.profileN;
+    expect(n).toBe(3);
+    expect(Math.abs((((n + 2) / n) * best.cosAngle) / RENAL_ENVELOPE_FACTOR - 1)).toBeLessThan(0.05);
   });
 
   // Desde la ventana hepatorrenal la puerta cae en la interlobar 3, a 80° del haz. Se lee a unos 3 cm/s con el suelo en 1,9: el valle no se

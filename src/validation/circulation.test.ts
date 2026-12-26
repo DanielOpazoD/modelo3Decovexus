@@ -160,6 +160,21 @@ describe('Cruce del retorno venoso con la curva de Starling', () => {
     expect(loadDependentTr(ks, 40)).toBe(1);
     expect(loadDependentTr({ ...ks, tr0: 0 }, 30)).toBe(0);
   });
+
+  it('la parte orgánica de la IT no sigue al llenado: al descongestionar solo se cierra la funcional (decisión 571)', () => {
+    const ks = loopParams(SEVERE_CONGESTION, -3.68, SYNTHETIC);
+    expect(ks.trOrganic).toBe(0);
+    const functional = loadDependentTr(ks, 14);
+    // en el punto del caso, la del caso, sea cual sea el reparto
+    for (const trOrganic of [0, 0.5, 1]) expect(loadDependentTr({ ...ks, trOrganic }, 18)).toBeCloseTo(0.7, 12);
+    // toda orgánica: no cambia; a medias: a medio camino
+    expect(loadDependentTr({ ...ks, trOrganic: 1 }, 14)).toBeCloseTo(0.7, 12);
+    expect(loadDependentTr({ ...ks, trOrganic: 1 }, 2)).toBeCloseTo(0.7, 12);
+    expect(loadDependentTr({ ...ks, trOrganic: 0.5 }, 14)).toBeCloseTo(0.5 * (0.7 + functional), 12);
+    // la funcional sigue creciendo con la carga, hasta 1
+    expect(loadDependentTr({ ...ks, trOrganic: 0.5 }, 20)).toBeGreaterThan(0.7);
+    expect(loadDependentTr({ ...ks, trOrganic: 0.5 }, 40)).toBe(1);
+  });
 });
 
 describe('Circulation: intervenciones y su cinética', () => {

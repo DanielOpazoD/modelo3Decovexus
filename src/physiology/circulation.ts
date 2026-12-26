@@ -50,7 +50,8 @@ export const PEEP_RV_AFTERLOAD_PER_CMH2O = 0.015;
  * más deprisa que el anillo porque la reserva de coaptación de los velos se agota; con −500 mL la congestión
  * grave pasa de 0,7 a 0,37 (la IT funcional mejora al descongestionar, D.6). Con 2 quedaba en 0,45, justo en el
  * umbral de la S invertida, y el patrón cambiaba de una ventana de 8 s a otra [EXTRAPOLACIÓN PROPIA]. La PEEP no
- * la cambia: baja la precarga del VD pero sube su poscarga, y se supone que el tamaño del anillo no varía.
+ * la cambia: baja la precarga del VD pero sube su poscarga, y se supone que el tamaño del anillo no varía. La parte
+ * orgánica del caso (`organicTricuspidFraction`) queda fuera de la ley: IT = IT₀·(f + (1 − f)·(Ptm_V/Ptm₀)³) (decisión 571).
  */
 export const TR_LOAD_EXPONENT = 3;
 
@@ -130,6 +131,8 @@ export interface LoopParams {
   /** Acoplamiento VD–arteria pulmonar Ees/Ea del caso. */
   coupling: number;
   tr0: number;
+  /** Parte de la IT del caso que no sigue al llenado (`PatientState.organicTricuspidFraction`). */
+  trOrganic: number;
 }
 
 /** Estado del lazo en un instante. */
@@ -269,6 +272,7 @@ export function loopParams(p: PatientState, pleural0: number, base: CirculationB
     starling: fitStarlingCurve(co0, transmural0, starlingSlope(p, transmural0)),
     coupling: 2 * p.rvFunction,
     tr0: p.tricuspidRegurgitation,
+    trOrganic: p.organicTricuspidFraction ?? 0,
   };
 }
 
@@ -296,10 +300,10 @@ export function solveEquilibrium(
   return { rap, co: (pmsf - rap) / k.rvr, pmsf };
 }
 
-/** Ley de la IT funcional con el llenado por volumen (`TR_LOAD_EXPONENT`). */
+/** Ley de la IT con el llenado por volumen: la parte funcional sigue al anillo (`TR_LOAD_EXPONENT`); la orgánica no cambia. */
 export function loadDependentTr(k: LoopParams, fillingRap: number): number {
   const ratio = Math.max(1, fillingRap - k.pleural0) / Math.max(1, k.rap0 - k.pleural0);
-  return Math.min(1, k.tr0 * ratio ** TR_LOAD_EXPONENT);
+  return Math.min(1, k.tr0 * (k.trOrganic + (1 - k.trOrganic) * ratio ** TR_LOAD_EXPONENT));
 }
 
 /**

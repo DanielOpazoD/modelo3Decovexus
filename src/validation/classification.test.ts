@@ -228,6 +228,28 @@ describe('Clasificación VExUS C (base A.1, guía §6/§21)', () => {
     expect(renalPatternFromPeaks(8.6625, 23.1, -5, 1.77, res)).toBe('reversal-out-of-scheme');
   });
 
+  // Decisión 571. Con el ajuste de partida (±40 cm/s y 20 Hz: suelo 1,875 cm/s, bin 0,625) el valle de una vena que se para se traza
+  // en el suelo o un bin más arriba, como la S de la 447. Contado como flujo, la bifásica del grave tras 500 mL salía «continua».
+  it('renal: un valle leído junto al suelo es una pausa solo con el suelo fino del ajuste de partida (decisión 571)', () => {
+    const start = { floorCms: 1.875, stepCms: 0.625, pauseCeilingCms: 2.31 };
+    // sin el tope, como antes: flujo
+    expect(renalPatternFromPeaks(8, 12, 2.5, 1.6, { floorCms: 1.875, stepCms: 0.625 })).toBe('continuous');
+    // en el suelo y un bin más arriba, pausa: la S decide entre bifásica y monofásica
+    expect(renalPatternFromPeaks(8, 12, 1.876, 1.6, start)).toBe('biphasic');
+    expect(renalPatternFromPeaks(8, 12, 2.5, 1.6, start)).toBe('biphasic');
+    expect(renalPatternFromPeaks(4.4, 20, 2.5, 1.6, start)).toBe('monophasic');
+    // medio bin más ya es flujo
+    expect(renalPatternFromPeaks(8, 12, 2.8125, 1.6, start)).toBe('continuous');
+    // a ±80 cm/s (suelo 2,5 cm/s, bin 1,25) el suelo + ½ bin pasa del tope: ahí también se lee una vena que no se para
+    expect(renalPatternFromPeaks(8, 12, 3.75, 1.6, { floorCms: 2.5, stepCms: 1.25, pauseCeilingCms: 2.31 })).toBe('continuous');
+    // la pausa nueva pasa por las reglas de la S: con el suelo en 0,3 del pico no se decide (570) y una S junto al suelo es monofásica (447)
+    expect(renalPatternFromPeaks(5, 6, 2.5, 1.6, start)).toBe('indeterminate');
+    expect(renalPatternFromPeaks(2.5, 12, 2.5, 1.6, start)).toBe('monophasic');
+    // el tope justo: suelo + ½ bin = 2,1875
+    expect(renalPatternFromPeaks(8, 12, 2.5, 1.6, { ...start, pauseCeilingCms: 2.1875 })).toBe('biphasic');
+    expect(renalPatternFromPeaks(8, 12, 2.5, 1.6, { ...start, pauseCeilingCms: 2.187 })).toBe('continuous');
+  });
+
   // Decisión 570. En una vena lenta o casi perpendicular al haz el suelo se come el valle de un flujo continuo.
   it('renal: un valle bajo el suelo no es una pausa si el suelo pasa de 0,3 del pico (decisión 570)', () => {
     // el ajuste inicial, ±40 cm/s y 20 Hz: el suelo en 3 bins
@@ -280,9 +302,9 @@ describe('Clasificación VExUS C (base A.1, guía §6/§21)', () => {
     expect(hepatofugal.grade).toBeNull();
     expect(hepatofugal.gradeRange).toEqual([1, 2]);
     expect(hepatofugal.status).toBe('incomplete');
-    // fronteras de los patrones: interrupción = mínimo ≤ max(2 cm/s, 10 % del máximo); S ≥ 30 % de D
-    expect(renalPatternFromPeaks(10, 15, 2.001)).toBe('continuous');
-    expect(renalPatternFromPeaks(10, 15, 2)).toBe('biphasic');
+    // fronteras de los patrones: interrupción = mínimo ≤ max(2,2 cm/s, 10 % del máximo); S ≥ 30 % de D
+    expect(renalPatternFromPeaks(10, 15, 2.201)).toBe('continuous');
+    expect(renalPatternFromPeaks(10, 15, 2.2)).toBe('biphasic');
     expect(renalPatternFromPeaks(40, 30, 4.001)).toBe('continuous');
     expect(renalPatternFromPeaks(40, 30, 4)).toBe('biphasic');
     expect(renalPatternFromPeaks(6, 20, 0)).toBe('biphasic');

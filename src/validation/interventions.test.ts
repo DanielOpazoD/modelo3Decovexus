@@ -1,7 +1,15 @@
 // @tier slow
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { ABDOMINAL_HYPERTENSION, AF_MODERATE_CONGESTION, CASES, NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
+import {
+  ABDOMINAL_HYPERTENSION,
+  AF_MODERATE_CONGESTION,
+  CASES,
+  NORMAL_ADULT,
+  PORTAL_REVERSAL_CONGESTION,
+  SEVERE_CONGESTION,
+  TRICUSPID_REGURGITATION,
+} from '../cases';
 import type { Intervention } from '../physiology/circulation';
 import { PhysiologyEngine, nonFiniteFields } from '../physiology/engine';
 import { clonePatient, type PatientState, type RespiratoryPattern } from '../physiology/patientState';
@@ -172,6 +180,51 @@ describe('Diurético / ultrafiltración', () => {
     expect(after.m.ivcCollapse).toBeGreaterThan(before.m.ivcCollapse);
     expect(after.loop.cardiacOutputMlS).toBeLessThan(0.85 * before.loop.cardiacOutputMlS);
     expect(after.grade).toBe(0);
+  });
+});
+
+describe('IT orgánica: el diurético baja la presión, no cierra la válvula (decisión 571)', () => {
+  it('fallo derecho refractario (IT por un cable): −1000 mL bajan PAD y VCI, y el grado sigue en 3', () => {
+    const { before, after } = scenario(PORTAL_REVERSAL_CONGESTION, [{ kind: 'diuresis', volumeMl: 1000 }], 160);
+    expect(before.grade).toBe(3);
+    expect(after.rap).toBeLessThan(before.rap - 6);
+    expect(after.m.ivcMaxMm).toBeLessThan(before.m.ivcMaxMm - 2);
+    expect(after.loop.tricuspidRegurgitation).toBeGreaterThan(0.8);
+    expect(after.m.hepaticPattern).toBe('severe');
+    expect(after.m.portalPF).toBeGreaterThan(50);
+    expect(after.grade).toBe(3);
+    // con la misma IT toda funcional, el caso se resolvía: grado 1
+    const functional = scenario(
+      { ...PORTAL_REVERSAL_CONGESTION, organicTricuspidFraction: 0 },
+      [{ kind: 'diuresis', volumeMl: 1000 }],
+      160,
+    );
+    expect(functional.after.loop.tricuspidRegurgitation).toBeLessThan(0.4);
+    expect(functional.after.grade).toBe(1);
+    // el lazo de la media no depende del reparto: la misma PAD
+    expect(functional.after.loop.rapMeanMmHg).toBeCloseTo(after.loop.rapMeanMmHg, 9);
+  });
+
+  it('IT grave con PAD casi normal: −500 mL dejan la VCI normal (grado 0) y la S hepática sigue invertida', () => {
+    // En apnea, como mide el alumno, con dos semillas y dos ventanas: con el 70 % orgánico la S volvía a +3,8 cm/s.
+    const diuresis: Intervention[] = [{ kind: 'diuresis', volumeMl: 500 }];
+    for (const seed of [0, 1])
+      for (const at of [160, 200]) {
+        const base = { ...TRICUSPID_REGURGITATION, seed: TRICUSPID_REGURGITATION.seed + seed };
+        const { before, after } = scenario(base, diuresis, at, 'apnea-expiratory');
+        expect(before.grade, `semilla ${seed}`).toBe(2);
+        expect(after.m.ivcMaxMm, `semilla ${seed}, ${at} s`).toBeLessThan(20);
+        expect(after.loop.tricuspidRegurgitation).toBeGreaterThan(0.8);
+        expect(after.m.hvS, `semilla ${seed}, ${at} s`).toBeLessThan(-2);
+        expect(after.m.hepaticPattern, `semilla ${seed}, ${at} s`).toBe('severe');
+        expect(after.grade, `semilla ${seed}, ${at} s`).toBe(0);
+      }
+    // con la respiración, la S sigue invertida en la ventana de siempre
+    expect(scenario(TRICUSPID_REGURGITATION, diuresis, 160).after.m.hepaticPattern).toBe('severe');
+    // toda funcional, la descarga cerraba la válvula y la S volvía a ser anterógrada
+    const functional = scenario({ ...TRICUSPID_REGURGITATION, organicTricuspidFraction: 0 }, diuresis, 160, 'apnea-expiratory').after;
+    expect(functional.loop.tricuspidRegurgitation).toBeLessThan(0.4);
+    expect(functional.m.hvS).toBeGreaterThan(0);
   });
 });
 

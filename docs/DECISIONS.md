@@ -13890,3 +13890,16 @@ pide una vena más paralela al haz, y bajar filtro o escala solo si pasan de los
 **Consecuencias.** Falsas bifásicas: de 227 a 0 en 2.687 tomas de venas continuas, y de 168 a 14 en 700 con puertas al azar. Coste: tras retirar 500 mL al grave, la interlobar 1
 y la ventana hepatorrenal pasan de «bifásico», correcto, a «no resoluble»; el caso ventilado, ahí, pierde el grado 1. Con la vena que elige la búsqueda en la ventana renal nada cambia.
 **Verificación.** `classification` y `s0028Traps` (sano y ventilado, 248 tomas) fallan sin el cambio.
+
+## 571. Lo medido tras una intervención sigue a la verdad
+
+**Contexto.** En 240 exámenes en apnea con el ajuste de partida (8 casos, 10 intervenciones; 2.880 tomas), 173 daban un patrón aceptado distinto del de la verdad, casi todas
+renales. La vena que se para traza su valle en el suelo o un bin más arriba, como la S de la 447, y contaba como flujo: el grave tras retirar 500 mL salía «continuo» en 8 de 12.
+La verdad comparaba 2 cm/s con la media seccional, no con lo que dibuja el espectro. Y la IT por un cable del caso refractario se cerraba con 1 L (1,0 → 0,30, grado 1).
+**Opciones.** Bajar el suelo de la envolvente deshace la 447. Dar «no resoluble» en esa banda deja sin patrón la toma con que se abre el PW renal.
+**Decisión.** Un valle leído hasta el suelo + 1 bin es una pausa si el suelo + ½ bin no pasa de 75 Hz (`RENAL_PAUSE_CEILING_HZ`: ±40 cm/s y 20 Hz). La verdad decide con lo que
+leería la envolvente, media × 5/3 (perfil n = 3) × 0,885 (coseno de la puerta), frente a 2,2 cm/s. `organicTricuspidFraction` deja fuera de la ley de carga la parte de la IT que
+es de la válvula: 0,8 en el refractario y 0,9 en la IT grave con PAD casi normal (con 0,7 la S volvía a ser anterógrada en apnea). [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Patrones falsos: de 173 a 78 (36 inversiones renales que el espectro no separa de la arteria, 20 renales a menos de un bin del corte, 19 portas junto al 30 %
+y 3 hepáticas). El refractario sigue en grado 3 tras 1 L. Vale para el ajuste de partida: a otra escala el valle de 1,6–2,2 cm/s sale bifásico o continuo según la rejilla de la FFT.
+**Verificación.** `classification`, `circulation`, `interventions` y `s0028Traps` (grave tras 500 mL, 124 tomas) fallan sin el cambio. Con el valle sobre 2,2 cm/s, ninguna de 469 tomas sale con pausa.

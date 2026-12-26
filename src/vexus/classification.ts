@@ -237,12 +237,19 @@ export function portalPulsatilityFraction(vMax: number, vMin: number): number {
 }
 
 /**
- * Suelo de la interrupción renal en la verdad fisiológica (cm/s): la velocidad más baja que la
- * medición cuenta como flujo con los ajustes por defecto (filtro de pared de 25 Hz más el margen de
- * `flowBandMinHz`, 62,5 Hz a 2,5 MHz y sin corrección angular ≈ 1,9 cm/s). La medición observada no
- * usa este valor: pasa su propio suelo, el mismo corte en Hz convertido con su PRF y su ángulo.
+ * Suelo de la interrupción renal en la verdad fisiológica (cm/s de envolvente): lo más alto que puede estar un valle para que la
+ * medición lo lea como pausa con el ajuste con que se abre el PW renal (±40 cm/s y filtro a 20 Hz), el suelo de su envolvente más
+ * medio bin, 71 Hz (decisiones 447 y 571). La medición observada no usa este valor: pasa su propio suelo, el mismo corte en Hz
+ * convertido con su PRF y su ángulo. La verdad lo compara con lo que leería la envolvente (`RENAL_ENVELOPE_FACTOR`).
  */
-export const RENAL_INTERRUPTION_FLOOR_CMS = 2;
+export const RENAL_INTERRUPTION_FLOOR_CMS = 2.2;
+/**
+ * Lo que la envolvente lee de una vena interlobar sobre su media seccional, en la puerta que elige la búsqueda en la ventana renal:
+ * la sangre del centro de la luz, (n + 2)/n con el perfil n = 3 de sus tubos (`AnatomyQuery`), por el coseno de su ángulo con el
+ * haz, 0,885. El espectro dibuja la sangre más rápida de la puerta, no la media: con la media y un suelo de 2 cm/s, la verdad daba
+ * por pausa un valle de 1,5–2 cm/s que la envolvente lee a 2,8–3,1, sobre su suelo (decisión 571).
+ */
+export const RENAL_ENVELOPE_FACTOR = (5 / 3) * 0.885;
 /** Fracción del máximo por debajo de la cual el valle se lee como línea de base en la escala del espectro. */
 export const RENAL_INTERRUPTION_FRACTION = 0.1;
 
@@ -259,11 +266,13 @@ const RENAL_READING_EXCESS_BINS = 0.5;
 /**
  * Resolución de una S leída sobre el espectro (decisión 447). `floorCms`: el suelo de la envolvente, la velocidad más baja que
  * mira (`envelopeFloorHz`); `stepCms`: un bin. Una onda bajo el suelo en el filtro de pared, en él o hasta ½ bin más arriba se
- * lee en el suelo + 1 bin.
+ * lee en el suelo + 1 bin. `pauseCeilingCms` (decisión 571): hasta dónde puede subir el suelo + ½ bin para que un valle leído
+ * junto al suelo cuente como pausa; sin él, o con un suelo más grueso, ese valle cuenta como flujo.
  */
 export interface RenalSResolution {
   floorCms: number;
   stepCms: number;
+  pauseCeilingCms?: number;
 }
 
 /**
@@ -283,6 +292,10 @@ export interface RenalSResolution {
  *
  * Un valle bajo el suelo solo es una pausa si el suelo queda por debajo de 0,3 del pico, lo que «monofásico» ya exige de D: en una vena
  * lenta o casi perpendicular al haz, el valle de un flujo continuo también cae ahí (decisión 570).
+ *
+ * El valle se lee como la S (decisión 571): hasta el suelo + 1 bin es una banda que no sube del suelo más de ½ bin. Cuenta como pausa
+ * si ese tope no pasa de `pauseCeilingCms`, el del ajuste de partida; con un suelo más grueso sigue contando como flujo, porque ahí
+ * también se lee el valle de una vena continua.
  */
 export function renalPatternFromPeaks(
   sPeak: number,
@@ -299,7 +312,10 @@ export function renalPatternFromPeaks(
   // El suelo pertenece a la observabilidad del instrumento, no a un nuevo criterio clínico.
   if (vMax <= floorCms) return 'indeterminate';
   if (dPeak <= floorCms) return 'systolic-only';
-  if (vMin > Math.max(floorCms, RENAL_INTERRUPTION_FRACTION * vMax)) return 'continuous';
+  if (vMin > Math.max(floorCms, RENAL_INTERRUPTION_FRACTION * vMax)) {
+    const { floorCms: floor, stepCms: step, pauseCeilingCms: ceiling } = sResolution ?? { floorCms: 0, stepCms: 0 };
+    if (ceiling === undefined || vMin > floor + step || floor + RENAL_READING_EXCESS_BINS * step > ceiling) return 'continuous';
+  }
   if (sResolution) {
     const { floorCms: floor, stepCms: step } = sResolution;
     if (floor >= RENAL_BIPHASIC_S_FRACTION * vMax) return 'indeterminate';

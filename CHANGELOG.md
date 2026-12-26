@@ -5,6 +5,7 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Intervenciones. Lo que se mide después de un bolo, un diurético o un cambio de PEEP coincide más con lo que le pasa al paciente: la vena renal que se para ya no sale «continua» con la escala inicial. El fallo derecho refractario, con la válvula dañada por un cable, sigue en grado 3 aunque se le retire 1 L; la IT grave conserva la S invertida con la cava ya normal (571).
 - Medición renal. Una vena lenta o casi perpendicular al haz ya no sale «bifásica» por no verse su valle: sale «fases no resolubles», y el aviso propone buscar otra más paralela al haz (570).
 - Medición renal. Con la escala alta, la vena de la congestión grave y de la cirrosis ya no sale «bifásica» cuando es monofásica. A la escala inicial no pasaba (569).
 - Anatomía. El simulador tiene una sola anatomía, el TAC real que ya abría por defecto. Los enlaces antiguos con `?abdomen=` o `?reference=` abren el simulador normal. Imagen, medidas y ventanas no cambian; los archivos publicados pesan 20 MB menos (567).

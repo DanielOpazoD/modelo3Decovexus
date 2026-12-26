@@ -2,6 +2,7 @@ import type { PhysiologyEngine, PhysiologySample } from '../physiology/engine';
 import { extremeInWindow as extremeOf, median, type TimeWindow } from '../core/series';
 import { mmsToCms } from '../core/units';
 import {
+  RENAL_ENVELOPE_FACTOR,
   hepaticPatternFromPeaks,
   portalPulsatilityFraction,
   renalPatternFromPeaks,
@@ -39,7 +40,7 @@ export interface TruthMeasurements {
   haEdv: number;
   /**
    * Media seccional Q/A de la vena interlobar (cm/s, positivo = hacia el hilio): picos S y D y mínimo resoluble del ciclo
-   * (el valle sostenido `RENAL_GAP_MIN_S`, `resolvableMinimum`).
+   * (el valle sostenido `RENAL_GAP_MIN_S`, `resolvableMinimum`). El patrón se decide con lo que leería la envolvente (`RENAL_ENVELOPE_FACTOR`).
    */
   rvS: number;
   rvD: number;
@@ -240,7 +241,12 @@ export function measurePhysiologyTruth(engine: PhysiologyEngine, range: { fromT:
     rvS: median(rvSList),
     rvD: median(rvDList),
     rvMin: median(rvMinList),
-    renalPattern: renalPatternFromPeaks(median(rvSList), median(rvDList), median(rvMinList)),
+    // el patrón, sobre lo que leería la envolvente del espectro, no sobre la media seccional (decisión 571)
+    renalPattern: renalPatternFromPeaks(
+      RENAL_ENVELOPE_FACTOR * median(rvSList),
+      RENAL_ENVELOPE_FACTOR * median(rvDList),
+      RENAL_ENVELOPE_FACTOR * median(rvMinList),
+    ),
     raPsv: median(raPsvList),
     raEdv: median(raEdvList),
     qHvMean: mean((s) => s.qHepaticVein),

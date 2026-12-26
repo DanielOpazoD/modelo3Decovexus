@@ -87,7 +87,9 @@ export const AF_MODERATE_CONGESTION: PatientState = {
  * libre (1,0) y la PAD media en 22 mmHg: las ondas v gigantes llegan al sinusoide del hígado congestivo y en cada sístole
  * la presión hepática supera la esplácnica, así que la porta se invierte (−15 a +27 cm/s; PF 130–155 %, frente a 62–76 % del
  * caso grave). Suprahepática con la S invertida, renal monofásica y VCI de 32 mm. Más IT o menos distensibilidad
- * auricular invierten la porta hasta −70 cm/s, que no es creíble. Parámetros [EXTRAPOLACIÓN PROPIA].
+ * auricular invierten la porta hasta −70 cm/s, que no es creíble. La IT es de la válvula (un cable de marcapasos, en su viñeta):
+ * el 80 % no sigue al llenado, y tras retirar 1 L la PAD baja a 13 mmHg con el grado todavía en 3 (decisión 571; toda funcional,
+ * quedaba en 0,30 y grado 1). Parámetros [EXTRAPOLACIÓN PROPIA].
  */
 export const PORTAL_REVERSAL_CONGESTION: PatientState = {
   ...SEVERE_CONGESTION,
@@ -98,6 +100,7 @@ export const PORTAL_REVERSAL_CONGESTION: PatientState = {
   seed: 20260928,
   tricuspidRegurgitation: 1.0,
   rapMeanMmHg: 22,
+  organicTricuspidFraction: 0.8,
 };
 
 /**
@@ -135,7 +138,9 @@ export const ABDOMINAL_HYPERTENSION = trapCase(
  * 26 mm abre la puerta del VExUS con la PAD en 8,8 mmHg (media del ciclo 7,9): grado 2 con discordancia portal/renal.
  * Esa PAD media no excluye carga venosa pulsátil. IT 0,9 en vez de 0,8: con 0,8 la S invertida era de −2 cm/s, a un paso
  * del umbral. PAD 8,8 en vez de 8: aplanada por la sonda, la VCI medía 19,4–20,1 mm en la imagen, encima del corte (558). Que la VCI de esa PAD
- * ya pase de 20 mm es de la ley de la VCI del modelo (`ivc-law-steep`).
+ * ya pase de 20 mm es de la ley de la VCI del modelo (`ivc-law-steep`). El 90 % de la IT no sigue al llenado (decisión 571): con la
+ * PAD casi normal, la insuficiencia es de la válvula. Tras retirar 500 mL la VCI baja de 20 mm y la S sigue invertida, que es lo que
+ * enseña la trampa (toda funcional, la IT caía a 0,33; con el 70 %, a 0,73 y en apnea la S volvía a ser anterógrada).
  */
 export const TRICUSPID_REGURGITATION = trapCase(
   NORMAL_ADULT,
@@ -144,6 +149,7 @@ export const TRICUSPID_REGURGITATION = trapCase(
   20260925,
   {
     tricuspidRegurgitation: 0.9,
+    organicTricuspidFraction: 0.9,
     rapMeanMmHg: 8.8,
     rvFunction: 0.7,
   },
