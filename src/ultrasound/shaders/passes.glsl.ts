@@ -629,7 +629,9 @@ ${steeredOnly(look, STEERED_PREFIX_DECL_GLSL)}void main() {
   // Espejo desde la fila que contiene su r exacta menos el alcance del eco pleural: la pasada B refleja
   // solo r > mirrorHit y centra ahí el eco (decisión 57). Las A-lines, a múltiplos de la pleura exacta.
   float mirrorHit = h0.x >= 0.0 && h1.w < (kf + 1.0) * step + ${IFACE_REACH_MM.toFixed(4)} ? h1.w : -1.0;
-  float gasHit = h0.y >= 0.0 && h0.y <= kf ? (h0.y == h0.x ? h1.w : (h0.y + 0.5) * step) : -1.0;
+  // El gas sin espejo, desde las filas al alcance de su eco, como el espejo (decisión 573): la pasada B dibuja su cara desde antes;
+  // publicado solo desde su fila, el pulso salía cortado en el borde de la fila
+  float gasHit = h0.y >= 0.0 && h0.y <= kf + (h0.y == h0.x ? 0.0 : ceil(${IFACE_REACH_MM.toFixed(4)} / step + 0.5)) ? (h0.y == h0.x ? h1.w : (h0.y + 0.5) * step) : -1.0;
   float boneHit = h0.z >= 0.0 && h0.z <= kf ? (h0.z + 0.5) * step : -1.0;
   o0 = vec4(attenDb, gasHit, boneHit, mirrorHit);
   // la dirección (la reflejada tras el espejo) y el tipo de gas los pone la pasada A desde A0 (decisión 86)
@@ -949,7 +951,8 @@ vec2 steeredField() {
     }
     // la cara del gas intestinal a lo largo del camino (decisión 325), como en la mirada 0
     bool bowel = sGas > 0.0 && gasKind > 1.5 && s > sGas - 2.0 * uDepth / float(ts.y);
-    vec3 g = bowel ? bowelGas(p - dir * (s - sGas), uDepth / float(ts.y)) : vec3(0.0);
+    // (en el punto del gas del camino: tras un espejo más hondo, p y dir ya son los reflejados — decisión 573)
+    vec3 g = bowel ? bowelGas(elem + dirK * sGas, uDepth / float(ts.y)) : vec3(0.0);
     if (bowel) spec += g.y * interfaceProfileEcho(IF_PLEURA, 1.0, 1.0, s - sGas + g.x);
     tissue = (tissue * T + vec2(spec * Ts, 0.0)) * coupling;
     if (sGas > 0.0 && s > sGas) {
@@ -1281,7 +1284,8 @@ ${init ? `  ${init}\n` : ''}  float theta = lineTheta(vUv.x);
     // La cara del gas intestinal (decisión 325): irregular, con la R de la pleura, en el segmento de A0 donde empieza
     float gasHit = t0.y;
     bool bowel = gasHit > 0.0 && t1.w > 1.5 && r > gasHit - 2.0 * uDepth / float(ts.y);
-    vec3 g = bowel ? bowelGas(p - dir * (r - gasHit), uDepth / float(ts.y)) : vec3(0.0);
+    // (en el punto del gas de la línea: tras un espejo más hondo, p y dir ya son los reflejados — decisión 573)
+    vec3 g = bowel ? bowelGas(pointOnLine(dir0, gasHit), uDepth / float(ts.y)) : vec3(0.0);
     if (bowel) spec += g.y * interfaceProfileEcho(IF_PLEURA, 1.0, 1.0, r - gasHit + g.x);
     tissue = (tissue * T + vec2(spec * Ts, 0.0)) * coupling;
     // Reverberación tras gas: A-lines a múltiplos de la profundidad del reflector.

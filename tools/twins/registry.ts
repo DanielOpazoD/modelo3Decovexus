@@ -1179,7 +1179,10 @@ export const TWINS: readonly TwinPair[] = [
     what: 'A2: prefijo de atenuación de cada línea (mirada 0 y dirigida), con hueso, gas, espejo y refracción Ψ̃.',
     kind: 'cpu-glsl',
     cpu: [
-      { file: 'src/ultrasound/transmissionTwin.ts', symbols: ['prefixDb', 'steeredPrefixDb', 'refractionPsi', 'refractionSlope'] },
+      {
+        file: 'src/ultrasound/transmissionTwin.ts',
+        symbols: ['prefixDb', 'steeredPrefixDb', 'pathGasKind', 'refractionPsi', 'refractionSlope'],
+      },
       { file: 'src/ultrasound/transmission.ts', symbols: ['segmentDb'] },
     ],
     gpu: [
@@ -1188,7 +1191,7 @@ export const TWINS: readonly TwinPair[] = [
         symbols: ['segmentDb'],
         templates: ['FRAG_TRANS_PREFIX', 'FRAG_TRANS_PREFIX_STEERED'],
       },
-      { file: 'src/ultrasound/transmission.ts', symbols: ['steeredPrefix'], templates: ['STEERED_PREFIX_GLSL'] },
+      { file: 'src/ultrasound/transmission.ts', symbols: ['steeredPrefix', 'pathGasKind'], templates: ['STEERED_PREFIX_GLSL'] },
     ],
     evidence: [
       E.transmission,
@@ -1846,6 +1849,7 @@ export const CONSTANTES_COPIADAS: Readonly<Record<string, readonly string[]>> = 
     'striationFasciaSlope',
   ],
   'src/ultrasound/steering.ts': ['alongLineMm', 'lookPhase', 'lookPhaseGrad', 'lookCoverage'],
+  'src/ultrasound/transmission.ts': ['pathGasKind'],
 };
 
 /**

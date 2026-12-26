@@ -31,7 +31,7 @@ import {
   rayTransmission,
   transmissionLerp,
 } from '../ultrasound/transmission';
-import { mirrorLookaheadRows, prefixDb, steeredPrefixDb } from '../ultrasound/transmissionTwin';
+import { lineHits, mirrorLookaheadRows, pathGasKind, prefixDb, steeredPrefixDb } from '../ultrasound/transmissionTwin';
 import { AnatomyScene } from './support/legacyPerson/scene';
 import { GRID_GEOMETRY, emptyGrid, gridLineAngle, segmentGridFromScene, setMirror } from './support/segmentGrid';
 import { START_POINTS } from './support/legacyPerson/startPoints';
@@ -224,8 +224,9 @@ describe('Prefijo dirigido de A2 (decisión 58)', () => {
       setMirror(g, l, m, (m + 0.3) * g.stepMm);
       for (let s = m + 1; s < g.rows; s++) g.db[l * g.rows + s] = 0.37 + 0.001 * l;
     }
+    // hasta la última fila: el adelanto del camino no lee más allá de la rejilla (decisión 573)
     for (let l = 0; l < G.lines; l += 3)
-      for (let k = 0; k < G.rows; k += 2) {
+      for (let k = 0; k < G.rows; k += k < G.rows - 6 ? 2 : 1) {
         const a = prefixDb(g, l, k);
         const b = steeredPrefixDb(g, G, 0, l, k);
         expect(b.db, `línea ${l}, fila ${k}`).toBe(a.db);
@@ -363,5 +364,134 @@ describe('Prefijo dirigido de A2 (decisión 58)', () => {
     expect(STEERED_PREFIX_GLSL).toContain('} else scale = rho / sqrt(rho * rho - a * a);');
     expect(STEERED_PREFIX_GLSL).toContain('sMirror = alongLineMm(uCurvR + mr, a, rc);');
     expect(STEERED_PREFIX_GLSL.replace(/\/\/.*$/gm, '')).not.toMatch(/\bIFACE_REACH_MM\b|\bBONE_ENTRY_DB\b|\bMIRROR_DB\b/);
+  });
+});
+
+describe('El gas sin espejo se publica desde el alcance de su eco (decisión 573)', () => {
+  const G = GRID_GEOMETRY;
+  const F = CONVEX_C35_PROFILE.bEffectiveMHz;
+  const TH = lookTheta(1, COMPOUND);
+  // gas intestinal de techo plano a 60 mm y, en otras líneas, pulmón que hace espejo
+  const g = segmentGridFromScene((x, z) => (z < 3 ? Tissue.Air : Math.abs(x) < 30 && z > 60 && z < 70 ? Tissue.BowelGas : Tissue.Liver), F);
+  for (let l = 170; l < 180; l++) setMirror(g, l, 80, 80.3 * g.stepMm);
+  // la misma escena con la rejilla de la profundidad de arranque (90 mm): el alcance del eco son dos filas, no una
+  const G90 = { ...G, depthMm: 90 };
+  const depth = (x: number, z: number): number => Math.hypot(x, z + G.curvatureRadius) - G.curvatureRadius;
+  // gas a profundidad constante en todas las líneas: cada camino dirigido lo encuentra en la misma fila
+  const band = (geometry: typeof G) =>
+    segmentGridFromScene(
+      (x, z) => (depth(x, z) < 3 ? Tissue.Air : depth(x, z) > 40 && depth(x, z) < 50 ? Tissue.BowelGas : Tissue.Liver),
+      F,
+      geometry,
+    );
+
+  it('la mirada 0 lo publica desde las filas a las que llega el pulso de su cara; el espejo conserva su regla', () => {
+    for (const [grid, ahead] of [
+      [g, 1],
+      [
+        segmentGridFromScene(
+          (x, z) => (z < 3 ? Tissue.Air : Math.abs(x) < 30 && z > 60 && z < 70 ? Tissue.BowelGas : Tissue.Liver),
+          F,
+          G90,
+        ),
+        2,
+      ],
+    ] as const) {
+      expect(mirrorLookaheadRows(grid.stepMm)).toBe(ahead);
+      const l = 96;
+      const { gasSeg, gasKind } = lineHits(grid, l);
+      expect(gasKind).toBe(2);
+      const hit = (gasSeg + 0.5) * grid.stepMm;
+      expect(prefixDb(grid, l, gasSeg).gasHit).toBe(hit);
+      // Sin esto la pasada B dibujaba solo la parte del pulso que cae en la fila del gas: la línea salía a grumos.
+      expect(prefixDb(grid, l, gasSeg - ahead).gasHit).toBe(hit);
+      expect(prefixDb(grid, l, gasSeg - ahead).gasKind).toBe(2);
+      expect(prefixDb(grid, l, gasSeg - ahead - 1).gasHit).toBe(-1);
+      // lo de delante no pierde nada: el gas todavía no atenúa en las filas anteriores
+      expect(prefixDb(grid, l, gasSeg - 1).db - prefixDb(grid, l, gasSeg - ahead - 1).db).toBeLessThan(1);
+      expect(prefixDb(grid, l, gasSeg).db - prefixDb(grid, l, gasSeg - 1).db).toBeGreaterThan(2.5);
+    }
+    // el espejo conserva su regla (su eco se centra en el cruce exacto, con su alcance)
+    const m = g.mirrorSeg[175];
+    expect(prefixDb(g, 175, m - 1).gasHit).toBe(-1);
+    expect(prefixDb(g, 175, m).gasHit).toBe(g.mirrorR[175]);
+    const anchor = `h0.y <= kf + (h0.y == h0.x ? 0.0 : ceil(${IFACE_REACH_MM.toFixed(4)} / step + 0.5)) ?`;
+    expect(FRAG_TRANS_PREFIX).toContain(anchor);
+    expect(FRAG_TRANS_PREFIX_STEERED).toContain(anchor);
+  });
+
+  it('el camino dirigido lo publica desde las mismas filas, antes de cruzarlo, y con θ = 0 es la mirada 0', () => {
+    let checked = 0;
+    for (const geometry of [G, G90]) {
+      const grid = band(geometry);
+      const ahead = mirrorLookaheadRows(grid.stepMm);
+      for (const theta of [TH, -TH])
+        for (let line = 40; line < 150; line += 11) {
+          const q = (k: number) => steeredPrefixDb(grid, geometry, theta, line, k);
+          const first = Array.from({ length: geometry.rows }, (_, k) => q(k)).findIndex((x) => x.sGas >= 0);
+          expect(first).toBeGreaterThan(ahead);
+          const tag = `${geometry.depthMm} mm, θ ${theta.toFixed(2)}, línea ${line}`;
+          // La primera fila que lo publica aún no lo ha cruzado: hasta ella solo atenúa el tejido de delante…
+          expect(q(first).db - q(first - 1).db, tag).toBeLessThan(1);
+          expect(q(first).gasKind, tag).toBe(2);
+          // …y el camino entra en el gas justo al final del alcance, ni antes ni después
+          expect(q(first + ahead - 1).db - q(first).db, tag).toBeLessThan(1);
+          expect(q(first + ahead).db - q(first + ahead - 1).db, tag).toBeGreaterThan(2.5);
+          expect(Math.abs(q(first).sGas - q(first + ahead).sGas), tag).toBeLessThan(grid.stepMm);
+          checked++;
+        }
+      // con θ = 0, la mirada 0 en todas las filas, también las últimas (no lee más allá de la rejilla)
+      for (let l = 1; l < geometry.lines; l += 7)
+        for (let k = 0; k < geometry.rows; k++) {
+          const a = prefixDb(grid, l, k);
+          const b = steeredPrefixDb(grid, geometry, 0, l, k);
+          expect(b.sGas, `${geometry.depthMm} mm, línea ${l}, fila ${k}`).toBe(a.gasHit);
+          expect(b.gasKind).toBe(a.gasKind);
+        }
+    }
+    expect(checked).toBe(40);
+    // sin gas, el camino a la última fila no encuentra ninguno: la fila siguiente no existe (en el gemelo sería el gel de la línea vecina)
+    const clear = segmentGridFromScene((x, z) => (z < 3 ? Tissue.Air : Tissue.Liver), F);
+    for (const theta of [0, TH, -TH])
+      for (let l = 0; l < G.lines; l += 5) expect(steeredPrefixDb(clear, G, theta, l, G.rows - 1).sGas).toBe(-1);
+    expect(STEERED_PREFIX_GLSL).toContain('if (s > k + ahead || float(s) >= uCoarseN) break;');
+    expect(STEERED_PREFIX_GLSL).toMatch(
+      /if \(s > k\) \{\s*if \(frozen >= 0\) break;[^}]*if \(gas > 0\.5 && gas < [0-9.]+ && sGas < 0\.0 && \(entered \|\| g\.x >= 0\.0\)\) \{\s*sGas = alongLineMm\(uCurvR \+ \(float\(s\) \+ 0\.5\) \* step, a, rc\);/,
+    );
+  });
+
+  it('el pulmón que la línea dejó como gas sin espejo lo es también en el camino dirigido, solo en su fila', () => {
+    // Con la marca del segmento (pulmón, 1) las miradas dirigidas no dibujaban la cara lisa y el compuesto la dejaba a un tercio.
+    expect(pathGasKind(1, { gasSeg: 30, gasKind: 2 }, 30)).toBe(2);
+    // más adentro no: saldría una segunda pleura (558)
+    expect(pathGasKind(1, { gasSeg: 30, gasKind: 2 }, 31)).toBe(1);
+    // el pulmón que hace espejo y el gas intestinal no cambian
+    expect(pathGasKind(1, { gasSeg: 30, gasKind: 1 }, 30)).toBe(1);
+    expect(pathGasKind(1, { gasSeg: 30, gasKind: 1.5 }, 30)).toBe(1);
+    expect(pathGasKind(2, { gasSeg: 30, gasKind: 2 }, 31)).toBe(2);
+    // En el gemelo, con los impactos de A0 leídos de la GPU: pulmón sin espejo (marca 1 de A1, tipo 2 de A0) desde 100 mm.
+    const lung = segmentGridFromScene((x, z) => (depth(x, z) < 3 ? Tissue.Air : depth(x, z) > 100 ? Tissue.Lung : Tissue.Liver), F);
+    const row = lineHits(lung, 96).gasSeg;
+    expect(lineHits(lung, 96).gasKind).toBe(1);
+    const withHits = { ...lung, hitGasSeg: new Int32Array(G.lines).fill(row), hitGasKind: new Float32Array(G.lines).fill(2) };
+    for (const theta of [TH, -TH])
+      for (let line = 40; line < 150; line += 11) {
+        // en su fila y en la que lo publica por adelantado, la cara lisa; sin los impactos de A0, la marca del segmento
+        expect(steeredPrefixDb(withHits, G, theta, line, row).gasKind, `línea ${line}`).toBe(2);
+        expect(steeredPrefixDb(withHits, G, theta, line, row - 1).gasKind, `línea ${line}`).toBe(2);
+        expect(steeredPrefixDb(lung, G, theta, line, row).gasKind).toBe(1);
+        // un pulmón con espejo según A0 (tipo 1) no cambia
+        expect(steeredPrefixDb({ ...withHits, hitGasKind: new Float32Array(G.lines).fill(1) }, G, theta, line, row).gasKind).toBe(1);
+      }
+    expect(STEERED_PREFIX_GLSL).toContain('return gas == 1.0 && h.w == 2.0 && float(s) == h.y ? 2.0 : gas;');
+    expect(STEERED_PREFIX_GLSL.split('gasKind = pathGasKind(gas, lineHit, s);')).toHaveLength(3);
+    expect(STEERED_PREFIX_GLSL).toContain('lineHit = texelFetch(uHits0, ivec2(l, 0), 0);');
+  });
+
+  it('la cara y la cola del gas se evalúan en el punto del gas, no en el reflejado por un espejo más hondo', () => {
+    // Tras un espejo, p y dir son los del camino reflejado: p − dir·(r − gasHit) caía fuera del pulmón y la cola volvía a ser la del intestino.
+    expect(FRAG_RAWFIELD).toContain('bowelGas(pointOnLine(dir0, gasHit), ');
+    expect(FRAG_RAWFIELD_STEERED).toContain('bowelGas(elem + dirK * sGas, ');
+    for (const source of [FRAG_RAWFIELD, FRAG_RAWFIELD_STEERED]) expect(source).not.toMatch(/bowelGas\(p - dir/);
   });
 });

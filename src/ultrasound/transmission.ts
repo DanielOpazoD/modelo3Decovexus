@@ -388,16 +388,24 @@ export interface SegmentGrid {
    */
   hitGasSeg?: Int32Array;
   hitBoneSeg?: Int32Array;
+  /** A0 h0.w: tipo de ese primer gas (2, también el pulmón de s0028 que no hace espejo: decisiones 547 y 573). */
+  hitGasKind?: Float32Array;
 }
 
 /**
  * `steeredPrefixDb` en GLSL para A2 (etapa 2 de la decisión 58). Necesita uSeg (A1: dB en .x, negativo en el
- * aire; camino de más en .y; gas en .w), uHits0 (espejo en .x), uHits1 (su r exacta en .w), uCoarseN, uDepth,
+ * aire; camino de más en .y; gas en .w), uHits0 (espejo en .x, primer gas en .y y su tipo en .w), uHits1 (su r exacta en .w), uCoarseN, uDepth,
  * uCurvR, uHalfSector, uLinesF, uSteer (θ, R·sin θ, R·cos θ, k2) y `STEERING_GLSL`. Devuelve (dB, sGas, sBone,
  * sMirror) y, aparte, (tipo de gas, línea del espejo, Ψ̃ del camino y su pendiente: decisión 86).
  * @twin prefijo-a2
  */
 export const STEERED_PREFIX_GLSL = /* glsl */ `
+// Tipo del primer gas del camino, en la línea que cruza (decisión 573): el pulmón que la pasada de impactos dejó como gas sin
+// espejo (tipo 2 en h.w, en su fila h.y) lo es también aquí; más adentro no: saldría una segunda pleura (558). Con la marca del segmento (pulmón, 1) las miradas
+// dirigidas no dibujaban su cara, y el compuesto la dejaba a un tercio.
+float pathGasKind(float gas, vec4 h, int s) {
+  return gas == 1.0 && h.w == 2.0 && float(s) == h.y ? 2.0 : gas;
+}
 vec4 steeredPrefix(int line, int k, out vec4 extra) {
   float step = uDepth / uCoarseN;
   float dPhi = 2.0 * uHalfSector / uLinesF;
@@ -411,8 +419,10 @@ vec4 steeredPrefix(int line, int k, out vec4 extra) {
   bool boneEntered = false;
   float sGas = -1.0, sBone = -1.0, sMirror = -1.0, gasKind = 0.0, psi = 0.0, pa = 0.0;
   int frozen = -1;
+  // impactos de A0 de la línea que cruza el camino (la del espejo, una vez congelado)
+  vec4 lineHit;
   for (int s = 0; s < 512; s++) {
-    if (s > k + ahead) break;
+    if (s > k + ahead || float(s) >= uCoarseN) break;
     int l;
     int seg = s;
     float scale = 1.0;
@@ -421,7 +431,8 @@ vec4 steeredPrefix(int line, int k, out vec4 extra) {
     else {
       float rho = uCurvR + (float(s) + 0.5) * step;
       l = clamp(int(floor(float(line) + (betaK - asin(a / rho)) / dPhi + 0.5)), 0, nLines - 1);
-      float m = texelFetch(uHits0, ivec2(l, 0), 0).x;
+      lineHit = texelFetch(uHits0, ivec2(l, 0), 0);
+      float m = lineHit.x;
       if (m >= 0.0 && float(s) >= m) {
         float mr = texelFetch(uHits1, ivec2(l, 0), 0).w;
         if (s > k && !(mr < float(k + 1) * step + ${IFACE_REACH_MM.toFixed(4)})) break;
@@ -431,11 +442,17 @@ vec4 steeredPrefix(int line, int k, out vec4 extra) {
         sMirror = alongLineMm(uCurvR + mr, a, rc);
       } else scale = rho / sqrt(rho * rho - a * a);
     }
+    vec4 g = texelFetch(uSeg, ivec2(l, seg), 0);
+    float gas = mod(g.w, ${SEGMENT_TAG_STRIDE}.0);
     if (s > k) {
       if (frozen >= 0) break;
+      // el gas sin espejo de las filas al alcance de su eco, como en la mirada 0 (decisión 573); no el aire de delante de la piel
+      if (gas > 0.5 && gas < ${glslFloat(CURTAIN_GAS_KIND - 0.5)} && sGas < 0.0 && (entered || g.x >= 0.0)) {
+        sGas = alongLineMm(uCurvR + (float(s) + 0.5) * step, a, rc);
+        gasKind = pathGasKind(gas, lineHit, s);
+      }
       continue;
     }
-    vec4 g = texelFetch(uSeg, ivec2(l, seg), 0);
     if (g.x < 0.0 && !entered) continue;
     entered = true;
     if (g.z > 0.5 && !boneEntered) { db += ${glslFloat(BONE_ENTRY_DB)}; boneEntered = true; }
@@ -443,8 +460,10 @@ vec4 steeredPrefix(int line, int k, out vec4 extra) {
     float sRow = alongLineMm(uCurvR + rS, a, rc);
     if (g.z > 0.5 && sBone < 0.0) sBone = sRow;
     // el pulmón de la cortina (marca ${CURTAIN_GAS_KIND}, decisión 61) no es un impacto de gas
-    float gas = mod(g.w, ${SEGMENT_TAG_STRIDE}.0);
-    if (gas > 0.5 && gas < ${glslFloat(CURTAIN_GAS_KIND - 0.5)} && sGas < 0.0) { sGas = crossing ? sMirror : sRow; gasKind = gas; }
+    if (gas > 0.5 && gas < ${glslFloat(CURTAIN_GAS_KIND - 0.5)} && sGas < 0.0) {
+      sGas = crossing ? sMirror : sRow;
+      gasKind = pathGasKind(gas, lineHit, s);
+    }
     db += abs(g.x) * scale;
     float e = g.y * scale / (uCurvR + rS);
     psi += e * float(k - s);

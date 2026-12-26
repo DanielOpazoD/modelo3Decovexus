@@ -16,6 +16,7 @@ import { s0028WallGlsl } from './s0028WallGlsl';
 import { scene } from './scene';
 import { startPoints } from './startPoints';
 import { structureIdentity } from './structureIdentity';
+import { transmissionTwin } from './transmissionTwin';
 import { tubeGrid } from './tubeGrid';
 
 export const MANIFESTS: readonly MutantManifest[] = [
@@ -43,4 +44,5 @@ export const MANIFESTS: readonly MutantManifest[] = [
   elevationShare,
   tubeGrid,
   passes,
+  transmissionTwin,
 ];

@@ -2455,6 +2455,7 @@ export class UltrasoundRenderer {
       mirrorR: new Float64Array(W),
       hitGasSeg: new Int32Array(W),
       hitBoneSeg: new Int32Array(W),
+      hitGasKind: new Float32Array(W),
     };
     // la textura va por filas (fila s, línea l); la rejilla, por línea (l·rows + s). El aire lleva el dB en negativo y
     // .y, el camino de más de las luces (decisión 86)
@@ -2473,6 +2474,7 @@ export class UltrasoundRenderer {
       grid.mirrorR[l] = h0[l * 4] >= 0 ? h1[l * 4 + 3] : -1;
       grid.hitGasSeg![l] = Math.round(h0[l * 4 + 1]);
       grid.hitBoneSeg![l] = Math.round(h0[l * 4 + 2]);
+      grid.hitGasKind![l] = h0[l * 4 + 3];
     }
     return grid;
   }

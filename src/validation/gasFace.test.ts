@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../core/vec3';
+import { COMPOUND } from '../ultrasound/compound';
 import { BOWEL_GAS_GLSL, bowelGas, bowelGasTail, GAS_FACE } from '../ultrasound/gasFace';
 import { glslFloat } from '../ultrasound/receiver';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
@@ -91,5 +92,12 @@ describe('gas intestinal (decisión 325)', () => {
     const mean = Array.from({ length: n }, (_, i) => bowelGasTail(1, (i * GAS_FACE.ringDownMm) / 100)).reduce((a, b) => a + b) / n;
     expect(20 * Math.log10(mean / GAS_FACE.tailBase)).toBeGreaterThan(4);
     expect(bowelGasTail(1, 0)).toBeGreaterThan(bowelGasTail(1, GAS_FACE.ringDownMm / 2) * 5);
+  });
+
+  it('la cara lisa de una persona (peso negativo) lleva su propia cola: un tercio de la base, sin bandas (decisión 573)', () => {
+    for (const d of [0, 0.4, 3, 17]) expect(bowelGasTail(-1, d)).toBe(GAS_FACE.smoothFaceTail);
+    // Su nivel era el de la base vista por una sola de las tres miradas del compuesto.
+    expect(GAS_FACE.smoothFaceTail * COMPOUND.order.length).toBeCloseTo(GAS_FACE.tailBase, 12);
+    expect(BOWEL_GAS_GLSL).toContain(`if (w < 0.0) return ${glslFloat(GAS_FACE.smoothFaceTail)};`);
   });
 });
