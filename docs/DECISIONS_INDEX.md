@@ -574,3 +574,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [568](DECISIONS.md#L13861) | Las uniones de la porta de s0028 son curvas | vigente |
 | [569](DECISIONS.md#L13871) | El ensanche del espectro no hace bifásica la vena renal de la congestión grave | vigente |
 | [570](DECISIONS.md#L13883) | El valle de una vena lenta no es una pausa | vigente |
+| [571](DECISIONS.md#L13894) | Lo medido tras una intervención sigue a la verdad | vigente |

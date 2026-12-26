@@ -323,6 +323,7 @@ export class TeacherTab {
           `  VSH S/D/A ${hepaticPeaksText(m.hvS, m.hvD).join('/')}/${velocityText(m.hvA)} cm/s → ${patternText(m.hepaticPattern)}\n` +
           `  Porta ${velocityText(m.pvMax)}/${velocityText(m.pvMin)} cm/s → PF ${portalPulsatilityText(m.portalPF)}\n` +
           `  V. interlobar S/D/mín ${velocityText(m.rvS)}/${velocityText(m.rvD)}/${velocityText(m.rvMin)} cm/s → ${renalText(m.renalPattern)}\n` +
+          `  Velocidades medias de la sección: el espectro traza el centro de la luz, unas 1,5 veces más\n` +
           `  Grado C de referencia: ${gradeValueText(g)} · con el contexto del caso: ${gradeValueText(gc)} (mVExUS ${gradeValueText(classifyModifiedVexus(veins, context))})\n`;
       } catch (e) {
         truth = `VERDAD FISIOLÓGICA: — (${errorMessage(e)})\n`;

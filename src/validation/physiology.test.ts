@@ -4,7 +4,7 @@ import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
 import { clonePatient, type PatientState } from '../physiology/patientState';
 import { INTERLOBAR_FLOW_SHARE } from '../physiology/vessels';
-import { classifyVexusC, RENAL_INTERRUPTION_FLOOR_CMS } from '../vexus/classification';
+import { classifyVexusC, RENAL_ENVELOPE_FACTOR, RENAL_INTERRUPTION_FLOOR_CMS } from '../vexus/classification';
 import { measurePhysiologyTruth } from '../vexus/measurements';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
@@ -93,7 +93,7 @@ describe('Fisiología: el VExUS emerge de la señal, no se asigna (guía §5, §
     // different branch fraction scales Q/A but must not weaken the flow bound.
     const originalTerritoryScale = 0.12 / INTERLOBAR_FLOW_SHARE;
     expect(m.rvMin * originalTerritoryScale).toBeGreaterThan(3);
-    expect(m.rvMin).toBeGreaterThan(RENAL_INTERRUPTION_FLOOR_CMS);
+    expect(RENAL_ENVELOPE_FACTOR * m.rvMin).toBeGreaterThan(RENAL_INTERRUPTION_FLOOR_CMS);
     expect(m.renalPattern).toBe('continuous');
     // más cerca del grave el mínimo sí toca la línea de base (medido −0,5 cm/s): hay interrupción
     const late = measurePhysiologyTruth(run(interpolate(NORMAL_ADULT, SEVERE_CONGESTION, 0.9), 16), { fromT: 6, toT: 16 });

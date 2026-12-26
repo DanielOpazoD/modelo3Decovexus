@@ -1,7 +1,15 @@
 // @tier slow
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { ABDOMINAL_HYPERTENSION, AF_MODERATE_CONGESTION, CASES, NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
+import {
+  ABDOMINAL_HYPERTENSION,
+  AF_MODERATE_CONGESTION,
+  CASES,
+  NORMAL_ADULT,
+  PORTAL_REVERSAL_CONGESTION,
+  SEVERE_CONGESTION,
+  TRICUSPID_REGURGITATION,
+} from '../cases';
 import type { Intervention } from '../physiology/circulation';
 import { PhysiologyEngine, nonFiniteFields } from '../physiology/engine';
 import { clonePatient, type PatientState, type RespiratoryPattern } from '../physiology/patientState';
@@ -171,6 +179,39 @@ describe('Diurético / ultrafiltración', () => {
     expect(after.m.ivcMaxMm).toBeLessThan(before.m.ivcMaxMm - 4);
     expect(after.m.ivcCollapse).toBeGreaterThan(before.m.ivcCollapse);
     expect(after.loop.cardiacOutputMlS).toBeLessThan(0.85 * before.loop.cardiacOutputMlS);
+    expect(after.grade).toBe(0);
+  });
+});
+
+describe('IT orgánica: el diurético baja la presión, no cierra la válvula (decisión 571)', () => {
+  it('fallo derecho refractario (IT por un cable): −1000 mL bajan PAD y VCI, y el grado sigue en 3', () => {
+    const { before, after } = scenario(PORTAL_REVERSAL_CONGESTION, [{ kind: 'diuresis', volumeMl: 1000 }], 160);
+    expect(before.grade).toBe(3);
+    expect(after.rap).toBeLessThan(before.rap - 6);
+    expect(after.m.ivcMaxMm).toBeLessThan(before.m.ivcMaxMm - 2);
+    expect(after.loop.tricuspidRegurgitation).toBeGreaterThan(0.8);
+    expect(after.m.hepaticPattern).toBe('severe');
+    expect(after.m.portalPF).toBeGreaterThan(50);
+    expect(after.grade).toBe(3);
+    // con la misma IT toda funcional, el caso se resolvía: grado 1
+    const functional = scenario(
+      { ...PORTAL_REVERSAL_CONGESTION, organicTricuspidFraction: 0 },
+      [{ kind: 'diuresis', volumeMl: 1000 }],
+      160,
+    );
+    expect(functional.after.loop.tricuspidRegurgitation).toBeLessThan(0.4);
+    expect(functional.after.grade).toBe(1);
+    // el lazo de la media no depende del reparto: la misma PAD
+    expect(functional.after.loop.rapMeanMmHg).toBeCloseTo(after.loop.rapMeanMmHg, 9);
+  });
+
+  it('IT grave con PAD casi normal: −500 mL dejan la VCI normal (grado 0) y la S hepática sigue invertida', () => {
+    const { before, after } = scenario(TRICUSPID_REGURGITATION, [{ kind: 'diuresis', volumeMl: 500 }], 160);
+    expect(before.grade).toBe(2);
+    expect(after.m.ivcMaxMm).toBeLessThan(20);
+    expect(after.loop.tricuspidRegurgitation).toBeGreaterThan(0.65);
+    expect(after.m.hvS).toBeLessThan(0);
+    expect(after.m.hepaticPattern).toBe('severe');
     expect(after.grade).toBe(0);
   });
 });

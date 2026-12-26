@@ -968,6 +968,14 @@ export function renalFloorCms(columns: readonly SpectralColumn[], opts: MeasureO
 }
 
 /**
+ * Tope (Hz) del suelo + ½ bin para que un valle leído junto al suelo cuente como pausa (decisión 571): el del ajuste con que se abre
+ * el PW renal (±40 cm/s y filtro a 20 Hz: suelo 60,9 Hz y ½ bin 10,1 Hz), con un 5 % para los escalones de la PRF. Con un suelo más
+ * grueso, el valle de un flujo continuo lento también se lee ahí y sigue contando como flujo. En Hz, como el filtro: no cambia con
+ * la corrección angular.
+ */
+export const RENAL_PAUSE_CEILING_HZ = 75;
+
+/**
  * Resolución de la S medida (decisión 447): el suelo de la envolvente (`envelopeFloorHz`) y un bin, en velocidad rotulada. Una S
  * bajo ese suelo en el filtro de pared, en él o hasta ½ bin más arriba se traza en el suelo + 1 bin: a ±50 cm/s con el filtro a
  * 20 Hz, 4 bins (3,1 cm/s); con la D del grave (10 cm/s) era S/D 0,31 y la vena monofásica salía «bifásica». El suelo lleva 1e-9
@@ -980,7 +988,9 @@ export function renalSResolution(columns: readonly SpectralColumn[], opts: Measu
   const cms = (hz: number) => velocityFromShiftMmS(hz, opts.f0Hz, opts.angleCorrectionRad) / 10;
   const floorCms = cms(envelopeFloorHz(opts.wallFilterHz ?? 25, prf, opts.fftSize) + 1e-9 * binHz);
   const stepCms = cms(binHz);
-  return floorCms >= 0 && stepCms > 0 && Number.isFinite(floorCms + stepCms) ? { floorCms, stepCms } : undefined;
+  return floorCms >= 0 && stepCms > 0 && Number.isFinite(floorCms + stepCms)
+    ? { floorCms, stepCms, pauseCeilingCms: cms(RENAL_PAUSE_CEILING_HZ) }
+    : undefined;
 }
 
 export function measureObservedRenal(
