@@ -4,7 +4,7 @@ import { HALF } from '../anatomy/halfFloat';
 import { torsoDepth, torsoDepthGradient, torsoSkinPoint } from '../anatomy/primitives';
 import { respiratoryWeightGradient } from '../anatomy/respiratoryNormals';
 import { indexedSurfaces } from '../anatomy/s0028Surface';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { CASE_IDS, findCase } from '../cases';
 import { smoothstep, type Vec3 } from '../core/vec3';
 import { CONTACT, probeContact, type ProbeContact } from '../probe/contact';
@@ -138,7 +138,7 @@ const BORDER_POSES = [
   { id: 'borde-espalda-largo', phi: 3.9, z: -160, yaw: 0 },
   { id: 'borde-espalda-alto', phi: 3.94, z: 10, yaw: 0 },
 ];
-const contactPoses = () => [...startPointsFor(scene.torso, B), ...BORDER_POSES];
+const contactPoses = () => [...S0028_POINTS, ...BORDER_POSES];
 const spineWeight = (m: Vec3) =>
   smoothstep(scene.spine.r + 5, scene.spine.r + 35, Math.hypot(m[0] - scene.spine.x0, m[1] - scene.spine.y0));
 
@@ -277,7 +277,7 @@ it('la sonda acopla por la piel sobre celdas U: cada nodo con piel tiene cara D/
 });
 
 it('acopla todo elemento que toca la piel (decisión 374): la pared vista de canto no apaga líneas del interior del sector', () => {
-  const sp = startPointsFor(scene.torso, B).find((p) => p.id === 'portalSubcostal')!;
+  const sp = S0028_POINTS.find((p) => p.id === 'portalSubcostal')!;
   const k = probeContact(poseOf(sp), CONVEX_C35, scene.torso);
   // En esta pose seis nodos del interior ven la pared lateral de canto bajo una cara hundida 6–13 mm; quedaban a 0 y la imagen
   // llevaba una banda negra recta desde la piel entre dos zonas con imagen.
@@ -318,7 +318,7 @@ it('un nodo U con vecino conocido a ≤12 mm comprime contra su cara E: D* = E +
 
 it('la grasa de la pared cede bajo la cara (decisión 360): más en el centro que en los bordes, nunca más de un tercio, y sólo empuja', () => {
   let yielding = 0;
-  for (const sp of startPointsFor(scene.torso, B)) {
+  for (const sp of S0028_POINTS) {
     const k = probeContact(poseOf(sp), CONVEX_C35, scene.torso);
     const seated = seatedOnRibs(k);
     const { D: firm, cap } = wallSheet(k, false),
@@ -355,7 +355,7 @@ const LEAST_KEPT = [
 ];
 it.each(LEAST_KEPT)('junto a una costilla (561), apretando $press mm, solo cambia la cara interna y el tejido conserva $least', (row) => {
   const seated: string[] = [];
-  for (const sp of startPointsFor(scene.torso, B)) {
+  for (const sp of S0028_POINTS) {
     const k = probeContact(poseOf({ ...sp, lift: -row.press }), CONVEX_C35, scene.torso);
     if (!seatedOnRibs(k)) continue;
     seated.push(sp.id);
@@ -393,7 +393,7 @@ it('sin nodo conocido a ≤12 mm: sólo piel, sin resistencia de pared, y la car
 });
 
 it('al deslizar la sonda hacia el costado el apoyo no salta donde se acaba la pared medida (decisión 554)', () => {
-  const sp = startPointsFor(scene.torso, scene.identity).find((s) => s.id === 'intercostal')!;
+  const sp = S0028_POINTS.find((s) => s.id === 'intercostal')!;
   const step = (i: number) => {
     const k = probeContact(poseOf({ ...sp, phi: sp.phi + 0.51 + 0.002 * i, lift: 0 }), CONVEX_C35, scene.torso);
     return {
@@ -425,7 +425,7 @@ it('la compresión del flanco no quiebra la fascia al cruzar la zona sin pared m
 
 it('sólo piel bajo presión: la piel y el tejido de debajo se trasladan juntos, sin salto en la cara ni cota desbocada', () => {
   // Revisión de la PR #330: con D = 0 la piel bajaba −8 mm y el tejido a 0,01 mm por debajo no se movía (cota 32).
-  const start = (id: string): ProbePose => poseOf(startPointsFor(scene.torso, B).find((sp) => sp.id === id)!);
+  const start = (id: string): ProbePose => poseOf(S0028_POINTS.find((sp) => sp.id === id)!);
   const poses: ProbePose[] = [
     poseOf({ phi: 4.7, z: -110, yaw: 0, lift: -3 }),
     poseOf({ phi: 4.7, z: -110, yaw: 0, lift: -8 }),
@@ -630,7 +630,7 @@ it('el peso respiratorio es de la persona: ningún caso lo cambia y el 3D lo gua
 });
 
 it('porta: la fascia externa pasa por delante de la costilla y la cara interna llega casi igual de honda a sus dos lados', () => {
-  const portal = poseOf(startPointsFor(scene.torso, B).find((p) => p.id === 'portal')!);
+  const portal = poseOf(S0028_POINTS.find((p) => p.id === 'portal')!);
   for (const [tilt, rock, lift] of [
     [0, 0, 0],
     [0.1, 0, 0],
@@ -662,7 +662,7 @@ it('porta: la fascia externa pasa por delante de la costilla y la cara interna l
 });
 
 it('la fascia externa pasa por delante de cada costilla: a ras del hueso, su línea sustituía al arco brillante (decisión 559)', () => {
-  const starts = startPointsFor(scene.torso, B);
+  const starts = S0028_POINTS;
   let least = Infinity,
     lines = 0;
   for (const [id, z] of [
@@ -689,7 +689,7 @@ it('la fascia externa pasa por delante de cada costilla: a ras del hueso, su lí
 });
 
 it('porta: la pared baja con las costillas del reborde costal y ninguna queda suelta por dentro de la cara interna', () => {
-  const portal = poseOf(startPointsFor(scene.torso, B).find((p) => p.id === 'portal')!);
+  const portal = poseOf(S0028_POINTS.find((p) => p.id === 'portal')!);
   for (const [z, rock] of [
     [10, 0],
     [20, 0],

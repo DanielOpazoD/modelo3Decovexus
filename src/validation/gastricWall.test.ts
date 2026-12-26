@@ -201,7 +201,7 @@ describe('estómago con algo de líquido (decisión 310)', () => {
     );
     expect(ABDOMEN_GLSL).toContain(`depth<${w.serosaMm.toFixed(2)}?T_SOFT_CAPSULE:depth<${w.muscularisMm.toFixed(2)}?T_GUT_MUSCULARIS`);
     expect(ABDOMEN_GLSL).toContain('T_GASTRIC_CONTENTS');
-    // Decisión 332: eje, pliegue y grosor total van como literales en la GLSL (los comparten las dos personas); los ata esta prueba
+    // Decisión 332: eje, pliegue y grosor total van como literales en la GLSL; los ata esta prueba
     const axis = `vec2(${w.axisMm.map((v) => v.toFixed(1)).join(',')})-vec2(${w.axisPerMm.map((v) => v.toFixed(3)).join(',')})*m.z`;
     expect(ABDOMEN_GLSL).toContain(axis);
     expect(ABDOMEN_GLSL).toContain(`rate=${w.phaseRate.toFixed(1)}/max(length(a),0.000001)+${w.twistPerMm.toFixed(3)};`);

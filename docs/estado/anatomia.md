@@ -1,66 +1,50 @@
 # Estado vigente: anatomía
 
-Actualizado: 2026-12-25 sobre main `69ed0014`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
+Actualizado: 2026-12-25 sobre main `8317bf6d`. Qué anatomía hay hoy, dónde se calcula y qué falta. El historial completo
 está en `docs/DECISIONS.md`; la migración paso a paso, en `docs/anatomia/migracion-s0028.md`; la aceptación anatómica,
 en `docs/anatomia/relaciones-tac.md`.
 
-## Red renal current (339)
+## La persona
 
-El seno tiene semiejes30×9×6,5mm, doce prolongaciones y papilas/bases en sus posiciones previas;
-la papila polar compuesta13 tiene radio3mm. Seis raíces interlobares derechas alcanzan sus padres
-arterial/venoso sin cruzar médula ni conectar arteria con vena. Pared, calibre e identidad Doppler
-siguen cada tubo. Contornos externos y relación hepatorrenal conservados. Son trayectos estimados,
-no una segmentación nueva; legacy/s0028 no reciben esta geometría. Evidencia y alcance en decisión339.
+La fidelidad se mide contra un humano real, no contra un promedio (decisión 311). El programa tiene una sola anatomía:
+`s0028`, un TAC real (decisiones 340, 401 y 567). La lista de relaciones con su TAC se cumple en sus 21 filas
+(`docs/anatomia/relaciones-tac.md`).
 
-## Personas
-
-La fidelidad se mide contra un humano real, no contra un promedio (decisión 311). Hay dos personas y dos variantes de
-prueba de la primera:
-
-| Persona | Cómo se elige     | Fuente                                                                                           | Uso                                         |
-| ------- | ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| default | `?abdomen=atlas`  | atlas abdominal y torácico registrados más la escena procedural (vasos, pared en capas, órganos) | hasta que se retire (corte, decisión 340)   |
-| legacy  | `?abdomen=legacy` | escena procedural sin atlas                                                                      | hasta que se retire                         |
-| s0028   | por defecto       | un TAC real (caso s0028)                                                                         | la aplicación desde el corte (decisión 340) |
-
-`?reference=1` carga además el perfil corporal del adulto de referencia (`reference-body.bin`). Tras P8, el corte sustituye el default por s0028 cuando pase la lista de relaciones del TAC (decisiones
-317 y 322). Medida el 13-11-2026 sobre la propia persona s0028, la lista se cumple en sus 21 filas; falta
-que el responsable revise las láminas (`docs/anatomia/relaciones-tac.md`).
+Las anatomías anteriores (`default`, con los atlas de BodyParts3D, y `legacy`) se retiraron en la decisión 567. Un enlace
+antiguo con `?abdomen=` o `?reference=` abre el simulador normal: el parámetro no se lee. La escena procedural sigue solo como
+apoyo de las pruebas del motor (`src/validation/support/legacyPerson`, decisión 399): no entra en el build.
 
 ## Fases s0028
 
-| Fase     | Qué entra                                                                                              | Decisión                | Estado en main                             |
-| -------- | ------------------------------------------------------------------------------------------------------ | ----------------------- | ------------------------------------------ |
-| P0       | fuente, lector directo B, piel y profundidad, presupuestos                                             | 317                     | fusionada                                  |
-| P1       | lector especializado por persona y mallas exactas precalculadas, compactadas sin pérdida               | 318, 319                | fusionada                                  |
-| P2       | pared continua: regla directa, contacto por la piel y respiración sobre U                              | 320                     | fusionada                                  |
-| P3 r1–r3 | sólidos y compartimento posterior en CPU, Worker y GPU                                                 | 321 (en revisión)       | fusionada                                  |
-| P3 r4    | interior renal desde el propio TAC, offline (se instala en r5)                                         | 321 (en revisión)       | fusionada                                  |
-| P3 r5    | interior renal instalado en CPU, Worker y GPU, con el seno del hilio                                   | 341                     | fusionada                                  |
-| —        | grasa compatible D en todo el abdomen superior, a 3 mm                                                 | 343                     | fusionada                                  |
-| P5       | aorta, porta y esplénica (345); cava y suprahepáticas (349); vasos renales en el marco del riñón (350) | 345, 349, 350           | fusionada                                  |
-| P8 (1)   | seis ventanas de inicio propias, por búsqueda sobre su anatomía                                        | 346                     | fusionada                                  |
-| P4       | digestivo y gas: máscaras fuente y reconstrucción local del antro poco distendido                      | 321, 363, 478           | fusionada                                  |
-| P6       | árbol portal, tributarias suprahepáticas y tríada del hilio                                            | 357, 358, 365, 479–480  | fusionada                                  |
-| P7       | tórax del caso: diafragma, corazón con la cava en la aurícula, pulmón apartado de la cava              | 348, 375, 380, 509, 545 | fusionada                                  |
-| P8 (2)   | ocho ventanas con pose propia; lista de relaciones medida sobre s0028 (21 de 21 filas)                 | 359, 381                | medida; falta la revisión del responsable  |
-| Corte    | s0028 como única anatomía; retirar `default` y `legacy` (plan: `docs/anatomia/corte-s0028.md`)         | 340, 401                | aprobado: s0028 por defecto; falta retirar |
+| Fase     | Qué entra                                                                                              | Decisión                | Estado en main                                   |
+| -------- | ------------------------------------------------------------------------------------------------------ | ----------------------- | ------------------------------------------------ |
+| P0       | fuente, lector directo B, piel y profundidad, presupuestos                                             | 317                     | fusionada                                        |
+| P1       | lector especializado por persona y mallas exactas precalculadas, compactadas sin pérdida               | 318, 319                | fusionada                                        |
+| P2       | pared continua: regla directa, contacto por la piel y respiración sobre U                              | 320                     | fusionada                                        |
+| P3 r1–r3 | sólidos y compartimento posterior en CPU, Worker y GPU                                                 | 321 (en revisión)       | fusionada                                        |
+| P3 r4    | interior renal desde el propio TAC, offline (se instala en r5)                                         | 321 (en revisión)       | fusionada                                        |
+| P3 r5    | interior renal instalado en CPU, Worker y GPU, con el seno del hilio                                   | 341                     | fusionada                                        |
+| —        | grasa compatible D en todo el abdomen superior, a 3 mm                                                 | 343                     | fusionada                                        |
+| P5       | aorta, porta y esplénica (345); cava y suprahepáticas (349); vasos renales en el marco del riñón (350) | 345, 349, 350           | fusionada                                        |
+| P8 (1)   | seis ventanas de inicio propias, por búsqueda sobre su anatomía                                        | 346                     | fusionada                                        |
+| P4       | digestivo y gas: máscaras fuente y reconstrucción local del antro poco distendido                      | 321, 363, 478           | fusionada                                        |
+| P6       | árbol portal, tributarias suprahepáticas y tríada del hilio                                            | 357, 358, 365, 479–480  | fusionada                                        |
+| P7       | tórax del caso: diafragma, corazón con la cava en la aurícula, pulmón apartado de la cava              | 348, 375, 380, 509, 545 | fusionada                                        |
+| P8 (2)   | ocho ventanas con pose propia; lista de relaciones medida sobre s0028 (21 de 21 filas)                 | 359, 381                | medida; falta la revisión del responsable        |
+| Corte    | s0028 como única anatomía; `default` y `legacy` retiradas (`docs/anatomia/corte-s0028.md`)             | 340, 401, 567           | producto hecho; falta el GLSL de la otra persona |
 
 ## Dónde se calcula
 
 Tres implementaciones de la misma anatomía: TS en la página (medición, PW), TS en el Worker del corte y GLSL (imagen,
 color). La regla «anatomía TS = GLSL» (`CLAUDE.md`, invariante 1) se comprueba con e2e que comparan la GPU con la CPU.
 
-| Bloque                    | default                                            | s0028                                                                                                                                              |
-| ------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clasificación de un punto | página, Worker y GLSL                              | página, Worker y GLSL con los dueños de P3 (decisión 321)                                                                                          |
-| Campos de los órganos     | atlas registrados en las tres                      | lector directo B en las tres; GLSL especializado por persona (decisión 318)                                                                        |
-| Pared                     | capas con relieve y costillas (decisiones 62 y 88) | regla directa (320); músculo oscuro y estriado, Scarpa tenue (390)                                                                                 |
-| Superficies 3D            | mallas del navegador sobre el mismo campo          | mallas exactas precalculadas (decisiones 318 y 319)                                                                                                |
-| Paridad en la CI          | ninguna: se retira                                 | `s0028Equivalence.spec.ts`, `s0028WallGpu.spec.ts`, `s0028SolidsGpu.spec.ts`, `diaphragmAxis.spec.ts` (decisión 491). CPU = Worker bit a bit (321) |
-
-El default no cambia con s0028: la decisión 321 lo comprueba en 82.251 puntos, 10 marcos y 30 contactos idénticos a main
-y en el hash de los programas GLSL; cada PR del programa estructural lo vuelve a demostrar (decisión 322).
+| Bloque                    | Cómo                                                                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clasificación de un punto | página, Worker y GLSL con los dueños de P3 (decisión 321)                                                                                          |
+| Campos de los órganos     | lector directo B en las tres; GLSL especializado para s0028 (decisión 318)                                                                         |
+| Pared                     | regla directa (320); músculo oscuro y estriado, Scarpa tenue (390)                                                                                 |
+| Superficies 3D            | mallas exactas precalculadas (decisiones 318 y 319)                                                                                                |
+| Paridad en la CI          | `s0028Equivalence.spec.ts`, `s0028WallGpu.spec.ts`, `s0028SolidsGpu.spec.ts`, `diaphragmAxis.spec.ts` (decisión 491). CPU = Worker bit a bit (321) |
 
 ## Qué es U en s0028
 
@@ -77,13 +61,13 @@ U es «desconocido»: el modelo no inventa tejido donde la fuente no lo dice.
 - Gerota, cuadrado lumbar y diafragma posterior: U en P3; la grasa entra solo como «grasa compatible» D (decisión 321).
   Desde la decisión 343 esa grasa llega a todo el abdomen superior: a 1,5 mm hasta 30 mm del riñón y a 3 mm en el resto. Las ventanas portal e intercostal altas con pulmón se difieren a P7–P8.
 
-## Presupuestos de la persona s0028
+## Presupuestos de s0028
 
 Todos los techos de la aplicación, con su fuente, están en `docs/estado/presupuestos.md`. Los de s0028:
 
 <!-- presupuestos s0028: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `69ed0014` el 2026-12-25 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `8317bf6d` el 2026-12-25 con `tools/docs/estado.ts`.
 
 | Techo                                               |  Límite (B) |  Actual (B) | Margen (B) | Decisión |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- |
@@ -102,18 +86,3 @@ Medido en el candidato basado en main `69ed0014` el 2026-12-25 con `tools/docs/e
 
 Memoria: el criterio de trabajo es ≤ 2,0 GB de pico en Metal para toda la aplicación (decisión 318); con s0028 se midió
 1,68–1,77 GB en P2 (decisión 320). P3 r3 lee la grasa de plazas ya reservadas del atlas (decisión 321).
-
-## Candidato de trayectos vasculares curvos (337)
-
-Doce trayectos principales de current conservan sus hitos/radios y cambian la interpolación intermedia.
-Se regeneran también 75 ramas periféricas, incluido su reparto entre familias y calibre local.
-CPU, GPU, pared y Doppler usan los mismos nodos. La bifurcación subcostal cambia de contorno
-sin mover la sonda ni filtrar la imagen. [Pares registrados](../evidence/INDEX.md#image-junctions-70-paired).
-Es una aproximación de geometría, no segmentación externa ni fillets completos. Paridad y
-contención focales aprobadas en Metal y SwiftShader, ambos casos; coste por estado no acredita
-no-regresión. Aún no integrado ni aprobado por CI del head final.
-
-La decisión338 conserva exactamente las curvas/paredes337 y resuelve su coste nativo mediante
-la rejilla conservadora existente. Ocho capturas idénticas; coste GPU agregado−42,78% frente
-a curvas sin optimizar y−45,54% frente a main98280b5, sin regresión de mediana/p95 en los ocho estados.
-La estimación entre hitos sigue siendo una aproximación, no segmentación independiente.

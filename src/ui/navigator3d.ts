@@ -333,12 +333,8 @@ export class Navigator3D {
     const p = this.world.worldToLocal(hits[0].point.clone()); // → marco anatómico
     const t = this.anatomy.torso;
     const z = p.z / CM;
-    if (this.anatomy.identity.person === 's0028' && z > REGISTERED_TRUNK_TOP) return null;
-    const cy = t.profile ? bodySection(0, z, t.profile)[3] : (t.y0 ?? 0);
-    return {
-      phi: t.profile ? Math.atan2(p.y / CM - cy, p.x / CM) : Math.atan2((p.y / CM - cy) / t.b, p.x / CM / t.a),
-      z,
-    };
+    if (z > REGISTERED_TRUNK_TOP) return null;
+    return { phi: Math.atan2(p.y / CM - bodySection(0, z, t.profile!)[3], p.x / CM), z };
   }
 
   private hitMarker(e: PointerEvent): boolean {
@@ -370,7 +366,7 @@ export class Navigator3D {
         const height = this.renderer.domElement.getBoundingClientRect().height;
         const mmPerPixel =
           (2 * this.camera.position.distanceTo(point) * Math.tan((this.camera.fov * Math.PI) / 360)) / (Math.max(1, height) * CM);
-        const cy = this.anatomy.torso.profile ? bodySection(0, hit.z, this.anatomy.torso.profile)[3] : (this.anatomy.torso.y0 ?? 0);
+        const cy = bodySection(0, hit.z, this.anatomy.torso.profile!)[3];
         // Relative cylindrical drag: the camera sets scale, not a second skin
         // hit. Capture keeps the gesture moving past the silhouette and around
         // the back, where ray picking otherwise pins the probe at the outline.

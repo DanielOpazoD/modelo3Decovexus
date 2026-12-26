@@ -1,5 +1,5 @@
 import { beforeAll, expect, it } from 'vitest';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine, probeFrame } from '../probe/probe';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
@@ -11,7 +11,7 @@ beforeAll(() => {
 }, 60_000);
 
 it('keeps the rigid contact plane continuous across skin knots in every window', () => {
-  for (const p of startPointsFor(s.torso, { person: 's0028' })) {
+  for (const p of S0028_POINTS) {
     const pose = { ...p, lift: 0, rock: p.rock ?? 0, tilt: p.tilt ?? 0 };
     const pairs = [];
     for (let z = Math.ceil((p.z - 15) / 10) * 10; z < p.z + 15; z += 10)

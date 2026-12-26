@@ -65,12 +65,7 @@ export const BUDGETS: Array<[RegExp, number]> = [
   [/annotation-capacity\.gzip-.*\.bin$/, 6999 + 850000],
   [/skin-polar\.gzip-.*\.bin$/, 947509],
   [/candidate-manifest-.*\.bin$/, 34521 + 4096],
-  // El perfil corporal conserva sus 2080 bytes; carga solo al activar referencia, sin base64 en JS.
-  [/reference-body-.*\.bin$/, 2080],
   [/abdominal-body-.*\.bin$/, 3640],
-  [/abdominal-atlas\.gzip-.*\.bin$/, 6 * 1024 * KB],
-  [/abdominal-surface\.gzip-.*\.bin$/, 6 * 1024 * KB],
-  [/thoracic-(atlas|surface)\.gzip-.*\.bin$/, 6 * 1024 * KB],
   // 31-10-2026 (decisión 307): retirados XR, sombras, PMREM, bloques de uniformes y la serialización de Three; este límite
   // bloquea el ahorro de 74,8 KiB para que no vuelva en silencio con una actualización o un consumidor nuevo.
   [/three.*\.js$/, 376 * KB],

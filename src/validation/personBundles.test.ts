@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assertLiteralImports } from '../../tools/build/literalImports';
-import {
-  DEFAULT_JS_BUDGET,
-  measurePersonBundles,
-  PERSON_JS_CEILING,
-  S0028_JS_BUDGET,
-  type PersonBundleGraph,
-  type PersonChunk,
-} from '../../tools/ci/personBundles';
+import { measurePersonBundles, S0028_JS_BUDGET, type PersonBundleGraph, type PersonChunk } from '../../tools/ci/personBundles';
 
 function fixture(): PersonBundleGraph {
   const chunk = (file: string, bytes: number, modules: string[] = []): PersonChunk => ({
@@ -25,27 +18,13 @@ function fixture(): PersonBundleGraph {
     worklet: 'worklet.js',
     preloads: [],
     selections: [
-      {
-        from: 'main.js',
-        to: 'current.js',
-        person: 'default',
-        importer: 'src/anatomy/loadPerson.ts',
-        module: 'src/anatomy/people/default/runtime.ts',
-      },
-      {
-        from: 'main.js',
-        to: 'private.js',
-        person: 's0028',
-        importer: 'src/anatomy/loadPerson.ts',
-        module: 'src/anatomy/people/s0028/runtime.ts',
-      },
-      { from: 'worker.js', to: 'cpu.js', person: 's0028', importer: 'src/ui/cutMapWorker.ts', module: 'src/anatomy/people/s0028/cpu.ts' },
+      { from: 'main.js', to: 'private.js', importer: 'src/anatomy/loadPerson.ts', module: 'src/anatomy/people/s0028/runtime.ts' },
+      { from: 'worker.js', to: 'cpu.js', importer: 'src/ui/cutMapWorker.ts', module: 'src/anatomy/people/s0028/cpu.ts' },
     ],
     chunks: [
-      { ...chunk('main.js', 10, ['src/main.ts', 'src/anatomy/loadPerson.ts']), dynamicImports: ['current.js', 'private.js', 'hooks.js'] },
+      { ...chunk('main.js', 10, ['src/main.ts', 'src/anatomy/loadPerson.ts']), dynamicImports: ['private.js', 'hooks.js'] },
       { ...chunk('worker.js', 2, ['src/ui/cutMapWorker.ts']), dynamicImports: ['cpu.js'] },
       chunk('worklet.js', 1),
-      { ...chunk('current.js', 20, ['src/anatomy/people/default/runtime.ts']) },
       { ...chunk('private.js', 30, ['src/anatomy/people/s0028/runtime.ts']), imports: ['cpu.js'] },
       { ...chunk('cpu.js', 40, ['src/anatomy/people/s0028/cpu.ts']) },
       chunk('hooks.js', 3, ['src/app/testHooks.ts']),
@@ -53,7 +32,7 @@ function fixture(): PersonBundleGraph {
   };
 }
 
-describe('clausuras completas por persona', () => {
+describe('clausura completa de s0028', () => {
   it('rechaza import() computados que no pueden entrar en la clausura', () => {
     expect(() => assertLiteralImports('const load = () => import(path)', 'src/load.ts')).toThrow('Import dinámico no resoluble');
     expect(() => assertLiteralImports('const load = () => import(`./people/${person}/cpu`)', 'src/load.ts')).toThrow(
@@ -63,23 +42,21 @@ describe('clausuras completas por persona', () => {
   });
   it('cuenta diferidos, hooks, Worker, worklet y CPU compartida una vez por ruta', () => {
     const result = measurePersonBundles(fixture());
-    expect(result.default.bytes).toBe(36);
     expect(result.s0028.bytes).toBe(86);
-    expect(result.totalJsBytes).toBe(106);
+    expect(result.worker.bytes).toBe(42);
+    expect(result.totalJsBytes).toBe(86);
   });
-  it('fija los techos de las decisiones 515 y 545', () => {
-    expect(DEFAULT_JS_BUDGET).toBe(1_097_728);
-    expect(S0028_JS_BUDGET).toBe(1_189_120);
-    expect(PERSON_JS_CEILING).toBe(1_189_120);
+  it('fija el techo de la decisión 567', () => {
+    expect(S0028_JS_BUDGET).toBe(1_165_568);
   });
-  it.each(['default', 's0028'] as const)('acepta su techo y rechaza +1 B en %s', (person) => {
+  it('acepta su techo y rechaza +1 B', () => {
     const g = fixture();
-    const ceiling = person === 'default' ? DEFAULT_JS_BUDGET : S0028_JS_BUDGET;
-    const chunk = g.chunks.find((c) => c.file === (person === 'default' ? 'current.js' : 'private.js'))!;
-    chunk.bytes += ceiling - (person === 'default' ? 36 : 86);
-    expect(measurePersonBundles(g)[person]).toMatchObject({ bytes: ceiling, ceiling, margin: 0 });
+    const ceiling = S0028_JS_BUDGET;
+    const chunk = g.chunks.find((c) => c.file === 'private.js')!;
+    chunk.bytes += ceiling - 86;
+    expect(measurePersonBundles(g).s0028).toMatchObject({ bytes: ceiling, ceiling, margin: 0 });
     chunk.bytes += 1;
-    expect(() => measurePersonBundles(g)).toThrow(`${person}: ${ceiling + 1} B`);
+    expect(() => measurePersonBundles(g)).toThrow(`s0028: ${ceiling + 1} B`);
   });
   it.each(['worker.js', 'worklet.js'])('rechaza omitir %s', (file) => {
     const g = fixture();
@@ -101,7 +78,7 @@ describe('clausuras completas por persona', () => {
     if (kind === 'preload') g.preloads.push(renamed);
     else if (kind === 'dynamic-hook') g.chunks.find((c) => c.file === 'hooks.js')!.dynamicImports.push(renamed);
     else g.chunks.find((c) => c.file === (kind === 'hook' ? 'hooks.js' : 'main.js'))!.imports.push(renamed);
-    expect(() => measurePersonBundles(g)).toThrow('s0028 en default');
+    expect(() => measurePersonBundles(g)).toThrow('s0028 fuera de sus entradas');
   });
   it('rechaza JS huérfano, aristas desconocidas y duplicar CPU entre página/Worker', () => {
     const g = fixture();
@@ -114,10 +91,14 @@ describe('clausuras completas por persona', () => {
     g.chunks[0].modules.push('src/anatomy/people/s0028/cpu.ts');
     expect(() => measurePersonBundles(g)).toThrow('CPU/módulo duplicado');
   });
-  it.each(['default', 's0028'] as const)('no permite ampliar el techo %s', (person) => {
-    const limits = { default: DEFAULT_JS_BUDGET, s0028: S0028_JS_BUDGET };
-    limits[person] += 1;
-    expect(() => measurePersonBundles(fixture(), limits)).toThrow('Techo de persona ampliado');
+  it('no permite ampliar el techo', () => {
+    expect(() => measurePersonBundles(fixture(), S0028_JS_BUDGET + 1)).toThrow('Techo de persona ampliado');
+  });
+  it.each(['src/anatomy/people/default/runtime.ts', 'src/anatomy/people/s0028/gpu.ts'])('rechaza una selección hacia %s', (module) => {
+    const g = fixture();
+    g.selections[0].module = module;
+    g.chunks.find((c) => c.file === 'private.js')!.modules.push(module);
+    expect(() => measurePersonBundles(g)).toThrow('Selección no autorizada');
   });
   it('rechaza una dependencia GPU en la entrada CPU del Worker', () => {
     const g = fixture();

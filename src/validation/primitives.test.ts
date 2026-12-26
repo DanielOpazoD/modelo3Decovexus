@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { kidneyLocal, kidneyWorld } from '../anatomy/organs/kidney';
-import { kidneyQuery } from '../anatomy/people/default/kidneyInterior';
+import { kidneyQuery } from './support/legacyPerson/default/kidneyInterior';
 import { smoothMax, smoothMin, tubeQuery, type Tube } from '../anatomy/primitives';
 import { NORMAL_ADULT } from '../cases';
 import { AnatomyScene } from './support/legacyPerson/scene';

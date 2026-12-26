@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { START_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { CONVEX_C35, pointOnLine, pointOnSteeredLine, probeFrame } from '../probe/probe';
 import { CONVEX_BEAM } from '../ultrasound/beamModel';
@@ -17,6 +16,7 @@ import {
 } from '../ultrasound/steering';
 import { AnatomyScene } from './support/legacyPerson/scene';
 import { rng } from './syntheticSpeckle';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Geometría exacta de las miradas dirigidas del convexo (decisión 58, T1): el cruce del camino dirigido

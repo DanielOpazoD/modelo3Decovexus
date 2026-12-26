@@ -2,7 +2,7 @@
 Source angles are LPS (+Y posterior); runtime LAS angles reverse their sign.
 Null source rays stay null in the JSON; periodic interpolation is an explicit approximation.
 """
-import json, math, pathlib, struct
+import json, pathlib, struct, sys
 root = pathlib.Path(__file__).resolve().parents[2]
 source = json.loads((root / 'docs/anatomy/reference-skin-source.json').read_text())
 values = []
@@ -19,4 +19,5 @@ for row in source['rows']:
         filled.append(radius)
     values.append(row['centreYmm'])
     values.extend(filled[(-i) % 64] for i in range(64))
-(root / 'src/anatomy/reference-body.bin').write_bytes(struct.pack('<520f', *values))
+# Entrada `--reference-body` de build-abdominal-body.py: las ocho filas altas de abdominal-body.bin.
+pathlib.Path(sys.argv[1]).write_bytes(struct.pack('<520f', *values))

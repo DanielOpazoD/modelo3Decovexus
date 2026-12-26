@@ -4,18 +4,22 @@ Este documento existe para que nadie use el simulador más allá de lo que hace.
 verificado en el código a 21-09-2026 y lleva el identificador que lo declara en
 `src/validation/limitations.ts` (la suite exige que ambos coincidan).
 
-El abdomen de referencia de la decisión 178 incorpora órganos y soporte posterior del atlas. Las medidas históricas del modelo procedural describen la cohorte `abdomen=legacy`; no validan el nuevo contorno. Sus limitaciones específicas se detallan al final y en [ABDOMINAL_ATLAS.md](anatomy/ABDOMINAL_ATLAS.md).
+El programa tiene una sola anatomía, `s0028`, un TAC real (decisión 567). Las cifras que no la nombran y vienen de decisiones
+anteriores a la 401 se midieron sobre la escena procedural o el atlas de referencia, ya retirados: valen para la física del
+modelo, no para el contorno de s0028.
 
 ## Anatomía y fisiología
 
 - **Red interlobar izquierda parcial** (`limited-left-interlobar-network`): s0028 incorpora un par adquirible
   por la esplenorrenal (decisión 486). Las demás ramas izquierdas y los cálices diferenciados quedan fuera del
-  modelo. En las personas anteriores se conservan solo las interlobares derechas.
+  modelo.
 - **La pared abdominal queda en la mitad baja de lo real** (`near-field-partial-compensation`, decisiones 308 y 310): con +8 dB nominales y su textura, la franja de 3–25 mm queda en 0,92–1,03 veces el hígado, frente a 0,80–1,65 en seis ecografías reales. Dos metas de la decisión 62 quedan relajadas: `lineSaturated` ≤ 3,5 % (308, por el propietario) y `fatToLiver` ≤ 0,92 (0,72 en la 308, por el propietario; 0,92 en la 310, declarado para que pueda revertirlo). Las líneas siguen siendo más regulares que en una pared real, sobre todo cerca de la piel.
 - **La frontera de clasificación del riñón no descuenta los tubos ni la compresión** (`kidney-boundary-ignores-tubes`, decisión 305): una interlobar o su pared pueden estar dentro de la distancia declarada a la frontera, y la guarda de la elevación puede reutilizar el tejido del centro junto a ellas; es anterior y vale para todos los órganos. Esa distancia se mide en material: con la compresión de la sonda, fuera del plano central, hay un testigo de seno a corteza a 0,90 × la frontera, que no activa la guarda. En material, entre las regiones del riñón, 0 cruces en 1,6 millones de ensayos; solo la pelvis tiene una cota demostrada, y el 0,75 sale de una medida. Dentro de la pelvis la frontera no pasa de 0,9 mm, así que las comprobaciones CPU/GPU que exigen ≥ 1 mm ya no miran ese tejido.
-- **La médula es menor que la real** (`renal-medulla-atlas-thin`, decisiones 305 y 309): con el atlas, el 8–9 % del parénquima en volumen y el 12–13 % en el plano de la ventana, sin él el 8,6 %, frente al 28–35 % (Liefke 2022, Radiology 1983). En s0028, con pirámides ideales, el 17 % (564). En 45 mm de grosor, con 7 de corteza y un seno de 13, solo quedan unos 7 mm de médula: no se adelgaza más la corteza ni se engorda más el riñón para acercar el número.
+- **La médula es menor que la real** (`renal-medulla-atlas-thin`, decisión 564): con pirámides ideales, el 17 % del parénquima en
+  volumen, frente al 28–35 % (Liefke 2022, Radiology 1983). Si se llenan más, las columnas de corteza por donde van los vasos se borran.
 - **El estómago tiene un solo estado** (`gastric-single-state`, decisiones 310, 312, 332 y 478): pared estratificada con pliegues y contenido con ecos puntuales fijos. En s0028 el antro superficial representa una sección poco distendida, con las otras regiones basadas en el TAC. La contracción es estática. El vaciamiento, la peristalsis y el nivel hidroaéreo quedan fuera del modelo. Los grosores, los pliegues y la población de ecos son extrapolaciones. El espesor del haz mezcla las capas en la epigástrica, donde el plano cruza la pared anterior a unos 45° en elevación.
-- **El riñón del atlas está estirado y se aplana contra sus vecinos** (`kidney-atlas-stretched`, decisión 309): se consulta el campo de BodyParts3D con w × 0,8 y no se desplaza ningún órgano; a menos de 2 mm del tubo digestivo o del psoas, el riñón se recorta. La ventana renal corta el riñón por su grosor (42 mm), no por su anchura (60 mm): el corte coronal real pide un acceso por la axilar posterior, con la costilla delante en espiración.
+- **GLSL de la anatomía retirada** (`kidney-atlas-stretched`, `reference-thorax-incomplete`, decisión 567): el riñón estirado del
+  atlas y su tórax parcial siguen en la fuente GLSL común. `s0028` no los dibuja; se retiran con ese código.
 - **Vasos arcuatos sin luz ni eco especular** (`arcuate-no-lumen`, decisión 87): los arcuatos son un anillo de pared
   arterial en el borde de la base de cada pirámide (1,2 × 2,5 mm de sección), un dispersor difuso: sin luz, sin Doppler,
   sin la reflexión de sus paredes de frente (que en un equipo los hace focos brillantes) y sin unirse a las interlobares.
@@ -46,12 +50,8 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   paso al intersticio.
 - **Velocidad uniforme a lo largo de cada tubo** (`uniform-vessel-velocity`): el caudal local escala
   con el área. El tronco portal se reparte exactamente entre sus dos ramas principales en el presupuesto de áreas efectivas, y cada rama de segundo orden lleva una fracción de la suya (decisiones 296 y 299); en las luces nominales de origen esa velocidad representa el 87 % del caudal portal, y un tubo afilado no conserva caudal a lo largo. Las ramas principales quedan a 0,79 y 0,72 del tronco, frente a 0,82 y 0,72 en los máximos de 30 controles (Verma et al. 2023), con áreas de referencia efectivas, algo mayores que las de sus nodos de origen.
-- **En la cohorte legacy el hígado es una forma procedural** (`procedural-liver-shape`): elipsoides recortados por pared,
-  cúpula y una cara visceral en cuña ajustada a mano (decisión 72), con fosa vesicular, impresión renal, fisura
-  umbilical y lámina del ligamento venoso; sin caudado propio ni grasa hiliar (la hepática y el colédoco del hilio van
-  por el parénquima); los segmentos de Couinaud son una partición por planos de los vasos (metadatos
-  del 3D, no una malla segmentada); los ángulos de las venas y conductos son plausibles, no medidos.
-- **La forma de los vasos es procedural** (`procedural-vessel-shape`, decisión 90): las venas del hígado tienen una sección
+- **La forma de los vasos es procedural** (`procedural-vessel-shape`, decisión 90), aunque los troncos sigan las máscaras del TAC
+  (345 y 349): las venas del hígado tienen una sección
   elíptica (que crece hasta un 4 % donde el vaso se aparta de su cuerda) y un radio que ondula ±5–6 % a lo largo del eje, de
   un hash anclado a cada tubo, no de una TC; las uniones son las de dos cadenas de cápsulas, sin fillets, y donde nace una
   rama la forma de la hija y la de la madre no coinciden (un escalón de ≤ 0,2 mm); la VCI lleva su recorrido y su calibre en
@@ -60,11 +60,6 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   interlobares, los conductos y los dos vasos de las puertas PW de la cadena del alumno (la suprahepática derecha y el
   tronco portal) siguen siendo tubos circulares de radio lineal; y el modelo no tiene variantes como la vena hepática
   inferior derecha accesoria.
-- **Lámina en el borde de la impresión renal** (`morison-rim-sliver`): el redondeo del borde de la impresión renal (8 mm)
-  con la cara visceral en cuña (decisión 72) deja en algún punto, detrás del polo superior y junto a la pared posterior,
-  una lámina de grasa retroperitoneal (antes de la decisión 81, «intestino») o de hígado de ~1 mm contra la grasa
-  perirrenal gruesa, con dos líneas paralelas (2 de ~150
-  pasos en los rayos desde el riñón; ninguno en las vistas renal y del flanco).
 - **La viscosidad de la pared de la VCI no está en la red** (`ivc-wall-lag-not-in-network`): la luz que se ve y se
   mide sigue al volumen de la red con τ = 0,2 s (decisión 73), pero la red calcula presiones y caudales con su volumen
   elástico; los dos diámetros se separan hasta un 14 % en los colapsos rápidos del sano (5 % en la congestión grave),
@@ -72,23 +67,9 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   El ensayo de área única de la decisión 316 no se promueve: falla respiración sana
   y patrones renales. `ivcWallStorage.test.ts` conserva dos negativos rápidos de esta
   separación; no acredita una corrección. Véase [la frontera medida](fidelity/ivc-wall-frontier.md).
-- **Segmento intestinal representativo y estático en legacy** (`bowel-segment-static`): eje estimado, no atlas ni reconstrucción
-  de todo el tubo digestivo; sin duodeno o colon individualizados o mesenterio vascularizado; pliegues estimados, sin
-  peristalsis o desplazamiento de gas/líquido. Contracción radial local estimada, sin aplanamiento anisótropo ni conservación de volumen. Pared y reflectividad por capas estimadas, pendientes de comparación
-  clínica. El gas intraluminal participa en transmisión y reverberación; no se interpreta el muestreo como validación
-  clínica. La malla 3D suaviza el eje y no representa su mucosa. El cuerpo de referencia se extrapola fuera de −160..120 mm.
-- **Retroperitoneo simplificado** (`simplified-retroperitoneum`): el psoas (cuatro conos redondeados) y el cuadrado
-  lumbar (una lámina contra la pared) son sólidos lisos y simétricos (decisión 81), sin los pilares del diafragma, el
-  ilíaco ni las suprarrenales, y sus fascias no tienen cara (el borde lo da el contraste músculo/grasa). La pared
-  posterior del modelo mide 28 mm y el riñón apoya en ella: el cuadrado le deja sitio en lugar de pasar entre ambos. El
-  peritoneo parietal posterior es una superficie suave, sin recesos, y el duodeno y el colon ascendente no tienen todavía geometría individual. Los músculos se mueven con la respiración con el peso del campo de desplazamiento (en el psoas,
-  de ~0,1 junto a la columna a 1 en su parte lateral e inferior; en el cuadrado, ≤ 0,6), en lugar de quedarse quietos
-  bajo el riñón que se desliza. En la hepatomegalia de la congestión grave el hígado ocupa el origen del psoas en
-  T12–L1 (hasta 12 mm) y el borde superior del cuadrado (hasta 7 mm): se clasifica antes. La textura de sus fascículos no
-  tiene prueba de paridad numérica entre la GPU y su gemelo TS (sí la clasificación).
-  En el atlas, el psoas usa su campo registrado. El cuadrado lumbar usa una sección oval estimada en el compartimento lumbar, anclada a la costilla 12 y cresta del adulto registrado (182); sus inserciones y espesor todavía no son una segmentación muscular. Sus extremos usan una transición interior (203), sin ampliar esos límites; el redondeo tampoco es una inserción tendinosa segmentada ni una dimensión poblacional.
-  La decisión 181 cierra su dominio en la pared interna y elimina las protrusiones externas 3D; no valida todavía
-  sus inserciones costales/ilíacas ni su tamaño individual.
+- **Retroperitoneo simplificado** (`simplified-retroperitoneum`): el psoas y la musculatura junto a la columna salen de las
+  máscaras del TAC, sin caras propias en sus fascias. El cuadrado lumbar aislado, Gerota y los pilares del diafragma no están
+  segmentados: quedan como tejido sin identificar (U) entre la grasa compatible del TAC (321 y 343).
 - **Sin cascada torácica de la VCI** (`no-thoracic-waterfall`): la unión cavoauricular transmite
   cualquier caída de la PAD; no existe la meseta de Guyton por colapso de la VCI en la entrada
   torácica. Hallado por fast-check: con hipovolemia (volumen 0,6) y PAD media ≈ 0 la VCI se vacía
@@ -98,34 +79,13 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   líquidos no bajan el llenado de 2 mmHg.
 - **Área regional de cava superior estimada** (`ivc-regional-area-estimated`, 172): la cava abdominal conserva un único compartimento de volumen; la unión/entrada auricular usa una sección propia, dependiente de presión de unión menos pleural y retrasada 0,2 s. Q/A, CPU, GPU y 3D comparten esa elipse. La ley regional y la transición gruesa por el hiato requieren calibración/registro independientes; no existe un volumen torácico adicional ni waterfall completo.
 - **Sin movimiento cardíaco transmitido a hígado/cava** (`no-cardiac-tissue-motion`); la
-  respiración es el único movimiento tisular. Desde la decisión 410 laten las cavidades del corazón (ventrículos y AD), pero su
-  contorno no se mueve y no empuja al hígado ni a la cava. En s0028 se mueve el corazón entero (545), también sin empujar a sus vecinos.
-- **Sin bazo en legacy** (`no-spleen`): el atlas añade un bazo estimado; no es una segmentación fuente.
-- **Esqueleto torácico procedural estimado** (`thoracic-skeleton-estimated`, decisión 166; alternativa sin atlas): existen doce pares funcionales y esternón compartidos en CPU, GPU y 3D. Las costillas 11/12 terminan libremente; sus recorridos se ajustan al diseño LUS (errores máximos de ajuste 2,66 y 0,80 mm, no errores clínicos). Los arcos 5–10 y sus inserciones aproximadas se preservan. Falta registrar el conjunto con un mismo adulto, estrechamiento superior, asimetrías, articulaciones, clavículas/escápulas acústicas y región diafragmática completa. Las superficies costales no tienen tapas ni articulaciones detalladas. Manubrio/cuerpo son hueso y xifoides cartílago estimado; no representa variabilidad de osificación. Ninguna validación clínica independiente está cerrada.
-- **Corazón de geometría aproximada** (`schematic-static-heart`, decisión 85). En s0028 es un corazón sano con válvulas y movimiento (545), con la misma
+  respiración es el único movimiento tisular. El corazón se mueve entero (545), pero no empuja al
+  hígado ni a la cava.
+- **Corazón de geometría aproximada** (`schematic-static-heart`, decisión 545): un corazón sano con válvulas y movimiento, con la misma
   forma en todos los casos, sin dilatarse: solo cambian cuánto se vacía el VD, según su función sistólica, y la contracción auricular, que falta en la
   fibrilación. Sin flujo en sus cámaras, sin seno coronario ni venas pulmonares que lleguen a la aurícula y sin más tronco pulmonar
-  que sus primeros 3 cm. En las otras anatomías: cuatro cavidades con su miocardio, los
-  tabiques y los orificios auriculoventriculares abiertos, sin valvas, sin grandes vasos de la base (vena cava superior,
-  raíz aórtica, tronco pulmonar), sin seno coronario ni venas pulmonares; el pericardio es la capa de 1,5 mm del tejido del
-  mediastino que dibuja su cara (no un tejido propio: el 33.º tejido costaría dos ranuras de uniforms de la pasada B), y el
-  esófago y la ácigos son parte de ese tejido. Desde la decisión 410 laten los ventrículos y la AD: sus cavidades se encogen
-  dentro de un contorno fijo (la pared se engruesa en sístole; la base no desciende), el VD según su función sistólica y la AD
-  bajando su techo hacia el suelo, sin la AI; la curva de vaciado es [ESTIMADO] y no sale del lazo de presiones. Es el mismo en todos los
-  casos: la AD no se dilata con la congestión ni con la insuficiencia tricuspídea grave (la fisiología no tiene volumen
-  auricular del que sacarlo). Sus cavidades no tienen flujo en el color ni en el PW, salvo el chorro de la VCI que entra en la AD (la luz de su
-  tubo). Con la VCI dilatada de la congestión (×1,57) el embudo que no cabe en la aurícula se recorta en su suelo (a 5 mm de
-  la cúpula) y contra el tabique interauricular: un borde de 1–5 mm donde gana el corazón. El suelo del corazón es la
-  distancia al plano tangente de la cúpula con su pendiente limitada a 2 (`heartFloor`): en el pliegue entre las hemicúpulas
-  la pared inferior del VI queda hasta 2,2 mm más gruesa, y junto al borde de una hemicúpula (su altura sube con tangente
-  vertical) el suelo no es una distancia. El tórax del modelo es poco profundo (106 mm de la cara anterior de la vértebra a
-  la pared anterior): el VD toca la pared anterior y la AI, la aorta, sin grasa entre ellos; el VD basal y la AI quedan en el
-  límite inferior de la ASE.
-  Con atlas, la decisión 315 registra el conjunto 2 mm anterior y 25 mm caudal, curvando la cava con sus nodos
-  existentes y conservando `heartFloor`. El apoyo y el acceso transhepático se comprueban en centro y cuatro poses
-  vecinas sano/grave. En s0028 el corazón es otro, el de la decisión 545, y la cava se une a la aurícula del mismo
-  latido (509); la forma del ostio es estimada. Sigue pendiente modelar la dilatación auricular por caso y el flujo
-  dentro de las cavidades fuera de la luz tubular de la cava.
+  que sus primeros 3 cm. La cava se une a la aurícula del mismo latido (509); la forma del ostio es estimada. Sigue pendiente
+  modelar la dilatación auricular por caso y el flujo dentro de las cavidades fuera de la luz tubular de la cava.
 - **El espejo del pulmón junto al mediastino tiene una normal aproximada** (`mediastinal-mirror-normal-approx`, decisión 85):
   donde el haz llega al pulmón desde el mediastino (detrás de la aorta en la epigástrica abanicada, detrás de la AD en la
   subxifoidea) la pasada A refleja en el cruce exacto (decisión 57) con la normal del elipsoide de la cámara más cercana o de
@@ -166,7 +126,6 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   bifásicas falsas (antes 6). En la cirrosis de s0028 a ±92 cm/s, la D cae en dos bins adyacentes y el cociente medido
   (0,303) cruza el umbral, pese al 0,23 de la verdad. A ±40, la misma cadena mide 0,237 y recupera el patrón monofásico.
   En el banco PW aislado, con la puerta inicial optimizada, s0028 dio el patrón de referencia en 32/32 a ±60 y ±80.
-  En el atlas alternativo, 15 de 26 capturas aceptadas quedaron sin resolver y tres del sano se leyeron bifásicas.
   Con un haz oblicuo (~58°) en s0028 y filtro a 20 Hz, quedaron sin resolver 9/10 del grave con y sin diuresis a ±80.
   Las diez dieron su patrón de referencia a ±60. En la aplicación, a ±60 con filtro a 95 Hz, la captura oblicua del grave
   queda sin resolver. Al volver a adquirir con el filtro a 20 Hz, se distingue el patrón monofásico.
@@ -655,14 +614,6 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
   y la línea M se coloca con ← →, pero los calibres sobre la franja M («Medir» con el modo M activo, en el paso Cava; `#mmode`, `role="img"`) necesitan el
   puntero: la colapsabilidad en modo M no se mide solo con teclado.
 
-## Adulto de referencia en revisión (`?reference=1`)
-
-- `reference-thorax-incomplete` (alternativa procedural; el adulto abdominal usa el campo de la decisión 180): solo los pares 5–10 conservan el ajuste del atlas. Los pares restantes y el esternón son procedurales estimados, no piezas registradas de los 24 OBJ. El perfil corporal superior sigue limitado y la columna es procedural desplazada; no existe un adulto de referencia reconciliado completo. [Plan y estado](anatomy/TORSO_PROGRESS.md).
-- `reference-skeletal-organ-overlap` (hallazgo del modelo anterior; el campo de la decisión 180 no detecta intersecciones costales interiores con hígado, riñones, bazo ni páncreas en el muestreo declarado): un muestreo denso del esqueleto sin compresión contra los tejidos originales detecta intersecciones con hígado y cinco muestras sanguíneas en la sexta costilla. La precedencia de hueso en el clasificador no elimina este defecto geométrico. No se movieron órganos ni se ensancharon ventanas para ocultarlo. La superficie del séptimo cartílago queda a un mínimo muestreado de 0,39 mm de la piel externa: también necesita reconciliarse con el espesor cutáneo. [Medición](anatomy/reference-relationships-report.json).
-- `reference-cartilage-seventh-only` (alternativa procedural; el adulto abdominal integra los cartílagos fuente 1–7): solo el séptimo cartílago bilateral tiene secciones medidas en los OBJ incluidos; los otros cartílagos siguen pendientes. Las 16 elipses interpoladas tienen residual de superficie RMS 0,94 mm, p95 2,10 mm, máximo 3,15 mm. Promedio bilateral, extremos cerrados y sección elíptica son aproximaciones; pasar CPU/GLSL no constituye validación clínica.
-
-- `reference-diaphragm-incomplete`: el campo legacy comparte dos cúpulas asimétricas; el atlas experimental de la decisión 189 usa el último cruce fuente y extensión de dominio sin cruce en el mismo grafo TS/GLSL. La distancia a ese grafo usa tres proyecciones locales conservadoras; no garantiza el mínimo global y puede omitir parches finos. No distingue tendón central, pilares ni hiatos y no incorpora el diafragma completo. Los contactos vasculares/esofágicos fuente siguen bloqueados. El borde 3D sigue ahora la pared interna del campo corporal compartido; esto no reconstruye las inserciones anatómicas por pieza. Respiración coherente entre consumidores no acredita contactos anatómicos bajo movimiento; véase `anatomy/DIAPHRAGM_AUDIT.md`.
-
 ## Identificación automática en el PW renal
 
 - `renal-arterial-dominance-identity`: con proyecciones axiales opuestas, la banda unilateral de la vena se puede medir aunque la
@@ -717,22 +668,25 @@ El abdomen de referencia de la decisión 178 incorpora órganos y soporte poster
 
 Corregida `color-absorption-linear-scaling` (174→176): A2 integra α_t(fD) por segmento usando los exponentes tisulares vigentes y conserva hueso/gas/espejo fijos. Continúan el muestreo grueso, la aproximación de barreras y la falta de calibración clínica de coeficientes; no se declara paridad de apertura ni idéntico muestreo PW/color. No hay suelo de transmisión 1e-6.
 
-## Abdomen de referencia (decisión 178)
+## Vísceras, vasos y memoria de s0028
 
-- `abdominal-atlas-reference-adult`: contornos de superficies de un adulto BodyParts3D 4.0 a 1,5 mm; no TC clínica ni población representativa. Los contactos se reconcilian y sus pérdidas de volumen se registran. Incluir todos los elementos digestivos disponibles no prueba longitud humana ni conexiones de cada asa. La fuente no etiqueta separadamente el sigmoides.
-- `abdominal-viscera-internals-estimated`: bazo, capas digestivas, arquitectura renal interna, fascia y gas estático estimados. El volumen residual no segmentado se declara como tal (182): sólo la proximidad al intestino delgado fuente se atribuye a mesenterio estimado. La amplitud acústica residual se conserva. La pared anterior derecha y lateral hepática del adulto atlas se ajusta de forma estimada al campo hepático (183), sin modificar la segmentación fuente ni reconstruir recesos o grasa perihepática real. La malla hepática fuente y su campo discreto pueden diferir hasta una celda: el máximo solapamiento superficial medido con la pared ajustada es 0,75 mm en la revisión 184, frente al paso del atlas de 1,5 mm. No es una medida clínica ni un contacto exacto de todas las superficies. Sin peristalsis, flujo del contenido hueco ni vejiga distendida; el contorno vesical fuente tiene ~76 ml exteriores. El gas puede interponer reverberación/sombra sobre su luz.
-- `abdominal-vascular-branches-estimated`: ejes principales registrados donde hay secciones fuente; conectores y flujos de ramas auxiliares extrapolados. Sin árbol arterial/venoso completo ni conservación en todas las bifurcaciones. Los dos conectores centrales de la arteria esplénica se adaptaron hacia posterior para no atravesar la luz digestiva.
-- `abdominal-liver-size-fixed`: el factor de tamaño hepático de los casos anteriores no deforma el adulto fuente; no se simula su hepatomegalia. El contacto normal superior hígado/diafragma usa la cáscara del campo hepático y una transición estimada (179). La transición periférica, hemidiafragma izquierdo, hiatos y relación con corazón todavía deben reconciliarse externamente.
-- `abdominal-3d-texture-minimum`: la textura 338×217×280 requiere MAX_3D_TEXTURE_SIZE ≥338, por encima del mínimo WebGL2 de 256. Cada copia del campo ocupa ~82 MB, incluida la del Worker; memoria y latencia en dispositivos pequeños no están validadas. La carga dañada o un dispositivo incompatible falla visiblemente, sin cambiar la anatomía silenciosamente.
+- `abdominal-viscera-internals-estimated`: capas digestivas, arquitectura renal interna, fascias y gas estático estimados. Sin
+  peristalsis, flujo del contenido hueco ni vejiga distendida. El gas puede interponer reverberación o sombra sobre su luz.
+- `abdominal-vascular-branches-estimated`: los troncos salen de las máscaras del TAC (345, 349 y 350); los conectores, las ramas
+  periféricas y su reparto de flujo son extrapolados. Sin árbol arterial o venoso completo ni conservación en todas las
+  bifurcaciones.
+- `abdominal-liver-size-fixed`: el factor de tamaño hepático de los casos no deforma el hígado del TAC; no se simula hepatomegalia.
+- `abdominal-3d-texture-minimum`: las texturas de 189×256×685 y 193×139×552 piden MAX_3D_TEXTURE_SIZE ≥ 685, por encima del mínimo
+  WebGL2 de 256. Ocupan 139,9 y 60,4 MB, y la página y el Worker del corte guardan su propia copia; memoria y latencia en
+  dispositivos pequeños no están validadas. Una carga dañada o un dispositivo incompatible falla visiblemente, sin cambiar la
+  anatomía en silencio.
+- `thoracic-atlas-static-respiration`: el esqueleto permanece fijo mientras se mueve el diafragma. No representa la elevación ni
+  la rotación respiratoria de cada arco costal.
 
-- `hepatic-contact-estimated`: el diafragma atlas se apoya en la superficie superior del hígado de este adulto mediante su SDF; no es una segmentación muscular. Dominio independiente auditado: superior z > −45 mm, pendiente < 1, margen al borde proyectado > 13,5 mm, tolerancia de resolución 1,5 mm. El obstáculo hepático evita que la aproximación tangente corte el parénquima; la transición al exterior es continua y acotada a 4 mm del campo (182). No certifica contactos periféricos, patológicos ni respiratorios en toda la superficie. La aparición costofrénica del pulmón sigue estimada. Véase `anatomy/hepatic-diaphragm-contract.md`.
-- `hepatic-proximal-veins-partial`: secciones proximales derecha/izquierda de fuente; vena media, conectores y tributarias estimados. Fuente izquierda distal incompatible con el estómago del atlas, conservada como evidencia rechazada. Capacidad de 128 tubos limita las ramas periféricas generadas, sin eliminar vasos principales. Véase `anatomy/hepatic-vein-registration.md`.
-
-- `thoracic-atlas-resolution` (decisión 180): las 24 costillas y 12 vértebras torácicas del adulto registrado sustituyen las elipses, pero el paso de 1,5 mm limita superficies y articulaciones. Distancias a triángulos en banda superficial; cabeza/cuello/tubérculo y torsión conservan la fuente. La prioridad ósea en solapamientos de cartílago y la retirada declarada de fragmentos subcelda son derivaciones, no validación clínica. Faltan cartílagos fuente 8–10, discos torácicos y clavículas/escápulas acústicas.
-- `thoracic-atlas-static-respiration` (decisión 180): el esqueleto permanece fijo mientras se mueve el diafragma. No representa aún elevación/rotación respiratoria de cada arco costal.
-
-- `probe-contact-plane-estimated` (184): el marco rígido de una sonda sobre el perfil registrado usa cuerdas de la misma piel a ±medio espesor elevacional (6,5 mm para el convexo actual), en vez de la normal puntual discontinua de la tabla. La distancia de presión usa un gradiente estimado a ±1 mm sobre esa misma piel para evitar otro salto al cruzar celdas; se conserva la tolerancia de 0,05 mm del solver. No es un ajuste biomecánico de toda la huella ni una superficie cutánea nueva. Piel, espesor y gradientes físicos permanecen compartidos. Se verifican nudos y barridos finos; no se certifica cualquier maniobra ni una frecuencia universal de cuadros. La apposición hepática inferomedial conserva huecos estimados de hasta 9,01 mm en el dominio ampliado auditado; no se declara resuelta por el cambio de marco. Véase `anatomy/vexus-window-acceptance.md`.
-- `hepatobiliary-connectors-estimated` (285): relación del pedículo y conexión cística estimadas sobre un adulto registrado; sin variantes completas, distensión o ayuno vesicular por caso. La pared de 1,8 mm no es una medición individual. Suavidad de compresión y transición parietal verificadas en poses muestreadas, sin certificación de todas las maniobras ni nueva biomecánica. Véase también `APPROXIMATIONS.md`, decisión 285.
+- `probe-contact-plane-estimated` (184): el marco rígido de una sonda sobre el perfil registrado usa cuerdas de la misma piel a ±medio espesor elevacional (6,5 mm para el convexo actual), en vez de la normal puntual discontinua de la tabla. La distancia de presión usa un gradiente estimado a ±1 mm sobre esa misma piel para evitar otro salto al cruzar celdas; se conserva la tolerancia de 0,05 mm del solver. No es un ajuste biomecánico de toda la huella ni una superficie cutánea nueva. Piel, espesor y gradientes físicos permanecen compartidos. Se verifican nudos y barridos finos; no se certifica cualquier maniobra ni una frecuencia universal de cuadros. Véase `anatomy/vexus-window-acceptance.md`.
+- `hepatobiliary-connectors-estimated` (285, 384 y 412): la vía biliar y la conexión cística son trayectos estimados por relación
+  anatómica, sin variantes completas ni ayuno vesicular por caso. La pared de 1,8 mm no es una medición individual. Véase
+  también `APPROXIMATIONS.md`, decisión 285.
 
 ## Ventanas de s0028: medido y aceptado (17-11-2026)
 
@@ -756,7 +710,7 @@ Lo que se midió buscando deuda de imagen y se dejó como está, con la cifra qu
   está acotada por el colon, a 10–14 mm, y por dos ramas de la suprahepática media, a 20–25 mm (decisión 413). Ninguna de las
   diez ventanas la muestra en eje largo; se ve desde subcostal derecho (phi 2,4, z −115).
 
-## Candidato experimental s0028 (317/318)
+## Lo que el TAC de s0028 no resuelve (317–321)
 
 `s0028-wall-direct`: P2 r2b integra la pared regional en CPU, Worker del corte, 3D y GPU con la regla directa. Usa
 logical-surface-v2, cobertura offline 90,98 %, aceptada por el propietario el 04-11-2026 (decisión 320). La aprobación de la pared
@@ -792,8 +746,7 @@ tres suprahepáticas (nombre E por posición); el pedículo portal avanza despu�
 acercan al plano de su ventana (530 y 547). La cava suprahepática, las venas renales, las arterias viscerales y las ramas distales
 siguen siendo de la otra persona. No es validación clínica.
 
-P0 prepara herramientas; P1 r4c carga un candidato local sólo por `?abdomen=s0028`.
-Los identificadores de limitación del producto permanecen vigentes. [Migración](anatomia/migracion-s0028.md)
+La [migración](anatomia/migracion-s0028.md)
 distingue observado, derivado, estimado y desconocido: cámaras cardíacas, fascias, capas y
 ramas no anotadas no quedan aceptadas por disponer de bytes. Poses/pared son las actuales,
 provisionales P2–P8; renal focal poco demostrativa, sombras costales y apoyo lateral parcial
@@ -822,8 +775,7 @@ Mallas precalculadas exactas (sin recortar triángulos/resolución), hash y norm
 9.672.026 B gzip; paquete HTTP **24.484.081 B**, excede preferencia 19.510.002 B en
 4.974.079 B, dentro de autorización 25.000.000 B, margen **515.919 B**. JS 1.027.141 B,
 margen **42.939 B**. Anotaciones futuras miden otra vez gzip real.
-[Evidencia, negativos y cierre local](evidence/s0028-p1/README.md). Sin cambio de default,
-CI remota ni validación clínica.
+[Evidencia, negativos y cierre local](evidence/s0028-p1/README.md). No es validación clínica.
 
 Historial anterior a A17: el cuarto par Metal repitió por carga externa el segundo, conservado: actual 1,548 s/Σ1,461 GB,
 B 1,279 s/Σ1,712 GB, incremento 0,252 GB; también cumple los límites. Las tres pasadas

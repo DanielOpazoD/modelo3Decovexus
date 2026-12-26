@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { acousticWindowWeight } from '../app/gateTransmission';
-import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { prfFromNyquistCms } from '../core/units';
 import { captureColumns } from '../doppler/capture';
@@ -12,6 +11,7 @@ import { dominantGateSystem } from '../doppler/vesselIdentity';
 import { probeContact } from '../probe/contact';
 import { DEFAULT_BMODE } from '../ultrasound/renderer';
 import { acquire, openSession, PROFILE, TR } from './support/studentChain';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 describe('captura renal real con puerta centrada en arteria', () => {
   for (const patient of [NORMAL_ADULT, SEVERE_CONGESTION]) {
@@ -19,7 +19,7 @@ describe('captura renal real con puerta centrada en arteria', () => {
       const s = openSession(patient, 'apnea-expiratory');
       s.chain = new PwDopplerChain(s.anatomy, patient.seed + 7919 * 3);
       for (let i = 0; i < 7000; i++) s.engine.step();
-      const sp = startPointsFor(s.scene.torso, { person: 'current' }).find((p) => p.id === 'renal')!;
+      const sp = START_POINTS.find((p) => p.id === 'renal')!;
       const contact = probeContact(
         { phi: sp.phi, z: sp.z, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: (sp.tilt ?? 0) - (2 * Math.PI) / 180, lift: 0 },
         TR,

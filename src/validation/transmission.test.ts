@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { Tissue, attenuationDbPerCm } from '../anatomy/tissues';
-import { START_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { CONVEX_C35, pointOnLine, pointOnSteeredLine, probeFrame } from '../probe/probe';
 import { COMPOUND, lookTheta } from '../ultrasound/compound';
@@ -35,6 +34,7 @@ import {
 import { mirrorLookaheadRows, prefixDb, steeredPrefixDb } from '../ultrasound/transmissionTwin';
 import { AnatomyScene } from './support/legacyPerson/scene';
 import { GRID_GEOMETRY, emptyGrid, gridLineAngle, segmentGridFromScene, setMirror } from './support/segmentGrid';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /** Regla de atenuación compartida por la puerta PW y la pasada A (GLSL). */
 describe('Atenuación a lo largo del rayo', () => {

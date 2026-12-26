@@ -1,10 +1,8 @@
 import { MeshBasicMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
-import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { CM } from '../ui/navigator3d/common';
-import { buildLiverMesh, meshFromSdf } from '../ui/navigator3d/organs';
-import { AnatomyScene } from './support/legacyPerson/scene';
+import { meshFromSdf } from '../ui/navigator3d/organs';
 
 function pointsMm(mesh: ReturnType<typeof meshFromSdf>): Vec3[] {
   const p = mesh.geometry.getAttribute('position');
@@ -29,21 +27,4 @@ describe('registro absoluto entre la malla de órganos y el campo físico', () =
         mesh.geometry.dispose();
         material.dispose();
       });
-
-  it('extrae el hígado del margen compartido, sin copiar el recorte vertical del diafragma', () => {
-    const scene = new AnatomyScene(NORMAL_ADULT);
-    let calls = 0;
-    const roof = -17.5;
-    scene.liverInteriorMargin = (p: Vec3) => {
-      calls++;
-      return roof - p[2];
-    };
-    const mesh = buildLiverMesh(scene);
-    expect(calls).toBe(64 ** 3);
-    const points = pointsMm(mesh);
-    expect(points.length).toBeGreaterThan(100);
-    expect(Math.max(...points.map((p) => Math.abs(p[2] - roof)))).toBeLessThan(0.0001);
-    mesh.geometry.dispose();
-    (mesh.material as MeshBasicMaterial).dispose();
-  });
 });

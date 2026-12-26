@@ -1,8 +1,8 @@
-import { cross, normalize, sub } from '../../../core/vec3';
-import type { Vec3 } from '../../../core/vec3';
-import type { TubeNode } from '../../primitives';
-import type { VesselDef } from '../../vesselTree';
-import type { VesselId } from '../../../physiology/vessels';
+import { cross, normalize, sub } from '../../../../core/vec3';
+import type { Vec3 } from '../../../../core/vec3';
+import type { TubeNode } from '../../../../anatomy/primitives';
+import type { VesselDef } from '../../../../anatomy/vesselTree';
+import type { VesselId } from '../../../../physiology/vessels';
 
 /** [EXTRAPOLACIÓN PROPIA] Trayecto curvo entre hitos existentes; el ostio sigue al padre.
  * Sólo construcción: CPU, GLSL, pared y flujo consumen los mismos nodos. */

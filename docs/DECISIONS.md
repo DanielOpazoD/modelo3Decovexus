@@ -13845,3 +13845,15 @@ flancos. No cambian el umbral de pausa, los del patrón ni los avisos de calidad
 cae bajo el suelo de la banda: fibrilación, hipertensión abdominal e insuficiencia tricuspídea. A cambio, con la arteria dentro, una pausa más corta que la ventana de
 análisis puede salir continua, como ya pasaba con la vena sola: con 30 dB, las de 20 ms a 6 kHz y las de 30 ms a 2,6 kHz. Se ven siempre desde 30 y 50 ms (8 semillas, 20–30 dB).
 **Verificación.** `renalInterruption` y `s0028ExamChain`; las dos fallan sin el cambio.
+
+## 567. s0028 es la única anatomía del programa
+
+**Contexto.** La 401 dejó s0028 por defecto y las otras dos anatomías seguían dentro: dos rutas de carga, ramas en ventanas, navegador y herramientas, y
+19,9 MB de atlas. **Opciones.** Un aviso para los enlaces antiguos: descartado, el programa nunca los ofreció y la dirección abre lo mismo sin ellos.
+**Decisión.** Se retiran del producto `default` (atlas de BodyParts3D y `?reference=1`) y `legacy`. `?abdomen=` y `?reference=` no se leen. Las trece ventanas
+van escritas enteras en `S0028_POINTS`. La escena procedural queda en `src/validation/support/legacyPerson` para las pruebas del motor (399).
+**Consecuencias.** La imagen, las medidas y las ventanas no cambian. El JS baja 27,6 kB y su techo, 23 KiB (1.165.568 B). Se borran los cuatro atlas
+y `reference-body.bin`, y los segmentos de Couinaud del torso 3D, que solo tenía el hígado procedural. Pendiente: el GLSL de la otra persona, que aún viaja en
+la fuente común, y sus ramas en `scene.ts` y `renderer.ts`.
+**Verificación.** Los textos GLSL de s0028, los resultados de CPU y mallas y los lienzos en Metal, idénticos. `s0028StartPoints.test`, `personShaders.test`,
+`personBundles.test`, `personBoundary` y el gate `s0028Equivalence.spec`.

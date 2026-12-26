@@ -1,10 +1,10 @@
-import { hepaticCostalBody } from '../../hepaticCostalWall';
-import { digestiveGasPlane, digestiveWallMm } from '../../organs/abdomen';
-import type { Vec3 } from '../../../core/vec3';
-import type { AnatomyPerson, InstalledCpuPerson } from '../../person';
-import type { PersonAssets, PersonBuffers } from '../../personAssets';
-import { createAbdominalQueries, createThoracicQueries } from '../../personAtlas';
-import { orthonormalBasis } from '../../primitives';
+import { hepaticCostalBody } from './hepaticCostalWall';
+import { digestiveGasPlane, digestiveWallMm } from '../../../../anatomy/organs/abdomen';
+import type { Vec3 } from '../../../../core/vec3';
+import type { AnatomyPerson, InstalledCpuPerson } from '../../../../anatomy/person';
+import type { PersonAssets, PersonBuffers } from '../../../../anatomy/personAssets';
+import { createAbdominalQueries, createThoracicQueries } from '../../../../anatomy/personAtlas';
+import { orthonormalBasis } from '../../../../anatomy/primitives';
 import { installDefaultAssets } from './assets';
 import { KIDNEY_FRAMES } from './kidneyFrames';
 import { classifyInside, classifyWall } from './classifier';
@@ -41,7 +41,7 @@ export function createDefaultCpu(assets: PersonAssets): InstalledCpuPerson {
     digestiveGas: digestiveGasPlane,
     isColon: (label) => label >= 5 && label <= 9,
     // Decisiones 329 y 330: los dos riñones del atlas, movidos con su campo bajo el hígado y el bazo
-    // (`tools/anatomy/move-kidneys.ts`, que genera estos marcos)
+    // (`tools/anatomy/move-kidneys.ts`, ya retirada, generó estos marcos)
     kidneyFrame: (side) => {
       const f = KIDNEY_FRAMES[side];
       return { center: [...f.center] as Vec3, ...orthonormalBasis(f.long, f.hilumHint), sinusRadii: [30, 9, 6.5] as Vec3 };

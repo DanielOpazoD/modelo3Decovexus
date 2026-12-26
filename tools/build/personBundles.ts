@@ -58,17 +58,15 @@ export function personBundles(): Plugin {
         ['src/anatomy/loadPerson.ts', 'runtime'],
         ['src/ui/cutMapWorker.ts', 'cpu'],
       ] as const) {
-        for (const person of ['default', 's0028'] as const) {
-          const module = `src/anatomy/people/${person}/${entry}.ts`;
-          const from = owners.get(importer),
-            to = owners.get(module);
-          if (!from || !to || !chunks.find((c) => c.file === from)!.dynamicImports.includes(to))
-            throw new Error(`Arista de selección ausente: ${importer} → ${module}`);
-          const info = this.getModuleInfo(join(root, importer));
-          if (!info?.dynamicallyImportedIds.some((id) => normalize(id) === module))
-            throw new Error(`Import de selección no observado: ${module}`);
-          graph.selections.push({ from, to, person, importer, module });
-        }
+        const module = `src/anatomy/people/s0028/${entry}.ts`;
+        const from = owners.get(importer),
+          to = owners.get(module);
+        if (!from || !to || !chunks.find((c) => c.file === from)!.dynamicImports.includes(to))
+          throw new Error(`Arista de selección ausente: ${importer} → ${module}`);
+        const info = this.getModuleInfo(join(root, importer));
+        if (!info?.dynamicallyImportedIds.some((id) => normalize(id) === module))
+          throw new Error(`Import de selección no observado: ${module}`);
+        graph.selections.push({ from, to, importer, module });
       }
       for (const output of Object.values(bundle)) {
         if (output.type !== 'asset' || !output.fileName.endsWith('.html')) continue;

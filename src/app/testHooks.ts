@@ -36,7 +36,7 @@ import { bestGateOnVessel } from './gatePlacement';
 import { acousticWindowWeight, gateTransmission } from './gateTransmission';
 import type { RenderMeasureOptions, Simulator } from './simulator';
 import { speckleStats, type EnvelopeFrame, type SpeckleOptions, type SpeckleStats } from './speckle';
-import { startPointsFor, type StartPoint } from './startPoints';
+import { S0028_POINTS, type StartPoint } from './startPoints';
 import { compareSteeredTransmission, look0TransmissionTwin } from './steeredParity';
 
 /**
@@ -1271,7 +1271,7 @@ function offsetPose(sim: Simulator, pose: { rockDeg?: number; tiltDeg?: number; 
 
 /** Coloca la sonda en un punto de partida (sin animación) y avanza lo justo para que el marco la siga. */
 function goTo(sim: Simulator, id: StartPoint['id']): void {
-  const sp = startPointsFor(sim.scene.torso, sim.scene.identity).find((p) => p.id === id)!;
+  const sp = S0028_POINTS.find((p) => p.id === id)!;
   sim.setPose({ phi: sp.phi, z: sp.z, lift: 0, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 });
   sim.advance(0.05);
 }

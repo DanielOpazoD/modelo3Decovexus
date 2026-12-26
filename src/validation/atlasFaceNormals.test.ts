@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from 'vitest';
 import { uncompress } from '../anatomy/compression';
 import { Interface, interfaceReflectivity } from '../anatomy/interfaces';
 import { reflectionCoefficient, Tissue } from '../anatomy/tissues';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { probeContact } from '../probe/contact';
@@ -18,7 +18,7 @@ beforeAll(() => {
 /** Cruces de la cápsula por las líneas del plano central: posición y las dos normales, la local de la cara y la del lóbulo. */
 function capsuleCrossings(view: string) {
   const scene = new AnatomyScene({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-expiratory' });
-  const sp = startPointsFor(scene.torso, { person: 's0028' }).find((p) => p.id === view)!;
+  const sp = S0028_POINTS.find((p) => p.id === view)!;
   const k = probeContact({ phi: sp.phi, z: sp.z, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso);
   const hits: Array<{ line: number; r: number; x: Vec3; local: readonly number[]; lobe: readonly number[] }> = [];
   for (let line = 0; line <= 240; line++) {

@@ -570,3 +570,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [564](DECISIONS.md#L13817) | Los demás órganos, con el contorno liso y pirámides de riñón regulares | vigente |
 | [565](DECISIONS.md#L13828) | Al inspirar, detrás del pulmón hay sombra sucia, no barras | vigente |
 | [566](DECISIONS.md#L13838) | La arteria que comparte la puerta no abre una pausa en la vena renal | vigente |
+| [567](DECISIONS.md#L13849) | s0028 es la única anatomía del programa | vigente |

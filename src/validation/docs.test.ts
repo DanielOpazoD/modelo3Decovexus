@@ -3,8 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { parseDecisions, renderIndex } from '../../tools/docs/decisions-index';
 import type { EquipmentCommand } from '../app/equipment';
-import { portalPreset } from '../app/portalPreset';
 import { renalPreset } from '../app/renalPreset';
+import { windowPreset } from '../app/windowPreset';
 import { nyquistVelocityCms } from '../core/units';
 import { CONVEX_C35 } from '../probe/probe';
 
@@ -75,16 +75,6 @@ describe('Documentación', () => {
     expect(read('README.md')).toContain('`?docente`');
   });
 
-  it('imagen.md y ARCHITECTURE.md acotan la B directa a la otra persona: s0028 va por etapas en cualquier GPU (406)', () => {
-    for (const doc of ['docs/estado/imagen.md', 'docs/ARCHITECTURE.md'])
-      for (const p of read(doc)
-        .split(/\n\s*\n/)
-        .filter((p) => /B directa|A0 original/.test(p))) {
-        expect(p, doc).toContain('s0028');
-        expect(p, doc).toMatch(/\b406\b/);
-      }
-  });
-
   it('APPROXIMATIONS da la escala, el filtro y la caja de los preajustes renal y portal', () => {
     const f0 = CONVEX_C35.f0Doppler;
     const color = (cs: readonly EquipmentCommand[]) => cs.flatMap((c) => (c.type === 'color' ? [c.patch] : []))[0];
@@ -94,17 +84,23 @@ describe('Documentación', () => {
         .split('\n')
         .find((l) => l.startsWith(start)) ?? '';
     const n = (x = NaN) => String(x).replace('.', ',');
-    for (const s0028 of [false, true]) {
-      const renal = renalPreset(f0, true, s0028);
-      for (const [label, p] of [
-        ['Color', color(renal)],
-        ['PW', pw(renal)],
-      ] as const)
-        expect(line('Renal (')).toContain(
-          `${label} ±${Math.round(nyquistVelocityCms(p.prfHz ?? NaN, f0))} cm/s (filtro ${p.wallFilterHz} Hz)`,
-        );
+    const renal = renalPreset(f0);
+    for (const [label, p] of [
+      ['Color', color(renal)],
+      ['PW', pw(renal)],
+    ] as const)
+      expect(line('Renal (')).toContain(
+        `${label} ±${Math.round(nyquistVelocityCms(p.prfHz ?? NaN, f0))} cm/s (filtro ${p.wallFilterHz} Hz)`,
+      );
+    // La última caja es la que queda: el encuadre de la ventana manda sobre el preajuste de su órgano.
+    for (const [id, start] of [
+      ['portal', 'Porta intrahepática:'],
+      ['renal', 'Renal ('],
+    ] as const) {
+      const box = windowPreset(id, f0)
+        .flatMap((c) => (c.type === 'color' ? [c.patch] : []))
+        .at(-1)!;
+      expect(line(start), id).toContain(`caja ${n(box.r0)}–${n(box.r1)} mm y ${n(box.theta0)} a ${n(box.theta1)} rad`);
     }
-    const box = color(portalPreset(false, f0, true));
-    expect(line('Porta intrahepática:')).toContain(`caja ${n(box.r0)}–${n(box.r1)} mm y ±${n(box.theta1)} rad en atlas`);
   });
 });

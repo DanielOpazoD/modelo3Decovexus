@@ -1,5 +1,7 @@
 # Cloud handoff — reference torso WIP, 2026-10-01
 
+**Histórico.** El torso de referencia y su dirección `?reference=1` se retiraron con la decisión 567; el parámetro ya no se lee.
+
 **Incomplete draft; do not merge/deploy.** User requested migration from the Mac; no further local implementation or heavy testing is authorized during setup.
 
 Estado vigente y alcance completo: [TORSO_PROGRESS.md](TORSO_PROGRESS.md); referencia opt-in `?reference=1`.
@@ -32,7 +34,7 @@ Other remaining work: full source extraction/segmentation reproducibility (curre
 ```sh
 # Fetch this work branch if published; otherwise checkout base then apply checkpoint.patch and copy new-files.
 npm ci
-python3 tools/anatomy/reference-body.py
+python3 tools/anatomy/reference-body.py /ruta/salida/reference-body.bin
 npm run typecheck
 npm run lint
 npm test -- --run src/validation/referenceBody.test.ts src/validation/costalGeometry.test.ts src/validation/registration.test.ts

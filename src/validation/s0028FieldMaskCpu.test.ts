@@ -7,7 +7,7 @@ import { S0028_EVERY_FIELD_NEAR, type S0028Ownership } from '../anatomy/people/s
 import { torsoDepth } from '../anatomy/primitives';
 import { S0028_FIELD_MASK as M } from '../anatomy/s0028FieldMaskData';
 import { sourceDistance } from '../anatomy/sourceVolume';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import type { Vec3 } from '../core/vec3';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
@@ -219,7 +219,7 @@ it('un punto no finito no tiene celda: se leen todos los campos y el resultado e
 
 it('s0028RigidSpan da los mismos tramos con el mapa y leyendo todos los campos, en todo el sector de cada ventana', () => {
   const tr = CONVEX_C35,
-    poses = startPointsFor(scene.torso, B);
+    poses = S0028_POINTS;
   expect(poses.length).toBeGreaterThanOrEqual(10);
   const bad: string[] = [];
   let lines = 0,

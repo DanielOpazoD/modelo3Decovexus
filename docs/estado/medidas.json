@@ -1,16 +1,8 @@
 {
  "schema": 1,
  "date": "2026-12-25",
- "main": "69ed0014",
+ "main": "8317bf6d",
  "rows": [
-  {
-   "what": "`abdominal-atlas.gzip.bin`",
-   "limit": 6291456,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 6140705
-  },
   {
    "what": "`abdominal-body.bin`",
    "limit": 3640,
@@ -28,20 +20,12 @@
    "actual": 8144542
   },
   {
-   "what": "`abdominal-surface.gzip.bin`",
-   "limit": 6291456,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 6014991
-  },
-  {
    "what": "`anatomy.glsl.js`",
    "limit": 122880,
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 22518
+   "actual": 25622
   },
   {
    "what": "`anatomyScene.js`",
@@ -49,7 +33,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17160
+   "actual": 17156
   },
   {
    "what": "`annotation-capacity.gzip.bin`",
@@ -65,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 285333
+   "actual": 284275
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -89,15 +73,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 71892
-  },
-  {
-   "what": "`cpu.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 14410
+   "actual": 75951
   },
   {
    "what": "`cutMapView.js`",
@@ -105,7 +81,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17253
+   "actual": 17254
   },
   {
    "what": "`cutMapWorker.js`",
@@ -113,7 +89,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3975
+   "actual": 3622
   },
   {
    "what": "`deformation.js`",
@@ -121,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1559
+   "actual": 107123
   },
   {
    "what": "`doppler-worklet.js`",
@@ -137,7 +113,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1200
+   "actual": 1201
   },
   {
    "what": "`gateTransmission.js`",
@@ -145,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 28037
+   "actual": 31893
   },
   {
    "what": "`highPass.js`",
@@ -169,15 +145,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2946
-  },
-  {
-   "what": "`loadPinnedAsset.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1081
+   "actual": 2146
   },
   {
    "what": "`navigator3d.js`",
@@ -185,15 +153,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 33461
-  },
-  {
-   "what": "`personAssets.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 4287
+   "actual": 23834
   },
   {
    "what": "`preload-helper.js`",
@@ -217,15 +177,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3751
-  },
-  {
-   "what": "`reference-body.bin`",
-   "limit": 2080,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2080
+   "actual": 3713
   },
   {
    "what": "`renalStasis.js`",
@@ -233,15 +185,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5259
-  },
-  {
-   "what": "`retroperitoneum.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 5248
+   "actual": 5260
   },
   {
    "what": "`runtime.js`",
@@ -249,15 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 37053
-  },
-  {
-   "what": "`runtime.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1631
+   "actual": 37958
   },
   {
    "what": "`series.js`",
@@ -281,7 +217,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2158
+   "actual": 2159
   },
   {
    "what": "`spectralEditor.js`",
@@ -297,7 +233,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 11659
+   "actual": 3406
   },
   {
    "what": "`structureIdentity.js`",
@@ -305,7 +241,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 1775
+   "actual": 1774
   },
   {
    "what": "`surfaces.gzip.bin`",
@@ -321,15 +257,7 @@
    "unit": "B",
    "decision": 318,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 485
-  },
-  {
-   "what": "`surfaces.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": 318,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3697
+   "actual": 3694
   },
   {
    "what": "`teacherTab.js`",
@@ -337,7 +265,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47289
+   "actual": 47139
   },
   {
    "what": "`testHooks.js`",
@@ -345,15 +273,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 66355
-  },
-  {
-   "what": "`thoracic-atlas.gzip.bin`",
-   "limit": 6291456,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 4444037
+   "actual": 66257
   },
   {
    "what": "`thoracic-direct.gzip.bin`",
@@ -364,28 +284,12 @@
    "actual": 4513019
   },
   {
-   "what": "`thoracic-surface.gzip.bin`",
-   "limit": 6291456,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3341604
-  },
-  {
-   "what": "`thoracicSurfaceData.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 3124
-  },
-  {
    "what": "`three.js`",
    "limit": 385024,
    "unit": "B",
    "decision": 307,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 366937
+   "actual": 365553
   },
   {
    "what": "`units.js`",
@@ -396,28 +300,12 @@
    "actual": 400
   },
   {
-   "what": "`vesselTree.js`",
-   "limit": 122880,
-   "unit": "B",
-   "decision": null,
-   "source": "tools/ci/bundleBudgets.ts",
-   "actual": 109621
-  },
-  {
-   "what": "JS clausura default (Workers y ganchos incluidos)",
-   "limit": 1097728,
-   "unit": "B",
-   "decision": 515,
-   "source": "tools/ci/personBundles.ts",
-   "actual": 1092123
-  },
-  {
    "what": "JS clausura s0028 (Workers y ganchos incluidos)",
-   "limit": 1189120,
+   "limit": 1165568,
    "unit": "B",
-   "decision": 545,
+   "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1188239
+   "actual": 1160601
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -452,7 +340,7 @@
    "actual": 60413664
   },
   {
-   "what": "Samplers por programa (las dos personas)",
+   "what": "Samplers por programa",
    "limit": 16,
    "unit": "samplers",
    "decision": 317,
@@ -505,158 +393,86 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "current": {
-    "tokens": 1273505,
-    "branches": 10193,
-    "slots": 136,
-    "samplers": 10,
-    "sourceSha256": "5d658bfea9798b24aa5502c5fa9aa4930bdfeaef1c43c5d3c281931595ee5b40"
-   },
-   "s0028": {
-    "tokens": 461490,
-    "branches": 3206,
-    "slots": 136,
-    "samplers": 10,
-    "sourceSha256": "f7a29f0e5d23edc90a1a6ded4813ac2e9cae226bd5892fdea1666f3cc3aa944c"
-   }
+   "tokens": 461490,
+   "branches": 3206,
+   "slots": 136,
+   "samplers": 10,
+   "sourceSha256": "f7a29f0e5d23edc90a1a6ded4813ac2e9cae226bd5892fdea1666f3cc3aa944c"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
    "tokenLimit": 577000,
    "branchLimit": 4640,
-   "current": {
-    "tokens": 530466,
-    "branches": 4261,
-    "slots": 137,
-    "samplers": 16,
-    "sourceSha256": "0801a55efcb8cb8ed2afb1a8083543ca198b2874300d8a88a9d7ff5c0dee4fcd"
-   },
-   "s0028": {
-    "tokens": 201890,
-    "branches": 1362,
-    "slots": 137,
-    "samplers": 16,
-    "sourceSha256": "3897e2c6352116b1f342f6e8a5ab88400e8ed89763376ddf794d8cef74e763b4"
-   }
+   "tokens": 201890,
+   "branches": 1362,
+   "slots": 137,
+   "samplers": 16,
+   "sourceSha256": "3897e2c6352116b1f342f6e8a5ab88400e8ed89763376ddf794d8cef74e763b4"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "current": {
-    "tokens": 420308,
-    "branches": 3541,
-    "slots": 136,
-    "samplers": 10,
-    "sourceSha256": "18d78b7bf7de5aa5b01d4d65538c3af941a3c3e00543e85fbaa2dd419d486f8b"
-   },
-   "s0028": {
-    "tokens": 160627,
-    "branches": 1067,
-    "slots": 136,
-    "samplers": 10,
-    "sourceSha256": "501c6e9f91f35c6953d5f597a33526c0b1bd428bcd3fdb2ba00549084f095d9d"
-   }
+   "tokens": 160627,
+   "branches": 1067,
+   "slots": 136,
+   "samplers": 10,
+   "sourceSha256": "501c6e9f91f35c6953d5f597a33526c0b1bd428bcd3fdb2ba00549084f095d9d"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "current": {
-    "tokens": 419099,
-    "branches": 3526,
-    "slots": 137,
-    "samplers": 15,
-    "sourceSha256": "9e1b6dba17cc578cbe9826d87932f93a73fce5e08abad301b9848469f88ef059"
-   },
-   "s0028": {
-    "tokens": 159418,
-    "branches": 1052,
-    "slots": 137,
-    "samplers": 15,
-    "sourceSha256": "41249effff465c1e248912b9044a1c649e38a8e015eab30937ab27a29fda44e7"
-   }
+   "tokens": 159418,
+   "branches": 1052,
+   "slots": 137,
+   "samplers": 15,
+   "sourceSha256": "41249effff465c1e248912b9044a1c649e38a8e015eab30937ab27a29fda44e7"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
    "tokenLimit": 351000,
    "branchLimit": 2760,
-   "current": {
-    "tokens": 321856,
-    "branches": 2508,
-    "slots": 138,
-    "samplers": 15,
-    "sourceSha256": "c0bb3decc787c1154879f2fb5e6fe9c0cb8709a37cfc19c1cfc7be005b30657d"
-   },
-   "s0028": {
-    "tokens": 125895,
-    "branches": 745,
-    "slots": 138,
-    "samplers": 15,
-    "sourceSha256": "fb0f56e23e2606d899726da8c51298aea0198381f06862efaedbc26203b23a8f"
-   }
+   "tokens": 125895,
+   "branches": 745,
+   "slots": 138,
+   "samplers": 15,
+   "sourceSha256": "fb0f56e23e2606d899726da8c51298aea0198381f06862efaedbc26203b23a8f"
   },
   {
    "name": "FRAG_TRANS_HITS",
    "tokenLimit": 513000,
    "branchLimit": 4470,
-   "current": {
-    "tokens": 470815,
-    "branches": 4132,
-    "slots": 101,
-    "samplers": 6,
-    "sourceSha256": "110fa0380279b1b6e11a480aa449ce258af12591adbb3c1cfc0b52063b85b081"
-   },
-   "s0028": {
-    "tokens": 188294,
-    "branches": 1425,
-    "slots": 101,
-    "samplers": 6,
-    "sourceSha256": "b24a13852616993ef4308153a6d2c76e98430a61b8a4ac867d041d28e60d034a"
-   }
+   "tokens": 188294,
+   "branches": 1425,
+   "slots": 101,
+   "samplers": 6,
+   "sourceSha256": "b24a13852616993ef4308153a6d2c76e98430a61b8a4ac867d041d28e60d034a"
   },
   {
    "name": "FRAG_TRANS_HITS_GRID",
    "tokenLimit": 252000,
    "branchLimit": 2210,
-   "current": {
-    "tokens": 231423,
-    "branches": 2044,
-    "slots": 102,
-    "samplers": 11,
-    "sourceSha256": "dbdf28f6c5bbd0f25941e01ddfb01f1c26435bc938301511e3a346dc3d6d24e8"
-   },
-   "s0028": {
-    "tokens": 87436,
-    "branches": 689,
-    "slots": 102,
-    "samplers": 11,
-    "sourceSha256": "3046a2c08f3a94972b0699a8793eef406468f57183e28d1da947c185c51d8763"
-   }
+   "tokens": 87436,
+   "branches": 689,
+   "slots": 102,
+   "samplers": 11,
+   "sourceSha256": "3046a2c08f3a94972b0699a8793eef406468f57183e28d1da947c185c51d8763"
   },
   {
    "name": "FRAG_COLOR",
    "tokenLimit": 248000,
    "branchLimit": 2160,
-   "current": {
-    "tokens": 228141,
-    "branches": 2002,
-    "slots": 111,
-    "samplers": 7,
-    "sourceSha256": "1a9bb4ba40c3591ac5e81311ccdd8aba11dd7c5b3cf2ec6d421b52c1578c9210"
-   },
-   "s0028": {
-    "tokens": 80021,
-    "branches": 626,
-    "slots": 111,
-    "samplers": 7,
-    "sourceSha256": "07044fc5d9ecd0daa583d6c6220f15707b0e89b209785dbc621a1e681f2bf4a7"
-   }
+   "tokens": 80021,
+   "branches": 626,
+   "slots": 111,
+   "samplers": 7,
+   "sourceSha256": "07044fc5d9ecd0daa583d6c6220f15707b0e89b209785dbc621a1e681f2bf4a7"
   }
  ],
  "s0028DescriptorSha256": "d11cf1535e8828b66f42037010e1cbb50297653e6d3c29363e2125fc6e85f9d4",
  "tests": {
-  "vitestFiles": 356,
+  "vitestFiles": 353,
   "slowFiles": 38,
   "e2eSpecs": 70,
   "e2eTestCalls": 144,

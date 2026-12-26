@@ -6,7 +6,7 @@ import { Interface } from '../anatomy/interfaces';
 import { HEART_CHAMBER_IDS } from '../anatomy/organs/heartChamber';
 import { Tissue } from '../anatomy/tissues';
 import { cutMapDirections, cutMapPoint } from '../ui/cutMapGeometry';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { cross, type Vec3 } from '../core/vec3';
 import { valvesAt, type VentricularEmptying } from '../physiology/ventricles';
 import { contactCoupling, probeContact } from '../probe/contact';
@@ -313,7 +313,7 @@ it('s0028 en sístole: la base baja hacia la punta, la pared se engruesa y la pu
 
 it('la ventana del corazón de s0028 muestra las cuatro cámaras con las dos válvulas entre ellas, bien apoyada', () => {
   const { scene, anatomy, sample } = person;
-  const pose = startPointsFor(scene.torso, scene.identity).find((p) => p.id === 'heart4c')!;
+  const pose = S0028_POINTS.find((p) => p.id === 'heart4c')!;
   const contact = probeContact({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso);
   anatomy.setProbeCompression(contact);
   for (let i = -4; i <= 4; i++) expect(contactCoupling(contact, (CONVEX_C35.halfSector * i) / 4.2)).toBeGreaterThan(0.9);
@@ -346,7 +346,7 @@ it('s0028: el mapa del corte nombra cada cámara en su instante del latido, no e
   vi.stubGlobal('self', {});
   const { createCutMapWorker } = await import('../ui/cutMapWorker');
   const { scene, anatomy, sample } = person;
-  const pose = startPointsFor(scene.torso, scene.identity).find((p) => p.id === 'heart4c')!;
+  const pose = S0028_POINTS.find((p) => p.id === 'heart4c')!;
   const contact = probeContact({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso);
   const maps: CutMapResponse[] = [];
   const receive = createCutMapWorker(

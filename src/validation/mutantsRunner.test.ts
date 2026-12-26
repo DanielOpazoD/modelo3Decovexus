@@ -93,12 +93,18 @@ describe('Mutantes reproducibles', () => {
         'muere: prueba focal inexistente src/nada.test.ts',
       ]),
     );
+    const moved: MutantManifest = {
+      module: 'src/m.ts',
+      mutants: [mutant('importa', 'export const a = 1;', "import { a } from '../x/y';")],
+    };
+    expect(manifestErrors([moved], read)).toEqual(['importa: «to» importa x/y.ts, que no existe']);
+    expect(manifestErrors([moved], (p) => (p === 'x/y.ts' ? '' : read(p)))).toEqual([]);
     expect(selectMutants([manifest], { module: 'm', only: ['sobrevive'] }).map((s) => s.mutant.name)).toEqual(['sobrevive']);
     expect(() => selectMutants([manifest], { module: 'otro' })).toThrow('Sin manifiesto');
     expect(() => selectMutants([manifest], { only: ['nadie'] })).toThrow('Mutante desconocido');
   });
 
-  it('los manifiestos reales siguen el código: cada from aparece una vez y cada focal existe', () => {
+  it('los manifiestos reales siguen el código: cada from aparece una vez, y cada focal y cada importación existen', () => {
     // Un PR que mueve el texto bajo un mutante falla aquí, en la capa rápida, sin esperar al workflow de mutantes.
     const read = (p: string) => (existsSync(join(REPO, p)) ? readFileSync(join(REPO, p), 'utf8') : null);
     expect(manifestErrors(MANIFESTS, read)).toEqual([]);

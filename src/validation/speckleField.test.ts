@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { START_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { CONVEX_C35, pointOnLine, probeFrame, type ProbePose } from '../probe/probe';
@@ -21,6 +20,7 @@ import { lookPhase, lookPhaseGrad, lookWavenumber } from '../ultrasound/steering
 import { lookPatchEnvelopes } from './support/compoundTwin';
 import { AnatomyScene } from './support/legacyPerson/scene';
 import { rng } from './syntheticSpeckle';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Medio de dispersores anclado (decisión 55), con el gemelo TS de la pasada B: campo en tres planos

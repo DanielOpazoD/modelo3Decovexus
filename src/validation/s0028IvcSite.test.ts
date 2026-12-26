@@ -5,7 +5,7 @@ import { tubeQuery } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
 import { vesselApScale } from '../anatomy/scene';
 import { DIAPHRAGM_THICKNESS_MM, Tissue } from '../anatomy/tissues';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { CASES, MECHANICAL_VENTILATION, TRICUSPID_REGURGITATION } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
@@ -109,7 +109,7 @@ function imageDiameters(base: PatientState): number[] {
     const s = engine.step();
     if (s.ivc.dApMm < lo.ivc.dApMm) lo = structuredClone(s);
   }
-  const start = startPointsFor(scene.torso, scene.identity).find((x) => x.id === 'subxiphoid')!;
+  const start = S0028_POINTS.find((x) => x.id === 'subxiphoid')!;
   const { phi, z, yaw, rock = 0, tilt = 0 } = start;
   const contact = probeContact({ phi, z, lift: 0, yaw, rock, tilt }, CONVEX_C35, scene.torso);
   query.setProbeCompression(contact);

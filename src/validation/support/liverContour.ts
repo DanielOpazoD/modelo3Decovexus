@@ -37,13 +37,14 @@ import {
 import { umbilicalFissureSdf } from '../../anatomy/organs/liverLigaments';
 import { sdDiaphragm, sdEllipsoid, smoothMax, smoothMin, torsoDepth } from '../../anatomy/primitives';
 import { DIAPHRAGM_THICKNESS_MM, Tissue } from '../../anatomy/tissues';
-import { START_POINTS, type StartPoint } from '../../app/startPoints';
+import type { StartPoint } from '../../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../../cases';
 import type { Vec3 } from '../../core/vec3';
 import { contactCoupling, probeContact } from '../../probe/contact';
 import { CONVEX_C35, lineDirection, pointOnLine, probeFrame, type ProbeFrame, type ProbePose } from '../../probe/probe';
 import { facetLobe, liverCapsuleSiteGain } from '../../ultrasound/interfaceEcho';
 import { AnatomyScene, BASELINE_CALIBER, type VesselCaliber } from './legacyPerson/scene';
+import { START_POINTS } from './legacyPerson/startPoints';
 
 export const CONTOUR_DEPTH_MM = 180;
 /** Paso de la rejilla de pantalla (mm) y de los vértices a lo largo del contorno (mm de arco). */

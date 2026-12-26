@@ -2,7 +2,7 @@ import type { CutMapInit, CutMapRequest, CutMapResponse } from '../src/ui/cutMap
 import { expect, test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { bootWithoutErrors, budget } from './support';
-import { startPointsFor } from '../src/app/startPoints';
+import { S0028_POINTS } from '../src/app/startPoints';
 
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`${caseId}: B adquirido y paridad aórtica en diástole y sístole`, async ({ page }, info) => {
@@ -19,11 +19,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       s.patient.respiratoryPattern = 'apnea-expiratory';
       while (s.sample.t < 12) s.physiology.step();
     });
-    const poses = await page.evaluate(() => {
-      const s = window.__vexusTest!.sim();
-      return { torso: s.scene.torso, pose: s.pose, person: s.scene.identity.person };
-    });
-    const transverse = startPointsFor(poses.torso, { person: poses.person }).find((p) => p.id === 'epigastric')!;
+    const transverse = S0028_POINTS.find((p) => p.id === 'epigastric')!;
     // Las láminas de imagen y el cine son evidencia en Metal, fuera de CI: en SwiftShader superan los 5 min por caso (decisión 314)
     for (const view of ['transverse'] as const) {
       await page.evaluate(
@@ -161,11 +157,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
     const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
     if (caseId !== 'normal-adult') await page.selectOption('#case-select', caseId);
     await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().patient.id)).toBe(caseId);
-    const { torso, person } = await page.evaluate(() => {
-      const scene = window.__vexusTest!.sim().scene;
-      return { torso: scene.torso, person: scene.identity.person };
-    });
-    const pose = startPointsFor(torso, { person }).find((p) => p.id === 'epigastric')!;
+    const pose = S0028_POINTS.find((p) => p.id === 'epigastric')!;
     const results = [];
     for (const systole of [false, true]) {
       // Manual render bypasses the application's frame pacer. Drain the previous image

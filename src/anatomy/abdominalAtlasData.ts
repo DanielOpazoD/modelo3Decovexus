@@ -1,9 +1,7 @@
-/** Generated registered atlas descriptors; full provenance in docs/anatomy. */
+/** Forma del atlas abdominal retirado (decisión 567), que aún nombra la GLSL común, y los campos y el perfil corporal que usa s0028. */
 export const ABDOMINAL_ATLAS = {
   textureDimensions: [338, 217, 280],
   rawBytes: 82147520,
-  gzipBytes: 6140705,
-  sha256Gzip: 'b3c0bfed89b3eeaea628dcc10303fc59bce6c9bb6bb3de97eed2c1c00037edc7',
   sha256Raw: '76035fc4dc973950ecd8df98e76d7e8fcbacd0f5f4dde5ba4719ded514d5b1d4',
 } as const;
 export const ABDOMINAL_FIELDS = (

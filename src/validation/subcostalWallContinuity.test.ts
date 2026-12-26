@@ -1,7 +1,7 @@
 import { beforeAll, expect, it } from 'vitest';
 import { uncompress } from '../anatomy/compression';
 import type { S0028WallSample } from '../anatomy/people/s0028/wall';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { contactCoupling, probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine } from '../probe/probe';
@@ -18,7 +18,7 @@ for (const patient of [NORMAL_ADULT, SEVERE_CONGESTION])
   it(`${patient.id}: la fascia no se repliega sobre grasa subcutánea al deslizar y girar en las trece ventanas`, () => {
     const { torso } = new AnatomyScene(patient);
     const { s0028WallAt } = torso.person!.regional!;
-    const windows = startPointsFor(torso, { person: 's0028' });
+    const windows = S0028_POINTS;
     expect(windows).toHaveLength(13);
     let rays = 0;
     const relief: { ray: string; retreatMm: number }[] = [];

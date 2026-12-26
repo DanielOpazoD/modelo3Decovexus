@@ -43,7 +43,7 @@ function programs(privateExtension = false) {
             .map(([name, value]) => [
               name,
               {
-                default: hash(value as string),
+                common: hash(value as string),
                 s0028: hash(specialize(value as string, { person: 's0028', bundle: S0028_BUNDLE })),
               },
             ]),
@@ -53,54 +53,40 @@ function programs(privateExtension = false) {
   );
 }
 
-type Hashes = Record<string, { default: string; s0028: string }>;
 const MODES = ['source', 'productionTransforms'] as const;
 let current: ReturnType<typeof programs> | undefined;
 /** Los 39 programas ensamblados una sola vez por archivo: cada ensamblado tarda varios segundos. */
 const now = () => (current ??= programs());
 
-it('los 39 programas, default y s0028, fuente y transformados, son los de la foto vigente (decisión 414)', () => {
+it('los 39 programas de s0028, fuente y transformados, son los de la foto vigente (decisión 414)', () => {
   expect(abi.base).toMatch(/^[0-9a-f]{40}$/);
   const result = now();
-  // Mantenimiento, tras un cambio DELIBERADO de GLSL: `VEXUS_UPDATE_SHADER_HASHES=s0028 npx vitest run
-  // src/validation/personShaders.test.ts` reescribe solo las huellas de s0028 (las default se siguen comparando con las de antes:
-  // un cambio de la persona no puede tocar los programas default); `VEXUS_UPDATE_SHADER_HASHES=all` reescribe las dos. El diff de la
-  // foto en la PR dice qué programas cambiaron. Procedimiento completo: docs/engineering/cambio-glsl.md.
-  const update = process.env.VEXUS_UPDATE_SHADER_HASHES;
-  if (update) {
-    if (update !== 's0028' && update !== 'all') throw new Error('VEXUS_UPDATE_SHADER_HASHES admite «s0028» o «all»');
-    const next = Object.fromEntries(
-      MODES.map((mode) => [
-        mode,
-        Object.fromEntries(
-          Object.entries(result[mode]).map(([name, value]) => [
-            name,
-            { default: update === 'all' ? value.default : ((pinned[mode] as Hashes)[name]?.default ?? value.default), s0028: value.s0028 },
-          ]),
-        ),
-      ]),
-    );
-    writeFileSync(join(root, 'src/validation/fixtures/shader-hashes.json'), JSON.stringify(next, null, 2) + '\n');
-    for (const mode of MODES) (pinned as Record<string, Hashes>)[mode] = next[mode];
+  const photo = Object.fromEntries(
+    MODES.map((mode) => [mode, Object.fromEntries(Object.entries(result[mode]).map(([name, value]) => [name, value.s0028]))]),
+  );
+  // Mantenimiento, tras un cambio DELIBERADO de GLSL: `VEXUS_UPDATE_SHADER_HASHES=1 npx vitest run
+  // src/validation/personShaders.test.ts` reescribe la foto. Su diff en la PR dice qué programas cambiaron. Procedimiento completo:
+  // docs/engineering/cambio-glsl.md.
+  if (process.env.VEXUS_UPDATE_SHADER_HASHES) {
+    writeFileSync(join(root, 'src/validation/fixtures/shader-hashes.json'), JSON.stringify(photo, null, 2) + '\n');
+    Object.assign(pinned, photo);
   }
-  for (const mode of MODES) {
-    expect(Object.keys(result[mode])).toHaveLength(39);
-    expect(result[mode]).toEqual(pinned[mode]);
-  }
+  for (const mode of MODES) expect(Object.keys(photo[mode])).toHaveLength(39);
+  expect(photo).toEqual(pinned);
 });
 
-it('la foto distingue a la persona: los programas que clasifican difieren entre default y s0028, y el resto no', () => {
-  // Con dientes: si la especialización de s0028 dejara de aplicarse (o se aplicara a todo), la foto anterior seguiría «pasando»
-  // tras una actualización a ciegas. 25 programas llevan la anatomía y las dos miradas A especializan la apertura.
-  const source = pinned.source as Hashes;
-  const specialized = Object.values(source).filter((p) => p.default !== p.s0028).length;
+it('la especialización de s0028 se aplica: los programas que clasifican difieren de la fuente común, y el resto no', () => {
+  // Con dientes: si dejara de aplicarse (o se aplicara a todo), la foto anterior seguiría «pasando» tras una actualización a ciegas.
+  // 25 programas llevan la anatomía y las dos miradas A especializan la apertura.
+  const { source } = now();
+  const specialized = Object.values(source).filter((p) => p.common !== p.s0028).length;
   expect(specialized).toBe(27);
   for (const name of ['FRAG_TRANSMISSION', 'FRAG_TRANSMISSION_STEERED']) {
-    expect(source[name].s0028, name).not.toBe(source[name].default);
+    expect(source[name].s0028, name).not.toBe(source[name].common);
   }
-  expect(source.VERT.default).toBe(source.VERT.s0028);
+  expect(source.VERT.common).toBe(source.VERT.s0028);
 });
 
-it('un uniform/símbolo privado nuevo no altera ningún programa default', () => {
+it('un uniform/símbolo privado nuevo no altera ningún programa', () => {
   expect(programs(true)).toEqual(now());
 });

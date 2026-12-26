@@ -12,7 +12,7 @@ import { ANATOMY_GLSL } from '../../src/anatomy/gpu/anatomy.glsl';
 import { personShader } from '../../src/anatomy/gpu/personShader';
 import { S0028_BUNDLE } from '../../src/anatomy/people/s0028/descriptor';
 import { anatomyWarpAt, respiratoryWeightGradient } from '../../src/anatomy/respiratoryNormals';
-import { startPointsFor } from '../../src/app/startPoints';
+import { S0028_POINTS } from '../../src/app/startPoints';
 import type { Vec3 } from '../../src/core/vec3';
 import { probeContact } from '../../src/probe/contact';
 import { clampPose, CONVEX_C35 } from '../../src/probe/probe';
@@ -59,7 +59,7 @@ const materials: Vec3[] = [
 for (let x = -130; x <= 130; x += 10)
   for (let y = -80; y <= 90; y += 10)
     for (let z = -140; z <= 80; z += 10) if (scene.insideWallMm([x, y, z]) >= 0) materials.push([x, y, z]);
-const sp = startPointsFor(scene.torso, { person: 's0028' }).find((x) => x.id === 'subcostal')!;
+const sp = S0028_POINTS.find((x) => x.id === 'subcostal')!;
 const contact = probeContact(
   clampPose({ phi: sp.phi, z: sp.z, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0, lift: -4 }),
   CONVEX_C35,

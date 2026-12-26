@@ -8,7 +8,7 @@ import type { StartPoint } from './startPoints';
 
 // El objetivo y su contexto posterior deben caber al respirar y abanicar la sonda. La caja de Color ciñe su órgano (decisión 542).
 type Framing = readonly [depthMm: number, focusMm: number, territory?: 'portal' | 'renal', box?: readonly number[]];
-const S0028_FRAMING: Record<StartPoint['id'], Framing> = {
+const FRAMING: Record<StartPoint['id'], Framing> = {
   subxiphoid: [165, 85],
   epigastric: [180, 115],
   flank: [205, 120],
@@ -29,14 +29,8 @@ const S0028_FRAMING: Record<StartPoint['id'], Framing> = {
  * Cursor starts at a neutral point, shallower than the veins (at 90 mm it grazed the portal wall: decision 555); no vessel is selected. Harmonic preference is retained.
  * Requested scales remain subject to the physical B/Color/PW acquisition schedule.
  */
-export function windowPreset(
-  id: StartPoint['id'],
-  f0Hz: number,
-  reference: boolean,
-  atlas: boolean,
-  s0028 = false,
-): readonly EquipmentCommand[] {
-  const [depthMm, focusMm, territory, box] = S0028_FRAMING[id];
+export function windowPreset(id: StartPoint['id'], f0Hz: number): readonly EquipmentCommand[] {
+  const [depthMm, focusMm, territory, box] = FRAMING[id];
   const commands: EquipmentCommand[] = [
     {
       type: 'bmode',
@@ -82,11 +76,9 @@ export function windowPreset(
       },
     },
   ];
-  if (territory === 'portal') commands.push(...portalPreset(reference, f0Hz, atlas, id === 'portalTrunk', id === 'portalSubcostal'));
-  if (territory === 'renal') commands.push(...renalPreset(f0Hz, atlas, s0028));
-  if (s0028) {
-    commands.push({ type: 'bmode', patch: { depthMm, focusMm } });
-    if (box) commands.push({ type: 'color', patch: { theta0: box[0], theta1: box[1], r0: box[2], r1: box[3] } });
-  }
+  if (territory === 'portal') commands.push(...portalPreset(f0Hz, id === 'portalTrunk', id === 'portalSubcostal'));
+  if (territory === 'renal') commands.push(...renalPreset(f0Hz));
+  commands.push({ type: 'bmode', patch: { depthMm, focusMm } });
+  if (box) commands.push({ type: 'color', patch: { theta0: box[0], theta1: box[1], r0: box[2], r1: box[3] } });
   return commands;
 }

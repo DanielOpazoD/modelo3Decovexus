@@ -1,15 +1,15 @@
 // @tier slow
 import { describe, expect, it } from 'vitest';
 import { gateTransmission } from '../app/gateTransmission';
-import { startPointsFor } from '../app/startPoints';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { acquire, openSession, placeGate, probeAt, PROFILE, TR } from './support/studentChain';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 describe('Porta subcostal: adquisición real sobre el cuerpo completo (212–213)', () => {
   for (const base of [NORMAL_ADULT, SEVERE_CONGESTION])
     it(`${base.id}: territorio, transmisión e IQ útiles sin desplazar órganos`, () => {
       const session = openSession(base, 'apnea-expiratory');
-      const sp = startPointsFor(session.scene.torso, { person: 'current' }).find((point) => point.id === 'portalSubcostal')!;
+      const sp = START_POINTS.find((point) => point.id === 'portalSubcostal')!;
       // Apoyos subcostales explorados; el límite lateral es solo de este preset, nunca de navegación.
       expect(sp.phi).toBeGreaterThanOrEqual(1.4);
       expect(sp.phi).toBeLessThanOrEqual(2.2);

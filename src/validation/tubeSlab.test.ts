@@ -4,7 +4,7 @@ import { NODE_BASE, SCENE_TEX_W, TUBE_HEADER_TEXELS } from '../anatomy/gpu/anato
 import { TUBE_GRID_WIDTH } from '../anatomy/gpu/tubeGrid';
 import { S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
 import { Simulator } from '../app/simulator';
-import { startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { clonePatient } from '../physiology/patientState';
 import { RespiratoryModel } from '../physiology/respiratory';
@@ -34,7 +34,7 @@ it('losa de tubos: todo vaso que la CPU ve en el sector tiene su tubo en la list
     deep = new RespiratoryModel({ ...NORMAL_ADULT, respiratoryPattern: 'apnea-inspiratory' }).sample(0);
   expect(deep.diaphragmCaudalMm).toBe(30);
   const missing: string[] = [];
-  for (const pose of startPointsFor(scene.torso, scene.identity)) {
+  for (const pose of S0028_POINTS) {
     const k = probeContact({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, tr, scene.torso),
       fr = k.frame;
     def.compression = k;
@@ -91,7 +91,7 @@ it('losa de tubos: con la sonda quieta la rejilla se resube ≤ 2 veces por resp
   const frames = Math.round((60 * 60) / NORMAL_ADULT.respiratoryRateMin),
     counts: Record<string, number> = {},
     lost: string[] = [];
-  for (const pose of startPointsFor(sim.scene.torso, sim.scene.identity).filter((p) => ['hepatorenal', 'portalSubcostal'].includes(p.id)))
+  for (const pose of S0028_POINTS.filter((p) => ['hepatorenal', 'portalSubcostal'].includes(p.id)))
     for (const pattern of ['quiet', 'deep'] as const) {
       sim.setPose({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 });
       const model = new RespiratoryModel({ ...NORMAL_ADULT, respiratoryPattern: pattern }),

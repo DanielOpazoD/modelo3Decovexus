@@ -1,4 +1,4 @@
-import type { Vec3 } from '../../../core/vec3';
+import type { Vec3 } from '../../../../core/vec3';
 import {
   ARCUATE,
   ATLAS_DEPTH_BD,
@@ -20,8 +20,8 @@ import {
   SINUS_FINGERS_ATLAS,
   type Kidney,
   type KidneyHit,
-} from '../../organs/kidney';
-import { sdEllipsoidLocal, smoothMin } from '../../primitives';
+} from '../../../../anatomy/organs/kidney';
+import { sdEllipsoidLocal, smoothMin } from '../../../../anatomy/primitives';
 /** Analytic renal interior used only by the default classifier. @twin organo-rinon */
 
 /** Distancia con signo al seno (elipsoide + canal del hilio + dedos hacia las papilas), marco local. */

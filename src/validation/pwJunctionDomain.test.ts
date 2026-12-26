@@ -21,7 +21,7 @@ import { acquire, openSession, placeGate, probeAt } from './support/studentChain
  * espectro y la misma medida, bit a bit. La de antes queda aquí, tal cual, como referencia, y sustituye a la del producto en una
  * de las dos sesiones.
  *
- * Por la cadena del alumno (`support/studentChain.ts`), en las dos personas, en apnea y respirando, y con la puerta en la porta
+ * Por la cadena del alumno (`support/studentChain.ts`), en la escena procedural y en s0028, en apnea y respirando, y con la puerta en la porta
  * subcostal de s0028, donde el tronco tiene ocho socios (la cava, con su semieje AP; la esplénica y la mesentérica, con forma y
  * ruido del radio; cinco arterias) y la consulta era el 35 % de `s0028ExamChain.test.ts`.
  */

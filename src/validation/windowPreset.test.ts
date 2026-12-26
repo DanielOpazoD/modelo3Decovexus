@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { AcquisitionEquipment } from '../app/acquisitionEquipment';
 import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { windowPreset } from '../app/windowPreset';
-import { START_POINTS } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import { reduceEquipment } from '../app/equipment';
 import { defaultEquipment } from '../app/simulator';
 import { C_RECONSTRUCTION_MM_S, nyquistVelocityCms } from '../core/units';
@@ -10,12 +10,8 @@ import { CONVEX_C35 } from '../probe/probe';
 import { TGC_BANDS } from '../ultrasound/tgcBands';
 
 const ctx = { halfSectorRad: CONVEX_C35.halfSector, cMmS: C_RECONSTRUCTION_MM_S };
-it.each([
-  [true, true],
-  [true, false],
-  [false, false],
-])('cada ventana reemplaza los ajustes heredados sin elegir vaso ni cambiar modo (atlas=%s, s0028=%s)', (atlas, s0028) => {
-  for (const sp of START_POINTS) {
+it('cada ventana reemplaza los ajustes heredados sin elegir vaso ni cambiar modo', () => {
+  for (const sp of S0028_POINTS) {
     let changed = defaultEquipment();
     changed.bmode.gainDb = 20;
     changed.bmode.tgcDb = Array<number>(TGC_BANDS).fill(15);
@@ -35,7 +31,7 @@ it.each([
       depthMm: 150,
     };
     let fresh = defaultEquipment();
-    for (const cmd of windowPreset(sp.id, CONVEX_C35.f0Doppler, atlas, atlas, s0028)) {
+    for (const cmd of windowPreset(sp.id, CONVEX_C35.f0Doppler)) {
       changed = reduceEquipment(changed, cmd, ctx);
       fresh = reduceEquipment(fresh, cmd, ctx);
     }
@@ -56,7 +52,7 @@ it.each([
     expect(changed.pw.baselineShift).toBe(manual.baselineShift);
     expect(changed.pw.prfHz).toBe(manual.prfHz);
     if (['renal', 'hepatorenal', 'splenorenal'].includes(sp.id)) {
-      expect(nyquistVelocityCms(fresh.color.prfHz, CONVEX_C35.f0Doppler)).toBeCloseTo(s0028 ? 20 : 15);
+      expect(nyquistVelocityCms(fresh.color.prfHz, CONVEX_C35.f0Doppler)).toBeCloseTo(20);
       expect(nyquistVelocityCms(fresh.pw.prfHz, CONVEX_C35.f0Doppler)).toBeCloseTo(40);
     }
   }
@@ -70,7 +66,7 @@ it.each([
   ['aortaSagittal', 170, 90],
   ['heart4c', 165, 100],
 ] as const)('encuadra %s con espacio posterior al objetivo', (id, depthMm, focusMm) => {
-  const equipment = windowPreset(id, CONVEX_C35.f0Doppler, true, true, true).reduce(
+  const equipment = windowPreset(id, CONVEX_C35.f0Doppler).reduce(
     (current, command) => reduceEquipment(current, command, ctx),
     defaultEquipment(),
   );
@@ -80,7 +76,7 @@ it.each([
 it.each(['renal', 'hepatorenal', 'splenorenal'] as const)('en %s de s0028 abrir PW conserva la escala Color del par interlobar', (id) => {
   const profile = CONVEX_C35_PROFILE;
   const tr = profile.geometry;
-  const settings = windowPreset(id, tr.f0Doppler, true, true, true).reduce((e, cmd) => reduceEquipment(e, cmd, ctx), defaultEquipment());
+  const settings = windowPreset(id, tr.f0Doppler).reduce((e, cmd) => reduceEquipment(e, cmd, ctx), defaultEquipment());
   const cache = new AcquisitionEquipment();
   const scales = [false, true].map((pwEnabled) => {
     const enabled = { ...settings, color: { ...settings.color, enabled: true }, pw: { ...settings.pw, enabled: pwEnabled } };

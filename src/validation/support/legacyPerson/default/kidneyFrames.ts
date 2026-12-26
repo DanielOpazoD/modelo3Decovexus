@@ -1,8 +1,8 @@
-import type { Vec3 } from '../../../core/vec3';
+import type { Vec3 } from '../../../../core/vec3';
 
 /**
  * Marcos de los dos riñones del atlas por defecto (0 derecho, 1 izquierdo), movidos con su campo (decisiones 329 y 330), y
- * el marco fuente de cada uno, el del atlas antes de moverlo. Los genera `tools/anatomy/move-kidneys.ts`: no se editan a mano.
+ * el marco fuente de cada uno, el del atlas antes de moverlo. Los generó `tools/anatomy/move-kidneys.ts`, ya retirada: no se editan a mano.
  */
 export const KIDNEY_FRAMES: readonly {
   center: Vec3;

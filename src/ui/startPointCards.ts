@@ -1,6 +1,5 @@
-import { CURRENT_BUNDLE } from '../anatomy/anatomyBundle';
 import { torsoSkinPoint, type Torso } from '../anatomy/primitives';
-import { startPointsFor, type StartPoint } from '../app/startPoints';
+import { S0028_POINTS, type StartPoint } from '../app/startPoints';
 import { WINDOW_GROUPS } from '../app/windowGroups';
 import type { ProbePose } from '../probe/probe';
 import type { Territory } from '../vexus/classification';
@@ -13,7 +12,7 @@ export const CURRENT_WINDOW_MM = 20;
 
 /**
  * Giro máximo (rad) entre la sonda y una ventana para estar en ella. La epigástrica y la subxifoidea (decisión 83) distan
- * 32 mm sobre la piel y se distinguen por 90° de giro: sin esto, una sonda sagital entre las dos (la VCI en eje largo)
+ * 25 mm sobre la piel y se distinguen por 90° de giro: sin esto, una sonda sagital entre las dos (la VCI en eje largo)
  * se marcaba «Epigástrico».
  */
 export const CURRENT_WINDOW_YAW = Math.PI / 4;
@@ -33,21 +32,16 @@ export function yawDelta(a: number, b: number): number {
   return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 }
 
-/** Distancia (mm) entre la sonda y un punto de partida: cuerda sobre la elipse del tronco y eje craneocaudal. */
+/** Distancia (mm) entre la sonda y un punto de partida: cuerda entre sus dos apoyos en la piel. */
 export function startPointDistanceMm(
   pose: Pick<ProbePose, 'phi' | 'z'>,
   sp: StartPoint,
   torso: Pick<Torso, 'a' | 'b' | 'profile' | 'person'>,
 ): number {
-  if (torso.profile) {
-    const t = { ...torso, zMin: -300, zMax: 300, skinMm: 2, fatMm: 0, muscleMm: 0, preperitonealMm: 0 };
-    const a = torsoSkinPoint(pose.phi, pose.z, t),
-      b = torsoSkinPoint(sp.phi, sp.z, t);
-    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  }
-  const dx = torso.a * (Math.cos(pose.phi) - Math.cos(sp.phi));
-  const dy = torso.b * (Math.sin(pose.phi) - Math.sin(sp.phi));
-  return Math.hypot(dx, dy, pose.z - sp.z);
+  const t = { ...torso, zMin: -300, zMax: 300, skinMm: 2, fatMm: 0, muscleMm: 0, preperitonealMm: 0 };
+  const a = torsoSkinPoint(pose.phi, pose.z, t),
+    b = torsoSkinPoint(sp.phi, sp.z, t);
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
 /**
@@ -62,9 +56,8 @@ export function currentStartPoint(
 ): StartPointId | null {
   let best: StartPointId | null = null;
   let bestMm = maxMm;
-  const points = startPointsFor(torso, torso.person?.assets.identity ?? CURRENT_BUNDLE);
-  const aside = (id: StartPointId) => Math.abs(pose.tilt - points.find((p) => p.id === id)!.tilt!);
-  for (const sp of points) {
+  const aside = (id: StartPointId) => Math.abs(pose.tilt - S0028_POINTS.find((p) => p.id === id)!.tilt!);
+  for (const sp of S0028_POINTS) {
     if (sp.id === 'aortaSagittal' && aside('subxiphoid') < aside(sp.id)) continue;
     // escrito para que un giro NaN no cuente como ventana
     if (!(yawDelta(pose.yaw, sp.yaw) < CURRENT_WINDOW_YAW)) continue;
@@ -114,8 +107,7 @@ export class ExamSteps {
     host: HTMLElement,
     private readonly deps: ExamStepsDeps,
   ) {
-    const points = startPointsFor(deps.getTorso(), deps.getTorso().person?.assets.identity ?? CURRENT_BUNDLE);
-    this.#target = points[0];
+    this.#target = S0028_POINTS[0];
     for (const { id: step, label, windows } of WINDOW_GROUPS) {
       const row = element('li');
       row.className = 'step';
@@ -140,7 +132,7 @@ export class ExamSteps {
         this.sync();
       };
       const own = windows.map(([id, text]) => {
-        const sp = points.find((point) => point.id === id)!;
+        const sp = S0028_POINTS.find((point) => point.id === id)!;
         const card = element('button');
         card.type = 'button';
         card.className = 'win-card';

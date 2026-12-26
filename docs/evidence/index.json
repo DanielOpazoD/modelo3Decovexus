@@ -123,10 +123,6 @@
     {
      "doc": "docs/DECISIONS.md",
      "decision": 337
-    },
-    {
-     "doc": "docs/estado/anatomia.md",
-     "decision": null
     }
    ]
   },

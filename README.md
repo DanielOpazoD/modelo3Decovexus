@@ -58,7 +58,8 @@ pendientes la calibración, la evaluación reservada y la humana.
 
 Requiere Node 24 (la versión de `.nvmrc`, la que usan la CI y el desarrollo; `engines` admite ≥ 22, sin
 probar) y un navegador con WebGL2 + `EXT_color_buffer_float` (Chrome, Safari 17+,
-Firefox). Única dependencia de producción: three.js (navegador 3D); todo lo demás es procedural. El audio Doppler se activa con el botón «Audio» (política de reproducción del navegador).
+Firefox). Única dependencia de producción: three.js (navegador 3D). La anatomía sale de un TAC real (`s0028`); la imagen, el Doppler y el
+audio se calculan en el navegador. El audio Doppler se activa con el botón «Audio» (política de reproducción del navegador).
 
 ## Cómo se usa
 
@@ -131,10 +132,9 @@ docs/            DECISIONS.md (+ índice generado), LIMITATIONS.md, APPROXIMATIO
 Cadena causal completa: reloj único → fisiología 0D (aurícula de lazo cerrado en la media con la forma de onda
 calibrada, red esplácnico–sinusoidal–
 suprahepática–cava con ley de tubo, resistores de Starling y lecho renal; respiración) → anatomía
-implícita compartida TS/GLSL (pared, costillas oblicuas, columna, diafragma en dos hemicúpulas, cortina
-pulmonar, hígado con fisura umbilical, ligamentos redondo y venoso y segmentos de Couinaud, vesícula en
-pera con pared, VCI, suprahepáticas, porta con pared periportal ∝ calibre, vía biliar, riñones con
-cápsula, pirámides, seno y pelvis) → sonda 6DOF con acoplamiento y pared blanda → modo B en GPU (PSF con
+de un TAC real, la misma en TS y GLSL (pared, costillas, columna, diafragma, pulmón, corazón que late,
+hígado, vesícula, VCI, suprahepáticas, porta con pared periportal, vía biliar y riñones con cápsula,
+pirámides y seno) → sonda 6DOF con acoplamiento y pared blanda → modo B en GPU (PSF con
 número F, grafo de pasadas validado) → color por celdas con varianza de Kasai y cadencia física → PW
 con volumen de muestra 3D, espectro y audio → medición del alumno (envolvente por percentil de banda
 contigua) → VExUS C con el contexto clínico que marca el alumno. Ocho casos con el mismo motor: cuatro de
@@ -147,7 +147,7 @@ invariantes, sesión, perfil de transductor, matriz de capas), anatomía de una 
 uniforms y módulos de órgano con gemelos TS/GLSL del mismo nombre), producto (versión y commit visibles,
 diagnóstico exportable con tiempo de GPU, release por tag).
 
-Garantías automáticas: equivalencia TS ↔ GLSL en CI (7 ventanas y 50 000 puntos por caso, acuerdo
+Garantías automáticas: equivalencia TS ↔ GLSL en CI (trece ventanas y 120 000 puntos por caso, acuerdo
 exacto), estadística de speckle de Rayleigh en parénquima, cadena completa del alumno por caso (medido =
 verdad, grados 0/3/1), propiedades del motor con fast-check, límites del shader con margen, cobertura
 ≥ 88 % con umbrales, e2e con WebGL real. Guía de trabajo en `CLAUDE.md`, vocabulario en

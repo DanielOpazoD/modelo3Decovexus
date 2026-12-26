@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CURRENT_BUNDLE, LEGACY_BUNDLE } from '../anatomy/anatomyBundle';
 import { probePositionText, type ProbePositionInput } from '../app/probePosition';
 import { defaultEquipment, type Simulator } from '../app/simulator';
 import { Store } from '../app/store';
@@ -45,7 +44,7 @@ describe('Posición compartida de la sonda', () => {
     expect(result.equipment).toEqual(input.equipment);
     expect(result.context).toEqual(input.context);
     expect(result.source).toEqual(input.source);
-    // /2: desde la decisión 340 «atlas» ya no incluye a s0028, la persona por defecto.
+    // /2: desde la decisión 340 `anatomy` nombra a s0028; en /1 su captura decía «atlas».
     expect(result.format).toBe('vexus-probe-position/2');
     expect(result.scope).toBe('current-probe-and-equipment');
     expect(result.units).toEqual({ poseAngles: 'rad', poseDistances: 'mm' });
@@ -72,7 +71,7 @@ describe('«Copiar posición» en la consola', () => {
     vi.stubGlobal('location', { search: o.search ?? '' });
     vi.stubGlobal('navigator', o.clipboard === false ? {} : { clipboard: { writeText: (t: string) => void (copied = t) } });
     const sim = {
-      scene: o.scene ?? { identity: S0028, hasAbdominalAtlas: true, torso: { profile: {} } },
+      scene: o.scene ?? { identity: S0028 },
       profile: { id: 'convex-c35' },
       pose: defaultPose(),
       equipment: defaultEquipment(),
@@ -121,17 +120,10 @@ describe('«Copiar posición» en la consola', () => {
     }
   });
 
-  it('la procedencia distingue s0028 del atlas y del dominio procedural', async () => {
-    const source = async (scene: object) => (JSON.parse(await copyPosition({ scene })) as ProbePositionInput).source;
-    expect(await source({ identity: S0028, hasAbdominalAtlas: true, torso: { profile: {} } })).toMatchObject({
-      anatomy: 's0028',
-      revision: S0028.revision,
-    });
-    expect(await source({ identity: CURRENT_BUNDLE, hasAbdominalAtlas: true, torso: { profile: {} } })).toMatchObject({
-      anatomy: 'atlas',
-      revision: 'current',
-    });
-    expect((await source({ identity: LEGACY_BUNDLE, hasAbdominalAtlas: false, torso: { profile: null } })).anatomy).toBe('legacy');
-    expect((await source({ identity: LEGACY_BUNDLE, hasAbdominalAtlas: false, torso: { profile: {} } })).anatomy).toBe('reference');
+  it('la procedencia lleva la persona instalada y su revisión', async () => {
+    for (const identity of [S0028, { ...S0028, person: 'otra', revision: 'otra-1' }]) {
+      const { source } = JSON.parse(await copyPosition({ scene: { identity } })) as ProbePositionInput;
+      expect(source).toMatchObject({ anatomy: identity.person, revision: identity.revision });
+    }
   });
 });

@@ -5,8 +5,8 @@ pantalla a propósito. Si otro documento del repositorio la contradice, manda es
 
 ## Rumbo
 
-1. **Una sola anatomía.** La persona `s0028` pasa a ser la única. No se abre trabajo nuevo sobre `default` ni `legacy`: solo se
-   mantienen en verde hasta el corte y después se borran.
+1. **Una sola anatomía.** `s0028` es la única del programa; `default` y `legacy` se retiraron (decisión 567). La escena procedural
+   queda solo como apoyo de las pruebas del motor.
 2. **Orden por lo que se ve.** `s0028` se completa en el orden en que sus faltas se ven en las ventanas VExUS, no por número de
    fase: interior renal, venas hepáticas y porta de ese mismo hígado, VCI–aurícula derecha.
 3. **La maqueta 103 queda congelada** como visor de consulta. No se integra ni se le añade anatomía.

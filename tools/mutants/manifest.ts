@@ -3,6 +3,8 @@
  * comportamiento que rompe y las pruebas focales que deben detectarlo. Sustituye los scripts de mutantes de cada ronda.
  */
 
+import { posix } from 'node:path';
+
 export interface Mutant {
   /** Único entre todos los manifiestos; se usa en `--only`, logs e informe. */
   name: string;
@@ -41,7 +43,7 @@ export function applyMutant(text: string, mutant: Pick<Mutant, 'name' | 'from' |
 
 /**
  * Errores de los manifiestos contra el árbol actual: nombres repetidos o vacíos, módulos o pruebas inexistentes,
- * `from` ausente o duplicado. `read` devuelve null si el archivo no existe.
+ * `from` ausente o duplicado, importaciones relativas de `to` que ya no existen. `read` devuelve null si el archivo no existe.
  */
 export function manifestErrors(manifests: readonly MutantManifest[], read: (path: string) => string | null): string[] {
   const errors: string[] = [];
@@ -61,6 +63,10 @@ export function manifestErrors(manifests: readonly MutantManifest[], read: (path
       if (!mutant.tests.length) errors.push(`${mutant.name}: sin pruebas focales`);
       for (const t of mutant.tests)
         if (!/^src\/.+\.test\.ts$/.test(t) || read(t) === null) errors.push(`${mutant.name}: prueba focal inexistente ${t}`);
+      for (const [, path] of mutant.to.matchAll(/(?:from |import\()'(\.{1,2}\/[^']+)'/g)) {
+        const file = `${posix.join(posix.dirname(m.module), path)}.ts`;
+        if (read(file) === null) errors.push(`${mutant.name}: «to» importa ${file}, que no existe`);
+      }
       if (text !== null) {
         const n = occurrences(text, mutant.from);
         if (n !== 1) errors.push(`${mutant.name}: «from» aparece ${n} veces en ${m.module} (se exige una)`);

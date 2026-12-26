@@ -1,11 +1,11 @@
 /** @twin clasificacion */
-import { type Vec3 } from '../../../core/vec3';
-import { EMPTY_ATLAS } from '../../emptyAtlas';
-import { Interface, MORISON_CONTACT_MM } from '../../interfaces';
-import { abdomenQuery } from '../../organs/abdomen';
-import { BOWEL_FIELD_REACH_MM, bowelGasSdf, bowelQuery } from '../../organs/bowel';
-import { gallbladderSdf } from '../../organs/gallbladder';
-import { heartFloor, ivcAtrium, thorax } from '../../organs/heart';
+import { type Vec3 } from '../../../../core/vec3';
+import { EMPTY_ATLAS } from '../../../../anatomy/emptyAtlas';
+import { Interface, MORISON_CONTACT_MM } from '../../../../anatomy/interfaces';
+import { abdomenQuery } from '../../../../anatomy/organs/abdomen';
+import { BOWEL_FIELD_REACH_MM, bowelGasSdf, bowelQuery } from '../../../../anatomy/organs/bowel';
+import { gallbladderSdf } from '../../../../anatomy/organs/gallbladder';
+import { heartFloor, ivcAtrium, thorax } from '../../../../anatomy/organs/heart';
 import {
   PERIRENAL,
   RENAL_CAPSULE_MM,
@@ -15,17 +15,17 @@ import {
   perirenalOuterSdf,
   perirenalThicknessMm,
   type KidneyRegion,
-} from '../../organs/kidney';
-import { retroperitoneum } from '../../organs/retroperitoneum';
+} from '../../../../anatomy/organs/kidney';
+import { retroperitoneum } from '../../../../anatomy/organs/retroperitoneum';
 import { withParavertebral } from './paravertebral';
-import { STERNUM, sternumSd } from '../../organs/sternum';
-import { ribSearchDepth, wallArc, wallDepths, wallFace, type WallDepths } from '../../organs/wall';
-import { kidneyQuery } from '../../people/default/kidneyInterior';
-import type { S0028Ownership } from '../../people/s0028/solids';
-import { ribDistanceLowerBound, sdDiaphragmSlope, sdRib } from '../../primitives';
-import type { AnatomyScene, Classification, VesselCaliber } from '../../scene';
-import { NONE } from '../../scene';
-import { BOWEL_BD_CAP_MM, DIAPHRAGM_THICKNESS_MM, Tissue } from '../../tissues';
+import { STERNUM, sternumSd } from '../../../../anatomy/organs/sternum';
+import { ribSearchDepth, wallArc, wallDepths, wallFace, type WallDepths } from '../../../../anatomy/organs/wall';
+import { kidneyQuery } from './kidneyInterior';
+import type { S0028Ownership } from '../../../../anatomy/people/s0028/solids';
+import { ribDistanceLowerBound, sdDiaphragmSlope, sdRib } from '../../../../anatomy/primitives';
+import type { AnatomyScene, Classification, VesselCaliber } from '../../../../anatomy/scene';
+import { NONE } from '../../../../anatomy/scene';
+import { BOWEL_BD_CAP_MM, DIAPHRAGM_THICKNESS_MM, Tissue } from '../../../../anatomy/tissues';
 export function classifyWall(
   scene: AnatomyScene,
   m: Vec3,

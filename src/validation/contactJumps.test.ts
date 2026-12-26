@@ -1,6 +1,6 @@
 // @tier slow
 import { beforeAll, expect, it } from 'vitest';
-import { START_POINTS, startPointsFor } from '../app/startPoints';
+import { S0028_POINTS } from '../app/startPoints';
 import type { Vec3 } from '../core/vec3';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
@@ -28,11 +28,11 @@ const SWEEPS = {
  * cada barrido hasta 1/128 (0,008 mm o 0,008°): un movimiento continuo se queda en nada y un salto conserva su tamaño. Solo mide la
  * cara: el tejido a 45 mm aún salta más de 1 mm en 16 de 130 pasos así afinados (7,4 como mucho; con el TAC, 65 y 16,2).
  */
-it.each(START_POINTS.map((p) => p.id))(
+it.each(S0028_POINTS.map((p) => p.id))(
   '%s: la cara de la sonda no salta al deslizar, girar, balancear ni inclinar',
   (id) => {
     const apart = (a: Vec3, b: Vec3) => Math.hypot(...a.map((x, i) => x - b[i]));
-    const sp = startPointsFor(s.torso, { person: 's0028' }).find((p) => p.id === id)!;
+    const sp = S0028_POINTS.find((p) => p.id === id)!;
     const pose = { ...sp, lift: 0, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
     for (const [axis, [half, step]] of Object.entries(SWEEPS)) {
       const face = (u: number) => probeContact({ ...pose, [axis]: pose[axis as keyof typeof SWEEPS] + u }, CONVEX_C35, s.torso).frame.face;

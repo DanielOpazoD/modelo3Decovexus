@@ -18,7 +18,6 @@ import { curtainLines, type CurtainLine } from '../app/fidelity/curtain';
 import { CURTAIN_LIVER_MAX_AIR } from '../app/fidelity/grid';
 import { CURTAIN_FULL_AIR, curtainEdgeFit, slidingCorrelation } from '../app/fidelity/pleura';
 import type { Simulator } from '../app/simulator';
-import { START_POINTS } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { cross, normalize, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
@@ -89,6 +88,7 @@ import { WALL_TEXTURE } from '../ultrasound/wallTexture';
 import { AnatomyScene, type VesselCaliber } from './support/legacyPerson/scene';
 import { emptyGrid } from './support/segmentGrid';
 import { rng } from './syntheticSpeckle';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Pleura parietal y cortina pulmonar (decisión 61): la cara nueva de la tabla, las amplitudes de la serie

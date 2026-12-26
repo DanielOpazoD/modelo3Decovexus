@@ -233,8 +233,8 @@ function newLoops(base: string, specialized: string): string[] {
 }
 
 /**
- * Techos [tokens, ramas] con SwiftShader: 10 % sobre el tamaño con el que CI completa. Valen para las dos personas
- * (`personShader` especializa antes de compilar). Para subirlas, mide antes el primer cuadro en CI.
+ * Techos [tokens, ramas] con SwiftShader: 10 % sobre el tamaño con el que CI completa. Se aplican a los programas de s0028
+ * (`personShader` especializa antes de compilar). Para subirlos, mide antes el primer cuadro en CI.
  */
 const limits: Record<string, [number, number]> = {
   FRAG_RAWFIELD: [1_385_000, 11_060],

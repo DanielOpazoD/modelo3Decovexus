@@ -45,7 +45,7 @@ export function acquiredState(
       caseId: s.patient.id,
       patient: s.patient,
       anatomyFrameId: null as string | null,
-      anatomyDomain: s.scene.hasAbdominalAtlas ? 'abdominal-atlas' : s.scene.torso.profile ? 'bodyparts3d-profile' : 'procedural',
+      anatomyDomain: s.scene.identity.person,
       frame: f,
       livePose: s.pose,
       liveFrame: s.frame,

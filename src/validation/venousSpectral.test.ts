@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
 import { AnatomyQuery } from '../anatomy/query';
 import { maxPrfForDepth } from '../app/equipment';
-import { VenousSpectralAcquisition } from '../app/venousSpectral';
+import { VenousSpectralAcquisition } from './support/legacyPerson/venousSpectral';
 import { NORMAL_ADULT } from '../cases';
 import { C_RECONSTRUCTION_MM_S, nyquistVelocityCms, prfFromNyquistCms } from '../core/units';
 import { PhysiologyEngine } from '../physiology/engine';

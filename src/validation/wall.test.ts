@@ -41,7 +41,6 @@ import {
 } from '../anatomy/organs/wall';
 import { ribAnteriorEndX, sdRib, torsoDepth, torsoDepthGradient, torsoNormal, torsoSkinPoint } from '../anatomy/primitives';
 import { TISSUES, TISSUE_COUNT, Tissue } from '../anatomy/tissues';
-import { START_POINTS } from '../app/startPoints';
 import { CASES, NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { CONVEX_C35, lineDirection, pointOnLine, probeFrame } from '../probe/probe';
@@ -70,6 +69,7 @@ import {
 } from '../ultrasound/wallTexture';
 import { AnatomyScene, BASELINE_CALIBER, faceGeometryOf } from './support/legacyPerson/scene';
 import { ORGAN_MODULES } from './support/organRegistry';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * Pared torácica y abdominal realista (decisión 62): geometría de las capas y de sus caras (TS, con su gemelo

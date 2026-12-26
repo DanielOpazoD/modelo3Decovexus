@@ -36,17 +36,9 @@ dirección del efecto. La relación presión-área es una extrapolación. [Bang 
 
 ## Anatomía (`src/anatomy`)
 
-La decisión339 reorganiza el seno y las pirámides current y conecta seis raíces interlobares
-al pedículo derecho. **[EXTRAPOLACIÓN PROPIA]**: semieje hiliar9mm, doce prolongaciones y rutas
-intrarrenales estimadas, conservando hitos originales y pared. No es segmentación clínica ni red
-vascular bilateral completa. La mejora visual se compara con la misma adquisición y sonda;
-paridad computacional y coste GPU no sustituyen valoración por ecografistas ni referencia física.
-
-La decisión 337 interpola con curvas doce trayectos hepáticos/portales de current, conservando
-cada hito y radio original. **[EXTRAPOLACIÓN PROPIA]**: el trayecto entre hitos y su orientación
-hacia el padre son estimados. Se almacena como una polilínea de ocho segmentos, no como una
-unión implícita lisa de superficies. Para validar la forma haría falta una segmentación vascular
-independiente de esos trayectos. Legacy y s0028 conservan su construcción.
+La tabla describe la escena procedural, que desde la decisión 567 solo usan las pruebas del motor. s0028 conserva de ella la
+forma y las ramas estimadas de los vasos, la vía biliar como cadenas de tubos y el campo de deformación; sus órganos, paredes,
+costillas y corazón son los de las secciones «s0028: …» del final.
 
 | Elemento         | Aproximación                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Cómo mejorar                                                                                                                                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -109,51 +101,26 @@ El banco externo no midió el modo M ni la armónica. [Referencia del pulso](fid
 - Movimiento cardíaco transmitido a hígado/cava; modo M.
 - Validación perceptual ciega (H, 11.2).
 
-## Campo de referencia opt-in
-
-El registro mm/LAS se mantiene anclado al xifoides sin escalarlo para ajustar órganos. El séptimo cartílago usa 16 secciones de intersecciones triángulo/plano de BodyParts3D, promediadas tras la reflexión bilateral; elipse en Y/Z, interpolación lineal y recorte en los extremos observados. El residual está en `anatomy/reference-cartilage-source.json`. El pericondrio conserva las propiedades acústicas aproximadas anteriores; no se recalibraron contra un atlas. El clasificador CPU, GLSL, Worker y la malla 3D usan el mismo campo, pero la rejilla de marching cubes aproxima su superficie.
-
-El paciente respira al empezar (decisión 535), así que esta deformación se ve desde el primer cuadro. No valida articulaciones costovertebrales, deslizamiento pleural ni ausencia de interpenetración durante todo el ciclo del tórax completo. Esos gates deben completarse antes de promover la referencia a predeterminada.
-
-## Asas intestinales representativas (decisión 101)
-
-Recorrido yeyunoileal estimado, muestreado en 51 nodos a precisión de almacenamiento de 0,1 mm; no es una segmentación clínica ni reconstruye todo el tubo digestivo. Decisión 102: radio de reposo 7,6–10 mm, pared radial nominal 2 mm, crestas mucosas hasta 1,2 mm cada 8 mm y distribución intramural estimada. Carga de sonda reduce radio local hasta 18 % (0,012/mm de desplazamiento muestreado en el eje de referencia), sin aplanamiento anisótropo ni conservación de volumen. El campo geométrico se comparte entre CPU y GPU; el navegador suaviza su eje para la malla ilustrativa. Las capas se filtran por la PSF existente, sin garantizar cinco bandas visibles. El gas es estático y siempre pertenece a la luz; la grasa mesentérica es un tejido separado. No hay peristalsis ni dinámica gas-líquido, y la piel de referencia se extrapola fuera de sus cortes fuente. Véase `anatomy/BOWEL_MODEL.md` para fuentes, contratos y límites.
-
-La extensión de doce pares costales y el esternón acústico (decisiones 166–167) adaptan LUS MIT y landmarks registrados BodyParts3D. Las formas superiores, uniones y ajuste completo del adulto siguen estimados; ver `anatomy/LOCAL_ANATOMY_RESULT.md` y `anatomy/STERNAL_FRAME_RESULT.md`.
+## Color, preajustes y cava superior
 
 Doppler color: conserva y filtra R1 complejo con [1 2 1]²/16 antes de estimar fase/potencia. Kernel espacial ESTIMADO, no ensembles IQ adquiridos ni calibración contra equipo clínico. La interpolación explícita mantiene continuidad de fase cerca de Nyquist.
 
-Porta intrahepática: ajuste al seleccionar tarjeta estimado para estos adultos: B 130 mm atlas (150 mm legacy/reference)/foco 100 mm/−2 dB/RD65; caja 47,5–102,5 mm y ±0,2 rad en atlas (encuadre de la rama escogida, `docs/anatomy/atlas-branch-portal-dfcd32d.md`) y 70–125 mm y 0,42 rad, con centro angular dependiente del cuerpo, en legacy/reference; color ±35 cm/s, +6 dB de potencia, filtro 60 Hz. El tronco del atlas (B 160 mm/foco 130 mm, caja 110–155 mm) y la porta subcostal (B 150 mm, caja 60–130 mm y ±0,3 rad) tienen su propio encuadre (`src/app/portalPreset.ts`). La ganancia conserva exactamente la potencia lineal del preset histórico rotulado +12 con conversión /20 (247); no es un nuevo ajuste empírico. No deriva de máquina clínica; permanece editable y no se reaplica al mover sonda manualmente. La paleta positiva es roja y la negativa azul; el signo procede del haz, no del nombre del vaso.
+Porta intrahepática: ajuste estimado al seleccionar la tarjeta: B 160 mm/foco 100 mm/−2 dB/RD65; caja 55–115 mm y -0,28 a 0,12 rad (542); color ±35 cm/s, +6 dB de potencia, filtro 60 Hz. El tronco (B 180 mm/foco 130 mm, caja 110–155 mm y ±0,2 rad) y la porta subcostal (B 190 mm/foco 100 mm, caja 60–130 mm y ±0,3 rad) tienen su propio encuadre (`src/app/windowPreset.ts` y `src/app/portalPreset.ts`). La ganancia conserva exactamente la potencia lineal del preset histórico rotulado +12 con conversión /20 (247); no es un nuevo ajuste empírico. No deriva de máquina clínica; permanece editable y no se reaplica al mover sonda manualmente. La paleta positiva es roja y la negativa azul; el signo procede del haz, no del nombre del vaso.
 
-Renal (274, 276, 281, 284, 527). En s0028, Color ±20 cm/s (filtro 50 Hz) y PW ±40 cm/s (filtro 20 Hz). En las anatomías anteriores, Color ±15 cm/s (filtro 50 Hz). La puerta inicial de 4 mm permite incluir el par interlobar en un plano favorable. El equipo calcula las escalas efectivas a partir de los pulsos disponibles. El operador puede mover la puerta y ajustar cada escala. El foco inicial es de 90 mm. En s0028, el preajuste renal usa 170 mm de profundidad y un plano coronal desde la línea axilar media (395). Las ventanas hepatorrenal y esplenorrenal usan 165 y 160 mm. Otras anatomías con atlas usan 140 mm y las anteriores al atlas, 180 mm. La caja Color del atlas abarca de 60 a 125 mm. La congestión severa puede exigir ampliar la escala. Son ajustes del simulador.
+Renal (274, 276, 281, 284, 527). Color ±20 cm/s (filtro 50 Hz) y PW ±40 cm/s (filtro 20 Hz). La puerta inicial de 4 mm permite incluir el par interlobar en un plano favorable. El equipo calcula las escalas efectivas a partir de los pulsos disponibles. El operador puede mover la puerta y ajustar cada escala. El foco inicial es de 90 mm. El preajuste renal usa 170 mm de profundidad, una caja 58–120 mm y -0,42 a 0,22 rad y un plano coronal desde la línea axilar media (395, 542). Las ventanas hepatorrenal y esplenorrenal usan 165 y 160 mm. La congestión severa puede exigir ampliar la escala. Son ajustes del simulador.
 
 Cava superior (172): ley regional D=28·sigmoid((P_unión−P_pleural−4)/6) mm, residual 3 mm y área de pared con τ=0,2 s. ESTIMADA para el adulto sintético; requiere validación independiente de diámetros/velocidades y registro de la transición por el hiato. El volumen abdominal y las ondas de la red permanecen iguales.
 
 - Decisiones 173 y 234: Color aplica la respuesta estacionaria de potencia de los dos biquads digitales PW, con frecuencia plegada y corte limitado al 45 % de la PRF. Conserva −6,02 dB en el corte y ganancia unidad en Nyquist. El corte cero es identidad. El corte se centra a mitad de camino de la velocidad media del tejido en la celda (550), con movimiento uniforme durante el paquete. Esta coincidencia interna no equivale a filtrar un ensemble IQ temporal real ni a calibrar un filtro comercial; su orden/corte siguen siendo estimados.
 
-## Abdomen de referencia (decisión 178)
+## Vísceras del abdomen (178, 312 y 332)
 
-Registro LAS común, anclado al mismo xifoides de la fuente; no escala individual de vísceras. Los contornos de hígado, riñones, páncreas, vesícula, vejiga y tubo digestivo proceden de superficies BodyParts3D; costuras, orificios, contactos y fragmentos de rasterización se tratan explícitamente en el manifiesto. Los tejidos internos no son una segmentación clínica.
+Son estimados las propiedades acústicas de páncreas y bazo, las cápsulas de 0,35 mm, la pared vesical de 2,5 mm y los cinco
+estratos digestivos (2 mm intestino delgado, 2,5 mm colon; el estómago, cinco capas en 4–6 mm, decisión 312; su contenido, líquido
+a −32 dB del hígado con un 0,3 % de dispersores fuertes). El gas no tiene distribución calibrada ni peristalsis. Los repartos de
+flujo de las ramas y conectores no segmentados son extrapolaciones, no un árbol hemodinámico calibrado.
 
-Son estimados el bazo (~100 ml en este candidato), propiedades acústicas de páncreas/bazo, cápsulas de 0,35 mm, pared vesical de 2,5 mm y cinco estratos digestivos (2 mm intestino delgado, 2,5 mm colon; el estómago, cinco capas en 4–6 mm, decisión 312, con la muscular propia de 1,6 mm por defecto, decisión 332; su contenido, líquido a −32 dB del hígado con un 0,3 % de dispersores fuertes, estimado). El gas ocupa parches estáticos no dependientes, sin distribución calibrada ni peristalsis. La vejiga poco llena y la interposición de gas limitan su imagen.
-
-Los centros/ejes exteriores renales se registran en la fuente; su seno, pirámides y compartimentos internos conservan arquitectura estimada. Psoas/discos y asas móviles se conforman fuera de órganos/apoyos y se documenta la diferencia respecto de la superficie original.
-
-Los vasos principales usan secciones fuente cuando existen. Ramas y conectores no segmentados y sus repartos de flujo son extrapolaciones; dos conectores esplénicos se ajustaron 10 mm hacia posterior para evitar lumen digestivo. La nueva geometría no constituye calibración de un árbol hemodinámico completo. Los detalles, datos fuente, reproducción y límites de hardware están en `docs/anatomy/ABDOMINAL_ATLAS.md`.
-
-Seguimiento renal: la salida esplénica estimada se revisa al descubrir una
-penetración del polo superior izquierdo. Conserva radios y fisiología;
-su recorrido craneal/anterior es NEEDS_CALIBRATION, no una vena segmentada.
-El [contrato renal/esplénico](anatomy/renal-splenic-relations-contract.md)
-distingue la corrección espacial de la representación ecográfica pendiente.
-
-## Contacto superior hepático y vasos proximales (179)
-
-La cúpula atlas usa una tabla de altura/soporte derivada de la superficie hepática, y cerca de ella la cáscara SDF de 2,5 mm. La transición entre 6 y 12 mm por debajo de la superficie preserva el dominio superior. Los campos de órganos permanecen idénticos; la malla 3D resuelve el mismo cero acústico. No se integra el activo FJ3131 ni se simula separación patológica por ascitis/derrame con esta corrección normal.
-
-Suprahepáticas: fuentes FJ2416/FJ2415 para las secciones proximales, estimación explícita de sus interpolaciones, vena media y tributarias. Se recalibran dos poses para los nuevos ejes. La marca azul superior es rígida al transductor y visible hacia el operador; la convención ecográfica conserva marca craneal en longitudinal y derecha del paciente en transversal. Porta principal PW mantiene encuadre propio de 160 mm y foco 130 mm tras la vista intrahepática.
-
-### Contacto continuo sobre el perfil corporal registrado (184)
+## Contacto continuo sobre el perfil corporal registrado (184)
 
 El plano de apoyo de la sonda se estima con cuerdas de la misma piel a ±6,5 mm
 para el espesor elevacional del convexo actual. La escala de distancia usada
@@ -174,138 +141,19 @@ NEEDS_CALIBRATION. No son lobulillos medidos ni cambia la geometría de órganos
 El [contrato](fidelity/continuous-clumps-contract.md) exige imágenes comparables,
 movimientos y controles; continuidad matemática no certifica fidelidad clínica.
 
-### Techo registrado experimental (decisión 189)
+## Reconstrucción del perfil corporal (216)
 
-[EXTRAPOLACIÓN PROPIA / NEEDS_CALIBRATION] El último cruce vertical de la
-fuente diafragmática saneada, limitado por la inserción costal existente,
-es un **grafo de techo**, no la segmentación completa del diafragma.
-La extensión armónica en dominio sin cruce no reconstruye hiatos, pilares
-ni tendón. La cáscara de2,5mm y el contacto hepático heredado permanecen
-estimados. No usa HU como ecogenicidad, ni ajusta órganos al CT de otra
-persona. Los contactos vasculares/esofágicos fuente, fascia renal, inserciones
-por pieza y normalidad siguen pendientes. Metadatos y reproducción:
-`docs/anatomy/abdominal-atlas-manifest.json`, `tools/anatomy/register-diaphragm-roof.py`.
-
-La distancia al techo registrado consulta tres proyecciones locales a puntos
-del grafo, usando pendientes nodales de paso1,5mm derivadas de la altura
-decodificada e interpoladas bilinealmente de forma continua. Son una guía de
-búsqueda, no normales fuente ni distancia global exacta. Conserva la menor
-distancia obtenida y el signo de la altura: es una cota superior conservadora,
-no un mínimo euclídeo global ni un espesor fuente. Puede omitir parches finos.
-Sustituye una prolongación tangencial que inventaba diafragma hasta40mm por
-debajo del nodo más inferior. El ensayo con pendientes exactas por celda
-rompía la continuidad del borde y se rechazó. El filtrado explícito GLSL de
-los mismos cuatro nodos evita amplificar su precisión limitada al diferenciar.
-La aceptación exige cines, controles de continuidad, contactos y rendimiento;
-no se acredita por paridad numérica o un testigo reparado.
-
-La entrada inferior de la AD (`raInferiorZ`) es la intersección cuadrática
-con el elipsoide inclinado existente, no una aurícula segmentada ni un hiato
-cavo validado. Fuera de su proyección usa el polo inferior como límite de
-aproximación, sin inventar un orificio. Evita que bajar la cúpula elimine
-la VCI antes de la AD; mantiene el recorte superior y tabiques previos.
-El registro corazón–diafragma y su normalidad siguen pendientes.
-
-El permiso de aproximación a la AD se limita además al labio inferior
-`RA_APPROACH_TOP_Z`: polo inferior del elipsoide inclinado más el grosor
-previo del orificio VCI. Es una extrapolación del modelo existente, no un
-orificio segmentado. La variante sin este límite invadió una pared miocárdica
-con cava dilatada y permanece rechazada. No se cambian radios ni se relaja
-su test de protección miocárdica/septal. Revisión anatómica externa pendiente.
-
-## Extremos del cuadrado lumbar Atlas (203)
-
-El redondeo entre la sección oval y los planos terminales conserva los límites
-estimados de 182. Usa un máximo suave interior de anchura 8 mm, derivada de
-`ATLAS_QUADRATUS.halfThickness / 1.25`. Aumenta el valor del campo como máximo
-2 mm; esa cifra no es una distancia euclídea ni un grosor anatómico. No expande
-el soporte ni modifica los campos renal, adiposo o del psoas. La franja liberada
-recibe la clasificación retroperitoneal existente, sin una línea acústica añadida.
-Es **EXTRAPOLACIÓN PROPIA / NEEDS_CALIBRATION**, no una inserción muscular o
-fascial segmentada. La malla 3D se extrae del mismo campo con 40³ muestras y un
-collar exterior de dos celdas para evitar superficies abiertas. Su iluminación
-comparte vértices coincidentes; no desplaza órganos ni suaviza la ecografía.
-
-## Acceso portal subcostal del selector (212–213)
-
-Las poses `portalSubcostal` de los modelos legacy, reference y atlas se estiman mediante búsqueda
-sobre su anatomía fija. Una misma pose por modelo se comprueba en ambos pacientes: transmisión,
-ángulo, predominio del territorio en la puerta PSF y adquisición IQ. En Atlas, la ronda 213 cambia
-el apoyo al subcostal derecho y muestrea `pvRight`; legacy y reference conservan su tronco anterior.
-La búsqueda Atlas carga también el esqueleto torácico y excluye los candidatos intercostales con
-la proyección inferior de las costillas registradas 7–10. Es un criterio geométrico estimado, no
-una validación independiente de la posición de la sonda. Las ramas no se declaran intercambiables
-con el tronco para validación clínica; la identidad adquirida permanece explícita. El encuadre de 150 mm, foco de
-100 mm y caja Color son ajustes iniciales estimados del equipo; el usuario puede modificarlos.
-No son coordenadas humanas normalizadas ni acreditan el acceso en una persona real. Para calibrar,
-se necesitan adquisiciones subcostales independientes con posición/orientación documentadas y
-revisión experta del plano; no se deben desplazar órganos ni cambiar el flujo para ajustar la imagen.
-
-### Reconstrucción de la pared corporal (216)
-
-El perfil conserva sus observaciones discretas y el ajuste costal estimado anterior. La superficie
-entre ellas usa Hermite C1 con pendientes limitadas, derivadas mixtas nulas, 128 sectores y cuatro
+El perfil registrado conserva sus observaciones discretas; s0028 lo usa en el torso del navegador y como prolongación fuera de su TAC. La superficie entre ellas usa Hermite C1 con pendientes limitadas, derivadas mixtas nulas, 128 sectores y cuatro
 subintervalos por fila original. Minmod se conserva en Z y en el perfil costal ajustado; los cortes fuente usan Superbee angular para preservar sus bandas costales. Es [EXTRAPOLACIÓN PROPIA] / NEEDS_CALIBRATION visual: regulariza
 la representación, sin aportar segmentación humana nueva ni una precisión clínica submilimétrica.
 La malla se aproxima al mismo campo a <0,5 mm en su banco numérico. Las capas pueden conservar
 formas esquemáticas; continuidad y paridad no equivalen a fidelidad clínica externa.
 
-### Transición caudal del ajuste costal (217)
-
-La corrección reconstruye las muestras auxiliares con Hermite limitado solo en el soporte de cuatro
-muestras que cruza el inicio del ajuste estimado, −145…−115mm. Conserva las observaciones, los centros,
-el margen parietal de1,5mm y los órganos registrados. Es [EXTRAPOLACIÓN PROPIA] / NEEDS_CALIBRATION
-visual; reduce una esquina de la fascia hepatorrenal y no aporta una segmentación nueva ni valida
-externamente el espesor de la pared. Se rechazaron suavizados globales y reducir el margen de contacto
-al degradar apposición o separación anatómica. Otras capas pueden conservar tramos esquemáticos.
-
-### Continuación parietal bajo el borde hepático (222)
-
-El ajuste estimado continúa en el flanco derecho entre φ 2,65–3,45 y Z −240…−90 mm,
-con una zona central de peso completo y transiciones suaves. Ajusta el perfil heredado sobre
-las vísceras fuente, conservando huesos y espesores parietales; no elimina grasa humana real.
-El margen visceral del flanco es 2 mm más una celda fuente de 1,5 mm. El contacto hepático deja
-de sumar la separación nominal de 1,5 mm de 183/217 fuera del espesor parietal ya definido.
-Son **[EXTRAPOLACIÓN PROPIA] / NEEDS_CALIBRATION**: no hay nueva segmentación cutánea humana
-ni calibración externa del contorno. Las 128 direcciones del perfil ajustado evitan perder una
-guarda entre las 64 direcciones anteriores; la rejilla de coeficientes y resolución acústica no cambian.
-Las cotas geométricas de las pruebas no equivalen a precisión clínica.
-
-### Soporte visceral al terminar el hígado (282)
-
-Dentro del territorio ya ajustado, el perfil continúa sobre las vísceras vecinas
-también fuera del flanco. Evita retomar artificialmente el radio heredado en el
-borde hepático, que plegaba la fascia superficial durante el deslizamiento.
-Conserva pesos, límites, espesores y protección ósea. Es **[EXTRAPOLACIÓN PROPIA] /
-NEEDS_CALIBRATION**: no añade una segmentación cutánea ni valida biomecánica o
-fidelidad clínica. La prueba caudal y las ocho secuencias visuales son un muestreo
-acotado; las tangencias profundas y curvaturas de otras poses requieren evaluación
-propia y no deben confundirse con una rotura superficial.
-
-### Lectura de interfaces óseas y encuadre hepatorrenal (223)
+### Lectura de interfaces óseas (223)
 
 La interpolación precisa mantiene los ocho nodos originales de RG16F dentro de una celda de
 la superficie ósea; no aumenta la resolución fuente de 1,5 mm. La distancia y su gradiente siguen
-siendo aproximaciones de ese campo registrado. El inicio hepatorrenal se bascula 6° sobre el mismo
-apoyo para conservar extensión renal visible en ambos pacientes. Es una coordenada inicial estimada,
-no una recomendación clínica ni una restricción de exploración.
-
-## Soporte posterior de los planos parietales (229)
-
-Los planos interoblicuos se reúnen con sus vainas entre 0,60 y 0,88 del
-semiperímetro cutáneo estimado, desde anterior hacia la línea media posterior.
-Es una transición C1 compartida por TS y GLSL; conserva espesores y órganos.
-[EXTRAPOLACIÓN PROPIA] / NEEDS_CALIBRATION: no es una segmentación de inserciones
-ni reconstruye músculos dorsales. La relación fascial se apoya en
-https://pubmed.ncbi.nlm.nih.gov/30113090/; las fracciones no proceden de ese estudio.
-
-## Coherencia de la cortical vertebral Atlas (230)
-
-Eje y curvatura se estiman sobre el mismo campo combinado torácico/lumbar que
-su superficie. Hessiano tangencial a 3 mm (dos celdas), gradiente a 0,25 mm;
-se conserva el modelo de coherencia cilíndrica en la dirección principal.
-No se recupera detalle subvoxel, anisotropía ósea completa ni dispersión clínica
-calibrada. No modifica la fuente ni sus superficies 3D.
+siendo aproximaciones de ese campo registrado.
 
 ## Correcciones de coherencia de textura y Color (243–252)
 
@@ -367,22 +215,11 @@ paquete y la velocidad tisular conserva la aproximación de la decisión 295.
 
 ### Pared lateral y Color con filtro bajo (284)
 
-El cierre parabólico no erosivo del perfil estimado usa el espesor parietal y un radio nominal de 120 mm. Puede aumentar la separación residual pared/víscera. No aporta segmentación ni biomecánica nueva; las comprobaciones de contención y continuidad son de poses muestreadas. Color renal inicia ±15 cm/s / 50 Hz / 6 dB; PW ±40 cm/s / 20 Hz independiente. Son ajustes estimados. La prioridad B ya no se anula por potencia elevada; permanecen flash hipoecoico, pérdida de flujo lento con filtro alto y aliasing con escala baja. La prueba empareja ruido sólo en el experimento, sin cambiar el producto.
+El cierre parabólico no erosivo del perfil estimado usa el espesor parietal y un radio nominal de 120 mm. Puede aumentar la separación residual pared/víscera. No aporta segmentación ni biomecánica nueva; las comprobaciones de contención y continuidad son de poses muestreadas. Color renal inicia ±20 cm/s / 50 Hz / 6 dB; PW ±40 cm/s / 20 Hz independiente. Son ajustes estimados. La prioridad B ya no se anula por potencia elevada; permanecen flash hipoecoico, pérdida de flujo lento con filtro alto y aliasing con escala baja. La prueba empareja ruido sólo en el experimento, sin cambiar el producto.
 
-### Continuidad parietal y pedículo hepatobiliar (285)
+### Continuidad de la compresión (285)
 
-La compresión interpola sus controles con B-spline cúbica; conserva las restricciones radiales del modelo, pero no añade biomecánica ni movimiento por disparo. La transición axial estimada de apposición abarca −175…−115 mm. El pedículo usa conectores estimados anclados a porta y vesícula fuente, con unión de luces cístico-vesiculares y separación de paredes arteriales, portales y biliares. No representa todas las variantes ni un árbol biliar completo. La vesícula conserva la segmentación de este adulto y una pared estimada de 1,8 mm; sin ayuno ni distensión adaptados al caso. **[EXTRAPOLACIÓN PROPIA] / NEEDS_CALIBRATION**.
-
-### Unión cavoauricular estática con atlas (314)
-
-**[EXTRAPOLACIÓN PROPIA] / NEEDS_CALIBRATION.** Curso con 8 segmentos infra y 4 supra, guiado por hitos regionales
-de s0028 y las raíces suprahepáticas existentes. La traslación conjunta [0,2,−25] mm aproxima el apoyo del esquema
-cardíaco sobre la cúpula registrada; no trasplanta una AD segmentada ni reconstruye el hígado. La cúpula y su contacto
-hepático se conservan y se comprueban con el mismo suelo de pendiente acotada. Las cuatro cavidades y sus tabiques
-son los mismos elipsoides estáticos: sin contracción, valvas, respuesta de tamaño a congestión ni flujo intracavitario
-fuera del tubo cava. El criterio de cinco rayos/20 mm es instrumental para esta ventana, no un rango clínico.
-Registro TAC único por persona, con residuos RMS 14,4/27,3 mm; los hitos manuales son regiones, no un ostio ni una
-segmentación de AD. La revisión B y las pruebas numéricas no validan transferencia docente o equivalencia clínica.
+La compresión interpola sus controles con B-spline cúbica; conserva las restricciones radiales del modelo, pero no añade biomecánica ni movimiento por disparo. La vesícula lleva una pared estimada de 1,8 mm, sin ayuno ni distensión adaptados al caso. **[EXTRAPOLACIÓN PROPIA] / NEEDS_CALIBRATION**.
 
 ### Pared cava única: ensayo no promovido (316)
 
@@ -393,7 +230,7 @@ todos los patrones renales. No se trasladan esos coeficientes a una VCI humana c
 si estuvieran calibrados. La formulación, protocolo, negativos y frontera están en
 [el informe del ensayo](fidelity/ivc-wall-frontier.md); no sustituye la decisión 73.
 
-### s0028: paquete B y candidato experimental (317/318)
+### s0028: paquete B, pared y sólidos (317–321)
 
 P2 r2b (320) lleva la pared regional r1c a CPU, Worker del corte, 3D y GPU con una sola regla: proyección EDT
 directa `p − τ·∇τ/|∇τ|²`, semilla polar y carta bilineal; la inversa S−dN sólo existe offline. La banda blanda
@@ -471,7 +308,7 @@ y Swift arranque/contexto sin techo de memoria. Tres pares dan Σ1,447–1,460 G
 1,710–1,772 GB B, incremento 0,250–0,325 GB; picos muestreados, no continuos. La dieta
 global es posterior. Descarga **24.484.081 B**, sobre preferencia 19.510.002 B, dentro
 de 25.000.000 B autorizados; margen **515.919 B**. JS deja **42.939 B**.
-[Evidencia/negativos](evidence/s0028-p1/README.md), sin cambio de default ni validación clínica.
+[Evidencia/negativos](evidence/s0028-p1/README.md); no es validación clínica.
 
 Historial anterior a A17: el cuarto par Metal repitió por carga externa el segundo, conservado: actual 1,548 s/Σ1,461 GB,
 B 1,279 s/Σ1,712 GB, incremento 0,252 GB; también cumple los límites. Las tres pasadas
@@ -492,13 +329,6 @@ en bandas de 1,5 mm [EXTRAPOLACIÓN PROPIA]. Ni la forma del gas ni su movimient
 así que no se apaga con la incidencia. Pendiente: comparar con capturas reales de gas y de columna; reverberación
 costilla–sonda.
 
-### Línea alba en la pared default (326)
-
-`wallRegion` adelgaza el músculo a una banda de 2 mm en |u| 3–28 mm y llena el resto con grasa preperitoneal; anchura,
-banda y −7 % de grasa son [EXTRAPOLACIÓN PROPIA]. Fuera de la línea media la pared es la del hábito: no hay reparto por
-flanco, tórax ni espalda (la primera versión de la 326 lo tenía y no se veía). El total radial (28 mm) no cambia; sigue
-pendiente un espesor total regional. La banda llamada línea alba conserva el material acústico `Tissue.Muscle`.
-
 ### Lóbulo de la difusa de las capas de la pared (327)
 
 La difusa de las caras de la pared sigue exp(−tan²θ/(4·0,25²)) sobre la ley de Lambert: [ESTIMADO] a partir de la anisotropía
@@ -507,8 +337,6 @@ de fascias y tendones, más ancho que el de un tendón porque las metas de la 62
 psoas y el cuadrado conservan |cosθ|⁴, y s0028 conserva Lambert. La sonda amolda la pared y la cápsula hepática a su cara (63),
 así que en las ventanas de incidencia casi normal las capas siguen paralelas de borde a borde: el amoldamiento parcial de las
 capas profundas queda pendiente. No es validación clínica.
-
-La decisión 337 regenera también las ramas periféricas a partir de los padres curvos: sus posiciones, radios locales y reparto entre familias dependen del generador existente, no de una segmentación vascular independiente.
 
 ### s0028: interior renal del propio TAC (341)
 

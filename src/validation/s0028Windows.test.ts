@@ -18,7 +18,7 @@ import { S0028_BUNDLE } from '../anatomy/people/s0028/descriptor';
 import { torsoSkinPoint } from '../anatomy/primitives';
 import { Tissue } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
-import { startPointsFor, type StartPoint } from '../app/startPoints';
+import { S0028_POINTS, type StartPoint } from '../app/startPoints';
 import { windowPreset } from '../app/windowPreset';
 import { NORMAL_ADULT } from '../cases';
 import { add, dot, scale, sub, type Vec3 } from '../core/vec3';
@@ -32,7 +32,7 @@ beforeAll(() => {
   person = loadS0028();
 }, 60_000);
 const poseOf = (id: string): ProbePose => {
-  const sp = startPointsFor(person.scene.torso, { person: 's0028' }).find((p) => p.id === id)!;
+  const sp = S0028_POINTS.find((p) => p.id === id)!;
   return { phi: sp.phi, z: sp.z, lift: 0, yaw: sp.yaw, rock: sp.rock ?? 0, tilt: sp.tilt ?? 0 };
 };
 const scores = (): Record<string, WindowScore> =>
@@ -413,7 +413,7 @@ it('la ventana renal ofrece una vena interlobar a lo largo del haz, y sus interl
 
 it('las indicaciones de las tarjetas de s0028 describen sus propias poses', () => {
   const torso = person.scene.torso;
-  const sp = (id: StartPoint['id']) => startPointsFor(torso, { person: 's0028' }).find((p) => p.id === id)!;
+  const sp = (id: StartPoint['id']) => S0028_POINTS.find((p) => p.id === id)!;
   // Coronal: la normal del plano (elevación) apunta de delante atrás; el marcador (lateral), a la cabeza.
   const frame = (id: StartPoint['id']) => probeFrame(poseOf(id), torso, CONVEX_C35);
   // Subcostal portal (decisión 386): la ventana del tronco en la cadena del alumno; la intrahepática remite a él para VExUS.
@@ -450,7 +450,7 @@ it('cada tarjeta con Doppler enmarca en su caja de color el sitio de la puerta s
   ] as const) {
     const color: { theta0?: number; theta1?: number; r0?: number; r1?: number } = {};
     let depthMm = 180;
-    for (const c of windowPreset(id, CONVEX_C35.f0Doppler, true, true)) {
+    for (const c of windowPreset(id, CONVEX_C35.f0Doppler)) {
       if (c.type === 'color') Object.assign(color, c.patch);
       if (c.type === 'bmode' && c.patch.depthMm !== undefined) depthMm = c.patch.depthMm;
     }
@@ -468,7 +468,7 @@ it('la puerta de partida no toca ningún vaso en las siete ventanas Doppler: el 
   // A 90 mm caía en el borde de la rama portal derecha y dentro del tronco: la app aceptaba una toma que nadie había puesto.
   for (const id of ['portal', 'portalSubcostal', 'subcostal', 'intercostal', 'renal', 'hepatorenal', 'splenorenal'] as const) {
     const pw = { theta: NaN, depthMm: NaN };
-    for (const c of windowPreset(id, CONVEX_C35.f0Doppler, true, true, true)) if (c.type === 'pw') Object.assign(pw, c.patch);
+    for (const c of windowPreset(id, CONVEX_C35.f0Doppler)) if (c.type === 'pw') Object.assign(pw, c.patch);
     const contact = probeContact(poseOf(id), CONVEX_C35, person.scene.torso);
     person.anatomy.setProbeCompression(contact);
     const { frame } = contact;

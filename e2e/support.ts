@@ -1,4 +1,4 @@
-import { startPointsFor, type StartPoint } from '../src/app/startPoints';
+import { S0028_POINTS, type StartPoint } from '../src/app/startPoints';
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 import { startupEntry, type StartupEntry } from '../src/app/startupTrace';
 import { startupEvidenceSink } from '../tools/ci/e2eStartupEvidence';
@@ -40,14 +40,7 @@ export function expectSameImage(got: readonly number[], want: readonly number[],
 
 /** Wait for the selected physical pose to be acquired, not fifty unnecessary software-rendered frames. */
 export async function windowAcquired(page: Page, id: StartPoint['id']) {
-  const { person, ...torso } = await page.evaluate(() => {
-    const s = window.__vexusTest!.sim().scene,
-      t = s.torso;
-    return { person: s.identity.person, a: t.a, b: t.b, profile: t.profile ? Array.from(t.profile) : undefined };
-  });
-  const target = startPointsFor({ ...torso, profile: torso.profile ? new Float32Array(torso.profile) : undefined }, { person }).find(
-    (p) => p.id === id,
-  )!;
+  const target = S0028_POINTS.find((p) => p.id === id)!;
   const expected = { phi: target.phi, z: target.z, yaw: target.yaw, rock: target.rock ?? 0, tilt: target.tilt ?? 0, lift: 0 };
   // ProbeAnimator converges in simulation time and snaps all six fields to the target.
   // Require BOTH the current probe and the displayed acquisition, with the existing test budget unchanged.

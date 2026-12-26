@@ -5,7 +5,7 @@
  * (`npx playwright install chromium`) y un servidor con los ganchos: el de desarrollo (`npm run dev`) o una build con `?e2e=app`.
  */
 import { chromium, type Page } from '@playwright/test';
-import { startPointsFor } from '../../src/app/startPoints';
+import { S0028_POINTS } from '../../src/app/startPoints';
 import { UsageError } from '../toolArgs';
 
 /** Plazo de cada espera (ms). Lo domina la compilación de los programas GLSL al arrancar; solo detecta un cuelgue. */
@@ -115,13 +115,8 @@ export async function openWindow(page: Page, id: string): Promise<void> {
  */
 export async function selectWindow({ page, windows }: Pick<WindowSession, 'page' | 'windows'>, id: string): Promise<void> {
   if (!windows.includes(id)) throw new UsageError(`Ventana desconocida: ${id}. Las de esta persona: ${windows.join(', ')}`);
-  const loaded = await page.evaluate(() => {
-    const scene = window.__vexusTest!.sim().scene;
-    return { person: scene.identity.person, a: scene.torso.a, b: scene.torso.b, profileLength: scene.torso.profile?.length };
-  });
-  const profile = loaded.profileLength === undefined ? undefined : new Float32Array(loaded.profileLength);
-  const start = startPointsFor({ a: loaded.a, b: loaded.b, profile }, { person: loaded.person }).find((point) => point.id === id);
-  if (!start) throw new Error(`La ventana ${id} está en el menú pero no entre las poses de inicio de ${loaded.person}`);
+  const start = S0028_POINTS.find((point) => point.id === id);
+  if (!start) throw new Error(`La ventana ${id} está en el menú pero no entre las poses de inicio`);
   await openWindow(page, id);
   // Las láminas son en 2D y la ventana del riñón entra con Color (decisión 540).
   if (id === 'renal') await page.locator('#mode-b').click();

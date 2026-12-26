@@ -111,8 +111,6 @@ export interface InstalledCpuPerson {
 }
 
 export interface PersonSurfaces {
-  readonly abdominal?: Float32Array;
-  readonly thoracic?: Float32Array;
   readonly indexed?: readonly IndexedSourceSurface[];
 }
 

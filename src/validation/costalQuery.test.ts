@@ -6,7 +6,8 @@ import type { Vec3 } from '../core/vec3';
 import { setReferenceBody, validateReferenceBody } from './support/legacyPerson/referenceBody';
 import { AnatomyScene } from './support/legacyPerson/scene';
 
-const bytes = readFileSync('src/anatomy/reference-body.bin');
+// Las ocho filas altas del perfil de s0028 son el perfil del adulto de referencia (`tools/anatomy/build-abdominal-body.py`).
+const bytes = readFileSync('src/anatomy/abdominal-body.bin').subarray(-2080);
 const profile = validateReferenceBody(new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
 function minimum(scene: AnatomyScene, p: Vec3, prune: boolean) {
   let any = 1e3,

@@ -10,7 +10,7 @@ import { CM, surfaceAt } from './common';
  */
 export function buildWindowMarks(a: AnatomyScene): THREE.Group {
   const g = new THREE.Group();
-  for (const m of windowMenuPoints(a.torso)) {
+  for (const m of windowMenuPoints()) {
     const p = surfaceAt(a, m.phi, m.z, 1.01);
     const n = new THREE.Vector3(...torsoNormal(torsoSkinPoint(m.phi, m.z, a.torso), a.torso));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.12, 8, 24), new THREE.MeshBasicMaterial({ color: m.color }));
@@ -57,9 +57,3 @@ export function labelSprite(text: string, color: string): THREE.Sprite {
   sprite.scale.set(6.4, 1.6, 1);
   return sprite;
 }
-
-/**
- * Sonda convexa: lente curva (huella 62 mm, radio 60 mm), cabezal, hombros,
- * mango con cintura, alivio de tracción y cable. Marco local: x lateral
- * (marcador), y elevación, z hacia el paciente (lente en z = 0, cuerpo en −z).
- */

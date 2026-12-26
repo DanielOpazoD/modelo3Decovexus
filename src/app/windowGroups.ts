@@ -1,7 +1,5 @@
-import { CURRENT_BUNDLE } from '../anatomy/anatomyBundle';
-import type { Torso } from '../anatomy/primitives';
 import type { Territory } from '../vexus/classification';
-import { startPointsFor, type StartPoint } from './startPoints';
+import { S0028_POINTS, type StartPoint } from './startPoints';
 
 /**
  * Los cuatro pasos del examen, en su orden, con sus ventanas (la primera es la del paso); los presets históricos de
@@ -46,7 +44,6 @@ export const WINDOW_GROUPS = [
 ] as const satisfies readonly { id: Territory; label: string; windows: readonly (readonly [StartPoint['id'], string])[] }[];
 
 /** La lista y las marcas 3D comparten las mismas once posiciones; no son límites al movimiento libre. */
-export function windowMenuPoints(torso: Pick<Torso, 'a' | 'b' | 'profile' | 'person'>): readonly StartPoint[] {
-  const points = startPointsFor(torso, torso.person?.assets.identity ?? CURRENT_BUNDLE);
-  return WINDOW_GROUPS.flatMap(({ windows }) => windows.map(([id]) => points.find((sp) => sp.id === id)!));
+export function windowMenuPoints(): readonly StartPoint[] {
+  return WINDOW_GROUPS.flatMap(({ windows }) => windows.map(([id]) => S0028_POINTS.find((sp) => sp.id === id)!));
 }

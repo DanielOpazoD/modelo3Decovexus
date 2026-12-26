@@ -1,6 +1,5 @@
 import { KB, TOTAL_JS_BUDGET } from './bundleBudgets';
 
-export type BundlePerson = 'default' | 's0028';
 export interface PersonChunk {
   file: string;
   bytes: number;
@@ -16,7 +15,8 @@ export interface PersonBundleGraph {
   worker: string;
   worklet: string;
   preloads: string[];
-  selections: Array<{ from: string; to: string; person: BundlePerson; importer: string; module: string }>;
+  /** Las dos únicas entradas diferidas de s0028: la página y el Worker. */
+  selections: Array<{ from: string; to: string; importer: string; module: string }>;
 }
 
 // La instalación inicial del Worker ahora resiste un cambio de caso en vuelo. Su código compartido lleva
@@ -36,15 +36,14 @@ export interface PersonBundleGraph {
 // Decisión 509: +768 B en s0028 para el movimiento del reservorio auricular y su unión con la cava.
 // Decisiones 510–512: +4 KiB en s0028, incluidos los 3 KiB de código compartido.
 // Decisión 545: +9,5 KiB en s0028 para su corazón (movimiento, válvulas, cuerdas y grano del miocardio, en TS y GLSL); lo pasaba en 8,6 KiB.
-export const PERSON_JS_CEILING = TOTAL_JS_BUDGET + 89.25 * KB;
-export const DEFAULT_JS_BUDGET = TOTAL_JS_BUDGET;
-export const S0028_JS_BUDGET = PERSON_JS_CEILING;
+// Decisión 567: −23 KiB al retirar las otras dos anatomías; quedan unos 5 KiB de margen.
+export const S0028_JS_BUDGET = TOTAL_JS_BUDGET + 66.25 * KB;
 
-export function measurePersonBundles(graph: PersonBundleGraph, limits = { default: DEFAULT_JS_BUDGET, s0028: S0028_JS_BUDGET }) {
+export function measurePersonBundles(graph: PersonBundleGraph, limit = S0028_JS_BUDGET) {
   const chunks = new Map(graph.chunks.map((c) => [c.file, c]));
   if (chunks.size !== graph.chunks.length) throw new Error('Archivo JS duplicado');
   if (!graph.roots.includes(graph.worker) || !graph.roots.includes(graph.worklet)) throw new Error('Falta raíz Worker/worklet');
-  if (limits.default > DEFAULT_JS_BUDGET || limits.s0028 > S0028_JS_BUDGET) throw new Error('Techo de persona ampliado');
+  if (limit > S0028_JS_BUDGET) throw new Error('Techo de persona ampliado');
   const owners = new Map<string, string>();
   for (const chunk of chunks.values()) {
     if (!Number.isSafeInteger(chunk.bytes) || chunk.bytes < 0) throw new Error('Tamaño JS inválido');
@@ -60,14 +59,14 @@ export function measurePersonBundles(graph: PersonBundleGraph, limits = { defaul
     const entry = edge.importer === 'src/anatomy/loadPerson.ts' ? 'runtime' : edge.importer === 'src/ui/cutMapWorker.ts' ? 'cpu' : null;
     if (
       !entry ||
-      edge.module !== `src/anatomy/people/${edge.person}/${entry}.ts` ||
+      edge.module !== `src/anatomy/people/s0028/${entry}.ts` ||
       !chunks.get(edge.from)?.modules.includes(edge.importer) ||
       !chunks.get(edge.to)?.modules.includes(edge.module) ||
       !chunks.get(edge.from)?.dynamicImports.includes(edge.to)
     )
       throw new Error('Selección no autorizada');
   }
-  const reach = (person: BundlePerson, roots = [...graph.roots, ...graph.preloads]) => {
+  const reach = (roots: string[], selected: boolean) => {
     const seen = new Set<string>();
     const visit = (file: string) => {
       if (seen.has(file)) return;
@@ -75,42 +74,28 @@ export function measurePersonBundles(graph: PersonBundleGraph, limits = { defaul
       if (!chunk) throw new Error(`Raíz JS desconocida: ${file}`);
       seen.add(file);
       chunk.imports.forEach(visit);
-      chunk.dynamicImports
-        .filter((target) => {
-          const selection = graph.selections.find((s) => s.from === file && s.to === target);
-          return !selection || selection.person === person;
-        })
-        .forEach(visit);
+      chunk.dynamicImports.filter((target) => selected || !graph.selections.some((s) => s.from === file && s.to === target)).forEach(visit);
     };
     roots.forEach(visit);
     const files = [...seen].sort();
-    if (person === 'default') {
-      const privateModules = files.flatMap((f) => chunks.get(f)!.modules).filter((m) => /(?:^|\/)s0028|\/personShader\.ts$/.test(m));
-      if (privateModules.length) throw new Error(`s0028 en default: ${privateModules.join(', ')}`);
-    }
     const bytes = files.reduce((sum, file) => sum + chunks.get(file)!.bytes, 0);
-    if (bytes > limits[person]) throw new Error(`${person}: ${bytes} B > ${limits[person]} B`);
-    return { bytes, margin: limits[person] - bytes, ceiling: limits[person], files };
+    if (bytes > limit) throw new Error(`s0028: ${bytes} B > ${limit} B`);
+    return { bytes, margin: limit - bytes, ceiling: limit, files };
   };
-  const result = { default: reach('default'), s0028: reach('s0028') };
-  const worker = { default: reach('default', [graph.worker]), s0028: reach('s0028', [graph.worker]) };
-  for (const person of ['default', 's0028'] as const) {
-    const nonCpu = worker[person].files
-      .flatMap((f) => chunks.get(f)!.modules)
-      .filter((m) =>
-        /(?:\.glsl\.ts$|\/personShader\.ts$|\/loadPinnedAsset\.ts$|\/people\/[^/]+\/(?:runtime|gpu|surfaces)\.ts$|node_modules\/three\/)/.test(
-          m,
-        ),
-      );
-    if (nonCpu.length) throw new Error(`Worker importa GPU/carga/vistas: ${nonCpu.join(', ')}`);
-  }
-  const union = new Set([...result.default.files, ...result.s0028.files]);
-  const orphaned = [...chunks.keys()].filter((f) => !union.has(f));
+  const roots = [...graph.roots, ...graph.preloads];
+  const modulesOf = (files: string[]) => files.flatMap((f) => chunks.get(f)!.modules);
+  // Sin sus dos entradas auditadas, ningún módulo privado de s0028 puede llegar a la página ni al Worker.
+  const leaked = modulesOf(reach(roots, false).files).filter((m) => /(?:^|\/)s0028|\/personShader\.ts$/.test(m));
+  if (leaked.length) throw new Error(`s0028 fuera de sus entradas: ${leaked.join(', ')}`);
+  const s0028 = reach(roots, true),
+    worker = reach([graph.worker], true);
+  const nonCpu = modulesOf(worker.files).filter((m) =>
+    /(?:\.glsl\.ts$|\/personShader\.ts$|\/loadPinnedAsset\.ts$|\/people\/[^/]+\/(?:runtime|gpu|surfaces)\.ts$|node_modules\/three\/)/.test(
+      m,
+    ),
+  );
+  if (nonCpu.length) throw new Error(`Worker importa GPU/carga/vistas: ${nonCpu.join(', ')}`);
+  const orphaned = [...chunks.keys()].filter((f) => !s0028.files.includes(f));
   if (orphaned.length) throw new Error(`JS sin ruta: ${orphaned.join(', ')}`);
-  return {
-    ...result,
-    worker,
-    totalJsBytes: graph.chunks.reduce((n, c) => n + c.bytes, 0),
-    sharedBytes: result.default.files.filter((f) => result.s0028.files.includes(f)).reduce((n, f) => n + chunks.get(f)!.bytes, 0),
-  };
+  return { s0028, worker, totalJsBytes: graph.chunks.reduce((n, c) => n + c.bytes, 0) };
 }

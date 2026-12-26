@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { installDefaultCpu } from '../anatomy/people/default/cpu';
+import { installDefaultCpu } from './support/legacyPerson/default/cpu';
 import type { InstalledCpuPerson } from '../anatomy/person';
 import { AnatomyScene } from '../anatomy/scene';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';

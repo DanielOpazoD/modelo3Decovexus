@@ -9,7 +9,7 @@ import type { TransmissionFrame } from '../app/fidelity/grid';
 import type { FidelityStats } from '../app/fidelity/planeStats';
 import type { Simulator } from '../app/simulator';
 import { SPECKLE_CLEARANCE_MM, SPECKLE_PATCH, speckleMask, speckleStats, type EnvelopeFrame } from '../app/speckle';
-import { START_POINTS, type StartPoint } from '../app/startPoints';
+import type { StartPoint } from '../app/startPoints';
 import { NORMAL_ADULT } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
 import { clonePatient } from '../physiology/patientState';
@@ -24,6 +24,7 @@ import { mirrorCrossing } from '../ultrasound/transmission';
 import { AnatomyScene } from './support/legacyPerson/scene';
 import { CAPTURE_POSES } from './support/liverContour';
 import { detect, psf, whiteField } from './syntheticSpeckle';
+import { START_POINTS } from './support/legacyPerson/startPoints';
 
 /**
  * El banco de fidelidad sobre la anatomía real, sin GPU: el sano en apnea en las ventanas subxifoidea,

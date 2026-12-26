@@ -17,7 +17,7 @@ import { maxPrfForDepth } from './equipment';
 import { bestGateOnVessel, type GatePlacement } from './gatePlacement';
 import { acousticWindowWeight } from './gateTransmission';
 import { pwGate, type PwGateInfo } from './pwGate';
-import { startPointsFor, type StartPoint } from './startPoints';
+import { S0028_POINTS, type StartPoint } from './startPoints';
 
 /** Experimental acquisition settings; calibration is separate from physiological normality. */
 export const VENOUS_SPECTRAL_SCALES = [50, 30, 50] as const;
@@ -98,6 +98,7 @@ export class VenousSpectralAcquisition {
     hepaticWindow: HepaticSpectralWindow = 'standard',
     /** Restrict to one territory (0=hepatic, 1=portal, 2=renal); its public arrays then use index 0. */
     onlyWindow?: number,
+    points: readonly StartPoint[] = S0028_POINTS,
   ) {
     if (onlyWindow !== undefined && (!Number.isInteger(onlyWindow) || onlyWindow < 0 || onlyWindow >= WINDOWS.length))
       throw new RangeError('Invalid PW territory');
@@ -127,13 +128,10 @@ export class VenousSpectralAcquisition {
           !bodyProfile.every((v, i) => v === observedProfile[i]))
       )
         throw new Error('The reference body changed during acquisition setup');
-      const sp = startPointsFor(scene.torso, scene.identity).find((s) => s.id === window)!;
-      // En el atlas ambas puertas se adquieren en el nuevo plano renal (276).
-      // Las anatomías anteriores conservan sus barridos auditados.
-      const pairedTilt = paired && !scene.hasAbdominalAtlas ? ((scene.torso.profile ? 3.5 : 2) * Math.PI) / 180 : 0;
+      const sp = points.find((s) => s.id === window)!;
       // Reversing the registered intercostal marker also reverses local tilt.
       // Keep the audited physical 2-degree sweep, rather than sweeping away.
-      const hepaticTilt = window === 'intercostal' && hepaticWindow === 'tilted' ? ((scene.torso.profile ? -1 : 1) * Math.PI) / 90 : 0;
+      const hepaticTilt = window === 'intercostal' && hepaticWindow === 'tilted' ? -Math.PI / 90 : 0;
       // Audited acquisition pose, not a velocity or brightness correction.
       const contact = probeContact(
         {
@@ -141,7 +139,7 @@ export class VenousSpectralAcquisition {
           z: sp.z,
           yaw: sp.yaw,
           rock: sp.rock ?? 0,
-          tilt: (sp.tilt ?? 0) - pairedTilt + hepaticTilt,
+          tilt: (sp.tilt ?? 0) + hepaticTilt,
           lift: 0,
         },
         tr,

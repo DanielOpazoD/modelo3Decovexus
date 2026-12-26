@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi, type Mock } from 'vitest';
-import { DEFAULT_ASSETS } from '../anatomy/people/default/assets';
+import { DEFAULT_ASSETS } from './support/legacyPerson/default/assets';
 import { S0028_ASSETS } from '../anatomy/people/s0028/assets';
 import { errorLog } from '../app/errorLog';
 import type { Simulator } from '../app/simulator';

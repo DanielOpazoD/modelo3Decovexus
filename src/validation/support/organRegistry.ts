@@ -10,8 +10,8 @@ import * as retroperitoneum from '../../anatomy/organs/retroperitoneum';
 import * as sternum from '../../anatomy/organs/sternum';
 import * as wall from '../../anatomy/organs/wall';
 
-import * as interior from '../../anatomy/people/default/kidneyInterior';
-import * as paravertebral from '../../anatomy/people/default/paravertebral';
+import * as interior from './legacyPerson/default/kidneyInterior';
+import * as paravertebral from './legacyPerson/default/paravertebral';
 import * as atlas from './legacyPerson/abdominalAtlas';
 export { ORGAN_GLSL } from '../../anatomy/organs';
 /**

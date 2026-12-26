@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { RespiratoryDeformation } from '../anatomy/deformation';
-import { diaphragmRim } from '../anatomy/diaphragmRim';
+import { diaphragmHeight } from '../anatomy/primitives';
 import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import type { RespiratorySample } from '../physiology/respiratory';
@@ -42,7 +42,9 @@ describe('movimiento 3D en el mismo campo respiratorio material', () => {
   it('mantiene inserción y región vertebral, y sigue la víscera', () => {
     const scene = new AnatomyScene(NORMAL_ADULT),
       deformation = new RespiratoryDeformation(scene);
-    const rim = diaphragmRim(0, scene.diaphragm, scene.torso, scene.wallThickness());
+    // Inserción del diafragma en la cara interna de la pared, a la izquierda.
+    const wallX = scene.torso.a - scene.wallThickness();
+    const rim: Vec3 = [wallX, 0, diaphragmHeight(wallX, 0, scene.diaphragm, scene.torso)];
     const material: Vec3[] = [rim, [-50, 0, -50], [scene.spine.x0, scene.spine.y0, -40]];
     const root = new THREE.Group(),
       m = mesh(material.flat().map((x) => x * CM));

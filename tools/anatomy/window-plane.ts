@@ -9,12 +9,11 @@
  *   node --import tsx tools/anatomy/window-plane.ts portalSubcostal pvTrunk+pvRight,hepaticArtery,cbd+rightHepaticDuct --lateral=-10:60:5
  *   node --import tsx tools/anatomy/window-plane.ts '{"phi":1.6,"z":-100,"yaw":-1.2,"rock":0.13,"tilt":0.15}' cbd --proposal propuesta.json
  *
- * La ventana es un id de `startPointsFor` para s0028 o una pose JSON (texto o archivo). La profundidad se mide desde la cara de
+ * La ventana es un id de `S0028_POINTS` o una pose JSON (texto o archivo). La profundidad se mide desde la cara de
  * la sonda ya hundida en la pared (`probeContact`), como en la imagen. Un grupo `a+b` une los ejes de varios tubos en una línea.
  */
 import { parseArgs } from 'node:util';
-import { S0028_BUNDLE } from '../../src/anatomy/people/s0028/descriptor';
-import { startPointsFor } from '../../src/app/startPoints';
+import { S0028_POINTS } from '../../src/app/startPoints';
 import { probeContact } from '../../src/probe/contact';
 import { CONVEX_C35 } from '../../src/probe/probe';
 import { UsageError, parseRange, readJsonArgument, runTool } from '../toolArgs';
@@ -38,7 +37,7 @@ await runTool(USAGE, () => {
   const proposal = values.proposal ? parseProposal(readJsonArgument(values.proposal, 'propuesta')) : undefined;
 
   const { scene } = loadS0028();
-  const { label, pose } = resolvePose(positionals[0], startPointsFor(scene.torso, S0028_BUNDLE));
+  const { label, pose } = resolvePose(positionals[0], S0028_POINTS);
   const tubes = designTubes(scene, proposal);
   const groups = positionals[1].split(',').map((group) => group.split('+').map((id) => tubeById(tubes, id)));
   const contact = probeContact(pose, CONVEX_C35, scene.torso);
