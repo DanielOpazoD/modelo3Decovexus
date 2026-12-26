@@ -1,20 +1,27 @@
 import { expect, test, type Page } from '@playwright/test';
 import { bootWithoutErrors, budget, windowAcquired, withinFrames, pickWindow } from './support';
 
-async function pointAt(page: Page, rgb: number[]) {
-  const p = await page.locator('#cutmap').evaluate((el, color) => {
-    const c = el as HTMLCanvasElement,
-      d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
-    const points: number[] = [];
-    for (let k = 0; k < d.length; k += 4) if (color.every((v, j) => d[k + j] === v)) points.push(k / 4);
-    if (!points.length) return null;
-    const i = points[Math.floor(points.length / 2)],
-      box = c.getBoundingClientRect();
-    return {
-      x: box.x + (((i % c.width) + 0.5) / c.width) * box.width,
-      y: box.y + ((Math.floor(i / c.width) + 0.5) / c.height) * box.height,
-    };
-  }, rgb);
+/** Señala el color pedido: en la fila a la fracción `at` de sus celdas, de arriba abajo, el centro del tramo más largo. */
+async function pointAt(page: Page, rgb: number[], at = 0.5) {
+  const p = await page.locator('#cutmap').evaluate(
+    (el, { rgb, at }) => {
+      const c = el as HTMLCanvasElement,
+        d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      const is = (k: number) => rgb.every((v, j) => d[4 * k + j] === v);
+      const points = Array.from({ length: c.width * c.height }, (_, k) => k).filter(is);
+      if (!points.length) return null;
+      const row = Math.floor(points[Math.floor(points.length * at)] / c.width);
+      let best = 0,
+        centre = 0;
+      for (let x = 0, run = 0; x < c.width; x++) {
+        run = is(row * c.width + x) ? run + 1 : 0;
+        if (run > best) [best, centre] = [run, x - (run - 1) / 2];
+      }
+      const box = c.getBoundingClientRect();
+      return { x: box.x + ((centre + 0.5) / c.width) * box.width, y: box.y + ((row + 0.5) / c.height) * box.height };
+    },
+    { rgb, at },
+  );
   expect(p, `estructura presente en el plano: ${rgb.join(',')}`).not.toBeNull();
   await page.mouse.move(p!.x, p!.y);
 }
@@ -69,7 +76,8 @@ test('identifica y demarca hígado/porta sin alterar señal; sale, cambia plano 
     )
     .toBeGreaterThan(50);
   await page.screenshot({ path: info.outputPath('hover-liver.png') });
-  await pointAt(page, [225, 120, 225]);
+  // La mesentérica y la esplénica comparten el color de la porta: a dos quintos la fila solo cruza el tronco; en la mitad, también la mesentérica.
+  await pointAt(page, [225, 120, 225], 0.4);
   await expect(page.locator('.anatomy-tooltip')).toContainText('porta');
   await expect(page.locator('#cutmap')).toHaveAttribute('data-hover-key', /v:pv/);
   await expect(page.locator('#overlay')).toHaveAttribute('data-anatomy-hover', /porta/);

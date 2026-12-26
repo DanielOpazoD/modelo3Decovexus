@@ -12080,7 +12080,7 @@ cruzar tubo digestivo, hígado ni páncreas (`placeDucts`, solo construcción).
 La papila y el trayecto biliar son estimados; el tejido se llama «contenido gástrico» también en el intestino.
 **Verificación.** `s0028SolidsClassify` (4.207 puntos de delgado, ninguno líquido), `s0028Vessels`, dos mutantes, Metal.
 
-## 385. La porta derecha de s0028 continúa en su rama anterior y la intrahepática la sigue
+## 385. La porta derecha de s0028 continúa en su rama anterior y la intrahepática la sigue [Estado: la curva de la unión, superada por la 568]
 
 **Contexto.** Valoración del responsable: en la intrahepática la porta «se separa en su rama demasiado brusco» y el borde del
 hígado parecía tener una concavidad. En el TAC la porta derecha sobrepasaba 2,5 mm el origen de su rama anterior y giraba 32°
@@ -13857,3 +13857,13 @@ y `reference-body.bin`, y los segmentos de Couinaud del torso 3D, que solo tení
 la fuente común, y sus ramas en `scene.ts` y `renderer.ts`.
 **Verificación.** Los textos GLSL de s0028, los resultados de CPU y mallas y los lienzos en Metal, idénticos. `s0028StartPoints.test`, `personShaders.test`,
 `personBundles.test`, `personBoundary` y el gate `s0028Equivalence.spec`.
+
+## 568. Las uniones de la porta de s0028 son curvas
+
+**Contexto.** En la intercostal portal la vena doblaba casi en ángulo recto: era la confluencia, donde la mesentérica del TAC llegaba a 74° del tronco. En la misma
+ventana la suprahepática media rozaba la cava y le dibujaba un cuerno.
+**Decisión.** `shapePortalTree` curva las uniones: la mesentérica entra en la dirección del tronco, la porta derecha sigue en su rama anterior y la posterior se abre sin
+salir del plano de la epigástrica. El calibre decrece de la confluencia a la periferia. La media llega recta al tronco común. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** La mesentérica entra a 20°. El tronco mide 11,4 mm en todo su largo (antes, de 10,8 a 13). La cava, el área de flujo y el grado no cambian. Quedan
+fuera de la luz el 15 % de los testigos portales del TAC (antes, el 13): en la confluencia, el tercio medio del tronco y la porción umbilical.
+**Verificación.** `s0028Vessels`, tres mutantes y [lámina de antes y después](fidelity/evidence/s0028-porta-en-curva.webp).

@@ -13,7 +13,7 @@ import { NORMAL_ADULT } from '../cases';
 import type { Vec3 } from '../core/vec3';
 import { portalFlowShares } from '../physiology/vessels';
 import { probeContact } from '../probe/contact';
-import { CONVEX_C35 } from '../probe/probe';
+import { CONVEX_C35, probeFrame } from '../probe/probe';
 import witnesses from './fixtures/s0028-trunk-witnesses.json';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { s0028SourceValue } from './support/legacyPerson/s0028Source';
@@ -77,6 +77,24 @@ function toAxis(nodes: readonly { p: Vec3 }[], q: Vec3): number {
 
 /** Madres portales que su rama continúa (decisión 385): terminan donde esta nace. */
 const CONTINUED: Partial<Record<string, keyof typeof S0028_TRUNKS>> = { pvRight: 'pvRightAnterior' };
+/**
+ * Nodos medidos junto a una unión que ceden a la curva idealizada (decisión 568): el tronco sale en curva de la confluencia, las ramas
+ * de la derecha se abren en curva y la media llega recta al tronco común. Cada uno, con lo que puede apartarse del eje (mm); los demás,
+ * menos de 0,5.
+ */
+const ROUNDED: Partial<Record<string, Readonly<Record<number, number>>>> = {
+  pvTrunk: { 1: 1 },
+  pvRightAnterior: { 1: 2 },
+  pvRightPosterior: { 1: 3.5, 2: 3 },
+  hvMiddle: { 6: 4, 7: 4 },
+};
+/** Las ramas propias de los dos ejes que esa curva mueve nacen sobre su madre, a menos de 5 mm de su origen medido. */
+const expectRoot = (mother: string, root: Vec3, measured: readonly number[]) => {
+  const at = placed(mother, measured);
+  if (!['pvRightPosterior', 'hvMiddle'].includes(mother)) return expect(root).toEqual(at);
+  expect(Math.hypot(...root.map((x, k) => x - at[k])), mother).toBeLessThan(5);
+  expect(toAxis(axis(scene, mother), root), mother).toBeLessThan(1);
+};
 
 it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y dentro de los techos del tubo', () => {
   const reference = buildVesselTree(scene.kidneyRight, scene.kidneyLeft, true).vessels;
@@ -90,18 +108,12 @@ it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y den
     // el origen de su rama anterior.
     const continued = CONTINUED[id],
       end = continued ? S0028_TRUNKS[continued][1][0] : nodes.at(-1)!,
-      // …y su rama sale en su dirección: el segundo nodo medido de la rama, el de la esquina, cede a una curva.
       // La suprahepática izquierda acaba sobre el eje del tronco común, no en su origen (decisión 548): se comprueba más abajo.
       joinsTrunk = id === 'hvLeft',
-      measured =
-        continued || joinsTrunk
-          ? nodes.slice(0, -1)
-          : Object.values(CONTINUED).includes(id as never)
-            ? [nodes[0], ...nodes.slice(2)]
-            : nodes;
+      measured = continued || joinsTrunk ? nodes.slice(0, -1) : nodes;
     expect(drawn[0].p, id).toEqual(placed(id, nodes[0]));
     if (!joinsTrunk) expect(drawn.at(-1)!.p, id).toEqual(placed(id, end));
-    for (const n of measured) expect(toAxis(drawn, placed(id, n)), id).toBeLessThan(0.5);
+    measured.forEach((n, i) => expect(toAxis(drawn, placed(id, n)), `${id} ${i}`).toBeLessThan(ROUNDED[id]?.[i] ?? 0.5));
     expect(drawn.length - 1, id).toBeLessThanOrEqual(S0028_TUBE_SEGMENTS);
     expect(maxTurnDeg(drawn), id).toBeLessThan(12);
     // Nunca más quebrado que los nodos medidos, salvo donde ya eran casi rectos (el reparto deja uniones de hasta 8°–9°).
@@ -187,7 +199,7 @@ it('las ramas portales son las de su TAC: cuatro de segundo orden que nacen de s
   own.forEach((v, i) => {
     const [mother, nodes] = S0028_PORTAL_BRANCHES[i];
     expect(v.id).toBe(mother);
-    expect(v.tube.nodes[0].p).toEqual(placed(mother, nodes[0]));
+    expectRoot(mother, v.tube.nodes[0].p, nodes[0]);
     // Comparten la pared periportal de su madre, más fina, y su punta se apaga sin bola.
     expect(v.wallTissue).toBe(scene.vesselById.get(mother)!.wallTissue);
     expect(v.tube.nodes.at(-1)!.r).toBeLessThan(1);
@@ -213,7 +225,7 @@ it('las tributarias suprahepáticas de su TAC drenan en su vena, sin nudo en la 
     expect(drawn[0].r).toBeLessThan(1);
     expect(toAxis(axis(scene, mother), drawn.at(-1)!.p), mother).toBeLessThan(2.5);
     expect(drawn.at(-1)!.r, mother).toBeLessThanOrEqual(Math.max(...axis(scene, mother).map((n) => n.r)) + 1e-9);
-    expect(drawn.at(-1)!.p).toEqual(placed(mother, nodes.at(-1)!));
+    expectRoot(mother, drawn.at(-1)!.p, nodes.at(-1)!);
   });
   // Ninguna vena con nombre desemboca más gruesa que la luz que la recibe (antes: 3,9 mm sobre un tramo de 2,8).
   for (const [child, parent] of [
@@ -249,7 +261,8 @@ it('las tributarias suprahepáticas de su TAC drenan en su vena, sin nudo en la 
 
 it('los testigos del TAC caen en la luz del vaso; con los troncos de la otra persona, no', () => {
   // Testigos: vóxeles de la máscara a más de 2,2 mm (porta) o 3 mm (aorta) de su borde. El tubo es circular, con el radio inscrito:
-  // el 9 % portal que queda fuera está a 4–7 mm del eje, donde la máscara es más ancha (confluencia y porción umbilical).
+  // el 15 % portal que queda fuera (13 % antes de la decisión 568, que iguala el calibre del tronco) está donde la máscara es más ancha
+  // que el tubo: la confluencia, el tercio medio del tronco, el origen de la rama posterior y la porción umbilical.
   expect(
     inside(
       scene,
@@ -497,6 +510,46 @@ it('la rama anterior de la porta derecha continúa a su madre sin gancho (decisi
     beyond = tr.at(-1)!.map((x, k) => x - ta[0][k]);
   expect(beyond[0] * u[0] + beyond[1] * u[1] + beyond[2] * u[2]).toBeGreaterThan(2);
   expect(angle(u, unit(ta[0], ta[1]))).toBeGreaterThan(25);
+});
+
+it('las uniones de la porta son curvas, su calibre decrece y la suprahepática media llega recta (decisión 568)', () => {
+  const way = (nodes: readonly { p: Vec3 }[], i: number) => {
+    const d = nodes[i].p.map((x, k) => x - nodes[i - 1].p[k]);
+    return d.map((x) => x / Math.hypot(...d));
+  };
+  const angle = (u: number[], w: number[]) => (Math.acos(Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2])) * 180) / Math.PI;
+  const [trunk, right, anterior, middle] = ['pvTrunk', 'pvRight', 'pvRightAnterior', 'hvMiddle'].map((id) => axis(scene, id));
+  // La mesentérica muere en el eje del tronco y casi en su dirección; llegaba a 74° de él, un codo en la intercostal portal.
+  const smv = axis(scene, 'portalSmv');
+  expect(toAxis(trunk, smv.at(-1)!.p)).toBeLessThan(0.5);
+  expect(angle(way(smv, smv.length - 1), way(trunk, 1))).toBeLessThan(25);
+  expect(maxTurnDeg(smv)).toBeLessThan(15);
+  // De la confluencia a la periferia el calibre no vuelve a crecer (más de una décima), tampoco al pasar de un vaso a otro.
+  for (const path of [
+    [...trunk, ...right, ...anterior],
+    [...trunk, ...axis(scene, 'pvLeft').slice(0, 2)],
+  ])
+    path.forEach((n, i) => i && expect(n.r, `${i}`).toBeLessThanOrEqual(path[i - 1].r + 0.1 + 1e-9));
+  // En la derecha decrece de forma lineal, a menos de 0,2 mm (medido, 0,14); con los radios del TAC se aparta 0,4.
+  const s = [0];
+  for (let i = 1; i < right.length; i++) s.push(s[i - 1] + Math.hypot(...right[i].p.map((x, k) => x - right[i - 1].p[k])));
+  right.forEach((n, i) =>
+    expect(Math.abs(n.r - right[0].r - ((right.at(-1)!.r - right[0].r) * s[i]) / s.at(-1)!), `${i}`).toBeLessThan(0.2),
+  );
+  // La posterior se abre dentro del plano de la epigástrica: 1,6 mm como mucho en sus primeros 35; con los nodos del TAC, 3,5.
+  const pose = S0028_POINTS.find((p) => p.id === 'epigastric')!,
+    plane = probeFrame({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, scene.torso, CONVEX_C35),
+    posterior = axis(scene, 'pvRightPosterior');
+  let along = 0;
+  posterior.forEach((n, i) => {
+    if (i) along += Math.hypot(...n.p.map((x, k) => x - posterior[i - 1].p[k]));
+    const away = n.p.reduce((sum, x, k) => sum + (x - plane.face[k]) * plane.elevation[k], 0);
+    if (along < 35) expect(Math.abs(away), `${along.toFixed(0)} mm`).toBeLessThan(2);
+  });
+  // Los últimos 25 mm de la media son rectos; con los dos nodos del TAC giraba 7° en ese tramo y su luz rozaba la cava.
+  const end = middle.at(-1)!.p,
+    last = middle.filter((n) => Math.hypot(...n.p.map((x, k) => x - end[k])) < 25);
+  expect(last.length === 1 || maxTurnDeg(last) < 3).toBe(true);
 });
 
 it('la vena renal de s0028 nace en el hilio, sin una cuña en mitad del seno (decisión 389)', () => {

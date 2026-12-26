@@ -418,7 +418,7 @@ La arteria mesentérica superior, la arteria renal derecha y las arterias hepát
 realce suficiente en su TAC. Su trayecto es una tabla escrita a mano (`ROUTES` en `people/s0028/vessels.ts`) que respeta las
 relaciones habituales: la mesentérica nace de la cara anterior de la aorta, pasa por delante de la vena renal izquierda y baja a la
 izquierda de su vena; la renal derecha pasa por detrás de la cava; la hepática común sale por encima de la confluencia portal y
-queda por delante de la porta. La vena mesentérica superior sí es la del TAC. Los ejes de todos los troncos se dibujan como curvas
+queda por delante de la porta. La vena mesentérica superior sí es la del TAC, salvo su entrada en el tronco (568). Los ejes de todos los troncos se dibujan como curvas
 que pasan por los nodos medidos: entre nodos, la curva es una interpolación [EXTRAPOLACIÓN PROPIA], no una medida.
 
 ### s0028: brillo de la grasa y del contenido digestivo (355)
@@ -635,11 +635,15 @@ grosor fijos, hasta 110 mm de polo a polo. Su seno es el del TAC estirado igual,
 aplanan contra hígado, intestino, psoas, vasos y pared donde los pisarían. Es un riñón de adulto promedio sobre la posición de
 esta persona, no una medida.
 
-### s0028: continuación de la porta derecha (385)
+### s0028: uniones de la porta en curva (385 y 568)
 
-Donde una rama portal nace a menos de 4 mm del extremo de su madre, la madre termina en el origen de la rama y el primer tramo
-de la rama es una curva de Hermite que parte en la dirección de la madre: su segundo nodo medido se descarta. Solo ocurre en la
-porta derecha y su rama anterior. Regularización pedagógica (decisión 361), no medida.
+La mesentérica entra en el tronco en la dirección de este, la porta derecha termina en el origen de su rama anterior y la continúa, y la
+posterior se abre en curva. Los nodos medidos junto a cada unión ceden hasta 4 mm, y los orígenes de las ramas propias de la posterior
+y de la suprahepática media, hasta 5; los demás, menos de 0,5. La mesentérica pierde su ondulación (2 mm a la altura de z = −120) y ya
+no pasa por el centro de la confluencia. El calibre decrece de forma lineal en el tronco (11,4 mm) y la derecha; las
+demás ramas conservan el suyo. La media llega recta al tronco común en sus últimos 25 mm y pasa 2 mm más cerca de una rama
+portal medial izquierda: en la insuficiencia derecha refractaria solo las separa la pared.
+Regularización pedagógica (decisión 361), no medida.
 
 ### s0028: contenido del intestino delgado y vía biliar (384)
 
