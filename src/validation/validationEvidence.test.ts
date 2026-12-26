@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { assertValidationPhase, validationArgs, validationEvidence, verifyValidationEvidence } from '../../tools/ci/validationEvidence';
+import {
+  assertValidationPhase,
+  coreMergeArgs,
+  coreShardArgs,
+  validationArgs,
+  validationEvidence,
+  verifyValidationEvidence,
+} from '../../tools/ci/validationEvidence';
 const sha = 'a'.repeat(40);
 const report = '{"success":true}';
 describe('procedencia de fases CI paralelas', () => {
@@ -33,5 +40,22 @@ describe('procedencia de fases CI paralelas', () => {
       expect(bounded).toContain('--maxWorkers=5');
     }
     for (const workers of [0, -1, NaN, 1.5]) expect(() => validationArgs('core', workers)).toThrow();
+  });
+  it('un fragmento de core conserva pruebas y plazo y no juzga umbrales; la reunión sí, con el informe de siempre (decisión 574)', () => {
+    const shard = coreShardArgs('2/4');
+    for (const arg of ['run', '--coverage', '--testTimeout=180000', '--reporter=blob', '--shard=2/4']) expect(shard).toContain(arg);
+    // el informe de cada fragmento cae, con su nombre, donde la reunión los busca
+    expect(shard).toContain('--outputFile.blob=.validation/core-blobs/blob-2-4.json');
+    // cada umbral a cero en el fragmento: una parte de las pruebas no puede cubrir el 88 % de las fuentes
+    expect(shard.filter((arg) => /^--coverage\.thresholds\.\w+=0$/.test(arg)).sort()).toEqual(
+      ['branches', 'functions', 'lines', 'statements'].map((metric) => `--coverage.thresholds.${metric}=0`),
+    );
+    expect(shard.some((arg) => arg.startsWith('--outputFile='))).toBe(false);
+    for (const bad of ['', '0/4', '5/4', '1', '1/4/2', 'a/b', '-1/4', '1.5/4']) expect(() => coreShardArgs(bad), bad).toThrow(/core shard/);
+    const merge = coreMergeArgs();
+    // la reunión escribe el mismo core.json que una sola ejecución y no rebaja ningún umbral ni reparte nada
+    for (const arg of ['--merge-reports=.validation/core-blobs', '--coverage', '--reporter=json', '--outputFile=.validation/core.json'])
+      expect(merge).toContain(arg);
+    expect(merge.some((arg) => arg.includes('thresholds') || arg.startsWith('--shard') || arg === 'run')).toBe(false);
   });
 });

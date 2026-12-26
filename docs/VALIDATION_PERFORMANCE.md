@@ -13,6 +13,10 @@ fuente incluidos/excluidos del informe de cobertura ni sus umbrales (88/83/84/89
 3. `test:coverage:verify`: confirma que ambos informes son exitosos, sin pruebas omitidas,
    y contienen exactamente cada archivo previsto, una vez
 
+En la CI, `core` se reparte en cuatro corredores (`run-validation-phase.ts core i/4`, informes binarios de Vitest) y un trabajo
+los reúne (`core merge`) en el mismo `core.json` y la misma cobertura, donde se juzgan los umbrales (decisión 574). Ningún
+fragmento acredita nada por sí solo.
+
 La separación es explícita en `tools/ci/coveragePartition.ts`. Un archivo nuevo entra por
 defecto en la fase de cobertura. Si falta una matriz, se repite un archivo, se escribe mal
 la fase o se combina una partición con un nivel distinto de `all`, la validación falla.

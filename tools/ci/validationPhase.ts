@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { validationArgs, validationEvidence, type ValidationPhase } from './validationEvidence';
+import { coreMergeArgs, coreShardArgs, validationArgs, validationEvidence, type ValidationPhase } from './validationEvidence';
 import { assertLoopbackAvailable } from '../workspace/loopback';
 import { executionEnvironment } from '../workspace/executionEnvironment';
 
@@ -36,8 +36,11 @@ export function runValidationProcess(args: string[], env: NodeJS.ProcessEnv = pr
 }
 
 /** Mismos informes y procedencia en CI separada y en el lote CPU local. */
-export async function executeValidationPhase(phase: ValidationPhase, workers?: number): Promise<void> {
-  const args = validationArgs(phase, workers);
+export async function executeValidationPhase(
+  phase: ValidationPhase,
+  workers?: number,
+  args = validationArgs(phase, workers),
+): Promise<void> {
   const head = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const sourceSha = head();
   mkdirSync('.validation', { recursive: true });
@@ -59,4 +62,17 @@ export async function executeValidationPhase(phase: ValidationPhase, workers?: n
     JSON.stringify({ ...evidence, environment: executionEnvironment(), workers: workers ?? null }, null, 2) + '\n',
   );
   console.log(`${phase}: report bound to source ${sourceSha}, SHA256 ${evidence.reportSha256}`);
+}
+
+const coreEnv = () => ({ ...process.env, VITEST_TIER: 'all', VITEST_COVERAGE_PARTITION: 'core' });
+
+/** Un fragmento de core en su corredor: deja su informe en CORE_BLOBS; no acredita nada por sí solo. */
+export async function executeCoreShard(shard: string): Promise<void> {
+  await assertLoopbackAvailable();
+  await runValidationProcess(coreShardArgs(shard), coreEnv());
+}
+
+/** Reúne los fragmentos: el mismo core.json, la misma cobertura con sus umbrales y la misma procedencia que una sola ejecución. */
+export async function mergeCoreShards(): Promise<void> {
+  await executeValidationPhase('core', undefined, coreMergeArgs());
 }

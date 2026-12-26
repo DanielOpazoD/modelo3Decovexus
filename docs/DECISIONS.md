@@ -13929,3 +13929,15 @@ cola se evalúan en el punto del gas, no en el reflejado por un espejo más hond
 **Consecuencias.** La línea queda continua (salto entre líneas vecinas de 0,80 a menos de 0,3) y con el mismo brillo en las tres miradas; en el compuesto sube de 0,37 a 2,8. La sombra de detrás
 conserva su nivel y pierde las estrías del intestino. Tras una pleura oblicua, a la cola de una mirada dirigida le falta el 2–11 % de las celdas (tenue). Cambian 28 huellas.
 **Verificación.** `transmission`, `gasFace` y `e2e/pleuralFace` fallan sin el cambio; siete mutantes (`gas-publicado-desde-su-fila`, `pulmon-sin-espejo-con-su-marca`…); láminas de las ocho ventanas.
+
+## 574. La cobertura de la CI se reparte en cuatro corredores y la e2e en dieciséis
+
+**Contexto.** El job `check` corría todas las pruebas de core con instrumentación V8 en un solo corredor: 30 min de 32 en la última ejecución verde, y 40 en la de la PR 183, que agotó su
+tope (382) y se canceló con todas sus etapas en verde. La e2e, doce fragmentos de 20 min estimados, tardó de 18 a 37 según el corredor. Cada cambio esperaba 40–45 min.
+**Opciones.** Subir otra vez el tope (no acorta nada); quitar la cobertura de la PR y dejarla en main (pierde el umbral como puerta); repartir sin cambiar ni una prueba. Se elige esto.
+**Decisión.** `core` pasa a cuatro corredores (`run-validation-phase.ts core i/4`: mismas pruebas y plazo, informe binario de Vitest, sin juzgar umbrales) y el trabajo `coverage` los reúne
+(`core merge`) en el mismo `core.json`, la misma cobertura con sus umbrales intactos y la misma procedencia. `check` queda en formato, índice, lint, tipos, build, presupuesto y auditoría
+(tope 15 min). La e2e pasa de doce a dieciséis fragmentos con el mismo reparto por coste. El veredicto protegido exige además `coverage`.
+**Consecuencias.** La espera la marca el fragmento e2e más lento: de unos 40 a unos 25 min. Mismas pruebas, aserciones, plazos y umbrales; `npm run check` en local no cambia. Con 23
+trabajos frente a los 20 simultáneos de la cuenta, tres esperan a que acaben los primeros (2–4 min).
+**Verificación.** `validationEvidence`, `coveragePartition`, `e2eShardPlan` y `e2eWeightedPlan` fijan los argumentos y el flujo; reunión probada en local sobre cuatro archivos; la CI de este cambio.

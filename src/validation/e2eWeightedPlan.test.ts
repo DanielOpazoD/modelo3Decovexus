@@ -114,7 +114,7 @@ describe('veredicto basado en ejecución real', () => {
   it('CI conserva el veredicto protegido y exige informes de ejecución, incluso los metadatos ocultos', () => {
     const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
     expect(workflow).toContain('name: CI verde (check + e2e)');
-    expect(workflow).toContain('needs: [check, matrix-validation, triplex-early, e2e]');
+    expect(workflow).toContain('needs: [check, coverage, matrix-validation, triplex-early, e2e]');
     expect(workflow).toContain('needs.triplex-early.result');
     expect(workflow).toContain('include-hidden-files: true');
     expect(workflow).toContain('tools/ci/verify-e2e-execution.ts e2e-evidence');

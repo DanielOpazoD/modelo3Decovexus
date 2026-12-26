@@ -357,7 +357,23 @@
   },
   {
    "what": "Trabajo «check» de la CI",
-   "limit": 40,
+   "limit": 15,
+   "unit": "min",
+   "decision": null,
+   "source": ".github/workflows/ci.yml",
+   "actual": null
+  },
+  {
+   "what": "Trabajo «core» de la CI",
+   "limit": 25,
+   "unit": "min",
+   "decision": null,
+   "source": ".github/workflows/ci.yml",
+   "actual": null
+  },
+  {
+   "what": "Trabajo «coverage» de la CI",
+   "limit": 10,
    "unit": "min",
    "decision": null,
    "source": ".github/workflows/ci.yml",
@@ -476,7 +492,7 @@
   "slowFiles": 38,
   "e2eSpecs": 71,
   "e2eTestCalls": 146,
-  "e2eShards": 12,
+  "e2eShards": 16,
   "pythonContracts": 14
  }
 }

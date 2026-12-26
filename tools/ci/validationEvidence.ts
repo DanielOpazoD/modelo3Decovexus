@@ -17,6 +17,35 @@ export function validationArgs(phase: ValidationPhase, workers?: number): string
     ...(workers === undefined ? [] : [`--maxWorkers=${workers}`]),
   ];
 }
+/** Donde cada fragmento de core deja su informe y de donde los toma la reunión. */
+export const CORE_BLOBS = '.validation/core-blobs';
+/** Fragmento i/n de core: mismas pruebas y plazo, informe binario para reunir después; los umbrales se juzgan al reunir. */
+export function coreShardArgs(shard: string): string[] {
+  const [index, total] = shard.split('/').map(Number);
+  if (!/^\d+\/\d+$/.test(shard) || index < 1 || index > total) throw new Error('Invalid core shard');
+  return [
+    'node_modules/vitest/vitest.mjs',
+    'run',
+    '--coverage',
+    ...['lines', 'functions', 'statements', 'branches'].map((metric) => `--coverage.thresholds.${metric}=0`),
+    '--testTimeout=180000',
+    '--reporter=default',
+    '--reporter=blob',
+    `--outputFile.blob=${CORE_BLOBS}/blob-${index}-${total}.json`,
+    `--shard=${shard}`,
+  ];
+}
+/** Reúne los fragmentos de core en el informe y la cobertura de siempre, con los umbrales de vite.config.ts. */
+export function coreMergeArgs(): string[] {
+  return [
+    'node_modules/vitest/vitest.mjs',
+    `--merge-reports=${CORE_BLOBS}`,
+    '--coverage',
+    '--reporter=default',
+    '--reporter=json',
+    '--outputFile=.validation/core.json',
+  ];
+}
 export function validationEvidence(phase: ValidationPhase, sourceSha: string, report: string) {
   assertValidationPhase(phase);
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error('Invalid validation source SHA');

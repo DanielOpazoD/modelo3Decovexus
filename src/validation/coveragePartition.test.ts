@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { coverageFiles, EXHAUSTIVE_MATRIX_FILES, verifyReportedFiles } from '../../tools/ci/coveragePartition';
+import { CORE_BLOBS } from '../../tools/ci/validationEvidence';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const representative = [join(root, 'src/validation/anatomy.test.ts'), join(root, 'src/validation/liverContour.test.ts')];
@@ -69,5 +70,27 @@ describe('partición de cobertura sin perder pruebas', () => {
     }
     expect(workflow).toContain('merge-multiple: true');
     expect(workflow).toContain('run: npm run test:coverage:verify');
+  });
+  it('core se reparte en corredores cuyos informes se reúnen antes de juzgar la cobertura (decisión 574)', () => {
+    const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    const job = (name: string) => workflow.split(`\n  ${name}:\n`)[1]?.split(/\n {2}[\w-]+:\n/)[0] ?? '';
+    const core = job('core'),
+      coverage = job('coverage');
+    // cada corredor ejecuta su fragmento del total de la matriz y publica su informe, también el directorio oculto
+    expect(core).toContain('run: node --import tsx tools/ci/run-validation-phase.ts core ${{ matrix.shard }}/${{ strategy.job-total }}');
+    expect(core).toMatch(/shard: \[1(, \d+)+\]/);
+    expect(core).toContain('fail-fast: false');
+    const blobs = core.split('name: core-blob-${{ matrix.shard }}')[1];
+    expect(blobs).toContain('path: ' + CORE_BLOBS);
+    expect(blobs).toContain('include-hidden-files: true');
+    expect(blobs).toContain('if-no-files-found: error');
+    // la reunión espera a todos, descarga todos y es la única que escribe core.json
+    expect(coverage).toContain('needs: core');
+    expect(coverage).toContain('pattern: core-blob-*');
+    expect(coverage).toContain('path: ' + CORE_BLOBS);
+    expect(coverage).toContain('run: node --import tsx tools/ci/run-validation-phase.ts core merge');
+    expect(job('check')).not.toContain('run-validation-phase');
+    // el veredicto protegido exige la reunión, no los fragmentos sueltos
+    expect(workflow).toContain('test "${{ needs.coverage.result }}" = success');
   });
 });

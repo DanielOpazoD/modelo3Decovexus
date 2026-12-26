@@ -7,6 +7,7 @@ import { S0028_BUNDLE } from '../../src/anatomy/people/s0028/descriptor';
 import { personShader } from '../../src/anatomy/gpu/personShader';
 import { shaderCosts } from '../anatomy/s0028-shader-metrics';
 import { bundleAssets } from '../ci/bundleAssets';
+import { browserShardCount } from '../ci/e2eShardPlan';
 import { BUDGETS } from '../ci/bundleBudgets';
 import { S0028_JS_BUDGET, measurePersonBundles, type PersonBundleGraph } from '../ci/personBundles';
 import { SAMPLER_GUARD, SLOT_GUARD } from '../ci/shaderBudgets';
@@ -123,13 +124,13 @@ export function testCounts(repo: string): TestCounts {
     );
   const vitest = walk('src').filter((f) => f.endsWith('.test.ts'));
   const specs = readdirSync(join(repo, 'e2e')).filter((f) => f.endsWith('.spec.ts'));
-  const shards = read(repo, '.github/workflows/ci.yml').match(/\n\s+shard:\s*\[([^\]]+)\]/);
   return {
     vitestFiles: vitest.length,
     slowFiles: vitest.filter((f) => read(repo, f).startsWith('// @tier slow')).length,
     e2eSpecs: specs.length,
     e2eTestCalls: specs.reduce((n, f) => n + (read(repo, `e2e/${f}`).match(/^\s*test\(/gm) ?? []).length, 0),
-    e2eShards: shards ? shards[1].split(',').length : 0,
+    // el eje del trabajo e2e, no el de los fragmentos de cobertura (decisión 574)
+    e2eShards: browserShardCount(read(repo, '.github/workflows/ci.yml')),
     pythonContracts: readdirSync(join(repo, 'tools/anatomy')).filter((f) => f.endsWith('_test.py')).length,
   };
 }
