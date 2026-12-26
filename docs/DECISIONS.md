@@ -13909,9 +13909,10 @@ y 3 hepáticas). El refractario sigue en grado 3 tras 1 L. Vale para el ajuste d
 **Contexto.** En la porta subcostal, el platillo de una vértebra, visto a 65–75° a través del disco, salía como tres trazos blancos sueltos. Leídas las texturas de B en Metal: la
 GLSL inclinaba las facetas de la cortical con la pendiente de su aspecto (0,5 de la 368: 14° rms, hasta unos 44°) y no con la de su tabla (5°), como el gemelo TS. Y su pulso, de
 0,14 mm, dejaba un guion por línea: la 546 no incluía el hueso.
-**Opciones.** Bajar la pendiente del aspecto devuelve al arco vertebral los destellos de la 368. Acotar solo la cortical dejaba la misma divergencia con el gemelo en el diafragma.
+**Opciones.** Bajar la pendiente del aspecto devuelve al arco vertebral los destellos de la 368. Repartir el pulso sin más pierde dentro del hueso hasta la mitad del eco.
 **Decisión.** La inclinación de las facetas de cada cara, σ_t², viaja en la fracción de `uIface.w` y sale de la pendiente de su tabla: el aspecto por persona ensancha el lóbulo y
-no inclina las facetas. La cortical del TAC reparte su pulso hasta la línea vecina con `obliqueShape` (546); la parte que cae dentro del hueso, hasta el 40 % de refilón, no se dibuja.
-**Consecuencias.** En esos puntos el eco baja de 20–56 a 0,2–2,6 (22 dB o más) y el arco vertebral queda parejo: 15–26 entre 12° y 48° (antes 17–72). El diafragma conserva
-sus facetas de 6°. Cambia la huella de los 12 programas de B. Sin aspecto propio la cuenta es la misma.
-**Verificación.** `s0028TissueLook` falla sin el cambio (la faceta a 2σ devolvía el 63 % del eco de frente; ahora, bajo el 2 %), `interfaceEcho`, `personShaders`; láminas de las ocho ventanas.
+no inclina las facetas. El eco especular de la cortical del TAC se reparte hasta la línea vecina (546) con `corticalShape`: la mitad que caería dentro del hueso se dobla hacia
+fuera y el perfil se apaga antes del borde de su banda. La difusa conserva su pulso. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** En esos puntos el eco baja de 20–56 a 0,3–4,4 (17 dB o más) y el arco vertebral queda más parejo: 16–32 entre 12° y 48° (antes 17–72). De refilón se
+conserva el 96 % del eco a 130 mm y el 82 % a 240 mm. Cambia la huella de los 12 programas de B. Sin aspecto propio la cuenta es la misma.
+**Verificación.** `s0028TissueLook` e `interfaceEcho` fallan sin el cambio; mutantes `facetas-con-la-pendiente-del-aspecto` y `cortical-de-refilon-sin-doblar`; láminas de las ocho ventanas.

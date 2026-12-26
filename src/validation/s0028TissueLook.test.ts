@@ -3,7 +3,7 @@ import { S0028_MUSCLE_BACKSCATTER, S0028_STRIATION_GLSL, S0028_STRIATION_KEPT_BA
 import { INTERFACE_COUNT, INTERFACES, Interface } from '../anatomy/interfaces';
 import { S0028_INTERFACE_LOOK, S0028_TISSUE_LOOK } from '../anatomy/people/s0028/gpu';
 import { Tissue, TISSUES } from '../anatomy/tissues';
-import { facetEchoField, facetTiltRms, IFACE_SHIFT_MM, interfaceUniforms, obliqueShape } from '../ultrasound/interfaceEcho';
+import { corticalShape, facetEchoField, facetTiltRms, IFACE_SHIFT_MM, interfaceUniforms } from '../ultrasound/interfaceEcho';
 import { WALL_TEXTURE } from '../ultrasound/wallTexture';
 
 const db = (power: number) => 10 * Math.log10(power);
@@ -81,23 +81,27 @@ it('s0028: la cortical ancha conserva sus facetas de 5° y, de refilón, no da d
     own = interfaceUniforms(K0, undefined, S0028_INTERFACE_LOOK),
     shared = interfaceUniforms(K0),
     rad = (deg: number) => (deg * Math.PI) / 180;
-  for (const face of [Interface.RibCortex, Interface.Pleura]) {
-    // El aspecto ensancha el lóbulo (pendiente 0,5: 1/(4s²) = 1); la faceta sigue siendo la de la tabla de la cara.
-    expect(own[4 * face + 2], Interface[face]).toBeCloseTo(1, 6);
-    expect(shared[4 * face + 2], Interface[face]).toBeGreaterThan(5);
-    expect(own[4 * face + 3], Interface[face]).toBe(shared[4 * face + 3]);
-    expect(Math.sqrt(own[4 * face + 3] % 1), Interface[face]).toBeCloseTo(facetTiltRms(INTERFACES[face].slopeRms), 6);
-  }
-  const tilt = Math.sqrt(own[4 * Interface.RibCortex + 3] % 1);
+  const face = Interface.RibCortex;
+  // El aspecto ensancha el lóbulo (pendiente 0,5: 1/(4s²) = 1); la faceta sigue siendo la de la tabla de la cara.
+  expect(own[4 * face + 2]).toBeCloseTo(1, 6);
+  expect(shared[4 * face + 2]).toBeGreaterThan(5);
+  expect(own[4 * face + 3]).toBe(shared[4 * face + 3]);
+  expect(Math.sqrt(own[4 * face + 3] % 1)).toBeCloseTo(facetTiltRms(INTERFACES[face].slopeRms), 6);
+  // Ningún aspecto deja una faceta sin lóbulo propio: kf = 1 − 4·σ_t²/(4s²) es el radicando de la GLSL.
+  for (let id = 1; id < INTERFACE_COUNT; id++) expect(1 - 4 * (own[4 * id + 3] % 1) * own[4 * id + 2], Interface[id]).toBeGreaterThan(0.5);
+  const tilt = Math.sqrt(own[4 * face + 3] % 1);
   expect(tilt).toBeCloseTo(Math.tan(rad(5)), 6);
   // Un platillo vertebral a 71° con la faceta 2σ hacia la sonda, frente a la misma cara de frente.
   const cosF = (sigma: number) => Math.cos(rad(71) - Math.atan(2 * sigma)),
     echo = (c: number) => facetEchoField(Interface.RibCortex, c, 1, IFACE_SHIFT_MM, K0, undefined, S0028_INTERFACE_LOOK),
     glint = echo(cosF(tilt)) / echo(1);
   expect(glint).toBeLessThan(0.2);
-  // Además reparte su pulso hasta la línea vecina (1,17 mm a 130 mm con 192 líneas): queda bajo el 2 % del eco de frente.
-  expect(glint * obliqueShape(0, Math.cos(rad(71)), 1.17)).toBeLessThan(0.02);
-  // Control: con la faceta inclinada según la pendiente del aspecto (σ_t 0,25, lóbulo propio 0,75·s²) devolvía más de la mitad.
+  // Además reparte su pulso hasta la línea vecina (1,17 mm a 130 mm con 192 líneas): su punto más alto queda bajo el 4 % del eco de frente.
+  const peak = Math.max(...Array.from({ length: 200 }, (_, i) => corticalShape(i / 100, Math.cos(rad(71)), 1.17)));
+  expect(peak).toBeLessThan(0.25);
+  expect(glint * peak).toBeLessThan(0.04);
+  // Control: con la faceta inclinada según la pendiente del aspecto (σ_t 0,25, lóbulo propio 0,75·s²) devolvía más de la mitad
+  // del eco de su cara de frente, en un pulso sin repartir.
   const c2 = cosF(0.25) ** 2;
-  expect(Math.exp(-(1 - c2) / c2 / 0.75) / c2 / Math.sqrt(0.75)).toBeGreaterThan(0.5);
+  expect(Math.exp(-(1 - c2) / c2 / 0.75) / c2).toBeGreaterThan(0.5);
 });

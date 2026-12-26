@@ -298,6 +298,21 @@ export function obliqueShape(delta: number, cosI: number, gapMm: number): number
   return ((IFACE_SIGMA_H_MM * cosI) / Math.sqrt(w)) * Math.exp((-0.5 * (delta * cosI) ** 2) / w);
 }
 
+/**
+ * Perfil especular de la cortical del TAC, que solo se dibuja por fuera del hueso (decisión 572): el pulso repartido de `obliqueShape`
+ * con la mitad que caería dentro doblada hacia fuera, para conservar la integral, y apagado antes del borde de la banda en que la cara
+ * existe, (desplazamiento + alcance)·`IFACE_GRADIENT_MAX` de su campo de distancia. De frente es el pulso de siempre.
+ * `delta`: distancia a la cara a lo largo del rayo; `fieldMm`: la de su campo de distancia (`ifd`).
+ * @twin eco-interfaz
+ */
+export function corticalShape(delta: number, cosI: number, gapMm: number, fieldMm = delta * cosI): number {
+  const full = IFACE_SHIFT_MM + IFACE_REACH_MM,
+    t = Math.min(1, Math.max(0, (fieldMm - full) / (full * (IFACE_GRADIENT_MAX - 1))));
+  return (
+    (obliqueShape(delta - IFACE_SHIFT_MM, cosI, gapMm) + obliqueShape(delta + IFACE_SHIFT_MM, cosI, gapMm)) * (1 - t * t * (3 - 2 * t))
+  );
+}
+
 /** Amplitud de incidencia normal de la cara en el campo de la pasada B: β·10^(K/20)·R_ef·s_ref/s. */
 export function interfaceAmplitude(id: Interface, kDb = IFACE_K_DB): number {
   if (id === Interface.None) return 0;
@@ -308,7 +323,8 @@ export function interfaceAmplitude(id: Interface, kDb = IFACE_K_DB): number {
  * Uniform `uIface` de la pasada B: un vec4 por cara, (A, 2·k0·σz, 1/(4s²), dos lados + σ_t²), con A la
  * amplitud de `interfaceAmplitude`; ceros para `Interface.None`. La parte entera de w dice si la cara es de dos lados y la
  * fracción lleva σ_t², la inclinación de sus facetas (`facetTiltRms`, < 0,5). El aspecto por persona ensancha el lóbulo
- * (s) sin inclinar más las facetas: σ_t sale de la pendiente de la tabla (decisión 572).
+ * (s) sin inclinar más las facetas: σ_t sale de la pendiente de la tabla, o de la del aspecto si es más estrecha, para que la
+ * faceta quepa en su lóbulo (decisión 572).
  */
 export function interfaceUniforms(
   k0: number,
@@ -688,9 +704,15 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
   if (c.iface == IF_PERITONEUM && retroFatSdf(m) < 0.0 && liverSdf(m, dB) > IFACE_ACROSS && domeSd(m) > DIAPHRAGM_MM + IFACE_ACROSS && quadratusSdf(m, 0.0, 1e3) > 0.0) gain *= IFACE_RETRO_PERITONEUM;
   // perfil en la distancia por la normal (faceDelta): integra 1 a lo largo del rayo aunque |∇| ≠ 1
   float g = faceShape(c.iface, c.ifd / (fg.w * cosI)) * gain;
-  // La cortical del TAC corre a menudo junto al haz, como un platillo vertebral: su pulso llega a la línea vecina (decisiones 546 y 572)
-  if (uAbdominalAtlasEnabled != 0 && c.iface == IF_RIB) g = obliqueShape(c.ifd / (fg.w * cosI) - IFACE_SHIFT, cosI, r);
   g = heartFace(m, c.iface, vec3(c.ifd / (fg.w * cosI), cosI, r), g);
+  // La cortical del TAC corre a menudo junto al haz, como un platillo vertebral: su eco especular llega a la línea vecina (decisiones
+  // 546 y 572). Solo se dibuja por fuera del hueso: la mitad del pulso que caería dentro se dobla hacia fuera y el perfil se apaga
+  // antes del borde de su banda (corticalShape). La difusa conserva su pulso.
+  float gd = g;
+  if (uAbdominalAtlasEnabled != 0 && c.iface == IF_RIB) {
+    float d = c.ifd / (fg.w * cosI);
+    g = (obliqueShape(d - IFACE_SHIFT, cosI, r) + obliqueShape(d + IFACE_SHIFT, cosI, r)) * (1.0 - smoothstep(IFACE_SHIFT + IFACE_REACH, (IFACE_SHIFT + IFACE_REACH) * IFACE_GRAD_MAX, c.ifd)) * gain;
+  }
   // la faceta (decisión 65): la normal inclinada por el campo anclado, sin su componente normal
   vec4 P = uIface[c.iface];
   vec3 t = facetTilt(m, c.iface, sqrt(fract(P.w)));
@@ -711,7 +733,7 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
   float wd = (c.iface == IF_RIB || c.iface == IF_VERTEBRAL_CORTEX) ? cosI * ctw * (1.0 + BONE_Z_RATIO) * (1.0 + BONE_Z_RATIO) / (zw * zw)
     : c.iface >= IF_FIRST_WALL && c.iface <= IF_LAST_WALL ? wallDiffuseLobe(cosI) : 1.0;
   return vec2(faceEcho(c.iface, cosF, 1.0 - 4.0 * fract(P.w) * P.z, 1.0, curv, g),
-              IFACE_DIFFUSE * P.x * inversesqrt(P.z) * sqrt(max(0.0, 1.0 - exp(-P.y * P.y))) * cosI * wd * g);
+              IFACE_DIFFUSE * P.x * inversesqrt(P.z) * sqrt(max(0.0, 1.0 - exp(-P.y * P.y))) * cosI * wd * gd);
 }
 // Pleura: su eco se centra en el cruce exacto del espejo de la pasada A (no sale de classify), una vez
 // por línea; el coseno sale de la reflexión (reflectionCosine)

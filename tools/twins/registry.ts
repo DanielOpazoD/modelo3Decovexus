@@ -1470,7 +1470,7 @@ export const TWINS: readonly TwinPair[] = [
       {
         kind: 'texto',
         file: 'src/validation/interfaceEcho.test.ts',
-        title: 'uIface empaqueta (β·10^(K/20)·R_ef·s_ref/s, 2k0σz, 1/(4s²), dos lados) y el gemelo lo lee igual',
+        title: 'uIface empaqueta (β·10^(K/20)·R_ef·s_ref/s, 2k0σz, 1/(4s²), dos lados + σ_t²) y el gemelo lo lee igual',
       },
       {
         kind: 'texto',

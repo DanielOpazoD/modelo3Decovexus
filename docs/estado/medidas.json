@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 31887
+   "actual": 31943
   },
   {
    "what": "`highPass.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1160991
+   "actual": 1161047
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -393,21 +393,21 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 461590,
+   "tokens": 461716,
    "branches": 3207,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "09e8b7847cf26540bef2da10c733d7a261948ed7d6617c70962177bf52f48cf2"
+   "sourceSha256": "2e1ab9715816d7d9d5146c5afbad4bd8524a35f62507de0ed474e53413cdc03b"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
    "tokenLimit": 577000,
    "branchLimit": 4640,
-   "tokens": 201990,
+   "tokens": 202116,
    "branches": 1363,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "0912df39bbf9e0b5a4debfd80a5053d986738f94587ad499d39f555e9a1aee8f"
+   "sourceSha256": "c4f2b26f4467c3aaf49a2bd580445bd2c3b12cf51af250fa14523a12dddf58cb"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
@@ -417,7 +417,7 @@
    "branches": 1067,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "6bacf42a2b3545b0e25c07475bc7b97b8d821c111f7ed9fcd11694bffa0bc95d"
+   "sourceSha256": "9b3953ede5f288a1074d02b2dd9cd69ed07eef03fe7253c78632de73517503e9"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
@@ -427,7 +427,7 @@
    "branches": 1052,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "6e1fb49dbd2929429bcd9312c46a619528015797ba89cdebfb7918917c7c7f17"
+   "sourceSha256": "9aef47a4b69ef7e76203b0d11035a944b475c765e885f0789da6bf9b7270f0b7"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
@@ -437,7 +437,7 @@
    "branches": 745,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "1182f2974930ad30b03da858968ab6d1c64879cd9cfb7e13c437f6e315c8ddde"
+   "sourceSha256": "b9dbae5f6218795ec3ce705c6b05ac661dd92bc826c7e0976630c7b35e488aa3"
   },
   {
    "name": "FRAG_TRANS_HITS",
