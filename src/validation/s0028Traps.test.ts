@@ -5,6 +5,7 @@ import {
   ABDOMINAL_HYPERTENSION,
   CIRRHOSIS_PULMONARY_HYPERTENSION,
   MECHANICAL_VENTILATION,
+  PORTAL_REVERSAL_CONGESTION,
   SEVERE_CONGESTION,
   TRICUSPID_REGURGITATION,
 } from '../cases';
@@ -19,10 +20,10 @@ import { acquire, openSession, placeGate, probeAt } from './support/studentChain
 
 /**
  * Los casos trampa (decisión 82) por la cadena del alumno en s0028, desde las ventanas del menú y en apnea. VSH y porta
- * a ±40 cm/s, con ±80 en la VSH de la PIA alta por aliasing. La renal se toma hasta el límite de profundidad, con ±40
- * en cirrosis para resolver la S pequeña. Hasta la decisión 395 la cirrosis daba 2: la renal, tomada a 57° del vaso,
- * salía bifásica con la verdad monofásica (S/D 0,23). Aquí la
- * renal debe dar la clase exacta de la verdad, sin la tolerancia de clase vecina junto al umbral.
+ * a ±40 cm/s, con ±80 en la VSH de la PIA alta por aliasing. La renal se toma hasta el límite de profundidad (±92 cm/s), la
+ * escala que peor resuelve una S pequeña. Hasta la decisión 395 la cirrosis daba 2: la renal, tomada a 57° del vaso, salía
+ * bifásica con la verdad monofásica (S/D 0,23). Aquí la renal debe dar la clase exacta de la verdad, sin la tolerancia de clase
+ * vecina junto al umbral.
  */
 beforeAll(() => {
   loadS0028();
@@ -36,8 +37,7 @@ function examine(base: PatientState) {
     const best = placeGate(session, contact, vessels, { acoustic: false, maxDepthMm: 170 });
     expect(best, `${kind} sin vaso en ${window}`).not.toBeNull();
     const nyquistCms = kind === 'hepatic' && base === ABDOMINAL_HYPERTENSION ? 80 : 40;
-    const requestedPrfHz =
-      kind === 'renal' && base !== CIRRHOSIS_PULMONARY_HYPERTENSION ? 6000 : prfFromNyquistCms(nyquistCms, CONVEX_C35.f0Doppler);
+    const requestedPrfHz = kind === 'renal' ? 6000 : prfFromNyquistCms(nyquistCms, CONVEX_C35.f0Doppler);
     const prfHz = Math.min(requestedPrfHz, Math.floor((0.9 * 1_540_000) / (2 * best!.r)));
     const { captures } = acquire(session, contact, best!, kind, { prfHz, seconds: 8.5, gateMm: Math.min(4, 2 * best!.bd) });
     const m = captures.at(-1)?.m ?? null;
@@ -53,15 +53,18 @@ function examine(base: PatientState) {
 }
 
 /**
- * En la congestión grave la S medida (5,8–7,2 cm/s) queda en 0,24–0,30 de la D, junto al corte de 0,30: el ensanche del espectro suma lo mismo a
- * las dos ondas. Una toma suelta sale «bifásica» el 16 % de las veces (27 de 168; 25 de 168 con la anatomía del TAC), así que decide la mayoría de
- * 124 tomas en cuatro semillas.
+ * Con S/D 0,22–0,23 de verdad, a ±92 cm/s la S se lee en 5 bins y la D en 16–17: sin descontar el ensanche del espectro (decisión 569)
+ * salían «bifásicas» 17 de 124 tomas del grave y 44 de 124 de la cirrosis. `diuresisMl` se retira antes de medir, con 100 s de efecto.
  */
 const SEEDS = [0, 1, 2, 3];
-const severeTakes: string[][] = [];
-function renalTakes(seed: number): string[] {
-  const session = openSession(SEVERE_CONGESTION, 'apnea-expiratory', seed),
-    contact = probeAt(session, 'renal'),
+function renalTakes(base: PatientState, seed: number, diuresisMl = 0) {
+  const session = openSession(base, 'apnea-expiratory', seed);
+  if (diuresisMl) {
+    const until = session.engine.clock.t + 100;
+    session.engine.intervene({ kind: 'diuresis', volumeMl: diuresisMl });
+    while (session.engine.clock.t < until) session.engine.step();
+  }
+  const contact = probeAt(session, 'renal'),
     best = placeGate(session, contact, ['interlobarVein1', 'interlobarVein2', 'interlobarVein3'], { acoustic: false, maxDepthMm: 170 })!;
   const { captures } = acquire(session, contact, best, 'renal', {
     prfHz: Math.min(6000, Math.floor((0.9 * 1_540_000) / (2 * best.r))),
@@ -70,15 +73,25 @@ function renalTakes(seed: number): string[] {
     firstAt: 8.5,
     captureEvery: 0.4,
   });
-  return captures.map(({ m }) => (m && !m.quality.issue ? m.pattern : 'sin medida'));
+  const { t } = session.engine.clock;
+  return {
+    truth: measurePhysiologyTruth(session.engine, { fromT: t - 12, toT: t }).renalPattern,
+    read: captures.map(({ m }) => (m && !m.quality.issue ? m.pattern : 'sin medida')),
+  };
 }
 
 describe('s0028: casos trampa y congestión grave por la cadena del alumno (decisiones 82 y 395)', () => {
   // Cada semilla en su caso, para que ninguno agote el plazo en un equipo lento.
-  it.each(SEEDS)('congestión grave, semilla %i: 31 tomas de la renal, todas con medida', (seed) => {
-    severeTakes[seed] = renalTakes(seed);
-    expect(severeTakes[seed]).toHaveLength(31);
-    expect(severeTakes[seed]).not.toContain('sin medida');
+  describe.each([SEVERE_CONGESTION, CIRRHOSIS_PULMONARY_HYPERTENSION])('$label', (base) => {
+    it.each(SEEDS)('semilla %i: las 31 tomas de la renal salen monofásicas a ±92 cm/s (decisión 569)', (seed) => {
+      expect(renalTakes(base, seed)).toEqual({ truth: 'monophasic', read: Array(31).fill('monophasic') });
+    });
+  });
+
+  // El límite del otro lado: S/D 0,31–0,32 de verdad. Descontando un bin entero salían monofásicas 92 de estas 124 tomas. La mitad se lee
+  // con S en 5 bins y D en 15, a 0,15 bins del corte: si un cambio de la señal la pone roja, mira primero esas lecturas.
+  it.each(SEEDS)('fallo derecho refractario tras retirar 500 mL, semilla %i: las 31 tomas salen bifásicas a ±92 cm/s', (seed) => {
+    expect(renalTakes(PORTAL_REVERSAL_CONGESTION, seed, 500)).toEqual({ truth: 'biphasic', read: Array(31).fill('biphasic') });
   });
 
   // Medido el 15-11-2026: PIA 0, IT 2, VM 1, cirrosis 3 (antes de la 395, 2) y grave 3, con la renal de la verdad en los cinco.
@@ -94,15 +107,12 @@ describe('s0028: casos trampa y congestión grave por la cadena del alumno (deci
       expect(hepatic.pattern).toBe(truth.hepaticPattern);
       expect(classifyPortal(portal.pulsatilityFraction) === 'severe').toBe(classifyPortal(truth.portalPF) === 'severe');
       expect(Math.abs(portal.pulsatilityFraction - truth.portalPF)).toBeLessThan(10);
-      if (base === SEVERE_CONGESTION) {
-        const takes = SEEDS.flatMap((seed) => (severeTakes[seed] ??= renalTakes(seed)));
-        expect(takes.filter((pattern) => pattern === truth.renalPattern).length / takes.length).toBeGreaterThan(0.6);
-      } else expect(renal.pattern).toBe(truth.renalPattern);
+      expect(renal.pattern).toBe(truth.renalPattern);
       const grade = classifyVexusC({
         ivcMaxDiameterMm: truth.ivcMaxMm,
         hepatic: hepatic.pattern,
         portalPulsatilityFraction: portal.pulsatilityFraction,
-        renal: truth.renalPattern,
+        renal: renal.pattern,
       });
       expect(grade.grade).toBe(expectedGrade);
     });

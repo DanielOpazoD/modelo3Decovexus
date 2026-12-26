@@ -118,13 +118,15 @@ modelo, no para el contorno de s0028.
 - **Las suprahepáticas no agotan el caudal hepático** (`hepatic-doppler-flow-not-conserved`, decisión 299): con todo el caudal de la red en estas luces, la S del sano sería 43–51 cm/s, y los dos estudios abiertos comparables dan 21–23. Para leer lo publicado, las colectoras llevan el 51,7 % de ese caudal: S 24,0 cm/s en la derecha y 22,6 en la media (23,1 ± 6,0, Sudhamshu 2006; 21 ± 1,9 en otra fase, Teichgräber 1997). El resto no pasa por ningún tubo; el caudal completo sigue en la red y en la cava. No se encontraron cifras abiertas de ecocardiografía, más cerca de la cava, para contrastarlas. La verdad, que mide la vena derecha, no depende de esta escala (`S_REVERSAL_FLOOR_CMS`). La A en apnea (−3,2) queda por debajo de la de inspiración intermedia publicada (−8 ± 1,1); respirando, −6,2. Falta una calibración conjunta de caudal, área y presión auricular.
 - **El suelo de la S invertida está referido a la vena derecha** (`hepatic-reversal-floor-right-vein`, decisión 299): 1,124 cm/s es el mismo caudal retrógrado que los 2 cm/s de antes en la derecha, la de la verdad. En la media y el tronco común equivale a 2,55 y 2,34 cm/s de antes, y la captura no sabe qué vena mide: cerca del umbral, una S levemente retrógrada de esas venas puede leerse positiva (grave tras diuresis de 350 mL, −2,48 → +1,93 cm/s en la media). En 24 adquisiciones completas de derecha y media tras diuresis, ninguna aceptada contradijo a la verdad.
 - **A escala alta, la S renal junto al suelo de la banda no siempre resuelve el patrón** (`renal-high-scale-monophasic`,
-  decisiones 309, 447 y 456): la envolvente lee en el suelo + 1 bin una S que está bajo el suelo, en él o hasta ½ bin más arriba;
+  decisiones 309, 447, 456 y 569): la envolvente lee en el suelo + 1 bin una S que está bajo el suelo, en él o hasta ½ bin más arriba;
   el patrón solo se decide si la frontera 0,3·D queda fuera de lo que esa lectura admite, y si no sale «fases no
   resolubles» y el grado queda incompleto. Con la congestión grave en apnea (filtro 20 Hz) ninguna captura aceptada sale
   bifásica de ±40 a ±80, pero quedan sin resolver 12 de 37 a ±40, 10 de 98 a ±50, 30 de 39 a ±60 y 7 de 64 a ±80; tras un
-  diurético (bifásica de verdad) ninguna sale monofásica y a ±80 quedan sin resolver 45 de 48. A ±30 aún salen 2 de 39
-  bifásicas falsas (antes 6). En la cirrosis de s0028 a ±92 cm/s, la D cae en dos bins adyacentes y el cociente medido
-  (0,303) cruza el umbral, pese al 0,23 de la verdad. A ±40, la misma cadena mide 0,237 y recupera el patrón monofásico.
+  diurético ya con efecto (bifásica de verdad, S/D ≥ 0,38) ninguna del grave sale monofásica y a ±80 quedan sin resolver 45 de 48. A ±30 aún salen 2 de 39
+  bifásicas falsas (antes 6). Por encima de esa zona, S y D se comparan sin medio bin, parte de lo que añade el espectro (569): el grave y la
+  cirrosis de s0028 (S/D 0,22–0,23) salen monofásicos también a ±92 cm/s. Con S/D entre 0,24 y 0,34 una toma puede dar cualquiera de los dos:
+  a ±80 salen bifásicas la mitad de las monofásicas de 0,26–0,30, y en el caso refractario tras retirar 500 mL (0,31–0,32), 12 de 312 tomas
+  salen monofásicas.
   En el banco PW aislado, con la puerta inicial optimizada, s0028 dio el patrón de referencia en 32/32 a ±60 y ±80.
   Con un haz oblicuo (~58°) en s0028 y filtro a 20 Hz, quedaron sin resolver 9/10 del grave con y sin diuresis a ±80.
   Las diez dieron su patrón de referencia a ±60. En la aplicación, a ±60 con filtro a 95 Hz, la captura oblicua del grave
@@ -510,8 +512,7 @@ modelo, no para el contorno de s0028.
   128 muestras a ~4 kHz. A 1,5–2,6 kHz la captura pierde pausas de 20–30 ms; a 6 kHz ve las de 30 ms.
   Una pausa más corta que la ventana de análisis (21 ms a 6 kHz, 49 a 2,6) puede leerse continua si la señal es fuerte, con la arteria
   dentro de la puerta o sin ella (566), y a 6 kHz una vena lenta
-  (valle de 2,2–2,4 cm/s) puede salir bifásica en falso. En la congestión grave la S se lee junto al corte de 0,3·D y una de cada seis tomas
-  sale bifásica, con la verdad monofásica (S/D 0,22).
+  (valle de 2,2–2,4 cm/s) puede salir bifásica en falso.
   Con el filtro de pared muy alto (300 Hz) un valle justo por encima del corte cuenta como línea de
   base y el patrón pasa a bifásico. Los casos actuales no tienen pausas de 10–40 ms.
   Para el RVSI automático, una pausa debe abarcar una ventana de análisis y estar acompañada de flujo venoso resoluble.

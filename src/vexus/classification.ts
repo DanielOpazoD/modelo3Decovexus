@@ -249,10 +249,12 @@ export const RENAL_INTERRUPTION_FRACTION = 0.1;
 /** Fracción de D que debe alcanzar la S para que la vena interrumpida sea bifásica y no monofásica. */
 const RENAL_BIPHASIC_S_FRACTION = 0.3;
 /**
- * Bins sobre el suelo hasta los que una onda se lee en el suelo + 1 bin (decisión 447): a ±50 cm/s con el filtro a 20 Hz, una banda
- * con su máximo entre 2,25 y 3,5–3,6 bins se lee en 4, con el suelo en el bin 3.
+ * Lo que se descuenta a una onda por el ensanche del espectro (bins): lo ponen la ventana de Hann y el suavizado 3 × 3. A ±50 cm/s con el
+ * filtro a 20 Hz, una banda con su máximo entre 2,25 y 3,5–3,6 bins se lee en 4, con el suelo en el bin 3 (decisión 447). Por encima del
+ * suelo, el exceso neto va de 0,3 bins a ±40 a 1,1 a ±92: medio basta para los casos del programa y no se pasa en la escala inicial; a ±80
+ * la frontera sigue baja, en 0,27 de D (decisión 569).
  */
-const RENAL_S_FLOOR_READ_BINS = 0.5;
+const RENAL_READING_EXCESS_BINS = 0.5;
 
 /**
  * Resolución de una S leída sobre el espectro (decisión 447). `floorCms`: el suelo de la envolvente, la velocidad más baja que
@@ -275,8 +277,9 @@ export interface RenalSResolution {
  *
  * Con `sResolution` (la S medida en un espectro, decisión 447), una S leída a ≤ suelo + 1 bin no sube del suelo más de ½ bin: su
  * onda cabe entre 0 y el suelo + ½ bin. Leída hasta un bin más arriba, entre el suelo y lo leído. El patrón se decide si la
- * frontera de 0,3·D queda fuera de ese intervalo; si cae dentro, sus fases no se resuelven a esa escala. La verdad no lo pasa: su
- * S es exacta.
+ * frontera de 0,3·D queda fuera de ese intervalo; si cae dentro, sus fases no se resuelven a esa escala. Más arriba, S y D se
+ * comparan sin el medio bin que el espectro añade a las dos (decisión 569): pesa más en la S, que es la pequeña, y a ±92 cm/s la
+ * frontera bajaba a 0,23 de D. La verdad no lo pasa: su S es exacta.
  */
 export function renalPatternFromPeaks(
   sPeak: number,
@@ -298,11 +301,12 @@ export function renalPatternFromPeaks(
   if (sResolution && sPeak <= sResolution.floorCms + 2 * sResolution.stepCms) {
     const atFloor = sPeak <= sResolution.floorCms + sResolution.stepCms;
     const lo = atFloor ? 0 : sResolution.floorCms;
-    const hi = atFloor ? sResolution.floorCms + RENAL_S_FLOOR_READ_BINS * sResolution.stepCms : sPeak;
+    const hi = atFloor ? sResolution.floorCms + RENAL_READING_EXCESS_BINS * sResolution.stepCms : sPeak;
     if (hi < frontier) return 'monophasic';
     if (lo < frontier) return 'indeterminate';
   }
-  if (sPeak >= frontier) return vMin < -0.2 * vMax ? 'reversal-out-of-scheme' : 'biphasic';
+  const excess = RENAL_READING_EXCESS_BINS * (sResolution?.stepCms ?? 0);
+  if (sPeak - excess >= RENAL_BIPHASIC_S_FRACTION * (dPeak - excess)) return vMin < -0.2 * vMax ? 'reversal-out-of-scheme' : 'biphasic';
   return 'monophasic';
 }
 

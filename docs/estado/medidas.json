@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-26",
- "main": "8317bf6d",
+ "main": "e0cebf3a",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 284275
+   "actual": 284309
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1160537
+   "actual": 1160571
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
