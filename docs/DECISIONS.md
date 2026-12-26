@@ -13900,6 +13900,6 @@ La verdad comparaba 2 cm/s con la media seccional, no con lo que dibuja el espec
 **Decisión.** Un valle leído hasta el suelo + 1 bin es una pausa si el suelo + ½ bin no pasa de 75 Hz (`RENAL_PAUSE_CEILING_HZ`: ±40 cm/s y 20 Hz). La verdad decide con lo que
 leería la envolvente, media × 5/3 (perfil n = 3) × 0,885 (coseno de la puerta), frente a 2,2 cm/s. `organicTricuspidFraction` deja fuera de la ley de carga la parte de la IT que
 es de la válvula: 0,8 en el refractario y 0,9 en la IT grave con PAD casi normal (con 0,7 la S volvía a ser anterógrada en apnea). [EXTRAPOLACIÓN PROPIA]
-**Consecuencias.** Patrones falsos: de 173 a 74 (36 inversiones renales que el espectro no separa de la arteria, 20 renales a menos de un bin del corte, 15 portas junto al 30 %
+**Consecuencias.** Patrones falsos: de 173 a 78 (36 inversiones renales que el espectro no separa de la arteria, 20 renales a menos de un bin del corte, 19 portas junto al 30 %
 y 3 hepáticas). El refractario sigue en grado 3 tras 1 L. Vale para el ajuste de partida: a otra escala el valle de 1,6–2,2 cm/s sale bifásico o continuo según la rejilla de la FFT.
 **Verificación.** `classification`, `circulation`, `interventions` y `s0028Traps` (grave tras 500 mL, 124 tomas) fallan sin el cambio. Con el valle sobre 2,2 cm/s, ninguna de 469 tomas sale con pausa.
