@@ -113,12 +113,12 @@ describe('la cara de la pleura parietal (decisión 61)', () => {
     expect(INTERFACE_SOURCES[Interface.PleuraWall]).toMatch(/Lee 2017/);
     expect(INTERFACE_SOURCES[Interface.PleuraWall]).toMatch(/ESTIMADO/);
     expect(INTERFACE_GLSL_NAME[Interface.PleuraWall]).toBe('IF_PLEURA_WALL');
-    // el uniform de la pasada B lleva su fila: (A, 2·k0·σz, 1/(4s²), un lado)
+    // el uniform de la pasada B lleva su fila: (A, 2·k0·σz, 1/(4s²), un lado + σ_t² de sus facetas)
     const u = interfaceUniforms(K0);
     const row = Array.from(u.subarray(4 * Interface.PleuraWall, 4 * Interface.PleuraWall + 4));
     expect(row[1]).toBeCloseTo(2 * K0 * p.roughnessMm, 5);
     expect(row[2]).toBeCloseTo(1 / (4 * p.slopeRms * p.slopeRms), 5);
-    expect(row[3]).toBe(0);
+    expect(Math.floor(row[3])).toBe(0);
   });
 
   it('la línea pleural es la cara más brillante de la tabla y se apaga en los bordes del sector', () => {

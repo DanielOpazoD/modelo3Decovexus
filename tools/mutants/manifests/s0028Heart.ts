@@ -61,6 +61,22 @@ export const obliqueFaces: MutantManifest = {
       to: 'export const LINE_SPREAD = 0.05;',
       tests: ['src/validation/interfaceEcho.test.ts'],
     },
+    {
+      name: 'facetas-con-la-pendiente-del-aspecto',
+      origin: 'decisión 572',
+      breaks: 'Las facetas de la cortical se inclinan 14° en vez de 5°: un platillo vertebral visto de refilón da destellos sueltos.',
+      from: 'facetTiltRms(Math.min(p.slopeRms, slope)) ** 2',
+      to: 'facetTiltRms(slope) ** 2',
+      tests: ['src/validation/s0028TissueLook.test.ts'],
+    },
+    {
+      name: 'cortical-de-refilon-sin-doblar',
+      origin: 'decisión 572',
+      breaks: 'La mitad del pulso repartido de la cortical cae dentro del hueso y se pierde: el arco vertebral se apaga en los hombros.',
+      from: ' + obliqueShape(delta + IFACE_SHIFT_MM, cosI, gapMm)) *',
+      to: ') *',
+      tests: ['src/validation/interfaceEcho.test.ts'],
+    },
   ],
 };
 

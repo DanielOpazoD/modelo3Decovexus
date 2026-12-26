@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-26",
- "main": "144683fb",
+ "main": "4af60fc2",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 31893
+   "actual": 31943
   },
   {
    "what": "`highPass.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1160997
+   "actual": 1161047
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -393,21 +393,21 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 461490,
-   "branches": 3206,
+   "tokens": 461716,
+   "branches": 3207,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "f7a29f0e5d23edc90a1a6ded4813ac2e9cae226bd5892fdea1666f3cc3aa944c"
+   "sourceSha256": "2e1ab9715816d7d9d5146c5afbad4bd8524a35f62507de0ed474e53413cdc03b"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
    "tokenLimit": 577000,
    "branchLimit": 4640,
-   "tokens": 201890,
-   "branches": 1362,
+   "tokens": 202116,
+   "branches": 1363,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "3897e2c6352116b1f342f6e8a5ab88400e8ed89763376ddf794d8cef74e763b4"
+   "sourceSha256": "c4f2b26f4467c3aaf49a2bd580445bd2c3b12cf51af250fa14523a12dddf58cb"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
@@ -417,7 +417,7 @@
    "branches": 1067,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "501c6e9f91f35c6953d5f597a33526c0b1bd428bcd3fdb2ba00549084f095d9d"
+   "sourceSha256": "9b3953ede5f288a1074d02b2dd9cd69ed07eef03fe7253c78632de73517503e9"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
@@ -427,7 +427,7 @@
    "branches": 1052,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "41249effff465c1e248912b9044a1c649e38a8e015eab30937ab27a29fda44e7"
+   "sourceSha256": "9aef47a4b69ef7e76203b0d11035a944b475c765e885f0789da6bf9b7270f0b7"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
@@ -437,7 +437,7 @@
    "branches": 745,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "fb0f56e23e2606d899726da8c51298aea0198381f06862efaedbc26203b23a8f"
+   "sourceSha256": "b9dbae5f6218795ec3ce705c6b05ac661dd92bc826c7e0976630c7b35e488aa3"
   },
   {
    "name": "FRAG_TRANS_HITS",

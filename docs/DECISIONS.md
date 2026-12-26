@@ -13903,3 +13903,16 @@ es de la válvula: 0,8 en el refractario y 0,9 en la IT grave con PAD casi norma
 **Consecuencias.** Patrones falsos: de 173 a 78 (36 inversiones renales que el espectro no separa de la arteria, 20 renales a menos de un bin del corte, 19 portas junto al 30 %
 y 3 hepáticas). El refractario sigue en grado 3 tras 1 L. Vale para el ajuste de partida: a otra escala el valle de 1,6–2,2 cm/s sale bifásico o continuo según la rejilla de la FFT.
 **Verificación.** `classification`, `circulation`, `interventions` y `s0028Traps` (grave tras 500 mL, 124 tomas) fallan sin el cambio. Con el valle sobre 2,2 cm/s, ninguna de 469 tomas sale con pausa.
+
+## 572. Un hueso visto de refilón no da destellos
+
+**Contexto.** En la porta subcostal, el platillo de una vértebra, visto a 65–75° a través del disco, salía como tres trazos blancos sueltos. Leídas las texturas de B en Metal: la
+GLSL inclinaba las facetas de la cortical con la pendiente de su aspecto (0,5 de la 368: 14° rms, hasta unos 44°) y no con la de su tabla (5°), como el gemelo TS. Y su pulso, de
+0,14 mm, dejaba un guion por línea: la 546 no incluía el hueso.
+**Opciones.** Bajar la pendiente del aspecto devuelve al arco vertebral los destellos de la 368. Repartir el pulso sin más pierde dentro del hueso hasta la mitad del eco.
+**Decisión.** La inclinación de las facetas de cada cara, σ_t², viaja en la fracción de `uIface.w` y sale de la pendiente de su tabla: el aspecto por persona ensancha el lóbulo y
+no inclina las facetas. El eco especular de la cortical del TAC se reparte hasta la línea vecina (546) con `corticalShape`: la mitad que caería dentro del hueso se dobla hacia
+fuera y el perfil se apaga antes del borde de su banda. La difusa conserva su pulso. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** En esos puntos el eco baja de 20–56 a 0,3–4,4 (17 dB o más) y el arco vertebral queda más parejo: 16–32 entre 12° y 48° (antes 17–72). De refilón se
+conserva el 96 % del eco a 130 mm y el 82 % a 240 mm. Cambia la huella de los 12 programas de B. Sin aspecto propio la cuenta es la misma.
+**Verificación.** `s0028TissueLook` e `interfaceEcho` fallan sin el cambio; mutantes `facetas-con-la-pendiente-del-aspecto` y `cortical-de-refilon-sin-doblar`; láminas de las ocho ventanas.
