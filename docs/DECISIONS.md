@@ -13937,7 +13937,8 @@ tope (382) y se canceló con todas sus etapas en verde. La e2e, doce fragmentos 
 **Opciones.** Subir otra vez el tope (no acorta nada); quitar la cobertura de la PR y dejarla en main (pierde el umbral como puerta); repartir sin cambiar ni una prueba. Se elige esto.
 **Decisión.** `core` pasa a cuatro corredores (`run-validation-phase.ts core i/4`: mismas pruebas y plazo, informe binario de Vitest, sin juzgar umbrales) y el trabajo `coverage` los reúne
 (`core merge`) en el mismo `core.json`, la misma cobertura con sus umbrales intactos y la misma procedencia. `check` queda en formato, índice, lint, tipos, build, presupuesto y auditoría
-(tope 15 min). La e2e pasa de doce a dieciséis fragmentos con el mismo reparto por coste. El veredicto protegido exige además `coverage`.
+(tope 15 min). La e2e pasa de doce a dieciséis fragmentos con el mismo reparto por coste. El veredicto protegido exige además `coverage`. La reunión rechaza un juego incompleto de
+fragmentos y una cobertura que no midió nada. `s0028ExamChain` (27 min en un solo trabajador, más que el tope de su corredor) se reparte en cuatro archivos con las mismas pruebas.
 **Consecuencias.** La espera la marca el fragmento e2e más lento: de unos 40 a unos 25 min. Mismas pruebas, aserciones, plazos y umbrales; `npm run check` en local no cambia. Con 23
 trabajos frente a los 20 simultáneos de la cuenta, tres esperan a que acaben los primeros (2–4 min).
-**Verificación.** `validationEvidence`, `coveragePartition`, `e2eShardPlan` y `e2eWeightedPlan` fijan los argumentos y el flujo; reunión probada en local sobre cuatro archivos; la CI de este cambio.
+**Verificación.** `validationEvidence`, `coveragePartition`, `e2eShardPlan` y `e2eWeightedPlan` fijan los argumentos y el flujo; reunión probada en local; revisión independiente (Astra); la CI de este cambio.

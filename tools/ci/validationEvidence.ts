@@ -40,11 +40,31 @@ export function coreMergeArgs(): string[] {
   return [
     'node_modules/vitest/vitest.mjs',
     `--merge-reports=${CORE_BLOBS}`,
+    // En una terminal interactiva vitest arranca vigilando y se niega a reunir informes.
+    '--watch=false',
     '--coverage',
     '--reporter=default',
     '--reporter=json',
     '--outputFile=.validation/core.json',
   ];
+}
+/** Los fragmentos por reunir son exactamente blob-1-n … blob-n-n de un mismo reparto: ni falta uno ni sobra otro de una ejecución anterior. */
+export function assertCoreBlobs(names: readonly string[]): number {
+  const parts = names.map((name) => /^blob-(\d+)-(\d+)\.json$/.exec(name));
+  const total = Number(parts[0]?.[2]);
+  const indices = parts.map((part) => (part && Number(part[2]) === total ? Number(part[1]) : NaN)).sort((a, b) => a - b);
+  if (!(total >= 1) || indices.length !== total || indices.some((index, i) => index !== i + 1))
+    throw new Error(`Core shard reports are not one complete set: ${names.join(', ') || 'none'}`);
+  return total;
+}
+/** Una reunión sin mapas de cobertura da «Unknown% (0/0)» y pasa los umbrales: la cobertura reunida debe haber medido algo. */
+export function assertCoverageMeasured(summary: unknown): void {
+  const total = (summary as { total?: Record<string, { total?: unknown; pct?: unknown }> } | null)?.total;
+  for (const metric of ['lines', 'functions', 'statements', 'branches']) {
+    const entry = total?.[metric];
+    if (!(typeof entry?.total === 'number' && entry.total > 0 && typeof entry.pct === 'number' && Number.isFinite(entry.pct)))
+      throw new Error(`Merged coverage measured nothing: ${metric}`);
+  }
 }
 export function validationEvidence(phase: ValidationPhase, sourceSha: string, report: string) {
   assertValidationPhase(phase);

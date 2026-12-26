@@ -1,6 +1,15 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { coreMergeArgs, coreShardArgs, validationArgs, validationEvidence, type ValidationPhase } from './validationEvidence';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  assertCoreBlobs,
+  assertCoverageMeasured,
+  CORE_BLOBS,
+  coreMergeArgs,
+  coreShardArgs,
+  validationArgs,
+  validationEvidence,
+  type ValidationPhase,
+} from './validationEvidence';
 import { assertLoopbackAvailable } from '../workspace/loopback';
 import { executionEnvironment } from '../workspace/executionEnvironment';
 
@@ -55,7 +64,10 @@ export async function executeValidationPhase(
   // No mutar process.env: las dos fases conservan selecciones independientes.
   await runValidationProcess(args, { ...process.env, VITEST_TIER: 'all', VITEST_COVERAGE_PARTITION: phase });
   if (head() !== sourceSha) throw new Error('Source commit changed during validation');
-  if (phase === 'core') copyFileSync('coverage/coverage-summary.json', '.validation/coverage-summary.json');
+  if (phase === 'core') {
+    assertCoverageMeasured(JSON.parse(readFileSync('coverage/coverage-summary.json', 'utf8')));
+    copyFileSync('coverage/coverage-summary.json', '.validation/coverage-summary.json');
+  }
   const evidence = validationEvidence(phase, sourceSha, readFileSync(reportPath, 'utf8'));
   writeFileSync(
     evidencePath,
@@ -74,5 +86,7 @@ export async function executeCoreShard(shard: string): Promise<void> {
 
 /** Reúne los fragmentos: el mismo core.json, la misma cobertura con sus umbrales y la misma procedencia que una sola ejecución. */
 export async function mergeCoreShards(): Promise<void> {
+  const total = assertCoreBlobs(readdirSync(CORE_BLOBS));
+  console.log(`core: se reúnen ${total} fragmentos`);
   await executeValidationPhase('core', undefined, coreMergeArgs());
 }

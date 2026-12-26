@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assertCoreBlobs,
+  assertCoverageMeasured,
   assertValidationPhase,
   coreMergeArgs,
   coreShardArgs,
@@ -56,6 +58,32 @@ describe('procedencia de fases CI paralelas', () => {
     // la reunión escribe el mismo core.json que una sola ejecución y no rebaja ningún umbral ni reparte nada
     for (const arg of ['--merge-reports=.validation/core-blobs', '--coverage', '--reporter=json', '--outputFile=.validation/core.json'])
       expect(merge).toContain(arg);
+    // en una terminal interactiva vitest vigila por defecto y se niega a reunir
+    expect(merge).toContain('--watch=false');
     expect(merge.some((arg) => arg.includes('thresholds') || arg.startsWith('--shard') || arg === 'run')).toBe(false);
+  });
+  it('la reunión exige el juego completo de fragmentos de un mismo reparto', () => {
+    expect(assertCoreBlobs(['blob-3-4.json', 'blob-1-4.json', 'blob-4-4.json', 'blob-2-4.json'])).toBe(4);
+    expect(assertCoreBlobs(['blob-1-1.json'])).toBe(1);
+    for (const bad of [
+      [],
+      ['blob-1-4.json', 'blob-2-4.json', 'blob-3-4.json'], // falta uno
+      ['blob-1-4.json', 'blob-2-4.json', 'blob-3-4.json', 'blob-4-4.json', 'blob-1-2.json'], // sobra uno de otro reparto
+      ['blob-1-4.json', 'blob-1-4.json', 'blob-3-4.json', 'blob-4-4.json'], // repetido
+      ['blob-1-2.json', 'blob-2-2.json', 'notas.txt'], // algo que no es un fragmento
+      ['blob-0-1.json'],
+    ])
+      expect(() => assertCoreBlobs(bad), bad.join()).toThrow(/complete set/);
+  });
+  it('una cobertura reunida que no midió nada no pasa por buena', () => {
+    const metric = { total: 120, covered: 110, skipped: 0, pct: 91.6 };
+    const total = { lines: metric, functions: metric, statements: metric, branches: metric };
+    expect(() => assertCoverageMeasured({ total })).not.toThrow();
+    // lo que deja una reunión sin mapas de cobertura: «Unknown% (0/0)», que pasaba cualquier umbral
+    const empty = { total: 0, covered: 0, skipped: 0, pct: 'Unknown' };
+    expect(() => assertCoverageMeasured({ total: { ...total, branches: empty } })).toThrow(/measured nothing: branches/);
+    expect(() => assertCoverageMeasured({ total: { ...total, lines: { ...metric, pct: NaN } } })).toThrow(/lines/);
+    for (const bad of [null, {}, { total: {} }, { total: { lines: metric } }])
+      expect(() => assertCoverageMeasured(bad)).toThrow(/measured nothing/);
   });
 });
