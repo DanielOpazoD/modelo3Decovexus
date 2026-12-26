@@ -138,8 +138,9 @@ export const ABDOMINAL_HYPERTENSION = trapCase(
  * 26 mm abre la puerta del VExUS con la PAD en 8,8 mmHg (media del ciclo 7,9): grado 2 con discordancia portal/renal.
  * Esa PAD media no excluye carga venosa pulsátil. IT 0,9 en vez de 0,8: con 0,8 la S invertida era de −2 cm/s, a un paso
  * del umbral. PAD 8,8 en vez de 8: aplanada por la sonda, la VCI medía 19,4–20,1 mm en la imagen, encima del corte (558). Que la VCI de esa PAD
- * ya pase de 20 mm es de la ley de la VCI del modelo (`ivc-law-steep`). El 70 % de la IT no sigue al llenado (decisión 571): tras
- * retirar 500 mL la VCI baja de 20 mm y la S sigue invertida, que es lo que enseña la trampa (toda funcional, la IT caía a 0,33).
+ * ya pase de 20 mm es de la ley de la VCI del modelo (`ivc-law-steep`). El 90 % de la IT no sigue al llenado (decisión 571): con la
+ * PAD casi normal, la insuficiencia es de la válvula. Tras retirar 500 mL la VCI baja de 20 mm y la S sigue invertida, que es lo que
+ * enseña la trampa (toda funcional, la IT caía a 0,33; con el 70 %, a 0,73 y en apnea la S volvía a ser anterógrada).
  */
 export const TRICUSPID_REGURGITATION = trapCase(
   NORMAL_ADULT,
@@ -148,7 +149,7 @@ export const TRICUSPID_REGURGITATION = trapCase(
   20260925,
   {
     tricuspidRegurgitation: 0.9,
-    organicTricuspidFraction: 0.7,
+    organicTricuspidFraction: 0.9,
     rapMeanMmHg: 8.8,
     rvFunction: 0.7,
   },

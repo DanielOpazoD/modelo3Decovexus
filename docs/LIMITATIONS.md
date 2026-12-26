@@ -38,7 +38,7 @@ modelo, no para el contorno de s0028.
   de la carga (IT₀·(Ptm/Ptm₀)³) no está calibrada y responde con fuerza en los dos sentidos: con +250 mL la FA moderada
   queda en el umbral de la S invertida (grado 3 en 7 de 9 ventanas, 2 en las otras); el sano con +1500 mL pasa de 0,05 a
   0,44 (S < D) y la congestión grave con −1000 mL de 0,70 a 0,17 (grado 1, o 0 en apnea inspiratoria). Dos casos llevan una parte
-  orgánica que no sigue al llenado (decisión 571): 0,8 en el fallo derecho refractario (un cable de marcapasos) y 0,7 en la IT grave
+  orgánica que no sigue al llenado (decisión 571): 0,8 en el fallo derecho refractario (un cable de marcapasos) y 0,9 en la IT grave
   con PAD casi normal. El reparto es de calibración, no medido, y el lazo de la media no lo ve: la PAD baja igual. Sobre latidos
   enteros el retorno venoso de la red sigue al gasto del lazo a ≤ 2 puntos, también en los transitorios; en ventanas fijas
   que no son un número entero de latidos oscila de una a otra (±8–17 % en la congestión grave, ya en main), por el
@@ -130,8 +130,12 @@ modelo, no para el contorno de s0028.
   a ±80 salen bifásicas la mitad de las monofásicas de 0,26–0,30, y en el caso refractario con la IT toda funcional tras retirar 500 mL
   (0,31–0,32), 12 de 312 tomas salen monofásicas. Si el suelo llega a 0,3 del pico, la pausa tampoco se decide (570): una vena lenta o casi perpendicular al haz
   sale «fases no resolubles», sea continua (la interlobar 3 del sano desde la ventana hepatorrenal) o bifásica (la interlobar 1 del grave tras
-  retirar 500 mL). En ese mismo grave la interlobar 2, la que elige la búsqueda, salía continua en 25 de 32 tomas, con el valle leído junto
-  al suelo. Con el ajuste de partida ese valle ya cuenta como pausa (571) y sale bifásica; a escalas más altas sigue contando como flujo.
+  retirar 500 mL). En ese mismo grave la interlobar 2, la que elige la búsqueda, salía continua en 25 de 32 tomas (8 de 12 en la batería de
+  la 571), con el valle leído junto al suelo. Con el ajuste de partida (±40 cm/s y 20 Hz) ese valle ya cuenta como pausa (571) y sale
+  bifásica. Fuera de él depende de dónde cae el suelo en la rejilla de la FFT, no de que la escala suba o baje: con el filtro a 20 Hz y 13
+  tomas por escala, sale bifásica a ±30, ±37–42 y ±50 cm/s, y continua en todas a ±20 y ±60, en 10 a ±33 y en 2–5 a ±25, ±35, ±43 y ±45;
+  con el filtro a 10 Hz, continua en 7 a ±43 y en todas a ±60. La verdad decide con el factor de la interlobar 2 vista desde la ventana
+  renal (`RENAL_ENVELOPE_FACTOR`); una vena casi perpendicular al haz, como la interlobar 3 desde la hepatorrenal, se lee muy por debajo (570).
   Queda el bin junto al corte: si la envolvente leería el valle entre 1,6 y 2,2 cm/s, 10 de 44 tomas salen continuas; por encima de 2,2,
   ninguna de 469 sale con pausa. Y un valle retrógrado (fuera del esquema en la verdad: la PIA alta con +500 mL, el refractario tras
   retirar 1 L) se lee «bifásico»: lo retrógrado cae en el lado de la arteria, que comparte la puerta. En esos casos el grado no cambia.

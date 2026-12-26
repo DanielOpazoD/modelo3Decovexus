@@ -206,13 +206,25 @@ describe('IT orgánica: el diurético baja la presión, no cierra la válvula (d
   });
 
   it('IT grave con PAD casi normal: −500 mL dejan la VCI normal (grado 0) y la S hepática sigue invertida', () => {
-    const { before, after } = scenario(TRICUSPID_REGURGITATION, [{ kind: 'diuresis', volumeMl: 500 }], 160);
-    expect(before.grade).toBe(2);
-    expect(after.m.ivcMaxMm).toBeLessThan(20);
-    expect(after.loop.tricuspidRegurgitation).toBeGreaterThan(0.65);
-    expect(after.m.hvS).toBeLessThan(0);
-    expect(after.m.hepaticPattern).toBe('severe');
-    expect(after.grade).toBe(0);
+    // En apnea, como mide el alumno, con dos semillas y dos ventanas: con el 70 % orgánico la S volvía a +3,8 cm/s.
+    const diuresis: Intervention[] = [{ kind: 'diuresis', volumeMl: 500 }];
+    for (const seed of [0, 1])
+      for (const at of [160, 200]) {
+        const base = { ...TRICUSPID_REGURGITATION, seed: TRICUSPID_REGURGITATION.seed + seed };
+        const { before, after } = scenario(base, diuresis, at, 'apnea-expiratory');
+        expect(before.grade, `semilla ${seed}`).toBe(2);
+        expect(after.m.ivcMaxMm, `semilla ${seed}, ${at} s`).toBeLessThan(20);
+        expect(after.loop.tricuspidRegurgitation).toBeGreaterThan(0.8);
+        expect(after.m.hvS, `semilla ${seed}, ${at} s`).toBeLessThan(-2);
+        expect(after.m.hepaticPattern, `semilla ${seed}, ${at} s`).toBe('severe');
+        expect(after.grade, `semilla ${seed}, ${at} s`).toBe(0);
+      }
+    // con la respiración, la S sigue invertida en la ventana de siempre
+    expect(scenario(TRICUSPID_REGURGITATION, diuresis, 160).after.m.hepaticPattern).toBe('severe');
+    // toda funcional, la descarga cerraba la válvula y la S volvía a ser anterógrada
+    const functional = scenario({ ...TRICUSPID_REGURGITATION, organicTricuspidFraction: 0 }, diuresis, 160, 'apnea-expiratory').after;
+    expect(functional.loop.tricuspidRegurgitation).toBeLessThan(0.4);
+    expect(functional.m.hvS).toBeGreaterThan(0);
   });
 });
 

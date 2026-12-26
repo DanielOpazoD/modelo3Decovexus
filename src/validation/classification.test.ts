@@ -240,8 +240,11 @@ describe('Clasificación VExUS C (base A.1, guía §6/§21)', () => {
     expect(renalPatternFromPeaks(4.4, 20, 2.5, 1.6, start)).toBe('monophasic');
     // medio bin más ya es flujo
     expect(renalPatternFromPeaks(8, 12, 2.8125, 1.6, start)).toBe('continuous');
-    // a ±80 cm/s (suelo 3,75 cm/s, bin 1,25) el suelo + ½ bin pasa del tope: ahí también se lee una vena que no se para
-    expect(renalPatternFromPeaks(8, 12, 5, 1.6, { floorCms: 3.75, stepCms: 1.25, pauseCeilingCms: 2.31 })).toBe('continuous');
+    // a ±80 cm/s (suelo 2,5 cm/s, bin 1,25) el suelo + ½ bin pasa del tope: ahí también se lee una vena que no se para
+    expect(renalPatternFromPeaks(8, 12, 3.75, 1.6, { floorCms: 2.5, stepCms: 1.25, pauseCeilingCms: 2.31 })).toBe('continuous');
+    // la pausa nueva pasa por las reglas de la S: con el suelo en 0,3 del pico no se decide (570) y una S junto al suelo es monofásica (447)
+    expect(renalPatternFromPeaks(5, 6, 2.5, 1.6, start)).toBe('indeterminate');
+    expect(renalPatternFromPeaks(2.5, 12, 2.5, 1.6, start)).toBe('monophasic');
     // el tope justo: suelo + ½ bin = 2,1875
     expect(renalPatternFromPeaks(8, 12, 2.5, 1.6, { ...start, pauseCeilingCms: 2.1875 })).toBe('biphasic');
     expect(renalPatternFromPeaks(8, 12, 2.5, 1.6, { ...start, pauseCeilingCms: 2.187 })).toBe('continuous');

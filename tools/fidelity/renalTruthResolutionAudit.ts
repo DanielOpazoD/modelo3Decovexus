@@ -7,7 +7,7 @@ import { PhysiologyEngine } from '../../src/physiology/engine';
 import { clonePatient } from '../../src/physiology/patientState';
 import { INTERLOBAR_FLOW_SHARE, VESSEL_IDS, VESSEL_META } from '../../src/physiology/vessels';
 import { AnatomyScene } from '../../src/validation/support/legacyPerson/scene';
-import { RENAL_INTERRUPTION_FLOOR_CMS, renalPatternFromPeaks } from '../../src/vexus/classification';
+import { RENAL_ENVELOPE_FACTOR, RENAL_INTERRUPTION_FLOOR_CMS, renalPatternFromPeaks } from '../../src/vexus/classification';
 import { measurePhysiologyTruth } from '../../src/vexus/measurements';
 
 const rows = [];
@@ -31,7 +31,9 @@ for (const base of CASES)
           seed: patient.seed,
           respiratoryPattern,
           meanSectionVelocityCms: { s: m.rvS, d: m.rvD, min: m.rvMin },
-          defaultFloorCms: RENAL_INTERRUPTION_FLOOR_CMS,
+          // el suelo se compara con lo que leería la envolvente, no con la media seccional (decisión 571)
+          envelopeVelocityCms: { s: RENAL_ENVELOPE_FACTOR * m.rvS, d: RENAL_ENVELOPE_FACTOR * m.rvD, min: RENAL_ENVELOPE_FACTOR * m.rvMin },
+          envelopeFloorCms: RENAL_INTERRUPTION_FLOOR_CMS,
           referencePattern: m.renalPattern,
           withoutInstrumentFloor,
           floorChangesPattern: withoutInstrumentFloor !== m.renalPattern,
