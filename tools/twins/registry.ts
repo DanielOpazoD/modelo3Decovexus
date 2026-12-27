@@ -1366,15 +1366,23 @@ export const TWINS: readonly TwinPair[] = [
   },
   {
     id: 'gas-intestinal',
-    what: 'Pasada B: cara irregular del gas intestinal y estrías de su sombra sucia (decisión 325).',
+    what: 'Pasada B: cara irregular del gas intestinal, estrías de su sombra sucia y ganancia de la pleura lisa de s0028.',
     kind: 'cpu-glsl',
-    cpu: [{ file: 'src/ultrasound/gasFace.ts', symbols: ['bowelGas', 'bowelGasTail'] }],
+    cpu: [
+      { file: 'src/ultrasound/gasFace.ts', symbols: ['bowelGas', 'bowelGasTail'] },
+      { file: 'src/anatomy/gpu/s0028Wall.glsl.ts', symbols: ['s0028PleuraGain'] },
+    ],
     gpu: [{ file: 'src/ultrasound/gasFace.ts', symbols: ['bowelGas', 'bowelGasTail'], templates: ['BOWEL_GAS_GLSL'] }],
     evidence: [
       {
         kind: 'texto',
         file: 'src/validation/gasFace.test.ts',
         title: 'la GLSL del gas lleva las constantes y las expresiones de su gemelo',
+      },
+      {
+        kind: 'texto',
+        file: 'src/validation/s0028WallGpu.test.ts',
+        title: 's0028 conserva la ganancia pleural intercostal y quita el exceso medial en las tres miradas',
       },
     ],
     gap: 'La cara y la cola solo se ejecutan dentro de la pasada B; ninguna e2e compara su salida con `bowelGas`.',

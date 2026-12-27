@@ -29,6 +29,14 @@ export const s0028WallGlsl: MutantManifest = {
       tests: ['src/validation/s0028WallGpu.test.ts'],
     },
     {
+      name: 'pleura-medial-saturada',
+      origin: 'pulso completo de la decisión 573 tras la cava',
+      breaks: 'La base medial vuelve a tener la ganancia intercostal y la línea se ensancha por recorte.',
+      from: 'const PLEURA_GAIN = [2.2, 8] as const;',
+      to: 'const PLEURA_GAIN = [8, 8] as const;',
+      tests: ['src/validation/s0028WallGpu.test.ts'],
+    },
+    {
       name: 'hueso-con-la-normal-del-rinon',
       origin: 'decisión 549',
       breaks:

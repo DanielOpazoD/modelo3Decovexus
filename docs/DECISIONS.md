@@ -14096,3 +14096,14 @@ elige esto.
 del espejo cambia menos de 0,1 dB; en la intercostal, menos de 0,85 dB. Dentro del espejo puede perderse detalle. Una lectura más de transmisión por muestra lateral. 544 B.
 **Verificación.** `clutter`, `compoundRenderer`, `passGraph`, `transmission` y `s0028Windows` (forma, energía, guarda pleural y conexión de ambas miradas), un mutante y capturas en GPU real.
 Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.
+
+## 587. El diafragma y la línea tras la cava brillan sin recortarse
+
+**Contexto.** El responsable marcó dos líneas demasiado brillantes: el arco diafragma–pulmón detrás del hígado y la línea bajo la cava. Las dos se recortaban en blanco, como bandas gruesas. La
+primera sumaba la pendiente ancha de la 542 sin compensar su amplitud; la segunda llevaba la ganancia intercostal (8) de la 547 con el pulso entero de la 573.
+**Opciones.** Bajar la base medial 20 dB (en GPU la línea casi desaparecía); bajar toda la cara lisa (apagaba las líneas A de la 575); normalizar el espejo como la cortical y dejar la base medial
+en un nivel intermedio. Se elige esto.
+**Decisión.** `Interface.Pleura` de s0028 lleva ganancia 0,42 = 0,21/0,5: devuelve a la especular su escala 1/s y a la difusa su amplitud de tabla (−7,5 dB), como la cortical en la 583
+[EXTRAPOLACIÓN PROPIA]. La cara lisa sin espejo pasa de 8 a 2,2 (−11 dB) a menos de 15 mm de la línea media, con fundido hasta 25 mm [ESTIMADO, calibrado en GPU].
+**Consecuencias.** Las dos líneas siguen siendo lo más brillante del corte, pero finas. La pleura intercostal y sus líneas A no cambian. No cambian el espejo ni la sombra. 103 B.
+**Verificación.** `s0028TissueLook`, `s0028WallGpu`, dos mutantes y capturas en GPU real. Reparto medial de Astra 6.3 max; normalización, niveles e integración de Claude.
