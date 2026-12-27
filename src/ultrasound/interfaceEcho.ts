@@ -48,6 +48,7 @@ import { valueNoise } from './speckleField';
  *   especular  a_s = A_i·(s/s_f)·Λ'(θ_f; s_f)·χ(0)·C·g(δ)   con s_f² = s² − σ_t²
  *   difusa     a_d = κ_d·R_ef·√(1 − χ(0)²)·cosθ·g(δ)/g(0) · ξ
  *
+ *  - En la VCI se añade a la especular el eco del lado de la pared, a_s·(δ/σh)² (facetEchoField) [EXTRAPOLACIÓN PROPIA].
  *  - θ_f es el ángulo entre el rayo y la normal de la faceta, n + τ⊥, con τ un campo de inclinación liso anclado
  *    al material (tres ruidos de valor de célula `FACET.cellMm`, σ_t por componente tangente): en media sobre τ la
  *    potencia de cada muestra es la del lóbulo del conjunto (Λ²(θ; s), ±0,6 dB hasta 30°), así que K y las R_ef
@@ -441,7 +442,8 @@ export function facetSlope(s: number): number {
  * Eco especular de la faceta (gemelo de `faceEcho` en la GLSL de `interfaceEcho`): el lóbulo de su pendiente propia s_f en
  * su incidencia (cosF, `facetCosine`), con la amplitud que conserva la energía (A_i·s/s_f) y la coherencia de la
  * rugosidad fina de frente, χ(0). δ, la distancia por la normal al cruce con la incidencia de la cara (no la de la
- * faceta: el perfil está en la cara). `look`: el aspecto por persona, que ensancha el lóbulo sin inclinar las facetas.
+ * faceta: el perfil está en la cara). En la VCI, δ < 0 en la sangre y δ > 0 en la pared.
+ * `look`: el aspecto por persona, que ensancha el lóbulo sin inclinar las facetas.
  * @twin eco-interfaz
  */
 export function facetEchoField(
@@ -465,7 +467,11 @@ export function facetEchoField(
   const lobe = Math.exp(((-(1 - c2) / c2) * u[2]) / kf) / c2;
   const chi0 = Math.exp(-0.5 * u[1] * u[1]);
   const prof = Math.exp((-0.5 * d * d) / (IFACE_SIGMA_H_MM * IFACE_SIGMA_H_MM)) * (0.39894228 / IFACE_SIGMA_H_MM);
-  return (u[0] / Math.sqrt(kf)) * lobe * chi0 * curv * prof;
+  // [EXTRAPOLACIÓN PROPIA] Eco de la pared fina de la VCI con la misma directividad que su cara. A la gaussiana
+  // de Fresnel (484) se suma z²·exp(−z²/2) solo hacia la pared. Nace con valor y pendiente nulos en el borde de
+  // la luz y añade media integral antes del recorte, con máximo a √2·σh (0,20 mm). La difusa queda intacta.
+  const wallGain = id === Interface.IvcLumen && delta > 0 ? 1 + (delta / IFACE_SIGMA_H_MM) ** 2 : 1;
+  return (u[0] / Math.sqrt(kf)) * lobe * chi0 * curv * prof * wallGain;
 }
 
 /**
@@ -526,14 +532,23 @@ export function wallDiffuseLobe(face: Interface, cosI: number): number {
  * (`IFACE_DIFFUSE_PER_A`), así que escala con K como la especular: con otro K, el mismo factor 10^((K − K₀)/20).
  * @twin eco-interfaz
  */
-export function diffuseEchoField(id: Interface, cosI: number, delta: number, k0: number, kDb = IFACE_K_DB): number {
+export function diffuseEchoField(
+  id: Interface,
+  cosI: number,
+  delta: number,
+  k0: number,
+  kDb = IFACE_K_DB,
+  look?: Parameters<typeof interfaceUniforms>[2],
+): number {
   if (id === Interface.None) return 0;
   const p = INTERFACES[id];
   const d = delta - (p.twoSided ? 0 : IFACE_SHIFT_MM);
   if (Math.abs(d) > IFACE_REACH_MM || cosI < IFACE_MIN_COS) return 0;
   const x = Math.fround(2 * k0 * p.roughnessMm);
   const incoherent = Math.sqrt(Math.max(0, 1 - Math.exp(-x * x)));
-  const k = 10 ** ((kDb - IFACE_K_DB) / 20);
+  // En P.x / √P.z la pendiente del lóbulo solo cancela la de la tabla si ambas coinciden.
+  const face = look?.[id];
+  const k = 10 ** ((kDb - IFACE_K_DB) / 20) * (face?.gain ?? 1) * ((face?.slopeRms ?? p.slopeRms) / p.slopeRms);
   return (
     k *
     FACET.diffuse *
@@ -712,6 +727,11 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
   if (uAbdominalAtlasEnabled != 0 && c.iface == IF_RIB) {
     float d = c.ifd / (fg.w * cosI);
     g = (obliqueShape(d - IFACE_SHIFT, cosI, r) + obliqueShape(d + IFACE_SHIFT, cosI, r)) * (1.0 - smoothstep(IFACE_SHIFT + IFACE_REACH, (IFACE_SHIFT + IFACE_REACH) * IFACE_GRAD_MAX, c.ifd)) * gain;
+  }
+  // [EXTRAPOLACIÓN PROPIA] Solo la especular del lado de la pared de la cava (facetEchoField).
+  if (c.iface == IF_IVC && c.tissue == T_WALL_THIN) {
+    float pathInIvcWallSigma = c.ifd / (fg.w * cosI * IFACE_SIGMA_H);
+    g *= 1.0 + pathInIvcWallSigma * pathInIvcWallSigma;
   }
   // la faceta (decisión 65): la normal inclinada por el campo anclado, sin su componente normal
   vec4 P = uIface[c.iface];

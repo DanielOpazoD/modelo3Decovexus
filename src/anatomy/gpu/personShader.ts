@@ -161,8 +161,8 @@ vec2 thoracicValue(vec3 p){
   changed = changed.replace(/(\?\s*(\w+)\s*:\s*label\s*==\s*4\.0\s*\?\s*\w+\s*:\s*)\w+(\s*;)/g, '$1$2$3');
   // Lectores P1 de P3 (r3), antes de la pared y de la clasificación que los usan.
   changed = changed.replace('float respWeight(vec3 m)', S0028_READER_GLSL + '\nfloat respWeight(vec3 m)');
-  // s0028 está en pausa (decisión 332): su estómago conserva las capas de la 312 y su contenido, sin dispersores fuertes
-  changed = changed.replace(gastricGlsl(GASTRIC_WALL), gastricGlsl(GASTRIC_312)).replace(/\n *if \(t == T_GASTRIC_CONTENTS\)[^;]*;/, '');
+  // La pared conserva las capas de la 312. La luz usa los dispersores puntuales de strongScatter.
+  changed = changed.replace(gastricGlsl(GASTRIC_WALL), gastricGlsl(GASTRIC_312));
   // s0028 está en pausa (decisión 327): su pared conserva la difusa de Lambert
   if (/float\s+wallDiffuseLobe\s*\(/.test(changed))
     changed = replaceFunction(changed, 'float', 'wallDiffuseLobe', 'float wallDiffuseLobe(float c){return 1.0;}');

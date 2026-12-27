@@ -16,6 +16,9 @@ export const S0028_INTERFACE_LOOK = Object.freeze({
   [Interface.RibCortex]: { slopeRms: 0.5 },
   // El diafragma con el pulmón detrás, igual (decisión 542): de refilón desaparecía y el hígado seguía sin borde en su espejo.
   [Interface.Pleura]: { slopeRms: 0.5 },
+  // [ESTIMADO] Eco especular de la vesícula a 35° de incidencia, −10 dB respecto al pico.
+  // El lóbulo se ensancha y la componente difusa gana 3,1 dB. Se conservan las facetas, el espesor y la bilis.
+  [Interface.GallbladderLumen]: { slopeRms: 0.3 },
   // La fascia de Scarpa, más tenue que la fascia profunda y el peritoneo: las caras de la pared no brillan todas igual (decisión
   // 390, criterio del responsable). −9 dB; con 0,5 apenas cambiaba y con 0 desaparecía [EXTRAPOLACIÓN PROPIA].
   [Interface.Scarpa]: { gain: 0.35 },
@@ -24,7 +27,7 @@ export const S0028_INTERFACE_LOOK = Object.freeze({
 /**
  * Aspecto de los tejidos de s0028 donde la tabla común no basta para leer la imagen (decisión 355). Su grasa visceral es la del
  * TAC, no una cáscara analítica: con 1,3–2,5 dB sobre el hígado los bordes de hígado, riñón y páncreas no se distinguían. Y su
- * estómago y su colon están llenos: contenido ecogénico y grueso que atenúa, no líquido. Valores [EXTRAPOLACIÓN PROPIA].
+ * estómago y su colon conservan la atenuación del contenido digestivo de la 355. Valores [EXTRAPOLACIÓN PROPIA].
  */
 export const S0028_TISSUE_LOOK = Object.freeze({
   // Calibración visual de las pirámides frente a las columnas corticales en el barrido hepatorrenal (521); con la forma de la 564,
@@ -39,12 +42,15 @@ export const S0028_TISSUE_LOOK = Object.freeze({
   [Tissue.Myocardium]: { backscatter: 2.2 },
   // Páncreas algo más ecogénico que el hígado y menos que la grasa que lo rodea: se distingue de los dos (decisión 367).
   [Tissue.Pancreas]: { backscatter: 1.9 },
-  [Tissue.GastricContents]: { backscatter: 0.45, speckleClump: 3, attenuation: 2.5 },
+  // El fondo y las partículas de la luz se ajustan en TISSUES y strongScatter. También los usa el delgado (384).
+  [Tissue.GastricContents]: { backscatter: 0.45, attenuation: 2.5 },
   [Tissue.ColonicContents]: { backscatter: 3.5, attenuation: 5 },
-  // Pared arterial ecogénica: la aorta se distingue de la cava, de pared fina, también por su borde (decisión 370).
-  [Tissue.ArteryWall]: { backscatter: 4.5 },
-  // Manguito periportal: lo que distingue una rama portal de una suprahepática a cualquier ángulo (decisión 357).
-  [Tissue.VesselWallPortal]: { backscatter: 5.5 },
+  // [ESTIMADO] En B, +10,8 dB sobre la grasa visceral antes de promediar los 1,2 mm de pared aórtica con el haz.
+  // Color conserva la amplitud de la decisión 370 para no amplificar el movimiento del tejido.
+  [Tissue.ArteryWall]: { backscatter: 9, colorBackscatter: 4.5 },
+  // [ESTIMADO] +4,3 dB en B en el manguito periportal de 0,5–1,4 mm. Su dispersión llega también de canto, donde
+  // se pierde la reflexión especular. Color conserva la amplitud de la decisión 357.
+  [Tissue.VesselWallPortal]: { backscatter: 9, colorBackscatter: 5.5 },
 });
 export function gpuPlan(person: InstalledCpuPerson): PersonGpuPlan {
   return Object.freeze({

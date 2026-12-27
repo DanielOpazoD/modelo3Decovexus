@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 285062
+   "actual": 285178
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -73,7 +73,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 75887
+   "actual": 75886
   },
   {
    "what": "`cutMapView.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 107123
+   "actual": 107125
   },
   {
    "what": "`doppler-worklet.js`",
@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 32187
+   "actual": 32228
   },
   {
    "what": "`highPass.js`",
@@ -193,7 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 37957
+   "actual": 37974
   },
   {
    "what": "`series.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1162062
+   "actual": 1162237
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -409,51 +409,51 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 461752,
-   "branches": 3208,
+   "tokens": 461891,
+   "branches": 3213,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "d5967b148b023a6909476d8588688296f33b7ed9eb65e7ef43e1be5f758a8f17"
+   "sourceSha256": "9d8ff3f81d8999847aff345f95d1eb537c124beb1c83a63cd30c0b5ed9299ec6"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
    "tokenLimit": 577000,
    "branchLimit": 4640,
-   "tokens": 202152,
-   "branches": 1364,
+   "tokens": 202222,
+   "branches": 1366,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "084d00c412b46d5c56260ce0afefd10da1deae1fd004a41b4a84115c6aeaf25e"
+   "sourceSha256": "e2c4c498d8357a42d625e3a65226ec8e117379c8ef7d093b4c80e374eee2d67d"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 160663,
-   "branches": 1068,
+   "tokens": 160686,
+   "branches": 1069,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "bde4e74bebd6124ed699b86b8c36d7dd7c1e5da90e55dd60a5bd3f2c8b5ad647"
+   "sourceSha256": "fb148561de08a0ee71c351e3ac76982286a9776b576249042faa14a9fc093941"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 159454,
-   "branches": 1053,
+   "tokens": 159477,
+   "branches": 1054,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "2a3f6704e620b4851a0327bf7d39471ed4db95986662f0a1962eb15fea5f2664"
+   "sourceSha256": "13d5c4f1d8bdb4b13477791d4ceec8f303b5c7f8168ab13a539aae692e95baf0"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
    "tokenLimit": 351000,
    "branchLimit": 2760,
-   "tokens": 125931,
-   "branches": 746,
+   "tokens": 125954,
+   "branches": 747,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "fa6b21123dcff100a1d9f4a94560b4e2818e12d6161aaf06bc2c49e813f9e49f"
+   "sourceSha256": "a87833c4fe2cf00be79d1d3538feafdb54c7f1626298d29f1926832bbaf6327e"
   },
   {
    "name": "FRAG_TRANS_HITS",

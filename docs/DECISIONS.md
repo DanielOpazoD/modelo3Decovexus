@@ -13955,3 +13955,54 @@ vale (0,9 + `replicaGain`·cara)·R^(k−1)·T_gas^k, a k veces la profundidad e
 también se apaga antes. Las miradas dirigidas conservan la ganancia 0,9: con el compuesto las líneas A quedan a un tercio y sin él, enteras, como atenúa el compuesto los artefactos
 en un equipo. 211 B de presupuesto (margen 3.506 B). Cambian las huellas de los programas de B. [1] Lichtenstein 2014, doi:10.1186/2110-5820-4-1.
 **Verificación.** `gasFace` y `e2e/pleuralFace` (falla sin el cambio: 2,3 frente a > 5); tres mutantes; `smoke` «cara del pulmón» en Metal; láminas de las ocho ventanas.
+
+## 576. Las paredes de la porta, la aorta y la cava se ven enteras
+
+**Contexto.** El manguito periportal (0,5–1,4 mm) y la pared aórtica (1,2 mm) son más finos que el haz a 10 cm (0,78 × 2,13 × 3,29 mm): la imagen los promediaba con sangre y parénquima y, de canto
+(64° de mediana en la ventana portal), perdían la especular. La aorta superaba en 4,8 dB a su grasa y la cava no mostraba pared.
+**Opciones.** Engrosar las paredes (falsea la anatomía y la medida); subir la ganancia global (quema el resto); subir la retrodispersión de la pared solo en B y reforzar la especular de la cava
+solo hacia la pared. Se elige esto.
+**Decisión.** En s0028, retrodispersión 9 en B para la pared arterial (era 4,5) y el manguito portal (5,5) [ESTIMADO]; Color conserva las de 370 y 357 (`colorBackscatter`) para no amplificar el
+movimiento del tejido. En la VCI, la especular se multiplica por 1 + (δ/σh)² solo hacia la pared [EXTRAPOLACIÓN PROPIA]: nace con valor y pendiente nulos en el borde de la luz.
+**Consecuencias.** Contornos portales continuos, anillo aórtico visible y dos líneas finas en la cava. Geometría, diámetros y umbrales docentes intactos: el borde aparente de la cava se mueve menos
+de 1/4 de muestra (0,03 mm). La luz de una rama portal de 4 mm se aclara 3,8 dB. 197 B.
+**Verificación.** `s0028TissueLook` (contraste en los flancos tras la PSF sin rellenar la luz) e `interfaceEcho` (refuerzo solo en la pared; borde con el pulso de B y de M); un mutante; láminas.
+Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.
+
+## 577. El seno renal, brillante y parejo
+
+**Contexto.** En el seno renal se multiplicaban tres modulaciones: grumos de 1,2 mm (`speckleClump` 1), lóbulos de 1,5 mm (`SINUS_TEXTURE.gain` 2: 3,2 dB) y dos ganancias por rótulo del atlas (2,4
+la grasa y 1,35 el resto: 5 dB de escalón). El producto recorría unos 19 dB y el seno se veía a manchas, con puntos blancos al cruzar el hilio.
+**Opciones.** Quitar solo los grumos (queda demasiado relieve lobular); aplanar el seno (pierde su aspecto); reducir las tres conservando su escala, su potencia media y la base 4,5 (+13 dB sobre el
+hígado). Se elige esto.
+**Decisión.** `speckleClump` del seno 1 → 0,4; `SINUS_TEXTURE.gain` 2 → 1 con `norm` 0,875 → 0,966 (potencia media 1; 1,6 dB de desviación); ganancias de s0028 2,4 → 1,5 y 1,35 → 1,2 (escalón de
+1,94 dB). Todo [ESTIMADO].
+**Consecuencias.** Seno ecogénico y más uniforme en las ventanas renal y hepatorrenal, con sus vasos y la pelvis a la vista; la dispersión material baja de 4,2 a 1,95 dB. Solo constantes: 0 B.
+Cambian las huellas de los programas de B.
+**Verificación.** `retroTexture` (potencia media 1, 1,6 dB), `sinusTextureScale` (recorrido del 98 % central entre 7 y 11 dB; escalón < 3 dB) y `tissueSpeckle`; láminas. Diagnóstico e
+implementación de Astra 6.3 max; integración y capturas de Claude.
+
+## 578. El contenido gástrico, una suspensión de ecos finos
+
+**Contexto.** El contenido del estómago de s0028 salía a guijarros: `personShader` le quitaba los dispersores puntuales (332) y la agrupación de intensidad 3 dibujaba grumos de milímetros, como una
+masa sólida a trozos.
+**Opciones.** Un 0,6 % de nodos a ×24 (propuesta de Astra: puntos sueltos y regulares, como un estampado); un 3 % de nodos a +2 dB sobre un fondo a −17 dB, que la PSF funde en una suspensión fina.
+Se elige esto tras comparar las tres láminas.
+**Decisión.** Agrupación 3 → 0,5 y `strongScatter` del contenido gástrico con fracción 0,03, ganancia 9 y nivel 0,3 [ESTIMADO]; s0028 deja de quitar los dispersores. Se conservan las cinco capas de
+la pared (312) y la atenuación del contenido (355).
+**Consecuencias.** En la epigástrica el estómago se ve como líquido con ecos finos en suspensión. El duodeno y el delgado comparten el material (384) y cambian igual; el adulto procedural de las
+pruebas comparte la tabla. El presupuesto recupera 57 B.
+**Verificación.** `defaultStomach` (dispersores en las dos miradas de B; fondo y partículas en su banda), `gastricWall` y `s0028TissueLook`; lámina ampliada de las tres variantes. Diagnóstico e
+implementación de Astra 6.3 max; densidad, integración y capturas de Claude.
+
+## 579. La pared de la vesícula, un anillo continuo
+
+**Contexto.** La pared de la vesícula de s0028 solo se veía donde el haz le llega de frente: con la pendiente de rugosidad 0,21 de la tabla, a 35° de incidencia la especular caía 28,7 dB y el
+contorno quedaba en dos arcos sueltos.
+**Opciones.** Engrosar la pared (falsea sus 1,8 mm); subir su ganancia (quema los arcos de frente); ensanchar su respuesta angular. Se elige esto.
+**Decisión.** `GallbladderLumen.slopeRms` 0,21 → 0,30 en el aspecto de s0028 [ESTIMADO]: a 35° la especular queda a −10 dB del pico y la difusa gana 3,1 dB. El gemelo TS de la difusa
+(`diffuseEchoField`) incorpora la pendiente y la ganancia por persona que el GLSL ya usaba.
+**Consecuencias.** La vesícula se ve con un anillo fino y continuo; la pared sigue en 1,8 mm, la bilis a −54 dB y el refuerzo posterior en 4,9–5,2 dB. No aparece en las ocho ventanas guardadas: se
+ve inclinando la sonda 16–20° desde la portal. Solo constantes y gemelo.
+**Verificación.** `s0028Gallbladder` (incidencia a 35°, paridad de la difusa con el GLSL, refuerzo posterior); capturas con la sonda inclinada 16° y 20°. Diagnóstico e implementación de Astra 6.3
+max; integración y capturas de Claude.

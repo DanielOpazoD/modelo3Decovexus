@@ -554,7 +554,7 @@ export function wallTwin(
 function echoOf(
   scene: AnatomyScene,
   faceGradient: () => FaceGradient | null,
-  c: { interface: Interface; interfaceDistance: number },
+  c: Sample,
   m: Vec3,
   dir: Vec3,
   r: number,
@@ -593,5 +593,6 @@ function echoOf(
   if (noFacets) return [interfaceEchoField(face, cosI, curv * wallFaceGain(m, face, scene.torso), delta, K0), 0];
   const gain = wallFaceGain(m, face, scene.torso) * faceSiteGain(face, m, scene);
   const cosF = facetCosine(fg.normal, dir, facetTilt(m, face));
-  return [facetEchoField(face, cosF, curv * gain, delta, K0), diffuseEchoField(face, cosI, delta, K0) * gain];
+  const signedDelta = face === Interface.IvcLumen && c.tissue !== Tissue.VesselWallThin ? -delta : delta;
+  return [facetEchoField(face, cosF, curv * gain, signedDelta, K0), diffuseEchoField(face, cosI, delta, K0) * gain];
 }

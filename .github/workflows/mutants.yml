@@ -61,6 +61,8 @@ on:
       - 'src/ultrasound/gasFace.ts'
       - 'src/validation/colorWallFilter.test.ts'
       - 'src/validation/elevationShare.test.ts'
+      - 'src/ultrasound/retroTexture.ts'
+      - 'src/validation/retroTexture.test.ts'
       - 'src/validation/s0028SidePlaneTubes.test.ts'
       - 'src/anatomy/gpu/tubeGrid.ts'
       - 'src/anatomy/gpu/tubeSegmentGrid.test.ts'

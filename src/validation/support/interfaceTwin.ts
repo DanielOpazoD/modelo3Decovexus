@@ -166,8 +166,9 @@ function echoAt(c: Cls, cosI: number, cosF: number, r: number, o: SimOpts, focus
       ? curvatureCoherence(latSigmaMm(r, focus), elevSigma(r) / Math.SQRT2, c.kl ?? 0, c.ke ?? 0, K0 * frequencyRatio(r, TWIN_BEAM))
       : 1;
   if (o.noFacets) return [interfaceEchoField(c.face, cosI, curv, delta, K0, o.kDb ?? IFACE_K_DB), 0];
+  const signedDelta = c.face === Interface.IvcLumen && c.kind !== 'wall' ? -delta : delta;
   return [
-    facetEchoField(c.face, cosF, curv, delta, K0, o.kDb ?? IFACE_K_DB),
+    facetEchoField(c.face, cosF, curv, signedDelta, K0, o.kDb ?? IFACE_K_DB),
     diffuseEchoField(c.face, cosI, delta, K0, o.kDb ?? IFACE_K_DB),
   ];
 }

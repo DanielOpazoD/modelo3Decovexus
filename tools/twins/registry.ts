@@ -1515,7 +1515,7 @@ export const TWINS: readonly TwinPair[] = [
       {
         kind: 'texto',
         file: 'src/validation/retroTexture.test.ts',
-        title: 'factor log-normal anclado, igual con cualquier haz, de potencia media 1 y ~3,2 dB de desviación',
+        title: 'factor log-normal anclado, igual con cualquier haz, de potencia media 1 y ~1,6 dB de desviación',
         scope: 'comprueba que los dos programas de B incluyen `RETRO_TEXTURE_GLSL` con sus constantes',
       },
     ],

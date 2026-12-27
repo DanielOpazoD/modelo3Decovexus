@@ -519,6 +519,7 @@ export class UltrasoundRenderer {
   private alpha = new Float32Array(TISSUE_VEC4 * 4);
   private dopplerRatio = new Float32Array(TISSUE_VEC4 * 4);
   private back = new Float32Array(TISSUE_VEC4 * 4);
+  private colorBack = new Float32Array(TISSUE_VEC4 * 4);
   private clump = new Float32Array(TISSUE_VEC4 * 4);
   private flags = new Float32Array(TISSUE_VEC4 * 4);
   /** Número de onda del perfil (2π/λ, 1/mm) y un vec4 por cara de interfaz (decisión 57). */
@@ -937,6 +938,7 @@ export class UltrasoundRenderer {
       const alphaD = attenuationDbPerCm(i, this.profile.dopplerEffectiveMHz) * (look?.attenuation ?? 1);
       this.dopplerRatio[i] = this.alpha[i] > 0 ? alphaD / this.alpha[i] : 1;
       this.back[i] = look?.backscatter ?? TISSUES[i].backscatter;
+      this.colorBack[i] = look?.colorBackscatter ?? this.back[i];
       this.clump[i] = look?.speckleClump ?? TISSUES[i].speckleClump ?? 0;
       this.flags[i] = TISSUES[i].gas ? 1 : TISSUES[i].bone ? 2 : 0;
     }
@@ -1091,7 +1093,7 @@ export class UltrasoundRenderer {
     p.f('uLinesF', this.lines);
     p.tex('uCoupling', 7, this.couplingTex);
     p.v4v('uTissueAlpha4', this.alpha);
-    p.v4v('uTissueBack4', this.back);
+    p.v4v('uTissueBack4', p === this.pColor ? this.colorBack : this.back);
     p.v4v('uTissueFlag4', this.flags);
   }
 
