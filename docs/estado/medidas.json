@@ -488,8 +488,8 @@
  ],
  "s0028DescriptorSha256": "d11cf1535e8828b66f42037010e1cbb50297653e6d3c29363e2125fc6e85f9d4",
  "tests": {
-  "vitestFiles": 356,
-  "slowFiles": 41,
+  "vitestFiles": 359,
+  "slowFiles": 44,
   "e2eSpecs": 71,
   "e2eTestCalls": 147,
   "e2eShards": 16,
