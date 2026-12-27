@@ -30,7 +30,7 @@ import { TISSUES, Tissue, attenuationDbPerCm } from '../../anatomy/tissues';
 import { cross, dot, normalize, type Vec3 } from '../../core/vec3';
 import { axialSigmaMm, lateralSigmaMm } from '../../ultrasound/beamModel';
 import { focalGain, frequencyRatio } from '../../ultrasound/beamEcho';
-import { ELEV_BD_MAX_MM, boundaryWithTubes, elevationShare } from '../../ultrasound/pleura';
+import { ELEV_BD_MAX_MM, VENOUS_TAIL_MM, boundaryWithTubes, elevationShare, venousWallTail } from '../../ultrasound/pleura';
 import { tubeGap } from './tubeGap';
 import { restTexture } from '../../ultrasound/restTexture';
 import { portalTriadGain } from '../../ultrasound/portalTriads';
@@ -434,13 +434,14 @@ export function wallTwin(
       // del tubo vecino, que `scene.classify` no incluye (decisión 418).
       const borderMm = boundaryWithTubes(c0.boundaryDistance, c0.tissue, se, () => tubeGapAt(i, p));
       // Cada lado con su reparto del haz (decisión 415): un cuarto dentro del mismo tejido; junto a un borde, `elevationShare`.
-      const side = (sgn: number): { f: [number, number]; share: number } => {
+      const side = (sgn: number): { f: [number, number]; share: number; tissue: Tissue } => {
         const m: Vec3 = [0, 1, 2].map((k) => p[k] + sgn * frame.elevation[k] * se) as Vec3;
-        if (borderMm > se + 0.5) return { f: fieldFor(m, c0.tissue), share: 0.25 };
+        if (borderMm > se + 0.5) return { f: fieldFor(m, c0.tissue), share: 0.25, tissue: c0.tissue };
         const c = sideAt(i, sgn, m);
         const tissue = modelTissue(scene, c.tissue, m, o.model);
         return {
           f: fieldFor(m, tissue),
+          tissue,
           share: tissue === c0.tissue ? 0.25 : elevationShare(Math.min(c.boundaryDistance, ELEV_BD_MAX_MM), se),
         };
       };
@@ -448,7 +449,13 @@ export function wallTwin(
       const s1 = side(1);
       const s2 = side(-1);
       const l0 = Math.hypot(f0[0], f0[1]);
-      const mag = (1 - s1.share - s2.share) * l0 + (s1.share * Math.hypot(s1.f[0], s1.f[1]) + s2.share * Math.hypot(s2.f[0], s2.f[1]));
+      let mag = (1 - s1.share - s2.share) * l0 + (s1.share * Math.hypot(s1.f[0], s1.f[1]) + s2.share * Math.hypot(s2.f[0], s2.f[1]));
+      const drawFace = !o.noFaces?.includes(c0.interface);
+      const allBlood = c0.tissue === Tissue.Blood && s1.tissue === Tissue.Blood && s2.tissue === Tissue.Blood;
+      if (drawFace && allBlood && scene.identity.person === 's0028') {
+        const fg = gradientAt(i, p);
+        if (fg) mag += venousWallTail(c0.interface, c0.interfaceDistance / fg.norm, fg.curvature, se, VENOUS_TAIL_MM);
+      }
       let fr = l0 > 1e-6 ? (f0[0] * mag) / l0 : f0[0];
       let fi = l0 > 1e-6 ? (f0[1] * mag) / l0 : f0[1];
       const clump = TISSUES[c0.tissue].speckleClump ?? 0;
@@ -461,7 +468,7 @@ export function wallTwin(
       const dg = densityGain(p, seedF, c0.tissue);
       fr *= dg;
       fi *= dg;
-      if (!o.noFaces?.includes(c0.interface)) {
+      if (drawFace) {
         const [spec, diff] = echoOf(scene, () => gradientAt(i, p), c0, p, dir, r, se, frame, g, o.noFacets ?? false);
         [fr, fi] = addInterfaceEcho([fr, fi], spec, diff);
       }

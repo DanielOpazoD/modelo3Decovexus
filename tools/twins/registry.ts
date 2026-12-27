@@ -1262,7 +1262,7 @@ export const TWINS: readonly TwinPair[] = [
   },
   {
     id: 'pleura',
-    what: 'Pleura y cortina en B: fracción de aire del haz, serie de reverberaciones, deslizamiento y transmisión de detrás.',
+    what: 'Pleura, cortina y volumen parcial en B, incluido el eco residual de la pared venosa.',
     kind: 'cpu-glsl',
     cpu: [
       {
@@ -1270,6 +1270,7 @@ export const TWINS: readonly TwinPair[] = [
         symbols: [
           'normalCdf',
           'elevationShare',
+          'venousWallTail',
           'boundaryWithTubes',
           'curtainEdgeSigmaMm',
           'curtainAirFraction',
@@ -1329,8 +1330,13 @@ export const TWINS: readonly TwinPair[] = [
         file: 'src/validation/compound.test.ts',
         title: 'la GLSL de K pesa las dirigidas con la cortina de la mirada 0 (A0 h2 y la fracción de aire de B)',
       },
+      {
+        kind: 'texto',
+        file: 'src/validation/s0028VenousTail.test.ts',
+        title: 'las cuatro variantes de B exigen sangre en los tres planos y usan la distancia por la normal del tubo',
+      },
     ],
-    gap: 'La e2e de la pleura mide la imagen (línea pleural y neblina) contra umbrales, no la GLSL de B frente a estas funciones.',
+    gap: 'La e2e pleural mide la imagen contra umbrales. El eco venoso se comprueba en TS y en la fuente de B. Falta la comparación numérica con la GPU.',
   },
   {
     id: 'haz-psf',

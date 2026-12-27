@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 284629
+   "actual": 284672
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 32071
+   "actual": 32324
   },
   {
    "what": "`highPass.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1158510
+   "actual": 1158806
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -409,51 +409,51 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 466069,
-   "branches": 3248,
+   "tokens": 466207,
+   "branches": 3249,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "f1137a58b580129dede16d1001721a7997e40800f9aa40e3d285ed2299b84dca"
+   "sourceSha256": "1df776733a661610978779b113205fc158ae54f1d375d3780493d1e261540096"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
    "tokenLimit": 577000,
    "branchLimit": 4640,
-   "tokens": 202492,
+   "tokens": 202498,
    "branches": 1372,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "275bf78fd111b3fd06c411067df0e2725bdb9369ca581026e20fe755dcaa72e0"
+   "sourceSha256": "c8c773fb56cd0271ed989a897b979818beafb431ddc43338b95b7d23c171bef6"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 160899,
+   "tokens": 160905,
    "branches": 1073,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "d3a0c909b2d86d170fee473d964490b189e617e8b59379f5a37ca7099b7ae93c"
+   "sourceSha256": "24372578a35c25f50f6fe1c65a10220d77d23b7cfc2877cf9f984942aa8067ea"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 159690,
+   "tokens": 159696,
    "branches": 1058,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "dd48639db7e00d5895ad4bca120b46edceb13210398897b0cebae66a96050eaf"
+   "sourceSha256": "4d550536f18ffd07a2a68eabaf17ddff899ea88033d5eabd0babf7e4fc14728b"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
    "tokenLimit": 351000,
    "branchLimit": 2760,
-   "tokens": 127639,
+   "tokens": 127645,
    "branches": 765,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "8dcae68cbbd6715ba6f2e66b8d1e60695adae0fd8017abc74202f1290a6c60de"
+   "sourceSha256": "133f24c947479f1d4c070946ccfe3b557d3ac1ca5c101f4e6e4dfba1000cff95"
   },
   {
    "name": "FRAG_TRANS_HITS",
@@ -488,7 +488,7 @@
  ],
  "s0028DescriptorSha256": "fded72164a94156dc428b72187ccb4f5bcc026b51d6e81eba6aea85e960d691a",
  "tests": {
-  "vitestFiles": 360,
+  "vitestFiles": 361,
   "slowFiles": 44,
   "e2eSpecs": 73,
   "e2eTestCalls": 150,

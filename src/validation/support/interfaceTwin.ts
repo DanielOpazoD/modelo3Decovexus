@@ -44,6 +44,7 @@ import {
   interfaceEchoField,
   obliqueShape,
 } from '../../ultrasound/interfaceEcho';
+import { venousWallTail } from '../../ultrasound/pleura';
 import { anchoredSliceField, hash13, type SpeckleAnchor } from '../../ultrasound/speckleField';
 import { mirrorCrossing } from '../../ultrasound/transmission';
 import type { Vec3 } from '../../core/vec3';
@@ -118,6 +119,8 @@ export interface SimOpts {
   /** Espejo en el primer pulmón de la línea (la pleura se dibuja desde él en el modelo `echo`). */
   mirror?: boolean;
   speckleGain?: number;
+  /** Alcance del eco residual en B de s0028. El banco histórico de caras lo deja apagado. */
+  venousTailMm?: number;
   /** Solo el perfil de la cara con amplitud `beta` (calibración de β). */
   unitS?: { beta: number };
   /** Líneas del sector (192 por omisión): el mismo abanico de ±34° con otro paso. */
@@ -236,7 +239,10 @@ export function simulate(scene: Scene, o: SimOpts): SimOut {
         const f1 = anchoredSliceField([m[0] + e[0] * se, m[1] + e[1] * se, m[2] + e[2] * se], LAT, se, salt, anchor);
         const f2 = anchoredSliceField([m[0] - e[0] * se, m[1] - e[1] * se, m[2] - e[2] * se], LAT, se, salt, anchor);
         const l0 = Math.hypot(f0[0], f0[1]) * g;
-        const sideMag = 0.5 * l0 + 0.25 * (Math.hypot(f1[0], f1[1]) + Math.hypot(f2[0], f2[1])) * g;
+        let sideMag = 0.5 * l0 + 0.25 * (Math.hypot(f1[0], f1[1]) + Math.hypot(f2[0], f2[1])) * g;
+        // Escena extruida en elevación: los tres planos comparten tejido, y el radio del tubo una única curvatura.
+        if (echo && o.venousTailMm && c.kind === 'blood' && c.face !== undefined && c.ifd !== undefined)
+          sideMag += venousWallTail(c.face, c.ifd, (c.kl ?? 0) + (c.ke ?? 0), se, o.venousTailMm);
         re = l0 > 1e-6 ? f0[0] * g * (sideMag / l0) : f0[0] * g;
         im = l0 > 1e-6 ? f0[1] * g * (sideMag / l0) : f0[1] * g;
       }

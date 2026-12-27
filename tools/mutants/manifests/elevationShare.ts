@@ -8,6 +8,22 @@ export const elevationShare: MutantManifest = {
   module: 'src/ultrasound/pleura.ts',
   mutants: [
     {
+      name: 'luz-venosa-sin-cola',
+      origin: 'decisión 596',
+      breaks: 'Sin el retorno difuso residual, la porta longitudinal cae al negro inmediatamente tras la transición de su pared.',
+      from: 'gain * interfaceReflectivity(face)',
+      to: '0',
+      tests: ['src/validation/s0028VenousTail.test.ts'],
+    },
+    {
+      name: 'eco-venoso-estrecha-cava',
+      origin: 'decisión 596',
+      breaks: 'Con 2,8 la VCI de 20 mm pierde más de 0,3 mm de calibre aparente en una línea central.',
+      from: 'const VENOUS_TAIL_GAIN = 2.3;',
+      to: 'const VENOUS_TAIL_GAIN = 2.8;',
+      tests: ['src/validation/s0028TissueLook.test.ts'],
+    },
+    {
       name: 'reparto-otra-vez-un-cuarto',
       origin: 'decisión 415',
       breaks: 'El plano lateral que cae en otro tejido vuelve a pesar un cuarto fijo: una luz de 4,4 mm se ve oscura en 2,1 mm.',

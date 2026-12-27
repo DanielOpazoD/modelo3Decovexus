@@ -96,11 +96,11 @@ vec3 pointOnLine(vec3 dir, float r) { return uCurvC + dir * (uCurvR + r); }
  */
 const ELEV_SIGMA_GLSL = /* glsl */ `
 uniform float uElevSigma0;  // σ elevacional en el foco de la lente (mm)
-uniform float uElevFocus;   // mm
+uniform vec2 uElevFocus;    // mm: foco de la lente y alcance máximo del eco venoso residual en B
 uniform float uElevHarmonic; // 1: armónica (decisión 77)
 float elevSigma(float r) {
   float zr = 45.0;
-  float x = (r - uElevFocus) / zr;
+  float x = (r - uElevFocus.x) / zr;
   float s = uElevSigma0 * sqrt(1.0 + x * x);
   if (uElevHarmonic < 0.5) return s;
   float sT = 1.41421356 * uElevSigma0 * sqrt(1.0 + 0.25 * x * x);
