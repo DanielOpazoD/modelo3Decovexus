@@ -35,7 +35,7 @@ import {
   PLEURA_STEER_ITERATIONS,
 } from '../pleura';
 import { SPECKLE_LOOK_GLSL, SPECKLE_TISSUE_GLSL } from '../speckleField';
-import { BOWEL_GAS_GLSL } from '../gasFace';
+import { BOWEL_GAS_GLSL, GAS_FACE } from '../gasFace';
 import { WALL_FACE_ECHO_GLSL, WALL_TEXTURE_GLSL } from '../wallTexture';
 import { REST_TEXTURE_GLSL } from '../restTexture';
 import { PORTAL_TRIADS_GLSL } from '../portalTriads';
@@ -970,7 +970,7 @@ vec2 steeredField() {
       }
       tissue += vec2(amp * 0.9, 0.0);
       if (gasKind > 1.5)
-        tissue += scattererField(vec3(uK * 190.0, s * 0.9, 0.0), 0.6, uSeed + 3.0 + uLookSalt) * bowelGasTail(g.z, s - sGas) * Tg * exp(-(s - sGas) / 40.0);
+        tissue += scattererField(vec3(uK * 190.0, s * 0.9, 0.0), 0.6, uSeed + 3.0 + uLookSalt) * bowelGasTail(g.z, s - sGas) * Tg * exp(-(s - sGas) / ${glslFloat(GAS_FACE.tailEfoldMm)});
     }
     out2 = tissue * wTissue;
   }
@@ -1292,20 +1292,21 @@ ${init ? `  ${init}\n` : ''}  float theta = lineTheta(vUv.x);
     if (gasHit > 0.0 && r > gasHit) {
       // Transmisión de ida y vuelta hasta el reflector: cada eco múltiple la paga k veces
       // y la cola sucia una vez. Sin este factor la TGC los amplificaba hasta el blanco.
+      // Las réplicas siguen el brillo y la profundidad exacta de la cara de su línea (g.y, g.x: decisión 575).
       vec2 uvG = vec2(vUv.x, max(gasHit - dr, 0.0) / uDepth);
       float tg = texture(uTrans0, uvG).x;
       float Tg = (curtain && gasHit > D ? min(min(tg, texture(uTrans2, uvG).x) * gain, tD) : tg) * coupling;
       float a = 0.0;
       for (int k = 2; k <= 4; k++) {
-        float z = (r - float(k) * gasHit) / 1.2;
+        float z = (r - float(k) * (gasHit - g.x)) / 1.2;
         a += pow(0.5, float(k - 1)) * pow(Tg, float(k)) * exp(-0.5 * z * z);
       }
-      tissue += vec2(a * 0.9, 0.0);
+      tissue += vec2(a * (0.9 + ${glslFloat(GAS_FACE.replicaGain)} * g.y), 0.0);
       if (t1.w > 1.5) {
         // Sombra sucia: cola de ecos incoherentes anclada a línea y profundidad (no al tejido),
-        // ~−10 dB re parénquima junto al gas y decayendo con 40 mm [EXTRAPOLACIÓN PROPIA]
+        // ~−10 dB re parénquima junto al gas y apagándose con GAS_FACE.tailEfoldMm (decisión 575) [EXTRAPOLACIÓN PROPIA]
         // con las estrías (colas de cometa) de las líneas que las llevan (decisión 325)
-        vec2 tail = scattererField(vec3(vUv.x * 190.0, r * 0.9, 0.0), 0.6, uSeed + 3.0) * bowelGasTail(g.z, r - gasHit) * Tg * exp(-(r - gasHit) / 40.0);
+        vec2 tail = scattererField(vec3(vUv.x * 190.0, r * 0.9, 0.0), 0.6, uSeed + 3.0) * bowelGasTail(g.z, r - gasHit) * Tg * exp(-(r - gasHit) / ${glslFloat(GAS_FACE.tailEfoldMm)});
         tissue += tail;
       }
     }

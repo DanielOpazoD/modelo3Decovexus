@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../core/vec3';
-import { COMPOUND } from '../ultrasound/compound';
 import { BOWEL_GAS_GLSL, bowelGas, bowelGasTail, GAS_FACE } from '../ultrasound/gasFace';
+import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { glslFloat } from '../ultrasound/receiver';
+import { nominalTgcDbPerCm } from '../ultrasound/renderer';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
 
 // Los programas de B que dibujan lo de detrás del gas: los que llevan las réplicas de su reverberación.
@@ -94,10 +95,37 @@ describe('gas intestinal (decisión 325)', () => {
     expect(bowelGasTail(1, 0)).toBeGreaterThan(bowelGasTail(1, GAS_FACE.ringDownMm / 2) * 5);
   });
 
-  it('la cara lisa de una persona (peso negativo) lleva su propia cola: un tercio de la base, sin bandas (decisión 573)', () => {
+  it('la cara lisa de una persona (peso negativo) lleva la cola de la base, sin bandas (decisiones 573 y 575)', () => {
     for (const d of [0, 0.4, 3, 17]) expect(bowelGasTail(-1, d)).toBe(GAS_FACE.smoothFaceTail);
-    // Su nivel era el de la base vista por una sola de las tres miradas del compuesto.
-    expect(GAS_FACE.smoothFaceTail * COMPOUND.order.length).toBeCloseTo(GAS_FACE.tailBase, 12);
+    // Nace con el nivel de la base del intestino (fue un tercio mientras no se apagaba) y no lleva estrías.
+    expect(GAS_FACE.smoothFaceTail).toBe(GAS_FACE.tailBase);
     expect(BOWEL_GAS_GLSL).toContain(`if (w < 0.0) return ${glslFloat(GAS_FACE.smoothFaceTail)};`);
+  });
+
+  it('la cola se apaga más deprisa de lo que la TGC la amplifica, en las tres miradas (decisión 575)', () => {
+    // dB/mm de la caída frente a la compensación nominal de ida y vuelta a la frecuencia de la imagen (0,30 dB/mm): con los 40 mm de
+    // antes (0,22 dB/mm) la cola crecía en pantalla con la profundidad.
+    const decayDbPerMm = (20 * Math.log10(Math.E)) / GAS_FACE.tailEfoldMm;
+    const tgcDbPerMm = nominalTgcDbPerCm(CONVEX_C35_PROFILE.bEffectiveMHz) / 10;
+    expect(tgcDbPerMm).toBeGreaterThan(0.25);
+    expect(decayDbPerMm).toBeGreaterThan(tgcDbPerMm + 0.2);
+    expect((20 * Math.log10(Math.E)) / 40).toBeLessThan(tgcDbPerMm);
+    // a 60 mm del gas, en pantalla, 14 dB o más por debajo de su nivel junto al gas; y no tan deprisa que desaparezca a 1 cm
+    expect(60 * (decayDbPerMm - tgcDbPerMm)).toBeGreaterThan(14);
+    expect(10 * decayDbPerMm).toBeLessThan(9);
+    const efold = glslFloat(GAS_FACE.tailEfoldMm);
+    expect(PASSES.FRAG_RAWFIELD).toContain(`bowelGasTail(g.z, r - gasHit) * Tg * exp(-(r - gasHit) / ${efold});`);
+    expect(PASSES.STEERED_FIELD_GLSL).toContain(`bowelGasTail(g.z, s - sGas) * Tg * exp(-(s - sGas) / ${efold});`);
+  });
+
+  it('las réplicas siguen el brillo y la profundidad exacta de la cara de su línea, en la mirada 0 (decisión 575)', () => {
+    // (0,9 + ganancia · cara): sin cara (espejo con cola, 565) quedan como antes; con la pleura lisa de frente (8), 46 veces más
+    expect(PASSES.FRAG_RAWFIELD).toContain(`tissue += vec2(a * (0.9 + ${glslFloat(GAS_FACE.replicaGain)} * g.y), 0.0);`);
+    expect((0.9 + GAS_FACE.replicaGain * 8) / 0.9).toBeGreaterThan(40);
+    // a múltiplos de la profundidad de la cara, no del centro de su fila gruesa: si no, la réplica sale a escalones entre líneas
+    expect(PASSES.FRAG_RAWFIELD).toContain('float z = (r - float(k) * (gasHit - g.x)) / 1.2;');
+    // las miradas dirigidas conservan las suyas: la pleura refleja fuera del eje
+    expect(PASSES.STEERED_FIELD_GLSL).toContain('tissue += vec2(amp * 0.9, 0.0);');
+    expect(PASSES.STEERED_FIELD_GLSL).toContain('float z = (s - float(k) * sGas) / 1.2;');
   });
 });

@@ -13942,3 +13942,16 @@ fragmentos y una cobertura que no midió nada. `s0028ExamChain` (27 min en un so
 **Consecuencias.** La espera la marca el fragmento e2e más lento: de unos 40 a unos 25 min. Mismas pruebas, aserciones, plazos y umbrales; `npm run check` en local no cambia. Con 23
 trabajos frente a los 20 simultáneos de la cuenta, tres esperan a que acaben los primeros (2–4 min).
 **Verificación.** `validationEvidence`, `coveragePartition`, `e2eShardPlan` y `e2eWeightedPlan` fijan los argumentos y el flujo; reunión probada en local; revisión independiente (Astra); la CI de este cambio.
+
+## 575. Bajo el pulmón, líneas A a la vista y una neblina que se apaga
+
+**Contexto.** En la intercostal de s0028 el pulmón de la pared era un abanico gris plano hasta el fondo. La cola sucia del gas caía con 40 mm (0,22 dB/mm), más despacio de lo que la TGC
+nominal la amplifica (0,30 dB/mm), y las réplicas valían 0,9·0,5^(k−1) bajo cualquier cara: 52 dB bajo una línea pleural de ganancia 8, sin verse. Las guías describen lo contrario [1].
+**Opciones.** Subir solo la ganancia de las réplicas (el gris plano las tapa); réplicas fuertes en las tres miradas (salen tres rayas desplazadas por línea A); atarlas al brillo y a la
+profundidad exacta de la cara solo en la mirada 0 y hacer caer la cola más deprisa que la TGC. Se elige esto.
+**Decisión.** `GAS_FACE.tailEfoldMm = 15` (0,58 dB/mm) en las tres miradas; la cola tras la cara lisa nace con el nivel de la base (`smoothFaceTail` 0,1 → 0,3). En la mirada 0 la réplica k
+vale (0,9 + `replicaGain`·cara)·R^(k−1)·T_gas^k, a k veces la profundidad exacta de la cara, con `replicaGain = 5` [ESTIMADO a la vista]; en s0028, R = R_t = 0,3 también sin espejo.
+**Consecuencias.** En la intercostal, tres líneas A decrecientes (la segunda ~29 dB bajo la pleura) y una neblina que en pantalla cae 6 dB o más en 4 cm (subía 5); el gas intestinal
+también se apaga antes. Las miradas dirigidas conservan la ganancia 0,9: con el compuesto las líneas A quedan a un tercio y sin él, enteras, como atenúa el compuesto los artefactos
+en un equipo. 211 B de presupuesto (margen 3.506 B). Cambian las huellas de los programas de B. [1] Lichtenstein 2014, doi:10.1186/2110-5820-4-1.
+**Verificación.** `gasFace` y `e2e/pleuralFace` (falla sin el cambio: 2,3 frente a > 5); tres mutantes; `smoke` «cara del pulmón» en Metal; láminas de las ocho ventanas.

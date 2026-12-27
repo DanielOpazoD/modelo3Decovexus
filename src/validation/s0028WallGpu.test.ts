@@ -131,8 +131,9 @@ it('detrás de la pleura que hace espejo hay cola sucia, y las réplicas depende
   const at = (source: string, person: 's0028' | 'current') =>
     personShader(source, person === 's0028' ? { person, bundle } : { person }).replace(/\s+/g, '');
   const tail = 'gasSeg=float(s);gasKind=1.5;';
-  const look0 = 'pow((mirrorHit<0.0?0.5:PLEURA_RT*exp(-(0.5+0.5*dot(dir,dir0))/0.06)),float(';
-  const steered = 'pow((sMirror<0.0?0.5:PLEURA_RT*exp(-(0.5+0.5*dot(dir,dirK))/0.06)),float(';
+  // Sin espejo, cada vuelta vale también R_t (decisión 575; era 0,5).
+  const look0 = 'pow((mirrorHit<0.0?PLEURA_RT:PLEURA_RT*exp(-(0.5+0.5*dot(dir,dir0))/0.06)),float(';
+  const steered = 'pow((sMirror<0.0?PLEURA_RT:PLEURA_RT*exp(-(0.5+0.5*dot(dir,dirK))/0.06)),float(';
   for (const source of [PASSES.FRAG_TRANS_HITS, PASSES.FRAG_TRANS_HITS_INITIAL]) {
     expect(at(source, 's0028').split(tail)).toHaveLength(2);
     expect(at(source, 'current')).not.toContain(tail);

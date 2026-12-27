@@ -616,7 +616,7 @@ test('cara del pulmón: la línea pleural brilla y bajo ella hay neblina, ni un 
   // de una mirada: el pulmón sobre el diafragma en la subxifoidea, a 12–13 cm (58 líneas), y el que baja a 3–4 cm de la piel en la
   // intercostal en apnea inspiratoria (17). El cruce con el pulmón sale de la CPU; el brillo, de la imagen mostrada. Con GPU real la
   // línea da 255 y 242 de gris (127 y 75 sin ella; 147 y 140 con la cara a tramos del gas intestinal) y la neblina, 71 y 68 (15 y 0
-  // sin la sombra sucia). Las réplicas (líneas A) no se miden: la única que cabe en la imagen queda ~3 dB sobre la neblina.
+  // sin la sombra sucia). Las réplicas (líneas A) y el apagado de la neblina con la profundidad se miden en `pleuralFace.spec.ts` (decisión 575).
   budget(300_000);
   const errors = await bootWithoutErrors(page);
   const lungFace = (startPoint: 'subxiphoid' | 'intercostal', respiration: 'apnea-expiratory' | 'apnea-inspiratory') =>

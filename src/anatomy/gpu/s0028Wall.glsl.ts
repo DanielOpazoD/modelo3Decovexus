@@ -208,11 +208,11 @@ const S0028_PLEURA_GLSL = /* glsl */ `
  *  - cada ida y vuelta pleura–sonda vale R_t = 0,3 (la de la serie de la cortina, `PLEURA_RT`) por exp(−sen²α/0,06), con α la
  *    incidencia de esa mirada en la pleura del mundo: 0,7 a 8°, 0,1 a 20° y nada a 40°. [EXTRAPOLACIÓN PROPIA]
  *  - el espejo se apaga donde el haz reflejado vuelve a la piel (`mirrorDb`, `S0028_MIRROR_GLSL`).
- * Tras el gas sin espejo las réplicas no cambian.
+ * Tras el gas sin espejo cada vuelta vale también R_t (decisión 575; era 0,5).
  */
 const S0028_MIRROR_TAIL_GLSL = /* glsl */ ` if (dot(c.n, c.n) < 2.0) { gasSeg = float(s); gasKind = 1.5; }`;
-const S0028_REPLICA_GLSL = /* glsl */ `(mirrorHit < 0.0 ? 0.5 : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dir0)) / 0.06))`;
-const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? 0.5 : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dirK)) / 0.06))`;
+const S0028_REPLICA_GLSL = /* glsl */ `(mirrorHit < 0.0 ? PLEURA_RT : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dir0)) / 0.06))`;
+const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? PLEURA_RT : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dirK)) / 0.06))`;
 
 /**
  * Cara del pulmón que no hace espejo (decisión 547): línea lisa a la profundidad en que empieza el pulmón, con el brillo de la cara
