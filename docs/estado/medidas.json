@@ -73,7 +73,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 75887
+   "actual": 75886
   },
   {
    "what": "`cutMapView.js`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 107123
+   "actual": 107124
   },
   {
    "what": "`doppler-worklet.js`",
@@ -413,7 +413,7 @@
    "branches": 3209,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "4d97c30c3d3a5068f2a8360b11608511f94f5abd2bbcfedbd652ec4f98d95960"
+   "sourceSha256": "5e405fe3504c1372102891676517136af6d23e2b1b9bd442bb84587914752049"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
@@ -423,7 +423,7 @@
    "branches": 1365,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "94f836c16f3b695a332b1164303845199d9abe4f84a303f368b92d7082bf2981"
+   "sourceSha256": "98abf3d331f3db30b20021301f2579db81522c3934af7a740fb021bc2a1695b3"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
@@ -433,7 +433,7 @@
    "branches": 1068,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "c550ddd601047420ab9e70ba841c01415e0f55243de8874c014ea11ac7937485"
+   "sourceSha256": "630c71feb7de95dde222638a027498d02e5a725147a778fdcf4526933f3d5863"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
@@ -443,7 +443,7 @@
    "branches": 1053,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "6b8372f366ff4ab76c316772537b5f849f12f66901954268bbf398b8e20601b4"
+   "sourceSha256": "a4cc1d766ad4d26190cfd8002abe8579a194206e3d283748ff1fb065ae5e36c4"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
@@ -453,7 +453,7 @@
    "branches": 746,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "a70d1d8288ac620c4f4033d2db70d7aca988c0d67f5771087313257d1039374d"
+   "sourceSha256": "ecffeb1b335d456484384f6ddf17f21462f5c85ced17291b07036facb5367210"
   },
   {
    "name": "FRAG_TRANS_HITS",

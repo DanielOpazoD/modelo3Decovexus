@@ -34,10 +34,10 @@ Medido en el candidato basado en main `abbed38f` el 2026-12-27 con `tools/docs/e
 | `bootstrap.js`                                      |     343.040 |     285.178 |     57.862 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `candidate-manifest.bin`                            |      38.617 |      38.381 |        236 | B        | 321      | `tools/ci/bundleBudgets.ts`            |
 | `canvasText.js`                                     |     122.880 |         348 |    122.532 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `cpu.js`                                            |     122.880 |      75.887 |     46.993 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `cpu.js`                                            |     122.880 |      75.886 |     46.994 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cutMapView.js`                                     |     122.880 |      17.254 |    105.626 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `cutMapWorker.js`                                   |     122.880 |        3622 |    119.258 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `deformation.js`                                    |     122.880 |     107.123 |     15.757 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `deformation.js`                                    |     122.880 |     107.124 |     15.756 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `doppler-worklet.js`                                |     122.880 |        2829 |    120.051 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `gatePlacement.js`                                  |     122.880 |        1201 |    121.679 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `gateTransmission.js`                               |     122.880 |      32.230 |     90.650 | B        | —        | `tools/ci/bundleBudgets.ts`            |

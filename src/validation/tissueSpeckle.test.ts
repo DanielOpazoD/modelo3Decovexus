@@ -56,7 +56,7 @@ describe('moteado por tejido (decisión 56)', () => {
     let worstDb = 0;
     // Testigos de caras, no de centros: la implementación previa salta aunque ε tienda a cero.
     // ±0,00001 mm y 0,001 dB son tolerancias numéricas; no calibración de resolución clínica.
-    for (const clump of [0.5, 0.6, 1])
+    for (const clump of [TISSUES[Tissue.RenalSinus].speckleClump!, 0.5, 0.6, 1])
       for (let axis = 0; axis < 3; axis++)
         for (let i = -20; i <= 20; i++) {
           const a: Vec3 = [13.17, -7.39, 4.21];
@@ -72,7 +72,7 @@ describe('moteado por tejido (decisión 56)', () => {
     let seed = 20261007;
     const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) + 0.5) / 4294967296;
     const points: Vec3[] = Array.from({ length: 20000 }, () => [rnd() * 300 - 150, rnd() * 300 - 150, rnd() * 300 - 150]);
-    for (const clump of [0.5, 0.6, 1]) {
+    for (const clump of [TISSUES[Tissue.RenalSinus].speckleClump!, 0.5, 0.6, 1]) {
       const powers = points.map((p) => clumpGain(p, clump, SEED) ** 2);
       const mean = powers.reduce((sum, p) => sum + p, 0) / powers.length;
       // 5 % cubre el muestreo finito independiente; ningún promedio por ventana corrige el campo.
@@ -149,8 +149,11 @@ describe('moteado por tejido (decisión 56)', () => {
     // potencia media: la misma (±6 %) tras los tres planos, así que la ecogenicidad no cambia
     expect(power(sinus) / power(noClump)).toBeGreaterThan(0.94);
     expect(power(sinus) / power(noClump)).toBeLessThan(1.06);
-    // amplitud claramente más contrastada que sin grumos (estadística K)
-    expect(snr(sinus)).toBeLessThan(snr(noClump) - 0.3);
+    // Agrupación leve antes de sumar los lóbulos. El límite anterior (>0,3) exigía el exceso de contraste de σ=1
+    // (pérdida de SNR 0,43). La banda [ESTIMADO] excluye ese caso y el campo sin grumos (pérdida cero).
+    const loss = snr(noClump) - snr(sinus);
+    expect(loss).toBeGreaterThan(0.05);
+    expect(loss).toBeLessThan(0.18);
   });
 
   it('los grumos del seno siguen al medio anclado: inclinar medio grado no los hace parpadear', () => {
@@ -161,8 +164,11 @@ describe('moteado por tejido (decisión 56)', () => {
     const base: Vec3[] = [];
     for (let i = 0; i < 60; i++) for (let j = 0; j < 60; j++) base.push([-30 + i, 100, -30 + j]);
     const moved = base.map((p): Vec3 => [p[0], p[1] * Math.cos(tilt), p[2] + p[1] * Math.sin(tilt)]);
-    const g0 = base.map((m) => anchoredClumpGain(m, 2.2, 1, SEED, 0, st));
-    const g1 = moved.map((m) => anchoredClumpGain(m, 2.2, 1, SEED, 0, st));
-    expect(corr(g0, g1)).toBeGreaterThan(0.7);
+    // Conservar también el control de alto contraste de la 56.
+    for (const clump of [TISSUES[Tissue.RenalSinus].speckleClump!, 1]) {
+      const g0 = base.map((m) => anchoredClumpGain(m, 2.2, clump, SEED, 0, st));
+      const g1 = moved.map((m) => anchoredClumpGain(m, 2.2, clump, SEED, 0, st));
+      expect(corr(g0, g1)).toBeGreaterThan(0.7);
+    }
   });
 });

@@ -5,6 +5,7 @@ import { contact } from './contact';
 import { cutMapWorker } from './cutMapWorker';
 import { elevationShare } from './elevationShare';
 import { passes } from './passes';
+import { retroTexture } from './retroTexture';
 import { ribCage, rigid } from './ribCage';
 import { s0028Classifier } from './s0028Classifier';
 import { s0028Gallbladder } from './s0028Gallbladder';
@@ -45,4 +46,5 @@ export const MANIFESTS: readonly MutantManifest[] = [
   tubeGrid,
   passes,
   transmissionTwin,
+  retroTexture,
 ];

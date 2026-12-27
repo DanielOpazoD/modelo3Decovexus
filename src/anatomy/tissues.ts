@@ -201,11 +201,12 @@ export const TISSUES: TissueProps[] = [
   // Riñón (efectivos: c 1560, ρ 1066, α 0,7·f^1,0; IT'IS V5.0 da α 1,04 en la corteza y 0,24 en el riñón global, decisión 298). Corteza iso/ligeramente hipoecoica al hígado;
   // médula (pirámides) hipoecoica pero no negra: −8,2 dB bajo la corteza (decisión 87; −4,6 en la 68, con las pirámides
   // cortadas por el cáliz no se veían) [ESTIMADO]; seno = grasa + vasos, marcadamente ecogénico (E.3, B.5), lo más
-  // ecogénico del riñón: 4,5, +13 dB sobre el hígado y +5,5 sobre la grasa perirrenal [ESTIMADO, decisión 87], en lóbulos de
+  // ecogénico del riñón: base 4,5, +13 dB sobre el hígado [ESTIMADO, decisión 87], en lóbulos de
   // potencia media 1 (`ultrasound/retroTexture.ts`)
   { name: 'corteza renal', c: 1560, rho: 1066, alpha1: 0.7, b: 1, backscatter: 0.72, gas: false, bone: false },
   { name: 'médula renal', c: 1560, rho: 1066, alpha1: 0.6, b: 1, backscatter: 0.28, gas: false, bone: false },
-  { name: 'seno renal', c: 1480, rho: 950, alpha1: 0.5, b: 1.1, backscatter: 4.5, gas: false, bone: false, speckleClump: 1.0 },
+  // [ESTIMADO] Agrupación leve (σ 0,4). Con σ 1 los grumos de 1,2 mm dominaban junto a los lóbulos de retroTexture.
+  { name: 'seno renal', c: 1480, rho: 950, alpha1: 0.5, b: 1.1, backscatter: 4.5, gas: false, bone: false, speckleClump: 0.4 },
   // Grasa perirrenal normal (decisión 104): eco difuso moderado y menor agrupación para evitar un halo
   // grueso uniforme. Amplitud 1,8 y agrupación 0,5 [ESTIMADAS]; su interfaz especular permanece independiente.
   // No se modifica espesor, impedancia, atenuación ni la ecogenicidad relativa hígado/corteza.

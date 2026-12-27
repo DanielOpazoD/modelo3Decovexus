@@ -141,7 +141,7 @@ describe('Lóbulos del seno renal (decisión 87)', () => {
         }
   const db = (f: number) => 20 * Math.log10(f);
 
-  it('factor log-normal anclado, igual con cualquier haz, de potencia media 1 y ~3,2 dB de desviación', () => {
+  it('factor log-normal anclado, igual con cualquier haz, de potencia media 1 y ~1,6 dB de desviación', () => {
     expect(sinus.length).toBeGreaterThan(3000);
     for (const m of sinus.slice(0, 200)) {
       const f = retroTexture(m, Tissue.RenalSinus, [0, 1, 0]);
@@ -166,8 +166,9 @@ describe('Lóbulos del seno renal (decisión 87)', () => {
     expect(p1 / N).toBeGreaterThan(0.95);
     expect(p1 / N).toBeLessThan(1.05);
     const sd = Math.sqrt(d2 / N - (d1 / N) ** 2);
-    expect(sd).toBeGreaterThan(2.9);
-    expect(sd).toBeLessThan(3.5);
+    // La mitad del relieve de la 201, con la misma tolerancia relativa. El grumo de 1,2 mm se suma aparte en B.
+    expect(sd).toBeGreaterThan(1.45);
+    expect(sd).toBeLessThan(1.75);
     // en los dos senos, la potencia media sigue en 1 ± 10 %
     const pw = sinus.reduce((a, m) => a + sinusLobules(m) ** 2, 0) / sinus.length;
     expect(Math.abs(pw - 1)).toBeLessThan(0.1);

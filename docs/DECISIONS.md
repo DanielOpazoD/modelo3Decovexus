@@ -13968,3 +13968,16 @@ movimiento del tejido. En la VCI, la especular se multiplica por 1 + (δ/σh)² 
 de 1/4 de muestra (0,03 mm). La luz de una rama portal de 4 mm se aclara 3,8 dB. 197 B.
 **Verificación.** `s0028TissueLook` (contraste en los flancos tras la PSF sin rellenar la luz) e `interfaceEcho` (refuerzo solo en la pared; borde con el pulso de B y de M); un mutante; láminas.
 Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.
+
+## 577. El seno renal, brillante y parejo
+
+**Contexto.** En el seno renal se multiplicaban tres modulaciones: grumos de 1,2 mm (`speckleClump` 1), lóbulos de 1,5 mm (`SINUS_TEXTURE.gain` 2: 3,2 dB) y dos ganancias por rótulo del atlas (2,4
+la grasa y 1,35 el resto: 5 dB de escalón). El producto recorría unos 19 dB y el seno se veía a manchas, con puntos blancos al cruzar el hilio.
+**Opciones.** Quitar solo los grumos (queda demasiado relieve lobular); aplanar el seno (pierde su aspecto); reducir las tres conservando su escala, su potencia media y la base 4,5 (+13 dB sobre el
+hígado). Se elige esto.
+**Decisión.** `speckleClump` del seno 1 → 0,4; `SINUS_TEXTURE.gain` 2 → 1 con `norm` 0,875 → 0,966 (potencia media 1; 1,6 dB de desviación); ganancias de s0028 2,4 → 1,5 y 1,35 → 1,2 (escalón de
+1,94 dB). Todo [ESTIMADO].
+**Consecuencias.** Seno ecogénico y más uniforme en las ventanas renal y hepatorrenal, con sus vasos y la pelvis a la vista; la dispersión material baja de 4,2 a 1,95 dB. Solo constantes: 0 B.
+Cambian las huellas de los programas de B.
+**Verificación.** `retroTexture` (potencia media 1, 1,6 dB), `sinusTextureScale` (recorrido del 98 % central entre 7 y 11 dB; escalón < 3 dB) y `tissueSpeckle`; láminas. Diagnóstico e
+implementación de Astra 6.3 max; integración y capturas de Claude.
