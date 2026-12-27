@@ -586,3 +586,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [580](DECISIONS.md#L14010) | El empaquetado del GLSL usa códigos de un signo y recupera 5,9 kB | vigente |
 | [581](DECISIONS.md#L14022) | El reparto de la E2E se recalibra con un flujo de un clic | vigente |
 | [582](DECISIONS.md#L14035) | La cava desemboca en la aurícula sin escalón | vigente |
+| [583](DECISIONS.md#L14048) | La cortical ósea deja de saturar | vigente |

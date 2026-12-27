@@ -14044,3 +14044,16 @@ borde recorta el tubo también fuera del saco. Se conservan el límite septal, l
 donde se mide la cava son idénticas: ni el diámetro ni la ley cambian. 244 B.
 **Verificación.** `s0028Heart` (cortes cada 1/8 mm: una sola entrada en sangre, sin saltos de un vóxel, normal endocárdica recuperada; testigo 8 mm por encima); un mutante; capturas en GPU real a
 fase cardíaca fija (0,05 y 0,45). Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.
+
+## 583. La cortical ósea deja de saturar
+
+**Contexto.** Las costillas y la cima lumbar se veían como bandas gruesas de blanco puro. La decisión 368 ensanchó el lóbulo cortical de s0028 de 0,15 a 0,50, pero `interfaceAmplitude` siguió
+dividiendo por la pendiente de la tabla (0,15): la especular y la difusa quedaron 10,46 dB por encima de su normalización y el 22,6 % de los píxeles de la cortical se recortaba en blanco.
+**Opciones.** Estrechar el lóbulo (a 45° perdería 6,85 dB en vez de 2,94 y volvería el arco roto de la 572); bajar el pulso axial (el grosor no venía de ahí: 0,79–0,87 mm teóricos a −6 dB);
+normalizar la ganancia. Se elige esto.
+**Decisión.** `RibCortex` de s0028 lleva ganancia 0,15/0,50 = 0,30 [EXTRAPOLACIÓN PROPIA]: la especular recupera su escala 1/pendiente y la difusa su nivel de tabla. No cambian las facetas de 5°,
+el reparto entre líneas, la geometría ni la sombra.
+**Consecuencias.** La cortical es una línea fina con brillo máximo de frente que cae hacia los hombros: grosor mediano a −6 dB 1,47 → 1,14 mm, saturación 22,6 → 0,24 %, y el gris máximo por
+incidencia (0–60° en tramos de 15°) pasa de 255/255/255/222 a 233/219/189/159. Los perfiles muy oblicuos con menos de 6 dB sobre el fondo suben de 6 a 64 de 676. 8 B.
+**Verificación.** `s0028TissueLook` (pico en los últimos 6 dB sin recorte, caída ≥ 6 dB a ±0,53 mm, respuesta a 45°, difusa de tabla; falla sin el cambio con +9,00 dB sobre el blanco), un mutante,
+pruebas de la 572 y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.

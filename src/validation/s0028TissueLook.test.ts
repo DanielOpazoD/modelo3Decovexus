@@ -2,11 +2,25 @@ import { expect, it } from 'vitest';
 import { S0028_MUSCLE_BACKSCATTER, S0028_STRIATION_GLSL, S0028_STRIATION_KEPT_BACKSCATTER } from '../anatomy/gpu/s0028Wall.glsl';
 import { INTERFACE_COUNT, INTERFACES, Interface } from '../anatomy/interfaces';
 import { S0028_INTERFACE_LOOK, S0028_TISSUE_LOOK } from '../anatomy/people/s0028/gpu';
+import { S0028_LUMBAR_BODY_RADIUS_MM } from '../anatomy/people/s0028/solidsData';
 import { Tissue, TISSUES } from '../anatomy/tissues';
 import { wallThicknessMm } from '../anatomy/vesselTree';
-import { corticalShape, facetEchoField, facetTiltRms, IFACE_SHIFT_MM, interfaceUniforms } from '../ultrasound/interfaceEcho';
+import { focalGain, frequencyRatio } from '../ultrasound/beamEcho';
+import { axialSigmaMm, lateralSigmaMm } from '../ultrasound/beamModel';
+import { applyComplexKernel, CLUTTER, clutterParams, lateralKernel } from '../ultrasound/clutter';
+import {
+  corticalShape,
+  curvatureCoherence,
+  diffuseEchoField,
+  facetEchoField,
+  facetTiltRms,
+  IFACE_SHIFT_MM,
+  interfaceUniforms,
+} from '../ultrasound/interfaceEcho';
+import { DEFAULT_BMODE, DISPLAY_REF_DB } from '../ultrasound/renderer';
+import { bmodeBeam, CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { WALL_TEXTURE } from '../ultrasound/wallTexture';
-import { circleVessel, envBilinear, HALF, LINES, median, RC, simulate } from './support/interfaceTwin';
+import { circleVessel, envBilinear, FINE, HALF, LINES, linePitch, median, RC, simulate } from './support/interfaceTwin';
 
 const db = (power: number) => 10 * Math.log10(power);
 const ampDb = (ratio: number) => 20 * Math.log10(ratio);
@@ -155,4 +169,44 @@ it('s0028: la cortical ancha conserva sus facetas de 5° y, de refilón, no da d
   // del eco de su cara de frente, en un pulso sin repartir.
   const c2 = cosF(0.25) ** 2;
   expect(Math.exp(-(1 - c2) / c2 / 0.75) / c2).toBeGreaterThan(0.5);
+});
+
+it('s0028: la cima lumbar conserva un pico brillante y fino sin recorte tras la PSF', () => {
+  // [ESTIMADO] Cima a 130 mm en armónica, con la atenuación hepática compensada por la TGC.
+  // Especular frontal coherente entre líneas, sin moteado. Núcleos de las pasadas C y D del banco de caras.
+  const face = Interface.RibCortex,
+    r = 130,
+    beam = bmodeBeam(CONVEX_C35_PROFILE, { harmonic: true }),
+    k0 = (2 * Math.PI) / beam.lambdaMm,
+    { depthMm, focusMm } = DEFAULT_BMODE,
+    dr = depthMm / FINE,
+    sigma = axialSigmaMm(r, beam) / dr,
+    radius = Math.ceil(2.5 * sigma),
+    weights = Array.from({ length: 2 * radius + 1 }, (_, i) => Math.exp(-0.5 * ((i - radius) / sigma) ** 2)),
+    lat = lateralSigmaMm(r, focusMm, beam),
+    kernel = lateralKernel(lat / linePitch(r), clutterParams(0, CLUTTER.fatRefMm, true)),
+    lateral = Math.hypot(...applyComplexKernel(kernel, () => [1, 0])),
+    curv = curvatureCoherence(lat, 1, 1 / S0028_LUMBAR_BODY_RADIUS_MM, 0, k0 * frequencyRatio(r, beam)),
+    spec = (cosF: number) => facetEchoField(face, cosF, curv, IFACE_SHIFT_MM, k0, undefined, S0028_INTERFACE_LOOK),
+    gain = (2 * focalGain(r, focusMm, beam) * lateral) / (Math.sqrt(Math.PI) * Math.hypot(...weights));
+  const level = (offset: number) => {
+    const axial = weights.reduce((sum, w, i) => {
+      const d = IFACE_SHIFT_MM + (offset + i - radius) * dr;
+      return sum + (d < 0 ? 0 : w * corticalShape(d, 1, linePitch(r)));
+    }, 0);
+    return ampDb(gain * spec(1) * axial) + DISPLAY_REF_DB;
+  };
+  // [ESTIMADO] Pico en los últimos 6 dB de la escala y caída de al menos 6 dB a ±3 muestras (±0,53 mm).
+  const peak = level(0);
+  expect(peak).toBeLessThan(0);
+  expect(peak).toBeGreaterThan(-6);
+  for (const offset of [-3, 3]) expect(level(offset)).toBeLessThan(peak - 6);
+  // [ESTIMADO] A 45° la faceta pierde brillo, pero conserva al menos la mitad de la amplitud antes del reparto entre líneas.
+  expect(spec(Math.SQRT1_2)).toBeLessThan(spec(1));
+  expect(spec(Math.SQRT1_2)).toBeGreaterThan(spec(1) / 2);
+  // Ensanchar el lóbulo de la especular conserva la difusa de la tabla común.
+  expect(diffuseEchoField(face, 1, IFACE_SHIFT_MM, k0, undefined, S0028_INTERFACE_LOOK)).toBeCloseTo(
+    diffuseEchoField(face, 1, IFACE_SHIFT_MM, k0),
+    5,
+  );
 });

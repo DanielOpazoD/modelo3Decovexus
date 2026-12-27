@@ -486,7 +486,7 @@ export interface StrongScatterers {
 export const STRONG_SCATTERERS: Partial<Record<Tissue, StrongScatterers>> = {
   [Tissue.Liver]: { fraction: 0.012, gain: 4.5, level: 0.946 },
   // [ESTIMADO] Contenido gástrico de s0028 (base 0,45): fondo a −17 dB frente al hígado y un 3 % de nodos a +2 dB, que la PSF funde
-  // en una suspensión de ecos finos. El 0,3 % a ×80 de la 332 daba destellos de +17 dB en esta persona, y un 0,6 % a ×24, puntos
+  // en una suspensión de ecos finos. El 0,3 % a ×80 de la 332 habría dado destellos de +17 dB en esta persona, y un 0,6 % a ×24, puntos
   // sueltos y regulares.
   [Tissue.GastricContents]: { fraction: 0.03, gain: 9, level: 0.3 },
 };
