@@ -415,15 +415,13 @@ describe('Mutantes reproducibles', () => {
     }
   });
 
-  it('el workflow de mutantes vigila cada módulo con manifiesto, sus focales y el ejecutor, fuera del veredicto protegido', () => {
+  it('el workflow de mutantes corre cada noche y a mano con todos los manifiestos, fuera del veredicto protegido (decisión 591)', () => {
     const workflow = readFileSync(join(REPO, '.github/workflows/mutants.yml'), 'utf8');
-    const watched = [...workflow.matchAll(/^ {6}- '([^']+)'$/gm)].map((m) => m[1]);
-    for (const p of new Set(MANIFESTS.flatMap((m) => [m.module, ...m.mutants.flatMap((x) => x.tests)]))) expect(watched, p).toContain(p);
-    // La selección de pruebas (vite.config.ts) y los scripts (package.json) también deciden qué corre.
-    expect(watched).toEqual(
-      expect.arrayContaining(['tools/mutants/**', '.github/workflows/mutants.yml', 'vite.config.ts', 'package.json']),
-    );
+    // Sin lista de rutas que mantener: de noche corren todos, toque lo que toque el día.
+    expect(workflow).toMatch(/^ {2}schedule:\n {4}- cron: '\d+ \d+ \* \* \*'$/m);
     expect(workflow).toContain('workflow_dispatch');
+    expect(workflow).not.toContain('pull_request');
+    expect(workflow).toContain('run: npm run mutants -- --out');
     expect(readFileSync(join(REPO, '.github/workflows/ci.yml'), 'utf8')).not.toContain('mutants');
     const scripts = (JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts;
     expect(scripts['mutants']).toBe('node --import tsx tools/mutants/run.ts');

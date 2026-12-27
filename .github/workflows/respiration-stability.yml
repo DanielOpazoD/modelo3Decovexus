@@ -1,18 +1,14 @@
 name: Estabilidad de respiración
+# Tres repeticiones seguidas para cazar inestabilidad en la respiración. Cada noche y a mano (decisión 591): en los PR, la misma
+# prueba corre una vez en la grada esencial.
 on:
-  pull_request:
-    paths:
-      - 'e2e/respiration.spec.ts'
-      - 'e2e/support.ts'
-      - 'src/anatomy/**'
-      - 'src/ultrasound/**'
-      - 'tools/build/**'
-      - 'vite.config.ts'
-      - '.github/workflows/respiration-stability.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '53 7 * * *'
 permissions:
   contents: read
 concurrency:
-  group: respiration-stability-${{ github.ref }}
+  group: respiration-stability-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   repeat:
@@ -21,7 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:

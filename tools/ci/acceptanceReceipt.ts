@@ -1,11 +1,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fasesDe, type Grada } from './grada';
 
 export const sha256 = (bytes: string | Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 export interface AcceptanceReceipt {
   schemaVersion: 1;
   scope: 'protected-ci' | 'local-reconciliation';
+  /** Qué midió el veredicto (decisión 591). Ausente en los recibos anteriores, que eran de la batería completa. */
+  grada?: Grada;
   sourceSha: string;
   treeSha: string;
   ci: { repository: string; runId: number; attempt: number } | null;
@@ -28,7 +31,7 @@ interface TimingSuite {
 export function acceptanceReceipt(
   root: string,
   e2eRoot: string,
-  context: Pick<AcceptanceReceipt, 'scope' | 'sourceSha' | 'treeSha' | 'ci'>,
+  context: Pick<AcceptanceReceipt, 'scope' | 'sourceSha' | 'treeSha' | 'ci'> & { grada: Grada },
 ): AcceptanceReceipt {
   const evidence: AcceptanceReceipt['evidence'] = [];
   const read = (file: string, artifact: string, path: string): string => {
@@ -36,7 +39,7 @@ export function acceptanceReceipt(
     evidence.push({ artifact, path, sha256: sha256(bytes) });
     return bytes.toString('utf8');
   };
-  const validation = ['core', 'matrix'].map((phase) => {
+  const validation = fasesDe(context.grada).map((phase) => {
     const report = JSON.parse(read(join(root, '.validation', phase + '.json'), 'validation-' + phase, phase + '.json')) as {
       testResults: unknown[];
     };
@@ -44,10 +47,12 @@ export function acceptanceReceipt(
     return { phase, files: report.testResults.length };
   });
   const plan = JSON.parse(readFileSync(join(root, '.validation/e2e-shards.json'), 'utf8')) as {
+    grada: Grada;
     total: number;
     count: number;
     all: string[];
   };
+  if (plan.grada !== context.grada) throw new Error('El plan E2E es de otra grada');
   const timings: AcceptanceReceipt['cost']['longestTests'] = [],
     shardTimes: number[] = [];
   const walk = (suite: TimingSuite): void => {
@@ -100,7 +105,10 @@ export interface ReceiptCommit {
   parents: Array<{ sha: string }>;
 }
 
-/** Autenticidad del proveedor y relación fuente/run; no acepta otro head ni un recibo local como CI. */
+/**
+ * Autenticidad del proveedor y relación fuente/run; no acepta otro head, un recibo local ni el de la grada esencial: acredita
+ * la batería completa, la de cada noche o la lanzada a mano.
+ */
 export function verifyCiReceipt(
   receipt: AcceptanceReceipt,
   run: ReceiptRun,
@@ -126,6 +134,8 @@ export function verifyCiReceipt(
     receipt.ci.attempt !== run.run_attempt
   )
     throw new Error('El recibo no pertenece a este run/intento/repositorio');
+  if (receipt.grada !== undefined && receipt.grada !== 'completa')
+    throw new Error('El recibo es de la grada esencial, no de la batería completa');
   if (
     !hash.test(receipt.sourceSha) ||
     !hash.test(receipt.treeSha) ||
@@ -134,7 +144,7 @@ export function verifyCiReceipt(
   )
     throw new Error('Árbol o commit de procedencia inválido');
   if (
-    run.event === 'push'
+    ['push', 'schedule', 'workflow_dispatch'].includes(run.event)
       ? receipt.sourceSha !== head
       : run.event !== 'pull_request' || commit.parents.length !== 2 || !commit.parents.some((p) => p.sha === head)
   )

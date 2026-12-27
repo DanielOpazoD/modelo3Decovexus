@@ -15,7 +15,8 @@ fuente incluidos/excluidos del informe de cobertura ni sus umbrales (88/83/84/89
 
 En la CI, `core` se reparte en cuatro corredores (`run-validation-phase.ts core i/4`, informes binarios de Vitest) y un trabajo
 los reúne (`core merge`) en el mismo `core.json` y la misma cobertura, donde se juzgan los umbrales (decisión 574). Ningún
-fragmento acredita nada por sí solo.
+fragmento acredita nada por sí solo. En la grada esencial (cada PR, decisión 591) los cuatro corren solo la capa rápida y la
+reunión juzga su suelo de cobertura (`tools/ci/grada.ts`); la capa lenta, las matrices y los umbrales enteros corren de noche.
 
 La separación es explícita en `tools/ci/coveragePartition.ts`. Un archivo nuevo entra por
 defecto en la fase de cobertura. Si falta una matriz, se repite un archivo, se escribe mal

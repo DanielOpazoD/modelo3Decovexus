@@ -39,7 +39,7 @@ secciones 4.5.4 y 8, distingue la precisión de un sampler de la precisión gene
 El cambio evita depender de que un driver exceda voluntariamente el mínimo de precisión;
 SwiftShader no acredita el comportamiento de un dispositivo móvil concreto.
 
-El workflow `respiratory-inverse.yml` compila la anatomía GLSL real y comprueba puntos de
+El workflow `respiratory-inverse.yml`, que corre cada noche y a mano, compila la anatomía GLSL real y comprueba puntos de
 material conocidos en ambos perfiles, excursiones 0/10/30 mm y con/sin compresión de sonda.
 Se conservan los uniforms declarativos y la tabla RGBA32F real. Las entradas mundo se cuantizan
 antes a Float32 y esa misma entrada se entrega a la CPU. Umbrales: error material y discrepancia

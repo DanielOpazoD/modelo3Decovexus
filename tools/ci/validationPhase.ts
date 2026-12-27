@@ -12,6 +12,7 @@ import {
 } from './validationEvidence';
 import { assertLoopbackAvailable } from '../workspace/loopback';
 import { executionEnvironment } from '../workspace/executionEnvironment';
+import { capaDe, gradaActual } from './grada';
 
 /** Un hijo directo: rechaza una interrupción aunque el hijo termine con código cero. */
 export function runValidationProcess(args: string[], env: NodeJS.ProcessEnv = process.env): Promise<void> {
@@ -62,7 +63,7 @@ export async function executeValidationPhase(
     console.log('core: loopback disponible; comienza cobertura');
   }
   // No mutar process.env: las dos fases conservan selecciones independientes.
-  await runValidationProcess(args, { ...process.env, VITEST_TIER: 'all', VITEST_COVERAGE_PARTITION: phase });
+  await runValidationProcess(args, { ...process.env, VITEST_TIER: capaDe(gradaActual()), VITEST_COVERAGE_PARTITION: phase });
   if (head() !== sourceSha) throw new Error('Source commit changed during validation');
   if (phase === 'core') {
     assertCoverageMeasured(JSON.parse(readFileSync('coverage/coverage-summary.json', 'utf8')));
@@ -76,7 +77,7 @@ export async function executeValidationPhase(
   console.log(`${phase}: report bound to source ${sourceSha}, SHA256 ${evidence.reportSha256}`);
 }
 
-const coreEnv = () => ({ ...process.env, VITEST_TIER: 'all', VITEST_COVERAGE_PARTITION: 'core' });
+const coreEnv = () => ({ ...process.env, VITEST_TIER: capaDe(gradaActual()), VITEST_COVERAGE_PARTITION: 'core' });
 
 /** Un fragmento de core en su corredor: deja su informe en CORE_BLOBS; no acredita nada por sí solo. */
 export async function executeCoreShard(shard: string): Promise<void> {
@@ -84,9 +85,12 @@ export async function executeCoreShard(shard: string): Promise<void> {
   await runValidationProcess(coreShardArgs(shard), coreEnv());
 }
 
-/** Reúne los fragmentos: el mismo core.json, la misma cobertura con sus umbrales y la misma procedencia que una sola ejecución. */
+/**
+ * Reúne los fragmentos: el mismo core.json, la misma cobertura y la misma procedencia que una sola ejecución. Juzga los
+ * umbrales de `vite.config.ts` en la grada completa y el suelo de la capa rápida en la esencial.
+ */
 export async function mergeCoreShards(): Promise<void> {
   const total = assertCoreBlobs(readdirSync(CORE_BLOBS));
   console.log(`core: se reúnen ${total} fragmentos`);
-  await executeValidationPhase('core', undefined, coreMergeArgs());
+  await executeValidationPhase('core', undefined, coreMergeArgs(gradaActual()));
 }

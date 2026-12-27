@@ -1,6 +1,6 @@
 # Estado vigente: presupuestos
 
-Actualizado: 2026-12-27 sobre main `5d090a4d`. Todos los techos que hoy aplica el código, con la decisión que los fijó y
+Actualizado: 2026-12-27 sobre main `d4d86bab`. Todos los techos que hoy aplica el código, con la decisión que los fijó y
 su valor actual. Los techos no se suben para obtener verde (decisión 322); subir uno es una decisión propia, declarada en
 la PR y en `docs/DECISIONS.md`.
 
@@ -22,7 +22,7 @@ la PR y en `docs/DECISIONS.md`.
 
 <!-- tabla generada por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `5d090a4d` el 2026-12-27 con `tools/docs/estado.ts`. No se copian a mano.
+Medido en el candidato basado en main `d4d86bab` el 2026-12-27 con `tools/docs/estado.ts`. No se copian a mano.
 
 | Techo                                               |      Límite |      Actual |     Margen | Unidad   | Decisión | Fuente                                 |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- | -------- | -------------------------------------- |
@@ -75,7 +75,6 @@ Medido en el candidato basado en main `5d090a4d` el 2026-12-27 con `tools/docs/e
 | Trabajo «core» de la CI                             |          25 |           — |          — | min      | —        | `.github/workflows/ci.yml`             |
 | Trabajo «coverage» de la CI                         |          10 |           — |          — | min      | —        | `.github/workflows/ci.yml`             |
 | Trabajo «matrix-validation» de la CI                |          25 |           — |          — | min      | —        | `.github/workflows/ci.yml`             |
-| Trabajo «triplex-early» de la CI                    |          10 |           — |          — | min      | —        | `.github/workflows/ci.yml`             |
 | Trabajo «e2e» de la CI                              |          55 |           — |          — | min      | —        | `.github/workflows/ci.yml`             |
 
 Programas especializados (`shaderLimits.test.ts`, decisiones 309 y 320): tokens y ramas expandidos de `main`.

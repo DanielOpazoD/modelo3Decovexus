@@ -9,6 +9,7 @@ import {
   validationEvidence,
   verifyValidationEvidence,
 } from '../../tools/ci/validationEvidence';
+import { SUELO_ESENCIAL } from '../../tools/ci/grada';
 const sha = 'a'.repeat(40);
 const report = '{"success":true}';
 describe('procedencia de fases CI paralelas', () => {
@@ -61,6 +62,15 @@ describe('procedencia de fases CI paralelas', () => {
     // en una terminal interactiva vitest vigila por defecto y se niega a reunir
     expect(merge).toContain('--watch=false');
     expect(merge.some((arg) => arg.includes('thresholds') || arg.startsWith('--shard') || arg === 'run')).toBe(false);
+    expect(coreMergeArgs('completa')).toEqual(merge);
+    // la grada esencial solo corrió la capa rápida: reúne igual y juzga su suelo, no los umbrales enteros (decisión 591)
+    const essential = coreMergeArgs('esencial');
+    expect(essential.filter((arg) => !arg.includes('thresholds'))).toEqual(merge);
+    expect(essential.filter((arg) => arg.includes('thresholds')).sort()).toEqual(
+      Object.entries(SUELO_ESENCIAL)
+        .map(([metric, floor]) => `--coverage.thresholds.${metric}=${floor}`)
+        .sort(),
+    );
   });
   it('la reunión exige el juego completo de fragmentos de un mismo reparto', () => {
     expect(assertCoreBlobs(['blob-3-4.json', 'blob-1-4.json', 'blob-4-4.json', 'blob-2-4.json'])).toBe(4);

@@ -20,7 +20,7 @@ main ──●──●──●──●──●──●──►   solo reci
 - **Pull request** por cada rama, con la plantilla (`.github/pull_request_template.md`): qué
   cambia, número de decisión, cómo se verificó. Se integra con _squash_ o _merge_ normal, nunca
   con historia reescrita de `main`, y **solo con la CI en verde**: el check «CI verde (check + e2e)»
-  (core/build, matrices IQ y todos los fragmentos E2E definidos en `.github/workflows/ci.yml`). Una prueba que solo pasa al reintentarla
+  (la grada esencial de `.github/workflows/ci.yml`: build, capa rápida con su suelo de cobertura y la E2E de `e2e/esencial.txt`; la batería completa corre cada noche sobre `main`, decisión 591). Una prueba que solo pasa al reintentarla
   hace fallar la ejecución (`failOnFlakyTests`): no es verde. Una corrida local no sustituye a la CI.
 - **Comentario de verificación**: enlaza la ejecución real de la CI sobre el último commit del PR
   (`gh pr checks <n>` da el enlace de cada check) y dice qué más se miró (navegador, cifras). «Verde

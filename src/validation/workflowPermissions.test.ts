@@ -64,7 +64,7 @@ function script(job: string, name: string): string {
     .join('\n');
 }
 
-describe('Release: solo un commit de main con su propia CI en verde', () => {
+describe('Release: solo un commit de main con su batería completa en verde', () => {
   it('build comprueba main y la CI antes de instalar nada; la release la crea otro job sin crear el tag', () => {
     expect(Object.keys(release.jobs)).toEqual(['build', 'publish']);
     const { build, publish } = release.jobs;
@@ -85,7 +85,7 @@ describe('Release: solo un commit de main con su propia CI en verde', () => {
     const repo = join(root, 'repo');
     const env = feedbackGitEnvironment();
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, env, encoding: 'utf8' }).trim();
-    // `gh` simulado: guarda sus argumentos y responde cuántos runs propios de ci.yml hay en verde.
+    // `gh` simulado: guarda sus argumentos y responde cuántas baterías completas de ci.yml hay en verde.
     writeFileSync(join(root, 'gh'), '#!/bin/sh\nprintf "%s\\n" "$@" > "$GH_ARGS"\necho "$GREEN_RUNS"\n');
     chmodSync(join(root, 'gh'), 0o755);
     const guard = (sha: string, greenRuns: number) => {
@@ -123,10 +123,10 @@ describe('Release: solo un commit de main con su propia CI en verde', () => {
       expect(branchTip.stdout).toContain('v9.9.9 no está en la historia principal de main');
       const red = guard(merge, 0);
       expect(red.status).not.toBe(0);
-      expect(red.stdout).toContain('ci.yml no está en verde en ' + merge);
+      expect(red.stdout).toContain('la batería completa de ci.yml no está en verde en ' + merge);
       const green = guard(merge, 1);
       expect(green.status, green.stderr).toBe(0);
-      // Un run de pull_request prueba el merge sintético, no este árbol: no cuenta.
+      // Un PR y un push corren la grada esencial: solo cuenta la batería completa, nocturna o lanzada a mano (decisión 591).
       expect(readFileSync(join(root, 'args'), 'utf8').trim().split('\n')).toEqual([
         'run',
         'list',
@@ -139,7 +139,7 @@ describe('Release: solo un commit de main con su propia CI en verde', () => {
         '--json',
         'event',
         '--jq',
-        '[.[] | select(.event != "pull_request")] | length',
+        '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")] | length',
       ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -195,45 +195,121 @@ describe('Recalibrar el reparto E2E: solo ejecuciones de CI autenticadas por su 
 
 const ci = jobsOf(readFileSync(join(dir, 'ci.yml'), 'utf8'));
 const INHERIT = 'Buscar el veredicto que aprobó este mismo árbol';
+const MEASURED = 'check, cobertura, E2E y la matriz IQ de su grada en verde';
+const bash = (text: string, env: Record<string, string>, cwd?: string) =>
+  spawnSync('bash', ['-e', '-c', text], { cwd, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...env } });
 
-describe('CI en main: hereda el veredicto solo de un árbol idéntico ya aprobado (decisión 590)', () => {
-  it('la búsqueda solo corre en push y con lectura; sin herencia corren todos los trabajos y el veredicto mide', () => {
+describe('CI en dos gradas: esencial en cada PR y push, completa cada noche y a mano (decisión 591)', () => {
+  it('la grada sale del evento, y solo la nocturna y el lanzamiento a mano miden la batería completa', () => {
+    expect(ci.header).toMatch(/^ {2}schedule:\n {4}- cron: '\d+ \d+ \* \* \*'$/m);
+    expect(ci.header).toMatch(/^ {2}workflow_dispatch:$/m);
+    // La nocturna y un push a main comparten ref: grupos distintos, o se cancelarían entre sí.
+    expect(ci.header).toContain('group: ci-${{ github.event_name }}-${{ github.ref }}');
+    const root = mkdtempSync(join(tmpdir(), 'vexus-ci-grada-'));
+    try {
+      const grade = (event: string) => {
+        const output = join(root, 'output');
+        writeFileSync(output, '');
+        const result = bash(script(ci.jobs.procedencia, 'Grada de esta ejecución'), { GITHUB_EVENT_NAME: event, GITHUB_OUTPUT: output });
+        expect(result.status, result.stderr).toBe(0);
+        return readFileSync(output, 'utf8').trim();
+      };
+      for (const event of ['schedule', 'workflow_dispatch']) expect(grade(event), event).toBe('grada=completa');
+      for (const event of ['pull_request', 'push', 'merge_group', '']) expect(grade(event), event).toBe('grada=esencial');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+    expect(ci.jobs.procedencia).toContain('grada: ${{ steps.grada.outputs.grada }}');
+    // Los trabajos que miden reciben la grada: las herramientas (tools/ci/grada.ts) rechazan una vacía o desconocida.
+    for (const name of ['core', 'coverage', 'e2e', 'veredicto'])
+      expect(ci.jobs[name], name).toMatch(/^ {4}env:\n {6}GRADA: \$\{\{ needs\.procedencia\.outputs\.grada \}\}$/m);
+    // La matriz IQ, solo en la completa; nada más depende de la grada para correr.
+    expect(ci.jobs['matrix-validation']).toContain(
+      "if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' && needs.procedencia.outputs.grada == 'completa' }}",
+    );
+    for (const name of ['check', 'core', 'e2e']) expect(ci.jobs[name], name).not.toContain('outputs.grada ==');
+    expect(Object.keys(ci.jobs)).toEqual(['procedencia', 'check', 'core', 'coverage', 'matrix-validation', 'e2e', 'veredicto']);
+  });
+
+  it('el veredicto medido exige de cada grada lo suyo: la matriz en verde en la completa y sin correr en la esencial', () => {
+    const verdict = (grada: string, results: Record<string, string> = {}) => {
+      const all = {
+        procedencia: 'success',
+        check: 'success',
+        coverage: 'success',
+        'matrix-validation': 'skipped',
+        e2e: 'success',
+        ...results,
+      };
+      const text = script(ci.jobs.veredicto, MEASURED).replace(
+        /\$\{\{ needs\.([\w-]+)\.result \}\}/g,
+        (_, job: keyof typeof all) => all[job],
+      );
+      expect(text).not.toContain('${{');
+      return bash(text, { GRADA: grada }).status;
+    };
+    expect(verdict('esencial')).toBe(0);
+    expect(verdict('completa', { 'matrix-validation': 'success' })).toBe(0);
+    // La completa sin su matriz, la esencial con una matriz que no debía correr, o una grada que no llegó: rojo.
+    expect(verdict('completa')).not.toBe(0);
+    expect(verdict('esencial', { 'matrix-validation': 'success' })).not.toBe(0);
+    for (const grada of ['', 'todo']) expect(verdict(grada), grada).not.toBe(0);
+    for (const job of ['procedencia', 'check', 'coverage', 'e2e'])
+      for (const result of ['failure', 'cancelled', 'skipped']) {
+        expect(verdict('esencial', { [job]: result }), job + ' ' + result).not.toBe(0);
+        expect(verdict('completa', { 'matrix-validation': 'success', [job]: result }), job + ' ' + result).not.toBe(0);
+      }
+    for (const result of ['failure', 'cancelled']) expect(verdict('completa', { 'matrix-validation': result }), result).not.toBe(0);
+  });
+
+  it('lo que no es del veredicto corre de noche o a mano, y los flujos duplicados ya no existen', () => {
+    const names = workflows.map((w) => w.file);
+    for (const gone of ['hepatorenal-visual.yml', 'venous-viewer.yml']) expect(names).not.toContain(gone);
+    for (const nightly of ['mutants.yml', 'pw-capture-stability.yml', 'respiration-stability.yml', 'respiratory-inverse.yml']) {
+      const { header } = jobsOf(workflows.find((w) => w.file === nightly)!.text);
+      // Una ejecución a mano no cancela la nocturna de la misma rama.
+      expect(header, nightly).toContain('-${{ github.event_name }}-${{ github.ref }}');
+      expect(header, nightly).toMatch(/^ {2}schedule:\n {4}- cron: '\d+ \d+ \* \* \*'$/m);
+      expect(header, nightly).toMatch(/^ {2}workflow_dispatch:$/m);
+      expect(header, nightly).not.toContain('pull_request');
+    }
+  });
+});
+
+describe('CI: hereda el veredicto solo de un árbol idéntico ya aprobado (decisión 590)', () => {
+  it('la búsqueda solo corre en push y en la nocturna, con lectura; sin herencia se mide y el veredicto lo exige', () => {
     const { procedencia, veredicto, coverage } = ci.jobs;
-    // El trabajo corre siempre (omitido, `workspace:ci` rechazaría los runs de PR); sus dos pasos, solo en push.
+    // El trabajo corre siempre (omitido, `workspace:ci` rechazaría el run); el checkout y la búsqueda, solo donde se hereda.
     expect(procedencia).not.toMatch(/^ {4}if:/m);
-    expect(procedencia.match(/^ {8}if: github\.event_name == 'push'$/gm)).toHaveLength(2);
-    expect(procedencia.split(/^ {6}- /m).slice(1)).toHaveLength(2);
+    expect(procedencia.match(/^ {8}if: github\.event_name == 'push' \|\| github\.event_name == 'schedule'$/gm)).toHaveLength(2);
+    expect(procedencia.split(/^ {6}- /m).slice(1)).toHaveLength(3);
     expect(procedencia).toMatch(/^ {6}actions: read$/m);
     expect(procedencia).not.toMatch(WRITES);
     expect(procedencia).toMatch(/^ {10}fetch-depth: 2$/m);
     expect(procedencia).toContain('heredado: ${{ steps.buscar.outputs.run }}');
-    // Los trabajos que miden corren salvo herencia, también si la búsqueda falló o se omitió (un PR).
-    for (const name of ['check', 'core', 'matrix-validation', 'triplex-early', 'e2e']) {
+    // Los trabajos que miden corren salvo herencia, también si la búsqueda falló.
+    for (const name of ['check', 'core', 'e2e']) {
       expect(ci.jobs[name], name).toMatch(/^ {4}needs: procedencia$/m);
       expect(ci.jobs[name], name).toContain("if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}");
     }
     expect(coverage).toContain("if: ${{ !cancelled() && needs.core.result == 'success' }}");
-    // El veredicto heredado exige que nada haya corrido a medias; el medido conserva sus cinco exigencias y su recibo.
-    const [inherited, measured] = veredicto.split('- name: check, matriz IQ y E2E en verde');
+    // El veredicto heredado exige que nada haya corrido a medias; el medido conserva sus exigencias y su recibo.
+    const [inherited, measured] = veredicto.split('- name: ' + MEASURED);
     expect(inherited).toContain("if: env.HEREDADO != ''");
-    // En ambos casos la búsqueda terminó bien: un veredicto verde nunca convive con un run en rojo por ella.
     expect(inherited).toContain('test "${{ needs.procedencia.result }}" = success');
-    expect(measured).toContain('test "${{ needs.procedencia.result }}" = success');
-    expect(readFileSync(resolve(dir, '../../tools/workspace/ci.ts'), 'utf8')).toContain(
-      "jobs.jobs.some((j) => j.status !== 'completed' || j.conclusion !== 'success')",
-    );
-    for (const name of ['check', 'coverage', 'matrix-validation', 'triplex-early', 'e2e']) {
+    for (const name of ['check', 'coverage', 'matrix-validation', 'e2e'])
       expect(inherited).toContain('test "${{ needs.' + name + '.result }}" = skipped');
-      expect(measured).toContain('test "${{ needs.' + name + '.result }}" = success');
-    }
     // Todos los pasos del veredicto medido llevan su condición: ninguno corre sobre un árbol heredado.
     const steps = measured.split(/^ {6}- /m).slice(1);
     expect(steps).toHaveLength(9);
     for (const step of steps) expect(step).toMatch(/^ {8}if: (success\(\) && )?env\.HEREDADO == ''$/m);
     expect(measured.split(/^ {6}- /m)[0]).toMatch(/^\s+if: env\.HEREDADO == ''$/m);
+    expect(readFileSync(resolve(dir, '../../tools/workspace/ci.ts'), 'utf8')).toContain(
+      "jobs.jobs.some((j) => j.status !== 'completed' || j.conclusion !== 'success')",
+    );
   });
 
-  it('hereda con el recibo protegido que nombra este árbol y ese run; en cualquier otro caso, CI completa', () => {
+  it('hereda con el recibo protegido que nombra este árbol y ese run; en cualquier otro caso, se mide', () => {
     const root = mkdtempSync(join(tmpdir(), 'vexus-ci-procedencia-'));
     const repo = join(root, 'repo'),
       receipts = join(root, 'receipts'),
@@ -255,13 +331,21 @@ describe('CI en main: hereda el veredicto solo de un árbol idéntico ya aprobad
     );
     chmodSync(join(root, 'gh'), 0o755);
     const search = (runs: string, extra: Record<string, string> = {}) => {
-      rmSync(output, { force: true });
       rmSync(log, { force: true });
       writeFileSync(output, '');
       const result = spawnSync('bash', ['-e', '-c', script(ci.jobs.procedencia, INHERIT)], {
         cwd: repo,
         encoding: 'utf8',
-        env: { ...env, PATH: root + ':' + process.env.PATH, GITHUB_OUTPUT: output, GH_LOG: log, RECEIPTS: receipts, RUNS: runs, ...extra },
+        env: {
+          ...env,
+          PATH: root + ':' + process.env.PATH,
+          GITHUB_EVENT_NAME: 'push',
+          GITHUB_OUTPUT: output,
+          GH_LOG: log,
+          RECEIPTS: receipts,
+          RUNS: runs,
+          ...extra,
+        },
       });
       expect(result.status, result.stderr).toBe(0);
       const calls = readFileSync(log, { encoding: 'utf8', flag: 'a+' }).trim();
@@ -282,16 +366,21 @@ describe('CI en main: hereda el veredicto solo de un árbol idéntico ya aprobad
       const head = git('rev-parse', 'HEAD');
       git('switch', '-q', 'main');
       git('merge', '-q', '--no-ff', '-m', 'Merge pull request', head);
-      const tree = git('rev-parse', 'HEAD^{tree}');
+      const merge = git('rev-parse', 'HEAD'),
+        tree = git('rev-parse', 'HEAD^{tree}');
       const receipt = (run: number, patch: Record<string, unknown> = {}) =>
         writeFileSync(
           join(receipts, run + '.json'),
           JSON.stringify({ scope: 'protected-ci', treeSha: tree, ci: { repository: 'o/r', runId: run, attempt: 1 }, ...patch }),
         );
-      receipt(11);
+      const measured = 'Ningún veredicto anterior aprobó el árbol ' + tree + ': se mide';
+      // Push: el veredicto del PR fusionado, de la grada esencial (y los recibos anteriores a las gradas, sin ella).
+      receipt(11, { grada: 'esencial' });
+      receipt(18);
       const ok = search('11');
       expect(ok.inherited).toBe('run=11');
       expect(ok.stdout).toContain('::notice::El veredicto del run 11 aprobó el árbol ' + tree);
+      expect(search('18').inherited).toBe('run=18');
       // Solo cuentan los runs de pull_request en verde cuya cabeza es el segundo padre de la fusión.
       expect(ok.calls[0]).toBe(
         'run list --workflow ci.yml --commit ' + head + ' --status success --event pull_request --json databaseId --jq .[].databaseId',
@@ -306,17 +395,36 @@ describe('CI en main: hereda el veredicto solo de un árbol idéntico ya aprobad
       for (const run of ['12', '13', '14', '15', '16', '17', '', 'x1']) {
         const none = search(run);
         expect(none.inherited, run).toBe('');
-        expect(none.stdout, run).toContain('Ningún veredicto de PR aprobó el árbol ' + tree + ': CI completa');
+        expect(none.stdout, run).toContain(measured);
       }
       // Entre varios, el primero que aprobó este árbol.
       expect(search('12 17 11 13').inherited).toBe('run=11');
-      // Si GitHub no responde, CI completa, sin fallar.
+      // Si GitHub no responde, se mide, sin fallar.
       expect(search('11', { LIST_FAILS: '1' }).inherited).toBe('');
-      // Un commit directo, sin segundo padre, no es la fusión de un PR: ni siquiera se consulta.
+      // Nocturna: solo otra batería completa de este mismo commit. Ni la esencial de su PR ni un recibo sin grada.
+      const night = { GITHUB_EVENT_NAME: 'schedule' };
+      receipt(21, { grada: 'completa', sourceSha: merge });
+      // Una completa de otro commit, aunque nombre este árbol, o sin commit de origen: no.
+      receipt(22, { grada: 'completa', sourceSha: head });
+      receipt(23, { grada: 'completa' });
+      const again = search('21', night);
+      expect(again.inherited).toBe('run=21');
+      expect(again.calls[0]).toBe(
+        'run list --workflow ci.yml --commit ' +
+          merge +
+          ' --status success --json databaseId,event --jq .[] | select(.event == "schedule" or .event == "workflow_dispatch") | .databaseId',
+      );
+      for (const run of ['11', '18', '12', '17', '22', '23']) {
+        const none = search(run, night);
+        expect(none.inherited, run).toBe('');
+        expect(none.stdout, run).toContain(measured);
+      }
+      expect(search('11 22 21', night).inherited).toBe('run=21');
+      // Un commit directo, sin segundo padre, no es la fusión de un PR: en push ni siquiera se consulta.
       git('switch', '-q', '--detach', head);
       const direct = search('11');
       expect(direct.inherited).toBe('');
-      expect(direct.stdout).toContain('No es la fusión de un PR: CI completa');
+      expect(direct.stdout).toContain('No es la fusión de un PR: se mide');
       expect(direct.calls).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });

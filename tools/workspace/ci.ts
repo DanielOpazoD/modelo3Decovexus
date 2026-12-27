@@ -11,7 +11,7 @@ const { values } = parseArgs({
 });
 if (values.help)
   console.log(
-    'npm run workspace:ci -- --run <id completo> [--head <sha>] [--out carpeta-nueva]. Verifica proveedor, SHA, árbol y recibo; no vuelve a ejecutar tests ni autoriza merge por sí solo.',
+    'npm run workspace:ci -- --run <id completo> [--head <sha>] [--out carpeta-nueva]. Verifica proveedor, SHA, árbol y recibo de una ejecución de la batería completa (nocturna o lanzada a mano); no vuelve a ejecutar tests ni autoriza merge por sí solo.',
   );
 else {
   const runId = Number(values.run);

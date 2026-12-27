@@ -14146,3 +14146,15 @@ run, y su `treeSha` es el árbol de HEAD, los trabajos que miden se omiten y el 
 evidencia es la del run del PR (`workspace:ci` se usa con ese). La release sigue exigiendo el run de push en verde. Se fía de quien escribe en el repositorio: falsear un recibo exige un flujo alterado en una rama de aquí.
 **Verificación.** `workflowPermissions`: estructura del flujo y la búsqueda ejecutada con un `gh` simulado (hereda con el recibo exacto; no con otro árbol, recibo local, de otro run, ilegible, sin
 runs, sin respuesta ni en un commit directo). Cuatro controles negativos a mano.
+
+## 591. CI en dos gradas: esencial en cada PR, completa cada noche
+
+**Contexto.** Un PR gastaba 387 minutos de corredor y unos 30 de espera (52 de media con relanzamientos): el 82 % era la e2e en GPU por software y el 74 % del coste unitario, 35 archivos de la capa
+lenta. Otros siete flujos se disparaban por rutas, dos de ellos repitiendo pruebas de la e2e. El responsable pidió menos de 15 minutos y solo lo esencial.
+**Opciones.** Más corredores (más gasto, mismo trabajo); elegir pruebas por archivos tocados (frágil); dos gradas con una lista esencial explícita. Se elige esto.
+**Decisión.** `GRADA` (`tools/ci/grada.ts`) sale del evento. Esencial en PR y push: build, capa rápida con suelo de cobertura propio (84/80/84/85) y las 54 pruebas de `e2e/esencial.txt` (64 min de 303) en los mismos dieciséis corredores. Completa en `schedule` y `workflow_dispatch`: además capa lenta con los umbrales enteros, matrices y e2e entera. Mutantes, estabilidad ×3 e inversa
+respiratoria pasan a la noche; se borran `hepatorenal-visual`, `venous-viewer` y `triplex-early`.
+**Consecuencias.** Una regresión fuera de lo esencial se ve a la mañana siguiente, no en el PR. La release y `workspace:ci` exigen la completa. La nocturna hereda si nadie fusionó (590). Coste:
+unos 100 minutos de corredor por PR.
+**Verificación.** `grada`, `workflowPermissions` (grada por evento, veredicto ejecutado por grada, herencia nocturna con `gh` simulado), `coveragePartition`, `acceptanceReceipt`; el plan falla si
+una línea esencial no nombra una prueba o pasa de 80 min. Tiempos reales en el PR.

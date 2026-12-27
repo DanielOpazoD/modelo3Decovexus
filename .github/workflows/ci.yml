@@ -1,75 +1,98 @@
-# Integración continua: lo mismo que `npm run check` en local (formato, lint,
-# tipos, todas las pruebas con umbrales de cobertura, build y presupuesto de
-# bundle) más la auditoría de dependencias de producción. Las matrices IQ se ejecutan
-# sin instrumentación V8, conservando todas sus aserciones; el resto aporta cobertura,
-# repartido en cuatro corredores cuyos informes se reúnen para juzgar los umbrales (decisión 574).
+# Integración continua en dos gradas (decisión 591, tools/ci/grada.ts).
+# Esencial, en cada PR y en cada push a main, en menos de 15 min: formato, lint, tipos, build, presupuesto de bundle,
+# auditoría de dependencias, la capa rápida de pruebas con su suelo de cobertura y la e2e que nombra `e2e/esencial.txt`.
+# Completa, cada noche sobre main y a mano: además la capa lenta con los umbrales de cobertura enteros, las matrices IQ
+# (sin instrumentación V8, con todas sus aserciones) y la e2e entera. Una release exige la completa en verde.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-  # Permite verificar el SHA publicado también si un evento automático no llegó.
+  # La batería completa, cada noche sobre main (07:23 UTC, de madrugada en Chile).
+  schedule:
+    - cron: '23 7 * * *'
+  # La batería completa a mano: antes de una release o para verificar un SHA sin esperar a la noche.
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Por evento: la nocturna y un push a main comparten ref y no deben cancelarse entre sí.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # Al fusionar un PR, main recibe un commit cuyo árbol suele ser idéntico al merge que ese PR ya probó. Si el veredicto de
-  # ese run aprobó exactamente este árbol (su recibo `acceptance-receipt` lo nombra), main lo hereda y no repite las pruebas
-  # (decisión 590). Solo busca en push: un PR y `workflow_dispatch` se miden siempre, y ahí el trabajo termina en verde sin
-  # hacer nada (omitido, `workspace:ci` rechazaría el run: exige todos los trabajos aprobados). Ante cualquier duda, CI completa.
+  # Decide la grada de la ejecución y, si un veredicto anterior ya aprobó exactamente este árbol, lo hereda sin repetir
+  # las pruebas (decisión 590): su recibo `acceptance-receipt` lo nombra.
+  # - push: el merge que el PR ya probó suele ser, byte a byte, el commit que llega a main.
+  # - nocturna: si nadie fusionó desde la última batería completa, no hay nada nuevo que medir.
+  # Un PR y `workflow_dispatch` se miden siempre. Ante cualquier duda o error, se mide.
   # Se fía de quien puede escribir en el repositorio: un recibo falso exige un flujo alterado en una rama de aquí.
   procedencia:
-    name: árbol ya aprobado por el veredicto de su PR
+    name: grada y árbol ya aprobado
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
       actions: read
     outputs:
+      grada: ${{ steps.grada.outputs.grada }}
       heredado: ${{ steps.buscar.outputs.run }}
     steps:
+      - name: Grada de esta ejecución
+        id: grada
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            schedule | workflow_dispatch) echo "grada=completa" >> "$GITHUB_OUTPUT" ;;
+            *) echo "grada=esencial" >> "$GITHUB_OUTPUT" ;;
+          esac
       - uses: actions/checkout@v7
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'schedule'
         with:
           fetch-depth: 2
           persist-credentials: false
       - name: Buscar el veredicto que aprobó este mismo árbol
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'schedule'
         id: buscar
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           tree="$(git rev-parse 'HEAD^{tree}')"
-          head="$(git rev-parse -q --verify 'HEAD^2' || true)"
-          if [ -z "$head" ]; then echo "No es la fusión de un PR: CI completa"; exit 0; fi
-          runs="$(gh run list --workflow ci.yml --commit "$head" --status success --event pull_request --json databaseId --jq '.[].databaseId' || true)"
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            # Solo vale otra batería completa de este mismo commit.
+            grada=completa
+            fuente="$(git rev-parse HEAD)"
+            runs="$(gh run list --workflow ci.yml --commit "$fuente" --status success --json databaseId,event --jq '.[] | select(.event == "schedule" or .event == "workflow_dispatch") | .databaseId' || true)"
+          else
+            # Vale el veredicto del PR fusionado, de cualquier grada: la esencial es lo que un push exige.
+            grada=
+            fuente=
+            head="$(git rev-parse -q --verify 'HEAD^2' || true)"
+            if [ -z "$head" ]; then echo "No es la fusión de un PR: se mide"; exit 0; fi
+            runs="$(gh run list --workflow ci.yml --commit "$head" --status success --event pull_request --json databaseId --jq '.[].databaseId' || true)"
+          fi
           for run in $runs; do
             case "$run" in '' | *[!0-9]*) continue ;; esac
             rm -rf recibo
             gh run download "$run" --name acceptance-receipt --dir recibo || continue
-            probado="$(node -e 'const r = JSON.parse(require("node:fs").readFileSync("recibo/acceptance-receipt.json", "utf8")); if (r.scope === "protected-ci" && r.ci && r.ci.runId === Number(process.argv[1])) console.log(r.treeSha);' "$run" || true)"
+            probado="$(node -e 'const r = JSON.parse(require("node:fs").readFileSync("recibo/acceptance-receipt.json", "utf8")); if (r.scope === "protected-ci" && r.ci && r.ci.runId === Number(process.argv[1]) && (!process.argv[2] || (r.grada === process.argv[2] && r.sourceSha === process.argv[3]))) console.log(r.treeSha);' "$run" "$grada" "$fuente" || true)"
             if [ "$probado" = "$tree" ]; then
               echo "run=$run" >> "$GITHUB_OUTPUT"
-              echo "::notice::El veredicto del run $run aprobó el árbol $tree (PR con cabeza $head): main lo hereda sin repetir las pruebas"
+              echo "::notice::El veredicto del run $run aprobó el árbol $tree: esta ejecución lo hereda sin repetir las pruebas"
               exit 0
             fi
           done
-          echo "Ningún veredicto de PR aprobó el árbol $tree: CI completa"
+          echo "Ningún veredicto anterior aprobó el árbol $tree: se mide"
 
   check:
     name: lint · tipos · build · presupuesto
     needs: procedencia
     if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
     runs-on: ubuntu-24.04
-    # Sin pruebas: las de core corren en `core` (cuatro corredores) y las matrices IQ en `matrix-validation`.
+    # Sin pruebas: las de core corren en `core` (cuatro corredores) y las matrices IQ, de noche, en `matrix-validation`.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -86,7 +109,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - name: Todas las pruebas E2E previstas, una vez entre los fragmentos
+      - name: Todas las pruebas E2E previstas de cada grada, una vez entre los fragmentos
         run: node --import tsx tools/ci/verify-e2e-shards.ts
       - name: Auditoría de dependencias de producción
         run: npm audit --omit=dev --audit-level=high
@@ -100,12 +123,15 @@ jobs:
 
   # Las pruebas de core con instrumentación V8, repartidas: en un solo corredor tardaban de 30 a 40 min y agotaron el tope del
   # trabajo con todas sus etapas en verde (CI52020772938). Cada fragmento deja su informe; ninguno juzga umbrales.
+  # En la grada esencial corre solo la capa rápida (unos 4 min por fragmento); la lenta, de noche.
   core:
     name: pruebas con cobertura ${{ matrix.shard }}/${{ strategy.job-total }}
     needs: procedencia
     if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      GRADA: ${{ needs.procedencia.outputs.grada }}
     strategy:
       fail-fast: false
       matrix:
@@ -128,14 +154,17 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
-  # Reúne los cuatro informes en el core.json y la cobertura de siempre: aquí se juzgan los umbrales, intactos.
+  # Reúne los cuatro informes en el core.json y la cobertura de siempre: aquí se juzgan los umbrales, intactos, en la grada
+  # completa, y el suelo de la capa rápida (tools/ci/grada.ts) en la esencial.
   coverage:
     name: Cobertura de fuentes (umbrales intactos)
-    needs: core
+    needs: [procedencia, core]
     # Explícito: si `core` se omite por herencia, este también; si corrió, exige su verde.
     if: ${{ !cancelled() && needs.core.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      GRADA: ${{ needs.procedencia.outputs.grada }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -164,10 +193,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  # Solo en la grada completa.
   matrix-validation:
     name: Matrices exhaustivas IQ y anatomía
     needs: procedencia
-    if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
+    if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' && needs.procedencia.outputs.grada == 'completa' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -192,47 +222,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # El mismo caso sigue en la colección completa. Este diagnóstico sin reintentos
-  # entrega antes sus errores internos, vallas GPU y reservas, sin cambiar el caso.
-  triplex-early:
-    name: tríplex SwiftShader · diagnóstico temprano
-    needs: procedencia
-    if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx vite build
-      - name: Color y PW móviles, mismas aserciones y plazos
-        run: |
-          mkdir -p .validation
-          E2E_SOURCE_SHA="$GITHUB_SHA" E2E_STARTUP_EVIDENCE=.validation/triplex-startup.jsonl npm run e2e -- e2e/colorLegend.spec.ts --grep '390px' --workers=1 --retries=0 --forbid-only
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: triplex-early
-          include-hidden-files: true
-          path: |
-            e2e-results.json
-            .validation/triplex-startup.jsonl
-            test-results
-          retention-days: 14
-          if-no-files-found: error
-
   # En paralelo con `check` (no depende de él): el tiempo total de CI es el del más lento.
   # Repartida en dieciséis fragmentos, cada uno con un solo trabajador (playwright.config.ts): SwiftShader usa todos los
   # núcleos del corredor en cada cuadro, y con dos trabajadores por corredor las pruebas se disputaban la CPU, tardaban
   # el doble y agotaban sus plazos a días alternos (79 % de ejecuciones de main en rojo, septiembre de 2026).
+  # Los mismos dieciséis en las dos gradas: la esencial reparte entre ellos sus 54 pruebas, unos 4 min por corredor.
   e2e:
     name: extremo a extremo (Chromium + SwiftShader) ${{ matrix.shard }}/${{ strategy.job-total }}
     needs: procedencia
@@ -248,6 +242,8 @@ jobs:
     # 3/12 se canceló con sus 15 pruebas terminadas en verde). El límite del trabajo sólo detecta un cuelgue del corredor;
     # cada prueba conserva su plazo propio. Sube de 40 a 55 min para quedar fuera de ese ruido.
     timeout-minutes: 55
+    env:
+      GRADA: ${{ needs.procedencia.outputs.grada }}
     strategy:
       fail-fast: false
       matrix:
@@ -300,17 +296,18 @@ jobs:
             test-results
           retention-days: 7
 
-  # El veredicto que protege main (regla de la rama): verde solo si `check`, la cobertura reunida, la matriz IQ y todos los
-  # fragmentos E2E lo están.
+  # El veredicto que protege main (regla de la rama): verde solo si lo están `check`, la cobertura reunida, todos los
+  # fragmentos E2E y, en la grada completa, la matriz IQ; en la esencial la matriz no debe haber corrido.
   # Un solo nombre estable aunque cambie el número de fragmentos; `always()` para que un trabajo cancelado o fallido
-  # dé rojo y no «omitido». En un push cuyo árbol ya aprobó el veredicto de su PR (`procedencia`), comprueba que nada
-  # corrió a medias y nombra el run heredado; no publica un recibo nuevo: el de ese run es la evidencia.
+  # dé rojo y no «omitido». Si `procedencia` heredó un veredicto, comprueba que nada corrió a medias y nombra el run
+  # heredado; no publica un recibo nuevo: el de ese run es la evidencia.
   veredicto:
     name: CI verde (check + e2e)
     if: always()
-    needs: [procedencia, check, coverage, matrix-validation, triplex-early, e2e]
+    needs: [procedencia, check, coverage, matrix-validation, e2e]
     runs-on: ubuntu-24.04
     env:
+      GRADA: ${{ needs.procedencia.outputs.grada }}
       HEREDADO: ${{ needs.procedencia.outputs.heredado }}
     steps:
       - name: Veredicto heredado de un árbol idéntico, sin trabajos a medias
@@ -321,17 +318,20 @@ jobs:
           test "${{ needs.check.result }}" = skipped
           test "${{ needs.coverage.result }}" = skipped
           test "${{ needs.matrix-validation.result }}" = skipped
-          test "${{ needs.triplex-early.result }}" = skipped
           test "${{ needs.e2e.result }}" = skipped
-      - name: check, matriz IQ y E2E en verde
+      - name: check, cobertura, E2E y la matriz IQ de su grada en verde
         if: env.HEREDADO == ''
         run: |
-          echo "check: ${{ needs.check.result }} · cobertura: ${{ needs.coverage.result }} · matriz: ${{ needs.matrix-validation.result }} · tríplex: ${{ needs.triplex-early.result }} · e2e: ${{ needs.e2e.result }}"
+          echo "grada: $GRADA · check: ${{ needs.check.result }} · cobertura: ${{ needs.coverage.result }} · matriz: ${{ needs.matrix-validation.result }} · e2e: ${{ needs.e2e.result }}"
+          case "$GRADA" in
+            completa) matriz=success ;;
+            esencial) matriz=skipped ;;
+            *) echo "::error::Grada desconocida: «$GRADA»"; exit 1 ;;
+          esac
           test "${{ needs.procedencia.result }}" = success
           test "${{ needs.check.result }}" = success
           test "${{ needs.coverage.result }}" = success
-          test "${{ needs.matrix-validation.result }}" = success
-          test "${{ needs.triplex-early.result }}" = success
+          test "${{ needs.matrix-validation.result }}" = "$matriz"
           test "${{ needs.e2e.result }}" = success
       - uses: actions/checkout@v7
         if: env.HEREDADO == ''
@@ -350,7 +350,7 @@ jobs:
           pattern: validation-*
           path: .validation
           merge-multiple: true
-      - name: Ambas fases, mismo SHA e informes íntegros, sin omisiones
+      - name: Las fases de la grada, mismo SHA e informes íntegros, sin omisiones
         if: env.HEREDADO == ''
         id: validation
         run: npm run test:coverage:verify
@@ -359,7 +359,7 @@ jobs:
         with:
           pattern: e2e-tiempos-*
           path: e2e-evidence
-      - name: Todas las pruebas realmente ejecutadas, exactamente una vez
+      - name: Todas las pruebas de la grada realmente ejecutadas, exactamente una vez
         if: env.HEREDADO == ''
         id: execution
         run: node --import tsx tools/ci/verify-e2e-execution.ts e2e-evidence

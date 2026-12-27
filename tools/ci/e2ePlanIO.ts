@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { browserShardCount, listedTestIds, verifyShardPlans, type ListedReport } from './e2eShardPlan';
 import { balanceTests, selectorsOf } from './e2eWeightedPlan';
+import { gradaActual, lineasEsenciales, PRESUPUESTO_E2E_ESENCIAL_MS, pruebasEsenciales, type Grada } from './grada';
 
 export function collectTests(listFile?: string): ListedReport {
   return JSON.parse(
@@ -25,17 +26,22 @@ export function collectTests(listFile?: string): ListedReport {
   ) as ListedReport;
 }
 
-export function writePlan(verifyIndex?: number) {
+/** El plan de la grada: toda la colección en la completa; en la esencial, las pruebas de `e2e/esencial.txt`. */
+export function writePlan(verifyIndex?: number, grada: Grada = gradaActual()) {
   const scripts = (JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> }).scripts;
   if (scripts.e2e !== 'playwright test') throw new Error('Unverified E2E command');
   const count = browserShardCount(readFileSync('.github/workflows/ci.yml', 'utf8'));
   if (verifyIndex !== undefined && (!Number.isInteger(verifyIndex) || verifyIndex < 1 || verifyIndex > count))
     throw new Error('Invalid execution shard');
   const started = Date.now(),
-    report = collectTests(),
-    all = listedTestIds(report);
+    collected = selectorsOf(collectTests());
+  const tests = grada === 'esencial' ? pruebasEsenciales(collected, lineasEsenciales(readFileSync('e2e/esencial.txt', 'utf8'))) : collected;
+  const all = tests.map((t) => t.id);
   const history = JSON.parse(readFileSync('tools/ci/e2eTimingWeights.json', 'utf8')) as { durationMs: Record<string, number> };
-  const balanced = balanceTests(selectorsOf(report), history.durationMs, count);
+  const balanced = balanceTests(tests, history.durationMs, count);
+  const estimated = balanced.shards.reduce((sum, s) => sum + s.estimatedMs, 0);
+  if (grada === 'esencial' && estimated > PRESUPUESTO_E2E_ESENCIAL_MS)
+    throw new Error(`La e2e esencial cuesta ${Math.round(estimated / 60000)} min: pasa de su presupuesto; alguna prueba va a la noche`);
   mkdirSync('.validation', { recursive: true });
   const shards = balanced.shards.map((s, i) => {
     const path = `.validation/e2e-shard-${i + 1}.txt`;
@@ -46,6 +52,7 @@ export function writePlan(verifyIndex?: number) {
   });
   verifyShardPlans(all, shards);
   const plan = {
+    grada,
     collectionOnly: true,
     elapsedMs: Date.now() - started,
     total: all.length,
@@ -57,7 +64,7 @@ export function writePlan(verifyIndex?: number) {
   };
   writeFileSync('.validation/e2e-shards.json', JSON.stringify(plan, null, 2) + '\n');
   console.log(
-    `E2E: ${all.length} tests, ${count} disjoint cost-balanced lists; no omissions. Estimated seconds: ${plan.estimatedMs.map((n) => Math.round(n / 1000)).join(', ')}`,
+    `E2E ${grada}: ${all.length} of ${collected.length} tests, ${count} disjoint cost-balanced lists; no omissions. Estimated seconds: ${plan.estimatedMs.map((n) => Math.round(n / 1000)).join(', ')}`,
   );
   return plan;
 }

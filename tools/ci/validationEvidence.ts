@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { SUELO_ESENCIAL, type Grada } from './grada';
 export type ValidationPhase = 'core' | 'matrix';
 export function assertValidationPhase(value: unknown): asserts value is ValidationPhase {
   if (value !== 'core' && value !== 'matrix') throw new Error('Unknown validation phase');
@@ -35,14 +36,18 @@ export function coreShardArgs(shard: string): string[] {
     `--shard=${shard}`,
   ];
 }
-/** Reúne los fragmentos de core en el informe y la cobertura de siempre, con los umbrales de vite.config.ts. */
-export function coreMergeArgs(): string[] {
+/**
+ * Reúne los fragmentos de core en el informe y la cobertura de siempre. La grada completa juzga los umbrales de
+ * vite.config.ts; la esencial, que solo corrió la capa rápida, su suelo propio.
+ */
+export function coreMergeArgs(grada: Grada = 'completa'): string[] {
   return [
     'node_modules/vitest/vitest.mjs',
     `--merge-reports=${CORE_BLOBS}`,
     // En una terminal interactiva vitest arranca vigilando y se niega a reunir informes.
     '--watch=false',
     '--coverage',
+    ...(grada === 'esencial' ? Object.entries(SUELO_ESENCIAL).map(([metric, floor]) => `--coverage.thresholds.${metric}=${floor}`) : []),
     '--reporter=default',
     '--reporter=json',
     '--outputFile=.validation/core.json',

@@ -13,10 +13,17 @@ export const EXHAUSTIVE_MATRIX_FILES = [
 
 export type CoveragePartition = 'all' | 'core' | 'matrix';
 
-/** Exact file partition, fail-closed on missing matrix files, duplicates or incompatible selection. */
-export function coverageFiles(files: readonly string[], partition: string, tier: string): string[] {
+/**
+ * Exact file partition, fail-closed on missing matrix files, duplicates or incompatible selection. The essential tier
+ * (decisión 591) runs `core` with the fast tier only: `slow` names the files it leaves to the nightly run.
+ */
+export function coverageFiles(files: readonly string[], partition: string, tier: string, slow: readonly string[] = []): string[] {
   if (!['all', 'core', 'matrix'].includes(partition)) throw new Error(`Unknown coverage partition: ${partition}`);
-  if (partition !== 'all' && tier !== 'all') throw new Error('Coverage partitions require VITEST_TIER=all');
+  const fastCore = partition === 'core' && tier === 'fast';
+  if (partition !== 'all' && tier !== 'all' && !fastCore)
+    throw new Error('Coverage partitions require VITEST_TIER=all, or the fast tier of core');
+  if (fastCore && (!slow.length || slow.some((file) => !files.includes(file))))
+    throw new Error('The fast tier of core needs the slow files');
   if (new Set(files).size !== files.length) throw new Error('Duplicate validation file');
   if (partition === 'all') return [...files];
   const matrix = new Set<string>();
@@ -25,7 +32,8 @@ export function coverageFiles(files: readonly string[], partition: string, tier:
     if (matches.length !== 1) throw new Error(`Expected exactly one validation file: ${target}`);
     matrix.add(matches[0]);
   }
-  return files.filter((file) => (partition === 'matrix' ? matrix.has(file) : !matrix.has(file)));
+  const later = new Set(fastCore ? slow : []);
+  return files.filter((file) => (partition === 'matrix' ? matrix.has(file) : !matrix.has(file) && !later.has(file)));
 }
 
 export interface ValidationReport {
