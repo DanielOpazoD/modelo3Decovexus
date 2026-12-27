@@ -597,3 +597,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [591](DECISIONS.md#L14150) | CI en dos gradas: esencial en cada PR, completa cada noche | vigente |
 | [592](DECISIONS.md#L14162) | El Color entra gradualmente hacia fuera, sin quitar lo que ya se pintaba | vigente |
 | [593](DECISIONS.md#L14175) | La franja del modo M tiene grano de pulso a pulso y los rótulos siguen a la regla | vigente |
+| [594](DECISIONS.md#L14188) | Bajo la pleura cercana hay un velo con grano, no un fondo casi negro | vigente |

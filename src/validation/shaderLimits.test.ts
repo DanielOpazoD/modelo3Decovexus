@@ -514,13 +514,15 @@ vec4 s28WallAt(vec3 p,out bool valid){`,
   // reflejado. Sin gas en la línea las cuentas son las de antes.
   // Cambio deliberado de B (decisión 575, ee88cec69b00a467 → 6d663c862825a1b5): las réplicas tras el gas siguen el brillo y la
   // profundidad exacta de la cara de su línea y la cola sucia se apaga con 15 mm. Sin gas en la línea las cuentas son las de antes.
+  // Cambio deliberado de B (decisión 594, 6d663c862825a1b5 → 4404aec845249bf9): la cola incoherente tras la pleura lisa sin espejo
+  // sube a 0,75 hasta 45 mm de trayecto y vuelve a 0,3 a los 90 mm. Sin esa cara en la línea las cuentas son las de antes.
   it('la mirada 0 conserva las huellas vigentes de A2, A y B', () => {
     const mainOf = (src: string): string => src.slice(src.lastIndexOf('\nvoid main() {'));
     const print = (src: string): string => createHash('sha256').update(mainOf(src)).digest('hex').slice(0, 16);
     expect(Object.fromEntries(LOOK_PAIRS.map((p) => [p.name, print(p.look0)]))).toEqual({
       FRAG_TRANS_PREFIX: '9bf980951743c341',
       FRAG_TRANSMISSION: '8e60c30b337d5edd',
-      FRAG_RAWFIELD: '6d663c862825a1b5',
+      FRAG_RAWFIELD: '4404aec845249bf9',
     });
     // y el resto de B es el mismo texto en los dos programas: solo cambian sus entradas y su main
     const inputs0 = 'uniform sampler2D uTrans0;\nuniform sampler2D uTrans1;\n';

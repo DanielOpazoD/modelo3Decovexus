@@ -1,6 +1,6 @@
 import { glslFloat } from './receiver';
 import { valueNoise } from './speckleField';
-import { smoothstep, type Vec3 } from '../core/vec3';
+import { mix, smoothstep, type Vec3 } from '../core/vec3';
 
 /**
  * Cara y sombra sucia del gas intestinal (decisión 325). Antes, el primer gas de una línea (A0, tipo 2) solo apagaba lo
@@ -33,11 +33,12 @@ export const GAS_FACE = {
   /** Lo que añade una estría (cola de cometa) a la cola [ESTIMADO: +11 dB en el pico de sus bandas, +6 de media]. */
   tailStreak: 0.75,
   /**
-   * Cola tras la cara lisa de una persona (peso de estría negativo: el pulmón de s0028 que no hace espejo, decisión 547): la base del
-   * intestino, sin estrías. Fue un tercio mientras la cola no se apagaba (573); con `tailEfoldMm` nace con el nivel de la base y se
-   * pierde con la profundidad (decisión 575). [EXTRAPOLACIÓN PROPIA]
+   * Pleura sin espejo (peso negativo, 547). En el trayecto corto pared–pleura se pierden menos ecos de ida y vuelta.
+   * [ESTIMADO] +8 dB sobre la base de la 575 para que el grano se vea entre las líneas A de la intercostal.
    */
-  smoothFaceTail: 0.3,
+  smoothFaceTail: 0.75,
+  /** [ESTIMADO] Retorno a la base según profundidad pleural (mm), entre la intercostal (28–42) y la pleura tras la cava (>120) de s0028. */
+  smoothFaceFadeMm: [45, 90],
   /**
    * Caída de la cola con la distancia al gas (e-fold, mm): 0,58 dB/mm. Con los 40 mm de antes (0,22 dB/mm) caía más despacio de lo
    * que la TGC nominal la amplifica (0,30 dB/mm) y bajo el pulmón quedaba un gris que no se apagaba hasta el fondo de la imagen. Las
@@ -72,9 +73,9 @@ export function bowelGas(pGas: Vec3, stepMm: number): [number, number, number] {
   return [smoothstep(0.2, 0.8, v) * stepMm, GAS_FACE.faceMin + (1 - GAS_FACE.faceMin) * smoothstep(0.3, 0.7, u), smoothstep(0.55, 0.75, w)];
 }
 
-/** Gemelo de `bowelGasTail` (GLSL): la ganancia de la cola sucia a d mm bajo el gas con el peso de estría `streak`. @twin gas-intestinal */
-export function bowelGasTail(streak: number, d: number): number {
-  if (streak < 0) return GAS_FACE.smoothFaceTail;
+/** Gemelo de `bowelGasTail` (GLSL). El primer gas está a gasHit mm de la sonda y la muestra a d mm bajo él. @twin gas-intestinal */
+export function bowelGasTail(streak: number, d: number, gasHit: number): number {
+  if (streak < 0) return mix(GAS_FACE.smoothFaceTail, GAS_FACE.tailBase, smoothstep(...GAS_FACE.smoothFaceFadeMm, gasHit));
   const band = 0.55 + 0.45 * Math.cos((2 * Math.PI * d) / GAS_FACE.ringDownMm);
   return (GAS_FACE.tailBase + GAS_FACE.tailStreak * streak) * (1 + (band - 1) * streak);
 }
@@ -90,8 +91,8 @@ vec3 bowelGas(vec3 p, float step) {
   float w = valueNoise(p / ${glslFloat(GAS_FACE.streakCellMm)}, ${glslFloat(GAS_FACE.salt + 13)});
   return vec3(smoothstep(0.2, 0.8, v) * step, ${glslFloat(GAS_FACE.faceMin)} + ${glslFloat(1 - GAS_FACE.faceMin)} * smoothstep(0.3, 0.7, u), smoothstep(0.55, 0.75, w));
 }
-float bowelGasTail(float w, float d) {
-  if (w < 0.0) return ${glslFloat(GAS_FACE.smoothFaceTail)};
+float bowelGasTail(float w, float d, float gasHit) {
+  if (w < 0.0) return mix(${glslFloat(GAS_FACE.smoothFaceTail)}, ${glslFloat(GAS_FACE.tailBase)}, smoothstep(${GAS_FACE.smoothFaceFadeMm.map(glslFloat).join(', ')}, gasHit));
   float band = 0.55 + 0.45 * cos(6.2831853 * d / ${glslFloat(GAS_FACE.ringDownMm)});
   return (${glslFloat(GAS_FACE.tailBase)} + ${glslFloat(GAS_FACE.tailStreak)} * w) * (1.0 + (band - 1.0) * w);
 }
