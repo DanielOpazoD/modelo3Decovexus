@@ -64,10 +64,12 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
             # Solo vale otra batería completa de este mismo commit.
             grada=completa
-            runs="$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" --status success --json databaseId,event --jq '.[] | select(.event == "schedule" or .event == "workflow_dispatch") | .databaseId' || true)"
+            fuente="$(git rev-parse HEAD)"
+            runs="$(gh run list --workflow ci.yml --commit "$fuente" --status success --json databaseId,event --jq '.[] | select(.event == "schedule" or .event == "workflow_dispatch") | .databaseId' || true)"
           else
             # Vale el veredicto del PR fusionado, de cualquier grada: la esencial es lo que un push exige.
             grada=
+            fuente=
             head="$(git rev-parse -q --verify 'HEAD^2' || true)"
             if [ -z "$head" ]; then echo "No es la fusión de un PR: se mide"; exit 0; fi
             runs="$(gh run list --workflow ci.yml --commit "$head" --status success --event pull_request --json databaseId --jq '.[].databaseId' || true)"
@@ -76,7 +78,7 @@ jobs:
             case "$run" in '' | *[!0-9]*) continue ;; esac
             rm -rf recibo
             gh run download "$run" --name acceptance-receipt --dir recibo || continue
-            probado="$(node -e 'const r = JSON.parse(require("node:fs").readFileSync("recibo/acceptance-receipt.json", "utf8")); if (r.scope === "protected-ci" && r.ci && r.ci.runId === Number(process.argv[1]) && (!process.argv[2] || r.grada === process.argv[2])) console.log(r.treeSha);' "$run" "$grada" || true)"
+            probado="$(node -e 'const r = JSON.parse(require("node:fs").readFileSync("recibo/acceptance-receipt.json", "utf8")); if (r.scope === "protected-ci" && r.ci && r.ci.runId === Number(process.argv[1]) && (!process.argv[2] || (r.grada === process.argv[2] && r.sourceSha === process.argv[3]))) console.log(r.treeSha);' "$run" "$grada" "$fuente" || true)"
             if [ "$probado" = "$tree" ]; then
               echo "run=$run" >> "$GITHUB_OUTPUT"
               echo "::notice::El veredicto del run $run aprobó el árbol $tree: esta ejecución lo hereda sin repetir las pruebas"

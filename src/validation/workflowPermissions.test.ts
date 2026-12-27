@@ -267,6 +267,8 @@ describe('CI en dos gradas: esencial en cada PR y push, completa cada noche y a 
     for (const gone of ['hepatorenal-visual.yml', 'venous-viewer.yml']) expect(names).not.toContain(gone);
     for (const nightly of ['mutants.yml', 'pw-capture-stability.yml', 'respiration-stability.yml', 'respiratory-inverse.yml']) {
       const { header } = jobsOf(workflows.find((w) => w.file === nightly)!.text);
+      // Una ejecución a mano no cancela la nocturna de la misma rama.
+      expect(header, nightly).toContain('-${{ github.event_name }}-${{ github.ref }}');
       expect(header, nightly).toMatch(/^ {2}schedule:\n {4}- cron: '\d+ \d+ \* \* \*'$/m);
       expect(header, nightly).toMatch(/^ {2}workflow_dispatch:$/m);
       expect(header, nightly).not.toContain('pull_request');
@@ -401,7 +403,10 @@ describe('CI: hereda el veredicto solo de un árbol idéntico ya aprobado (decis
       expect(search('11', { LIST_FAILS: '1' }).inherited).toBe('');
       // Nocturna: solo otra batería completa de este mismo commit. Ni la esencial de su PR ni un recibo sin grada.
       const night = { GITHUB_EVENT_NAME: 'schedule' };
-      receipt(21, { grada: 'completa' });
+      receipt(21, { grada: 'completa', sourceSha: merge });
+      // Una completa de otro commit, aunque nombre este árbol, o sin commit de origen: no.
+      receipt(22, { grada: 'completa', sourceSha: head });
+      receipt(23, { grada: 'completa' });
       const again = search('21', night);
       expect(again.inherited).toBe('run=21');
       expect(again.calls[0]).toBe(
@@ -409,12 +414,12 @@ describe('CI: hereda el veredicto solo de un árbol idéntico ya aprobado (decis
           merge +
           ' --status success --json databaseId,event --jq .[] | select(.event == "schedule" or .event == "workflow_dispatch") | .databaseId',
       );
-      for (const run of ['11', '18', '12', '17']) {
+      for (const run of ['11', '18', '12', '17', '22', '23']) {
         const none = search(run, night);
         expect(none.inherited, run).toBe('');
         expect(none.stdout, run).toContain(measured);
       }
-      expect(search('11 21', night).inherited).toBe('run=21');
+      expect(search('11 22 21', night).inherited).toBe('run=21');
       // Un commit directo, sin segundo padre, no es la fusión de un PR: en push ni siquiera se consulta.
       git('switch', '-q', '--detach', head);
       const direct = search('11');
