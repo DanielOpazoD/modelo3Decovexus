@@ -9,6 +9,8 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 - Imagen. En la ventana portal subcostal el borde del hígado frente al estómago es curvo, sin esquina, y el antro se ve como un óvalo con luz; antes eran un bloque y dos láminas rectas (585).
 - Imagen. En la ventana portal la cava que queda cortada por el reflejo del diafragma se ve como un vaso de borde suave; antes era un rectángulo negro de lados rectos (586).
 - Imagen. El diafragma detrás del hígado y la línea del pulmón bajo la cava se ven como líneas finas y brillantes; antes eran bandas blancas gruesas (587).
+- Imagen. La columna se ve como una línea blanca fina con su sombra detrás, también donde el haz le llega a través de un disco; antes era una cúpula negra sin borde (588).
+- Imagen. El borde anterior del hígado bajo la pared es una línea fina y discreta; antes era una franja blanca (589).
 - Imagen. Las costillas y la columna se dibujan como una línea fina que brilla de frente y se apaga hacia los lados; antes eran bandas gruesas de blanco puro (583).
 - Imagen. La cava entra en la aurícula derecha con un borde curvo; antes terminaba en un escalón recto, más visible con la cava dilatada. Su diámetro no cambia (582).
 - Imagen. La pared de la vesícula se ve como un anillo fino y continuo. Antes solo se veían dos arcos, donde el haz le llegaba de frente (579).

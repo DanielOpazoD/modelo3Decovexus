@@ -1,10 +1,17 @@
 import { beforeAll, expect, it } from 'vitest';
 import { personShader } from '../anatomy/gpu/personShader';
 import { Interface, interfaceReflectivity } from '../anatomy/interfaces';
-import { S0028_LIVER_SEAM_MM, S0028_PREPERITONEAL_MM } from '../anatomy/people/s0028/solidsData';
+import { S0028_LIVER_SEAM_GAIN, S0028_LIVER_SEAM_MM, S0028_PREPERITONEAL_MM } from '../anatomy/people/s0028/solidsData';
 import { Tissue } from '../anatomy/tissues';
 import type { Vec3 } from '../core/vec3';
-import { CAPSULE_OUTSIDE_MM, CAPSULE_PROJECTION_MAX_MM, capsuleExteriorGain, liverCapsuleSiteGain } from '../ultrasound/interfaceEcho';
+import { levelOfGrey } from '../ultrasound/greyMap';
+import {
+  CAPSULE_OUTSIDE_MM,
+  CAPSULE_PROJECTION_MAX_MM,
+  capsuleExteriorGain,
+  faceSiteGain,
+  liverCapsuleSiteGain,
+} from '../ultrasound/interfaceEcho';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
 import { S0028_BUNDLE as B } from './support/legacyPerson/anatomyBundle';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
@@ -89,6 +96,31 @@ it('solo las grasas mesentérica y retroperitoneal reciben el refuerzo de reflec
     expect(capsuleExteriorGain(t)).toBe(1);
 });
 
+it('el contacto anterior sigue distinguible sin una franja blanca sobre el parénquima', () => {
+  // Perfiles oblicuos de s0028 sano, 700 × 623, a 23° y 37° de la normal. Gris pico a ±1,5 mm y mediana del
+  // parénquima a 3–10 mm en el mismo rayo. Las muestras materiales quedan a ambos lados de la cara.
+  for (const [inside, outside, peak, liver, range] of [
+    [[-17.316, 83.106, -86.9], [-17.11, 84.054, -87.14], 190, 84, 65], // portal subcostal, x≈317 (borde de la 585)
+    [[-6.682, 89.014, -50.004], [-6.681, 89.669, -50.287], 200, 104, 70], // subcostal, x≈315
+  ] satisfies [Vec3, Vec3, number, number, number][]) {
+    const wall = scene.classify(outside, BASELINE_CALIBER);
+    expect(wall.interface).toBe(Interface.Peritoneum);
+    expect(wall.tissue).toBe(Tissue.Fat);
+    expect(scene.classify(inside, BASELINE_CALIBER).interface).toBe(Interface.LiverCapsule);
+    const gain = liverCapsuleSiteGain(inside, scene, BASELINE_CALIBER);
+    expect(faceSiteGain(wall.interface, outside, scene, wall.tissue)).toBe(gain);
+    // [ESTIMADO] Potencia media con moteado de fondo independiente. Ambas caras del contacto escalan juntas.
+    const before = range * (levelOfGrey(peak / 255) - levelOfGrey(liver / 255)),
+      after = 10 * Math.log10(1 + (10 ** (before / 10) - 1) * gain ** 2);
+    // Calibrado en GPU real (criterio del responsable): con 3–4 dB la línea se perdía en el moteado; con 20, franja blanca.
+    expect(before).toBeGreaterThan(20);
+    expect(after).toBeGreaterThan(8);
+    expect(after).toBeLessThan(14);
+    expect(faceSiteGain(Interface.DeepFascia, outside, scene, wall.tissue)).toBe(1);
+    expect(faceSiteGain(wall.interface, outside, scene, Tissue.Muscle)).toBe(1);
+  }
+});
+
 it('la ganancia sigue el medio exterior a lo largo de la superficie hepática', () => {
   const fat = capsuleExteriorGain(Tissue.MesentericFat);
   const lit: Record<number, number> = {},
@@ -108,7 +140,8 @@ it('la ganancia sigue el medio exterior a lo largo de la superficie hepática', 
         const exterior = neighbor.tissue;
         const gain = liverCapsuleSiteGain(p, scene, BASELINE_CALIBER);
         const isFat = exterior === Tissue.MesentericFat || exterior === Tissue.RetroperitonealFat;
-        expect(gain, `${p.join(',')} ${Tissue[exterior]}`).toBe(isFat ? fat : 1);
+        const contact = exterior === Tissue.Fat && neighbor.interface === Interface.Peritoneum;
+        expect(gain, `${p.join(',')} ${Tissue[exterior]}`).toBe(contact ? S0028_LIVER_SEAM_GAIN : isFat ? fat : 1);
         if (exterior === Tissue.Muscle) expect(neighbor.wall, q.join(',')).toBe('band-D/E');
         if (exterior === Tissue.QuadratusLumborum) expect(s0028SourceValue(q, 'posteriorMuscle').d, q.join(',')).toBeLessThan(0);
         const bin = isFat ? lit : dark;
@@ -138,6 +171,13 @@ it('los dos programas conservan el mismo refuerzo según el tejido exterior', ()
   expect(common.match(statement(3))).toBeNull();
   expect(own.match(statement(2))).toEqual(common.match(statement(2)));
   expect(own.match(statement(3))).toBeNull();
+  expect(common).not.toContain('#define S28_LIVER_SEAM_GAIN');
+  for (const source of [PASSES.FRAG_RAWFIELD, PASSES.FRAG_RAWFIELD_STEERED]) {
+    const echo = personShader(source, { person: 's0028', bundle: B });
+    expect(echo).toContain(`#define S28_LIVER_SEAM_GAIN ${S0028_LIVER_SEAM_GAIN.toFixed(4)}`);
+    expect(echo).toContain('if (exterior == T_FAT && capsuleNeighbor.iface == IF_PERITONEUM) capsuleGain = S28_LIVER_SEAM_GAIN;');
+    expect(echo).toContain('if (c.iface == IF_PERITONEUM && c.tissue == T_FAT) gain *= S28_LIVER_SEAM_GAIN;');
+  }
 });
 
 it('la grasa preperitoneal lleva el peritoneo sobre el hígado, a su distancia de él (decisión 379)', () => {

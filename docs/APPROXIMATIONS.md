@@ -559,7 +559,12 @@ se mueven, y la rama posterior derecha solo en su unión. Una persona real oblig
 ### s0028: discos intervertebrales estimados (531)
 
 El TAC no los rotula. Son cartílago donde había grasa a menos de 7 mm de las vértebras, dentro de una columna de 18 mm de radio (14 en el tórax) que
-sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No tienen núcleo ni anillo.
+sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. El disco es un único material.
+
+[EXTRAPOLACIÓN PROPIA] El grosor del corte reúne el frente del anillo y el reborde de los platillos en un solo eco.
+Por delante se usa la más próxima de las dos superficies para la distancia y para la normal media a 3 mm. Se conserva
+la atenuación del cartílago y se omite la segunda cortical dentro del disco. El modelo no resuelve el núcleo ni el
+ligamento longitudinal anterior.
 
 ### s0028: contorno del hígado idealizado (560)
 
@@ -592,9 +597,10 @@ músculo con retrodispersión 0,24. Son valores de aspecto, elegidos mirando las
 
 La cortical de costillas y vértebras se dibuja con pendiente de rugosidad 0,5 y, en el cuerpo lumbar, como un cilindro de 22 mm
 de radio. Son valores de aspecto para que se vea como un arco continuo; no salen de una medida.
-La ganancia de amplitud 0,15/0,50 = 0,30 [EXTRAPOLACIÓN PROPIA] compensa el cambio de pendiente respecto a la tabla.
-Así la especular conserva su dependencia inversa de la pendiente y la difusa su nivel de tabla. La línea se afina al
-reducir el recorte de blancos, con el mismo pulso axial y la misma sombra.
+La ganancia de amplitud que compensa el cambio de pendiente respecto a la tabla sería 0,15/0,50 = 0,30 [EXTRAPOLACIÓN PROPIA]:
+con ella la especular conserva su dependencia inversa de la pendiente y la difusa su nivel de tabla. Se usa 0,45 (+3,5 dB)
+[ESTIMADO, calibrado en GPU]: con 0,30 la columna vista a través del hígado no se leía hiperecogénica. La cima lumbar de frente
+recorta menos de 3 dB y la línea sigue fina, con el mismo pulso axial y la misma sombra.
 
 Esa pendiente ensancha el lóbulo del eco, no inclina las facetas: siguen siendo las de 5° de la tabla de la cara (572). Cuando la
 cortical corre junto al haz, su eco especular se reparte hasta la línea vecina como el de la pleura (546). La cortical solo se dibuja
@@ -656,6 +662,11 @@ hígado–grasa). Frente a la grasa de la pared no sube; ahí el borde lo dibuja
 
 Donde entre la pared conocida y el hígado hay grasa del TAC, la línea del peritoneo se dibuja en la superficie hepática, con la
 normal de la cara interna de la pared, que ahí es casi paralela. Donde la carta no conoce la pared no se dibuja.
+
+[ESTIMADO] En este contacto, peritoneo en grasa de pared y cápsula frente a él comparten una ganancia de amplitud
+de 0,3. Los dos pulsos quedan a unos 0,7 mm entre sí y se ven como una sola línea. A partir de los 18–19 dB
+medidos sobre el parénquima en incidencia oblicua se estiman unos 10 dB con el fondo intacto; con 0,13 (3–4 dB) la línea
+se perdía en el moteado. Es una calibración de imagen, sin cambios en impedancia, rugosidad, espesor o atenuación.
 
 ### s0028: diafragma bajo el pulmón y grasa epicárdica (380, corregida por la 532)
 

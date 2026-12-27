@@ -212,17 +212,22 @@ it('s0028: la cima lumbar conserva un pico brillante y fino sin recorte tras la 
     }, 0);
     return ampDb(gain * spec(1) * axial) + DISPLAY_REF_DB;
   };
-  // [ESTIMADO] Pico en los últimos 6 dB de la escala y caída de al menos 6 dB a ±3 muestras (±0,53 mm).
+  // [ESTIMADO] Pico en el blanco con un recorte menor de 3 dB (la columna se lee hiperecogénica, criterio del responsable) y
+  // caída de al menos 6 dB a ±3 muestras (±0,53 mm), ya bajo el blanco: la línea no se ensancha.
   const peak = level(0);
-  expect(peak).toBeLessThan(0);
-  expect(peak).toBeGreaterThan(-6);
-  for (const offset of [-3, 3]) expect(level(offset)).toBeLessThan(peak - 6);
+  expect(peak).toBeLessThan(3);
+  expect(peak).toBeGreaterThan(-3);
+  for (const offset of [-3, 3]) {
+    expect(level(offset)).toBeLessThan(peak - 6);
+    expect(level(offset)).toBeLessThan(-3);
+  }
   // [ESTIMADO] A 45° la faceta pierde brillo, pero conserva al menos la mitad de la amplitud antes del reparto entre líneas.
   expect(spec(Math.SQRT1_2)).toBeLessThan(spec(1));
   expect(spec(Math.SQRT1_2)).toBeGreaterThan(spec(1) / 2);
-  // Ensanchar el lóbulo de la especular conserva la difusa de la tabla común.
+  // Ensanchar el lóbulo deja la difusa 3,5 dB sobre la de la tabla común (0,45·0,5/0,15 = 1,5): con la compensación exacta
+  // (0,30) la columna no se leía hiperecogénica a través del hígado.
   expect(diffuseEchoField(face, 1, IFACE_SHIFT_MM, k0, undefined, S0028_INTERFACE_LOOK)).toBeCloseTo(
-    diffuseEchoField(face, 1, IFACE_SHIFT_MM, k0),
+    1.5 * diffuseEchoField(face, 1, IFACE_SHIFT_MM, k0),
     5,
   );
 });

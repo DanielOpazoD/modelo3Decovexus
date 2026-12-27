@@ -662,16 +662,18 @@ export class AnatomyScene {
           ? q.d
           : -1;
       if (cortex < 0 || [Tissue.Lung, Tissue.Fluid, Tissue.Blood].includes(result.tissue)) return result;
-      const disc = s0028 ? this.person.cpu.regional!.s0028DiscDepth(m, cortex, result.tissue) : 0,
-        soft = disc > 0 ? { ...result, tissue: Tissue.Cartilage, boundaryDistance: Math.min(cortex, disc) } : result;
-      return cortex < 1.3 && cortex < soft.interfaceDistance
+      // Solo la cara exterior del conjunto. Un segundo reflector en el platillo, dentro del disco, dentaba la sombra.
+      const disc = s0028 ? this.person.cpu.regional!.s0028DiscDepth(m, cortex, result.tissue) : undefined;
+      if (disc && disc.depth > 0) return { ...result, tissue: Tissue.Cartilage, boundaryDistance: Math.min(cortex, disc.depth) };
+      const surface = disc?.surface ?? cortex;
+      return surface >= 0 && surface < 1.3 && surface < result.interfaceDistance
         ? {
-            ...soft,
-            boundaryDistance: Math.min(soft.boundaryDistance, cortex),
+            ...result,
+            boundaryDistance: Math.min(result.boundaryDistance, surface),
             interface: Interface.RibCortex,
-            interfaceDistance: cortex,
+            interfaceDistance: surface,
           }
-        : soft;
+        : result;
     }
     return result;
   }
@@ -818,13 +820,16 @@ export class AnatomyScene {
           const atlas = this.person?.cpu.atlas ?? EMPTY_ATLAS,
             f = atlas.thoracicFrame(m);
           if (this.identity.person === 's0028') {
-            // La cortical es la del hueso torácico o la del lumbar, la más cercana, con la normal media de su superficie a 3 mm
+            // La cara del hueso torácico o lumbar y del anillo anterior, con la normal media de su superficie a 3 mm
             // (decisión 368; la misma distancia que `ribSd` y la rama IF_RIB de s0028 en la GPU). El cuerpo lumbar refleja como un cilindro vertical.
             const lumbar = (p: Vec3) => this.person.cpu.regional!.s0028SourceValue(p, 'lumbarSacralBone').d,
-              bone = (p: Vec3) => Math.min(atlas.thoracicSdf(p), lumbar(p));
+              surface = (p: Vec3) => {
+                const d = Math.min(atlas.thoracicSdf(p), lumbar(p));
+                return this.person.cpu.regional!.s0028DiscDepth(p, d, own.tissue)?.surface ?? d;
+              };
             return lumbar(m) < atlas.thoracicSdf(m)
-              ? { ...this.numericGradient(m, bone, 1 / (this.person.cpu.lumbarBodyRadiusMm ?? 22), 3), axis: [0, 0, 1] }
-              : { ...this.numericGradient(m, bone, f.curvature, 3), axis: f.axis };
+              ? { ...this.numericGradient(m, surface, 1 / (this.person.cpu.lumbarBodyRadiusMm ?? 22), 3), axis: [0, 0, 1] }
+              : { ...this.numericGradient(m, surface, f.curvature, 3), axis: f.axis };
           }
           return { ...this.numericGradient(m, atlas.thoracicSdf, f.curvature), axis: f.axis };
         }

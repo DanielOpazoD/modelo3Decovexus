@@ -72,6 +72,13 @@ export const S0028_GUT_LAYER_FADE: Readonly<Record<number, number>> = {
 };
 /** A menos de esto del hígado la pared no dibuja su línea de peritoneo: la cápsula hepática es esa misma línea, no una segunda. */
 export const S0028_LIVER_SEAM_MM = 4;
+/**
+ * [ESTIMADO] Amplitud del contacto grasa preperitoneal–hígado, en ambas caras del mismo límite sin resolver (379).
+ * En portal subcostal y subcostal el pico oblicuo supera la mediana hepática en 18–19 dB. Con −10,5 dB en el eco
+ * y el moteado intacto se estiman unos 10 dB de contraste: una línea fina y discreta. Con −17,7 dB (0,13) se perdía
+ * en el moteado (GPU real). No se modifica la impedancia de los tejidos.
+ */
+export const S0028_LIVER_SEAM_GAIN = 0.3;
 /** Lo que la línea de la pared se aparta de su cara (mm) por cada mm que el hígado se le acerca desde ahí: a 2 mm de él ya no se ve. [ESTIMADO] */
 export const S0028_SEAM_FADE = 0.25;
 /** Colocación xyz de cada página 32×32 RG16F de una tabla en el atlas abdominal: x/32 + 6·y/32 + 48·z, tres cifras en base 36. */

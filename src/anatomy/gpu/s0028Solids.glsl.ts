@@ -6,6 +6,7 @@ import {
   S0028_SINUS_FAT_GAIN,
   S0028_SINUS_OTHER_GAIN,
   S0028_CAVOATRIAL_BLEND_MM,
+  S0028_LIVER_SEAM_GAIN,
   S0028_LIVER_SEAM_MM,
   S0028_SEAM_FADE,
   S0028_LUMBAR_BODY_RADIUS_MM,
@@ -57,8 +58,10 @@ const table = (prefix: string, names: readonly string[]) =>
  * @twin s0028-lector
  * @twin s0028-diafragma
  * @twin s0028-mapa-campos
+ * @twin clasificacion
  */
 export const S0028_READER_GLSL = /* glsl */ `
+#define S28_LIVER_SEAM_GAIN ${S0028_LIVER_SEAM_GAIN.toFixed(4)}
 ${table('S28A', ABDOMINAL)}
 ${table('S28T', THORACIC)}
 // Mapa de ocupación de los campos (decisión 400): un bit por campo y celda de 6 mm, encendido donde el campo puede bajar de 16 mm
@@ -102,6 +105,15 @@ float s28Dia(vec3 m){return diaOf(m,2);}
 // Etiqueta nearest (gemela de sourceLabel): floor(q + 0,5) es Math.round para q ≥ 0.
 float s28PLA(vec3 p,int k){return texelFetch(uAbdominalAtlas,ivec3(S28A_OFF[k]+floor((p-S28A_LO[k])/1.5+0.5)),0).g;}
 float s28PLT(vec3 p,int k){return texelFetch(uThoracicAtlas,ivec3(S28T_OFF[k]+floor((p-S28T_LO[k])/1.5+0.5)),0).g;}
+// Profundidad en el disco y distancia al frente común del anillo y el cuerpo (s0028DiscDepth).
+vec2 s28DiscProfile(vec3 m,float cort,int tissue){
+  if(cort>=${DISC.reachMm}||!(${S0028_DISC_FATS.map((t) => `tissue==${TISSUE_GLSL_NAME[t]}`).join('||')}||tissue==T_ARTERYWALL))return vec2(0.0,cort);
+  float back=m.y-(${DISC.y})+${DISC.backwardMm}*smoothstep(${DISC.low},${DISC.high},m.z);
+  float up=clamp((m.z-(${DISC.asideLow}))/(${DISC.asideHigh}-(${DISC.asideLow})),0.0,1.0),side=(m.x-${DISC.x}+${DISC.asideMm}*up)*(1.0+${DISC.slim}*up);
+  float radial=length(vec2(side,back))-${DISC.radiusMm};
+  float disc=min(min(-radial,${DISC.behindMm}-${DISC.narrow}*max(0.0,m.z-${DISC.narrowFrom})+back),m.z-(${DISC.floor}));
+  return vec2(tissue==T_ARTERYWALL?0.0:disc,back>0.0&&m.z>${DISC.floor}?min(cort,radial):cort);
+}
 `;
 
 // La pera vesicular de s0028 (decisión 413) va desenrollada en `s28GbPear`, un tramo por línea: la política P3 no lleva bucles y
@@ -335,13 +347,11 @@ Cls classifyWith(vec3 m,bool withCurtain){
   // lumbares (antes sin cara: tras la aorta su sombra se fundía con la luz y parecía una columna negra).
   float cort=min(b.x,b.y);
   if(cort<0.0||c.tissue==T_LUNG||c.tissue==T_FLUID||c.tissue==T_BLOOD)return c;
-  // El disco entre dos cuerpos: fibrocartílago, no grasa que deje pasar el haz (par de s0028DiscDepth).
-  if(cort<${DISC.reachMm}&&(${S0028_DISC_FATS.map((t) => `c.tissue==${TISSUE_GLSL_NAME[t]}`).join('||')})){
-    float back=m.y-(${DISC.y})+${DISC.backwardMm}*smoothstep(${DISC.low},${DISC.high},m.z);
-    float up=clamp((m.z-(${DISC.asideLow}))/(${DISC.asideHigh}-(${DISC.asideLow})),0.0,1.0),side=(m.x-${DISC.x}+${DISC.asideMm}*up)*(1.0+${DISC.slim}*up);
-    float disc=min(min(${DISC.radiusMm}-length(vec2(side,back)),${DISC.behindMm}-${DISC.narrow}*max(0.0,m.z-${DISC.narrowFrom})+back),m.z-(${DISC.floor}));
-    if(disc>0.0){c.tissue=T_CARTILAGE;c.bd=min(cort,disc);}}
-  if(cort<1.3&&cort<c.ifd){
+  // Una sola cara exterior. Dentro del disco no se vuelve a dibujar el platillo.
+  vec2 disc=s28DiscProfile(m,cort,c.tissue);
+  if(disc.x>0.0){c.tissue=T_CARTILAGE;c.bd=min(cort,disc.x);return c;}
+  cort=disc.y;
+  if(cort>=0.0&&cort<1.3&&cort<c.ifd){
     c.bd=min(c.bd,cort);c.iface=IF_RIB;c.ifd=cort;
     // El cuerpo lumbar refleja como un cilindro vertical de su radio: un arco continuo, no destellos sueltos.
     if(b.x<=b.y)thoracicFrame(m,c.tangent,c.kc);else{c.tangent=vec3(0.0,0.0,1.0);c.kc=${(1 / S0028_LUMBAR_BODY_RADIUS_MM).toFixed(5)};}}

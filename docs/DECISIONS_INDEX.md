@@ -591,3 +591,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [585](DECISIONS.md#L14074) | El hígado y el antro pierden sus esquinas | vigente |
 | [586](DECISIONS.md#L14087) | El reflejo del diafragma se dispersa con la distancia | vigente |
 | [587](DECISIONS.md#L14100) | El diafragma y la línea tras la cava brillan sin recortarse | vigente |
+| [588](DECISIONS.md#L14111) | La columna se ve como una línea brillante con su sombra | vigente |
+| [589](DECISIONS.md#L14124) | La cápsula anterior del hígado es una línea discreta | vigente |

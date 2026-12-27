@@ -134,6 +134,7 @@ export const TWINS: readonly TwinPair[] = [
     kind: 'cpu-glsl',
     cpu: [
       { file: 'src/anatomy/scene.ts', symbols: ['classify'] },
+      { file: 'src/anatomy/people/s0028/solids.ts', symbols: ['s0028DiscDepth'] },
       { file: 'src/validation/support/legacyPerson/default/classifier.ts', symbols: ['classifyWall', 'classifyInside'] },
       { file: 'src/anatomy/people/s0028/classifier.ts', symbols: ['classifyWall', 'classifyInside'] },
     ],
@@ -145,9 +146,15 @@ export const TWINS: readonly TwinPair[] = [
       },
       { file: 'src/anatomy/gpu/s0028Wall.glsl.ts', symbols: ['classifyWall'], templates: ['s0028WallShader'] },
       { file: 'src/anatomy/gpu/s0028Solids.glsl.ts', symbols: ['classifyWith', 'classifyInside'], templates: ['S0028_CLASSIFY_GLSL'] },
+      { file: 'src/anatomy/gpu/s0028Solids.glsl.ts', symbols: ['s28DiscProfile'], templates: ['S0028_READER_GLSL'] },
     ],
     evidence: [
       { ...E.s0028Solids, scope: 'clasificación s0028 con los dueños P3: nodos, cajas de grasa, conflictos, planos y ventanas' },
+      {
+        kind: 'texto',
+        file: 'src/validation/s0028WallGpu.test.ts',
+        title: 'el disco y la cortical comparten la distancia y las seis muestras de la normal, también tras compactar',
+      },
       { ...E.s0028Wall, scope: 'clasificación s0028 en la banda de la pared y testigos sólidos' },
       { ...E.s0028Equivalence, scope: 'clasificación s0028 en las trece ventanas, 120 000 puntos del tronco y la cáscara de sus caras' },
       {
@@ -1444,6 +1451,8 @@ export const TWINS: readonly TwinPair[] = [
           'faceDelta',
           'faceLitFromProbe',
           'fatAcrossWall',
+          'faceSiteGain',
+          'liverCapsuleSiteGain',
           'wallDiffuseLobe',
           'obliqueShape',
         ],
@@ -1468,6 +1477,11 @@ export const TWINS: readonly TwinPair[] = [
       { file: 'src/anatomy/gpu/personShader.ts', symbols: ['wallDiffuseLobe'], templates: ['personShader'] },
     ],
     evidence: [
+      {
+        kind: 'texto',
+        file: 'src/validation/s0028Capsule.test.ts',
+        title: 'los dos programas conservan el mismo refuerzo según el tejido exterior',
+      },
       {
         kind: 'texto',
         file: 'src/validation/interfaceEcho.test.ts',

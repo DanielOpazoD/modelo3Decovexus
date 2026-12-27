@@ -13,8 +13,10 @@ import {
   scoreWindow,
   type WindowScore,
 } from '../../tools/anatomy/s0028Windows';
+import { Interface } from '../anatomy/interfaces';
 import { S0028_KIDNEY_FRAMES } from '../anatomy/people/s0028/cpu';
 import { S0028_BUNDLE } from '../anatomy/people/s0028/descriptor';
+import { S0028_INTERFACE_LOOK } from '../anatomy/people/s0028/gpu';
 import { torsoSkinPoint } from '../anatomy/primitives';
 import { Tissue, TISSUES } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
@@ -24,12 +26,21 @@ import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { add, dot, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
-import { CONVEX_C35, pointOnLine, probeFrame, type ProbePose } from '../probe/probe';
+import { CONVEX_C35, lineDirection, pointOnLine, probeFrame, type ProbePose } from '../probe/probe';
 import { lateralSigmaMm } from '../ultrasound/beamModel';
 import { CLUTTER, clutterParams, lateralKernel } from '../ultrasound/clutter';
+import {
+  corticalShape,
+  faceDelta,
+  facetCosine,
+  facetEchoField,
+  facetTilt,
+  IFACE_MIN_COS,
+  IFACE_SHIFT_MM,
+} from '../ultrasound/interfaceEcho';
 import { bmodeBeam, CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { mirrorCrossing } from '../ultrasound/transmission';
-import { LINES, linePitch, thetaOf } from './support/interfaceTwin';
+import { K0, LINES, linePitch, thetaOf } from './support/interfaceTwin';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
 
 let person: ReturnType<typeof loadS0028>;
@@ -83,6 +94,43 @@ it('cada ventana de s0028 muestra su hito: dentro del sector, sin hueso ni pulm�
     const special: Record<string, number> = { splenorenal: 0.58, intercostal: 0.6, subcostal: 0.6, subxiphoid: 0.6, portal: 0.7 };
     expect(q.clear, tag).toBeGreaterThanOrEqual(special[id] ?? 0.75);
   }
+});
+
+it('portal subcostal: el frente vertebral devuelve un arco fino también al cruzar el disco', () => {
+  const { anatomy, scene, sample } = person,
+    tr = CONVEX_C35,
+    contact = probeContact(poseOf('portalSubcostal'), tr, scene.torso),
+    caliber = anatomy.caliberFor(sample),
+    face = Interface.RibCortex,
+    echo = (cos: number) => facetEchoField(face, cos, 1, IFACE_SHIFT_MM, K0, undefined, S0028_INTERFACE_LOOK);
+  anatomy.setProbeCompression(contact);
+  // [ESTIMADO] Pico especular antes de curvatura y propagación, ≥ 1/8 del frontal (−18 dB). Sector x≈383–445 a 700 px.
+  // Paso axial de 0,1 mm. Con el platillo solo se iluminaban 10 de estas 24 líneas. Los flancos rasantes quedan fuera.
+  const threshold = echo(1) / 8;
+  for (let i = 61; i <= 84; i++) {
+    const theta = thetaOf(i),
+      dir = lineDirection(contact.frame, theta);
+    let width = 0;
+    for (let j = 1180; j <= 1300; j++) {
+      const r = j / 10,
+        c = anatomy.classifyWorld(pointOnLine(contact.frame, tr, theta, r), sample);
+      if (c.tissue === Tissue.Cartilage || c.tissue === Tissue.Vertebra) break;
+      if (c.interface !== face) continue;
+      const g = scene.faceGradient(c.material, caliber)!,
+        cos = -dot(g.normal, dir);
+      if (cos < IFACE_MIN_COS) continue;
+      const delta = faceDelta(c.interfaceDistance, g.norm, cos),
+        gap = ((tr.curvatureRadius + r) * 2 * tr.halfSector) / tr.lines,
+        peak = echo(facetCosine(g.normal, dir, facetTilt(c.material, face)));
+      if (peak * corticalShape(delta, cos, gap, c.interfaceDistance) >= threshold) width++;
+    }
+    expect(width, `línea ${i}`).toBeGreaterThan(0);
+    expect(width, `línea ${i}`).toBeLessThanOrEqual(11); // [ESTIMADO] ≤ 1,1 mm al umbral, incluido el reparto lateral de 572.
+  }
+  // Bajo la muesca derecha (x≈453, y≈370) sigue habiendo disco y ya no una segunda cortical dentro de él.
+  const inner = scene.classify([24, -44.8, -83.2], caliber);
+  expect(inner.tissue).toBe(Tissue.Cartilage);
+  expect(inner.interface).not.toBe(face);
 });
 
 it('las costillas ideales no tapan más líneas que las del TAC (decisión 561)', () => {
