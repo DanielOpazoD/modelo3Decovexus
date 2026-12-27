@@ -14143,6 +14143,6 @@ heredar solo si el recibo del veredicto nombra este árbol. Se elige esto.
 **Decisión.** En push, el trabajo `procedencia` busca los runs `pull_request` en verde cuya cabeza es el segundo padre del commit y descarga su `acceptance-receipt`. Si es `protected-ci`, de ese
 run, y su `treeSha` es el árbol de HEAD, los trabajos que miden se omiten y el veredicto comprueba que ninguno corrió y nombra el run heredado. En cualquier otro caso o error, CI completa.
 **Consecuencias.** Un PR y `workflow_dispatch` se miden siempre. Si main avanzó con otro cambio entre la prueba y la fusión, el árbol difiere y se mide. El run heredado no publica recibo: la
-evidencia es la del run del PR (`workspace:ci` se usa con ese). La release sigue exigiendo el run de push en verde. Quien pueda fusionar un cambio de `ci.yml` ya podía desactivar la CI.
+evidencia es la del run del PR (`workspace:ci` se usa con ese). La release sigue exigiendo el run de push en verde. Se fía de quien escribe en el repositorio: falsear un recibo exige un flujo alterado en una rama de aquí.
 **Verificación.** `workflowPermissions`: estructura del flujo y la búsqueda ejecutada con un `gh` simulado (hereda con el recibo exacto; no con otro árbol, recibo local, de otro run, ilegible, sin
 runs, sin respuesta ni en un commit directo). Cuatro controles negativos a mano.

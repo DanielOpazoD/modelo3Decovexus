@@ -199,7 +199,10 @@ const INHERIT = 'Buscar el veredicto que aprobó este mismo árbol';
 describe('CI en main: hereda el veredicto solo de un árbol idéntico ya aprobado (decisión 590)', () => {
   it('la búsqueda solo corre en push y con lectura; sin herencia corren todos los trabajos y el veredicto mide', () => {
     const { procedencia, veredicto, coverage } = ci.jobs;
-    expect(procedencia).toMatch(/^ {4}if: github\.event_name == 'push'$/m);
+    // El trabajo corre siempre (omitido, `workspace:ci` rechazaría los runs de PR); sus dos pasos, solo en push.
+    expect(procedencia).not.toMatch(/^ {4}if:/m);
+    expect(procedencia.match(/^ {8}if: github\.event_name == 'push'$/gm)).toHaveLength(2);
+    expect(procedencia.split(/^ {6}- /m).slice(1)).toHaveLength(2);
     expect(procedencia).toMatch(/^ {6}actions: read$/m);
     expect(procedencia).not.toMatch(WRITES);
     expect(procedencia).toMatch(/^ {10}fetch-depth: 2$/m);
@@ -213,7 +216,12 @@ describe('CI en main: hereda el veredicto solo de un árbol idéntico ya aprobad
     // El veredicto heredado exige que nada haya corrido a medias; el medido conserva sus cinco exigencias y su recibo.
     const [inherited, measured] = veredicto.split('- name: check, matriz IQ y E2E en verde');
     expect(inherited).toContain("if: env.HEREDADO != ''");
+    // En ambos casos la búsqueda terminó bien: un veredicto verde nunca convive con un run en rojo por ella.
     expect(inherited).toContain('test "${{ needs.procedencia.result }}" = success');
+    expect(measured).toContain('test "${{ needs.procedencia.result }}" = success');
+    expect(readFileSync(resolve(dir, '../../tools/workspace/ci.ts'), 'utf8')).toContain(
+      "jobs.jobs.some((j) => j.status !== 'completed' || j.conclusion !== 'success')",
+    );
     for (const name of ['check', 'coverage', 'matrix-validation', 'triplex-early', 'e2e']) {
       expect(inherited).toContain('test "${{ needs.' + name + '.result }}" = skipped');
       expect(measured).toContain('test "${{ needs.' + name + '.result }}" = success');

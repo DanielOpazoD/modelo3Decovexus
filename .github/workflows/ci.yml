@@ -22,10 +22,11 @@ concurrency:
 jobs:
   # Al fusionar un PR, main recibe un commit cuyo árbol suele ser idéntico al merge que ese PR ya probó. Si el veredicto de
   # ese run aprobó exactamente este árbol (su recibo `acceptance-receipt` lo nombra), main lo hereda y no repite las pruebas
-  # (decisión 590). Solo en push: un PR y `workflow_dispatch` se miden siempre. Ante cualquier duda o error, CI completa.
+  # (decisión 590). Solo busca en push: un PR y `workflow_dispatch` se miden siempre, y ahí el trabajo termina en verde sin
+  # hacer nada (omitido, `workspace:ci` rechazaría el run: exige todos los trabajos aprobados). Ante cualquier duda, CI completa.
+  # Se fía de quien puede escribir en el repositorio: un recibo falso exige un flujo alterado en una rama de aquí.
   procedencia:
     name: árbol ya aprobado por el veredicto de su PR
-    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -35,10 +36,12 @@ jobs:
       heredado: ${{ steps.buscar.outputs.run }}
     steps:
       - uses: actions/checkout@v7
+        if: github.event_name == 'push'
         with:
           fetch-depth: 2
           persist-credentials: false
       - name: Buscar el veredicto que aprobó este mismo árbol
+        if: github.event_name == 'push'
         id: buscar
         env:
           GH_TOKEN: ${{ github.token }}
@@ -129,7 +132,7 @@ jobs:
   coverage:
     name: Cobertura de fuentes (umbrales intactos)
     needs: core
-    # Explícito: con `procedencia` omitida en un PR, la condición implícita también omitiría este trabajo.
+    # Explícito: si `core` se omite por herencia, este también; si corrió, exige su verde.
     if: ${{ !cancelled() && needs.core.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -324,6 +327,7 @@ jobs:
         if: env.HEREDADO == ''
         run: |
           echo "check: ${{ needs.check.result }} · cobertura: ${{ needs.coverage.result }} · matriz: ${{ needs.matrix-validation.result }} · tríplex: ${{ needs.triplex-early.result }} · e2e: ${{ needs.e2e.result }}"
+          test "${{ needs.procedencia.result }}" = success
           test "${{ needs.check.result }}" = success
           test "${{ needs.coverage.result }}" = success
           test "${{ needs.matrix-validation.result }}" = success
