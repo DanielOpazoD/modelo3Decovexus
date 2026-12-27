@@ -14171,3 +14171,16 @@ cuarto de gris sobre la prioridad. El mapa rojo/azul puro y su raíz cuadrada no
 riñón sano, 250 rojos y 1051 azules mínimos. Mejora discreta: los bultos del borde portal se atenúan sin desaparecer y el relleno sigue plano.
 **Verificación.** `e2e/colorPriority` (opacidad 0, 0,5 y 1 en potencia y gris, GPU), `e2e/renalColorFocus` (imagen final, un latido), `colorMap`, `colorLegend`; celdas por banda con y sin sangre,
 respirando, a +6, +12 y +18 dB. Por construcción no quita píxeles al corte duro; validada por Astra.
+
+## 593. La franja del modo M tiene grano de pulso a pulso y los rótulos siguen a la regla
+
+**Contexto.** Evaluación conjunta con Astra (modo M 4 de 7): con el tejido quieto las columnas de la franja salían casi idénticas (el ruido del receptor cambia en cada cuadro, pero queda muy por
+debajo del tejido) y la franja eran rayas lisas. Además, el rótulo inferior derecho tapaba la regla de profundidad, que se dibuja en el margen del lienzo o en el borde del sector.
+**Opciones.** Grano blanco por fila (±3 dB uniforme): se ve bien, pero Astra pidió correlación axial. Suavizar la envolvente: borra bordes. Rótulo con margen fijo de 36 px: Astra mostró que falla
+cuando la regla cae en el borde del sector. Adelgazar la banda del cero del espectro PW (su propuesta 7): la banda está en la señal, no en la presentación; se retira de común acuerdo.
+**Decisión.** `FRAG_MLINE` multiplica la envolvente de cada columna por un factor sembrado con fila y columna, suma de dos sorteos de filas vecinas (`M_PULSE_GRAIN_DB` 4,2 de pico, σ 1,7 dB)
+[ESTIMADO]; no simula el cambio de fase del moteado. `drawOverlay` publica la posición de la regla en `--ruler` y `.hud-tr`/`.hud-br` la usan.
+**Consecuencias.** 306 bytes de bundle. El grano queda guardado en la franja (cine y congelado no lo regeneran) y se repite cada 2048 columnas (34 s). Multiplicativo: lo negro sigue negro.
+`.hud-tr` no se mueve cuando la regla está en el margen.
+**Verificación.** `e2e/mmodeGrain` (σ temporal del tejido en apnea 0,18 → 6,0 niveles), `e2e/smoke` «modo M (decisión 80)» (calibre de la cava contra la verdad), `e2e/hudRuler` (vivo y congelado,
+dos tamaños; falla con el CSS anterior). Validada por Astra.

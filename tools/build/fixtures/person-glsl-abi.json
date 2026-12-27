@@ -737,7 +737,9 @@
     ["pedField", "_mF"],
     ["s28DiscProfile", "_vdP"],
     ["S28_LIVER_SEAM_GAIN", "_vdQ"],
-    ["capsuleNeighbor", "_vdR"]
+    ["capsuleNeighbor", "_vdR"],
+    ["pulseRow", "_pg0"],
+    ["pulseGrain", "_pg1"]
   ],
   "afterDot": [
     "COMP_NODES",
@@ -1075,6 +1077,7 @@
     ["uWall", "_u6q"],
     ["uWallHz", "_u6r"],
     ["uDopplerFocus", "_u6s"],
-    ["uDopplerRx", "_u6t"]
+    ["uDopplerRx", "_u6t"],
+    ["uPulseColumn", "_u6u"]
   ]
 }

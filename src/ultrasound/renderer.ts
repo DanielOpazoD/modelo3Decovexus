@@ -1498,6 +1498,7 @@ export class UltrasoundRenderer {
     p.use();
     p.tex('uEnv', 0, this.tEnv.textures[0]);
     p.f('uU', mLineU(theta, inputs.transducer.halfSector));
+    p.f('uPulseColumn', slot);
     this.setGreyUniforms(p, inputs.bmode);
     drawFullscreen(gl);
   }
