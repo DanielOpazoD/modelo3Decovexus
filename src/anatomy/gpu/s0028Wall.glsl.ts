@@ -1,3 +1,4 @@
+import { mix, smoothstep } from '../../core/vec3';
 import { S0028_BUNDLE as B } from '../people/s0028/descriptor';
 import { LUMBAR_AXIS, S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../people/s0028/respiratorySupport';
 import { S0028_SCARPA_FRACTION } from '../people/s0028/solidsData';
@@ -214,6 +215,19 @@ const S0028_MIRROR_TAIL_GLSL = /* glsl */ ` if (dot(c.n, c.n) < 2.0) { gasSeg = 
 const S0028_REPLICA_GLSL = /* glsl */ `(mirrorHit < 0.0 ? PLEURA_RT : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dir0)) / 0.06))`;
 const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? PLEURA_RT : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dirK)) / 0.06))`;
 
+// [ESTIMADO] El pulso entero en las tres miradas (573) excedía el blanco tras la cava: una banda gruesa en vez de una línea.
+// −11 dB en la base medial, calibrado en GPU real junto con la ganancia 0,42 de la interfaz (587): −18,8 dB netos. Se conserva
+// el refuerzo lateral de la 547, del que dependen las líneas A (575); con la 587 queda 7,5 dB más bajo y sigue en el blanco.
+const PLEURA_GAIN = [2.2, 8] as const;
+// [ESTIMADO] Fundido de ±5 mm alrededor del límite medial de 20 mm del espejo (554).
+const PLEURA_BLEND_MM = [15, 25] as const;
+
+/** Abscisa del punto de gas en el mundo, en mm. @twin gas-intestinal */
+export function s0028PleuraGain(xMm: number, beamCos: number): number {
+  const lateral = smoothstep(...PLEURA_BLEND_MM, Math.abs(xMm));
+  return mix(...PLEURA_GAIN, lateral) * smoothstep(0.35, 0.85, beamCos);
+}
+
 /**
  * Cara del pulmón que no hace espejo (decisión 547): línea lisa a la profundidad en que empieza el pulmón, con el brillo de la cara
  * hepática del diafragma que continúa. Con la cara a tramos del gas intestinal, 9 veces más débil, el diafragma de la esplenorrenal
@@ -223,7 +237,8 @@ const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? PLEURA_RT : PLEU
 const pleuraFace = (point: string, step: string): string => /* glsl */ `float lungGapMm=s28PT(toMaterial(${point}),2);
   if(lungGapMm<1.0){
     float beamCos=0.5*(s28PT(toMaterial(${point}-2.0*normalize(${point}-uCurvC)),2)-lungGapMm);
-    return vec3(clamp(-lungGapMm/max(beamCos,0.3),0.0,${step}),8.0*smoothstep(0.35,0.85,beamCos),-1.0);
+    return vec3(clamp(-lungGapMm/max(beamCos,0.3),0.0,${step}),
+      mix(${PLEURA_GAIN.map(glslFloat).join(',')},smoothstep(${PLEURA_BLEND_MM.map(glslFloat).join(',')},abs(${point}.x)))*smoothstep(0.35,0.85,beamCos),-1.0);
   }`;
 
 /**

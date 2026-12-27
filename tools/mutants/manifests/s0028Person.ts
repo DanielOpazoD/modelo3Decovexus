@@ -141,6 +141,14 @@ export const s0028Look: MutantManifest = {
   module: 'src/anatomy/people/s0028/gpu.ts',
   mutants: [
     {
+      name: 'espejo-pleural-sin-normalizar',
+      origin: 'arco diafragmático saturado tras el hígado (criterio del responsable)',
+      breaks: 'La especular y la difusa del diafragma con pulmón detrás ganan 7,5 dB y el arco se recorta en una banda gruesa.',
+      from: '  [Interface.Pleura]: { slopeRms: 0.5, gain: 0.42 },',
+      to: '  [Interface.Pleura]: { slopeRms: 0.5 },',
+      tests: ['src/validation/s0028TissueLook.test.ts'],
+    },
+    {
       name: 'cortical-sin-normalizar',
       origin: 'saturación de la cortical con el lóbulo de la decisión 368',
       breaks: 'La especular y la difusa ganan 10,46 dB y la cima lumbar se ensancha por recorte de blancos.',

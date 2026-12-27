@@ -17,7 +17,10 @@ export const S0028_INTERFACE_LOOK = Object.freeze({
   // El factor 0,15/0,50 devuelve a la especular su escala 1/s y a la difusa su amplitud original (−10,46 dB en ambas).
   [Interface.RibCortex]: { slopeRms: 0.5, gain: 0.3 },
   // El diafragma con el pulmón detrás, igual (decisión 542): de refilón desaparecía y el hígado seguía sin borde en su espejo.
-  [Interface.Pleura]: { slopeRms: 0.5 },
+  // Como en la cortical (583), interfaceAmplitude divide por la pendiente de la tabla (0,21): con el lóbulo ancho el arco se
+  // recortaba en una banda blanca gruesa. 0,21/0,5 devuelve a la especular su escala 1/s y a la difusa su amplitud original
+  // (−7,5 dB en ambas). [EXTRAPOLACIÓN PROPIA]
+  [Interface.Pleura]: { slopeRms: 0.5, gain: 0.42 },
   // [ESTIMADO] Eco especular de la vesícula a 35° de incidencia, −10 dB respecto al pico.
   // El lóbulo se ensancha y la componente difusa gana 3,1 dB. Se conservan las facetas, el espesor y la bilis.
   [Interface.GallbladderLumen]: { slopeRms: 0.3 },

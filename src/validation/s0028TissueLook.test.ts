@@ -171,6 +171,22 @@ it('s0028: la cortical ancha conserva sus facetas de 5° y, de refilón, no da d
   expect(Math.exp(-(1 - c2) / c2 / 0.75) / c2).toBeGreaterThan(0.5);
 });
 
+it('s0028: el diafragma con pulmón detrás conserva el lóbulo ancho sin ganar amplitud', () => {
+  const K0 = (2 * Math.PI * 3.5e6) / 1540 / 1000,
+    face = Interface.Pleura,
+    look = S0028_INTERFACE_LOOK[face],
+    own = interfaceUniforms(K0, undefined, S0028_INTERFACE_LOOK),
+    shared = interfaceUniforms(K0);
+  // El lóbulo sigue siendo el de la 542 (pendiente 0,5). Como en la cortical (583), la ganancia 0,21/0,5 devuelve a la difusa
+  // su amplitud de tabla y a la especular su escala 1/s: de frente queda unos 8 dB bajo la cara estrecha, no por encima.
+  expect(own[4 * face + 2]).toBeCloseTo(1, 6);
+  expect(look.gain * (look.slopeRms / INTERFACES[face].slopeRms)).toBeCloseTo(1, 2);
+  const front = (l?: typeof S0028_INTERFACE_LOOK) => facetEchoField(face, 1, 1, IFACE_SHIFT_MM, K0, undefined, l);
+  expect(ampDb(front(S0028_INTERFACE_LOOK) / front())).toBeLessThan(-6.5);
+  expect(ampDb(front(S0028_INTERFACE_LOOK) / front())).toBeGreaterThan(-9.5);
+  expect(own[4 * face] / shared[4 * face]).toBeCloseTo(look.gain, 6);
+});
+
 it('s0028: la cima lumbar conserva un pico brillante y fino sin recorte tras la PSF', () => {
   // [ESTIMADO] Cima a 130 mm en armónica, con la atenuación hepática compensada por la TGC.
   // Especular frontal coherente entre líneas, sin moteado. Núcleos de las pasadas C y D del banco de caras.

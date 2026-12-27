@@ -97,9 +97,11 @@ test('bajo la pleura de la pared, las líneas A destacan y la neblina se apaga c
   const [pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb] = [0, 1, 2, 3, 4, 5, 6].map(column);
   const tag = JSON.stringify({ pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb });
   expect(pleura, tag).toBeGreaterThan(5);
-  // La segunda línea A sale 14 dB o más sobre la neblina de entre la pleura y ella (antes no destacaba) y muy por debajo de la pleura.
+  // La segunda línea A sale 14 dB o más sobre la neblina de entre la pleura y ella (antes no destacaba) y muy por debajo de la pleura:
+  // 10 dB o más. Desde la 587 la cara lisa lleva la ganancia del espejo (−7,5 dB) y sus réplicas no: quedan 13 dB bajo ella (eran 21).
+  // En pantalla la línea pleural sigue en el blanco y las líneas A no cambian.
   expect(second / hazeSecond, tag).toBeGreaterThan(5);
-  expect(second / pleura, tag).toBeLessThan(0.2);
+  expect(second / pleura, tag).toBeLessThan(0.3);
   // La tercera es más débil que la segunda y aún se distingue de su neblina; la cuarta, más débil que la tercera.
   expect(third / second, tag).toBeLessThan(0.5);
   expect(third / hazeThird, tag).toBeGreaterThan(3);

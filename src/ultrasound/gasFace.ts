@@ -45,9 +45,9 @@ export const GAS_FACE = {
    */
   tailEfoldMm: 15,
   /**
-   * Ganancia de las réplicas (líneas A) de la mirada 0 por la ganancia de la cara del gas de esa línea (8 en la pleura lisa vista de
-   * frente, 0,15–1 en el intestino, 0 de refilón): la réplica k vale (0,9 + esto·cara)·R_t^(k−1)·T_gas^k. Las réplicas nacen de la
-   * reflexión de la cara, así que siguen su brillo; antes eran 0,9·0,5^(k−1)·T_gas^k con cualquier cara y quedaban 52 dB bajo la
+   * Ganancia de las réplicas (líneas A) de la mirada 0 por la ganancia de la cara del gas de esa línea (2,2 medial y 8 lateral en la
+   * pleura lisa de frente, 0,15–1 en el intestino, 0 de refilón). La réplica k vale (0,9 + esto·cara)·R_t^(k−1)·T_gas^k. Las réplicas
+   * siguen el brillo de la cara. Antes valían 0,9·0,5^(k−1)·T_gas^k con cualquier cara y quedaban 52 dB bajo la
    * línea pleural, sin verse. Con 5, la segunda queda unos 29 dB bajo la pleura y la tercera, unos 23 dB bajo la segunda (envolvente de la
    * intercostal de s0028). Solo la mirada 0: en las dirigidas la pleura refleja fuera del eje. [ESTIMADO a la vista]
    */

@@ -49,7 +49,7 @@ Medido en el candidato basado en main `8edc0979` el 2026-12-27 con `tools/docs/e
 | `pwMeasurements.js`                                 |     122.880 |      21.099 |    101.781 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `query.js`                                          |     122.880 |        3713 |    119.167 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `renalStasis.js`                                    |     122.880 |        5260 |    117.620 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `runtime.js`                                        |     122.880 |      37.392 |     85.488 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `runtime.js`                                        |     122.880 |      37.495 |     85.385 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `series.js`                                         |     122.880 |         532 |    122.348 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
 | `sourceVolume.js`                                   |     122.880 |        2155 |    120.725 | B        | —        | `tools/ci/bundleBudgets.ts`            |
@@ -63,7 +63,7 @@ Medido en el candidato basado en main `8edc0979` el 2026-12-27 con `tools/docs/e
 | `thoracic-direct.gzip.bin`                          |   6.020.187 |   4.513.019 |  1.507.168 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
 | `three.js`                                          |     385.024 |     363.808 |     21.216 | B        | 307      | `tools/ci/bundleBudgets.ts`            |
 | `units.js`                                          |     122.880 |         400 |    122.480 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| JS clausura s0028 (Workers y ganchos incluidos)     |   1.165.568 |   1.157.373 |       8195 | B        | 567      | `tools/ci/personBundles.ts`            |
+| JS clausura s0028 (Workers y ganchos incluidos)     |   1.165.568 |   1.157.476 |       8092 | B        | 567      | `tools/ci/personBundles.ts`            |
 | Descarga del paquete s0028 (gzip)                   |  25.000.000 |  17.370.427 |  7.629.573 | B        | 318      | `src/anatomy/people/s0028/surfaces.ts` |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.143.193 | 11.366.809 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
@@ -81,11 +81,11 @@ Programas especializados (`shaderLimits.test.ts`, decisiones 309 y 320): tokens 
 
 | Programa                  |      Tokens / techo |    Uso | Ramas / techo |    Uso | Ranuras | Samplers |
 | ------------------------- | ------------------: | -----: | ------------: | -----: | ------: | -------: |
-| `FRAG_RAWFIELD`           | 464.036 / 1.385.000 | 33,5 % | 3222 / 11.060 | 29,1 % |     136 |       10 |
-| `FRAG_RAWFIELD_ECHO`      |   202.291 / 577.000 | 35,1 % |   1368 / 4640 | 29,5 % |     137 |       16 |
-| `FRAG_RAWFIELD_CLASS`     |   160.755 / 455.000 | 35,3 % |   1071 / 3830 | 28,0 % |     136 |       10 |
-| `FRAG_RAWFIELD_ELEVATION` |   159.546 / 455.000 | 35,1 % |   1056 / 3830 | 27,6 % |     137 |       15 |
-| `FRAG_RAWFIELD_GRADIENT`  |   125.954 / 351.000 | 35,9 % |    747 / 2760 | 27,1 % |     138 |       15 |
+| `FRAG_RAWFIELD`           | 464.061 / 1.385.000 | 33,5 % | 3222 / 11.060 | 29,1 % |     136 |       10 |
+| `FRAG_RAWFIELD_ECHO`      |   202.316 / 577.000 | 35,1 % |   1368 / 4640 | 29,5 % |     137 |       16 |
+| `FRAG_RAWFIELD_CLASS`     |   160.780 / 455.000 | 35,3 % |   1071 / 3830 | 28,0 % |     136 |       10 |
+| `FRAG_RAWFIELD_ELEVATION` |   159.571 / 455.000 | 35,1 % |   1056 / 3830 | 27,6 % |     137 |       15 |
+| `FRAG_RAWFIELD_GRADIENT`  |   125.979 / 351.000 | 35,9 % |    747 / 2760 | 27,1 % |     138 |       15 |
 | `FRAG_TRANS_HITS`         |   188.432 / 513.000 | 36,7 % |   1429 / 4470 | 32,0 % |     101 |        6 |
 | `FRAG_TRANS_HITS_GRID`    |    87.505 / 252.000 | 34,7 % |    691 / 2210 | 31,3 % |     102 |       11 |
 | `FRAG_COLOR`              |    80.090 / 248.000 | 32,3 % |    628 / 2160 | 29,1 % |     111 |        7 |
