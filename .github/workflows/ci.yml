@@ -1,7 +1,8 @@
 # Integración continua: lo mismo que `npm run check` en local (formato, lint,
 # tipos, todas las pruebas con umbrales de cobertura, build y presupuesto de
 # bundle) más la auditoría de dependencias de producción. Las matrices IQ se ejecutan
-# sin instrumentación V8, conservando todas sus aserciones; el resto aporta cobertura.
+# sin instrumentación V8, conservando todas sus aserciones; el resto aporta cobertura,
+# repartido en cuatro corredores cuyos informes se reúnen para juzgar los umbrales (decisión 574).
 name: CI
 
 on:
@@ -20,12 +21,10 @@ concurrency:
 
 jobs:
   check:
-    name: lint · tipos · tests · build · presupuesto
+    name: lint · tipos · build · presupuesto
     runs-on: ubuntu-24.04
-    # La matriz IQ corre en otro corredor; conserva umbrales y el veredicto exige ambas fases.
-    # Tope de 40 min: el job tarda de 13 a 25 min según el corredor que toque (medido el 13-11-2026 en ocho ejecuciones) y con 25
-    # se cancelaba con todas sus etapas en verde. No cambia ninguna prueba ni su plazo.
-    timeout-minutes: 40
+    # Sin pruebas: las de core corren en `core` (cuatro corredores) y las matrices IQ en `matrix-validation`.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,8 +42,65 @@ jobs:
       - run: npm run build
       - name: Todas las pruebas E2E previstas, una vez entre los fragmentos
         run: node --import tsx tools/ci/verify-e2e-shards.ts
-      - name: Cobertura de fuentes (umbrales intactos)
-        run: npm run test:coverage:core
+      - name: Auditoría de dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
+      - name: Guardar el build
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  # Las pruebas de core con instrumentación V8, repartidas: en un solo corredor tardaban de 30 a 40 min y agotaron el tope del
+  # trabajo con todas sus etapas en verde (CI52020772938). Cada fragmento deja su informe; ninguno juzga umbrales.
+  core:
+    name: pruebas con cobertura ${{ matrix.shard }}/${{ strategy.job-total }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx tools/ci/run-validation-phase.ts core ${{ matrix.shard }}/${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: core-blob-${{ matrix.shard }}
+          include-hidden-files: true
+          path: .validation/core-blobs
+          retention-days: 3
+          if-no-files-found: error
+
+  # Reúne los cuatro informes en el core.json y la cobertura de siempre: aquí se juzgan los umbrales, intactos.
+  coverage:
+    name: Cobertura de fuentes (umbrales intactos)
+    needs: core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: core-blob-*
+          path: .validation/core-blobs
+          merge-multiple: true
+      - run: node --import tsx tools/ci/run-validation-phase.ts core merge
       - name: Guardar informes para revisar tiempos y cobertura
         if: always()
         uses: actions/upload-artifact@v7
@@ -57,15 +113,6 @@ jobs:
             .validation/coverage-summary.json
           retention-days: 14
           if-no-files-found: error
-      - name: Auditoría de dependencias de producción
-        run: npm audit --omit=dev --audit-level=high
-      - name: Guardar el build
-        if: success()
-        uses: actions/upload-artifact@v7
-        with:
-          name: dist
-          path: dist
-          retention-days: 7
 
   matrix-validation:
     name: Matrices exhaustivas IQ y anatomía
@@ -129,7 +176,7 @@ jobs:
           if-no-files-found: error
 
   # En paralelo con `check` (no depende de él): el tiempo total de CI es el del más lento.
-  # Repartida en doce fragmentos, cada uno con un solo trabajador (playwright.config.ts): SwiftShader usa todos los
+  # Repartida en dieciséis fragmentos, cada uno con un solo trabajador (playwright.config.ts): SwiftShader usa todos los
   # núcleos del corredor en cada cuadro, y con dos trabajadores por corredor las pruebas se disputaban la CPU, tardaban
   # el doble y agotaban sus plazos a días alternos (79 % de ejecuciones de main en rojo, septiembre de 2026).
   e2e:
@@ -139,7 +186,8 @@ jobs:
     # CI37762865146 perdió 9 min en esa preparación y agotó el límite sin completar el informe.
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
-    # Unas 170 pruebas consumen unos 250 min acumulados: doce corredores, sin ampliar los plazos individuales.
+    # Unas 170 pruebas consumen unos 250 min acumulados: dieciséis corredores (eran doce hasta la decisión 574: el más lento
+    # marcaba 37 min), sin ampliar los plazos individuales.
     # 11-11-2026: el mismo fragmento tarda de 19 a 40 min según el corredor (CI43104280280 frente a CI43106840942, donde el
     # 3/12 se canceló con sus 15 pruebas terminadas en verde). El límite del trabajo sólo detecta un cuelgue del corredor;
     # cada prueba conserva su plazo propio. Sube de 40 a 55 min para quedar fuera de ese ruido.
@@ -147,7 +195,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -196,19 +244,21 @@ jobs:
             test-results
           retention-days: 7
 
-  # El veredicto que protege main (regla de la rama): verde solo si `check`, matriz IQ y todos los fragmentos E2E lo están.
+  # El veredicto que protege main (regla de la rama): verde solo si `check`, la cobertura reunida, la matriz IQ y todos los
+  # fragmentos E2E lo están.
   # Un solo nombre estable aunque cambie el número de fragmentos; `always()` para que un trabajo cancelado o fallido
   # dé rojo y no «omitido».
   veredicto:
     name: CI verde (check + e2e)
     if: always()
-    needs: [check, matrix-validation, triplex-early, e2e]
+    needs: [check, coverage, matrix-validation, triplex-early, e2e]
     runs-on: ubuntu-24.04
     steps:
       - name: check, matriz IQ y E2E en verde
         run: |
-          echo "check: ${{ needs.check.result }} · matriz: ${{ needs.matrix-validation.result }} · tríplex: ${{ needs.triplex-early.result }} · e2e: ${{ needs.e2e.result }}"
+          echo "check: ${{ needs.check.result }} · cobertura: ${{ needs.coverage.result }} · matriz: ${{ needs.matrix-validation.result }} · tríplex: ${{ needs.triplex-early.result }} · e2e: ${{ needs.e2e.result }}"
           test "${{ needs.check.result }}" = success
+          test "${{ needs.coverage.result }}" = success
           test "${{ needs.matrix-validation.result }}" = success
           test "${{ needs.triplex-early.result }}" = success
           test "${{ needs.e2e.result }}" = success

@@ -39,8 +39,9 @@ it('s0028 dibuja las fascias de la pared con reflectividad uniforme y solo refle
 
 it('la cara del pulmón que no hace espejo es una línea lisa, en las dos miradas y también compactada (547)', () => {
   // Antes de los tres ruidos del gas intestinal: donde empieza el pulmón, con ganancia según la incidencia y sin colas de cometa.
+  // El −1 del peso de la estría le da su propia cola (`GAS_FACE.smoothFaceTail`, decisión 573).
   const pleura =
-    /vec3\s+bowelGas\([^)]*\)\s*\{\s*float lungGapMm=s28PT\(toMaterial\(p\),2\);\s*if\(lungGapMm<1\.0\)\{[^}]*smoothstep\(0\.35,0\.85,beamCos\),0\.0\);\s*\}/;
+    /vec3\s+bowelGas\([^)]*\)\s*\{\s*float lungGapMm=s28PT\(toMaterial\(p\),2\);\s*if\(lungGapMm<1\.0\)\{[^}]*smoothstep\(0\.35,0\.85,beamCos\),-1\.0\);\s*\}/;
   const sources = [PASSES.FRAG_RAWFIELD, PASSES.FRAG_RAWFIELD_STEERED];
   for (const source of sources) {
     expect(personShader(source, { person: 's0028', bundle })).toMatch(pleura);

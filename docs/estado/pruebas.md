@@ -1,19 +1,19 @@
 # Estado vigente: pruebas
 
-Actualizado: 2026-12-26 sobre main `4af60fc2`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
+Actualizado: 2026-12-26 sobre main `abbed38f`. Qué capas de prueba hay, cuánto tardan y cómo se acepta un cambio. La
 estrategia está en `docs/TESTING.md`; el procedimiento de aceptación y fusión, en `CONTRIBUTING.md`.
 
 ## Capas
 
 <!-- capas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `4af60fc2` el 2026-12-26 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `abbed38f` el 2026-12-26 con `tools/docs/estado.ts`.
 
 | Capa                                    |  Cuántas | Dónde                                   |
 | --------------------------------------- | -------: | --------------------------------------- |
-| Archivos vitest (rápidos + lentos)      |      353 | `src/**/*.test.ts`                      |
-| De ellos, lentos (`// @tier slow`)      |       38 | `npm run test:slow`, `check`, CI        |
-| Especificaciones e2e / llamadas `test(` | 70 / 145 | `e2e/*.spec.ts`, 12 fragmentos en la CI |
+| Archivos vitest (rápidos + lentos)      |      356 | `src/**/*.test.ts`                      |
+| De ellos, lentos (`// @tier slow`)      |       41 | `npm run test:slow`, `check`, CI        |
+| Especificaciones e2e / llamadas `test(` | 71 / 146 | `e2e/*.spec.ts`, 16 fragmentos en la CI |
 | Contratos Python                        |       14 | `tools/anatomy/*_test.py` (local)       |
 
 <!-- fin de capas -->
@@ -23,7 +23,7 @@ Medido en el candidato basado en main `4af60fc2` el 2026-12-26 con `tools/docs/e
 | Unitarias rápidas  | DSP, unidades, clasificador VExUS, anatomía por puntos, sonda, contratos estáticos (GLSL, docs, capas)           | `npm test`, gancho de push, `check` |
 | Lentas             | fisiología emergente por caso, cadena Doppler y cadena completa del alumno (decisión 94)                         | `npm run test:slow`, `check`, CI    |
 | Cobertura          | umbrales globales que solo suben y dos fases con sello por commit. Las escalas de s0028 van en matrices IQ (498) | `check`, CI                         |
-| e2e                | arranque, casos, medición, contexto WebGL y equivalencia TS ↔ GLSL de s0028 con SwiftShader (decisiones 30, 57)  | CI en doce fragmentos               |
+| e2e                | arranque, casos, medición, contexto WebGL y equivalencia TS ↔ GLSL de s0028 con SwiftShader (decisiones 30, 57)  | CI en dieciséis fragmentos          |
 | Contratos Python   | fuente y exportadores del TAC de la migración s0028                                                              | local, al tocar `tools/anatomy`     |
 | Banco de fidelidad | textura e interfaces en GPU real                                                                                 | a mano en cada PR de imagen         |
 
@@ -62,12 +62,12 @@ ampliar plazos (decisión 322).
 
 ## CI y recibo
 
-- Trabajos: `check` (lint, tipos, pruebas con cobertura, build y presupuesto), `matrix-validation`, `triplex-early` y la
-  e2e en doce fragmentos con un trabajador cada uno; plazos en `docs/estado/presupuestos.md`.
+- Trabajos: `check` (lint, tipos, build y presupuesto), `core` (pruebas con cobertura en cuatro fragmentos) y `coverage`
+  (los reúne y juzga los umbrales, 574), `matrix-validation`, `triplex-early` y la e2e en dieciséis fragmentos con un trabajador cada uno; plazos en `docs/estado/presupuestos.md`.
 - Las fases de validación dejan informes JSON con sello de fase, commit y SHA-256; el cierre comprueba sus bytes y la
   lista completa de archivos (`docs/TESTING.md`).
 - La e2e corre sin repeticiones y con `failOnFlakyTests`: un fallo ya impide integrar. El veredicto protegido de `main`
-  exige `check`, la matriz, el tríplex y todos los fragmentos; después, el recibo de aceptación verifica la ejecución
+  exige `check`, la cobertura reunida de los cuatro fragmentos de core (574), la matriz, el tríplex y todos los fragmentos e2e; después, el recibo de aceptación verifica la ejecución
   de cada prueba prevista una sola vez (`tools/ci/write-acceptance-receipt.ts`).
 - `main` exige el veredicto; ninguna PR se fusiona sin él (decisión 322).
 

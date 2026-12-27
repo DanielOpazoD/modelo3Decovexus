@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-26",
- "main": "4af60fc2",
+ "main": "abbed38f",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 284598
+   "actual": 284849
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 31943
+   "actual": 32187
   },
   {
    "what": "`highPass.js`",
@@ -193,7 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 37958
+   "actual": 37959
   },
   {
    "what": "`series.js`",
@@ -273,7 +273,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 66257
+   "actual": 66565
   },
   {
    "what": "`thoracic-direct.gzip.bin`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1161047
+   "actual": 1161851
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -357,7 +357,23 @@
   },
   {
    "what": "Trabajo «check» de la CI",
-   "limit": 40,
+   "limit": 15,
+   "unit": "min",
+   "decision": null,
+   "source": ".github/workflows/ci.yml",
+   "actual": null
+  },
+  {
+   "what": "Trabajo «core» de la CI",
+   "limit": 25,
+   "unit": "min",
+   "decision": null,
+   "source": ".github/workflows/ci.yml",
+   "actual": null
+  },
+  {
+   "what": "Trabajo «coverage» de la CI",
+   "limit": 10,
    "unit": "min",
    "decision": null,
    "source": ".github/workflows/ci.yml",
@@ -393,51 +409,51 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 461716,
-   "branches": 3207,
+   "tokens": 461738,
+   "branches": 3208,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "2e1ab9715816d7d9d5146c5afbad4bd8524a35f62507de0ed474e53413cdc03b"
+   "sourceSha256": "76514ccf377af3c159842dc4a0d9cef3b922221993e162c70581cd677ec55831"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
    "tokenLimit": 577000,
    "branchLimit": 4640,
-   "tokens": 202116,
-   "branches": 1363,
+   "tokens": 202138,
+   "branches": 1364,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "c4f2b26f4467c3aaf49a2bd580445bd2c3b12cf51af250fa14523a12dddf58cb"
+   "sourceSha256": "78a732cde5640a452753ec09958cd697a4f29cfb441dd0f2cd54488064ce5ac7"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 160627,
-   "branches": 1067,
+   "tokens": 160649,
+   "branches": 1068,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "9b3953ede5f288a1074d02b2dd9cd69ed07eef03fe7253c78632de73517503e9"
+   "sourceSha256": "65b4eb701c4524225e185ef5fc165ead9676a7469f12f9996dd7aac3cf112669"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 159418,
-   "branches": 1052,
+   "tokens": 159440,
+   "branches": 1053,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "9aef47a4b69ef7e76203b0d11035a944b475c765e885f0789da6bf9b7270f0b7"
+   "sourceSha256": "fba3d296e8b2f4a713c3ed452f53d2bff1940e613fcb03df9c88d33e8300249e"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
    "tokenLimit": 351000,
    "branchLimit": 2760,
-   "tokens": 125895,
-   "branches": 745,
+   "tokens": 125917,
+   "branches": 746,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "b9dbae5f6218795ec3ce705c6b05ac661dd92bc826c7e0976630c7b35e488aa3"
+   "sourceSha256": "9bca51a87ed31634f05ab35d1256183f20b4735a9ef0b6d9458beaff92c4d786"
   },
   {
    "name": "FRAG_TRANS_HITS",
@@ -472,11 +488,11 @@
  ],
  "s0028DescriptorSha256": "d11cf1535e8828b66f42037010e1cbb50297653e6d3c29363e2125fc6e85f9d4",
  "tests": {
-  "vitestFiles": 353,
-  "slowFiles": 38,
-  "e2eSpecs": 70,
-  "e2eTestCalls": 145,
-  "e2eShards": 12,
+  "vitestFiles": 356,
+  "slowFiles": 41,
+  "e2eSpecs": 71,
+  "e2eTestCalls": 146,
+  "e2eShards": 16,
   "pythonContracts": 14
  }
 }

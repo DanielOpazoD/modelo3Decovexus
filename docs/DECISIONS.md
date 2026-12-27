@@ -13916,3 +13916,29 @@ fuera y el perfil se apaga antes del borde de su banda. La difusa conserva su pu
 **Consecuencias.** En esos puntos el eco baja de 20–56 a 0,3–4,4 (17 dB o más) y el arco vertebral queda más parejo: 16–32 entre 12° y 48° (antes 17–72). De refilón se
 conserva el 96 % del eco a 130 mm y el 82 % a 240 mm. Cambia la huella de los 12 programas de B. Sin aspecto propio la cuenta es la misma.
 **Verificación.** `s0028TissueLook` e `interfaceEcho` fallan sin el cambio; mutantes `facetas-con-la-pendiente-del-aspecto` y `cortical-de-refilon-sin-doblar`; láminas de las ocho ventanas.
+
+## 573. La línea pleural que no hace espejo, entera y en las tres miradas
+
+**Contexto.** En la subxifoidea y la subcostal, la base del pulmón detrás de la cava (sin espejo, 554; cara lisa, 547) salía como una línea a grumos de cuatro líneas, a un tercio
+de su brillo. Leído en Metal: su profundidad era exacta (0,06 mm), pero el gas se publicaba desde su propia fila gruesa y la cara cae hasta un paso antes, así que la mirada 0 dibujaba
+solo el trozo del pulso que caía en esa fila (pico 0,02–1,7 de una línea a otra). Las dos miradas dirigidas no la dibujaban: tomaban el tipo de gas de la marca del segmento (pulmón, 1).
+**Opciones.** Repartir el pulso entre líneas (546) o promediar la normal del diafragma no cambian nada visible: el corte era del borde de la fila. Se midieron y se retiraron.
+**Decisión.** El gas sin espejo se publica desde las filas a las que llega el pulso de su cara (el alcance del eco, como el espejo: una fila a 165 mm, dos a 90), en la mirada 0 y en el camino
+dirigido (`prefixDb`, `steeredPrefixDb`). El camino dirigido toma como gas sin espejo el pulmón que los impactos de la línea que cruza dejaron así, solo en su fila (`pathGasKind`). La cara y la
+cola se evalúan en el punto del gas, no en el reflejado por un espejo más hondo. La cola tras esa cara pasa a un tercio (`GAS_FACE.smoothFaceTail`), su nivel con una mirada. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** La línea queda continua (salto entre líneas vecinas de 0,80 a menos de 0,3) y con el mismo brillo en las tres miradas; en el compuesto sube de 0,37 a 2,8. La sombra de detrás
+conserva su nivel y pierde las estrías del intestino. Tras una pleura oblicua, a la cola de una mirada dirigida le falta el 2–11 % de las celdas (tenue). Cambian 28 huellas.
+**Verificación.** `transmission`, `gasFace` y `e2e/pleuralFace` fallan sin el cambio; siete mutantes (`gas-publicado-desde-su-fila`, `pulmon-sin-espejo-con-su-marca`…); láminas de las ocho ventanas.
+
+## 574. La cobertura de la CI se reparte en cuatro corredores y la e2e en dieciséis
+
+**Contexto.** El job `check` corría todas las pruebas de core con instrumentación V8 en un solo corredor: 30 min de 32 en la última ejecución verde, y 40 en la de la PR 183, que agotó su
+tope (382) y se canceló con todas sus etapas en verde. La e2e, doce fragmentos de 20 min estimados, tardó de 18 a 37 según el corredor. Cada cambio esperaba 40–45 min.
+**Opciones.** Subir otra vez el tope (no acorta nada); quitar la cobertura de la PR y dejarla en main (pierde el umbral como puerta); repartir sin cambiar ni una prueba. Se elige esto.
+**Decisión.** `core` pasa a cuatro corredores (`run-validation-phase.ts core i/4`: mismas pruebas y plazo, informe binario de Vitest, sin juzgar umbrales) y el trabajo `coverage` los reúne
+(`core merge`) en el mismo `core.json`, la misma cobertura con sus umbrales intactos y la misma procedencia. `check` queda en formato, índice, lint, tipos, build, presupuesto y auditoría
+(tope 15 min). La e2e pasa de doce a dieciséis fragmentos con el mismo reparto por coste. El veredicto protegido exige además `coverage`. La reunión rechaza un juego incompleto de
+fragmentos y una cobertura que no midió nada. `s0028ExamChain` (27 min en un solo trabajador, más que el tope de su corredor) se reparte en cuatro archivos con las mismas pruebas.
+**Consecuencias.** La espera la marca el fragmento e2e más lento: de unos 40 a unos 25 min. Mismas pruebas, aserciones, plazos y umbrales; `npm run check` en local no cambia. Con 23
+trabajos frente a los 20 simultáneos de la cuenta, tres esperan a que acaben los primeros (2–4 min).
+**Verificación.** `validationEvidence`, `coveragePartition`, `e2eShardPlan` y `e2eWeightedPlan` fijan los argumentos y el flujo; reunión probada en local; revisión independiente (Astra); la CI de este cambio.

@@ -32,6 +32,12 @@ export const GAS_FACE = {
   tailBase: 0.3,
   /** Lo que añade una estría (cola de cometa) a la cola [ESTIMADO: +11 dB en el pico de sus bandas, +6 de media]. */
   tailStreak: 0.75,
+  /**
+   * Cola tras la cara lisa de una persona (peso de estría negativo: el pulmón de s0028 que no hace espejo, decisión 547): un tercio
+   * de `tailBase`. Su nivel se ajustó a ojo cuando solo la mirada 0 la dibujaba; desde que las tres miradas la llevan (decisión
+   * 573) se conserva así en la imagen compuesta. [EXTRAPOLACIÓN PROPIA]
+   */
+  smoothFaceTail: 0.1,
   /** Periodo (mm) de las bandas de la estría: reverberación en burbujas de ~1 mm [ESTIMADO]. */
   ringDownMm: 1.5,
   /** Sal de los ruidos (ajena a las de las facetas). */
@@ -54,6 +60,7 @@ export function bowelGas(pGas: Vec3, stepMm: number): [number, number, number] {
 
 /** Gemelo de `bowelGasTail` (GLSL): la ganancia de la cola sucia a d mm bajo el gas con el peso de estría `streak`. @twin gas-intestinal */
 export function bowelGasTail(streak: number, d: number): number {
+  if (streak < 0) return GAS_FACE.smoothFaceTail;
   const band = 0.55 + 0.45 * Math.cos((2 * Math.PI * d) / GAS_FACE.ringDownMm);
   return (GAS_FACE.tailBase + GAS_FACE.tailStreak * streak) * (1 + (band - 1) * streak);
 }
@@ -70,6 +77,7 @@ vec3 bowelGas(vec3 p, float step) {
   return vec3(smoothstep(0.2, 0.8, v) * step, ${glslFloat(GAS_FACE.faceMin)} + ${glslFloat(1 - GAS_FACE.faceMin)} * smoothstep(0.3, 0.7, u), smoothstep(0.55, 0.75, w));
 }
 float bowelGasTail(float w, float d) {
+  if (w < 0.0) return ${glslFloat(GAS_FACE.smoothFaceTail)};
   float band = 0.55 + 0.45 * cos(6.2831853 * d / ${glslFloat(GAS_FACE.ringDownMm)});
   return (${glslFloat(GAS_FACE.tailBase)} + ${glslFloat(GAS_FACE.tailStreak)} * w) * (1.0 + (band - 1.0) * w);
 }

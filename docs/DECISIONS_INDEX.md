@@ -576,3 +576,5 @@ Generado por `npm run docs:index` — no editar a mano.
 | [570](DECISIONS.md#L13883) | El valle de una vena lenta no es una pausa | vigente |
 | [571](DECISIONS.md#L13894) | Lo medido tras una intervención sigue a la verdad | vigente |
 | [572](DECISIONS.md#L13907) | Un hueso visto de refilón no da destellos | vigente |
+| [573](DECISIONS.md#L13920) | La línea pleural que no hace espejo, entera y en las tres miradas | vigente |
+| [574](DECISIONS.md#L13933) | La cobertura de la CI se reparte en cuatro corredores y la e2e en dieciséis | vigente |

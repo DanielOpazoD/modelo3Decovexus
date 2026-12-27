@@ -565,8 +565,9 @@ test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no
       expect(d.lumen.p50, tag).toBeLessThan(30);
     }
     // ninguna cara de órgano se blanquea (el diafragma, Morison y la vesícula son las más reflectantes). En la subxifoidea el haz
-    // llega perpendicular a la cúpula y a la línea pleural, que satura en su centro: 0,09 de los píxeles a ≤ 1 mm
-    const limits = { diaphragm: view.startPoint === 'subxiphoid' ? 0.15 : 0.02, morison: 0.02, gallbladder: 0.02 };
+    // llega perpendicular a la cúpula y a la línea pleural, que satura en su centro: 0,16 de los píxeles a ≤ 1 mm desde que la
+    // línea se dibuja entera (decisión 573; eran 0,09 con la línea cortada en tramos). El eco propio del diafragma sigue en 0
+    const limits = { diaphragm: view.startPoint === 'subxiphoid' ? 0.2 : 0.02, morison: 0.02, gallbladder: 0.02 };
     for (const face of ['diaphragm', 'morison', 'gallbladder'] as const)
       if (Number.isFinite(d.faceSaturated[face])) expect(d.faceSaturated[face], tag).toBeLessThanOrEqual(limits[face]);
     // el eco propio del diafragma, sin la pleura que tiene detrás: 0 en las cuatro vistas

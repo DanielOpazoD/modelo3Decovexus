@@ -41,6 +41,11 @@ export function lineHits(g: SegmentGrid, line: number): { mirrorSeg: number; gas
   return { mirrorSeg: g.mirrorSeg[line], gasSeg, boneSeg, gasKind };
 }
 
+/** Primer gas de A0 de la línea, fila y tipo: el leído de la GPU si la rejilla lo trae (`hitGasKind`) o el de las marcas de A1. */
+function a0GasHit(g: SegmentGrid, line: number): { gasSeg: number; gasKind: number } {
+  return g.hitGasSeg && g.hitGasKind ? { gasSeg: g.hitGasSeg[line], gasKind: g.hitGasKind[line] } : lineHits(g, line);
+}
+
 /** Prefijo de A2 en la fila k: dB ida y vuelta y primeros impactos (mm; −1 sin ellos). */
 export interface PrefixSample {
   db: number;
@@ -73,7 +78,9 @@ export function prefixDb(g: SegmentGrid, line: number, k: number): PrefixSample 
   const h = lineHits(g, line);
   const mr = g.mirrorR[line];
   const mirrorHit = h.mirrorSeg >= 0 && mr < (k + 1) * g.stepMm + IFACE_REACH_MM ? mr : -1;
-  const gasHit = h.gasSeg >= 0 && h.gasSeg <= k ? (h.gasSeg === h.mirrorSeg ? mr : (h.gasSeg + 0.5) * g.stepMm) : -1;
+  // el gas sin espejo, desde las filas al alcance de su eco, como el espejo (decisión 573)
+  const gasFrom = h.gasSeg === h.mirrorSeg ? h.gasSeg : h.gasSeg - mirrorLookaheadRows(g.stepMm);
+  const gasHit = h.gasSeg >= 0 && gasFrom <= k ? (h.gasSeg === h.mirrorSeg ? mr : (h.gasSeg + 0.5) * g.stepMm) : -1;
   const boneHit = h.boneSeg >= 0 && h.boneSeg <= k ? (h.boneSeg + 0.5) * g.stepMm : -1;
   return { db, gasHit, boneHit, mirrorHit, gasKind: gasHit >= 0 ? h.gasKind : 0 };
 }
@@ -137,6 +144,14 @@ export function mirrorLookaheadRows(stepMm: number): number {
 }
 
 /**
+ * Tipo del primer gas de un camino dirigido en la línea que cruza (`pathGasKind` de GLSL, decisión 573): el pulmón que los impactos
+ * de esa línea dejaron como gas sin espejo (tipo 2) lo es también en el camino, solo en la fila en que esa línea lo encuentra.
+ */
+export function pathGasKind(gas: number, hits: { gasSeg: number; gasKind: number }, s: number): number {
+  return gas === 1 && hits.gasKind === 2 && s === hits.gasSeg ? 2 : gas;
+}
+
+/**
  * Gemelo de A2 dirigido (decisión 58) sobre la rejilla de segmentos de la mirada 0, sin clasificación
  * nueva: el camino de la mirada θ que llega a (línea j, fila k) cruza la fila s cerca de la línea
  * j + (β(ρ_k) − β(ρ_s))/dφ, y de ella toma el segmento (la línea más cercana). Cada segmento radial se
@@ -185,7 +200,7 @@ export function steeredPrefixDb(
   // Ψ̃ del camino y su pendiente (decisión 86): el camino de más de cada segmento cruzado, con su ds/dρ, como en `refractionPsi`
   let psi = 0;
   let slope = 0;
-  for (let s = 0; s <= k + ahead; s++) {
+  for (let s = 0; s <= k + ahead && s < g.rows; s++) {
     let l: number;
     let seg = s;
     let scale = 1;
@@ -207,11 +222,17 @@ export function steeredPrefixDb(
         sMirror = along(g.mirrorR[l]);
       } else if (theta !== 0) scale = rho / Math.sqrt(rho * rho - a * a);
     }
+    const i = l * g.rows + seg;
+    const gas = g.gas[i] && g.gas[i] !== CURTAIN_GAS_KIND && sGas < 0;
     if (s > k) {
       if (frozen >= 0) break;
+      // el gas sin espejo de las filas al alcance de su eco, como en la mirada 0 (decisión 573); no el aire de delante de la piel
+      if (gas && (entered || !g.air[i])) {
+        sGas = along((s + 0.5) * step);
+        gasKind = pathGasKind(g.gas[i], a0GasHit(g, l), s);
+      }
       continue;
     }
-    const i = l * g.rows + seg;
     if (g.air[i] && !entered) continue;
     entered = true;
     if (g.bone[i] && !boneEntered) {
@@ -219,9 +240,9 @@ export function steeredPrefixDb(
       boneEntered = true;
     }
     if (g.bone[i] && sBone < 0) sBone = along((s + 0.5) * step);
-    if (g.gas[i] && g.gas[i] !== CURTAIN_GAS_KIND && sGas < 0) {
+    if (gas) {
       sGas = crossing ? sMirror : along((s + 0.5) * step);
-      gasKind = g.gas[i];
+      gasKind = pathGasKind(g.gas[i], a0GasHit(g, l), s);
     }
     db += g.db[i] * scale;
     const e = (g.excess[i] * scale) / (R + (s + 0.5) * step);

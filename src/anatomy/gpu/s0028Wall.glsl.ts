@@ -218,11 +218,12 @@ const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? 0.5 : PLEURA_RT 
  * Cara del pulmón que no hace espejo (decisión 547): línea lisa a la profundidad en que empieza el pulmón, con el brillo de la cara
  * hepática del diafragma que continúa. Con la cara a tramos del gas intestinal, 9 veces más débil, el diafragma de la esplenorrenal
  * desaparecía 16 mm antes de la pared posterior. Se apaga cuando el haz la roza: ahí daba un escalón por línea. [EXTRAPOLACIÓN PROPIA]
+ * En .z va −1: sin estría y con la cola sucia propia de esta cara (`GAS_FACE.smoothFaceTail`, decisión 573).
  */
 const pleuraFace = (point: string, step: string): string => /* glsl */ `float lungGapMm=s28PT(toMaterial(${point}),2);
   if(lungGapMm<1.0){
     float beamCos=0.5*(s28PT(toMaterial(${point}-2.0*normalize(${point}-uCurvC)),2)-lungGapMm);
-    return vec3(clamp(-lungGapMm/max(beamCos,0.3),0.0,${step}),8.0*smoothstep(0.35,0.85,beamCos),0.0);
+    return vec3(clamp(-lungGapMm/max(beamCos,0.3),0.0,${step}),8.0*smoothstep(0.35,0.85,beamCos),-1.0);
   }`;
 
 /**
