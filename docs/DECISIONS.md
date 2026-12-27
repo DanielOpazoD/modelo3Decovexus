@@ -14083,3 +14083,16 @@ esto.
 por caso cambia su clasificación como sangre; la luz portal se conserva. En inspiración profunda queda cierta angulosidad. Recursos −2.465 B; 0 B de GLSL.
 **Verificación.** `s0028Windows` (giro del contorno y luz antral; fallaban con el atlas anterior), `s0028Precomputed` y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max;
 integración y capturas de Claude.
+
+## 586. El reflejo del diafragma se dispersa con la distancia
+
+**Contexto.** En la ventana portal la cava se veía como un rectángulo negro: una línea del haz alcanza la cava y la vecina, reflejada en la pleura (508), devuelve hígado. Ese cambio dibujaba un
+lateral recto de 23 a 30 mm, con un salto de 14,8 dB entre líneas.
+**Opciones.** Atenuar el reflejo (solo desplazaba el corte); ensanchar la gaussiana lateral (producía franjas); repartir parte del eco reflejado en un halo lateral con la fase de los lóbulos. Se
+elige esto.
+**Decisión.** Con trayectos separados, la pasada D reparte el eco que viene de detrás del espejo: la desviación crece 0,21 mm por mm recorrido (doble de la inclinación de las facetas pleurales)
+[EXTRAPOLACIÓN PROPIA] tras 2 mm de guarda [ESTIMADO]. El núcleo conserva su energía. Gemelos TS (`clutter`) y GLSL (`FRAG_LATERAL`).
+**Consecuencias.** El borde de la cava cortada por el espejo pasa de 3,6 a 9,6 mm de transición (10 a 90 %) a 133,5 mm y el salto máximo baja a 4,2 dB por línea: se ve un vaso de borde suave. Fuera
+del espejo cambia menos de 0,1 dB; en la intercostal, menos de 0,85 dB. Dentro del espejo puede perderse detalle. Una lectura más de transmisión por muestra lateral. 544 B.
+**Verificación.** `clutter`, `compoundRenderer`, `passGraph`, `transmission` y `s0028Windows` (forma, energía, guarda pleural y conexión de ambas miradas), un mutante y capturas en GPU real.
+Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.

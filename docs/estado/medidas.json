@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-27",
- "main": "ee3130ce",
+ "main": "8edc0979",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 283647
+   "actual": 284174
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 31977
+   "actual": 31986
   },
   {
    "what": "`highPass.js`",
@@ -265,7 +265,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 47236
+   "actual": 47241
   },
   {
    "what": "`testHooks.js`",
@@ -273,7 +273,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 66565
+   "actual": 66568
   },
   {
    "what": "`thoracic-direct.gzip.bin`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1156829
+   "actual": 1157373
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

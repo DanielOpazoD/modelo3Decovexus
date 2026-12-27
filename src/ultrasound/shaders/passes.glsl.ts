@@ -3,7 +3,7 @@ import { COLOR_MAP_GLSL } from '../colorMap';
 import { COLOR_MIXTURE_GLSL } from '../colorMixture';
 import { SEGMENT_TAG_STRIDE } from '../segmentTag';
 import { C_RECONSTRUCTION_MM_S } from '../../core/units';
-import { ANATOMY_GLSL, anatomyGlsl } from '../../anatomy/gpu/anatomy.glsl';
+import { ANATOMY_GLSL, APERTURE_PATH_POLICY_GLSL, anatomyGlsl } from '../../anatomy/gpu/anatomy.glsl';
 import { APERTURE_GLSL, REFRACTION_GLSL, STEERED_APERTURE_GLSL } from '../aperture';
 import { COMPOUND, COMPOUND_GLSL } from '../compound';
 import { IFACE_REACH_MM, interfaceEchoGlsl } from '../interfaceEcho';
@@ -1424,6 +1424,7 @@ void main() {
 export const FRAG_LATERAL = /* glsl */ `${SHADER_HEADER_GLSL}
 uniform sampler2D uField;
 uniform sampler2D uRxNoise; // ruido del receptor de cada línea (C, decisión 89): no pasa por la PSF lateral
+uniform sampler2D uTrans; // A o0 u o3 de esta mirada: cruce del espejo en .w, −1 sin cruce
 uniform vec2 uTexel;
 uniform float uDepth;
 uniform float uCurvR;
@@ -1436,7 +1437,7 @@ uniform sampler2D uCoupling; // 1D: acoplamiento por línea (una línea sin cont
 uniform sampler2D uShadow;
 in vec2 vUv;
 out float oEnv;
-${LATERAL_PSF_GLSL}${TRANSMISSION_LERP_GLSL}
+${LATERAL_PSF_GLSL}${TRANSMISSION_LERP_GLSL}${APERTURE_PATH_POLICY_GLSL}
 // pantalla de fase del pedestal (clutter.ts: SIDELOBE_PHASES), indexada por k + ${CLUTTER.lateralMaxLines}
 ${SIDELOBE_PHASE_GLSL}
 void main() {
@@ -1449,8 +1450,9 @@ void main() {
   float coupling = texture(uCoupling, vec2(vUv.x, 0.5)).r * transLerp(uShadow, 2, int(gl_FragCoord.x), r);
   bool pedOn = uSidelobe.x > 0.0 && coupling > 0.0;
   int R = min(${CLUTTER.lateralMaxLines}, int(ceil(max(sigmaTex * 2.5, pedOn ? sigmaPed * 2.5 : 0.0))));
-  // el principal (real) y el pedestal (con su fase) por separado: la amplitud del pedestal sale de las sumas
-  // discretas (a² = ISLR·c²·Σgm²/Σgp²) y la energía del núcleo, de Σ|w|² = Σgm² + a²Σgp² + 2aΣgm·gp·cos φ
+  // Principal y pedestal por separado. Tras el espejo parte del principal lleva la fase del pedestal.
+  int mirrorRow = int(vUv.y * float(textureSize(uTrans, 0).y));
+  float mirrorSlope = ${CLUTTER.mirrorSlope.toFixed(5)} * sqrt(coupling) / (sigmaTex * lineSpacing);
   vec2 accM = vec2(0.0);
   vec2 accP = vec2(0.0);
   float sm = 0.0;
@@ -1463,11 +1465,21 @@ void main() {
     float gp = pedOn ? exp(-0.5 * pow(kf / sigmaPed, 2.0)) : 0.0;
     vec2 ph = PED_PHASE[k + ${CLUTTER.lateralMaxLines}];
     vec2 f = texture(uField, vUv + vec2(kf * uTexel.x, 0.0)).rg;
-    accM += gm * f;
-    accP += gp * vec2(ph.x * f.x - ph.y * f.y, ph.x * f.y + ph.y * f.x);
-    sm += gm * gm;
+    // Mismo origen que f. No interpolar el centinela −1 con la distancia de la línea vecina.
+    float mirrorSource = texelFetch(uTrans, ivec2(clamp(int(gl_FragCoord.x) + k, 0, int(uLinesF) - 1), mirrorRow), 0).w;
+    float mirrorHalo = 0.0;
+    if (AP_SEPARATE_PATHS && pedOn && mirrorSource >= 0.0 && r > mirrorSource + ${CLUTTER.mirrorGuardMm.toFixed(1)}) {
+      float mirrorSpread = mirrorSlope * (r - mirrorSource - ${CLUTTER.mirrorGuardMm.toFixed(1)});
+      float mirrorCore = inversesqrt(1.0 + mirrorSpread * mirrorSpread);
+      gm *= mirrorCore;
+      mirrorHalo = gp * gp * mirrorSpread * mirrorCore * inversesqrt(uSidelobe.y / ${Math.SQRT2.toFixed(7)});
+    }
+    vec2 pedField = vec2(ph.x * f.x - ph.y * f.y, ph.x * f.y + ph.y * f.x);
+    accM += gm * f + mirrorHalo * pedField;
+    accP += gp * pedField;
+    sm += gm * gm + mirrorHalo * (mirrorHalo + 2.0 * gm * ph.x);
     sp += gp * gp;
-    cx += gm * gp * ph.x;
+    cx += gm * gp * ph.x + mirrorHalo * gp;
   }
   float amp = pedOn ? coupling * sqrt(uSidelobe.x * sm / sp) : 0.0;
   vec2 f = (accM + amp * accP) * inversesqrt(sm + amp * amp * sp + 2.0 * amp * cx);

@@ -7,6 +7,7 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 - Imagen. El contenido del estómago y del intestino se ve como una suspensión irregular, con zonas más y menos densas; antes era una rejilla de puntos iguales (584).
 - Imagen. En la ventana portal subcostal el borde del hígado frente al estómago es curvo, sin esquina, y el antro se ve como un óvalo con luz; antes eran un bloque y dos láminas rectas (585).
+- Imagen. En la ventana portal la cava que queda cortada por el reflejo del diafragma se ve como un vaso de borde suave; antes era un rectángulo negro de lados rectos (586).
 - Imagen. Las costillas y la columna se dibujan como una línea fina que brilla de frente y se apaga hacia los lados; antes eran bandas gruesas de blanco puro (583).
 - Imagen. La cava entra en la aurícula derecha con un borde curvo; antes terminaba en un escalón recto, más visible con la cava dilatada. Su diámetro no cambia (582).
 - Imagen. La pared de la vesícula se ve como un anillo fino y continuo. Antes solo se veían dos arcos, donde el haz le llegaba de frente (579).
