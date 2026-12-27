@@ -63,7 +63,7 @@ import { harmonicNearUniform, noiseGain, transientGain } from './harmonic';
 import { interfaceUniforms } from './interfaceEcho';
 import { MColumnRing, M_COLUMNS, M_SAMPLES, mLineU } from './mmode';
 import { FRAME_PASSES, type PassId } from './passGraph';
-import { ELEV_SIGMA0_MM } from './pleura';
+import { ELEV_SIGMA0_MM, VENOUS_TAIL_MM } from './pleura';
 import { assembleQueryGradient } from './queryGradient';
 import { RECEIVER_NOISE, RECEIVER_NOISE_FRAMES } from './receiver';
 import { specializeAbdominalShader, specializeSceneShaders } from './sceneShader';
@@ -407,6 +407,8 @@ interface AtlasHitStages {
   refine: [RenderTarget, RenderTarget];
 }
 
+const isS0028 = (scene: AnatomyScene) => scene.identity.person === 's0028';
+
 export class UltrasoundRenderer {
   readonly gl: WebGL2RenderingContext;
   /** A0: misma discretización; atlas precalcula centros antes de reducir cada línea. */
@@ -587,8 +589,7 @@ export class UltrasoundRenderer {
     const renderer = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : '';
     // B y A0 por etapas (decisiones 190–192): en SwiftShader, para caber en sus límites; en s0028 también en la GPU nativa (decisión
     // 406), donde el programa único de B, con tres copias del clasificador, tardaba 12 ms y por etapas 3,6 (A0, de 5 a 1,4).
-    const stageRaw =
-      currentScene.hasAbdominalAtlas && (!renderer || /SwiftShader/i.test(renderer) || currentScene.identity.person === 's0028');
+    const stageRaw = currentScene.hasAbdominalAtlas && (!renderer || /SwiftShader/i.test(renderer) || isS0028(currentScene));
     // A0 precalcula centros; Metal conserva bisección/reflejo inline y B nativo.
     this.transmissionHitsPipeline =
       currentScene.hasAbdominalAtlas && (stageRaw || currentScene.identity.person === 'current') ? 'staged-atlas' : 'line';
@@ -1805,7 +1806,8 @@ export class UltrasoundRenderer {
       p.f('uSeed', (inputs.seed % 1000) / 7.0);
       p.f('uLattice', 0.42);
       p.f('uElevSigma0', ELEV_SIGMA0_MM);
-      p.f('uElevFocus', tr.elevationFocusMm);
+      // La prioridad Color lee el gris de B. Conservar también el pulso de medida de M.
+      p.v2('uElevFocus', tr.elevationFocusMm, isS0028(this.scene) && !inputs.color.enabled && !this.shortPulse ? VENOUS_TAIL_MM : 0);
       p.f('uElevHarmonic', inputs.bmode.harmonic ? 1 : 0);
       // el transitorio, de banda fundamental, se rechaza en armónica (decisión 77); el ruido del receptor va en C y D
       p.f('uTransientGain', transientGain(inputs.bmode.harmonic));
@@ -1953,7 +1955,7 @@ export class UltrasoundRenderer {
     program.v3('uLateral', inputs.frame.lateral);
     program.v3('uElev', inputs.frame.elevation);
     program.f('uElevSigma0', ELEV_SIGMA0_MM);
-    program.f('uElevFocus', tr.elevationFocusMm);
+    program.v2('uElevFocus', tr.elevationFocusMm, 0);
     program.f('uElevHarmonic', inputs.bmode.harmonic ? 1 : 0);
     this.setLateralPsfUniforms(program, inputs);
     drawFullscreen(gl);
@@ -2453,7 +2455,7 @@ export class UltrasoundRenderer {
       lines: W,
       rows: H,
       stepMm: depthMm / H,
-      separateMirrorPaths: this.currentScene.identity.person === 's0028',
+      separateMirrorPaths: isS0028(this.scene),
       db: new Float64Array(n),
       air: new Uint8Array(n),
       excess: new Float64Array(n),

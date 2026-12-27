@@ -739,7 +739,10 @@
     ["S28_LIVER_SEAM_GAIN", "_vdQ"],
     ["capsuleNeighbor", "_vdR"],
     ["pulseRow", "_pg0"],
-    ["pulseGrain", "_pg1"]
+    ["pulseGrain", "_pg1"],
+    ["venousSpreadMm", "_vt0"],
+    ["venousOffset", "_vt1"],
+    ["venousWallAmplitude", "_vt2"]
   ],
   "afterDot": [
     "COMP_NODES",

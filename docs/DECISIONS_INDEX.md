@@ -599,3 +599,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [593](DECISIONS.md#L14175) | La franja del modo M tiene grano de pulso a pulso y los rótulos siguen a la regla | vigente |
 | [594](DECISIONS.md#L14188) | Bajo la pleura cercana hay un velo con grano, no un fondo casi negro | vigente |
 | [595](DECISIONS.md#L14201) | El contorno pericárdico se distingue mejor en oblicuo | vigente |
+| [596](DECISIONS.md#L14209) | Un eco tenue suaviza el paso de la pared venosa a la luz en modo B | vigente |

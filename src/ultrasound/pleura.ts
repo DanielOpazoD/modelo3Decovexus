@@ -172,6 +172,32 @@ export function elevationShare(bd: number, se: number): number {
   return 1 - normalCdf((Math.max(se - bd, 0) * Math.SQRT2) / se);
 }
 
+/** [ESTIMADO] Alcance a 1/e en mm, acotado en profundidad para no velar el centro de la luz. */
+export const VENOUS_TAIL_MM = 2;
+/** [ESTIMADO] Como máximo el 40 % del radio local de curvatura. En el eje de un cilindro queda ≤ exp(−6,25). */
+const VENOUS_TAIL_RADIUS = 0.4;
+/** [ESTIMADO] En la VCI y venas de pared fina. Con 2,8, una línea de la VCI de 20 mm pierde 0,36 mm tras el pulso. */
+const VENOUS_TAIL_GAIN = 2.3;
+/** [ESTIMADO] La porta tiene suelo de reflectividad 0,15 y manguito brillante. A 1,4 la rama de 4 mm conserva 6,56 dB de contraste. */
+const PORTAL_TAIL_GAIN = 1.4;
+// Una amplitud por índice de Interface, de None a PortalLumen. B lee el mismo vector sin recalcular la ganancia por muestra.
+const VENOUS_WALL_AMPLITUDES = [0, VENOUS_TAIL_GAIN, VENOUS_TAIL_GAIN, PORTAL_TAIL_GAIN].map(
+  (gain, face) => gain * interfaceReflectivity(face),
+);
+
+/**
+ * [EXTRAPOLACIÓN PROPIA] Si los tres planos son sangre, la cuadratura pierde toda contribución de la pared. Aproximamos
+ * el eco residual de una lámina fina con el perfil de dos vías (σ = se/√2) en la distancia normal material. Es una
+ * anchura efectiva, no una integral 3D. Se suma sobre la fase del moteado antes de la transmisión y de las PSF C y D.
+ * Solo en tubos (el endocardio también usa VeinLumen, con curvatura cero). El límite es cero con Color y en M.
+ * @twin pleura
+ */
+export function venousWallTail(face: Interface, distanceMm: number, curvature: number, se: number, limitMm: number): number {
+  if (limitMm <= 0 || curvature <= 0 || face < Interface.VeinLumen || face > Interface.PortalLumen) return 0;
+  const offset = distanceMm / Math.min(se, limitMm, VENOUS_TAIL_RADIUS / curvature);
+  return VENOUS_WALL_AMPLITUDES[face] * Math.exp(-offset * offset);
+}
+
 /**
  * Distancia al borde del plano central con la que la pasada B decide si clasifica sus planos laterales: la de la clasificación
  * y, además, el hueco hasta la pared del tubo más cercano (decisión 418). `classify` no cuenta los tubos en la de un órgano (el
@@ -479,6 +505,14 @@ export function mediumFieldGlsl(cached: boolean, phased = false): string {
   // haz que de verdad cae al otro lado según la distancia del plano lateral a ese borde.
   vec2 share = vec2(sideT.x == c.tissue ? 0.25 : elevationShare(sideBd.x, se), sideT.y == c.tissue ? 0.25 : elevationShare(sideBd.y, se));
   float sideMag = (1.0 - share.x - share.y) * length(f0) + (share.x * length(f1) + share.y * length(f2));
+  // venousWallTail: solo si ninguno de los tres planos ya aporta la pared o el tejido de detrás.
+  if (uElevFocus.y > 0.0 && c.iface >= IF_VEIN && c.iface <= IF_PORTAL &&
+      c.kc > 0.0 && ivec3(c.tissue, sideT) == ivec3(T_BLOOD)) {
+    float venousSpreadMm = min(min(se, uElevFocus.y), ${glslFloat(VENOUS_TAIL_RADIUS)} / c.kc);
+    float venousOffset = c.ifd / (length(c.n) * venousSpreadMm);
+    float venousWallAmplitude = vec4(${VENOUS_WALL_AMPLITUDES.join(',')})[c.iface];
+    sideMag += venousWallAmplitude * exp(-venousOffset * venousOffset);
+  }
   vec2 field = length(f0) > 1e-6 ? f0 * (sideMag / length(f0)) : f0;
   float clump = uTissueClump4[c.tissue / 4][c.tissue % 4];
   if (clump > 0.0) field *= anchoredClump(m, se, clump, float(c.tissue) * TISSUE_SALT_STEP);

@@ -19,6 +19,7 @@ import {
   interfaceUniforms,
   obliqueShape,
 } from '../ultrasound/interfaceEcho';
+import { VENOUS_TAIL_MM } from '../ultrasound/pleura';
 import { DEFAULT_BMODE, DISPLAY_REF_DB } from '../ultrasound/renderer';
 import { bmodeBeam, CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
 import { WALL_TEXTURE } from '../ultrasound/wallTexture';
@@ -88,7 +89,7 @@ it.each([
           return c.kind === 'liver' ? { ...c, back: back(outside) } : c;
         },
       },
-      { model: 'echo', r0: 85, r1: 115, focus: 100 },
+      { model: 'echo', r0: 85, r1: 115, focus: 100, venousTailMm: VENOUS_TAIL_MM },
     );
     const rim: number[] = [],
       reference: number[] = [],
@@ -110,6 +111,36 @@ it.each([
     expect(ampDb(background / median(lumen))).toBeGreaterThan(darkDb);
   },
 );
+
+it('s0028 conserva el calibre aparente en B de una VCI de 20 mm al añadir el eco de pared', () => {
+  // Radio de referencia y espesor de ivcInfra. Pulso fundamental, profundidad y foco de la subxifoidea.
+  const scene = circleVessel([0, 100], 10, 0.8, back(Tissue.VesselWallThin), 0, Interface.IvcLumen);
+  const image = (venousTailMm: number) => simulate(scene, { model: 'echo', depth: 165, focus: 85, r0: 85, r1: 115, venousTailMm });
+  const base = image(0);
+  const current = image(VENOUS_TAIL_MM);
+  // Como en interfaceEcho, umbral fijo a −20 dB del pico original de cada pared. Desde fuera hacia el centro.
+  const shift = (line: number, posterior: boolean) => {
+    // Muestras nativas de la pared al centro. Un pico del hígado vecino sesgaría el nivel de cruce.
+    const indices = Array.from({ length: Math.floor(base.nv / 2) }, (_, i) => (posterior ? base.nv - 1 - i : i) * base.lines + line);
+    const wall = indices.findIndex((i) => base.cls[i].kind === 'wall');
+    expect(wall).toBeGreaterThanOrEqual(0);
+    const profile = (img: typeof base) => indices.slice(wall).map((i) => img.env[i]);
+    const before = profile(base);
+    const peak = Math.max(...before);
+    const start = before.indexOf(peak);
+    const edge = (a: number[]) => {
+      expect(a[start]).toBeGreaterThan(peak / 10);
+      const i = a.findIndex((v, j) => j > start && v <= peak / 10);
+      expect(i).toBeGreaterThan(start);
+      return i - 1 + (peak / 10 - a[i - 1]) / (a[i] - a[i - 1]);
+    };
+    return (edge(profile(current)) - edge(before)) * base.dr;
+  };
+  // [ESTIMADO] Ocho líneas centrales, a menos de 4 mm del eje. Tolerancia del responsable en el diámetro, en mm.
+  for (let u = LINES / 2 - 4; u < LINES / 2 + 4; u++) {
+    expect(Math.abs(shift(u, false) + shift(u, true)), `línea ${u}`).toBeLessThanOrEqual(0.3);
+  }
+});
 
 it('s0028: las pirámides conservan ecos internos y se separan de las columnas corticales al abanicar (521)', () => {
   const medulla = back(Tissue.RenalMedulla);

@@ -540,7 +540,15 @@ En B, la amplitud de retrodispersión del manguito periportal y de la pared arte
 La mezcla de tejidos por el haz puede aclarar la luz de ramas pequeñas. Color conserva 5,5 y 4,5, respectivamente.
 En la VCI, a la reflexión de Fresnel de la decisión 484 se suma solo hacia la pared su perfil especular multiplicado por
 (δ/σh)² [EXTRAPOLACIÓN PROPIA]. Se conserva la geometría. El pulso puede desplazar el borde aparente en B y M según el
-nivel de gris usado para medir. Las suprahepáticas conservan su eco original.
+nivel de gris usado para medir.
+
+En modo B, si el centro del haz cae dentro de una vena y los tres planos de elevación solo muestrean sangre,
+`venousWallTail` estima el eco difuso de la pared que se pierde entre planos (596). Conserva la fase local y usa una
+gaussiana de dos vías según la distancia por la normal material [EXTRAPOLACIÓN PROPIA]. Omite la orientación de la pared
+fuera del plano. La amplitud en el borde multiplica la reflectividad por 2,3 en la VCI y las venas de pared fina
+(incluidas las suprahepáticas y renales) y por 1,4 en la porta, de manguito brillante [ESTIMADO].
+El alcance a 1/e es el menor entre σ de elevación, 2 mm y el 40 % del radio local de curvatura [ESTIMADO].
+Puede reducir el calibre aparente y el contraste de las ramas pequeñas. Se desactiva con Color y en modo M.
 
 ### s0028: calibre de la VCI donde se mide (464 y 529)
 
