@@ -162,6 +162,13 @@ describe('Atenuación a lo largo del rayo', () => {
 
 /** Espejo diafragmático de la pasada A en el cruce exacto (decisión 57). */
 describe('Espejo en el cruce exacto con el pulmón', () => {
+  it('D lee el cruce de A por línea de origen, sin interpolar con la marca de ausencia', () => {
+    expect(FRAG_TRANSMISSION).toContain('o0 = vec4(T, c0.yzw);');
+    expect(FRAG_TRANSMISSION_STEERED).toContain('o3 = vec4(Tk, ps.y, px.x + 4.0 * (px.y + 1.0), ps.w);');
+    expect(FRAG_LATERAL).toContain('int mirrorRow = int(vUv.y * float(textureSize(uTrans, 0).y));');
+    expect(FRAG_LATERAL).toContain('texelFetch(uTrans, ivec2(clamp(int(gl_FragCoord.x) + k, 0, int(uLinesF) - 1), mirrorRow), 0).w');
+  });
+
   it('la bisección de A0 deja el espejo a ≤ paso/2⁷ de la pleura, esté donde esté dentro del segmento', () => {
     for (const depth of [120, 180, 240]) {
       const step = depth / COARSE_DEPTH;

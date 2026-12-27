@@ -77,10 +77,10 @@ it('los 39 programas de s0028, fuente y transformados, son los de la foto vigent
 
 it('la especialización de s0028 se aplica: los programas que clasifican difieren de la fuente común, y el resto no', () => {
   // Con dientes: si dejara de aplicarse (o se aplicara a todo), la foto anterior seguiría «pasando» tras una actualización a ciegas.
-  // 25 programas llevan la anatomía y las dos miradas A especializan la apertura.
+  // 25 programas llevan la anatomía, las dos miradas A especializan la apertura y la pasada D, la política de trayectos (586).
   const { source } = now();
   const specialized = Object.values(source).filter((p) => p.common !== p.s0028).length;
-  expect(specialized).toBe(27);
+  expect(specialized).toBe(28);
   for (const name of ['FRAG_TRANSMISSION', 'FRAG_TRANSMISSION_STEERED']) {
     expect(source[name].s0028, name).not.toBe(source[name].common);
   }

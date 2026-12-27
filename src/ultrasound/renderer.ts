@@ -1915,6 +1915,7 @@ export class UltrasoundRenderer {
     program.tex('uCoupling', 1, this.couplingTex);
     // la fracción del haz de cada línea de la mirada del cuadro que sobrevive a los huesos (A o2.z; decisiones 88 y 91)
     program.tex('uShadow', 3, this.tTrans.textures[2]);
+    program.tex('uTrans', 4, this.tTrans.textures[this.steeredLook() ? 3 : 0]);
     this.setLateralPsfUniforms(program, inputs);
     drawFullscreen(gl);
   }

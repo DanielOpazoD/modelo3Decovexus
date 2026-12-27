@@ -5,6 +5,14 @@ export const passes: MutantManifest = {
   module: 'src/ultrasound/shaders/passes.glsl.ts',
   mutants: [
     {
+      name: 'espejo-de-destino-en-la-psf',
+      origin: 'portal de s0028, ola 5',
+      breaks: 'Al tomar el cruce del destino para todo el haz, el reflejo vuelve a cortar la cava a lo largo de una línea.',
+      from: 'clamp(int(gl_FragCoord.x) + k, 0, int(uLinesF) - 1), mirrorRow',
+      to: 'int(gl_FragCoord.x), mirrorRow',
+      tests: ['src/validation/transmission.test.ts'],
+    },
+    {
       name: 'color-sin-seguir-al-tejido',
       origin: 'decisión 550',
       breaks: 'El filtro de Color vuelve a centrarse en cero: al respirar, el hígado se llena de moteado que tapa la vena.',

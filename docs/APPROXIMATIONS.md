@@ -498,6 +498,12 @@ de 0,5. No modela la curvatura real de la pleura ni las líneas A.
 Desde la 565 el espejo se apaga cuando al haz reflejado le faltan menos de 145 mm para salir por la piel, del todo a 100: con la base del
 pulmón lisa repetía la pared en barras. Las dos distancias se eligieron mirando la imagen [EXTRAPOLACIÓN PROPIA].
 
+En la portal, una línea alcanza la cava y la vecina devuelve hígado reflejado. Con los trayectos separados en A (508), D reparte
+parte del eco reflejado en un halo lateral con la fase de los lóbulos. [EXTRAPOLACIÓN PROPIA] La desviación crece 0,21 mm por mm
+recorrido tras los primeros 2 mm del espejo. Se usa el radio de imagen también en las miradas dirigidas. Es una aproximación a
+la dispersión de las facetas, sin trazar rayos adicionales. Se conserva la energía del núcleo, pero en el borde cambia el contraste
+de los ecos vecinos y dentro del espejo puede perderse detalle.
+
 ### s0028: estómago sin gas (363)
 
 El gas del estómago que muestra su TAC no se dibuja: ese volumen es contenido gástrico. Es una idealización docente, no un dato

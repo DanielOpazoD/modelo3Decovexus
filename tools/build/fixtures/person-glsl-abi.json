@@ -727,7 +727,14 @@
     ["s28OstialBand", "_oB"],
     ["s28OstialRim", "_oR"],
     ["gastricSuspension", "_gS"],
-    ["gastricFluctuation", "_gF"]
+    ["gastricFluctuation", "_gF"],
+    ["mirrorRow", "_mR"],
+    ["mirrorSlope", "_mS"],
+    ["mirrorSource", "_mI"],
+    ["mirrorHalo", "_mY"],
+    ["mirrorSpread", "_mW"],
+    ["mirrorCore", "_mK"],
+    ["pedField", "_mF"]
   ],
   "afterDot": [
     "COMP_NODES",

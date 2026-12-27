@@ -96,6 +96,21 @@ describe('Ecos parásitos del modo fundamental (decisión 76)', () => {
     }
   });
 
+  it('el halo solo dispersa la parte reflejada, conserva la energía y deja intacto el primer eco pleural', () => {
+    const mirror = (hit: number) => ({ rMm: 130, lineSpacingMm: 1.2, hitMm: () => hit });
+    for (const sigma of SIGMAS) {
+      const direct = lateralKernel(sigma, ref);
+      for (const hit of [-1, 131, 130, 128]) expect(lateralKernel(sigma, ref, 1, mirror(hit))).toEqual(direct);
+      expect(lateralKernel(sigma, ref, 0, mirror(110))).toEqual(lateralKernel(sigma, NONE));
+      const partial = lateralKernel(sigma, ref, 0.3, { ...mirror(110), hitMm: (k) => (k < 0 ? -1 : 110) });
+      expect(energy(partial)).toBeCloseTo(1, 12);
+      const centre = (partial.length - 1) / 2;
+      const offset = Math.ceil(4 * sigma);
+      // A igual distancia del centro solo el origen reflejado llega con el halo.
+      expect(Math.hypot(...partial[centre + offset])).toBeGreaterThan(10 * Math.hypot(...partial[centre - offset]));
+    }
+  });
+
   it('más grasa, más ecos parásitos; la armónica los baja 12 dB por orden', () => {
     const obese = clutterParams(40, 30);
     const thin = clutterParams(20, 6);
@@ -126,6 +141,16 @@ describe('Ecos parásitos del modo fundamental (decisión 76)', () => {
   it('las pasadas C y D llevan las mismas fórmulas, constantes y pantalla de fase', () => {
     expect(FRAG_LATERAL).toContain(SIDELOBE_PHASE_GLSL);
     expect(FRAG_LATERAL).toContain(`for (int k = -${R}; k <= ${R}; k++)`);
+    expect(FRAG_LATERAL).toContain(
+      `AP_SEPARATE_PATHS && pedOn && mirrorSource >= 0.0 && r > mirrorSource + ${CLUTTER.mirrorGuardMm.toFixed(1)}`,
+    );
+    expect(FRAG_LATERAL).toContain(`${CLUTTER.mirrorSlope.toFixed(5)} * sqrt(coupling) / (sigmaTex * lineSpacing)`);
+    expect(FRAG_LATERAL).toContain(
+      `mirrorHalo = gp * gp * mirrorSpread * mirrorCore * inversesqrt(uSidelobe.y / ${Math.SQRT2.toFixed(7)})`,
+    );
+    expect(FRAG_LATERAL).toContain('accM += gm * f + mirrorHalo * pedField;');
+    expect(FRAG_LATERAL).toContain('sm += gm * gm + mirrorHalo * (mirrorHalo + 2.0 * gm * ph.x);');
+    expect(FRAG_LATERAL).toContain('cx += gm * gp * ph.x + mirrorHalo * gp;');
     expect(FRAG_LATERAL).toContain('float amp = pedOn ? coupling * sqrt(uSidelobe.x * sm / sp) : 0.0;');
     expect(FRAG_LATERAL).toContain('vec2 f = (accM + amp * accP) * inversesqrt(sm + amp * amp * sp + 2.0 * amp * cx);');
     expect(FRAG_AXIAL).toContain(`smoothstep(${CLUTTER.reverbGate[0].toFixed(3)}, ${CLUTTER.reverbGate[1].toFixed(3)}, length(f1))`);

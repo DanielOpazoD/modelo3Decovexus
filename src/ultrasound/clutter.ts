@@ -1,3 +1,6 @@
+import { Interface, INTERFACES } from '../anatomy/interfaces';
+import { facetTiltRms } from './interfaceEcho';
+
 /**
  * Ecos parásitos del modo fundamental (decisión 76): lo que en un ecógrafo real ensucia las luces anecoicas
  * (vasos, vesícula) y que el simulador no tenía («luces sin ruido», el juez ciego de la ronda 2).
@@ -26,6 +29,10 @@
  * @twin clutter-cd
  */
 export const CLUTTER = {
+  /** [EXTRAPOLACIÓN PROPIA] Desviación lateral del reflejo por mm: doble de la inclinación de las facetas (65, 572). */
+  mirrorSlope: 2 * facetTiltRms(INTERFACES[Interface.Pleura].slopeRms),
+  /** [ESTIMADO] Se conserva el pulso de la propia pleura y el margen del muestreo grueso antes de dispersar su reflejo (mm). */
+  mirrorGuardMm: 2,
   /** Energía del pedestal de lóbulos laterales respecto a la del principal (dB), en el paciente de referencia. */
   sidelobeIslrDb: -24,
   /** Anchura del pedestal (σ, en múltiplos de la σ del lóbulo principal). */
@@ -113,14 +120,18 @@ function kernelRadius(sigmaLines: number, sigmaPed: number, pedestal: boolean): 
  * más el pedestal con su fase (`SIDELOBE_PHASES`), con la amplitud que da en el núcleo DISCRETO la energía
  * ISLR × acoplamiento² frente al principal (a² = ISLR·c²·Σg_m²/Σg_p²; la fórmula continua se quedaba 2 dB corta con
  * σ 0,35). `coupling` es el acoplamiento de la línea de destino: una línea sin contacto no recibe lóbulos laterales.
- * Gemelo de `FRAG_LATERAL`, que acumula el principal y el pedestal aparte y normaliza con Σ|w|² = Σg_m² + a²Σg_p²
- * + 2aΣg_m·g_p·cos φ.
+ * Con trayectos separados (508) se pasa `mirror` con el cruce por línea de origen de la mirada, o −1. Tras el espejo
+ * la dirección varía entre facetas. [EXTRAPOLACIÓN PROPIA] La razón de potencias dispersa/enfocada crece con el
+ * cuadrado de la desviación en σ del haz y con la fracción que llega al receptor. El halo usa la fase del pedestal
+ * y su gaussiana al cuadrado (σ/√2, unos 6 mm a 13 cm). El factor de amplitud compensa esa anchura antes de sumar.
+ * Gemelo de `FRAG_LATERAL`: el principal complejo y el pedestal se normalizan juntos, incluido el término cruzado.
  * @twin clutter-cd
  */
 export function lateralKernel(
   sigmaLines: number,
   p: Pick<ClutterParams, 'sidelobeIslr' | 'sidelobeWidth'>,
   coupling = 1,
+  mirror?: { rMm: number; lineSpacingMm: number; hitMm: (k: number) => number },
 ): Array<[number, number]> {
   const pedestal = p.sidelobeIslr > 0 && coupling > 0;
   const sp = sigmaLines * p.sidelobeWidth;
@@ -130,18 +141,30 @@ export function lateralKernel(
   let spp = 0;
   const gm: number[] = [];
   const gp: number[] = [];
+  const halo: number[] = [];
   for (let k = -R; k <= R; k++) {
-    const m = Math.exp(-0.5 * (k / sigmaLines) ** 2);
+    let m = Math.exp(-0.5 * (k / sigmaLines) ** 2);
     const q = pedestal ? Math.exp(-0.5 * (k / sp) ** 2) : 0;
+    let h = 0;
+    const hit = mirror?.hitMm(k) ?? -1;
+    if (pedestal && mirror && hit >= 0 && mirror.rMm > hit + CLUTTER.mirrorGuardMm) {
+      const travel = mirror.rMm - hit - CLUTTER.mirrorGuardMm;
+      const spread = (CLUTTER.mirrorSlope * travel * Math.sqrt(coupling)) / (sigmaLines * mirror.lineSpacingMm);
+      const core = 1 / Math.sqrt(1 + spread * spread);
+      m *= core;
+      h = (q * q * spread * core) / Math.sqrt(p.sidelobeWidth / Math.SQRT2);
+    }
     gm.push(m);
     gp.push(q);
-    sm += m * m;
+    halo.push(h);
+    sm += m * m + h * (h + 2 * m * Math.cos(SIDELOBE_PHASES[k + Rmax]));
     spp += q * q;
   }
   const amp = pedestal ? coupling * Math.sqrt((p.sidelobeIslr * sm) / spp) : 0;
   const w: Array<[number, number]> = gm.map((m, i) => {
     const ph = SIDELOBE_PHASES[i - R + Rmax];
-    return [m + amp * gp[i] * Math.cos(ph), amp * gp[i] * Math.sin(ph)];
+    const phased = halo[i] + amp * gp[i];
+    return [m + phased * Math.cos(ph), phased * Math.sin(ph)];
   });
   const n = Math.sqrt(w.reduce((a, [re, im]) => a + re * re + im * im, 0));
   return w.map(([re, im]) => [re / n, im / n]);

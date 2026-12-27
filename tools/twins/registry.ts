@@ -1351,7 +1351,7 @@ export const TWINS: readonly TwinPair[] = [
   },
   {
     id: 'clutter-cd',
-    what: 'Pasadas C y D: núcleo lateral con pedestal, réplicas de reverberación y su puerta.',
+    what: 'Pasadas C y D: núcleo lateral con pedestal y dispersión tras el espejo, réplicas de reverberación y su puerta.',
     kind: 'cpu-glsl',
     cpu: [{ file: 'src/ultrasound/clutter.ts', symbols: ['lateralKernel', 'reverbGains', 'reverbGateWeight'] }],
     gpu: [{ file: 'src/ultrasound/shaders/passes.glsl.ts', symbols: [], templates: ['FRAG_LATERAL', 'FRAG_AXIAL'] }],

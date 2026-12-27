@@ -16,15 +16,20 @@ import {
 import { S0028_KIDNEY_FRAMES } from '../anatomy/people/s0028/cpu';
 import { S0028_BUNDLE } from '../anatomy/people/s0028/descriptor';
 import { torsoSkinPoint } from '../anatomy/primitives';
-import { Tissue } from '../anatomy/tissues';
+import { Tissue, TISSUES } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { S0028_POINTS, type StartPoint } from '../app/startPoints';
 import { windowPreset } from '../app/windowPreset';
-import { NORMAL_ADULT } from '../cases';
+import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { add, dot, scale, sub, type Vec3 } from '../core/vec3';
 import { PhysiologyEngine } from '../physiology/engine';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35, pointOnLine, probeFrame, type ProbePose } from '../probe/probe';
+import { lateralSigmaMm } from '../ultrasound/beamModel';
+import { CLUTTER, clutterParams, lateralKernel } from '../ultrasound/clutter';
+import { bmodeBeam, CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
+import { mirrorCrossing } from '../ultrasound/transmission';
+import { LINES, linePitch, thetaOf } from './support/interfaceTwin';
 import { BASELINE_CALIBER } from './support/legacyPerson/scene';
 
 let person: ReturnType<typeof loadS0028>;
@@ -349,6 +354,69 @@ it('la intrahepática sigue la porta derecha y no corta la grasa junto a la ves�
   expect(now.fat).toBeLessThan(0.095);
   expect(before.lumen).toBeLessThan(60);
   expect(lower.fat).toBeGreaterThan(0.105);
+});
+
+it('en la portal, el borde del espejo no dibuja un lado recto y nítido sobre la cava', () => {
+  const { anatomy, scene, sample } = person;
+  const contact = probeContact(poseOf('portal'), CONVEX_C35, scene.torso);
+  anatomy.setProbeCompression(contact);
+  const severe = new PhysiologyEngine({ ...SEVERE_CONGESTION, respiratoryPattern: 'apnea-expiratory' }, scene.vesselAreas());
+  while (severe.clock.step < Math.round(2 / severe.clock.dt)) severe.step();
+  const beam = bmodeBeam(CONVEX_C35_PROFILE, { harmonic: true });
+  const cp = clutterParams(0, CLUTTER.fatRefMm, true);
+  for (const state of [sample, severe.sample]) {
+    const at = (l: number, r: number) => anatomy.classifyWorld(pointOnLine(contact.frame, CONVEX_C35, thetaOf(l), r), state);
+    // Base del pulmón en el flanco de la cava. Misma marcha que A0 con 160 filas en 160 mm.
+    const hit = new Float64Array(LINES).fill(-1);
+    for (let l = 115; l < LINES; l++) {
+      const lung = (r: number) => at(l, r).tissue === Tissue.Lung;
+      for (let r = 0.5; r < 160; r++) {
+        if (!lung(r)) continue;
+        hit[l] = mirrorCrossing(lung, r, 1);
+        break;
+      }
+    }
+    const edge = hit.findIndex((r) => r >= 0);
+    expect(hit[edge]).toBeCloseTo(114.5, 0);
+    expect(at(edge - 16, 129.5).vessel).toBe('ivcInfra');
+    // Escalón de contraste aislado: sangre directa y parénquima reflejado de fases independientes, potencia tras D.
+    // [ESTIMADO] 0,15 de haz útil (0,14–0,16 en las líneas directas junto al corte). Más de 6 dB entre líneas
+    // duplica el eco en ~1,2 mm. El control sin dispersión lo hacía durante los 20 mm de este lado de la luz.
+    for (const scatter of [false, true]) {
+      let run = 0;
+      let longest = 0;
+      for (let r = 125.5; r < 145; r++) {
+        expect(at(edge - 1, r).tissue).toBe(Tissue.Blood);
+        expect(at(edge, r).tissue).toBe(Tissue.Blood);
+        const pitch = linePitch(r);
+        const level = (l: number) => {
+          const mirror = { rMm: r, lineSpacingMm: pitch, hitMm: (k: number) => hit[l + k] };
+          const w = lateralKernel(lateralSigmaMm(r, 100, beam) / pitch, cp, 0.15, scatter ? mirror : undefined);
+          const power = w.reduce((sum, [re, im], i) => {
+            const source = l + i - (w.length - 1) / 2;
+            const tissue = source >= edge ? Tissue.Liver : Tissue.Blood;
+            return sum + (re * re + im * im) * TISSUES[tissue].backscatter ** 2;
+          }, 0);
+          return 10 * Math.log10(power);
+        };
+        const profile = Array.from({ length: 20 }, (_, i) => level(edge - 16 + i));
+        expect(profile[0]).toBeLessThan(-40);
+        expect(profile.at(-1)).toBeGreaterThan(-1);
+        // [ESTIMADO] A media luz, transición del 10 al 90 % entre 6 y 12 mm. Una franja más ancha invadiría el centro.
+        if (r === 133.5) {
+          const width = pitch * profile.filter((v) => v >= -20 && v <= 20 * Math.log10(0.9)).length;
+          if (scatter) {
+            expect(width).toBeGreaterThan(6);
+            expect(width).toBeLessThan(12);
+          } else expect(width).toBeLessThan(4);
+        }
+        run = profile.some((v, i) => i > 0 && Math.abs(v - profile[i - 1]) > 6) ? run + 1 : 0;
+        longest = Math.max(longest, run);
+      }
+      if (scatter) expect(longest).toBeLessThanOrEqual(2);
+      else expect(longest).toBe(20);
+    }
+  }
 });
 
 it('la subxifoidea enseña la cava entrando en la aurícula derecha, en el centro y en sus vecinas (decisión 391)', () => {
