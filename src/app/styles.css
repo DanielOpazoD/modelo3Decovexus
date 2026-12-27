@@ -621,15 +621,16 @@ button.secondary {
   top: 8px;
 }
 /* A la derecha, el sitio de la regla de profundidad: `drawOverlay` dice dónde cae. */
-.hud-tr {
-  right: var(--ruler-inset, 36px);
-  top: 8px;
+.hud-tr,
+.hud-br {
+  right: var(--ruler, 36px);
   justify-items: end;
 }
+.hud-tr {
+  top: 8px;
+}
 .hud-br {
-  right: var(--ruler-inset, 36px);
   bottom: 8px;
-  justify-items: end;
 }
 .banner,
 .cine-bar {

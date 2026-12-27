@@ -36,7 +36,7 @@ export function drawOverlay(canvas: HTMLCanvasElement, sim: Simulator, angleCorr
   // Los rótulos de las esquinas derechas se apartan de la regla, esté en el margen del lienzo o en el borde del sector.
   const inset = `${Math.round((W - edge) / k) + 2}px`;
   const wrap = canvas.parentElement?.style;
-  if (wrap && wrap.getPropertyValue('--ruler-inset') !== inset) wrap.setProperty('--ruler-inset', inset);
+  if (wrap && wrap.getPropertyValue('--ruler') !== inset) wrap.setProperty('--ruler', inset);
   const rulerY = (r: number) => sim.renderer.beamToPixel(0, r, tr).y;
   for (let cm = 0; cm <= depth / 10; cm++) {
     const y = rulerY(cm * 10);
