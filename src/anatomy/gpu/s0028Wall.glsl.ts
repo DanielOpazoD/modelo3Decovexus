@@ -216,8 +216,8 @@ const S0028_REPLICA_GLSL = /* glsl */ `(mirrorHit < 0.0 ? PLEURA_RT : PLEURA_RT 
 const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? PLEURA_RT : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dirK)) / 0.06))`;
 
 // [ESTIMADO] El pulso entero en las tres miradas (573) excedía el blanco tras la cava: una banda gruesa en vez de una línea.
-// −11 dB en la base medial, calibrado en GPU real (a −20 dB casi desaparecía). Se conserva el refuerzo lateral de la 547, del
-// que dependen las líneas A (575).
+// −11 dB en la base medial, calibrado en GPU real junto con la ganancia 0,42 de la interfaz (587): −18,8 dB netos. Se conserva
+// el refuerzo lateral de la 547, del que dependen las líneas A (575); con la 587 queda 7,5 dB más bajo y sigue en el blanco.
 const PLEURA_GAIN = [2.2, 8] as const;
 // [ESTIMADO] Fundido de ±5 mm alrededor del límite medial de 20 mm del espejo (554).
 const PLEURA_BLEND_MM = [15, 25] as const;

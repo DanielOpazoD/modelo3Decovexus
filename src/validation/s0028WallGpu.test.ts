@@ -5,6 +5,8 @@ import { RIGID_BASE } from '../anatomy/gpu/anatomy.glsl';
 import { BEHIND_HEART_GLSL } from '../anatomy/gpu/s0028Heart.glsl';
 import { personShader } from '../anatomy/gpu/personShader';
 import { s0028PleuraGain } from '../anatomy/gpu/s0028Wall.glsl';
+import { Interface } from '../anatomy/interfaces';
+import { S0028_INTERFACE_LOOK } from '../anatomy/people/s0028/gpu';
 import { S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../anatomy/people/s0028/respiratorySupport';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
 import { S0028_BUNDLE as bundle } from './support/legacyPerson/anatomyBundle';
@@ -54,11 +56,17 @@ it('la cara del pulmón que no hace espejo es una línea lisa, en las dos mirada
 
 it('s0028 conserva la ganancia pleural intercostal y quita el exceso medial en las tres miradas', () => {
   // [ESTIMADO] Calibrado mirando la GPU real (criterio del responsable): con la ganancia intercostal la línea tras la cava era
-  // una banda blanca gruesa; a −20 dB casi desaparecía en la subcostal y a −8,5 dB seguía gruesa. Queda entre −10 y −13 dB.
+  // una banda blanca gruesa. El reparto medial queda entre −10 y −13 dB respecto al lateral.
   const medial = s0028PleuraGain(-8, 1);
   const cut = 20 * Math.log10(medial / 8);
   expect(cut).toBeLessThan(-10);
   expect(cut).toBeGreaterThan(-13);
+  // La cara lisa usa la misma interfaz que el espejo: su ganancia de aspecto (587) también la alcanza. Nivel neto frente al de
+  // antes (8, sin ganancia): la intercostal −7,5 dB, aún en el blanco; la medial −18,8 dB, una línea fina.
+  const look = S0028_INTERFACE_LOOK[Interface.Pleura].gain;
+  expect(20 * Math.log10(look)).toBeCloseTo(-7.54, 1);
+  expect(cut + 20 * Math.log10(look)).toBeLessThan(-17.5);
+  expect(cut + 20 * Math.log10(look)).toBeGreaterThan(-20);
   expect(s0028PleuraGain(15, 1)).toBe(medial);
   expect(s0028PleuraGain(-20, 1)).toBeCloseTo((medial + 8) / 2);
   for (const x of [-120, -25, 25, 120]) {
