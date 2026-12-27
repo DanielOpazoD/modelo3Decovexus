@@ -1,8 +1,13 @@
 import { beforeAll, expect, it } from 'vitest';
+import { Interface } from '../anatomy/interfaces';
 import { GALLBLADDER_WALL_MM, gallbladderPearSdf } from '../anatomy/organs/gallbladder';
 import { S0028_GALLBLADDER } from '../anatomy/people/s0028/gallbladder';
-import { Tissue } from '../anatomy/tissues';
+import { S0028_INTERFACE_LOOK, S0028_TISSUE_LOOK } from '../anatomy/people/s0028/gpu';
+import { Tissue, TISSUES } from '../anatomy/tissues';
 import type { Vec3 } from '../core/vec3';
+import { diffuseEchoField, facetEchoField, IFACE_DIFFUSE_PER_A, interfaceUniforms } from '../ultrasound/interfaceEcho';
+import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
+import { rayAttenuationDb } from '../ultrasound/transmission';
 import { loadS0028Fixture } from './support/legacyPerson/loadS0028Fixture';
 import { s0028SourceValue } from './support/legacyPerson/s0028Source';
 import { type AnatomyScene, BASELINE_CALIBER } from './support/legacyPerson/scene';
@@ -108,6 +113,39 @@ it('la normal de la vesícula en ayunas es el gradiente de su pera, no el del ca
   // Medido el 17-11-2026: 1.261 puntos a menos de una pared de la cara, error máximo 2·10⁻¹⁰.
   expect(n).toBeGreaterThan(800);
   expect(worst).toBeLessThan(1e-5);
+});
+
+it('la pared vesicular se sigue en oblicuo y aún pierde su eco especular de refilón', () => {
+  const k0 = (2 * Math.PI) / CONVEX_C35_PROFILE.beam.lambdaMm;
+  const face = Interface.GallbladderLumen;
+  const echo = (deg: number, own = true) =>
+    facetEchoField(face, Math.cos((deg * Math.PI) / 180), 1, 0, k0, undefined, own ? S0028_INTERFACE_LOOK : undefined);
+  const db = (a: number) => 20 * Math.log10(a);
+  // En la portal con +16° de inclinación las facetas rondan los 33° de incidencia (mediana).
+  // [ESTIMADO] A 35° conservar al menos ¼ del pico, sin realzar la normal ni trazar un aro a 55°.
+  expect(db(echo(35, false) / echo(0, false))).toBeLessThan(-25);
+  expect(db(echo(35) / echo(0))).toBeGreaterThan(-12);
+  expect(Math.abs(db(echo(0) / echo(0, false)))).toBeLessThan(1);
+  expect(db(echo(55) / echo(0))).toBeLessThan(-30);
+  // La difusa de frente usa la pendiente efectiva de la cara en B, como en interfaceProfileEcho.
+  const [a, roughness, invSlope] = interfaceUniforms(k0, undefined, S0028_INTERFACE_LOOK).subarray(4 * face);
+  const diffuse = ((IFACE_DIFFUSE_PER_A * a) / Math.sqrt(invSlope)) * Math.sqrt(1 - Math.exp(-roughness * roughness));
+  expect(diffuseEchoField(face, 1, 0, k0, undefined, S0028_INTERFACE_LOOK)).toBeCloseTo(diffuse, 5);
+  for (const other of [Interface.DuctLumen, Interface.IvcLumen]) expect(S0028_INTERFACE_LOOK).not.toHaveProperty(String(other));
+});
+
+it('la bilis mantiene la luz oscura y el refuerzo por menor atenuación', () => {
+  // Banda de espesor de la campaña de imagen, sin engrosar la pared para ganar visibilidad.
+  expect(GALLBLADDER_WALL_MM).toBeGreaterThanOrEqual(1);
+  expect(GALLBLADDER_WALL_MM).toBeLessThanOrEqual(3);
+  // Una cuerda de 20 mm en el cuerpo. Frente a igual trayecto hepático, 2 × 2 cm × (0,601 − 0,0022) × 2,5 MHz ≈ 6 dB.
+  const center = S0028_GALLBLADDER.nodes[1].p;
+  const chord = Array.from({ length: 20 }, (_, i) => scene.classify([center[0], center[1] + i - 9.5, center[2]], BASELINE_CALIBER).tissue);
+  expect(chord.every((t) => t === Tissue.Fluid)).toBe(true);
+  expect(S0028_TISSUE_LOOK).not.toHaveProperty(String(Tissue.Fluid));
+  expect(20 * Math.log10(TISSUES[Tissue.Fluid].backscatter / TISSUES[Tissue.Liver].backscatter)).toBeLessThan(-50);
+  const loss = (tissues: Tissue[]) => rayAttenuationDb(tissues, 1, CONVEX_C35_PROFILE.bEffectiveMHz);
+  expect(loss(chord.map(() => Tissue.Liver)) - loss(chord)).toBeCloseTo(6, 1);
 });
 
 it('el cístico entra en la vesícula en ayunas por su cuello y llega al colédoco (decisiones 384 y 413)', () => {

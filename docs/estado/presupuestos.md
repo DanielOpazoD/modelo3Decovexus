@@ -49,7 +49,7 @@ Medido en el candidato basado en main `abbed38f` el 2026-12-27 con `tools/docs/e
 | `pwMeasurements.js`                                 |     122.880 |      21.099 |    101.781 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `query.js`                                          |     122.880 |        3713 |    119.167 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `renalStasis.js`                                    |     122.880 |        5260 |    117.620 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `runtime.js`                                        |     122.880 |      37.939 |     84.941 | B        | —        | `tools/ci/bundleBudgets.ts`            |
+| `runtime.js`                                        |     122.880 |      37.974 |     84.906 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `series.js`                                         |     122.880 |         532 |    122.348 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `skin-polar.gzip.bin`                               |     947.509 |     862.940 |     84.569 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
 | `sourceVolume.js`                                   |     122.880 |        2159 |    120.721 | B        | —        | `tools/ci/bundleBudgets.ts`            |
@@ -63,7 +63,7 @@ Medido en el candidato basado en main `abbed38f` el 2026-12-27 con `tools/docs/e
 | `thoracic-direct.gzip.bin`                          |   6.020.187 |   4.513.019 |  1.507.168 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
 | `three.js`                                          |     385.024 |     365.553 |     19.471 | B        | 307      | `tools/ci/bundleBudgets.ts`            |
 | `units.js`                                          |     122.880 |         400 |    122.480 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| JS clausura s0028 (Workers y ganchos incluidos)     |   1.165.568 |   1.162.202 |       3366 | B        | 567      | `tools/ci/personBundles.ts`            |
+| JS clausura s0028 (Workers y ganchos incluidos)     |   1.165.568 |   1.162.237 |       3331 | B        | 567      | `tools/ci/personBundles.ts`            |
 | Descarga del paquete s0028 (gzip)                   |  25.000.000 |  17.372.892 |  7.627.108 | B        | 318      | `src/anatomy/people/s0028/surfaces.ts` |
 | Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.144.542 | 11.365.460 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |

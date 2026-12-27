@@ -193,7 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 37939
+   "actual": 37974
   },
   {
    "what": "`series.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1162202
+   "actual": 1162237
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

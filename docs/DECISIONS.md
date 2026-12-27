@@ -13994,3 +13994,15 @@ la pared (312) y la atenuación del contenido (355).
 pruebas comparte la tabla. El presupuesto recupera 57 B.
 **Verificación.** `defaultStomach` (dispersores en las dos miradas de B; fondo y partículas en su banda), `gastricWall` y `s0028TissueLook`; lámina ampliada de las tres variantes. Diagnóstico e
 implementación de Astra 6.3 max; densidad, integración y capturas de Claude.
+
+## 579. La pared de la vesícula, un anillo continuo
+
+**Contexto.** La pared de la vesícula de s0028 solo se veía donde el haz le llega de frente: con la pendiente de rugosidad 0,21 de la tabla, a 35° de incidencia la especular caía 28,7 dB y el
+contorno quedaba en dos arcos sueltos.
+**Opciones.** Engrosar la pared (falsea sus 1,8 mm); subir su ganancia (quema los arcos de frente); ensanchar su respuesta angular. Se elige esto.
+**Decisión.** `GallbladderLumen.slopeRms` 0,21 → 0,30 en el aspecto de s0028 [ESTIMADO]: a 35° la especular queda a −10 dB del pico y la difusa gana 3,1 dB. El gemelo TS de la difusa
+(`diffuseEchoField`) incorpora la pendiente y la ganancia por persona que el GLSL ya usaba.
+**Consecuencias.** La vesícula se ve con un anillo fino y continuo; la pared sigue en 1,8 mm, la bilis a −54 dB y el refuerzo posterior en 4,9–5,2 dB. No aparece en las ocho ventanas guardadas: se
+ve inclinando la sonda 16–20° desde la portal. Solo constantes y gemelo.
+**Verificación.** `s0028Gallbladder` (incidencia a 35°, paridad de la difusa con el GLSL, refuerzo posterior); capturas con la sonda inclinada 16° y 20°. Diagnóstico e implementación de Astra 6.3
+max; integración y capturas de Claude.

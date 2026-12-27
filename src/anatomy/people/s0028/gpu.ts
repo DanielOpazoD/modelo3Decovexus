@@ -16,6 +16,9 @@ export const S0028_INTERFACE_LOOK = Object.freeze({
   [Interface.RibCortex]: { slopeRms: 0.5 },
   // El diafragma con el pulmón detrás, igual (decisión 542): de refilón desaparecía y el hígado seguía sin borde en su espejo.
   [Interface.Pleura]: { slopeRms: 0.5 },
+  // [ESTIMADO] Eco especular de la vesícula a 35° de incidencia, −10 dB respecto al pico.
+  // El lóbulo se ensancha y la componente difusa gana 3,1 dB. Se conservan las facetas, el espesor y la bilis.
+  [Interface.GallbladderLumen]: { slopeRms: 0.3 },
   // La fascia de Scarpa, más tenue que la fascia profunda y el peritoneo: las caras de la pared no brillan todas igual (decisión
   // 390, criterio del responsable). −9 dB; con 0,5 apenas cambiaba y con 0 desaparecía [EXTRAPOLACIÓN PROPIA].
   [Interface.Scarpa]: { gain: 0.35 },

@@ -532,14 +532,23 @@ export function wallDiffuseLobe(face: Interface, cosI: number): number {
  * (`IFACE_DIFFUSE_PER_A`), así que escala con K como la especular: con otro K, el mismo factor 10^((K − K₀)/20).
  * @twin eco-interfaz
  */
-export function diffuseEchoField(id: Interface, cosI: number, delta: number, k0: number, kDb = IFACE_K_DB): number {
+export function diffuseEchoField(
+  id: Interface,
+  cosI: number,
+  delta: number,
+  k0: number,
+  kDb = IFACE_K_DB,
+  look?: Parameters<typeof interfaceUniforms>[2],
+): number {
   if (id === Interface.None) return 0;
   const p = INTERFACES[id];
   const d = delta - (p.twoSided ? 0 : IFACE_SHIFT_MM);
   if (Math.abs(d) > IFACE_REACH_MM || cosI < IFACE_MIN_COS) return 0;
   const x = Math.fround(2 * k0 * p.roughnessMm);
   const incoherent = Math.sqrt(Math.max(0, 1 - Math.exp(-x * x)));
-  const k = 10 ** ((kDb - IFACE_K_DB) / 20);
+  // En P.x / √P.z la pendiente del lóbulo solo cancela la de la tabla si ambas coinciden.
+  const face = look?.[id];
+  const k = 10 ** ((kDb - IFACE_K_DB) / 20) * (face?.gain ?? 1) * ((face?.slopeRms ?? p.slopeRms) / p.slopeRms);
   return (
     k *
     FACET.diffuse *

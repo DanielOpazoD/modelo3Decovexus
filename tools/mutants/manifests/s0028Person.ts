@@ -148,5 +148,13 @@ export const s0028Look: MutantManifest = {
       to: '',
       tests: ['src/validation/s0028TissueLook.test.ts'],
     },
+    {
+      name: 'vesicula-solo-de-frente',
+      origin: 'decisión 579',
+      breaks: 'La pared de la vesícula vuelve a la pendiente de la tabla: a 35° pierde 29 dB y el anillo queda en dos arcos sueltos.',
+      from: '  [Interface.GallbladderLumen]: { slopeRms: 0.3 },',
+      to: '',
+      tests: ['src/validation/s0028Gallbladder.test.ts'],
+    },
   ],
 };

@@ -684,6 +684,9 @@ tramo de 2–3 cm, con la arteria más fina que el colédoco y oblicua fuera de 
 En la bifurcación portal, cinco radios circulares ajustados a los cortes del TAC recuperan parte de la sección no circular
 de la luz (480). El radio de referencia del flujo se conserva.
 
+La pendiente eficaz de la cara vesicular es 0,30 [ESTIMADO] para conservar un eco especular a incidencia oblicua.
+La pared sigue midiendo 1,8 mm. El refuerzo posterior depende del trayecto por la bilis y de la atenuación del haz.
+
 ### s0028: excursión renal derecha (467)
 
 El espacio retroperitoneal derecho sigue hasta el 80 % de la excursión diafragmática. Las rampas encajan en el TAC
