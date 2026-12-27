@@ -14006,3 +14006,15 @@ contorno quedaba en dos arcos sueltos.
 ve inclinando la sonda 16–20° desde la portal. Solo constantes y gemelo.
 **Verificación.** `s0028Gallbladder` (incidencia a 35°, paridad de la difusa con el GLSL, refuerzo posterior); capturas con la sonda inclinada 16° y 20°. Diagnóstico e implementación de Astra 6.3
 max; integración y capturas de Claude.
+
+## 580. El empaquetado del GLSL usa códigos de un signo y recupera 5,9 kB
+
+**Contexto.** Tras las cinco entregas de imagen de esta campaña quedaban 3.331 B de margen bajo el techo duro de 1.165.568 B, poco para lo que viene (curva de grises, unión cava–aurícula). El techo
+no se mueve.
+**Opciones.** Quitar texto de los shaders (cambia la imagen o su legibilidad); ampliar el diccionario (cuesta lo que ahorra); afinar la rentabilidad de los fragmentos breves y abreviar los dos
+bancos de frases más usados. Se elige esto.
+**Decisión.** El empaquetador estima el coste real de la llamada minificada (8 caracteres [ESTIMADO]; antes contaba la expresión con el alias largo más 16, unos 33) y escribe `'` por `@+` y `~` por
+`@^`; el decodificador acepta los dos signos y los códigos anteriores. Un fragmento que contiene `'` o `~` literales queda sin empaquetar.
+**Consecuencias.** 5.933 B recuperados: el margen pasa a 9.264 B. El GLSL que llega a la GPU es idéntico byte a byte; no cambia ninguna huella ni ningún píxel.
+**Verificación.** `glslPacking` (rentabilidad, las 128 abreviaturas, convivencia con los códigos anteriores, colisiones con operadores literales); ida y vuelta exacta de los 488 fragmentos de 160
+módulos, propios y de Three; humo en GPU real. Implementación de Astra 6.3 max; verificación independiente e integración de Claude.

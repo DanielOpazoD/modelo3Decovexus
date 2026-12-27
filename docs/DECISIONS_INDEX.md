@@ -583,3 +583,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [577](DECISIONS.md#L13972) | El seno renal, brillante y parejo | vigente |
 | [578](DECISIONS.md#L13985) | El contenido gástrico, una suspensión de ecos finos | vigente |
 | [579](DECISIONS.md#L13998) | La pared de la vesícula, un anillo continuo | vigente |
+| [580](DECISIONS.md#L14010) | El empaquetado del GLSL usa códigos de un signo y recupera 5,9 kB | vigente |

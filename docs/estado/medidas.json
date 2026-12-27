@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-27",
- "main": "abbed38f",
+ "main": "a6fd9851",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -25,7 +25,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 25622
+   "actual": 24981
   },
   {
    "what": "`anatomyScene.js`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 285178
+   "actual": 283615
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -97,7 +97,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 107125
+   "actual": 106381
   },
   {
    "what": "`doppler-worklet.js`",
@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 32228
+   "actual": 31736
   },
   {
    "what": "`highPass.js`",
@@ -193,7 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 37974
+   "actual": 37230
   },
   {
    "what": "`series.js`",
@@ -217,7 +217,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 2159
+   "actual": 2155
   },
   {
    "what": "`spectralEditor.js`",
@@ -289,7 +289,7 @@
    "unit": "B",
    "decision": 307,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 365553
+   "actual": 363808
   },
   {
    "what": "`units.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1162237
+   "actual": 1156304
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",

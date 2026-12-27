@@ -14,18 +14,21 @@ export function packGlslTemplates(code: string, id: string, root: string): strin
   const words = new RegExp(`\\b(?:${GLSL_WORDS.join('|')})\\b`, 'g');
   const encodeWords = (source: string) => source.replace(words, (word) => glslMarker(GLSL_WORDS.indexOf(word)));
   const phrases = GLSL_PHRASES.map((phrase, i) => [encodeWords(phrase), glslMarker(512 + i)] as const);
+  // [ESTIMADO] Vite acorta el alias a uno o dos caracteres. ${xx(...)} añade siete al literal, más uno de margen.
+  const callOverhead = 8;
   for (const t of findGlslTemplates(code).reverse()) {
     const parts = t.statics.map((raw) => {
       // Preserve JS escapes literally; marker collisions remain on the ordinary path.
-      if (/[\\@`]/.test(raw)) return raw;
+      if (/[\\@`'~]/.test(raw)) return raw;
       const cooked = raw.replace(/\r\n?/g, '\n');
       let packed = encodeWords(cooked);
       for (const [phrase, marker] of phrases) packed = packed.split(phrase).join(marker);
-      packed = packBackrefs(packed);
-      const expression = '${' + alias + '(' + JSON.stringify(packed) + ')}';
-      if (expression.length + 16 >= raw.length) return raw;
+      // [ESTIMADO] Los dos bancos de frases más frecuentes usan un solo signo. Las distancias ya cuentan el código corto.
+      packed = packBackrefs(packed.replaceAll('@+', "'").replaceAll('@^', '~'));
+      const literal = JSON.stringify(packed);
+      if (literal.length + callOverhead >= cooked.length) return raw;
       used = true;
-      return expression;
+      return '${' + alias + '(' + literal + ')}';
     });
     const content = parts.map((part, i) => part + (i < t.exprs.length ? '${' + t.exprs[i] + '}' : '')).join('');
     out = out.slice(0, t.start) + content + out.slice(t.end);

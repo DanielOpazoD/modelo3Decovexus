@@ -29,6 +29,25 @@ describe('transporte GLSL sin pérdida', () => {
     expect(unpackGlsl('abcdefgh`AHH')).toBe('abcdefghabcdefgh');
     for (const s of ['abcdefgh`AII', 'abcdefgh`AHI', 'abcdefgh`AHE']) expect(() => unpackGlsl(s)).toThrow('Invalid');
   });
+  it('empaqueta una declaración breve que paga la llamada minificada y deja literal la que no la paga', () => {
+    const id = join(root, 'src/example.ts');
+    const code = 'export const x=/* glsl */ `uniform sampler2D tex;${body}float y;`;';
+    const packed = packGlslTemplates(code, id, root);
+    expect(packed).toContain('${__unpackGlsl("@D @M tex;")}${body}float y;');
+  });
+  it('acorta los dos primeros bancos de frases sin confundirlos con palabras ni operadores literales', () => {
+    const codes = [...GLSL_MARKERS].map((c) => "'" + c + '~' + c + '@~' + c).join('');
+    const width = GLSL_MARKERS.length;
+    const expected = [...GLSL_MARKERS].map((_, i) => GLSL_PHRASES[i] + GLSL_PHRASES[width + i] + GLSL_WORDS[width + i]).join('');
+    expect(unpackGlsl(codes)).toBe(expected);
+    const id = join(root, 'src/example.ts');
+    const body = 'uniform sampler2D tex;float f(float a,float b){float v=a+b;float c=sqrt(v);return c;}';
+    const template = (tail: string) => 'export const x=/* glsl */ `' + body + tail + '`;';
+    const packed = packGlslTemplates(template('x=a^b;'), id, root);
+    expect(packed).toContain("a'wb");
+    expect(packed).toContain('~_c');
+    for (const tail of ["// 'b'", 'x=~b;']) expect(packGlslTemplates(template(tail), id, root)).toBe(template(tail));
+  });
   it('decodifica el diccionario completo sin tocar texto normal', () => {
     // Identidad anterior a la serialización compacta: un marcador no puede cambiar de palabra.
     expect(createHash('sha256').update(JSON.stringify(GLSL_WORDS)).digest('hex')).toBe(

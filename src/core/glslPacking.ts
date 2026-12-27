@@ -375,7 +375,9 @@ export function glslMarker(index: number): string {
 }
 /** One pass over either the word dictionary at initialization or the complete runtime dictionary. */
 function expandGlsl(s: string, dictionary: readonly string[]): string {
-  return s.replace(/@([~!:;?%=+^&<>]?)([A-Za-z0-9_$])/g, (original, bank: string, c: string) => {
+  // [ESTIMADO] ' y ~ abrevian @+ y @^. Se consume el prefijo entero para no leer un código corto dentro de @~~A.
+  return s.replace(/(@[~!:;?%=+^&<>]*|['~])([A-Za-z0-9_$])/g, (original, prefix: string, c: string) => {
+    const bank = prefix === "'" ? '+' : prefix === '~' ? '^' : prefix.slice(1);
     const index = GLSL_MARKERS.indexOf(c) + GLSL_BANKS.indexOf(bank) * GLSL_MARKERS.length;
     return dictionary[index] ?? original;
   });
