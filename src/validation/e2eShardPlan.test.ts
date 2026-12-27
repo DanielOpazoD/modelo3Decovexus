@@ -69,7 +69,7 @@ describe('reparto E2E íntegro y sin concurrencia dentro de SwiftShader', () => 
       config = readFileSync('playwright.config.ts', 'utf8');
     expect(browserShardCount(ci)).toBe(16);
     expect(ci).toContain('node --import tsx tools/ci/verify-e2e-shards.ts');
-    expect(ci).toContain('needs: [check, coverage, matrix-validation, triplex-early, e2e]');
+    expect(ci).toContain('needs: [procedencia, check, coverage, matrix-validation, triplex-early, e2e]');
     expect(ci).toContain('needs.matrix-validation.result');
     // Importar en procesos aislados: la CI debe detectar también una regresión del perfil local.
     for (const ci of [undefined, '1']) {
