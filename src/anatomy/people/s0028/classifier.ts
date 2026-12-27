@@ -1,5 +1,5 @@
 /** @twin clasificacion */
-import { clamp, type Vec3 } from '../../../core/vec3';
+import { clamp, mix, smoothstep, type Vec3 } from '../../../core/vec3';
 import { EMPTY_ATLAS } from '../../emptyAtlas';
 import { Interface } from '../../interfaces';
 import { abdomenQuery } from '../../organs/abdomen';
@@ -7,6 +7,7 @@ import { gallbladderSdf } from '../../organs/gallbladder';
 import { smoothMin } from '../../primitives';
 import type { S0028Ownership } from '../../people/s0028/solids';
 import { beyondAtrialSeptum, HEART_DIASTOLE, nearGreatVessels, type HeartPoint } from './heart';
+import { ATRIAL_SEPTUM_FROM_Z } from './heartModel';
 import {
   S0028_CAVOATRIAL_BLEND_MM,
   S0028_LIVER_SEAM_MM,
@@ -168,33 +169,40 @@ export function classifyInside(
   const heart = regional.s0028SourceValue(m, 'heart').d;
   const dDome = 1e3;
   const beat = caliber.ventricles ?? HEART_DIASTOLE;
-  if (heart < 0) {
-    if (tube) {
-      const atrium = regional.heartField(m, beat).blood;
-      const septum = Math.min(beyondAtrialSeptum(regional.heartMaterial(m, beat)), -heart);
-      const blood = tube.tissue === Tissue.Blood;
-      const distance = blood ? -tube.interfaceDistance : tube.interfaceDistance;
-      const k = S0028_CAVOATRIAL_BLEND_MM;
-      // Las luces se unen en el ostio de este latido. El tabique sigue limitando el ensanchamiento del vaso.
-      const ostium = Math.max(atrium - k, smoothMin(atrium, distance, k), septum);
-      if (ostium < 0) {
-        return blood
-          ? {
-              ...tube,
-              boundaryDistance: Math.min(tube.boundaryDistance, -ostium),
-              interface: Interface.None,
-              interfaceDistance: NONE.interfaceDistance,
-            }
-          : { ...NONE, tissue: Tissue.Blood, boundaryDistance: -ostium };
-      }
-      if (septum <= 0 && blood) return { ...tube, boundaryDistance: Math.min(tube.boundaryDistance, -septum) };
+  const adjacent = (owner === undefined || owner === 'compatible_fat') && nearGreatVessels(m);
+  if (tube) {
+    if (heart >= 0 && !adjacent) return tube;
+    const k = S0028_CAVOATRIAL_BLEND_MM;
+    const rest = regional.heartMaterial(m, beat);
+    const septum = beyondAtrialSeptum(rest);
+    // El límite ya incluye z − 22. Con el término opuesto queda el menor del plano oblicuo y −|z − 22| en reposo.
+    const band = Math.min(septum, ATRIAL_SEPTUM_FROM_Z - rest[2]);
+    // Con la cava dilatada el labio posterior asoma del saco. Recortarlo solo dentro deja una segunda punta de sangre.
+    if (heart >= 0 && band <= -k && septum < 0) return tube;
+    const atrium = regional.heartRest(rest).blood;
+    const blood = tube.tissue === Tissue.Blood;
+    const distance = blood ? -tube.interfaceDistance : tube.interfaceDistance;
+    // [ESTIMADO] En los 4 mm de la unión (mezcla al 50 % a 2 mm), la cava cede hasta seguir la aurícula de este latido.
+    // El mismo borde recorta la luz del tubo y la unión con la cámara. La pared expuesta recupera la normal de heartAt.
+    const joined = smoothMin(atrium, distance, k);
+    const rim = Math.max(septum, mix(joined, atrium, smoothstep(-k, 0, band)));
+    const ostium = Math.max(atrium - k, rim);
+    if (heart < 0 && ostium < 0) {
+      return blood
+        ? {
+            ...tube,
+            boundaryDistance: Math.min(tube.boundaryDistance, -ostium),
+            interface: Interface.None,
+            interfaceDistance: NONE.interfaceDistance,
+          }
+        : { ...NONE, tissue: Tissue.Blood, boundaryDistance: -ostium };
     }
-    return heartClass(regional.heartAt(m, beat, heart)!);
+    if (blood && rim < 0) return { ...tube, boundaryDistance: Math.min(tube.boundaryDistance, -rim) };
   }
-  if (tube) return tube;
+  if (heart < 0) return heartClass(regional.heartAt(m, beat, heart)!);
   // El corazón sano no cabe entero en el saco del TAC: fuera siguen hasta 3 mm de pared y las raíces de la aorta y la pulmonar, donde
   // ningún otro órgano reclama el punto (decisión 545).
-  if ((owner === undefined || owner === 'compatible_fat') && nearGreatVessels(m)) {
+  if (adjacent) {
     const vessel = regional.heartAt(m, beat, 1);
     if (vessel) return heartClass(vessel);
   }

@@ -722,7 +722,10 @@
     ["open", "_kj"],
     ["pick", "_kk"],
     ["valve", "_kl"],
-    ["obliqueShape", "_km"]
+    ["obliqueShape", "_km"],
+    ["s28HeartRegion", "_hR"],
+    ["s28OstialBand", "_oB"],
+    ["s28OstialRim", "_oR"]
   ],
   "afterDot": [
     "COMP_NODES",

@@ -141,6 +141,14 @@ export const s0028Look: MutantManifest = {
   module: 'src/anatomy/people/s0028/gpu.ts',
   mutants: [
     {
+      name: 'cortical-sin-normalizar',
+      origin: 'saturación de la cortical con el lóbulo de la decisión 368',
+      breaks: 'La especular y la difusa ganan 10,46 dB y la cima lumbar se ensancha por recorte de blancos.',
+      from: '  [Interface.RibCortex]: { slopeRms: 0.5, gain: 0.3 },',
+      to: '  [Interface.RibCortex]: { slopeRms: 0.5 },',
+      tests: ['src/validation/s0028TissueLook.test.ts'],
+    },
+    {
       name: 'scarpa-tan-brillante-como-las-demas',
       origin: 'decisión 390',
       breaks: 'La fascia de Scarpa vuelve a brillar como la fascia profunda: las caras de la pared parecen todas iguales.',

@@ -146,3 +146,49 @@ describe('Release: solo un commit de main con su propia CI en verde', () => {
     }
   });
 });
+
+describe('Recalibrar el reparto E2E: solo ejecuciones de CI autenticadas por su recibo', () => {
+  const STEP = 'Autenticar tres ejecuciones de CI y descargar sus tiempos';
+  const { header, jobs } = jobsOf(readFileSync(join(dir, 'recalibrar-e2e.yml'), 'utf8'));
+
+  it('valida todos los ID antes de tocar la red, autentica cada ejecución antes de descargarla y no escribe en el repositorio', () => {
+    expect(header).toMatch(/^\s+contents: read\s*$/m);
+    expect(Object.keys(jobs)).toEqual(['recalibrar']);
+    expect(jobs.recalibrar).not.toMatch(/git (?:push|commit)|gh pr /);
+    const root = mkdtempSync(join(tmpdir(), 'vexus-recalibrar-'));
+    // `gh`, `npm` y `node` simulados: anotan su nombre y sus argumentos. `gh run view` responde la cabeza de esa ejecución.
+    for (const tool of ['gh', 'npm', 'node']) {
+      const answer = tool === 'gh' ? 'if [ "$2" = view ]; then echo "head-of-$3"; fi\n' : '';
+      writeFileSync(join(root, tool), `#!/bin/sh\necho "${tool} $*" >> "$CALLS"\n${answer}`);
+      chmodSync(join(root, tool), 0o755);
+    }
+    const calls = join(root, 'calls');
+    const run = (runs: string) => {
+      writeFileSync(calls, '');
+      const result = spawnSync('bash', ['-c', script(jobs.recalibrar, STEP)], {
+        cwd: root,
+        encoding: 'utf8',
+        env: { PATH: root + ':' + process.env.PATH, GITHUB_REPOSITORY: 'o/r', RUNS: runs, CALLS: calls },
+      });
+      return { ...result, calls: readFileSync(calls, 'utf8').trim().split('\n').filter(Boolean) };
+    };
+    try {
+      const invalid = run('12 x; echo 3');
+      expect(invalid.status).not.toBe(0);
+      expect(invalid.stdout).toContain('ID de ejecución inválido: x;');
+      expect(invalid.calls).toEqual([]);
+      const ok = run('7 8 9');
+      expect(ok.status, ok.stderr).toBe(0);
+      expect(ok.calls).toEqual([
+        ...[7, 8, 9].flatMap((id) => [
+          `gh run view ${id} --repo o/r --json headSha --jq .headSha`,
+          `npm run --silent workspace:ci -- --run ${id} --head head-of-${id} --out recibos/${id}`,
+          `gh run download ${id} --repo o/r --pattern e2e-tiempos-* --dir evidencia/${id}`,
+        ]),
+        'node --import tsx tools/ci/recalibration-manifest.ts recibos evidencia manifiesto.json 7 8 9',
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

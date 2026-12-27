@@ -13,7 +13,9 @@ import { S0028_TUBE_SEGMENTS } from './vessels';
  * salía en destellos sueltos. Valor [EXTRAPOLACIÓN PROPIA].
  */
 export const S0028_INTERFACE_LOOK = Object.freeze({
-  [Interface.RibCortex]: { slopeRms: 0.5 },
+  // [EXTRAPOLACIÓN PROPIA] interfaceAmplitude divide por la pendiente de la tabla (0,15).
+  // El factor 0,15/0,50 devuelve a la especular su escala 1/s y a la difusa su amplitud original (−10,46 dB en ambas).
+  [Interface.RibCortex]: { slopeRms: 0.5, gain: 0.3 },
   // El diafragma con el pulmón detrás, igual (decisión 542): de refilón desaparecía y el hígado seguía sin borde en su espejo.
   [Interface.Pleura]: { slopeRms: 0.5 },
   // [ESTIMADO] Eco especular de la vesícula a 35° de incidencia, −10 dB respecto al pico.

@@ -1,5 +1,6 @@
 import { GALLBLADDER_NODES, GALLBLADDER_WALL_MM } from '../organs/gallbladder';
 import { S0028_BUNDLE as B } from '../people/s0028/descriptor';
+import { ATRIAL_SEPTUM_FROM_Z } from '../people/s0028/heartModel';
 import {
   S0028_RENAL_FACE_MM,
   S0028_SINUS_FAT_GAIN,
@@ -259,7 +260,8 @@ void classifyInside(vec3 m,int k,float od,vec3 e,inout Cls c){
   // El corazón de esta persona: dentro de su saco y, donde nadie reclama el punto, la pared que no cabe en él y la raíz de los grandes vasos (decisión 545).
   vec3 s28Q=m;
   vec2 s28H=vec2(16.0);
-  if(k==15||((k<0||k==17)&&nearGreatVessels(m))){s28Q=heartMaterial(m);s28H=heartRest(s28Q);}
+  bool s28HeartRegion=k==15||((k<0||k==17)&&nearGreatVessels(m));
+  if(s28HeartRegion){s28Q=heartMaterial(m);s28H=heartRest(s28Q);}
   vec3 gn;float dGb=e.x;
   ${tubes}
   if((k==15||min(s28H.x,s28H.y)<0.0)&&heartAt(m,s28Q,s28H,k==15?od:1.0,c))return;
@@ -399,13 +401,22 @@ export function s0028SolidsShader(source: string, replace: Replace): string {
     .slice(best.index, to)
     .replace(/float\s+dDome\s*=\s*sdDome\(m,\s*dn\);/, 'dn=vec3(0.0,0.0,-0.5);float dDome=1000.0;')
     // Ostio y tabique en la misma fase que las cámaras. El nombre de la variable viene de la fuente, que el build acorta.
+    // Fuera del saco se conserva el 1e3 inicial de ivc.x (sin unión) y solo se recorta el tubo.
     .replace(
       /(\w+)\s*=\s*\w+\(m,\s*dDome\s*\*\s*max\(1\.0,\s*-0\.5\s*\/\s*dn\.z\)\);/,
-      /* glsl */ `{if(k==15){float sep=min(beyondAtrialSeptum(s28Q),-od),ra=s28H.x;float ostium=max(max(ra-${k},smoothMin(ra,${best[1]},${k})),sep);$1=vec3(ostium,float(ostium>=0.0&&(sep>0.0||${best[1]}>=0.0)),-sep);}}`,
+      /* glsl */ `{if(s28HeartRegion){
+        float sep=beyondAtrialSeptum(s28Q),ra=s28H.x;
+        float s28OstialBand=min(sep,${ATRIAL_SEPTUM_FROM_Z.toFixed(1)}-s28Q.z);
+        if(k==15||s28OstialBand>-${k}||sep>=0.0){
+          float s28OstialRim=max(sep,mix(smoothMin(ra,${best[1]},${k}),ra,smoothstep(-${k},0.0,s28OstialBand)));
+          float ostium=k==15?max(ra-${k},s28OstialRim):1e3;
+          $1=vec3(ostium,float(s28OstialRim>=0.0||(ostium>=0.0&&${best[1]}>=0.0)),-s28OstialRim);
+        }
+      }}`,
     );
   // El tramo lleva también la lista de candidatos de la rejilla de tubos y el hueco con los vecinos (decisión 418).
   if (!tubes.includes('dDome=1000.0')) throw new Error('Tubos s0028 sin cúpula');
-  if (!tubes.includes('if(k==15)')) throw new Error('Tubos s0028 sin la cava en el corazón');
+  if (!tubes.includes('if(k==15||')) throw new Error('Tubos s0028 sin la cava en el corazón');
   // El material del páncreas, el bazo, el tubo digestivo y la vejiga sale del dueño P3: sin el bucle de cuatro campos.
   const loop =
     /for\s*\(\s*int\s+(\w+)\s*=\s*0\s*;\s*\1\s*<\s*4\s*;\s*\1\s*\+\+\s*\)\s*\{\s*vec2\s+(\w+)\s*=\s*abdominalAtlasValue\s*\(\s*\w+\s*,\s*\1\s*\)\s*;\s*if\s*\(\s*\2\.x\s*<\s*(\w+)\s*\)\s*\{\s*(\w+)\s*=\s*\1\s*;\s*\3\s*=\s*\2\.x\s*;\s*(\w+)\s*=\s*\2\.y\s*;\s*\}\s*\}/;

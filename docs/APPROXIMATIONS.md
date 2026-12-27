@@ -452,6 +452,10 @@ El corazón sano no cabe entero en la máscara del TAC: unos 50 ml quedan fuera 
 lámina del diafragma, que por eso cambia algo con el latido: las raíces de los grandes vasos y hasta 3 mm de pared en telediástole; en telesístole,
 hasta 9 mm en algunos puntos y algo de la aurícula derecha. Nunca entra en hígado, pulmón ni hueso.
 
+En la desembocadura de la cava, el labio posterior sigue el contorno de la aurícula al llegar al inicio del tabique
+(z = 22 mm en reposo). La transición usa los 4 mm de la unión de las luces a cada lado de esa altura y conserva el límite
+septal. Si la cava dilatada asoma fuera del saco, ahí también se recorta la punta. **[ESTIMADO]**
+
 El aspecto del miocardio (láminas, grano, manchas y caras a trozos) y la atenuación del espejo del pulmón junto al corazón se eligieron
 mirando ecocardiogramas reales, no se midieron. Tras el pulmón pegado al corazón tampoco hay sombra sucia: el eco real
 ahí es negro. Dentro del saco, lo que no es corazón se dibuja como grasa.
@@ -574,6 +578,9 @@ músculo con retrodispersión 0,24. Son valores de aspecto, elegidos mirando las
 
 La cortical de costillas y vértebras se dibuja con pendiente de rugosidad 0,5 y, en el cuerpo lumbar, como un cilindro de 22 mm
 de radio. Son valores de aspecto para que se vea como un arco continuo; no salen de una medida.
+La ganancia de amplitud 0,15/0,50 = 0,30 [EXTRAPOLACIÓN PROPIA] compensa el cambio de pendiente respecto a la tabla.
+Así la especular conserva su dependencia inversa de la pendiente y la difusa su nivel de tabla. La línea se afina al
+reducir el recorte de blancos, con el mismo pulso axial y la misma sombra.
 
 Esa pendiente ensancha el lóbulo del eco, no inclina las facetas: siguen siendo las de 5° de la tabla de la cara (572). Cuando la
 cortical corre junto al haz, su eco especular se reparte hasta la línea vecina como el de la pleura (546). La cortical solo se dibuja

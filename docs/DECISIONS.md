@@ -14006,3 +14006,54 @@ contorno quedaba en dos arcos sueltos.
 ve inclinando la sonda 16–20° desde la portal. Solo constantes y gemelo.
 **Verificación.** `s0028Gallbladder` (incidencia a 35°, paridad de la difusa con el GLSL, refuerzo posterior); capturas con la sonda inclinada 16° y 20°. Diagnóstico e implementación de Astra 6.3
 max; integración y capturas de Claude.
+
+## 580. El empaquetado del GLSL usa códigos de un signo y recupera 5,9 kB
+
+**Contexto.** Tras las cinco entregas de imagen de esta campaña quedaban 3.331 B de margen bajo el techo duro de 1.165.568 B, poco para lo que viene (curva de grises, unión cava–aurícula). El techo
+no se mueve.
+**Opciones.** Quitar texto de los shaders (cambia la imagen o su legibilidad); ampliar el diccionario (cuesta lo que ahorra); afinar la rentabilidad de los fragmentos breves y abreviar los dos
+bancos de frases más usados. Se elige esto.
+**Decisión.** El empaquetador estima el coste real de la llamada minificada (8 caracteres [ESTIMADO]; antes contaba la expresión con el alias largo más 16, unos 33) y escribe `'` por `@+` y `~` por
+`@^`; el decodificador acepta los dos signos y los códigos anteriores. Un fragmento que contiene `'` o `~` literales queda sin empaquetar.
+**Consecuencias.** 5.933 B recuperados: el margen pasa a 9.264 B. El GLSL que llega a la GPU es idéntico byte a byte; no cambia ninguna huella ni ningún píxel.
+**Verificación.** `glslPacking` (rentabilidad, las 128 abreviaturas, convivencia con los códigos anteriores, colisiones con operadores literales); ida y vuelta exacta de los 488 fragmentos de 160
+módulos, propios y de Three; humo en GPU real. Implementación de Astra 6.3 max; verificación independiente e integración de Claude.
+
+## 581. El reparto de la E2E se recalibra con un flujo de un clic
+
+**Contexto.** Con 16 fragmentos (574) la CI debería tardar unos 17 min, pero el fragmento 4/16 tardó 29 min y el más corto 13: de las 171 pruebas, 57 no tienen duración medida y entran con la
+mediana (78 s) aunque cuesten varias veces más. Recalibrar exigía descargar a mano 48 artefactos de tres ejecuciones y montar un manifiesto.
+**Opciones.** Subir el coste por defecto de las pruebas sin medida (sigue siendo inventado); que la CI reescriba los pesos sola (un flujo con permiso de escritura); un flujo manual de solo lectura
+que autentique, descargue y verifique. Se elige esto.
+**Decisión.** `recalibrar-e2e.yml` (`workflow_dispatch`, solo lectura) recibe tres ID. Autentica cada ejecución con su recibo de aceptación (`workspace:ci`), descarga sus `e2e-tiempos-N`, exige que
+cada archivo sea byte a byte el del recibo del primer intento (`recalibrationSource`), ejecuta `recalibrate-e2e.ts`, comprueba el reparto e imprime el archivo de pesos con su SHA-256.
+**Consecuencias.** Recalibrar pasa de un procedimiento manual de seis pasos a un comando, y la procedencia deja de depender de lo que declara el propio artefacto. Las reglas de aceptación no
+cambian. Los pesos nuevos llegan en un PR aparte, con tres ejecuciones de la colección actual.
+**Verificación.** `workflowPermissions` ejecuta el paso con `gh`, `npm` y `node` simulados (ID inválido sin tocar la red; orden y argumentos de cada llamada); `acceptanceReceipt` rechaza otra
+ejecución, un relanzamiento, un recibo local, un fragmento sin recibo y bytes distintos. Diagnóstico y revisión de Astra 6.3 max.
+
+## 582. La cava desemboca en la aurícula sin escalón
+
+**Contexto.** En la desembocadura, las luces de la cava y de la aurícula derecha se unían con un `smoothMin` de 4 mm, pero el límite septal cortaba la mezcla en seco en z = 22 mm: el labio
+posterior terminaba en un tramo recto de 4,3–4,4 mm en el caso sano y de 8,5–9,2 mm con la cava dilatada, que además asomaba en punta fuera del saco.
+**Opciones.** Recortar solo dentro del saco (deja una segunda punta de sangre fuera); extender la mezcla por todo el plano septal (recorta luz 8 mm más arriba); una transición localizada alrededor
+del inicio del tabique. Se elige esto.
+**Decisión.** En los 4 mm a cada lado de z = 22 mm, el borde de la cava cede con un `smoothstep` hasta seguir el contorno de la aurícula de ese latido (mezcla al 50 % a 2 mm) [ESTIMADO]; el mismo
+borde recorta el tubo también fuera del saco. Se conservan el límite septal, los radios y las ganancias. CPU (`classifier.ts`) y GPU dicen lo mismo.
+**Consecuencias.** En la subxifoidea y la subcostal la cava entra en la aurícula con un borde curvo: el tramo recto baja a ≤ 0,01 mm. Es un cambio sutil. Las 109.624 muestras de los intervalos
+donde se mide la cava son idénticas: ni el diámetro ni la ley cambian. 244 B.
+**Verificación.** `s0028Heart` (cortes cada 1/8 mm: una sola entrada en sangre, sin saltos de un vóxel, normal endocárdica recuperada; testigo 8 mm por encima); un mutante; capturas en GPU real a
+fase cardíaca fija (0,05 y 0,45). Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.
+
+## 583. La cortical ósea deja de saturar
+
+**Contexto.** Las costillas y la cima lumbar se veían como bandas gruesas de blanco puro. La decisión 368 ensanchó el lóbulo cortical de s0028 de 0,15 a 0,50, pero `interfaceAmplitude` siguió
+dividiendo por la pendiente de la tabla (0,15): la especular y la difusa quedaron 10,46 dB por encima de su normalización y el 22,6 % de los píxeles de la cortical se recortaba en blanco.
+**Opciones.** Estrechar el lóbulo (a 45° perdería 6,85 dB en vez de 2,94 y volvería el arco roto de la 572); bajar el pulso axial (el grosor no venía de ahí: 0,79–0,87 mm teóricos a −6 dB);
+normalizar la ganancia. Se elige esto.
+**Decisión.** `RibCortex` de s0028 lleva ganancia 0,15/0,50 = 0,30 [EXTRAPOLACIÓN PROPIA]: la especular recupera su escala 1/pendiente y la difusa su nivel de tabla. No cambian las facetas de 5°,
+el reparto entre líneas, la geometría ni la sombra.
+**Consecuencias.** La cortical es una línea fina con brillo máximo de frente que cae hacia los hombros: grosor mediano a −6 dB 1,47 → 1,14 mm, saturación 22,6 → 0,24 %, y el gris máximo por
+incidencia (0–60° en tramos de 15°) pasa de 255/255/255/222 a 233/219/189/159. Los perfiles muy oblicuos con menos de 6 dB sobre el fondo suben de 6 a 64 de 676. 8 B.
+**Verificación.** `s0028TissueLook` (pico en los últimos 6 dB sin recorte, caída ≥ 6 dB a ±0,53 mm, respuesta a 45°, difusa de tabla; falla sin el cambio con +9,00 dB sobre el blanco), un mutante,
+pruebas de la 572 y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.

@@ -162,3 +162,23 @@ export function verifyCiReceipt(
   if (JSON.stringify(actual) !== JSON.stringify(expected.sort()) || receipt.evidence.some((e) => !/^[a-f0-9]{64}$/.test(e.sha256)))
     throw new Error('Faltan hashes de los informes originales');
 }
+
+/**
+ * Fuente para recalibrar el reparto E2E: los tiempos descargados son, byte a byte, los que aprobó el veredicto de esa
+ * ejecución al primer intento. El recibo llega ya autenticado por `verifyCiReceipt` (`npm run workspace:ci`).
+ */
+export function recalibrationSource(
+  receipt: AcceptanceReceipt,
+  runId: number,
+  directory: string,
+  read: (path: string) => Uint8Array,
+): { runId: number; sourceSha: string; directory: string } {
+  if (receipt.scope !== 'protected-ci' || receipt.ci?.runId !== runId || receipt.ci.attempt !== 1)
+    throw new Error(`El recibo no es del primer intento de la ejecución ${runId}`);
+  const timings = receipt.evidence.filter((e) => /^e2e-tiempos-\d+$/.test(e.artifact));
+  if (timings.length !== 2 * receipt.e2e.shards) throw new Error(`El recibo de la ejecución ${runId} no cubre todos sus fragmentos`);
+  for (const e of timings)
+    if (sha256(read(join(directory, e.artifact, e.path))) !== e.sha256)
+      throw new Error(`${e.artifact}/${e.path} de la ejecución ${runId} no es el archivo del recibo`);
+  return { runId, sourceSha: receipt.sourceSha, directory };
+}

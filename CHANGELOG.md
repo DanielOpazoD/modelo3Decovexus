@@ -5,6 +5,8 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Imagen. Las costillas y la columna se dibujan como una línea fina que brilla de frente y se apaga hacia los lados; antes eran bandas gruesas de blanco puro (583).
+- Imagen. La cava entra en la aurícula derecha con un borde curvo; antes terminaba en un escalón recto, más visible con la cava dilatada. Su diámetro no cambia (582).
 - Imagen. La pared de la vesícula se ve como un anillo fino y continuo. Antes solo se veían dos arcos, donde el haz le llegaba de frente (579).
 - Imagen. El contenido del estómago se ve como líquido con ecos finos en suspensión. Antes parecía una masa a guijarros (578).
 - Imagen. El centro brillante del riñón (el seno renal) se ve más parejo, sin manchas ni puntos blancos sueltos, y deja ver mejor sus vasos (577).
