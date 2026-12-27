@@ -552,7 +552,7 @@ const glslVec3 = (v: StrongScatter): string => `vec3(${v.map((x) => glslFloat(x)
 /**
  * Gemelo GLSL del moteado por tejido para la pasada B (`fieldFor`): mismas fórmulas que
  * `valueNoise`, `heterogeneityDb`, `clumpGain`, `strongScatter`, `gastricSuspension` y `densityGain`. Necesita
- * `hash13` (anatomía), los `T_…` de los tejidos, `uLattice` y `uSeed`.
+ * `hash13` (anatomía), los `T_…` de los tejidos y `uSeed`; la retícula entra por parámetro.
  * @twin moteado-campo
  */
 export const SPECKLE_TISSUE_GLSL = /* glsl */ `
@@ -579,9 +579,9 @@ float valueNoise(vec3 q, float salt) {
   float x11 = mix(hash13(c + vec3(0, 1, 1) + o), hash13(c + vec3(1, 1, 1) + o), s.x);
   return mix(mix(x00, x10, s.y), mix(x01, x11, s.y), s.z);
 }
-float gastricSuspension(inout vec3 m) {
+float gastricSuspension(inout vec3 m, float h) {
   float gastricFluctuation = valueNoise(m / ${glslFloat(GASTRIC_SUSPENSION.cellMm)}, uSeed) - ${glslFloat(GASTRIC_SUSPENSION.mean)};
-  m += uLattice * gastricFluctuation;
+  m += h * gastricFluctuation;
   return ${glslFloat(GASTRIC_SUSPENSION.norm)} * exp(${glslFloat(GASTRIC_SUSPENSION.logGain)} * gastricFluctuation);
 }
 // aspecto del miocardio de una persona con corazón segmentado: mueve m al punto del reposo y da su ganancia (personShader.ts)

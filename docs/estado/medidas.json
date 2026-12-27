@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-27",
- "main": "816db9a7",
+ "main": "ee3130ce",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 283642
+   "actual": 283647
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1156824
+   "actual": 1156829
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -409,11 +409,11 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 464030,
+   "tokens": 464036,
    "branches": 3222,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "b49b477f8e22f0b2004f36788f882f271e82f393add4d6960c130c456c0e7390"
+   "sourceSha256": "c76d4e56aecaf38223b2f053ce7a78dae54f5eabb829d43a2aaf1a921aaf51aa"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
@@ -423,7 +423,7 @@
    "branches": 1368,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "68bb9066071010297048efcc59175ddc46947284d2cf623f910b5c27cabd797b"
+   "sourceSha256": "28b611d254b3d8f29a5cf5a857ede575cbe528f2a36cb3466d8a37dd8f67b62d"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
@@ -433,7 +433,7 @@
    "branches": 1071,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "8c8afc411183f2a0a53b0d46ea3e35885e20b8ae1ad3775546437078f2a763b3"
+   "sourceSha256": "d965cea7298e5454d2b2ccfbecd488834b1a86cbb30e25fd6fd12ffa29de8117"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
@@ -443,7 +443,7 @@
    "branches": 1056,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "9d5cedd040aa17670cb79f4148d9568457a50808a4263d2cafeda85807fb26e6"
+   "sourceSha256": "5052781a9738b6fc6ea847f3daa2d80dbd634e32d54a5537b518463b3dccd965"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
@@ -453,7 +453,7 @@
    "branches": 747,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "086651fe85cd1779df523a924e48fb197f7a657ca64e0647c95f712189483380"
+   "sourceSha256": "7077f888b5affa43476426babafa19c8bfd3e0bac4c2d7904f78e5878d2210d8"
   },
   {
    "name": "FRAG_TRANS_HITS",

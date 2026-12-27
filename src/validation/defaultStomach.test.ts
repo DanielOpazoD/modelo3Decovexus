@@ -41,18 +41,20 @@ describe('estómago de s0028 como víscera hueca (decisión 312)', () => {
 
   it('la suspensión gástrica comparte desplazamiento y ganancia en ambas miradas de B', () => {
     const { cellMm, mean, norm, logGain } = GASTRIC_SUSPENSION;
-    expect(SPECKLE_TISSUE_GLSL).toContain(`float gastricSuspension(inout vec3 m) {
+    expect(SPECKLE_TISSUE_GLSL).toContain(`float gastricSuspension(inout vec3 m, float h) {
   float gastricFluctuation = valueNoise(m / ${glslFloat(cellMm)}, uSeed) - ${glslFloat(mean)};
-  m += uLattice * gastricFluctuation;
+  m += h * gastricFluctuation;
   return ${glslFloat(norm)} * exp(${glslFloat(logGain)} * gastricFluctuation);
 }`);
+    // El bloque se compila también sin la pasada B (gemelos de pared en e2e): la retícula entra por parámetro.
+    expect(SPECKLE_TISSUE_GLSL).not.toContain('uLattice');
     // Solo en la luz, antes de consultar los dispersores del plano.
     for (const [shader, field] of [
       [FRAG_RAWFIELD_CACHED, 'fieldForBase'],
       [FRAG_RAWFIELD_CACHED_STEERED, 'fieldForPhBase'],
     ]) {
       const source = personShader(shader, { person: 's0028', bundle: S0028_BUNDLE });
-      expect(source).toContain(`if (tissue == T_GASTRIC_CONTENTS) gain *= gastricSuspension(m);\n  return ${field}(m,`);
+      expect(source).toContain(`if (tissue == T_GASTRIC_CONTENTS) gain *= gastricSuspension(m, uLattice);\n  return ${field}(m,`);
     }
   });
 

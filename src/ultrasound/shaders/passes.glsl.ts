@@ -799,7 +799,7 @@ function fieldForGlsl(phased = false): string {
 vec2 ${field}(vec3 m, float se, int tissue, ${parameters}Warp w) {
   // el corazón segmentado lleva el grano pegado a la pared que se mueve, con sus fibras (decisión 545): m pasa a su reposo
   float gain = heartLook(m, tissue, ${direction});
-  if (tissue == T_GASTRIC_CONTENTS) gain *= gastricSuspension(m);
+  if (tissue == T_GASTRIC_CONTENTS) gain *= gastricSuspension(m, uLattice);
   return ${base}(m, se, tissue, ${arguments_}w) * retroTexture(m, tissue, ${direction}, w) * gain;
 }`;
 }
