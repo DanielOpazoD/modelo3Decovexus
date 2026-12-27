@@ -188,10 +188,10 @@ export const DEFAULT_BMODE: BModeSettings = {
 export const DISPLAY_REF_DB = -33;
 
 /**
- * Prioridad del color: gris del modo B por encima del cual no se pinta el color (en un equipo es un
- * umbral de gris). Se calibra para bloquear el mismo tejido que antes del preajuste: el que queda
- * 6 dB por encima del nivel de referencia con la ganancia y el rango por defecto (0,62 con el
- * preajuste anterior).
+ * Prioridad del color: gris del modo B hasta el que el color se pinta opaco (en un equipo es un umbral
+ * de gris). De aquí a 1,25 veces se desvanece sobre el B [ESTIMADO] y por encima no se pinta (decisión
+ * 592). Se calibra para proteger el mismo tejido que antes del preajuste: el que queda 6 dB por encima
+ * del nivel de referencia con la ganancia y el rango por defecto (0,62 con el preajuste anterior).
  */
 export const COLOR_PRIORITY_GREY = greyOfLevel((6 + DISPLAY_REF_DB + DEFAULT_BMODE.dynamicRangeDb) / DEFAULT_BMODE.dynamicRangeDb);
 
@@ -247,7 +247,11 @@ const FINE_DEPTH = 1024;
 /** Muestras gruesas en profundidad de la transmisión (pasada A). */
 export const COARSE_DEPTH = 160;
 const COLOR_W = 96;
-/** Umbral de potencia para pintar una celda de color (unidades de sangre a transmisión 1). */
+/**
+ * Umbral de potencia para pintar una celda de color (unidades de sangre a transmisión 1). Desde aquí el color es
+ * opaco; entre 0,75 veces y este valor entra gradualmente [ESTIMADO] (decisión 592). Con la ganancia de cada
+ * preajuste, esa banda solo recoge celdas con sangre; con +12 dB entra ruido, como ya entraba sobre el umbral.
+ */
 export const COLOR_DISPLAY_THRESHOLD = 0.0035;
 const COLOR_H = 160;
 const MAP_W = 96;

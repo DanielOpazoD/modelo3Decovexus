@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { captureNoiseFloorsDb, columnBandEnvelopes } from '../src/doppler/spectral';
 import { COLOR_DISPLAY_THRESHOLD } from '../src/ultrasound/renderer';
-import { bootWithoutErrors, budget, pickWindow } from './support';
+import { bootWithoutErrors, budget, pickWindow, windowAcquired } from './support';
 
 test('el foco electrónico cambia el volumen de Color en el par interlobar de s0028', async ({ page }) => {
   budget(180_000);
@@ -91,5 +91,51 @@ test('en el par interlobar una sola puerta recoge las dos bandas que localiza el
   expect(pairedFraction(result.paired)).toBeGreaterThan(0.5);
   expect(result.outside).toBe(0);
   expect(pairedFraction(result.tissue)).toBeLessThan(0.1);
+  expect(errors).toEqual([]);
+});
+
+test('la imagen final conserva los dos sentidos del Color renal en cada cuadro (decisión 592)', async ({ page }) => {
+  budget(240_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
+  await page.selectOption('#case-select', 'normal-adult');
+  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await pickWindow(page, 'renal');
+  // La ventana del riñón entra con Color (decisión 540): se espera a su anatomía antes de contar.
+  await windowAcquired(page, 'renal');
+  const frames = await page.evaluate(() => {
+    const h = window.__vexusTest!,
+      s = h.sim();
+    h.advance(1);
+    type Target = { fbo: WebGLFramebuffer; width: number; height: number };
+    const r = s.renderer as unknown as { gl: WebGL2RenderingContext; presented?: Target; tPersist: Target[]; persistIndex: number };
+    const out: [number, number][] = [];
+    // Ocho cuadros en un segundo: un latido entero, con su diástole.
+    for (let i = 0; i < 8; i++) {
+      h.advance(0.125);
+      s.render({ forceColor: true });
+      // Lo que ve el alumno: el destino presentado, después de componer el color sobre el B.
+      const t = r.presented ?? r.tPersist[r.persistIndex];
+      const px = new Uint8Array(t.width * t.height * 4);
+      r.gl.bindFramebuffer(r.gl.FRAMEBUFFER, t.fbo);
+      r.gl.readPixels(0, 0, t.width, t.height, r.gl.RGBA, r.gl.UNSIGNED_BYTE, px);
+      r.gl.bindFramebuffer(r.gl.FRAMEBUFFER, null);
+      let red = 0,
+        blue = 0;
+      for (let k = 0; k < px.length; k += 4) {
+        const d = px[k] - px[k + 2];
+        if (d > 40) red++;
+        else if (d < -40) blue++;
+      }
+      out.push([red, blue]);
+    }
+    return out;
+  });
+  console.log('color renal final (rojo, azul) mínimo', Math.min(...frames.map((f) => f[0])), Math.min(...frames.map((f) => f[1])));
+  // Mínimos de un latido en GPU real (por software, un 3–5 % más). Corte duro de un píxel: 174 rojos y 928 azules. Banda que
+  // desvanecía hacia dentro: 130 y 756. Entrada gradual hacia fuera: 250 y 1051. El azul no pierde y el rojo gana.
+  for (const [red, blue] of frames) {
+    expect(red).toBeGreaterThan(210);
+    expect(blue).toBeGreaterThan(900);
+  }
   expect(errors).toEqual([]);
 });

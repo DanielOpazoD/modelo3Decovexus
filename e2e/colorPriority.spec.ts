@@ -8,7 +8,22 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
     [0.01, 0.2, 1, 1000].flatMap((power) => [-1, 1].map((sign) => ({ grey, around: grey, power, sign }))),
   );
   // Un grano de moteado suelto no decide (decisión 557): el brillante dentro del vaso se colorea y el oscuro dentro del tejido no
-  const samples = [...uniform, { grey: 0.8, around: 0.2, power: 1, sign: 1 }, { grey: 0.2, around: 0.8, power: 1, sign: 1 }];
+  // Entrada gradual hacia fuera (decisión 592): a media banda de potencia (0,0875 con umbral 0,1) o de gris (0,5625 con
+  // prioridad 0,5) el color cubre la mitad; lo que pasaba el corte duro sigue opaco y el tejido brillante, intacto.
+  const graded = [
+    { grey: 0.2, around: 0.2, power: 0.0875, sign: 1, opacity: 0.5 },
+    { grey: 0.2, around: 0.2, power: 0.075, sign: 1, opacity: 0 },
+    { grey: 0.2, around: 0.2, power: 0.1, sign: -1, opacity: 1 },
+    { grey: 0.5625, around: 0.5625, power: 1, sign: -1, opacity: 0.5 },
+    { grey: 0.49, around: 0.49, power: 1, sign: 1, opacity: 1 },
+    { grey: 0.625, around: 0.625, power: 1, sign: 1, opacity: 0 },
+  ];
+  const samples: { grey: number; around: number; power: number; sign: number; opacity?: number }[] = [
+    ...uniform,
+    { grey: 0.8, around: 0.2, power: 1, sign: 1 },
+    { grey: 0.2, around: 0.8, power: 1, sign: 1 },
+    ...graded,
+  ];
   const result = await page.evaluate(
     ({ shader, samples }) => {
       const canvas = document.createElement('canvas');
@@ -100,7 +115,12 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
   expect(result.error).toBe(0);
   for (const [i, s] of samples.entries()) {
     const px = result.pixels[i];
-    if (s.around >= 0.5 || s.power <= 0.1)
+    if (s.opacity !== undefined) {
+      // El canal dominante del mapa a media escala (rojo 1, azul 1; raíz de 0,5) mezclado con el gris del píxel.
+      const full = Math.sqrt(0.5) * 255,
+        grey = s.grey * 255;
+      expect(Math.abs(px[s.sign > 0 ? 0 : 2] - (grey + s.opacity * (full - grey))), JSON.stringify(s)).toBeLessThanOrEqual(3);
+    } else if (s.around >= 0.5 || s.power <= 0.1)
       for (const c of px.slice(0, 3)) expect(Math.abs(c - Math.round(s.grey * 255)), JSON.stringify(s)).toBeLessThanOrEqual(1);
     else {
       expect(Math.max(...px.slice(0, 3)) - Math.min(...px.slice(0, 3))).toBeGreaterThan(50);

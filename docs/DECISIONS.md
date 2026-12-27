@@ -14158,3 +14158,16 @@ respiratoria pasan a la noche; se borran `hepatorenal-visual`, `venous-viewer` y
 unos 100 minutos de corredor por PR.
 **Verificación.** `grada`, `workflowPermissions` (grada por evento, veredicto ejecutado por grada, herencia nocturna con `gh` simulado), `coveragePartition`, `acceptanceReceipt`; el plan falla si
 una línea esencial no nombra una prueba o pasa de 80 min. Tiempos reales en el PR.
+
+## 592. El Color entra gradualmente hacia fuera, sin quitar lo que ya se pintaba
+
+**Contexto.** La evaluación conjunta con Astra (Color 3,8 de 7) señaló el relleno como «pintura opaca de borde dentado»: `FRAG_SCANCONVERT` pintaba el color entero si la potencia pasaba el umbral T
+y el gris vecino quedaba bajo la prioridad P, con un corte de un píxel. En el riñón sano lo pintado caía a 174 píxeles rojos en el peor cuadro de un latido.
+**Opciones.** Desvanecer hacia dentro (0,35–1 P a 0,9–1,1 P): suaviza la porta pero quita color renal (130 rojos; saturación azul 0,92 → 0,35). Usar la fracción de sangre: revela anatomía que un
+equipo no conoce. Hacia fuera con 0,5T–T: con la ganancia de fábrica admite unas 16 000 celdas de ruido en 25 cuadros (lo advirtió Astra). Hacia fuera con 0,75T–T. Se elige esto.
+**Decisión.** `col = mix(col, mapa, smoothstep(0,75T, T, potencia) · (1 − smoothstep(P, 1,25P, gris)))` [ESTIMADO]: opaco donde antes, y mezcla con el B en el último cuarto de potencia y en un
+cuarto de gris sobre la prioridad. El mapa rojo/azul puro y su raíz cuadrada no cambian (lo pidió el responsable).
+**Consecuencias.** Con la ganancia de cada preajuste la banda solo recoge celdas con sangre; con +12 dB entra ruido, en proporción al que ya entraba sobre T. El color sangra un poco sobre la pared;
+riñón sano, 250 rojos y 1051 azules mínimos. Mejora discreta: los bultos del borde portal se atenúan sin desaparecer y el relleno sigue plano.
+**Verificación.** `e2e/colorPriority` (opacidad 0, 0,5 y 1 en potencia y gris, GPU), `e2e/renalColorFocus` (imagen final, un latido), `colorMap`, `colorLegend`; celdas por banda con y sin sangre,
+respirando, a +6, +12 y +18 dB. Por construcción no quita píxeles al corte duro; validada por Astra.
