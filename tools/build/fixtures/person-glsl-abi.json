@@ -725,7 +725,9 @@
     ["obliqueShape", "_km"],
     ["s28HeartRegion", "_hR"],
     ["s28OstialBand", "_oB"],
-    ["s28OstialRim", "_oR"]
+    ["s28OstialRim", "_oR"],
+    ["gastricSuspension", "_gS"],
+    ["gastricFluctuation", "_gF"]
   ],
   "afterDot": [
     "COMP_NODES",

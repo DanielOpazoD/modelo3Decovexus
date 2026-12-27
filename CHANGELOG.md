@@ -5,6 +5,7 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Imagen. El contenido del estómago y del intestino se ve como una suspensión irregular, con zonas más y menos densas; antes era una rejilla de puntos iguales (584).
 - Imagen. Las costillas y la columna se dibujan como una línea fina que brilla de frente y se apaga hacia los lados; antes eran bandas gruesas de blanco puro (583).
 - Imagen. La cava entra en la aurícula derecha con un borde curvo; antes terminaba en un escalón recto, más visible con la cava dilatada. Su diámetro no cambia (582).
 - Imagen. La pared de la vesícula se ve como un anillo fino y continuo. Antes solo se veían dos arcos, donde el haz le llegaba de frente (579).

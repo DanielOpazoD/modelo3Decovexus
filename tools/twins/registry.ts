@@ -1592,20 +1592,30 @@ export const TWINS: readonly TwinPair[] = [
     cpu: [
       {
         file: 'src/ultrasound/speckleField.ts',
-        symbols: ['speckleSliceField', 'latticeValuePh', 'scattererFieldPh', 'valueNoise', 'strongScatter', 'clumpGain', 'densityGain'],
+        symbols: [
+          'speckleSliceField',
+          'latticeValuePh',
+          'scattererFieldPh',
+          'valueNoise',
+          'strongScatter',
+          'gastricSuspension',
+          'clumpGain',
+          'densityGain',
+        ],
       },
     ],
     gpu: [
       { file: 'src/ultrasound/shaders/passes.glsl.ts', symbols: ['scattererFieldSlice', 'speckleField'], templates: ['rawFieldShader'] },
       {
         file: 'src/ultrasound/speckleField.ts',
-        symbols: ['latticeValuePh', 'scattererFieldPh', 'valueNoise', 'strongScatter', 'clumpGain', 'densityGain'],
+        symbols: ['latticeValuePh', 'scattererFieldPh', 'valueNoise', 'strongScatter', 'gastricSuspension', 'clumpGain', 'densityGain'],
         templates: ['SPECKLE_LOOK_GLSL', 'SPECKLE_TISSUE_GLSL'],
       },
     ],
     evidence: [
       { kind: 'texto', file: 'src/validation/speckleField.test.ts', title: 'el GLSL de la mirada lleva la misma fórmula que el gemelo' },
       { kind: 'texto', file: 'src/validation/parenchymaTexture.test.ts', title: 'las constantes por tejido salen de TS en float32 exacto' },
+      { kind: 'texto', file: 'src/validation/defaultStomach.test.ts', title: 'la suspensión gástrica comparte desplazamiento y ganancia' },
     ],
     gap: 'La e2e del moteado mide su estadística y su persistencia en la imagen, no el campo frente al gemelo.',
   },

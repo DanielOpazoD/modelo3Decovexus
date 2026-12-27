@@ -56,6 +56,7 @@ import {
   TISSUE_SALT_STEP,
   anchoredClumpGain,
   densityGain,
+  gastricSuspension,
   heterogeneityDb,
   scattererField,
   speckleSliceField,
@@ -414,8 +415,9 @@ export function wallTwin(
       const c0 = ofModel(scene, sampleAt(i, p), p, o.model);
       const fieldFor = (m: Vec3, tissue: Tissue): [number, number] => {
         // con los dispersores fuertes del tejido (decisión 89): nodos de la misma retícula
-        const f = speckleSliceField(m, g.latticeMm, se, seedF + tissue * TISSUE_SALT_STEP, st, strongScatter(tissue));
-        let gain = back(tissue);
+        const suspension = tissue === Tissue.GastricContents ? gastricSuspension(m, g.latticeMm, seedF) : null;
+        const f = speckleSliceField(suspension?.point ?? m, g.latticeMm, se, seedF + tissue * TISSUE_SALT_STEP, st, strongScatter(tissue));
+        let gain = back(tissue) * (suspension?.gain ?? 1);
         if (HET_TISSUES.has(tissue)) gain *= Math.pow(10, heterogeneityDb(m, seedF) / 20);
         const beam = normalize(m.map((x, k) => x - frame.center[k]) as Vec3);
         if (o.model === 'wall' && !o.noTexture && (tissue === Tissue.Fat || tissue === Tissue.Muscle))

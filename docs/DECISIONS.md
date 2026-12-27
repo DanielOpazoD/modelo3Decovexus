@@ -14057,3 +14057,16 @@ el reparto entre líneas, la geometría ni la sombra.
 incidencia (0–60° en tramos de 15°) pasa de 255/255/255/222 a 233/219/189/159. Los perfiles muy oblicuos con menos de 6 dB sobre el fondo suben de 6 a 64 de 676. 8 B.
 **Verificación.** `s0028TissueLook` (pico en los últimos 6 dB sin recorte, caída ≥ 6 dB a ±0,53 mm, respuesta a 45°, difusa de tabla; falla sin el cambio con +9,00 dB sobre el blanco), un mutante,
 pruebas de la 572 y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.
+
+## 584. El contenido digestivo deja de ser una rejilla
+
+**Contexto.** Tras la 578 el contenido gástrico se veía como un estampado: puntos blancos del mismo tamaño y brillo, casi equiespaciados. El 3 % de los nodos lleva el 71,5 % de la potencia, sobre
+una retícula de 0,42 mm, y la PSF (1,94 × 0,76 mm a 70 mm) iguala su aspecto; los grumos de 1,2 mm apenas aportan heterogeneidad.
+**Opciones.** Cambiar solo fracción y ganancia (reducía aún más la variabilidad de los picos); una distribución lognormal por nodo (la PSF la vuelve a igualar); modular la concentración con un
+campo continuo de escala mayor que el haz. Se elige esto.
+**Decisión.** `gastricSuspension` modula el contenido digestivo con un ruido de valor de 3,5 mm (unos dos anchos laterales del haz) [ESTIMADO]: ganancia 0,678·exp(3,5·n), unos 15 dB entre P10 y P90
+con la potencia media de la 578, y la retícula desplazada hasta medio paso por eje [EXTRAPOLACIÓN PROPIA]. Con 4 mm el delgado se desviaba hasta +3 dB. Gemelos TS y GLSL.
+**Consecuencias.** En la epigástrica el estómago muestra agrupaciones irregulares de ecos y zonas más vacías; el duodeno y el delgado heredan el cambio. CV de la distancia al vecino 0,378 → 0,506 y
+de la amplitud de los picos 0,435 → 0,562 (sano). La pared conserva su contraste (muscular +1,63 dB, mucosa +12,09, submucosa +20,39). Estática: sin sedimentación ni gas. 268 B.
+**Verificación.** `defaultStomach` (paridad, desplazamiento, amplitud, potencia media y contraste con la pared), un mutante, `gastricWall` y capturas en GPU real. Diagnóstico e implementación de
+Astra 6.3 max; integración y capturas de Claude.

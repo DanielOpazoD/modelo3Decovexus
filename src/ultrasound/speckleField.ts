@@ -485,9 +485,7 @@ export interface StrongScatterers {
  */
 export const STRONG_SCATTERERS: Partial<Record<Tissue, StrongScatterers>> = {
   [Tissue.Liver]: { fraction: 0.012, gain: 4.5, level: 0.946 },
-  // [ESTIMADO] Contenido gástrico de s0028 (base 0,45): fondo a −17 dB frente al hígado y un 3 % de nodos a +2 dB, que la PSF funde
-  // en una suspensión de ecos finos. El 0,3 % a ×80 de la 332 habría dado destellos de +17 dB en esta persona, y un 0,6 % a ×24, puntos
-  // sueltos y regulares.
+  // [ESTIMADO] Base de la 578 en s0028 (0,45): fondo a −17 dB y 3 % de nodos a +2 dB antes de modular la suspensión.
   [Tissue.GastricContents]: { fraction: 0.03, gain: 9, level: 0.3 },
 };
 
@@ -505,6 +503,25 @@ export const STRONG_SCATTERERS: Partial<Record<Tissue, StrongScatterers>> = {
 export function strongScatter(t: Tissue): StrongScatter {
   const s = STRONG_SCATTERERS[t];
   return s ? [s.fraction, s.gain * s.level, s.level] : NO_STRONG;
+}
+
+/**
+ * [ESTIMADO] Concentración variable en la luz digestiva a unos dos anchos del haz lateral (3,5 mm).
+ * Ruido de valor centrado en su media ½. La ganancia exponencial da unos 15 dB entre P10 y P90.
+ * norm ≈ 1/√E[exp(2·logGain·(n−½))] en 200 000 puntos materiales para conservar la potencia de la 578.
+ */
+export const GASTRIC_SUSPENSION = { cellMm: 3.5, mean: 0.5, logGain: 3.5, norm: 0.678 } as const;
+
+/**
+ * [EXTRAPOLACIÓN PROPIA] El mismo campo continuo desplaza la retícula hasta medio paso por eje.
+ * Solo cambia dónde se consulta el moteado de cada plano, sin mover anatomía ni cambiar de semilla entre miradas.
+ * @twin moteado-campo
+ */
+export function gastricSuspension(m: Vec3, h: number, seed: number): { point: Vec3; gain: number } {
+  const { cellMm, mean, logGain, norm } = GASTRIC_SUSPENSION;
+  const fluctuation = valueNoise([m[0] / cellMm, m[1] / cellMm, m[2] / cellMm], seed) - mean;
+  const shift = h * fluctuation;
+  return { point: [m[0] + shift, m[1] + shift, m[2] + shift], gain: norm * Math.exp(logGain * fluctuation) };
 }
 
 /**
@@ -534,8 +551,8 @@ const glslVec3 = (v: StrongScatter): string => `vec3(${v.map((x) => glslFloat(x)
 
 /**
  * Gemelo GLSL del moteado por tejido para la pasada B (`fieldFor`): mismas fórmulas que
- * `valueNoise`, `heterogeneityDb`, `clumpGain`, `strongScatter` y `densityGain`. Necesita `hash13` (anatomía),
- * los `T_…` de los tejidos y `uSeed`.
+ * `valueNoise`, `heterogeneityDb`, `clumpGain`, `strongScatter`, `gastricSuspension` y `densityGain`. Necesita
+ * `hash13` (anatomía), los `T_…` de los tejidos, `uLattice` y `uSeed`.
  * @twin moteado-campo
  */
 export const SPECKLE_TISSUE_GLSL = /* glsl */ `
@@ -561,6 +578,11 @@ float valueNoise(vec3 q, float salt) {
   float x01 = mix(hash13(c + vec3(0, 0, 1) + o), hash13(c + vec3(1, 0, 1) + o), s.x);
   float x11 = mix(hash13(c + vec3(0, 1, 1) + o), hash13(c + vec3(1, 1, 1) + o), s.x);
   return mix(mix(x00, x10, s.y), mix(x01, x11, s.y), s.z);
+}
+float gastricSuspension(inout vec3 m) {
+  float gastricFluctuation = valueNoise(m / ${glslFloat(GASTRIC_SUSPENSION.cellMm)}, uSeed) - ${glslFloat(GASTRIC_SUSPENSION.mean)};
+  m += uLattice * gastricFluctuation;
+  return ${glslFloat(GASTRIC_SUSPENSION.norm)} * exp(${glslFloat(GASTRIC_SUSPENSION.logGain)} * gastricFluctuation);
 }
 // aspecto del miocardio de una persona con corazón segmentado: mueve m al punto del reposo y da su ganancia (personShader.ts)
 float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }
