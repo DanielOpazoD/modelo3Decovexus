@@ -6,6 +6,13 @@
 
 /** Filas de una columna (de la cara a la profundidad del sector): 0,35 mm a 18 cm. */
 export const M_SAMPLES = 512;
+/**
+ * Grano de pulso a pulso de la franja (pico en dB; suma de dos sorteos uniformes: σ 1,7 dB) [ESTIMADO]. Cada columna es un
+ * pulso propio; a su envolvente se le da una fluctuación de amplitud, con filas vecinas correladas (dos filas: 0,7 mm a
+ * 18 cm de profundidad, del orden de la longitud del pulso; menos con el sector más corto). Aproximación: no simula el cambio de fase del moteado. Sin ella, con el tejido quieto las columnas salían casi
+ * idénticas (el ruido del receptor cambia en cada cuadro, pero queda muy por debajo del tejido) y la franja eran rayas lisas.
+ */
+export const M_PULSE_GRAIN_DB = 4.2;
 /** Columnas del anillo de la franja: 34 s a 60 cuadros por segundo (1 MB en R8). */
 export const M_COLUMNS = 2048;
 /**

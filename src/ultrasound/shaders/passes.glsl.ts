@@ -44,7 +44,7 @@ import { CLUTTER, SIDELOBE_PHASE_GLSL } from '../clutter';
 import { RECEIVER_GLSL, RECEIVER_NOISE_GLSL, glslFloat } from '../receiver';
 import { HARMONIC_GLSL } from '../harmonic';
 import { STEERING_GLSL } from '../steering';
-import { M_SAMPLES } from '../mmode';
+import { M_PULSE_GRAIN_DB, M_SAMPLES } from '../mmode';
 import { DOPPLER_LATERAL_FACTOR } from '../beamModel';
 import { TGC_BANDS } from '../tgcBands';
 
@@ -1846,11 +1846,16 @@ void main() {
 export const FRAG_MLINE = /* glsl */ `${SHADER_HEADER_GLSL}
 uniform sampler2D uEnv;
 uniform float uU; // coordenada u de la línea M (mLineU)
+uniform float uPulseColumn; // columna del anillo: cada una es un pulso propio
 out vec4 oColor;
 ${DISPLAY_GREY_GLSL}
 void main() {
   float v = gl_FragCoord.y / ${M_SAMPLES}.0;
-  float g = displayGrey(texture(uEnv, vec2(uU, v)).r, v * uDepth);
+  // Cada columna es un pulso nuevo: su envolvente fluctua en amplitud, con filas vecinas correladas como la longitud del pulso.
+  // Aproximacion: no simula el cambio de fase del moteado (decision 593)
+  vec2 pulseRow = vec2(gl_FragCoord.y, uPulseColumn);
+  float pulseGrain = fract(sin(dot(pulseRow, vec2(12.9898, 78.233))) * 43758.5453) + fract(sin(dot(pulseRow + vec2(1.0, 0.0), vec2(12.9898, 78.233))) * 43758.5453) - 1.0;
+  float g = displayGrey(texture(uEnv, vec2(uU, v)).r * exp(${(0.11512925465 * M_PULSE_GRAIN_DB).toFixed(4)} * pulseGrain), v * uDepth);
   oColor = vec4(g, g, g, 1.0);
 }
 `;

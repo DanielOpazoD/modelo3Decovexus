@@ -620,14 +620,14 @@ button.secondary {
   left: 8px;
   top: 8px;
 }
-/* A la derecha, el sitio de la regla de profundidad. */
+/* A la derecha, el sitio de la regla de profundidad: `drawOverlay` dice dónde cae. */
 .hud-tr {
-  right: 36px;
+  right: var(--ruler-inset, 36px);
   top: 8px;
   justify-items: end;
 }
 .hud-br {
-  right: 8px;
+  right: var(--ruler-inset, 36px);
   bottom: 8px;
   justify-items: end;
 }
