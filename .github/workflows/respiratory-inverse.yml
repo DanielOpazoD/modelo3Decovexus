@@ -1,26 +1,9 @@
 name: Inversa respiratoria CPU y GPU
+# Ida y vuelta material de la inversa respiratoria y su paridad con la GPU. Cada noche y a mano (decisión 591).
 on:
-  pull_request:
-    paths:
-      - 'src/ultrasound/transmission.ts'
-      - 'src/ultrasound/shaders/passes.glsl.ts'
-      - 'src/validation/pleuralReflection.test.ts'
-      - 'src/anatomy/deformation.ts'
-      - 'src/anatomy/compression.ts'
-      - 'src/anatomy/respiratoryNormals.ts'
-      - 'src/anatomy/respiratoryDirection.ts'
-      - 'src/validation/respiratoryNormals.test.ts'
-      - 'e2e/facetCompression.spec.ts'
-      - 'src/anatomy/gpu/anatomy.glsl.ts'
-      - 'src/anatomy/gpu/sceneUniforms.ts'
-      - 'src/anatomy/gpu/s0028Wall.glsl.ts'
-      - 'src/anatomy/people/s0028/wall.ts'
-      - 'src/anatomy/s0028/**'
-      - 'src/anatomy/s0028WallData.ts'
-      - 'src/anatomy/people/s0028/respiratorySupport.ts'
-      - 'src/validation/respiratoryInverse.test.ts'
-      - 'tools/fidelity/respiratoryInverseParity.ts'
-      - '.github/workflows/respiratory-inverse.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '59 7 * * *'
 permissions:
   contents: read
 concurrency:
@@ -33,7 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -47,7 +29,7 @@ jobs:
       - name: Cerrar ida/vuelta material y paridad GPU
         run: node --import tsx tools/fidelity/respiratoryInverseParity.ts
         env:
-          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          CANDIDATE_SHA: ${{ github.sha }}
           RESP_INVERSE_OUT: ${{ runner.temp }}/respiratory-inverse-evidence
       - uses: actions/upload-artifact@v7
         if: always()

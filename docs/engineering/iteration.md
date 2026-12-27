@@ -177,7 +177,7 @@ npm run workspace:ci -- --run 123456789 --head <sha-completo> --out .cache/ci/en
 ```
 
 Requiere `gh` autenticado y `unzip`. Descarga un ZIP pequeño, compara su SHA256 con el digest de
-GitHub y exige CI completa aprobada, todos los trabajos aprobados y correspondencia de repositorio,
+GitHub y exige la batería completa aprobada (nocturna o lanzada a mano, no la grada esencial de un PR; decisión 591), todos los trabajos aprobados y correspondencia de repositorio,
 head, fuente, árbol e intento. El recibo enumera hashes de los informes originales, inventario y
 costes observados; lo publica únicamente el veredicto después de ejecutar los dos verificadores
 completos originales. No ejecuta esos verificadores otra vez.

@@ -1,0 +1,59 @@
+# Grada esencial de la e2e (decisión 591): lo que corre en cada PR. Una prueba por línea, «archivo › título» tal como
+# la lista Playwright. El resto de la colección corre cada noche en la grada completa.
+# Criterio: lo que un alumno vería roto (arranque, ventanas, modos, medir, cine, docencia), una ancla de cada paridad
+# CPU/GPU y los fallos de carga. Variantes por caso y pruebas de más de 3 min quedan para la noche.
+# `tools/ci/verify-e2e-shards.ts` falla si una línea deja de nombrar una prueba o si el coste pasa de su presupuesto.
+aortaPulse.spec.ts › normal-adult: B adquirido y paridad aórtica en diástole y sístole
+colorLegend.spec.ts › leyenda Color a 390px, DPR 2 › degradado legible en Color y tríplex, invertido y congelado corresponde a la adquisición
+colorMap.spec.ts › barra CPU y paleta GPU coinciden desde cero hasta Nyquist
+colorMixture.spec.ts › Color suma autocorrelaciones de cada submuestra antes de estimar fase y potencia
+colorMixture.spec.ts › las nueve muestras del haz conservan la potencia y la fase de la mezcla
+colorPriority.spec.ts › la prioridad B protege tejido brillante aun con clutter potente y conserva flujo oscuro
+colorWallFilter.spec.ts › GPU color filter: sampled aliases and disabled stationary signal remain finite
+compressionSpline.spec.ts › compresión cúbica: desplazamiento, jacobiana y normales TS/GLSL en nodos y extremos
+cylindricalCurvature.spec.ts › cylindrical GLSL matches independent quadrature and rejects the historical projected product
+dopplerInteraction.spec.ts › elegir ventanas reinicia Doppler y M, sale del cine y adquiere el nuevo destino
+dopplerTransmission.spec.ts › el pulmón corta ambos Doppler y la ventana se recupera al espirar en s0028
+facetCompression.spec.ts › facetas y espejo pleural conservan la paridad bajo compresión y respiración en WebGL2
+gastricWall.spec.ts › epigastric stomach: folded wall and contents agree on CPU/GPU, without flow or a black cavity (normal-adult)
+hepatorenal.spec.ts › ventana hepatorrenal normal: adquisición y contraste emparejado (s0028)
+hepatorenalVisibleWindow.spec.ts › hepatorenal preset shows liver and acoustically accessible kidney (severe-congestion)
+ivcAtrium.spec.ts › VCI–AD: la ventana adquiere el B de su pose central
+liverTexture.spec.ts › el banco de fidelidad mide el moteado del hígado despejado: el de un campo ideal con la textura del hígado
+navigatorStartup.spec.ts › el modo B sigue disponible cuando las mallas del 3D dan HTTP 503
+personBoundary.spec.ts › un enlace antiguo (?abdomen=atlas&reference=1) abre el simulador normal, con sus vistas y su Worker
+personBoundary.spec.ts › un chunk s0028 fallido (network) deja error visible y permite recargar
+personBoundary.spec.ts › un chunk s0028 fallido (evaluation) deja error visible y permite recargar
+pleuralFace.spec.ts › la línea pleural sin espejo es continua y la dibujan las tres miradas
+pleuralFace.spec.ts › bajo la pleura de la pared, las líneas A destacan y la neblina se apaga con la profundidad
+posteriorMuscles.spec.ts › production quadratus field closes at the wall in GPU as in CPU
+probeFreeNavigation.spec.ts › free thoracoabdominal translation and all angles, starting regions 4–6, normal-adult
+probePressure.spec.ts › la hepatorrenal avisa en el lado con poco apoyo y retira el aviso al recuperarlo
+renalTerritory.spec.ts › puerta arterial renal normal-adult: no certifica continuidad venosa por error
+respiration.spec.ts › en apnea, corazón y PW activos
+respiration.spec.ts › respiración y M: respirar, medir y volver a la apnea (s0028)
+responsiveWorkspace.spec.ts › el espacio claro conserva mandos, lienzos y adquisición congelada de 320 a 1600 px
+reviewedWindows.spec.ts › saved examination windows severe-congestion/0: actual cards, acquired pose and hepatic PW access
+s0028Equivalence.spec.ts › s0028 (normal-adult): la anatomía GLSL coincide con la TypeScript en tejido, vaso, velocidad y caras
+s0028Load.spec.ts › s0028 carga una sola persona, dibuja y rechaza procedencia corrupta
+s0028WallGpu.spec.ts › la GPU s0028 conserva la banda D/E con identidad U y el panículo regional CPU
+smoke.spec.ts › arranca, renderiza cuadros y no emite errores
+smoke.spec.ts › cambia de caso y el HUD lo refleja
+smoke.spec.ts › lo que ve el usuario en apnea (?e2e=app&apnea&abdomen=s0028): subxifoidea en armónica con composición, hígado a media escala y la VCI negra
+smoke.spec.ts › ventanas (decisión 83): Intro en una tarjeta, mantenida como con el dedo, desliza la sonda hasta su ventana
+smoke.spec.ts › lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)
+smoke.spec.ts › modos por teclado, «Medir» y una toma rechazada que no borra la buena
+smoke.spec.ts › el speckle del parénquima hepático tiene la estadística del hígado: casi de Rayleigh, con la cola de sus dispersores fuertes
+smoke.spec.ts › ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no deja costura
+smoke.spec.ts › tríplex (decisión 66): el color sigue en pantalla con el PW, la puerta nace en la caja y la caja la acompaña
+smoke.spec.ts › casos trampa (decisión 82): el alumno lee la viñeta, marca el contexto y ve el aviso; la trampa es del docente
+smoke.spec.ts › intervenciones docentes (decisión 79): bolo y PEEP mueven el lazo del simulador vivo y «Reiniciar paciente» vuelve al caso
+smoke.spec.ts › cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve el cursor del ECG; al final, el cuadro congelado
+spectralConsole.spec.ts › de Color a tríplex, a B + PW y vuelta, con la misma puerta
+startupContexts.spec.ts › reports a failed 3D module and still starts the ultrasound loop
+startupFailure.spec.ts › GPU failure aborts boot and preserves evidence
+subcostalMovement.spec.ts › subcostal ivcInfra has a transhepatic near field and continuously acquired frames
+venousAcquisition.spec.ts › ventana renal pareada: cambia puerta, conserva paciente y no oculta calidad
+venousViewer.spec.ts › comparación venosa: reloj único, cursor, pausa, escala y cierre accesible sin cambiar al paciente
+wallTextureParity.spec.ts › línea alba, capas, septos y estrías de pared coinciden entre CPU y GLSL
+windowSelector.spec.ts › el examen son cuatro pasos con once ventanas, y Enter abre la porta subcostal en 2D

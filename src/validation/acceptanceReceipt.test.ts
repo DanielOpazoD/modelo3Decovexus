@@ -89,6 +89,26 @@ describe('Recibo compacto con la procedencia del proveedor', () => {
     commit.sha = head;
     expect(() => verifyCiReceipt(receipt, run, commit, repository, head)).not.toThrow();
   });
+  it('acredita la batería completa de la noche o lanzada a mano, y nunca la grada esencial (decisión 591)', () => {
+    for (const event of ['schedule', 'workflow_dispatch']) {
+      const { receipt, run, commit } = fixture();
+      Object.assign(run, { event });
+      receipt.grada = 'completa';
+      // Como en push, la fuente probada es el propio head, no un merge que lo integra.
+      expect(() => verifyCiReceipt(receipt, run, commit, repository, head), event).toThrow(/no integra/);
+      receipt.sourceSha = head;
+      commit.sha = head;
+      expect(() => verifyCiReceipt(receipt, run, commit, repository, head), event).not.toThrow();
+      receipt.grada = 'esencial';
+      expect(() => verifyCiReceipt(receipt, run, commit, repository, head), event).toThrow(/grada esencial/);
+    }
+    // El recibo esencial de un PR, con su única fase, tampoco pasa por completo.
+    const { receipt, run, commit } = fixture();
+    receipt.grada = 'esencial';
+    receipt.validation.pop();
+    receipt.evidence = receipt.evidence.filter((e) => e.artifact !== 'validation-matrix');
+    expect(() => verifyCiReceipt(receipt, run, commit, repository, head)).toThrow(/grada esencial/);
+  });
   it.each([
     'wrong head',
     'failed run',

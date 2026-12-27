@@ -1,4 +1,4 @@
-# Release por tag (Fase 3): `git tag -a vX.Y.Z && git push origin vX.Y.Z` sobre un commit de main con su CI en verde
+# Release por tag (Fase 3): `git tag -a vX.Y.Z && git push origin vX.Y.Z` sobre un commit de main con la batería completa en verde
 # construye, comprueba el presupuesto, empaqueta dist/ y crea la release de GitHub con la sección del CHANGELOG.
 name: Release
 
@@ -22,8 +22,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # Primer padre: con merge commit, la punta de la rama es ancestro de main sin las PR fusionadas después.
-      # Un run de pull_request prueba el merge sintético, no este árbol. El run de push lo mide o, si el recibo de ese
-      # veredicto nombra este mismo árbol, lo hereda (decisión 590).
+      # Un PR y un push a main corren la grada esencial (decisión 591): solo acredita una release la batería completa de
+      # este commit, la de la noche o la lanzada a mano. Si otra completa ya midió este mismo árbol, la hereda (decisión 590).
       - name: El tag apunta a la historia principal de main con su CI completa en verde
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,8 +31,8 @@ jobs:
         run: |
           sha="$(git rev-parse HEAD)"
           grep -qx "$sha" <(git rev-list --first-parent origin/main) || { echo "::error::$GITHUB_REF_NAME no está en la historia principal de main"; exit 1; }
-          runs="$(gh run list --workflow ci.yml --commit "$sha" --status success --json event --jq '[.[] | select(.event != "pull_request")] | length')"
-          test "$runs" -gt 0 || { echo "::error::ci.yml no está en verde en $sha: espera a que termine o lanza gh workflow run ci.yml --ref $GITHUB_REF_NAME, y re-ejecuta Release"; exit 1; }
+          runs="$(gh run list --workflow ci.yml --commit "$sha" --status success --json event --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")] | length')"
+          test "$runs" -gt 0 || { echo "::error::la batería completa de ci.yml no está en verde en $sha: espera a la nocturna o lanza gh workflow run ci.yml --ref $GITHUB_REF_NAME, y re-ejecuta Release"; exit 1; }
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

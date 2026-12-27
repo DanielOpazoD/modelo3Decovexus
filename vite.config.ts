@@ -39,7 +39,7 @@ function gitCommit(): string {
 const tier = process.env['VITEST_TIER'] ?? 'fast';
 const partition = process.env['VITEST_COVERAGE_PARTITION'] ?? 'all';
 // The default keeps glob discovery for watch mode; split coverage fails closed on invalid/missing files.
-const selected = partition === 'all' ? null : coverageFiles(testFiles(SRC_DIR), partition, tier);
+const selected = partition === 'all' ? null : coverageFiles(testFiles(SRC_DIR), partition, tier, SLOW);
 
 export default defineConfig({
   // Source modules expose tagged GLSL to the token-preserving compactor; no vendor fork.

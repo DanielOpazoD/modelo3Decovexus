@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { acceptanceReceipt } from './acceptanceReceipt';
+import { gradaActual } from './grada';
 
 const root = process.cwd(),
   e2eRoot = resolve(process.argv[2] ?? 'e2e-evidence');
@@ -29,8 +30,10 @@ const ci = {
 };
 if (!ci.repository || !Number.isSafeInteger(ci.runId) || ci.runId < 1 || !Number.isSafeInteger(ci.attempt) || ci.attempt < 1)
   throw new Error('Falta identidad CI');
-const receipt = acceptanceReceipt(root, e2eRoot, { sourceSha, treeSha, scope: 'protected-ci', ci });
+const receipt = acceptanceReceipt(root, e2eRoot, { sourceSha, treeSha, scope: 'protected-ci', grada: gradaActual(), ci });
 const temp = out + '.' + process.pid + '.tmp';
 writeFileSync(temp, JSON.stringify(receipt, null, 2) + '\n');
 renameSync(temp, out);
-console.log(`Recibo ${receipt.scope}: ${receipt.e2e.tests} E2E, ${receipt.e2e.shards} grupos, cero reintentos. ${out}`);
+console.log(
+  `Recibo ${receipt.scope}, grada ${receipt.grada}: ${receipt.e2e.tests} E2E, ${receipt.e2e.shards} grupos, cero reintentos. ${out}`,
+);

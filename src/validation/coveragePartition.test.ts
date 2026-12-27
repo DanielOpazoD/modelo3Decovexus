@@ -32,7 +32,17 @@ describe('partición de cobertura sin perder pruebas', () => {
   it('rechaza duplicados, fases desconocidas y combinaciones que omitirían niveles', () => {
     expect(() => coverageFiles([...files, files[0]], 'core', 'all')).toThrow(/Duplicate/);
     expect(() => coverageFiles(files, 'typo', 'all')).toThrow(/Unknown/);
-    for (const tier of ['fast', 'slow']) expect(() => coverageFiles(files, 'core', tier)).toThrow(/VITEST_TIER=all/);
+    for (const tier of ['fast', 'slow']) expect(() => coverageFiles(files, 'matrix', tier)).toThrow(/VITEST_TIER=all/);
+    expect(() => coverageFiles(files, 'core', 'slow')).toThrow(/VITEST_TIER=all/);
+  });
+  it('la grada esencial corre core sin la capa lenta, y no la confunde con no haberla nombrado (decisión 591)', () => {
+    const slow = [representative[1]];
+    expect(coverageFiles(files, 'core', 'fast', slow)).toEqual([representative[0]]);
+    // La completa no deja nada fuera aunque reciba la lista.
+    expect(coverageFiles(files, 'core', 'all', slow)).toEqual(representative);
+    // Sin la lista, o con un archivo que no existe, se omitiría de más o de menos: error.
+    expect(() => coverageFiles(files, 'core', 'fast')).toThrow(/slow files/);
+    expect(() => coverageFiles(files, 'core', 'fast', [join(root, 'src/validation/gone.test.ts')])).toThrow(/slow files/);
   });
   it('rechaza informes incompletos, archivos repetidos o pruebas omitidas', () => {
     const report = { success: true, numPendingTests: 0, numTodoTests: 0, testResults: files.map((name) => ({ name, status: 'passed' })) };
@@ -85,7 +95,7 @@ describe('partición de cobertura sin perder pruebas', () => {
     expect(blobs).toContain('include-hidden-files: true');
     expect(blobs).toContain('if-no-files-found: error');
     // la reunión espera a todos, descarga todos y es la única que escribe core.json
-    expect(coverage).toContain('needs: core');
+    expect(coverage).toContain('needs: [procedencia, core]');
     expect(coverage).toContain('pattern: core-blob-*');
     expect(coverage).toContain('path: ' + CORE_BLOBS);
     expect(coverage).toContain('run: node --import tsx tools/ci/run-validation-phase.ts core merge');

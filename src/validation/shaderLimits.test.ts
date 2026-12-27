@@ -575,7 +575,7 @@ vec4 s28WallAt(vec3 p,out bool valid){`,
   // Los programas con anatomía tienen un techo con SwiftShader: la primera versión de la decisión 309 los hacía crecer un 2–14 %
   // y el proceso GPU moría al compilar la clasificación, en CI y con Chromium x64 bajo Rosetta. Es un fallo tardío y caro: esta
   // guarda lo adelanta. Cotas [tokens, ramas]: 10 % sobre el tamaño con el que CI completa. Para subirlas, mide antes el primer
-  // cuadro en CI (`.validation/triplex-startup.jsonl`).
+  // cuadro en CI (`.validation/e2e-startup.jsonl` del fragmento que corre `colorLegend.spec.ts`).
   it('ningún programa con anatomía crece al expandirse sin medir su primer cuadro en SwiftShader', () => {
     const sources = PASSES as unknown as Record<string, string>;
     for (const [name, [tokens, branches]] of Object.entries(limits)) {

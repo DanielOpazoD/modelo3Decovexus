@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-27",
- "main": "5d090a4d",
+ "main": "d4d86bab",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -396,14 +396,6 @@
    "actual": null
   },
   {
-   "what": "Trabajo «triplex-early» de la CI",
-   "limit": 10,
-   "unit": "min",
-   "decision": null,
-   "source": ".github/workflows/ci.yml",
-   "actual": null
-  },
-  {
    "what": "Trabajo «e2e» de la CI",
    "limit": 55,
    "unit": "min",
@@ -496,7 +488,7 @@
  ],
  "s0028DescriptorSha256": "fded72164a94156dc428b72187ccb4f5bcc026b51d6e81eba6aea85e960d691a",
  "tests": {
-  "vitestFiles": 359,
+  "vitestFiles": 360,
   "slowFiles": 44,
   "e2eSpecs": 71,
   "e2eTestCalls": 147,

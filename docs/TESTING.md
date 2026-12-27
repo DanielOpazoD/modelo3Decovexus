@@ -18,12 +18,13 @@ Ver [criterios de selección, costes observados y recibo CI](engineering/iterati
 
 ## Qué corre dónde (decisión 322, punto 7)
 
-| Dónde                                     | Qué corre                                                                                                                                       | Tiempo medido en este equipo                                                                                                               |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Gancho de push (`.githooks/pre-push`)     | `npm run feedback`: formato y lint de lo que la rama cambia desde que se separó de `origin/main`, tipos y pruebas en proporción (347)           | segundos si sólo cambia documentación; las pruebas que importan el código cambiado; 2–9 min si toca configuración, herramientas o interfaz |
-| `npm run check`                           | formato, índice, lint, tipos, build, presupuesto y todas las pruebas con cobertura (core y matrices)                                            | 62 min en serie con un trabajador (cierre del punto 8); 75–86 min en los cierres de P2 r2b-U y P3 r2                                       |
-| CI protegida (`.github/workflows/ci.yml`) | lo de `check` sin pruebas, core en cuatro fragmentos que se reúnen para la cobertura, matrices, la E2E en dieciséis y el tríplex temprano (574) | core 25 min por fragmento, matrices 25 y E2E 55; su recibo es la puerta de fusión                                                          |
-| Cierre de ronda (`npm run closure`)       | las etapas de abajo, en serie y con un trabajador                                                                                               | ≈102 min de etapas en el cierre del punto 8: `check` 62, lentas 29, rápidas 7, gancho 2,3                                                  |
+| Dónde                                                       | Qué corre                                                                                                                                          | Tiempo medido en este equipo                                                                                                               |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gancho de push (`.githooks/pre-push`)                       | `npm run feedback`: formato y lint de lo que la rama cambia desde que se separó de `origin/main`, tipos y pruebas en proporción (347)              | segundos si sólo cambia documentación; las pruebas que importan el código cambiado; 2–9 min si toca configuración, herramientas o interfaz |
+| `npm run check`                                             | formato, índice, lint, tipos, build, presupuesto y todas las pruebas con cobertura (core y matrices)                                               | 62 min en serie con un trabajador (cierre del punto 8); 75–86 min en los cierres de P2 r2b-U y P3 r2                                       |
+| CI esencial, en cada PR y push (`.github/workflows/ci.yml`) | lo de `check` sin pruebas, la capa rápida en cuatro fragmentos con su suelo de cobertura y las 54 pruebas de `e2e/esencial.txt` en dieciséis (591) | menos de 15 min; su veredicto es la puerta de fusión                                                                                       |
+| CI completa, cada noche y a mano (el mismo flujo)           | además la capa lenta con los umbrales de cobertura enteros, las matrices y la E2E entera (574)                                                     | unos 30 min; acredita una release y es la fuente de `workspace:ci`                                                                         |
+| Cierre de ronda (`npm run closure`)                         | las etapas de abajo, en serie y con un trabajador                                                                                                  | ≈102 min de etapas en el cierre del punto 8: `check` 62, lentas 29, rápidas 7, gancho 2,3                                                  |
 
 El gancho adelanta los errores baratos antes de publicar; no acredita nada. Un push que sólo borra ramas remotas
 (`git push --delete`: todas las sha locales que recibe el gancho en ceros) no publica código y no corre nada: 0,02 s
@@ -139,9 +140,9 @@ estáticas), sólidos, escena, Worker del corte y rótulos de P3, los siete de l
 documentado en su manifiesto. El conjunto completo tardó 483 s aquí con carga media 11 (línea base 34 s; cada mutante
 1–61 s; con 27 mutantes y carga 10–13, 507 s). La capa rápida comprueba que cada `from` sigue apareciendo una vez y que
 cada focal existe: un PR que mueve el texto bajo un mutante actualiza su manifiesto en el mismo PR y demuestra que sigue
-muerto; no se borra un mutante para obtener verde. Correr los mutantes no entra en el veredicto protegido (40 min de
-techo): `.github/workflows/mutants.yml` corre a mano o cuando cambian esos módulos, sus focales, el ejecutor,
-`vite.config.ts` o `package.json`, y su rojo no bloquea la fusión (en CI tardó 404 s el paso y 462 s el trabajo).
+muerto; no se borra un mutante para obtener verde. Correr los mutantes no entra en el veredicto protegido:
+`.github/workflows/mutants.yml` corre cada noche y a mano, con todos los manifiestos (decisión 591), y su rojo no
+bloquea la fusión (en CI tardó 404 s el paso y 462 s el trabajo).
 
 ## Coste del cuadro
 
@@ -347,4 +348,4 @@ adquisición activa en B, y el rechazo de toda la persona si su manifiesto
 está corrupto. Los barridos que observan el 3D esperan su primera valla o
 controles listos antes de tomar la referencia.
 
-El job `triplex-early` ejecuta el caso móvil existente de `colorLegend.spec.ts` con un trabajador, cero reintentos y sus plazos/aserciones originales. Es una repetición intencional adicional y conserva un artefacto propio, separado de los doce informes `e2e-tiempos-N`. El caso permanece en la colección completa; el veredicto exige también este gate temprano. No cambian sus inventarios, física ni resolución. Los informes de un job cancelado se suben como evidencia incompleta y no autorizan fusión.
+El caso móvil de `colorLegend.spec.ts` (tríplex a 390 px) está en la grada esencial: corre en cada PR dentro de su fragmento, con un trabajador, cero reintentos y sus plazos y aserciones originales. El trabajo `triplex-early`, que lo repetía aparte para avisar antes, se retiró con la decisión 591: la e2e esencial entera termina en menos de 10 min.

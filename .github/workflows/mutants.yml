@@ -1,77 +1,11 @@
-# Mutantes reproducibles (decisión 322, punto 8). Fuera del veredicto protegido, que ya roza su techo de 25 min:
-# corre a mano o cuando cambian los módulos con manifiesto, sus pruebas focales o el ejecutor. Un mutante que
-# sobrevive, o un «from» que ya no aparece, pone este trabajo en rojo: se repara la prueba o el manifiesto.
+# Mutantes reproducibles (decisión 322, punto 8). Fuera del veredicto protegido: corre cada noche (decisión 591) y a mano.
+# Un mutante que sobrevive, o un «from» que ya no aparece, pone este trabajo en rojo: se repara la prueba o el
+# manifiesto. Un «from» que se mueve lo detecta antes, en cada PR, la capa rápida (mutantsRunner.test.ts).
 name: Mutantes reproducibles
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'src/probe/contact.ts'
-      - 'src/anatomy/people/s0028/wall.ts'
-      - 'src/anatomy/people/s0028/ribCage.ts'
-      - 'src/anatomy/people/s0028/rigid.ts'
-      - 'src/anatomy/gpu/s0028Wall.glsl.ts'
-      - 'src/anatomy/people/s0028/solids.ts'
-      - 'src/anatomy/people/s0028/classifier.ts'
-      - 'src/anatomy/people/s0028/cpu.ts'
-      - 'src/anatomy/people/s0028/vessels.ts'
-      - 'src/anatomy/people/s0028/gallbladder.ts'
-      - 'src/anatomy/people/s0028/gpu.ts'
-      - 'src/anatomy/personAssets.ts'
-      - 'src/validation/support/legacyPerson/**'
-      - 'src/anatomy/scene.ts'
-      - 'src/anatomy/structureIdentity.ts'
-      - 'src/ui/cutMapWorker.ts'
-      - 'src/app/startPoints.ts'
-      - 'src/anatomy/people/s0028/heart.ts'
-      - 'src/physiology/ventricles.ts'
-      - 'src/ui/startPointCards.ts'
-      - 'src/ultrasound/interfaceEcho.ts'
-      - 'tools/anatomy/s0028Windows.ts'
-      - 'src/validation/s0028UContact.test.ts'
-      - 'src/validation/ribCage.test.ts'
-      - 'src/validation/s0028RigidSector.test.ts'
-      - 'src/validation/s0028WallRuntime.test.ts'
-      - 'src/validation/s0028WallGpu.test.ts'
-      - 'src/validation/shaderLimits.test.ts'
-      - 'src/validation/s0028Heart.test.ts'
-      - 'src/validation/startPointCards.test.ts'
-      - 'src/validation/interfaceEcho.test.ts'
-      - 'src/validation/s0028SolidsClassify.test.ts'
-      - 'src/validation/s0028Capsule.test.ts'
-      - 'src/validation/s0028Windows.test.ts'
-      - 'src/validation/s0028RenalNetwork.test.ts'
-      - 'src/validation/s0028Vessels.test.ts'
-      - 'src/validation/s0028SpineLiver.test.ts'
-      - 'src/validation/vesselOverlap.test.ts'
-      - 'src/validation/s0028Gallbladder.test.ts'
-      - 'src/validation/s0028SolidsPackage.test.ts'
-      - 'src/validation/s0028TissueLook.test.ts'
-      - 'src/validation/s0028ExamChain.test.ts'
-      - 'src/cases/index.ts'
-      - 'src/app/blindMode.ts'
-      - 'src/validation/portalReversal.test.ts'
-      - 'src/validation/blindMode.test.ts'
-      - 'src/validation/s0028IvcSite.test.ts'
-      - 'src/ultrasound/pleura.ts'
-      - 'src/ultrasound/shaders/passes.glsl.ts'
-      - 'src/ultrasound/transmissionTwin.ts'
-      - 'src/validation/transmission.test.ts'
-      - 'src/validation/gasFace.test.ts'
-      - 'src/ultrasound/gasFace.ts'
-      - 'src/validation/colorWallFilter.test.ts'
-      - 'src/validation/elevationShare.test.ts'
-      - 'src/ultrasound/retroTexture.ts'
-      - 'src/validation/retroTexture.test.ts'
-      - 'src/ultrasound/speckleField.ts'
-      - 'src/validation/defaultStomach.test.ts'
-      - 'src/validation/s0028SidePlaneTubes.test.ts'
-      - 'src/anatomy/gpu/tubeGrid.ts'
-      - 'src/anatomy/gpu/tubeSegmentGrid.test.ts'
-      - 'tools/mutants/**'
-      - 'vite.config.ts'
-      - 'package.json'
-      - '.github/workflows/mutants.yml'
+  schedule:
+    - cron: '41 7 * * *'
 permissions:
   contents: read
 concurrency:
