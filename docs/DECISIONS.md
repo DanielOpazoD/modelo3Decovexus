@@ -14197,3 +14197,11 @@ profundidad del gas, con su gemelo. Parche de Astra; medido en GPU por Claude.
 cambian.
 **Verificación.** `e2e/pleuralFace` (velo junto a la pleura de −42,6 a −34 dB; segunda línea A 19 dB sobre el suyo; caída en pantalla 11 dB, igual). En pantalla: fondo pleura→A1 28–33 → 47–53;
 líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutantes de `passes`.
+
+## 595. El contorno pericárdico se distingue mejor en oblicuo
+
+**Contexto.** En las ventanas subcostal y subxifoidea el borde bajo la aurícula derecha se veía difuso. A 60° el eco especular quedaba por debajo del eco de la sangre.
+**Opciones.** Aclarar el miocardio afectaría también a los tabiques. Ensanchar la respuesta del pericardio sin compensar la ganancia subiría el eco difuso 10,9 dB.
+**Decisión.** En `s0028/gpu.ts`, `Interface.Pericardium` pasa de 0,20 a 0,70 en `slopeRms` y de 1 a 0,50 en `gain` [ESTIMADO]. Solo cambian dos valores de `uIface[22]`.
+**Consecuencias.** En apnea espiratoria se ve una línea fina en ambas ventanas en las fases 0,05 y 0,45, sin halo ni anillo cerrado. El eco especular frontal baja 7,2 dB y el difuso sube 4,9 dB.
+**Verificación.** `s0028TissueLook` falla a 60° sin el ajuste. En la subxifoidea (GPU, fase 0,05) el 2,9 % de los píxeles con señal varía más de 8 niveles frente al 1,2–1,7 % al repetir.

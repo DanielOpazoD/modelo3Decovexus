@@ -463,6 +463,12 @@ El aspecto del miocardio (láminas, grano, manchas y caras a trozos) y la atenua
 mirando ecocardiogramas reales, no se midieron. Tras el pulmón pegado al corazón tampoco hay sombra sucia: el eco real
 ahí es negro. Dentro del saco, lo que no es corazón se dibuja como grasa.
 
+En s0028, el eco del pericardio usa una pendiente efectiva (`slopeRms`) de 0,70 y una ganancia de amplitud de 0,50
+**[ESTIMADO]** (decisión 595). Se eligieron por comparación visual en las ventanas subcostal y subxifoidea.
+La respuesta angular se ensancha sin cambiar la inclinación de las facetas. Frente a la tabla común (0,20 y 1),
+el eco especular frontal baja 7,2 dB y el difuso sube 4,9 dB antes de formar la imagen. A incidencia rasante
+el especular sigue apagándose.
+
 ### s0028: cuánto cede la pared bajo la sonda (360)
 
 La pared cede el 40 % de lo que la cara hunde la piel, con tope de un tercio del espesor de su grasa. Son cifras estimadas: la
