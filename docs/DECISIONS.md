@@ -14031,3 +14031,16 @@ cada archivo sea byte a byte el del recibo del primer intento (`recalibrationSou
 cambian. Los pesos nuevos llegan en un PR aparte, con tres ejecuciones de la colección actual.
 **Verificación.** `workflowPermissions` ejecuta el paso con `gh`, `npm` y `node` simulados (ID inválido sin tocar la red; orden y argumentos de cada llamada); `acceptanceReceipt` rechaza otra
 ejecución, un relanzamiento, un recibo local, un fragmento sin recibo y bytes distintos. Diagnóstico y revisión de Astra 6.3 max.
+
+## 582. La cava desemboca en la aurícula sin escalón
+
+**Contexto.** En la desembocadura, las luces de la cava y de la aurícula derecha se unían con un `smoothMin` de 4 mm, pero el límite septal cortaba la mezcla en seco en z = 22 mm: el labio
+posterior terminaba en un tramo recto de 4,3–4,4 mm en el caso sano y de 8,5–9,2 mm con la cava dilatada, que además asomaba en punta fuera del saco.
+**Opciones.** Recortar solo dentro del saco (deja una segunda punta de sangre fuera); extender la mezcla por todo el plano septal (recorta luz 8 mm más arriba); una transición localizada alrededor
+del inicio del tabique. Se elige esto.
+**Decisión.** En los 4 mm a cada lado de z = 22 mm, el borde de la cava cede con un `smoothstep` hasta seguir el contorno de la aurícula de ese latido (mezcla al 50 % a 2 mm) [ESTIMADO]; el mismo
+borde recorta el tubo también fuera del saco. Se conservan el límite septal, los radios y las ganancias. CPU (`classifier.ts`) y GPU dicen lo mismo.
+**Consecuencias.** En la subxifoidea y la subcostal la cava entra en la aurícula con un borde curvo: el tramo recto baja a ≤ 0,01 mm. Es un cambio sutil. Las 109.624 muestras de los intervalos
+donde se mide la cava son idénticas: ni el diámetro ni la ley cambian. 244 B.
+**Verificación.** `s0028Heart` (cortes cada 1/8 mm: una sola entrada en sangre, sin saltos de un vóxel, normal endocárdica recuperada; testigo 8 mm por encima); un mutante; capturas en GPU real a
+fase cardíaca fija (0,05 y 0,45). Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.

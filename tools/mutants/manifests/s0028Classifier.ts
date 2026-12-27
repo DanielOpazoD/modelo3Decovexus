@@ -4,6 +4,14 @@ export const s0028Classifier: MutantManifest = {
   module: 'src/anatomy/people/s0028/classifier.ts',
   mutants: [
     {
+      name: 'union-cava-auricula-con-escalon',
+      origin: 'decisión 582',
+      breaks: 'El labio posterior de la cava vuelve a cortarse en seco en el inicio del tabique: un tramo recto de 4 a 9 mm.',
+      from: 'const rim = Math.max(septum, mix(joined, atrium, smoothstep(-k, 0, band)));',
+      to: 'const rim = Math.max(septum, joined);',
+      tests: ['src/validation/s0028Heart.test.ts'],
+    },
+    {
       name: 'conflicto-elige-organo',
       origin: 'P3 r2 (decisión 321)',
       breaks: 'Un conflicto de dueños sale como hígado en vez de tejido sin segmentar sin material elegido.',

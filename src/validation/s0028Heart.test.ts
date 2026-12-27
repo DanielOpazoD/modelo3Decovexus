@@ -1,7 +1,17 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
-import type { VesselCaliber } from '../anatomy/scene';
-import { AORTIC, HEART_BOX, LV_AXIS, LV_BASE, LV_SEPTAL, MITRAL, PULMONARY, TRICUSPID } from '../anatomy/people/s0028/heartModel';
+import type { Classification, VesselCaliber } from '../anatomy/scene';
+import {
+  AORTIC,
+  HEART_BOX,
+  HEART_FIELDS,
+  LV_AXIS,
+  LV_BASE,
+  LV_SEPTAL,
+  MITRAL,
+  PULMONARY,
+  TRICUSPID,
+} from '../anatomy/people/s0028/heartModel';
 import { Interface } from '../anatomy/interfaces';
 import { HEART_CHAMBER_IDS } from '../anatomy/organs/heartChamber';
 import { Tissue } from '../anatomy/tissues';
@@ -127,14 +137,59 @@ it('s0028: la cava llega a la aurícula derecha sin tapón en todo el latido', (
   }
 });
 
+/** [ESTIMADO] Se conservan los dos calibres del control del tabique de la decisión 545. */
+function cavalCaliber(at: VentricularEmptying, dilated: boolean): VesselCaliber {
+  const ref = person.scene.vesselById.get('ivcSupra')!.refRadius;
+  return dilated
+    ? { ...caliber(at), radiusScale: (id) => (id === 'ivcInfra' ? 15.58 / ref : id === 'ivcSupra' ? 13.55 / ref : 1) }
+    : caliber(at);
+}
+
+it('s0028: el borde posterior de la cava entra sin escalón ni segunda punta en la aurícula', () => {
+  const { scene } = person;
+  for (const id of ['subxiphoid', 'subcostal']) {
+    const pose = S0028_POINTS.find((p) => p.id === id)!;
+    const { frame } = probeContact({ ...pose, rock: pose.rock ?? 0, tilt: pose.tilt ?? 0, lift: 0 }, CONVEX_C35, scene.torso);
+    // En apnea espiratoria la compresión radial conserva el plano de la sonda. En telediástole z material es z del reposo.
+    const { curvatureCenter: origin, elevation: n } = frame;
+    for (const dilated of [false, true]) {
+      const c = cavalCaliber(DIASTOLE, dilated);
+      let previous: number | undefined;
+      // [ESTIMADO] Cortes cada 1/8 mm a ambos lados del antiguo escalón en z 22. De atrás hacia el eje, una sola entrada
+      // en sangre, sin saltar un vóxel cardíaco entre cortes. Si solo se recorta dentro del saco, queda una punta fuera.
+      for (let z = 17.5; z <= 22.5; z += 0.125) {
+        const tag = `${id} dilatada=${dilated} z=${z}`;
+        let edge: number | undefined;
+        let wall: Classification | undefined;
+        for (let y = -10; y <= 10; y += 0.25) {
+          const x = origin[0] - ((y - origin[1]) * n[1] + (z - origin[2]) * n[2]) / n[0];
+          const q = scene.classify([x, y, z], c);
+          if (q.tissue === Tissue.Blood) edge ??= y;
+          else if (edge === undefined) wall = q;
+          else throw new Error(`${tag} segunda pared en y=${y}`);
+        }
+        if (!wall || edge === undefined) throw new Error(`${tag} falta el borde posterior`);
+        // [ESTIMADO] La luz ya cruza y = 0 (margen de un vóxel). En el último medio milímetro se recupera el endocardio.
+        if (previous === undefined) expect(edge, tag).toBeLessThan(HEART_FIELDS.pitchMm);
+        else expect(Math.abs(edge - previous), tag).toBeLessThan(HEART_FIELDS.pitchMm);
+        if (z >= 21.5) {
+          expect(wall.interface, tag).toBe(Interface.VeinLumen);
+          expect(Math.hypot(...wall.boundaryNormal), tag).toBeGreaterThan(0);
+        }
+        previous = edge;
+      }
+    }
+  }
+  // Testigo en el modelo de la decisión 545, 8 mm por encima del labio y 1,96 mm del lado derecho del límite septal.
+  // Extender el redondeo por todo el plano oblicuo cortaba también aquí la luz dilatada.
+  expect(scene.classify([-19, 5, 30], cavalCaliber(DIASTOLE, true))).toMatchObject({ tissue: Tissue.Blood, vessel: 'ivcSupra' });
+});
+
 it('s0028: el tabique interauricular separa la cava y la aurícula derecha de la izquierda, también con la cava dilatada', () => {
   const { scene } = person;
-  const ref = scene.vesselById.get('ivcSupra')!.refRadius;
   for (const at of [DIASTOLE, FILLING, SYSTOLE])
     for (const dilated of [false, true]) {
-      const c: VesselCaliber = dilated
-        ? { ...caliber(at), radiusScale: (id) => (id === 'ivcInfra' ? 15.58 / ref : id === 'ivcSupra' ? 13.55 / ref : 1) }
-        : caliber(at);
+      const c = cavalCaliber(at, dilated);
       for (let z = 26; z <= 44; z += 6) {
         const right: number[][] = [],
           left: number[][] = [];

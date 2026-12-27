@@ -102,13 +102,17 @@ it('especializa los programas s0028 después de compactar GLSL para producción'
 it('el corazón s0028 sale de sus propios campos y no del esquema ni de la cúpula de la otra persona (decisiones 356 y 545)', () => {
   const source = personShader(PASSES.FRAG_RAWFIELD_CLASS, { person: 's0028', bundle });
   // Las distancias se leen una vez, en el punto del reposo: deciden la cavidad, la pared y el ostio de la cava.
-  expect(source).toContain('if(k==15||((k<0||k==17)&&nearGreatVessels(m))){s28Q=heartMaterial(m);s28H=heartRest(s28Q);}');
+  expect(source).toContain('bool s28HeartRegion=k==15||((k<0||k==17)&&nearGreatVessels(m));');
+  expect(source).toContain('if(s28HeartRegion){s28Q=heartMaterial(m);s28H=heartRest(s28Q);}');
   expect(source).toContain('if((k==15||min(s28H.x,s28H.y)<0.0)&&heartAt(m,s28Q,s28H,k==15?od:1.0,c))return;');
   expect(source).not.toMatch(/float dome=sdDome\(m,c\.n\)/);
-  // El ostio comparte esa cavidad y respeta el tabique interauricular, incluso si el tubo geométrico lo alcanza.
-  expect(source).toContain('float sep=min(beyondAtrialSeptum(s28Q),-od),ra=s28H.x;');
-  expect(source).toContain('float ostium=max(max(ra-4.0,smoothMin(ra,bestD,4.0)),sep);');
-  expect(source).toContain('ivc=vec3(ostium,float(ostium>=0.0&&(sep>0.0||bestD>=0.0)),-sep);');
+  // El mismo borde frena la unión y el tubo. Fuera del saco solo puede recortar la cava, nunca prolongar la aurícula.
+  expect(source).toContain('float sep=beyondAtrialSeptum(s28Q),ra=s28H.x;');
+  expect(source).toContain('float s28OstialBand=min(sep,22.0-s28Q.z);');
+  expect(source).toContain('if(k==15||s28OstialBand>-4.0||sep>=0.0){');
+  expect(source).toContain('float s28OstialRim=max(sep,mix(smoothMin(ra,bestD,4.0),ra,smoothstep(-4.0,0.0,s28OstialBand)));');
+  expect(source).toContain('float ostium=k==15?max(ra-4.0,s28OstialRim):1e3;');
+  expect(source).toContain('ivc=vec3(ostium,float(s28OstialRim>=0.0||(ostium>=0.0&&bestD>=0.0)),-s28OstialRim);');
   // El grano, las caras y el espejo del corazón son solo de esta persona.
   expect(PASSES.FRAG_RAWFIELD_ECHO).toContain('float heartLook(inout vec3 m, int tissue, vec3 beam) { return 1.0; }');
   expect(personShader(PASSES.FRAG_RAWFIELD_ECHO, { person: 's0028', bundle })).toContain('p=heartMaterial(p);');
