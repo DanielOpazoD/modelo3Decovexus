@@ -27,7 +27,7 @@ Medido en el candidato basado en main `ee3130ce` el 2026-12-27 con `tools/docs/e
 | Techo                                               |      Límite |      Actual |     Margen | Unidad   | Decisión | Fuente                                 |
 | --------------------------------------------------- | ----------: | ----------: | ---------: | -------- | -------- | -------------------------------------- |
 | `abdominal-body.bin`                                |        3640 |        3640 |          0 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.144.542 |    904.419 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
+| `abdominal-direct.gzip.bin`                         |   9.048.961 |   8.143.193 |    905.768 | B        | 317      | `tools/ci/bundleBudgets.ts`            |
 | `anatomy.glsl.js`                                   |     122.880 |      24.981 |     97.899 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `anatomyScene.js`                                   |     122.880 |      17.156 |    105.724 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `annotation-capacity.gzip.bin`                      |     856.999 |     456.560 |    400.439 | B        | 320      | `tools/ci/bundleBudgets.ts`            |
@@ -56,7 +56,7 @@ Medido en el candidato basado en main `ee3130ce` el 2026-12-27 con `tools/docs/e
 | `spectralEditor.js`                                 |     122.880 |        6797 |    116.083 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `startPoints.js`                                    |     122.880 |        3406 |    119.474 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `structureIdentity.js`                              |     122.880 |        1774 |    121.106 | B        | —        | `tools/ci/bundleBudgets.ts`            |
-| `surfaces.gzip.bin`                                 |   9.672.026 |   3.353.810 |  6.318.216 | B        | 318      | `tools/ci/bundleBudgets.ts`            |
+| `surfaces.gzip.bin`                                 |   9.672.026 |   3.352.694 |  6.319.332 | B        | 318      | `tools/ci/bundleBudgets.ts`            |
 | `surfaces.js`                                       |     122.880 |        3694 |    119.186 | B        | 318      | `tools/ci/bundleBudgets.ts`            |
 | `teacherTab.js`                                     |     122.880 |      47.236 |     75.644 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | `testHooks.js`                                      |     122.880 |      66.565 |     56.315 | B        | —        | `tools/ci/bundleBudgets.ts`            |
@@ -64,8 +64,8 @@ Medido en el candidato basado en main `ee3130ce` el 2026-12-27 con `tools/docs/e
 | `three.js`                                          |     385.024 |     363.808 |     21.216 | B        | 307      | `tools/ci/bundleBudgets.ts`            |
 | `units.js`                                          |     122.880 |         400 |    122.480 | B        | —        | `tools/ci/bundleBudgets.ts`            |
 | JS clausura s0028 (Workers y ganchos incluidos)     |   1.165.568 |   1.156.829 |       8739 | B        | 567      | `tools/ci/personBundles.ts`            |
-| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  17.372.892 |  7.627.108 | B        | 318      | `src/anatomy/people/s0028/surfaces.ts` |
-| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.144.542 | 11.365.460 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
+| Descarga del paquete s0028 (gzip)                   |  25.000.000 |  17.370.427 |  7.629.573 | B        | 318      | `src/anatomy/people/s0028/surfaces.ts` |
+| Cada `.gzip` fijado del paquete s0028 (por archivo) |  19.510.002 |   8.143.193 | 11.366.809 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Textura abdominal s0028 en memoria (RAW)            | 139.921.010 | 139.917.101 |       3909 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Textura torácica s0028 en memoria (RAW)             |  60.413.664 |  60.413.664 |          0 | B        | 317      | `src/anatomy/people/s0028/runtime.ts`  |
 | Samplers por programa                               |          16 |          16 |          0 | samplers | 317      | `tools/ci/shaderBudgets.ts`            |

@@ -503,9 +503,9 @@ pulmón lisa repetía la pared en barras. Las dos distancias se eligieron mirand
 El gas del estómago que muestra su TAC no se dibuja: ese volumen es contenido gástrico. Es una idealización docente, no un dato
 de la persona. El gas del colon y del intestino sí se conserva.
 
-La decisión 478 aproxima las paredes del tramo antral que se ve en la ventana portal subcostal, con una transición suave al
-contorno del TAC. El espesor y la extensión de esa banda reconstruida son estimados. El atlas y su malla comparten el mismo
-campo de distancia. La geometría representa un estado fijo.
+La decisión 478 aproxima las paredes del tramo antral que se ve en la ventana portal subcostal. Para que la luz se afine hacia
+los extremos, el semiespesor objetivo del antro baja de 9,5 a 6 mm en 24 mm [ESTIMADO]. Se mantienen las capas y el espesor de la
+pared gástrica. La geometría representa un estado fijo. El torso omite la malla del tubo digestivo (539).
 
 ### s0028: grasa visceral donde el TAC no rotula (364)
 
@@ -554,7 +554,8 @@ sigue la curva medida de los cuerpos, termina en su dorso y acaba bajo L5-S1. No
 ### s0028: contorno del hígado idealizado (560)
 
 El hígado llena la grasa que lo separaba del diafragma, el corazón y la pared, sus caras son lisas y su borde inferior es una cuña roma.
-Tiene 1.472 ml, casi los mismos que con el relleno de la 539 (1.458; antes de él, 1.354). El lóbulo izquierdo acaba en cuña unos 45 mm
+Frente al antro se redondea la unión de las caras hacia dentro con un alisado local de 12 mm [ESTIMADO]. El volumen pasa de
+1.472 a 1.465 ml (1.458 con el relleno de la 539, 1.354 antes de él). El lóbulo izquierdo acaba en cuña unos 45 mm
 antes que en el TAC, que lo prolongaba con un muñón de 7 cm² sobre el estómago. Es un hígado de adulto sano apoyado en sus vecinos, no el
 de este TAC. No cambia ningún otro órgano ni ningún vaso.
 

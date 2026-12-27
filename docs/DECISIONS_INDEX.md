@@ -588,3 +588,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [582](DECISIONS.md#L14035) | La cava desemboca en la aurícula sin escalón | vigente |
 | [583](DECISIONS.md#L14048) | La cortical ósea deja de saturar | vigente |
 | [584](DECISIONS.md#L14061) | El contenido digestivo deja de ser una rejilla | vigente |
+| [585](DECISIONS.md#L14074) | El hígado y el antro pierden sus esquinas | vigente |

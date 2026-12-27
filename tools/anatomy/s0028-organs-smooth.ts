@@ -21,7 +21,7 @@ import { S0028_KIDNEY_FRAMES } from '../../src/anatomy/people/s0028/cpu';
 import { S0028_BUNDLE as B } from '../../src/anatomy/people/s0028/descriptor';
 import { S0028_RENAL_CODES, s0028RenalRunCodes } from '../../src/anatomy/people/s0028/solids';
 import { S0028_RENAL_INTERIOR as R } from '../../src/anatomy/s0028RenalInteriorData';
-import { smoothstep, type Vec3 } from '../../src/core/vec3';
+import { mix, smoothstep, type Vec3 } from '../../src/core/vec3';
 import { distanceTo, gaussian, packAtlas, readAtlas, type Grid } from './s0028-atlas-file';
 import { renalPyramids } from './s0028RenalPyramids';
 import { encodeS0028RenalRuns, writeS0028RenalRuns } from './s0028RenalRuns';
@@ -62,7 +62,7 @@ const FLANK_PLANE: readonly Vec3[] = [
 /** Los rótulos del seno (grasa, colector) se deciden por mayoría suave en torno a cada vóxel. */
 const LABEL_SIGMA_MM = 2.5;
 
-/** Medio grosor (mm) del antro en ayunas, los dos valores entre los que deja de ser una lámina y el alisado de su superficie media. */
+/** Medio grosor de partida (mm) del antro en ayunas, transición al cuerpo gástrico y alisado de la superficie media. */
 const ANTRUM_HALF_MM = 7;
 const ANTRUM_MM = [10, 16] as const;
 const ANTRUM_SIGMA_MM = 6;
@@ -245,8 +245,8 @@ for (const [name, { sigma, close: r, reach }] of Object.entries(SHAPES) as [Name
 }
 
 /**
- * El antro en ayunas, entre dos cavidades, es una lámina: dos paredes paralelas a los lados de una superficie media lisa, con el grosor de
- * siempre (`h`, la mitad) y el canto romo. Alisada como un volumen cualquiera se afinaba hacia los lados y su luz acababa en cuña.
+ * El antro en ayunas sigue una superficie media lisa, con el canto romo. Alisado como un volumen cualquiera se afinaba hacia los
+ * lados y su luz acababa en cuña. En el tramo distal (478) las dos paredes se separan más en el centro que junto a los extremos.
  * Se aplica donde el estómago mide menos de `ANTRUM_MM[0]` de medio grosor y se funde con el resto hasta `ANTRUM_MM[1]`.
  */
 function fastingAntrum({ f, N }: Volume, d: Float64Array): Float64Array {
@@ -289,7 +289,13 @@ function fastingAntrum({ f, N }: Volume, d: Float64Array): Float64Array {
     const c = cellOf(N, i, j, k),
       q = (k + PAD) * nx + i + PAD;
     if (!stomach[c] || !(half[q] < ANTRUM_MM[1])) return;
-    const h = Math.max(half[q], ANTRUM_HALF_MM),
+    // [ESTIMADO] Del centro (x,z LAS = 17,−98 mm) al canto distal, en 24 mm, el semiespesor objetivo baja de 9,5 a 6 mm.
+    // Caben dos paredes de 4–4,5 mm y la luz. Fundir el óvalo a 17–35 mm del centro y al ensancharse el cuerpo (7–11 mm)
+    // para que tampoco aparezca un escalón entre el antro y el cuerpo en el corte sagital.
+    const radius = Math.hypot(f.originMm[0] + i * MM - 17, f.originMm[2] + k * MM + 98),
+      oval = mix(9.5, 6, smoothstep(0, 24, radius)),
+      weight = (1 - smoothstep(17, 35, radius)) * (1 - smoothstep(ANTRUM_HALF_MM, 11, half[q])),
+      h = mix(Math.max(half[q], ANTRUM_HALF_MM), oval, weight),
       slope = Math.hypot(1, (y[q + 1] - y[q - 1]) / 2 / MM || 0, (y[q + nx] - y[q - nx]) / 2 / MM || 0),
       slab = Math.hypot(Math.max(print[q] + h, 0), (f.originMm[1] + j * MM - y[q]) / slope) - h;
     out[c] = slab + (d[c] - slab) * smoothstep(ANTRUM_MM[0], ANTRUM_MM[1], half[q]);

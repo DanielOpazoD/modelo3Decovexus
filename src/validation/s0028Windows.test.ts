@@ -137,6 +137,69 @@ it('la subcostal portal enseña la porta principal en eje largo sobre la cava (d
     expect(portalDarkLumen(person.anatomy, person.sample, before, roi, 2).lengthMm).toBeLessThan(40);
 });
 
+/** Coordenadas cartesianas en mm desde el centro de la cara, x hacia la derecha de la imagen. */
+function portalPlane(tiltDeg: number) {
+  const pose = poseOf('portalSubcostal');
+  const contact = probeContact({ ...pose, tilt: pose.tilt + (tiltDeg * Math.PI) / 180 }, CONVEX_C35, person.scene.torso);
+  person.anatomy.setProbeCompression(contact);
+  const { face, axial, lateral } = contact.frame;
+  return (x: number, y: number) => add(add(face, scale(axial, y)), scale(lateral, -x));
+}
+
+it('la cápsula gira progresivamente frente al antro al abanicar la subcostal portal', () => {
+  const { scene, anatomy, sample } = person;
+  // [ESTIMADO] Seguir la unión en el plano inicial y 5° a cada lado. Pasa cerca del eje a 38 mm de la cara.
+  // Medir en diagonal cada 4 mm permite seguir tanto el borde horizontal como el vertical.
+  const step = 4;
+  for (const tilt of [-5, 0, 5]) {
+    const point = portalPlane(tilt);
+    // La distancia del atlas evita cortar el contorno en los vasos. Para cada posición u, buscar el cruce en la perpendicular v.
+    const edge: number[] = [];
+    for (let u = -16; u <= 12; u += step) {
+      const inside = (v: number) => {
+        const p = point((u + v) * Math.SQRT1_2, 38 + (u - v) * Math.SQRT1_2);
+        return scene.liverBaseSdf(anatomy.deformation.toMaterial(p, sample.resp)) < 0;
+      };
+      let lo = -20,
+        hi = 24;
+      expect(inside(lo)).toBe(true);
+      expect(inside(hi)).toBe(false);
+      while (hi - lo > 0.02) {
+        const mid = (lo + hi) / 2;
+        if (inside(mid)) lo = mid;
+        else hi = mid;
+      }
+      edge.push((lo + hi) / 2);
+    }
+    const angles = edge.slice(1).map((v, i) => (Math.atan2(v - edge[i], step) * 180) / Math.PI);
+    const turns = angles.slice(1).map((v, i) => angles[i] - v);
+    // [ESTIMADO] La esquina concentraba 54° en un paso. Limitar el giro a 35° por paso y exigir más de 10° en tres
+    // pasos para detectar un tramo plano. Un arco de 10 mm de radio gira unos 23° por cada 4 mm de longitud.
+    const tag = `${tilt}°: ${turns.map(Math.round).join(', ')}`;
+    expect(Math.max(...turns.map(Math.abs)), tag).toBeLessThan(35);
+    for (let i = 0; i + 3 < angles.length; i++) expect(angles[i] - angles[i + 3], tag).toBeGreaterThan(10);
+  }
+});
+
+it('la luz del antro se ensancha en el centro y se afina hacia ambos extremos en la subcostal portal', () => {
+  const point = portalPlane(0);
+  // [ESTIMADO] Tres cuerdas del tramo antral bajo la pared, desde el borde hepático hacia el cuerpo gástrico.
+  const widths = [16, 32, 48].map((x) => {
+    const lumen: number[] = [];
+    for (let y = 24; y <= 59; y += 0.25) {
+      const hit = person.anatomy.classifyWorld(point(x, y), person.sample);
+      if (hit.tissue !== Tissue.GastricContents) continue;
+      expect(person.scene.person.cpu.regional!.s0028SourceValue(hit.material, 'digestiveTract').label % 128).toBe(1);
+      lumen.push(y);
+    }
+    expect(lumen.length).toBeGreaterThan(0);
+    expect(lumen.at(-1)! - lumen[0] + 0.25).toBe(lumen.length * 0.25);
+    return lumen.length * 0.25;
+  });
+  // [ESTIMADO] Dos mm de diferencia, más de un vóxel del atlas (1,5 mm) y de cuatro píxeles a 700 px de ancho.
+  expect(widths[1] - Math.max(widths[0], widths[2])).toBeGreaterThan(2);
+});
+
 it('la unión de la porta con la rama derecha contiene el haz en la subcostal', () => {
   const { anatomy, scene, sample } = person;
   const contact = probeContact(poseOf('portalSubcostal'), CONVEX_C35, scene.torso);

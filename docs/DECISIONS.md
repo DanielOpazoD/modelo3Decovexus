@@ -14070,3 +14070,16 @@ con la potencia media de la 578, y la retícula desplazada hasta medio paso por 
 de la amplitud de los picos 0,435 → 0,562 (sano). La pared conserva su contraste (muscular +1,63 dB, mucosa +12,09, submucosa +20,39). Estática: sin sedimentación ni gas. 268 B.
 **Verificación.** `defaultStomach` (paridad, desplazamiento, amplitud, potencia media y contraste con la pared), un mutante, `gastricWall` y capturas en GPU real. Diagnóstico e implementación de
 Astra 6.3 max; integración y capturas de Claude.
+
+## 585. El hígado y el antro pierden sus esquinas
+
+**Contexto.** En la portal subcostal el lóbulo izquierdo se veía como un bloque: donde la envoltura corta la cara visceral (560) el contorno giraba 53,9° en 4 mm. A su lado, el antro de la 478 eran
+dos láminas casi paralelas, sin forma de víscera.
+**Opciones.** Ampliar el radio de la unión (dejaba un bisel recto); alisar todo el hígado (movía caras ya ajustadas); alisar solo esa unión, hacia dentro, y dar al antro un perfil ovalado. Se elige
+esto.
+**Decisión.** `s0028-liver-ideal` alisa la unión frente al antro a 12 mm, solo hacia dentro, con transición de 8 a 40 mm [ESTIMADO]. `s0028-organs-smooth` baja el semiespesor objetivo del antro de
+9,5 a 6 mm en 24 mm [ESTIMADO], con las mismas capas de pared. Atlas, manifiesto y malla regenerados.
+**Consecuencias.** El giro máximo baja a 18,6° (20,7° abanicando ±5°) y el antro es un óvalo cuya luz se afina hacia los extremos. El hígado pasa de 1.472 a 1.465 ml. Ninguna de las 53.184 muestras
+por caso cambia su clasificación como sangre; la luz portal se conserva. En inspiración profunda queda cierta angulosidad. Recursos −2.465 B; 0 B de GLSL.
+**Verificación.** `s0028Windows` (giro del contorno y luz antral; fallaban con el atlas anterior), `s0028Precomputed` y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max;
+integración y capturas de Claude.
