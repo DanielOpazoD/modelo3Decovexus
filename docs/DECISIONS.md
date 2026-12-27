@@ -13955,3 +13955,16 @@ vale (0,9 + `replicaGain`·cara)·R^(k−1)·T_gas^k, a k veces la profundidad e
 también se apaga antes. Las miradas dirigidas conservan la ganancia 0,9: con el compuesto las líneas A quedan a un tercio y sin él, enteras, como atenúa el compuesto los artefactos
 en un equipo. 211 B de presupuesto (margen 3.506 B). Cambian las huellas de los programas de B. [1] Lichtenstein 2014, doi:10.1186/2110-5820-4-1.
 **Verificación.** `gasFace` y `e2e/pleuralFace` (falla sin el cambio: 2,3 frente a > 5); tres mutantes; `smoke` «cara del pulmón» en Metal; láminas de las ocho ventanas.
+
+## 576. Las paredes de la porta, la aorta y la cava se ven enteras
+
+**Contexto.** El manguito periportal (0,5–1,4 mm) y la pared aórtica (1,2 mm) son más finos que el haz a 10 cm (0,78 × 2,13 × 3,29 mm): la imagen los promediaba con sangre y parénquima y, de canto
+(64° de mediana en la ventana portal), perdían la especular. La aorta superaba en 4,8 dB a su grasa y la cava no mostraba pared.
+**Opciones.** Engrosar las paredes (falsea la anatomía y la medida); subir la ganancia global (quema el resto); subir la retrodispersión de la pared solo en B y reforzar la especular de la cava
+solo hacia la pared. Se elige esto.
+**Decisión.** En s0028, retrodispersión 9 en B para la pared arterial (era 4,5) y el manguito portal (5,5) [ESTIMADO]; Color conserva las de 370 y 357 (`colorBackscatter`) para no amplificar el
+movimiento del tejido. En la VCI, la especular se multiplica por 1 + (δ/σh)² solo hacia la pared [EXTRAPOLACIÓN PROPIA]: nace con valor y pendiente nulos en el borde de la luz.
+**Consecuencias.** Contornos portales continuos, anillo aórtico visible y dos líneas finas en la cava. Geometría, diámetros y umbrales docentes intactos: el borde aparente de la cava se mueve menos
+de 1/4 de muestra (0,03 mm). La luz de una rama portal de 4 mm se aclara 3,8 dB. 197 B.
+**Verificación.** `s0028TissueLook` (contraste en los flancos tras la PSF sin rellenar la luz) e `interfaceEcho` (refuerzo solo en la pared; borde con el pulso de B y de M); un mutante; láminas.
+Diagnóstico e implementación de Astra 6.3 max; integración y capturas de Claude.

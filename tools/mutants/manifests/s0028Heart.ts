@@ -77,6 +77,14 @@ export const obliqueFaces: MutantManifest = {
       to: ') *',
       tests: ['src/validation/interfaceEcho.test.ts'],
     },
+    {
+      name: 'pared-de-la-cava-sin-refuerzo',
+      origin: 'decisión 576',
+      breaks: 'La especular de la cava vuelve a ser la gaussiana de Fresnel a los dos lados: su pared fina deja de verse como una línea.',
+      from: 'id === Interface.IvcLumen && delta > 0 ? 1 + (delta / IFACE_SIGMA_H_MM) ** 2 : 1',
+      to: 'id === Interface.IvcLumen && delta > 0 ? 1 : 1',
+      tests: ['src/validation/interfaceEcho.test.ts'],
+    },
   ],
 };
 

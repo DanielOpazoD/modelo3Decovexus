@@ -219,6 +219,44 @@ describe('Factores del eco de interfaz', () => {
     expect(faceProfile(IFACE_SHIFT_MM, false)).toBeCloseTo(1 / (IFACE_SIGMA_H_MM * Math.sqrt(2 * Math.PI)), 12);
   });
 
+  it('VCI: el refuerzo especular queda en la pared y respeta el borde oscuro con el pulso de B y de M', () => {
+    const echo = (d: number, cos = 1, face = Interface.IvcLumen) => facetEchoField(face, cos, 1, d, K0);
+    const h = IFACE_SIGMA_H_MM;
+    // La mitad de sangre conserva la gaussiana de Fresnel. Ni la suprahepática ni la incidencia oblicua ganan un anillo.
+    expect(echo(-h) / echo(0)).toBeCloseTo(Math.exp(-0.5), 6);
+    expect(echo(h) / echo(-h)).toBeCloseTo(2, 6);
+    expect(echo(h, 1, Interface.VeinLumen)).toBe(echo(-h, 1, Interface.VeinLumen));
+    expect(echo(h, Math.SQRT1_2)).toBeLessThan(echo(h) / 100);
+    const dr = 165 / 1024; // paso de la subxifoidea (windowPreset y la retícula B)
+    for (const short of [false, true]) {
+      const sigma = axialSigmaMm(100, bmodeBeam(CONVEX_C35_PROFILE, { harmonic: true }, short)) / dr;
+      const radius = Math.ceil(2.5 * sigma);
+      const weights = Array.from({ length: 2 * radius + 1 }, (_, i) => Math.exp(-0.5 * ((i - radius) / sigma) ** 2));
+      for (let phase = 0; phase < 1; phase += 0.125) {
+        const line = (before: boolean) =>
+          Array.from({ length: 21 }, (_, i) =>
+            weights.reduce((sum, w, k) => {
+              const d = (i - 10 + k - radius + phase) * dr;
+              return sum + w * echo(before ? -Math.abs(d) : d);
+            }, 0),
+          );
+        const previous = line(true),
+          current = line(false);
+        // [ESTIMADO] Pico unos 3 dB mayor. A nivel fijo (−20 dB del pico previo), desplazamiento menor de 1/4 de muestra.
+        const peak = Math.max(...previous);
+        const edge = (a: number[]) => {
+          const i = a.findIndex((v) => v >= peak / 10);
+          return i - 1 + (peak / 10 - a[i - 1]) / (a[i] - a[i - 1]);
+        };
+        expect(db(Math.max(...current) / peak)).toBeGreaterThan(2.5);
+        expect(db(Math.max(...current) / peak)).toBeLessThan(4);
+        expect(Math.abs(edge(current) - edge(previous))).toBeLessThan(0.25);
+      }
+    }
+    expect(INTERFACE_ECHO_GLSL).toContain('c.iface == IF_IVC && c.tissue == T_WALL_THIN');
+    expect(INTERFACE_ECHO_GLSL).toContain('g *= 1.0 + pathInIvcWallSigma * pathInIvcWallSigma;');
+  });
+
   it('una línea con el moteado del repositorio y el pulso de C: el cociente eco/moteado no depende de dr', () => {
     // pasada C: gaussiana de σ = max(0,6; σ_pulso/dr) muestras, truncada a ±12 y de energía unidad, con el pulso del
     // fundamental a la profundidad de la cara (80 mm: el de la cara estirado por la bajada, decisión 84)

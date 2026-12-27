@@ -503,6 +503,14 @@ El calibre de las suprahepáticas crece de la punta a la cava según una curva i
 8 mm de diámetro y sus tributarias, con 5,8 como mucho (530). A medio trayecto quedan algo más finas que en su TAC (la derecha, 2,9–3,2 mm
 de radio donde mide 3,4–3,6). La curva, los 8 mm y los 25 mm del tramo en que se abren son cifras de aspecto, no medidas.
 
+### Eco de las paredes vasculares de s0028
+
+En B, la amplitud de retrodispersión del manguito periportal y de la pared arterial es 9 respecto al hígado [ESTIMADO].
+La mezcla de tejidos por el haz puede aclarar la luz de ramas pequeñas. Color conserva 5,5 y 4,5, respectivamente.
+En la VCI, a la reflexión de Fresnel de la decisión 484 se suma solo hacia la pared su perfil especular multiplicado por
+(δ/σh)² [EXTRAPOLACIÓN PROPIA]. Se conserva la geometría. El pulso puede desplazar el borde aparente en B y M según el
+nivel de gris usado para medir. Las suprahepáticas conservan su eco original.
+
 ### s0028: calibre de la VCI donde se mide (464 y 529)
 
 La VCI de s0028 lleva el radio basal de referencia de la fisiología (10 mm) en dos tramos de medida. Uno está debajo de la

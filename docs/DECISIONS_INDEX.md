@@ -579,3 +579,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [573](DECISIONS.md#L13920) | La línea pleural que no hace espejo, entera y en las tres miradas | vigente |
 | [574](DECISIONS.md#L13933) | La cobertura de la CI se reparte en cuatro corredores y la e2e en dieciséis | vigente |
 | [575](DECISIONS.md#L13946) | Bajo el pulmón, líneas A a la vista y una neblina que se apaga | vigente |
+| [576](DECISIONS.md#L13959) | Las paredes de la porta, la aorta y la cava se ven enteras | vigente |

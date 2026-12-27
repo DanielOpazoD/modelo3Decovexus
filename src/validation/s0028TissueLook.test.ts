@@ -3,10 +3,13 @@ import { S0028_MUSCLE_BACKSCATTER, S0028_STRIATION_GLSL, S0028_STRIATION_KEPT_BA
 import { INTERFACE_COUNT, INTERFACES, Interface } from '../anatomy/interfaces';
 import { S0028_INTERFACE_LOOK, S0028_TISSUE_LOOK } from '../anatomy/people/s0028/gpu';
 import { Tissue, TISSUES } from '../anatomy/tissues';
+import { wallThicknessMm } from '../anatomy/vesselTree';
 import { corticalShape, facetEchoField, facetTiltRms, IFACE_SHIFT_MM, interfaceUniforms } from '../ultrasound/interfaceEcho';
 import { WALL_TEXTURE } from '../ultrasound/wallTexture';
+import { circleVessel, envBilinear, HALF, LINES, median, RC, simulate } from './support/interfaceTwin';
 
 const db = (power: number) => 10 * Math.log10(power);
+const ampDb = (ratio: number) => 20 * Math.log10(ratio);
 const back = (t: Tissue) => (S0028_TISSUE_LOOK as Record<number, { backscatter?: number }>)[t]?.backscatter ?? TISSUES[t].backscatter;
 
 it('s0028: la grasa visceral se distingue del hígado y del riñón, y el contenido digestivo no parece líquido ni hígado (decisión 355)', () => {
@@ -30,18 +33,65 @@ it('s0028: la grasa visceral se distingue del hígado y del riñón, y el conten
   // El páncreas queda entre el hígado y la grasa que lo rodea: al menos 2 dB sobre el uno y 1 bajo la otra (decisión 367).
   expect(db(back(Tissue.Pancreas) / back(Tissue.Liver))).toBeGreaterThan(2);
   expect(db(back(Tissue.MesentericFat) / back(Tissue.Pancreas))).toBeGreaterThan(1);
-  // El manguito periportal se ve a cualquier ángulo (decisión 357): al menos 6 dB sobre el hígado; la tabla común no cambia.
-  expect(db(back(Tissue.VesselWallPortal) / back(Tissue.Liver))).toBeGreaterThan(6);
+  // Las cotas de 357 y 370 equivalen a 12 dB en amplitud. El contraste tras el haz se comprueba abajo.
+  expect(ampDb(back(Tissue.VesselWallPortal) / back(Tissue.Liver))).toBeGreaterThan(12);
   expect(TISSUES[Tissue.VesselWallPortal].backscatter).toBe(2.6);
   expect(back(Tissue.VesselWallThin)).toBe(TISSUES[Tissue.VesselWallThin].backscatter);
-  // La pared arterial es lo que distingue la aorta de la cava en eje corto: al menos 6 dB sobre el hígado y sobre la pared venosa
-  // fina, que conserva su valor (decisión 370).
-  expect(db(back(Tissue.ArteryWall) / back(Tissue.Liver))).toBeGreaterThan(6);
-  expect(db(back(Tissue.ArteryWall) / back(Tissue.VesselWallThin))).toBeGreaterThan(6);
+  expect(ampDb(back(Tissue.ArteryWall) / back(Tissue.Liver))).toBeGreaterThan(12);
+  expect(ampDb(back(Tissue.ArteryWall) / back(Tissue.VesselWallThin))).toBeGreaterThan(12);
   // Solo aspecto: ningún tejido cambia de velocidad, densidad ni clase (gas, hueso).
-  for (const row of Object.values(look))
-    expect(Object.keys(row).every((k) => ['backscatter', 'speckleClump', 'attenuation'].includes(k))).toBe(true);
+  for (const [t, row] of Object.entries(look)) {
+    const wall = [Tissue.ArteryWall, Tissue.VesselWallPortal].includes(Number(t));
+    expect(Object.keys(row).filter((k) => !['backscatter', 'speckleClump', 'attenuation'].includes(k))).toEqual(
+      wall ? ['colorBackscatter'] : [],
+    );
+  }
+  expect(S0028_TISSUE_LOOK[Tissue.ArteryWall].colorBackscatter).toBe(4.5);
+  expect(S0028_TISSUE_LOOK[Tissue.VesselWallPortal].colorBackscatter).toBe(5.5);
 });
+
+// Contraste mínimo en los flancos y oscuridad mínima del centro respecto al fondo, en dB [ESTIMADO].
+// El vaso de 4 mm de diámetro controla el relleno de las ramas próximas al límite de resolución lateral.
+it.each([
+  ['VesselWallPortal', Interface.PortalLumen, 4, Tissue.Liver, 12, 12],
+  ['VesselWallPortal', Interface.PortalLumen, 2, Tissue.Liver, 2, 6],
+  ['ArteryWall', Interface.ArteryLumen, 8, Tissue.MesentericFat, 6, 12],
+] as const)(
+  's0028: %s en los flancos tras la PSF, sin rellenar la luz (cara %i, radio %i mm)',
+  (name, face, radius, outside, minDb, darkDb) => {
+    // Corte a 10 cm. La aorta lleva los 1,2 mm de vesselTree, la porta el espesor que corresponde a su radio.
+    const wall = Tissue[name];
+    const thickness = wallThicknessMm({ wallTissue: wall, wallMm: 1.2 }, radius);
+    const tube = circleVessel([0, 100], radius, thickness, back(wall), 0, face);
+    const image = simulate(
+      {
+        classify(p) {
+          const c = tube.classify(p);
+          return c.kind === 'liver' ? { ...c, back: back(outside) } : c;
+        },
+      },
+      { model: 'echo', r0: 85, r1: 115, focus: 100 },
+    );
+    const rim: number[] = [],
+      reference: number[] = [],
+      lumen: number[] = [];
+    for (let deg = 0; deg < 360; deg += 3) {
+      const angle = (deg * Math.PI) / 180;
+      const at = (r: number) => {
+        const x = r * Math.sin(angle),
+          y = RC + 100 + r * Math.cos(angle);
+        return envBilinear(image, ((Math.atan2(x, y) / HALF + 1) * LINES) / 2 - 0.5, Math.hypot(x, y) - RC);
+      };
+      reference.push(at(radius + 5));
+      lumen.push(at(radius / 4));
+      if (Math.abs(Math.cos(angle)) < 0.5) rim.push(Math.max(...Array.from({ length: 11 }, (_, i) => at(radius + (i * thickness) / 10))));
+    }
+    const background = median(reference);
+    // En al menos tres cuartos de los flancos (60–90°), donde se pierde la especular.
+    expect(ampDb(rim.sort((a, b) => a - b)[Math.floor(rim.length / 4)] / background)).toBeGreaterThan(minDb);
+    expect(ampDb(background / median(lumen))).toBeGreaterThan(darkDb);
+  },
+);
 
 it('s0028: las pirámides conservan ecos internos y se separan de las columnas corticales al abanicar (521)', () => {
   const medulla = back(Tissue.RenalMedulla);
@@ -54,7 +104,6 @@ it('s0028: las pirámides conservan ecos internos y se separan de las columnas c
 it('s0028: el músculo de la pared, más oscuro que su grasa y estriado; Scarpa, más tenue que las otras caras (decisión 390)', () => {
   // Criterio del responsable (14-11-2026): grasa y músculo tenían el mismo gris rayado y las caras de la pared brillaban igual.
   // La retrodispersión y la reflectividad son amplitudes: 20·log10.
-  const ampDb = (ratio: number) => 20 * Math.log10(ratio);
   expect(ampDb(back(Tissue.Fat) / back(Tissue.Muscle))).toBeGreaterThan(8);
   // Las estrías conservan el brillo absoluto de la decisión 366 (fondo 0,24): solo baja el fondo entre ellas. El GLSL de s0028 sube
   // su peso con la ganancia común G: 1 + (G − 1)·k = 0,24·G / fondo.

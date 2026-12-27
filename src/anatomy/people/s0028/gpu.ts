@@ -41,10 +41,12 @@ export const S0028_TISSUE_LOOK = Object.freeze({
   [Tissue.Pancreas]: { backscatter: 1.9 },
   [Tissue.GastricContents]: { backscatter: 0.45, speckleClump: 3, attenuation: 2.5 },
   [Tissue.ColonicContents]: { backscatter: 3.5, attenuation: 5 },
-  // Pared arterial ecogénica: la aorta se distingue de la cava, de pared fina, también por su borde (decisión 370).
-  [Tissue.ArteryWall]: { backscatter: 4.5 },
-  // Manguito periportal: lo que distingue una rama portal de una suprahepática a cualquier ángulo (decisión 357).
-  [Tissue.VesselWallPortal]: { backscatter: 5.5 },
+  // [ESTIMADO] En B, +10,8 dB sobre la grasa visceral antes de promediar los 1,2 mm de pared aórtica con el haz.
+  // Color conserva la amplitud de la decisión 370 para no amplificar el movimiento del tejido.
+  [Tissue.ArteryWall]: { backscatter: 9, colorBackscatter: 4.5 },
+  // [ESTIMADO] +4,3 dB en B en el manguito periportal de 0,5–1,4 mm. Su dispersión llega también de canto, donde
+  // se pierde la reflexión especular. Color conserva la amplitud de la decisión 357.
+  [Tissue.VesselWallPortal]: { backscatter: 9, colorBackscatter: 5.5 },
 });
 export function gpuPlan(person: InstalledCpuPerson): PersonGpuPlan {
   return Object.freeze({

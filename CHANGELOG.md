@@ -5,6 +5,7 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Imagen. Las paredes de los vasos se ven enteras: el contorno brillante de las ramas de la porta, el anillo de la aorta y las dos líneas finas de la cava. Antes se perdían donde el haz las veía de canto. Los diámetros no cambian (576).
 - Imagen. Bajo el pulmón que se ve entre las costillas aparecen las líneas A (las repeticiones de la línea pleural, cada una más tenue) y el gris de debajo se va apagando con la profundidad. Antes era un abanico gris plano hasta el fondo, sin líneas (575).
 - Imagen. La línea brillante del pulmón detrás de la cava, en las ventanas subxifoidea y subcostal, sale entera y con su brillo. Antes se veía cortada en tramos y apagada (573).
 - Imagen. Un hueso visto de refilón, como el borde de una vértebra a través del disco, ya no deja trazos blancos sueltos. El arco de la vértebra y el remate de las costillas se ven igual de continuos, con un brillo más parejo (572).

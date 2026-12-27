@@ -91,10 +91,14 @@ export interface PersonGpuPlan {
   readonly tubeSegments?: number;
   /**
    * Aspecto de los tejidos de esta persona en la imagen, donde difiere de la tabla común (`TISSUES`): retrodispersión, agrupación
-   * del moteado y factor sobre la atenuación, por índice de tejido. Solo cambia lo que se sube a la GPU.
+   * del moteado y factor sobre la atenuación, por índice de tejido. Color comparte la amplitud de B salvo que se indique
+   * `colorBackscatter`. Solo cambia lo que se sube a la GPU.
    */
   readonly tissueLook?: Readonly<
-    Record<number, { readonly backscatter?: number; readonly speckleClump?: number; readonly attenuation?: number }>
+    Record<
+      number,
+      { readonly backscatter?: number; readonly colorBackscatter?: number; readonly speckleClump?: number; readonly attenuation?: number }
+    >
   >;
   /**
    * Aspecto por cara de esta persona: pendiente de la rugosidad (decisión 368) y ganancia de amplitud (decisión 390) con que se
