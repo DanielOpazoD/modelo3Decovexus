@@ -33,11 +33,25 @@ export const GAS_FACE = {
   /** Lo que añade una estría (cola de cometa) a la cola [ESTIMADO: +11 dB en el pico de sus bandas, +6 de media]. */
   tailStreak: 0.75,
   /**
-   * Cola tras la cara lisa de una persona (peso de estría negativo: el pulmón de s0028 que no hace espejo, decisión 547): un tercio
-   * de `tailBase`. Su nivel se ajustó a ojo cuando solo la mirada 0 la dibujaba; desde que las tres miradas la llevan (decisión
-   * 573) se conserva así en la imagen compuesta. [EXTRAPOLACIÓN PROPIA]
+   * Cola tras la cara lisa de una persona (peso de estría negativo: el pulmón de s0028 que no hace espejo, decisión 547): la base del
+   * intestino, sin estrías. Fue un tercio mientras la cola no se apagaba (573); con `tailEfoldMm` nace con el nivel de la base y se
+   * pierde con la profundidad (decisión 575). [EXTRAPOLACIÓN PROPIA]
    */
-  smoothFaceTail: 0.1,
+  smoothFaceTail: 0.3,
+  /**
+   * Caída de la cola con la distancia al gas (e-fold, mm): 0,58 dB/mm. Con los 40 mm de antes (0,22 dB/mm) caía más despacio de lo
+   * que la TGC nominal la amplifica (0,30 dB/mm) y bajo el pulmón quedaba un gris que no se apagaba hasta el fondo de la imagen. Las
+   * reverberaciones pagan en cada vuelta la atenuación del tejido que cruzan y la pérdida de cada rebote. [ESTIMADO, 10–20 mm]
+   */
+  tailEfoldMm: 15,
+  /**
+   * Ganancia de las réplicas (líneas A) de la mirada 0 por la ganancia de la cara del gas de esa línea (8 en la pleura lisa vista de
+   * frente, 0,15–1 en el intestino, 0 de refilón): la réplica k vale (0,9 + esto·cara)·R_t^(k−1)·T_gas^k. Las réplicas nacen de la
+   * reflexión de la cara, así que siguen su brillo; antes eran 0,9·0,5^(k−1)·T_gas^k con cualquier cara y quedaban 52 dB bajo la
+   * línea pleural, sin verse. Con 5, la segunda queda unos 29 dB bajo la pleura y la tercera, unos 23 dB bajo la segunda (envolvente de la
+   * intercostal de s0028). Solo la mirada 0: en las dirigidas la pleura refleja fuera del eje. [ESTIMADO a la vista]
+   */
+  replicaGain: 5,
   /** Periodo (mm) de las bandas de la estría: reverberación en burbujas de ~1 mm [ESTIMADO]. */
   ringDownMm: 1.5,
   /** Sal de los ruidos (ajena a las de las facetas). */

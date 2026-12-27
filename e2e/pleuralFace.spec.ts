@@ -45,3 +45,65 @@ test('la línea pleural sin espejo es continua y la dibujan las tres miradas', a
   for (const slot of [1, 2]) expect(median(rows.looks[slot]) / median(rows.looks[0]), tag).toBeGreaterThan(0.6);
   expect(median(rows.compound) / median(rows.looks[0]), tag).toBeGreaterThan(0.7);
 });
+
+// Decisión 575: bajo el pulmón de la pared torácica (intercostal de s0028) la cola sucia decaía más despacio de lo que la TGC la
+// amplifica y quedaba un abanico gris plano hasta el fondo, sin líneas A a la vista (réplicas 33 dB por debajo de su física).
+test('bajo la pleura de la pared, las líneas A destacan y la neblina se apaga con la profundidad', async ({ page }) => {
+  budget(180_000);
+  await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
+  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await pickWindow(page, 'intercostal');
+  await windowAcquired(page, 'intercostal');
+  await page.evaluate(() => window.__vexusTest!.advance(0.5));
+  await page.locator('#freeze').click();
+  const rows = await page.evaluate(() => {
+    const sim = window.__vexusTest!.sim();
+    const depth = sim.bmode.depthMm;
+    const env = sim.renderer.readEnvelope({ source: 'compound' });
+    const at = (line: number, mm: number): number => env.data[Math.round((mm / depth) * env.samples) * env.lines + line];
+    const peak = (line: number, from: number, to: number): [number, number] => {
+      let best = 0,
+        where = from;
+      for (let mm = from; mm <= to; mm += 0.1) if (at(line, mm) > best) [best, where] = [at(line, mm), mm];
+      return [best, where];
+    };
+    const median = (line: number, from: number, to: number): number => {
+      const v: number[] = [];
+      for (let mm = from; mm <= to; mm += 0.2) v.push(at(line, mm));
+      return v.sort((a, b) => a - b)[v.length >> 1];
+    };
+    // Las líneas del abanico pulmonar, a la izquierda de la primera costilla: pleura a 28–39 mm y pulmón hasta el fondo.
+    const out: number[][] = [];
+    for (let line = 160; line <= 186; line += 2) {
+      const [pleura, D] = peak(line, 8, 45);
+      const near = median(line, D + 4, D + 10),
+        hazeThird = median(line, 2.4 * D, 2.6 * D);
+      out.push([
+        pleura,
+        peak(line, 2 * D - 2.5, 2 * D + 2.5)[0],
+        median(line, 1.4 * D, 1.6 * D),
+        peak(line, 3 * D - 3, 3 * D + 3)[0],
+        hazeThird,
+        peak(line, 4 * D - 3, 4 * D + 3)[0],
+        // Caída de la neblina en pantalla entre D + 7 y 2,5·D, dos bandas sin réplicas: la envolvente se lee antes de la TGC nominal
+        // (0,30 dB/mm a 2,5 MHz), que hay que restarle.
+        20 * Math.log10(near / hazeThird) - 0.3 * (1.5 * D - 7),
+      ]);
+    }
+    return { depth, lines: env.lines, out };
+  });
+  expect([rows.depth, rows.lines]).toEqual([200, 192]);
+  const column = (i: number): number => rows.out.map((r) => r[i]).sort((a, b) => a - b)[rows.out.length >> 1];
+  const [pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb] = [0, 1, 2, 3, 4, 5, 6].map(column);
+  const tag = JSON.stringify({ pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb });
+  expect(pleura, tag).toBeGreaterThan(5);
+  // La segunda línea A sale 14 dB o más sobre la neblina de entre la pleura y ella (antes no destacaba) y muy por debajo de la pleura.
+  expect(second / hazeSecond, tag).toBeGreaterThan(5);
+  expect(second / pleura, tag).toBeLessThan(0.2);
+  // La tercera es más débil que la segunda y aún se distingue de su neblina; la cuarta, más débil que la tercera.
+  expect(third / second, tag).toBeLessThan(0.5);
+  expect(third / hazeThird, tag).toBeGreaterThan(3);
+  expect(fourth / third, tag).toBeLessThan(0.5);
+  // La neblina se apaga en pantalla: 6 dB o más en esos ~4 cm. Antes subía 5: un gris que crecía con la profundidad.
+  expect(screenDropDb, tag).toBeGreaterThan(6);
+});

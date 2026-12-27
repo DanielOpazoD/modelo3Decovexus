@@ -57,6 +57,8 @@ on:
       - 'src/ultrasound/shaders/passes.glsl.ts'
       - 'src/ultrasound/transmissionTwin.ts'
       - 'src/validation/transmission.test.ts'
+      - 'src/validation/gasFace.test.ts'
+      - 'src/ultrasound/gasFace.ts'
       - 'src/validation/colorWallFilter.test.ts'
       - 'src/validation/elevationShare.test.ts'
       - 'src/validation/s0028SidePlaneTubes.test.ts'

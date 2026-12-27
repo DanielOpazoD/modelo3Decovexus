@@ -30,5 +30,30 @@ export const passes: MutantManifest = {
       to: 'bowelGas(p - dir * (r - gasHit), ',
       tests: ['src/validation/transmission.test.ts'],
     },
+    {
+      name: 'replicas-sin-el-brillo-de-su-cara',
+      origin: 'decisión 575',
+      breaks: 'Las líneas A vuelven a valer lo mismo bajo cualquier cara: bajo la pleura quedan 50 dB por debajo de ella y no se ven.',
+      from: 'tissue += vec2(a * (0.9 + ${glslFloat(GAS_FACE.replicaGain)} * g.y), 0.0);',
+      to: 'tissue += vec2(a * 0.9, 0.0);',
+      tests: ['src/validation/gasFace.test.ts'],
+    },
+    {
+      name: 'replicas-a-la-profundidad-de-la-fila',
+      origin: 'decisión 575',
+      breaks: 'Las líneas A se dibujan a múltiplos del centro de la fila gruesa del gas: salen a escalones de una línea a la siguiente.',
+      from: 'float z = (r - float(k) * (gasHit - g.x)) / 1.2;',
+      to: 'float z = (r - float(k) * gasHit) / 1.2;',
+      tests: ['src/validation/gasFace.test.ts'],
+    },
+    {
+      name: 'cola-del-gas-sin-apagarse',
+      origin: 'decisión 575',
+      breaks:
+        'La cola sucia del gas vuelve a caer más despacio de lo que la TGC la amplifica: bajo el pulmón queda un gris plano hasta el fondo.',
+      from: 'bowelGasTail(g.z, r - gasHit) * Tg * exp(-(r - gasHit) / ${glslFloat(GAS_FACE.tailEfoldMm)});',
+      to: 'bowelGasTail(g.z, r - gasHit) * Tg * exp(-(r - gasHit) / 40.0);',
+      tests: ['src/validation/gasFace.test.ts'],
+    },
   ],
 };
