@@ -305,6 +305,15 @@ for (const { d, gap, blend } of organs) {
 out = keep(out, softly);
 // La carta de pared y el pulmón sin alisar mandan: el hígado no entra en ellos. Los bordes se redondean después, también ese recorte.
 out = out.map((v, c) => both(Number.isNaN(wall[c]) ? v : both(v, 0.25 - wall[c], 1), 0.25 - lung[c], 1));
+// Frente al antro, las dos caras se cortaban casi a escuadra. Alisar allí la unión a la escala de la cara visceral (12 mm)
+// y solo hacia dentro, antes de normalizar la distancia de la cápsula. [ESTIMADO] Centro del borde en mm LAS y transición
+// de 8 a 40 mm para conservar la cuña del resto del hígado y las ramas de la suprahepática izquierda.
+const antralEdge = blur(out, FACE_SIGMA_MM);
+out = out.map((v, c) => {
+  const [x, y, z] = pointOf(c);
+  const weight = 1 - smoothstep(8, 40, Math.hypot(x, y - 78, z + 92));
+  return v + weight * Math.max(0, antralEdge[c] - v);
+});
 out = rounded(out, TIP_MM);
 // Distancia de verdad junto al borde: donde dos caras se cortan el campo es más llano y la cápsula saldría más gruesa.
 const steep = blur(
