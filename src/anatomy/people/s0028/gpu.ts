@@ -14,8 +14,9 @@ import { S0028_TUBE_SEGMENTS } from './vessels';
  */
 export const S0028_INTERFACE_LOOK = Object.freeze({
   // [EXTRAPOLACIÓN PROPIA] interfaceAmplitude divide por la pendiente de la tabla (0,15).
-  // El factor 0,15/0,50 devuelve a la especular su escala 1/s y a la difusa su amplitud original (−10,46 dB en ambas).
-  [Interface.RibCortex]: { slopeRms: 0.5, gain: 0.3 },
+  // El factor 0,15/0,50 = 0,30 devolvería a la especular su escala 1/s y a la difusa su amplitud original (−10,46 dB en
+  // ambas). Con 0,45 (−6,9 dB) la columna se lee hiperecogénica a través del hígado sin volver a la banda gruesa. [ESTIMADO]
+  [Interface.RibCortex]: { slopeRms: 0.5, gain: 0.45 },
   // El diafragma con el pulmón detrás, igual (decisión 542): de refilón desaparecía y el hígado seguía sin borde en su espejo.
   // Como en la cortical (583), interfaceAmplitude divide por la pendiente de la tabla (0,21): con el lóbulo ancho el arco se
   // recortaba en una banda blanca gruesa. 0,21/0,5 devuelve a la especular su escala 1/s y a la difusa su amplitud original

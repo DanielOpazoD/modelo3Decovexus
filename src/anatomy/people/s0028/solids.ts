@@ -11,8 +11,17 @@ import { buildS0028FieldMask, s0028FieldsNear, type S0028FieldsNear } from './fi
 import { S0028_MASK_FIELDS } from './fieldMaskFields';
 import { S0028_GALLBLADDER } from './gallbladder';
 import { rigidTable } from './rigid';
-import { intHalf, S0028_DISC, S0028_DISC_FATS, s0028FatPages, s0028PageUploads, s0028RenalPages, s0028WideFatPages } from './solidsData';
-import type { Tissue } from '../../tissues';
+import {
+  intHalf,
+  S0028_DISC,
+  S0028_DISC_FATS,
+  S0028_LIVER_SEAM_GAIN,
+  s0028FatPages,
+  s0028PageUploads,
+  s0028RenalPages,
+  s0028WideFatPages,
+} from './solidsData';
+import { Tissue } from '../../tissues';
 import type { S0028WallSample } from './wall';
 /** O máscara fuente automática; D derivación reproducible; E hipótesis acotada; U desconocido (decisión 321). */
 export type S0028Certainty = 'O' | 'D' | 'E' | 'U';
@@ -453,14 +462,25 @@ export function createSolidsQueries(assets: PersonAssets) {
     return { state: owners.length > 1 ? 'conflict' : owners.length ? 'known' : 'U', owners, kidneyMm };
   }
 
-  /** Profundidad (mm) dentro de un disco para un punto de `tissue` a `boneMm` del hueso; 0 o menos, fuera. @twin clasificacion */
-  function s0028DiscDepth([x, y, z]: Vec3, boneMm: number, tissue: Tissue): number {
+  /**
+   * Profundidad en el disco (531) y distancia a la cara anterior del conjunto cuerpo–anillo, en mm.
+   * [EXTRAPOLACIÓN PROPIA] En el grosor de corte, la cara anterior del anillo y el reborde de los platillos
+   * vecinos forman un solo reflector. Ni el recorte dorsal ni el inferior del cilindro son superficies acústicas.
+   * La pared arterial puede ver el reflector desde fuera, como la cortical, pero nunca se convierte en disco.
+   * @twin clasificacion
+   */
+  function s0028DiscDepth([x, y, z]: Vec3, boneMm: number, tissue: Tissue) {
     const k = S0028_DISC;
-    if (boneMm >= k.reachMm || !S0028_DISC_FATS.includes(tissue)) return 0;
+    if (boneMm >= k.reachMm || (!S0028_DISC_FATS.includes(tissue) && tissue !== Tissue.ArteryWall)) return;
     const back = y - k.y + k.backwardMm * smoothstep(k.low, k.high, z),
       up = clamp((z - k.asideLow) / (k.asideHigh - k.asideLow), 0, 1),
-      side = (x - k.x + k.asideMm * up) * (1 + k.slim * up);
-    return Math.min(k.radiusMm - Math.hypot(side, back), k.behindMm - k.narrow * Math.max(0, z - k.narrowFrom) + back, z - k.floor);
+      side = (x - k.x + k.asideMm * up) * (1 + k.slim * up),
+      radial = Math.hypot(side, back) - k.radiusMm,
+      depth = Math.min(-radial, k.behindMm - k.narrow * Math.max(0, z - k.narrowFrom) + back, z - k.floor);
+    return {
+      depth: tissue === Tissue.ArteryWall ? 0 : depth,
+      surface: back > 0 && z > k.floor ? Math.min(boneMm, radial) : boneMm,
+    };
   }
 
   if (assets.buffers.capacity) setS0028Solids(assets.buffers.capacity);
@@ -475,6 +495,7 @@ export function createSolidsQueries(assets: PersonAssets) {
     s0028RigidTable: rigidTable,
     s0028Owners,
     s0028DiscDepth,
+    liverSeamGain: S0028_LIVER_SEAM_GAIN,
     s0028FieldMask,
   });
 }

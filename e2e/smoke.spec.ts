@@ -572,12 +572,14 @@ test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no
       if (Number.isFinite(d.faceSaturated[face])) expect(d.faceSaturated[face], tag).toBeLessThanOrEqual(limits[face]);
     // el eco propio del diafragma, sin la pleura que tiene detrás: 0 en las cuatro vistas
     if (Number.isFinite(d.diaphragmSaturated)) expect(d.diaphragmSaturated, tag).toBeLessThanOrEqual(0.02);
+    // La cápsula anterior bajo la grasa preperitoneal es una línea discreta desde la 589 (era una franja blanca, ≥ 1,4):
+    // sigue por encima de su entorno, sin exigirle el brillo de antes.
     const capsule = d.capsule[0];
-    if (capsule.walls >= 10) expect(capsule.ratio, tag).toBeGreaterThanOrEqual(1.4);
+    if (capsule.walls >= 10) expect(capsule.ratio, tag).toBeGreaterThanOrEqual(1.25);
     const peritoneum = d.peritoneum[0];
     if (peritoneum.walls >= 10) {
       seen.peritoneum++;
-      expect(peritoneum.ratio, tag).toBeGreaterThanOrEqual(1.4);
+      expect(peritoneum.ratio, tag).toBeGreaterThanOrEqual(1.25); // la misma línea discreta, vista desde la pared (589)
       expect(peritoneum.ratio, tag).toBeLessThanOrEqual(2.4);
     }
     for (const r of s.faceSamples ?? [])
@@ -787,7 +789,8 @@ test('pared (decisión 62): líneas brillantes, grasa hipoecoica con septos, mú
     const ltag = `${startPoint} capas: ${JSON.stringify(layers)}`;
     for (const i of [0, 1]) {
       expect(layers.faceLines[i], ltag).toBeGreaterThan(30);
-      expect(layers.faceDb[i], ltag).toBeGreaterThan(13);
+      // El peritoneo apoyado en el hígado comparte la línea discreta de la cápsula (589): 8 dB. La fascia profunda, 13.
+      expect(layers.faceDb[i], ltag).toBeGreaterThan(i === 1 ? 8 : 13);
     }
     if (startPoint === 'flank') {
       // la cortical, donde las costillas cruzan el plano bajo la sonda (W4)

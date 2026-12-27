@@ -99,6 +99,19 @@ it('cada cara usa su propia normal en la grasa perirrenal: ni el hueso ni el per
   }
 });
 
+it('el disco y la cortical comparten la distancia y las seis muestras de la normal, también tras compactar', () => {
+  for (const source of [PASSES.FRAG_RAWFIELD_CLASS, PASSES.FRAG_RAWFIELD, PASSES.FRAG_QUERY]) {
+    for (const variant of [source, minifyGlslBody([source], [], undefined, 'join')]) {
+      const own = personShader(variant, { person: 's0028', bundle });
+      expect(own).toContain('vec2 disc=s28DiscProfile(m,cort,c.tissue);');
+      expect(own).toContain('c.tissue=T_CARTILAGE;c.bd=min(cort,disc.x);return c;');
+      expect(own).toContain('cort=disc.y;');
+      expect(own).toContain('return s28DiscProfile(m,min(thoracicSdf(m),abdominalAtlasValue(m,8).x),k).y;');
+      expect(own.match(/ribSd\(m[+-]t\.[xy]{3},c\.tissue\)/g)).toHaveLength(6);
+    }
+  }
+});
+
 it('rechaza el sampler 17 en ECHO usando el contrato real intacto', () => {
   const rows = shaderCosts((source) => {
     const changed = personShader(source, { person: 's0028', bundle });

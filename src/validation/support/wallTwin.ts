@@ -593,7 +593,7 @@ function echoOf(
   }
   const delta = faceDelta(c.interfaceDistance, fg.norm, cosI);
   if (noFacets) return [interfaceEchoField(face, cosI, curv * wallFaceGain(m, face, scene.torso), delta, K0), 0];
-  const gain = wallFaceGain(m, face, scene.torso) * faceSiteGain(face, m, scene);
+  const gain = wallFaceGain(m, face, scene.torso) * faceSiteGain(face, m, scene, c.tissue);
   const cosF = facetCosine(fg.normal, dir, facetTilt(m, face));
   const signedDelta = face === Interface.IvcLumen && c.tissue !== Tissue.VesselWallThin ? -delta : delta;
   return [facetEchoField(face, cosF, curv * gain, signedDelta, K0), diffuseEchoField(face, cosI, delta, K0) * gain];

@@ -11,6 +11,22 @@ export const s0028Solids: MutantManifest = {
   module: 'src/anatomy/people/s0028/solids.ts',
   mutants: [
     {
+      name: 'capsula-anterior-con-doble-eco',
+      origin: 'contacto hepático anterior de s0028',
+      breaks: 'Peritoneo y cápsula vuelven a brillar a plena amplitud en la misma superficie.',
+      from: 'liverSeamGain: S0028_LIVER_SEAM_GAIN,',
+      to: 'liverSeamGain: 1,',
+      tests: ['src/validation/s0028Capsule.test.ts'],
+    },
+    {
+      name: 'platillo-sin-anillo-anterior',
+      origin: 'portal subcostal de s0028',
+      breaks: 'La normal sigue el platillo y el eco se pierde donde el disco queda delante de la cortical ósea.',
+      from: 'surface: back > 0 && z > k.floor ? Math.min(boneMm, radial) : boneMm,',
+      to: 'surface: boneMm,',
+      tests: ['src/validation/s0028Windows.test.ts'],
+    },
+    {
       name: 'disco-en-el-canal-medular',
       origin: 'decisión 531',
       breaks: 'El disco rellena de cartílago el canal medular a lo largo de toda la columna.',
@@ -30,8 +46,8 @@ export const s0028Solids: MutantManifest = {
       name: 'disco-sobre-la-pared-de-la-aorta',
       origin: 'decisión 531',
       breaks: 'El disco sustituye la pared posterior de la aorta: la línea que la separa de la columna desaparece.',
-      from: ' || !S0028_DISC_FATS.includes(tissue)',
-      to: '',
+      from: 'depth: tissue === Tissue.ArteryWall ? 0 : depth,',
+      to: 'depth,',
       tests: ['src/validation/s0028SpineLiver.test.ts'],
     },
     {

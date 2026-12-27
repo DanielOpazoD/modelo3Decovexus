@@ -247,7 +247,7 @@ const pleuraFace = (point: string, step: string): string => /* glsl */ `float lu
  * para que la norma que deduce `faceGradient` sea la de la diferencia a 3 mm. En la CPU, `numericGradient` con h = 3 (`scene.ts`).
  */
 const S0028_CORTEX_GLSL = /* glsl */ `vec2 t=vec2(3.0,0.0);
-    g=vec3(ribSd(m+t.xyy,0)-ribSd(m-t.xyy,0),ribSd(m+t.yxy,0)-ribSd(m-t.yxy,0),ribSd(m+t.yyx,0)-ribSd(m-t.yyx,0))*(FACE_GRAD_EPS/3.0);
+    g=vec3(ribSd(m+t.xyy,c.tissue)-ribSd(m-t.xyy,c.tissue),ribSd(m+t.yxy,c.tissue)-ribSd(m-t.yxy,c.tissue),ribSd(m+t.yyx,c.tissue)-ribSd(m-t.yyx,c.tissue))*(FACE_GRAD_EPS/3.0);
   `;
 
 type Replace = (source: string, type: string, name: string, replacement: string) => string;
@@ -423,8 +423,13 @@ bool classifyWall(vec3 m,out Cls c,out float depth,out vec3 tn){
     'domeSd',
     'float domeSd(vec3 m){bool valid;vec4 q=s28WallAt(m,valid);float d=chestSd(m);return valid?max(d,q.z-q.w):d;}',
   );
-  // La cortical ósea de s0028 es la del hueso torácico o la del lumbar, la más cercana (decisión 368).
-  changed = replace(changed, 'float', 'ribSd', 'float ribSd(vec3 m,int k){return min(thoracicSdf(m),abdominalAtlasValue(m,8).x);}');
+  // La normal se calcula sobre la misma cara exterior que en la clasificación (368 y anillo anterior).
+  changed = replace(
+    changed,
+    'float',
+    'ribSd',
+    /* glsl */ `float ribSd(vec3 m,int k){return s28DiscProfile(m,min(thoracicSdf(m),abdominalAtlasValue(m,8).x),k).y;}`,
+  );
   // El pericondrio pertenece al campo de cartílago, no al SDF óseo.
   changed = changed.replace(
     /(IF_PERICHONDRIUM\)\s*\{)[^}]*/,

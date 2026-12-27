@@ -734,7 +734,10 @@
     ["mirrorHalo", "_mY"],
     ["mirrorSpread", "_mW"],
     ["mirrorCore", "_mK"],
-    ["pedField", "_mF"]
+    ["pedField", "_mF"],
+    ["s28DiscProfile", "_vdP"],
+    ["S28_LIVER_SEAM_GAIN", "_vdQ"],
+    ["capsuleNeighbor", "_vdR"]
   ],
   "afterDot": [
     "COMP_NODES",

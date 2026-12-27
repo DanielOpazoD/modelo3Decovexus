@@ -165,9 +165,12 @@ export function fatAcrossWall(m: Vec3, scene: WallAcrossScene): boolean {
     quadratusSdf(m, 0, 1e3, scene.torso.person) > 0
   );
 }
-/** Ganancia de la reflectividad de la cara `face` en el punto material m (1 salvo la cara de la pared con grasa detrás). */
-export function faceSiteGain(face: Interface, m: Vec3, scene: WallAcrossScene): number {
-  return face === Interface.Peritoneum && fatAcrossWall(m, scene) ? RETRO_PERITONEUM_GAIN : 1;
+/** En s0028, solo la grasa preperitoneal lleva la cara del peritoneo sobre la cápsula (379). @twin eco-interfaz */
+export function faceSiteGain(face: Interface, m: Vec3, scene: WallAcrossScene, tissue?: Tissue): number {
+  if (face !== Interface.Peritoneum) return 1;
+  const regional = scene.torso.person?.regional;
+  if (regional && tissue === Tissue.Fat) return regional.liverSeamGain;
+  return fatAcrossWall(m, scene) ? RETRO_PERITONEUM_GAIN : 1;
 }
 /** Actual exterior medium, rather than assuming muscle at every exposed hepatic surface. */
 export function capsuleExteriorGain(tissue: Tissue): number {
@@ -206,6 +209,7 @@ export function atlasCapsuleLobeNormal(m: Vec3, inner: (p: Vec3) => number, loca
 /** Material-space probe beyond the capsule; bounded first-order projection, not a new layer. */
 export const CAPSULE_OUTSIDE_MM = 0.5;
 export const CAPSULE_PROJECTION_MAX_MM = 2;
+/** En el contacto de la 379 la cápsula comparte la ganancia del peritoneo que la cubre. @twin eco-interfaz */
 export function liverCapsuleSiteGain(m: Vec3, scene: AnatomyScene, caliber: VesselCaliber, withCurtain = true): number {
   const c = scene.classify(m, caliber, withCurtain);
   if (c.interface !== Interface.LiverCapsule) return 1;
@@ -214,7 +218,10 @@ export function liverCapsuleSiteGain(m: Vec3, scene: AnatomyScene, caliber: Vess
   const offset = c.interfaceDistance / g.norm;
   if (offset > CAPSULE_PROJECTION_MAX_MM) return 1;
   const outside = m.map((v, i) => v + g.normal[i] * (offset + CAPSULE_OUTSIDE_MM)) as Vec3;
-  return capsuleExteriorGain(scene.classify(outside, caliber, withCurtain).tissue);
+  const neighbor = scene.classify(outside, caliber, withCurtain);
+  if (neighbor.tissue === Tissue.Fat && neighbor.interface === Interface.Peritoneum && scene.person.cpu.regional)
+    return scene.person.cpu.regional.liverSeamGain;
+  return capsuleExteriorGain(neighbor.tissue);
 }
 
 /**
@@ -694,7 +701,11 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
     float offset = c.ifd / fg.w;
     if (offset <= ${CAPSULE_PROJECTION_MAX_MM.toFixed(1)}) {
       // liverInner has an inward gradient in GLSL; the TS faceSdf gradient is outward.
-      int exterior = classifyWith(m - fg.xyz * (offset + ${CAPSULE_OUTSIDE_MM.toFixed(1)}), withCurtain).tissue;
+      Cls capsuleNeighbor = classifyWith(m - fg.xyz * (offset + ${CAPSULE_OUTSIDE_MM.toFixed(1)}), withCurtain);
+      int exterior = capsuleNeighbor.tissue;
+#ifdef S28_LIVER_SEAM_GAIN
+      if (exterior == T_FAT && capsuleNeighbor.iface == IF_PERITONEUM) capsuleGain = S28_LIVER_SEAM_GAIN;
+#endif
       if (exterior == T_RETROFAT || exterior == T_MESENTERIC_FAT) capsuleGain = ${capsuleExteriorGain(Tissue.MesentericFat).toFixed(7)};
     }
   }
@@ -716,6 +727,10 @@ vec2 interfaceEcho(Cls c, vec3 m, vec3 dir, float r, float se, Warp w, bool with
   // la cara interna de la pared con grasa detrás (fatAcrossWall, decisión 65): dentro del compartimento retroperitoneal y
   // sin hígado, cúpula ni cuadrado lumbar contra la pared, grasa con grasa
   float dB;
+#ifdef S28_LIVER_SEAM_GAIN
+  if (c.iface == IF_PERITONEUM && c.tissue == T_FAT) gain *= S28_LIVER_SEAM_GAIN;
+  else
+#endif
   if (c.iface == IF_PERITONEUM && retroFatSdf(m) < 0.0 && liverSdf(m, dB) > IFACE_ACROSS && domeSd(m) > DIAPHRAGM_MM + IFACE_ACROSS && quadratusSdf(m, 0.0, 1e3) > 0.0) gain *= IFACE_RETRO_PERITONEUM;
   // perfil en la distancia por la normal (faceDelta): integra 1 a lo largo del rayo aunque |∇| ≠ 1
   float g = faceShape(c.iface, c.ifd / (fg.w * cosI)) * gain;

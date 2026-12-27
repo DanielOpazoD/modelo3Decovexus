@@ -14107,3 +14107,29 @@ en un nivel intermedio. Se elige esto.
 [EXTRAPOLACIÓN PROPIA]; alcanza a toda cara de esa interfaz. La cara lisa sin espejo pasa además de 8 a 2,2 a menos de 15 mm de la línea media, con fundido hasta 25 mm: −18,8 dB netos [ESTIMADO, calibrado en GPU].
 **Consecuencias.** Las dos líneas quedan finas y brillantes. La pleura intercostal y la cara del gas bajan 7,5 dB: la línea pleural sigue en el blanco, algo más fina, con sus líneas A. No cambian el espejo ni la sombra. 103 B.
 **Verificación.** `s0028TissueLook`, `s0028WallGpu`, dos mutantes y capturas en GPU real. Reparto medial de Astra 6.3 max; normalización, niveles e integración de Claude.
+
+## 588. La columna se ve como una línea brillante con su sombra
+
+**Contexto.** El responsable marcó que en la portal subcostal la columna era una cúpula negra sin línea hiperecogénica. Diecinueve líneas del haz encuentran primero el disco (531), y la cortical
+solo se reconocía a menos de 1,3 mm del hueso: en ocho la normal del platillo daba incidencias de 77–89° y en siete no había cara. Un segundo reflector dentro del disco dentaba la sombra.
+**Opciones.** Subir la reflectividad de toda la cortical (destellos de refilón en las costillas); dibujar el platillo dentro del disco (era la muesca); tratar el frente del anillo y el reborde de
+los cuerpos como una sola cara. Se elige esto, con la cortical algo más brillante.
+**Decisión.** Distancia y normal de la cara ósea usan la superficie anterior común del anillo y el cuerpo, con la normal media a 3 mm y sin segunda cortical dentro del disco [EXTRAPOLACIÓN PROPIA].
+La ganancia de la cortical de s0028 pasa de 0,30 a 0,45 (+3,5 dB) [ESTIMADO, calibrado en GPU]. Gemelos TS y GLSL. 541 B junto con la 589.
+**Consecuencias.** En la portal subcostal las líneas con eco especular de frente pasan de 10/24 a 24/24: un arco blanco fino sobre la sombra, sin muesca. Costillas y vértebras siguen siendo líneas
+finas; la cima lumbar de frente recorta menos de 3 dB. El cartílago, su atenuación y los vasos no cambian. En la subcostal quedan cuerpos vistos de refilón (69–86°) sin arco.
+**Verificación.** `s0028Windows` (cobertura y grosor del arco, negativo dentro del disco), `s0028TissueLook`, dos mutantes y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max;
+nivel de la cortical e integración de Claude.
+
+## 589. La cápsula anterior del hígado es una línea discreta
+
+**Contexto.** El responsable marcó el borde anterior del hígado como demasiado ecogénico. Donde la grasa preperitoneal toca el hígado coinciden el peritoneo (R = 0,132) y la cápsula (R = 0,030),
+separados 0,7 mm: una sola línea 20 a 22 dB sobre el parénquima, de 1,1–1,2 mm, también de refilón.
+**Opciones.** Bajar toda la cápsula o todas las fascias (apagaba la hepatorrenal y la pared); bajar solo ese contacto 17,7 dB (en GPU la línea se perdía en el moteado); bajarlo 10,5 dB. Se elige
+esto.
+**Decisión.** `S0028_LIVER_SEAM_GAIN` = 0,3 escala las dos caras del contacto grasa preperitoneal–hígado [ESTIMADO, calibrado en GPU]. No cambian impedancia, rugosidad, espesor ni atenuación, ni el
+resto de la cápsula.
+**Consecuencias.** El borde anterior del hígado queda como una línea fina, 10 a 12 dB sobre el parénquima, en la portal subcostal, la subcostal y el tramo de la hepatorrenal con ese mismo
+contacto. El diafragma, Morison y las fascias de la pared no cambian.
+**Verificación.** `s0028Capsule` (contraste del contacto y medio exterior), `liverCapsuleMedium`, un mutante y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max; nivel e
+integración de Claude.

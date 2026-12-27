@@ -33,7 +33,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 17156
+   "actual": 17288
   },
   {
    "what": "`annotation-capacity.gzip.bin`",
@@ -73,7 +73,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 75976
+   "actual": 76099
   },
   {
    "what": "`cutMapView.js`",
@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 31986
+   "actual": 32071
   },
   {
    "what": "`highPass.js`",
@@ -193,7 +193,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 37495
+   "actual": 37696
   },
   {
    "what": "`series.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1157476
+   "actual": 1158017
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -409,81 +409,81 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 464061,
-   "branches": 3222,
+   "tokens": 466047,
+   "branches": 3248,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "5583623e128e1da939c39e7a7c1dc978e1767a2c9f98ac924b7fea6ebfe89660"
+   "sourceSha256": "19fa2fd6efb5ebc0d48fb33f306c5b14058d585221219b7f9f3e877a3cbd92f3"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
    "tokenLimit": 577000,
    "branchLimit": 4640,
-   "tokens": 202316,
-   "branches": 1368,
+   "tokens": 202470,
+   "branches": 1372,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "c4ef11da611b75067b112deedd86b1db9bd8be8bb5086aa0e48b63a350564fa4"
+   "sourceSha256": "ee12f9360934699e709a1fa9d240eabd4bb204a309088b5ea312787b5bab951e"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 160780,
-   "branches": 1071,
+   "tokens": 160877,
+   "branches": 1073,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "fc1df777552e89cd2291064d93769cd6af7a252e0e884628618a4b9bec565d18"
+   "sourceSha256": "8250a3b0d224dcc043ce2897b6418120767e31fbfa48d258f161fbbfe9fe7b43"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 159571,
-   "branches": 1056,
+   "tokens": 159668,
+   "branches": 1058,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "7e2d2249f0e52e896e19c1eb1481c8e4a09b5251028ed065c85c6428bce2a97e"
+   "sourceSha256": "f461e430b1c04093dc6d617aadc8542b862d1329d8d93bcba1267aa03e40ab37"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
    "tokenLimit": 351000,
    "branchLimit": 2760,
-   "tokens": 125979,
-   "branches": 747,
+   "tokens": 127617,
+   "branches": 765,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "4f719b92daaa01205757d1f7f736920fc10ab98098a8f157271f8aa3a665ec37"
+   "sourceSha256": "1c1f94503495b0dca001eded4acbd886206ca08eb9c61aef9ce60d512ece0b22"
   },
   {
    "name": "FRAG_TRANS_HITS",
    "tokenLimit": 513000,
    "branchLimit": 4470,
-   "tokens": 188432,
-   "branches": 1429,
+   "tokens": 188626,
+   "branches": 1433,
    "slots": 101,
    "samplers": 6,
-   "sourceSha256": "b0b3a95e473444004a48989b71fcfe830a2a457bb2a93798c8d4db155cd95234"
+   "sourceSha256": "b175de284ea445b8736ab34ab6652caa75ec3b0a2fe68c9038dbaaffc1c04749"
   },
   {
    "name": "FRAG_TRANS_HITS_GRID",
    "tokenLimit": 252000,
    "branchLimit": 2210,
-   "tokens": 87505,
-   "branches": 691,
+   "tokens": 87602,
+   "branches": 693,
    "slots": 102,
    "samplers": 11,
-   "sourceSha256": "0967380bb38947ab4fb2fa91b5806a31f90b9abe7614511fb1b6e53911ecf4a3"
+   "sourceSha256": "34dd5f428d9c1368be949dcdef7172e220e3ba72280beedb950783c081016642"
   },
   {
    "name": "FRAG_COLOR",
    "tokenLimit": 248000,
    "branchLimit": 2160,
-   "tokens": 80090,
-   "branches": 628,
+   "tokens": 80187,
+   "branches": 630,
    "slots": 111,
    "samplers": 7,
-   "sourceSha256": "a69eba46983b2dafc18a521d7287be553e411ddc9abeb1ad128e1831b4eed0ed"
+   "sourceSha256": "498726722fc1c2b70a7492640255565dc0b1af1ef5dcff5fb1de9352d53c2f07"
   }
  ],
  "s0028DescriptorSha256": "fded72164a94156dc428b72187ccb4f5bcc026b51d6e81eba6aea85e960d691a",

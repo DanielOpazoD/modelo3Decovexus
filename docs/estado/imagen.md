@@ -44,10 +44,10 @@ Medido en el candidato basado en main `8edc0979` el 2026-12-27 con `tools/docs/e
 | Programa                  | Samplers | Ranuras | Uso de tokens | Uso de ramas |
 | ------------------------- | -------: | ------: | ------------: | -----------: |
 | `FRAG_RAWFIELD`           |       10 |     136 |          34 % |         29 % |
-| `FRAG_RAWFIELD_ECHO`      |       16 |     137 |          35 % |         29 % |
+| `FRAG_RAWFIELD_ECHO`      |       16 |     137 |          35 % |         30 % |
 | `FRAG_RAWFIELD_CLASS`     |       10 |     136 |          35 % |         28 % |
 | `FRAG_RAWFIELD_ELEVATION` |       15 |     137 |          35 % |         28 % |
-| `FRAG_RAWFIELD_GRADIENT`  |       15 |     138 |          36 % |         27 % |
+| `FRAG_RAWFIELD_GRADIENT`  |       15 |     138 |          36 % |         28 % |
 | `FRAG_TRANS_HITS`         |        6 |     101 |          37 % |         32 % |
 | `FRAG_TRANS_HITS_GRID`    |       11 |     102 |          35 % |         31 % |
 | `FRAG_COLOR`              |        7 |     111 |          32 % |         29 % |

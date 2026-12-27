@@ -54,7 +54,8 @@ describe('medio exterior real de la cápsula hepática', () => {
     }
   });
   it('el shader consulta hacia fuera pese al signo contrario de liverInner, con los mismos coeficientes', () => {
-    expect(INTERFACE_ECHO_GLSL).toContain('int exterior = classifyWith(m - fg.xyz * (offset + 0.5), withCurtain).tissue;');
+    expect(INTERFACE_ECHO_GLSL).toContain('Cls capsuleNeighbor = classifyWith(m - fg.xyz * (offset + 0.5), withCurtain);');
+    expect(INTERFACE_ECHO_GLSL).toContain('int exterior = capsuleNeighbor.tissue;');
     expect(INTERFACE_ECHO_GLSL).toContain(`capsuleGain = ${capsuleExteriorGain(Tissue.RetroperitonealFat).toFixed(7)}`);
     expect(INTERFACE_ECHO_GLSL).toContain('wallFaceGain(m, c.iface) : capsuleGain;');
   });
