@@ -20,8 +20,51 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Al fusionar un PR, main recibe un commit cuyo árbol suele ser idéntico al merge que ese PR ya probó. Si el veredicto de
+  # ese run aprobó exactamente este árbol (su recibo `acceptance-receipt` lo nombra), main lo hereda y no repite las pruebas
+  # (decisión 590). Solo en push: un PR y `workflow_dispatch` se miden siempre. Ante cualquier duda o error, CI completa.
+  procedencia:
+    name: árbol ya aprobado por el veredicto de su PR
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      heredado: ${{ steps.buscar.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Buscar el veredicto que aprobó este mismo árbol
+        id: buscar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tree="$(git rev-parse 'HEAD^{tree}')"
+          head="$(git rev-parse -q --verify 'HEAD^2' || true)"
+          if [ -z "$head" ]; then echo "No es la fusión de un PR: CI completa"; exit 0; fi
+          runs="$(gh run list --workflow ci.yml --commit "$head" --status success --event pull_request --json databaseId --jq '.[].databaseId' || true)"
+          for run in $runs; do
+            case "$run" in '' | *[!0-9]*) continue ;; esac
+            rm -rf recibo
+            gh run download "$run" --name acceptance-receipt --dir recibo || continue
+            probado="$(node -e 'const r = JSON.parse(require("node:fs").readFileSync("recibo/acceptance-receipt.json", "utf8")); if (r.scope === "protected-ci" && r.ci && r.ci.runId === Number(process.argv[1])) console.log(r.treeSha);' "$run" || true)"
+            if [ "$probado" = "$tree" ]; then
+              echo "run=$run" >> "$GITHUB_OUTPUT"
+              echo "::notice::El veredicto del run $run aprobó el árbol $tree (PR con cabeza $head): main lo hereda sin repetir las pruebas"
+              exit 0
+            fi
+          done
+          echo "Ningún veredicto de PR aprobó el árbol $tree: CI completa"
+
   check:
     name: lint · tipos · build · presupuesto
+    needs: procedencia
+    if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
     runs-on: ubuntu-24.04
     # Sin pruebas: las de core corren en `core` (cuatro corredores) y las matrices IQ en `matrix-validation`.
     timeout-minutes: 15
@@ -56,6 +99,8 @@ jobs:
   # trabajo con todas sus etapas en verde (CI52020772938). Cada fragmento deja su informe; ninguno juzga umbrales.
   core:
     name: pruebas con cobertura ${{ matrix.shard }}/${{ strategy.job-total }}
+    needs: procedencia
+    if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -84,6 +129,8 @@ jobs:
   coverage:
     name: Cobertura de fuentes (umbrales intactos)
     needs: core
+    # Explícito: con `procedencia` omitida en un PR, la condición implícita también omitiría este trabajo.
+    if: ${{ !cancelled() && needs.core.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -116,6 +163,8 @@ jobs:
 
   matrix-validation:
     name: Matrices exhaustivas IQ y anatomía
+    needs: procedencia
+    if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -144,6 +193,8 @@ jobs:
   # entrega antes sus errores internos, vallas GPU y reservas, sin cambiar el caso.
   triplex-early:
     name: tríplex SwiftShader · diagnóstico temprano
+    needs: procedencia
+    if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     container:
@@ -181,6 +232,8 @@ jobs:
   # el doble y agotaban sus plazos a días alternos (79 % de ejecuciones de main en rojo, septiembre de 2026).
   e2e:
     name: extremo a extremo (Chromium + SwiftShader) ${{ matrix.shard }}/${{ strategy.job-total }}
+    needs: procedencia
+    if: ${{ !cancelled() && needs.procedencia.outputs.heredado == '' }}
     runs-on: ubuntu-24.04
     # El navegador y sus bibliotecas corresponden al lockfile; no descargar APT en cada fragmento.
     # CI37762865146 perdió 9 min en esa preparación y agotó el límite sin completar el informe.
@@ -247,14 +300,28 @@ jobs:
   # El veredicto que protege main (regla de la rama): verde solo si `check`, la cobertura reunida, la matriz IQ y todos los
   # fragmentos E2E lo están.
   # Un solo nombre estable aunque cambie el número de fragmentos; `always()` para que un trabajo cancelado o fallido
-  # dé rojo y no «omitido».
+  # dé rojo y no «omitido». En un push cuyo árbol ya aprobó el veredicto de su PR (`procedencia`), comprueba que nada
+  # corrió a medias y nombra el run heredado; no publica un recibo nuevo: el de ese run es la evidencia.
   veredicto:
     name: CI verde (check + e2e)
     if: always()
-    needs: [check, coverage, matrix-validation, triplex-early, e2e]
+    needs: [procedencia, check, coverage, matrix-validation, triplex-early, e2e]
     runs-on: ubuntu-24.04
+    env:
+      HEREDADO: ${{ needs.procedencia.outputs.heredado }}
     steps:
+      - name: Veredicto heredado de un árbol idéntico, sin trabajos a medias
+        if: env.HEREDADO != ''
+        run: |
+          echo "Árbol aprobado por el veredicto del run $HEREDADO: https://github.com/${{ github.repository }}/actions/runs/$HEREDADO"
+          test "${{ needs.procedencia.result }}" = success
+          test "${{ needs.check.result }}" = skipped
+          test "${{ needs.coverage.result }}" = skipped
+          test "${{ needs.matrix-validation.result }}" = skipped
+          test "${{ needs.triplex-early.result }}" = skipped
+          test "${{ needs.e2e.result }}" = skipped
       - name: check, matriz IQ y E2E en verde
+        if: env.HEREDADO == ''
         run: |
           echo "check: ${{ needs.check.result }} · cobertura: ${{ needs.coverage.result }} · matriz: ${{ needs.matrix-validation.result }} · tríplex: ${{ needs.triplex-early.result }} · e2e: ${{ needs.e2e.result }}"
           test "${{ needs.check.result }}" = success
@@ -263,35 +330,43 @@ jobs:
           test "${{ needs.triplex-early.result }}" = success
           test "${{ needs.e2e.result }}" = success
       - uses: actions/checkout@v7
+        if: env.HEREDADO == ''
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
+        if: env.HEREDADO == ''
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        if: env.HEREDADO == ''
       - uses: actions/download-artifact@v8.0.2
+        if: env.HEREDADO == ''
         with:
           pattern: validation-*
           path: .validation
           merge-multiple: true
       - name: Ambas fases, mismo SHA e informes íntegros, sin omisiones
+        if: env.HEREDADO == ''
         id: validation
         run: npm run test:coverage:verify
       - uses: actions/download-artifact@v8.0.2
+        if: env.HEREDADO == ''
         with:
           pattern: e2e-tiempos-*
           path: e2e-evidence
       - name: Todas las pruebas realmente ejecutadas, exactamente una vez
+        if: env.HEREDADO == ''
         id: execution
         run: node --import tsx tools/ci/verify-e2e-execution.ts e2e-evidence
       - name: Publicar el recibo de las comprobaciones anteriores, sin repetirlas
+        if: env.HEREDADO == ''
         run: node --import tsx tools/ci/write-acceptance-receipt.ts e2e-evidence
         env:
           VERIFIED_VALIDATION: ${{ steps.validation.outcome }}
           VERIFIED_EXECUTION: ${{ steps.execution.outcome }}
       - uses: actions/upload-artifact@v7
-        if: success()
+        if: success() && env.HEREDADO == ''
         with:
           name: acceptance-receipt
           include-hidden-files: true

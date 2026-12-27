@@ -22,7 +22,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # Primer padre: con merge commit, la punta de la rama es ancestro de main sin las PR fusionadas después.
-      # Un run de pull_request prueba el merge sintético, no este árbol.
+      # Un run de pull_request prueba el merge sintético, no este árbol. El run de push lo mide o, si el recibo de ese
+      # veredicto nombra este mismo árbol, lo hereda (decisión 590).
       - name: El tag apunta a la historia principal de main con su CI completa en verde
         env:
           GH_TOKEN: ${{ github.token }}

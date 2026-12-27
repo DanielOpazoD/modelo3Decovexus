@@ -14133,3 +14133,16 @@ resto de la cápsula.
 contacto. El diafragma, Morison y las fascias de la pared no cambian.
 **Verificación.** `s0028Capsule` (contraste del contacto y medio exterior), `liverCapsuleMedium`, un mutante y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max; nivel e
 integración de Claude.
+
+## 590. Main hereda el veredicto de un árbol idéntico ya aprobado
+
+**Contexto.** Al fusionar un PR, el push a main repetía la CI entera (unos 300 minutos de corredor) sobre un commit cuyo árbol suele ser idéntico, byte a byte, al merge que el veredicto del PR ya
+aprobó. El responsable aceptó omitir esa repetición.
+**Opciones.** Dejar de lanzar CI en push (la guarda de la release exige un run propio de main en verde); heredar por el nombre de la rama o el número de PR (no prueba que el árbol sea el mismo);
+heredar solo si el recibo del veredicto nombra este árbol. Se elige esto.
+**Decisión.** En push, el trabajo `procedencia` busca los runs `pull_request` en verde cuya cabeza es el segundo padre del commit y descarga su `acceptance-receipt`. Si es `protected-ci`, de ese
+run, y su `treeSha` es el árbol de HEAD, los trabajos que miden se omiten y el veredicto comprueba que ninguno corrió y nombra el run heredado. En cualquier otro caso o error, CI completa.
+**Consecuencias.** Un PR y `workflow_dispatch` se miden siempre. Si main avanzó con otro cambio entre la prueba y la fusión, el árbol difiere y se mide. El run heredado no publica recibo: la
+evidencia es la del run del PR (`workspace:ci` se usa con ese). La release sigue exigiendo el run de push en verde. Quien pueda fusionar un cambio de `ci.yml` ya podía desactivar la CI.
+**Verificación.** `workflowPermissions`: estructura del flujo y la búsqueda ejecutada con un `gh` simulado (hereda con el recibo exacto; no con otro árbol, recibo local, de otro run, ilegible, sin
+runs, sin respuesta ni en un commit directo). Cuatro controles negativos a mano.
