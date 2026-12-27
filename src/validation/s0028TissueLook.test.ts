@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { S0028_MUSCLE_BACKSCATTER, S0028_STRIATION_GLSL, S0028_STRIATION_KEPT_BACKSCATTER } from '../anatomy/gpu/s0028Wall.glsl';
 import { INTERFACE_COUNT, INTERFACES, Interface } from '../anatomy/interfaces';
 import { S0028_INTERFACE_LOOK, S0028_TISSUE_LOOK } from '../anatomy/people/s0028/gpu';
+import { HEART_FACE_SHIFT_MM, MYOCARDIUM_LOOK } from '../anatomy/people/s0028/heartModel';
 import { S0028_LUMBAR_BODY_RADIUS_MM } from '../anatomy/people/s0028/solidsData';
 import { Tissue, TISSUES } from '../anatomy/tissues';
 import { wallThicknessMm } from '../anatomy/vesselTree';
@@ -16,6 +17,7 @@ import {
   facetTiltRms,
   IFACE_SHIFT_MM,
   interfaceUniforms,
+  obliqueShape,
 } from '../ultrasound/interfaceEcho';
 import { DEFAULT_BMODE, DISPLAY_REF_DB } from '../ultrasound/renderer';
 import { bmodeBeam, CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
@@ -139,6 +141,33 @@ it('s0028: el músculo de la pared, más oscuro que su grasa y estriado; Scarpa,
   // Solo cambian las caras con aspecto propio; el resto sube igual que en la otra persona.
   for (let face = 1; face < INTERFACE_COUNT; face++)
     if (!(face in S0028_INTERFACE_LOOK)) expect(own.subarray(4 * face, 4 * face + 4)).toEqual(shared.subarray(4 * face, 4 * face + 4));
+});
+
+it('s0028: el eco especular del pericardio supera al de la pared a 60° y se apaga a 75° (decisión 595)', () => {
+  const face = Interface.Pericardium;
+  const { geometry, beam } = CONVEX_C35_PROFILE;
+  const k0 = (2 * Math.PI) / beam.lambdaMm;
+  // Flanco auricular a 90 mm. Faceta sin inclinación local, en contacto con el saco. Paso de línea de obliqueShape en GLSL.
+  const gap = ((geometry.curvatureRadius + 90) * 2 * geometry.halfSector) / geometry.lines;
+  const echo = (deg: number, own = true) => {
+    const c = Math.cos((deg * Math.PI) / 180);
+    const spec = facetEchoField(face, c, 1, IFACE_SHIFT_MM, k0, undefined, own ? S0028_INTERFACE_LOOK : undefined);
+    // heartFace en el centro del pulso exterior, con el reparto entre líneas de la decisión 546 y sin la variación local.
+    const pulse = obliqueShape(0, c, gap) + obliqueShape(2 * HEART_FACE_SHIFT_MM, c, gap);
+    return spec * pulse * 10 ** (MYOCARDIUM_LOOK.pericardiumDb / 20);
+  };
+  // [ESTIMADO] Antes de la PSF, frente al miocardio con pérdida máxima, al menos 6 dB por encima a 60° y 20 dB por debajo a 75°.
+  const wall = back(Tissue.Myocardium) * 10 ** (MYOCARDIUM_LOOK.lossDb / 20);
+  expect(echo(60, false)).toBeLessThan(back(Tissue.Blood));
+  expect(echo(60)).toBeGreaterThan(2 * wall);
+  expect(echo(75)).toBeLessThan(wall / 10);
+  // [ESTIMADO] Limitar el brillo de frente y la subida de la difusa (menos de 6 dB) al ensanchar el lóbulo.
+  expect(echo(0)).toBeLessThan(echo(0, false) / 2);
+  const diffuse = diffuseEchoField(face, 1, IFACE_SHIFT_MM, k0, undefined, S0028_INTERFACE_LOOK);
+  expect(diffuse).toBeLessThan(2 * diffuseEchoField(face, 1, IFACE_SHIFT_MM, k0));
+  // Se ensancha la respuesta angular y se conserva la inclinación de las facetas (572).
+  const tilt = 4 * face + 3;
+  expect(interfaceUniforms(k0, undefined, S0028_INTERFACE_LOOK)[tilt]).toBe(interfaceUniforms(k0)[tilt]);
 });
 
 it('s0028: la cortical ancha conserva sus facetas de 5° y, de refilón, no da destellos (decisión 572)', () => {

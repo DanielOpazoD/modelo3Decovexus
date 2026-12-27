@@ -141,6 +141,14 @@ export const s0028Look: MutantManifest = {
   module: 'src/anatomy/people/s0028/gpu.ts',
   mutants: [
     {
+      name: 'pericardio-solo-de-frente',
+      origin: 'flanco auricular poco visible en subcostal y subxifoidea (decisión 595)',
+      breaks: 'Con la pendiente y la ganancia comunes, la reflexión especular a 60° queda por debajo del eco de la sangre.',
+      from: '  [Interface.Pericardium]: { slopeRms: 0.7, gain: 0.5 },',
+      to: '',
+      tests: ['src/validation/s0028TissueLook.test.ts'],
+    },
+    {
       name: 'espejo-pleural-sin-normalizar',
       origin: 'arco diafragmático saturado tras el hígado (criterio del responsable)',
       breaks: 'La especular y la difusa del diafragma con pulmón detrás ganan 7,5 dB y el arco se recorta en una banda gruesa.',

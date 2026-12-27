@@ -22,6 +22,7 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 - Imagen. Un hueso visto de refilón, como el borde de una vértebra a través del disco, ya no deja trazos blancos sueltos. El arco de la vértebra y el remate de las costillas se ven igual de continuos, con un brillo más parejo (572).
 - CI. El reparto de la e2e en dieciséis fragmentos se recalibra con las 172 pruebas actuales, medidas en tres ejecuciones completas; 58 no tenían medida y se repartían con una estimación. Lo calcula el flujo «Recalibrar el reparto E2E» (581).
 - CI. Al fusionar un PR, main ya no repite las pruebas si el árbol fusionado es idéntico al que el veredicto de ese PR aprobó: hereda ese resultado y lo nombra. Si difiere en un solo byte, o ante cualquier duda, se mide entero como antes (590).
+- Corazón. Mejora discreta en las ventanas subcostal y subxifoidea. Bajo la aurícula derecha se distingue mejor el contorno del pericardio como una línea fina (595).
 - Pulmón. Entre la línea pleural y las líneas A hay ahora un velo gris con grano, como en un equipo, en vez de un fondo casi negro; las líneas A destacan igual y el velo se apaga con la profundidad (594).
 - Modo M. La franja deja de ser un dibujo de rayas lisas: cada columna tiene su grano, como en un equipo, y la luz de la cava sigue negra y con el mismo calibre (593).
 - Pantalla. Los rótulos de la derecha (profundidad, puerta PW, Color) ya no tapan la regla de profundidad, tampoco cuando el sector es más estrecho que la pantalla (593).

@@ -22,6 +22,9 @@ export const S0028_INTERFACE_LOOK = Object.freeze({
   // recortaba en una banda blanca gruesa. 0,21/0,5 devuelve a la especular su escala 1/s y a la difusa su amplitud original
   // (−7,5 dB en ambas). [EXTRAPOLACIÓN PROPIA]
   [Interface.Pleura]: { slopeRms: 0.5, gain: 0.42 },
+  // [ESTIMADO] El lóbulo más ancho recupera el contorno auricular en oblicuo (595). A 60° y 90 mm, sin inclinación local,
+  // la especular queda 11,3 dB bajo su pico frontal tras el reparto entre líneas (546). La ganancia limita el brillo de frente.
+  [Interface.Pericardium]: { slopeRms: 0.7, gain: 0.5 },
   // [ESTIMADO] Eco especular de la vesícula a 35° de incidencia, −10 dB respecto al pico.
   // El lóbulo se ensancha y la componente difusa gana 3,1 dB. Se conservan las facetas, el espesor y la bilis.
   [Interface.GallbladderLumen]: { slopeRms: 0.3 },
