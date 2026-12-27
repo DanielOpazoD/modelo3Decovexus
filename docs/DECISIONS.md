@@ -14184,3 +14184,16 @@ cuando la regla cae en el borde del sector. Adelgazar la banda del cero del espe
 `.hud-tr` no se mueve cuando la regla está en el margen.
 **Verificación.** `e2e/mmodeGrain` (σ temporal del tejido en apnea 0,18 → 6,0 niveles), `e2e/smoke` «modo M (decisión 80)» (calibre de la cava contra la verdad), `e2e/hudRuler` (vivo y congelado,
 dos tamaños; falla con el CSS anterior). Validada por Astra.
+
+## 594. Bajo la pleura cercana hay un velo con grano, no un fondo casi negro
+
+**Contexto.** Evaluación conjunta con Astra (pulmón 4 de 7): en la intercostal, entre la línea pleural y las líneas A quedaba un fondo casi negro (28–33 de gris) y las líneas A parecían rayas
+dibujadas sobre nada. La cola incoherente tras la pleura lisa valía 0,3, la base del intestino (decisión 575).
+**Opciones.** Bajar la reflexión pleural o alargar el deslizamiento: Astra comprobó que no aplican a s0028 (la cortina procedural está apagada). Subir la cola en todas las pleuras: aclara el fondo
+tras la cava, a 12 cm. Subirla solo en el trayecto corto pared–pleura (elegida).
+**Decisión.** `smoothFaceTail` pasa de 0,3 a 0,75 (+8 dB) [ESTIMADO] cuando la pleura está a menos de 45 mm de la sonda y vuelve a 0,3 a los 90 mm (`smoothFaceFadeMm`). `bowelGasTail` recibe la
+profundidad del gas, con su gemelo. Parche de Astra; medido en GPU por Claude.
+**Consecuencias.** 111 bytes de bundle. El velo sigue apagándose con 15 mm (575). La tercera línea A queda 10,7 dB sobre su velo (eran 18,5): sigue leyéndose. El intestino y la pleura profunda no
+cambian.
+**Verificación.** `e2e/pleuralFace` (velo junto a la pleura de −42,6 a −34 dB; segunda línea A 19 dB sobre el suyo; caída en pantalla 11 dB, igual). En pantalla: fondo pleura→A1 28–33 → 47–53;
+líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutantes de `passes`.

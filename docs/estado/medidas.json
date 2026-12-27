@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 284518
+   "actual": 284629
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1158361
+   "actual": 1158472
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -409,51 +409,51 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 466047,
+   "tokens": 466069,
    "branches": 3248,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "19fa2fd6efb5ebc0d48fb33f306c5b14058d585221219b7f9f3e877a3cbd92f3"
+   "sourceSha256": "f1137a58b580129dede16d1001721a7997e40800f9aa40e3d285ed2299b84dca"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
    "tokenLimit": 577000,
    "branchLimit": 4640,
-   "tokens": 202470,
+   "tokens": 202492,
    "branches": 1372,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "ee12f9360934699e709a1fa9d240eabd4bb204a309088b5ea312787b5bab951e"
+   "sourceSha256": "275bf78fd111b3fd06c411067df0e2725bdb9369ca581026e20fe755dcaa72e0"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 160877,
+   "tokens": 160899,
    "branches": 1073,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "8250a3b0d224dcc043ce2897b6418120767e31fbfa48d258f161fbbfe9fe7b43"
+   "sourceSha256": "d3a0c909b2d86d170fee473d964490b189e617e8b59379f5a37ca7099b7ae93c"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
    "tokenLimit": 455000,
    "branchLimit": 3830,
-   "tokens": 159668,
+   "tokens": 159690,
    "branches": 1058,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "f461e430b1c04093dc6d617aadc8542b862d1329d8d93bcba1267aa03e40ab37"
+   "sourceSha256": "dd48639db7e00d5895ad4bca120b46edceb13210398897b0cebae66a96050eaf"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
    "tokenLimit": 351000,
    "branchLimit": 2760,
-   "tokens": 127617,
+   "tokens": 127639,
    "branches": 765,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "1c1f94503495b0dca001eded4acbd886206ca08eb9c61aef9ce60d512ece0b22"
+   "sourceSha256": "8dcae68cbbd6715ba6f2e66b8d1e60695adae0fd8017abc74202f1290a6c60de"
   },
   {
    "name": "FRAG_TRANS_HITS",

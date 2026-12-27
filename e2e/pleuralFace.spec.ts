@@ -88,23 +88,29 @@ test('bajo la pleura de la pared, las líneas A destacan y la neblina se apaga c
         // Caída de la neblina en pantalla entre D + 7 y 2,5·D, dos bandas sin réplicas: la envolvente se lee antes de la TGC nominal
         // (0,30 dB/mm a 2,5 MHz), que hay que restarle.
         20 * Math.log10(near / hazeThird) - 0.3 * (1.5 * D - 7),
+        near,
       ]);
     }
     return { depth, lines: env.lines, out };
   });
   expect([rows.depth, rows.lines]).toEqual([200, 192]);
   const column = (i: number): number => rows.out.map((r) => r[i]).sort((a, b) => a - b)[rows.out.length >> 1];
-  const [pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb] = [0, 1, 2, 3, 4, 5, 6].map(column);
-  const tag = JSON.stringify({ pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb });
+  const [pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb, hazeNear] = [0, 1, 2, 3, 4, 5, 6, 7].map(column);
+  const tag = JSON.stringify({ pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb, hazeNear });
   expect(pleura, tag).toBeGreaterThan(5);
   // La segunda línea A sale 14 dB o más sobre la neblina de entre la pleura y ella (antes no destacaba) y muy por debajo de la pleura:
   // 10 dB o más. Desde la 587 la cara lisa lleva la ganancia del espejo (−7,5 dB) y sus réplicas no: quedan 13 dB bajo ella (eran 21).
   // En pantalla la línea pleural sigue en el blanco y las líneas A no cambian.
   expect(second / hazeSecond, tag).toBeGreaterThan(5);
+  // Entre la pleura y la primera réplica hay un velo granulado, no un fondo casi negro (decisión 594): la neblina junto a la pleura
+  // queda a −34 dB de ella (era −42,6: 0,0074) y la segunda línea A sigue 19 dB sobre la suya (eran 27).
+  expect(hazeNear / pleura, tag).toBeGreaterThan(0.013);
+  expect(hazeNear / pleura, tag).toBeLessThan(0.04);
   expect(second / pleura, tag).toBeLessThan(0.3);
   // La tercera es más débil que la segunda y aún se distingue de su neblina; la cuarta, más débil que la tercera.
   expect(third / second, tag).toBeLessThan(0.5);
-  expect(third / hazeThird, tag).toBeGreaterThan(3);
+  // Con el velo 8 dB más alto la tercera queda 10,7 dB sobre él (eran 18,5): el suelo baja de 3 a 2,5 (8 dB).
+  expect(third / hazeThird, tag).toBeGreaterThan(2.5);
   expect(fourth / third, tag).toBeLessThan(0.5);
   // La neblina se apaga en pantalla: 6 dB o más en esos ~4 cm. Antes subía 5: un gris que crecía con la profundidad.
   expect(screenDropDb, tag).toBeGreaterThan(6);

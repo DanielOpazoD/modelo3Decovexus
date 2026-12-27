@@ -59,8 +59,8 @@ export const passes: MutantManifest = {
       origin: 'decisión 575',
       breaks:
         'La cola sucia del gas vuelve a caer más despacio de lo que la TGC la amplifica: bajo el pulmón queda un gris plano hasta el fondo.',
-      from: 'bowelGasTail(g.z, r - gasHit) * Tg * exp(-(r - gasHit) / ${glslFloat(GAS_FACE.tailEfoldMm)});',
-      to: 'bowelGasTail(g.z, r - gasHit) * Tg * exp(-(r - gasHit) / 40.0);',
+      from: 'bowelGasTail(g.z, r - gasHit, gasHit) * Tg * exp(-(r - gasHit) / ${glslFloat(GAS_FACE.tailEfoldMm)});',
+      to: 'bowelGasTail(g.z, r - gasHit, gasHit) * Tg * exp(-(r - gasHit) / 40.0);',
       tests: ['src/validation/gasFace.test.ts'],
     },
   ],

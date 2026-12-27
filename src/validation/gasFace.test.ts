@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../core/vec3';
 import { BOWEL_GAS_GLSL, bowelGas, bowelGasTail, GAS_FACE } from '../ultrasound/gasFace';
+import { levelOfGrey } from '../ultrasound/greyMap';
+import { noiseGain } from '../ultrasound/harmonic';
 import { CONVEX_C35_PROFILE } from '../ultrasound/transducerProfile';
-import { glslFloat } from '../ultrasound/receiver';
-import { nominalTgcDbPerCm } from '../ultrasound/renderer';
+import { glslFloat, RECEIVER_NOISE } from '../ultrasound/receiver';
+import { DEFAULT_BMODE, DISPLAY_REF_DB, nominalTgcDbPerCm } from '../ultrasound/renderer';
 import * as PASSES from '../ultrasound/shaders/passes.glsl';
 
 // Los programas de B que dibujan lo de detrás del gas: los que llevan las réplicas de su reverberación.
@@ -53,6 +55,10 @@ describe('gas intestinal (decisión 325)', () => {
     expect(BOWEL_GAS_GLSL).toContain('smoothstep(0.3, 0.7, u)');
     expect(BOWEL_GAS_GLSL).toContain('smoothstep(0.55, 0.75, w)');
     expect(BOWEL_GAS_GLSL).toContain('(1.0 + (band - 1.0) * w)');
+    const fade = GAS_FACE.smoothFaceFadeMm.map(glslFloat).join(', ');
+    expect(BOWEL_GAS_GLSL).toContain(
+      `if (w < 0.0) return mix(${glslFloat(GAS_FACE.smoothFaceTail)}, ${glslFloat(GAS_FACE.tailBase)}, smoothstep(${fade}, gasHit));`,
+    );
   });
 
   // Una cara de gas de 80 mm, muestreada cada 0,7 mm (la separación de las líneas a 8–10 cm con el convexo).
@@ -87,19 +93,47 @@ describe('gas intestinal (decisión 325)', () => {
     expect(lit).toBeGreaterThan(0.05);
     expect(lit).toBeLessThan(0.5);
     // sin estría, la cola de la decisión anterior, sin bandas
-    for (const d of [0, 0.4, 3, 17]) expect(bowelGasTail(0, d)).toBeCloseTo(GAS_FACE.tailBase, 12);
+    for (const d of [0, 0.4, 3, 17]) expect(bowelGasTail(0, d, 35)).toBeCloseTo(GAS_FACE.tailBase, 12);
     // con estría, más fuerte de media y en bandas del periodo de la reverberación
     const n = 600;
-    const mean = Array.from({ length: n }, (_, i) => bowelGasTail(1, (i * GAS_FACE.ringDownMm) / 100)).reduce((a, b) => a + b) / n;
+    const mean = Array.from({ length: n }, (_, i) => bowelGasTail(1, (i * GAS_FACE.ringDownMm) / 100, 35)).reduce((a, b) => a + b) / n;
     expect(20 * Math.log10(mean / GAS_FACE.tailBase)).toBeGreaterThan(4);
-    expect(bowelGasTail(1, 0)).toBeGreaterThan(bowelGasTail(1, GAS_FACE.ringDownMm / 2) * 5);
+    expect(bowelGasTail(1, 0, 35)).toBeGreaterThan(bowelGasTail(1, GAS_FACE.ringDownMm / 2, 35) * 5);
   });
 
-  it('la cara lisa de una persona (peso negativo) lleva la cola de la base, sin bandas (decisiones 573 y 575)', () => {
-    for (const d of [0, 0.4, 3, 17]) expect(bowelGasTail(-1, d)).toBe(GAS_FACE.smoothFaceTail);
-    // Nace con el nivel de la base del intestino (fue un tercio mientras no se apagaba) y no lleva estrías.
-    expect(GAS_FACE.smoothFaceTail).toBe(GAS_FACE.tailBase);
-    expect(BOWEL_GAS_GLSL).toContain(`if (w < 0.0) return ${glslFloat(GAS_FACE.smoothFaceTail)};`);
+  it('el refuerzo intercostal cabe entre el fondo solicitado y el contraste de las líneas A', () => {
+    // [ESTIMADO] Intercostal sana, e8267376, x = 190 a 700×623. Invertir la curva y subir solo la potencia atribuible
+    // a la cola, dejando fijos el ruido en armónica y los picos. La suma compleja real se comprueba en GPU.
+    const db = (grey: number) => DEFAULT_BMODE.dynamicRangeDb * (levelOfGrey(grey / 255) - 1);
+    const rxDb = 20 * Math.log10(Math.SQRT2 * RECEIVER_NOISE * noiseGain(true)) + DISPLAY_REF_DB;
+    const tgc = nominalTgcDbPerCm(CONVEX_C35_PROFILE.bEffectiveMHz) / 10;
+    for (const depth of [28, 35, 42]) {
+      const backgroundDb = (grey: number, r: number) => {
+        const gain = bowelGasTail(-1, r - depth, depth) / 0.3; // nivel anterior de la 575
+        const noise = 10 ** ((rxDb + tgc * r) / 10);
+        return 10 * Math.log10(noise + Math.max(0, 10 ** (db(grey) / 10) - noise) * gain ** 2);
+      };
+      // Medianas (gris, mm) de las dos bandas oscuras, y = 178–210 y 231–261. Objetivos del encargo en gris y dB.
+      expect(backgroundDb(20, 85.8)).toBeGreaterThanOrEqual(db(35));
+      expect(backgroundDb(11, 105.7)).toBeGreaterThanOrEqual(db(22));
+      // Picos conservadores del encargo. Fondo de A1 en y = 130–151, de A2 en el extremo alto comunicado.
+      expect(db(147) - backgroundDb(36, 66.3)).toBeGreaterThanOrEqual(6);
+      expect(db(67) - backgroundDb(24, 85.8)).toBeGreaterThanOrEqual(6);
+      // A3 en y = 268 frente a sus dos flancos a 8–14 px.
+      expect(db(34) - (backgroundDb(11, 109.9) + backgroundDb(12, 118.5)) / 2).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it('la pleura sigue sin estrías y conserva el fondo del espejo y de la pleura profunda', () => {
+    // Tipo 1,5 (espejo con cola): g.z = 0. La pleura lisa (−1) tras la cava y en la portal subcostal conserva el 0,3 de la 575.
+    for (const d of [0, 0.4, 3, 17, 60]) {
+      expect(bowelGasTail(0, d, 35)).toBe(0.3);
+      expect(bowelGasTail(-1, d, 35)).toBe(GAS_FACE.smoothFaceTail);
+      for (const depth of [125, 175]) expect(bowelGasTail(-1, d, depth)).toBe(0.3);
+      expect(bowelGasTail(1, d, 35)).toBe(bowelGasTail(1, d, 125));
+    }
+    const [near, far] = GAS_FACE.smoothFaceFadeMm;
+    expect(bowelGasTail(-1, 0, (near + far) / 2)).toBeCloseTo((GAS_FACE.smoothFaceTail + GAS_FACE.tailBase) / 2, 12);
   });
 
   it('la cola se apaga más deprisa de lo que la TGC la amplifica, en las tres miradas (decisión 575)', () => {
@@ -114,8 +148,8 @@ describe('gas intestinal (decisión 325)', () => {
     expect(60 * (decayDbPerMm - tgcDbPerMm)).toBeGreaterThan(14);
     expect(10 * decayDbPerMm).toBeLessThan(9);
     const efold = glslFloat(GAS_FACE.tailEfoldMm);
-    expect(PASSES.FRAG_RAWFIELD).toContain(`bowelGasTail(g.z, r - gasHit) * Tg * exp(-(r - gasHit) / ${efold});`);
-    expect(PASSES.STEERED_FIELD_GLSL).toContain(`bowelGasTail(g.z, s - sGas) * Tg * exp(-(s - sGas) / ${efold});`);
+    expect(PASSES.FRAG_RAWFIELD).toContain(`bowelGasTail(g.z, r - gasHit, gasHit) * Tg * exp(-(r - gasHit) / ${efold});`);
+    expect(PASSES.STEERED_FIELD_GLSL).toContain(`bowelGasTail(g.z, s - sGas, sGas) * Tg * exp(-(s - sGas) / ${efold});`);
   });
 
   it('las réplicas siguen el brillo y la profundidad exacta de la cara de su línea, en la mirada 0 (decisión 575)', () => {
