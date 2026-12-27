@@ -44,7 +44,11 @@ export function calibrateE2ETimings(runs: readonly TimingRun[], currentIds: read
       first.plan.shards.length !== first.total
     )
       throw new Error('Incomplete shard evidence');
-    verifyShardPlans(currentIds, [first.plan.all]);
+    try {
+      verifyShardPlans(currentIds, [first.plan.all]);
+    } catch (error) {
+      throw new Error(`Run ${run.runId} did not execute the current test collection`, { cause: error });
+    }
     verifyShardPlans(currentIds, first.plan.shards);
     const actual: string[][] = [];
     for (const [offset, shard] of shards.entries()) {

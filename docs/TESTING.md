@@ -281,14 +281,16 @@ reintentos en éxitos. Revisarlos cuando cambien los flujos o el coste del rende
 contrastando la duración real de los jobs con la estimada; no recalibrar para ocultar
 un timeout o una regresión sin investigar.
 
-1. Obtener los artefactos oficiales `e2e-tiempos-N` de **tres ejecuciones completas**
-   de CI recientes. Verificar repositorio, run, SHA y digest de cada descarga. No
-   usar runs parciales, fallidos o con reintentos, aunque el job figure verde.
-2. Extraer cada run a un directorio separado, conservando en cada shard
-   `.validation/e2e-execution.json` y `e2e-results.json`.
-3. Crear un manifiesto JSON: una matriz de tres objetos con `runId`, `sourceSha`
-   y `directory`. Ejecutar desde la raíz del repositorio:
-   `node --import tsx tools/ci/recalibrate-e2e.ts manifest.json tools/ci/e2eTimingWeights.json`.
+1. Elegir **tres ejecuciones completas** de CI recientes con la colección actual: en verde, al primer intento y
+   sin reintentos de pruebas. No usar runs parciales, fallidos o relanzados, aunque el job figure verde.
+2. Lanzar el flujo «Recalibrar el reparto E2E» con sus tres ID:
+   `gh workflow run recalibrar-e2e.yml -f runs="ID1 ID2 ID3"`. Para cada ejecución, el flujo autentica su recibo de
+   aceptación con `npm run workspace:ci` (flujo `ci.yml` del propio repositorio, veredicto aprobado, digest del
+   artefacto y relación entre la cabeza y el commit probado), descarga sus artefactos `e2e-tiempos-N` y exige que
+   cada archivo tenga el SHA-256 anotado en ese recibo, emitido al primer intento. Después ejecuta
+   `tools/ci/recalibrate-e2e.ts` y comprueba el reparto nuevo. Solo lee: no escribe en el repositorio.
+3. Copiar a `tools/ci/e2eTimingWeights.json` el archivo que el flujo imprime (cada línea tras `PESOS|`) o su
+   artefacto `e2e-timing-weights`, y comprobar que su SHA-256 es el que imprime el flujo.
    Solo se recoge la lista de Playwright; no se abre ningún navegador.
 4. La herramienta exige todos los IDs actuales, shards completos, particiones
    disjuntas coherentes, un único resultado aprobado por prueba y cero reintentos.

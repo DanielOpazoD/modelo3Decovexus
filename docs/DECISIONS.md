@@ -14018,3 +14018,16 @@ bancos de frases más usados. Se elige esto.
 **Consecuencias.** 5.933 B recuperados: el margen pasa a 9.264 B. El GLSL que llega a la GPU es idéntico byte a byte; no cambia ninguna huella ni ningún píxel.
 **Verificación.** `glslPacking` (rentabilidad, las 128 abreviaturas, convivencia con los códigos anteriores, colisiones con operadores literales); ida y vuelta exacta de los 488 fragmentos de 160
 módulos, propios y de Three; humo en GPU real. Implementación de Astra 6.3 max; verificación independiente e integración de Claude.
+
+## 581. El reparto de la E2E se recalibra con un flujo de un clic
+
+**Contexto.** Con 16 fragmentos (574) la CI debería tardar unos 17 min, pero el fragmento 4/16 tardó 29 min y el más corto 13: de las 171 pruebas, 57 no tienen duración medida y entran con la
+mediana (78 s) aunque cuesten varias veces más. Recalibrar exigía descargar a mano 48 artefactos de tres ejecuciones y montar un manifiesto.
+**Opciones.** Subir el coste por defecto de las pruebas sin medida (sigue siendo inventado); que la CI reescriba los pesos sola (un flujo con permiso de escritura); un flujo manual de solo lectura
+que autentique, descargue y verifique. Se elige esto.
+**Decisión.** `recalibrar-e2e.yml` (`workflow_dispatch`, solo lectura) recibe tres ID. Autentica cada ejecución con su recibo de aceptación (`workspace:ci`), descarga sus `e2e-tiempos-N`, exige que
+cada archivo sea byte a byte el del recibo del primer intento (`recalibrationSource`), ejecuta `recalibrate-e2e.ts`, comprueba el reparto e imprime el archivo de pesos con su SHA-256.
+**Consecuencias.** Recalibrar pasa de un procedimiento manual de seis pasos a un comando, y la procedencia deja de depender de lo que declara el propio artefacto. Las reglas de aceptación no
+cambian. Los pesos nuevos llegan en un PR aparte, con tres ejecuciones de la colección actual.
+**Verificación.** `workflowPermissions` ejecuta el paso con `gh`, `npm` y `node` simulados (ID inválido sin tocar la red; orden y argumentos de cada llamada); `acceptanceReceipt` rechaza otra
+ejecución, un relanzamiento, un recibo local, un fragmento sin recibo y bytes distintos. Diagnóstico y revisión de Astra 6.3 max.

@@ -3,7 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { verifyCiReceipt, type AcceptanceReceipt, type ReceiptCommit, type ReceiptRun } from '../../tools/ci/acceptanceReceipt';
+import {
+  recalibrationSource,
+  sha256,
+  verifyCiReceipt,
+  type AcceptanceReceipt,
+  type ReceiptCommit,
+  type ReceiptRun,
+} from '../../tools/ci/acceptanceReceipt';
 
 const head = 'a'.repeat(40),
   source = 'b'.repeat(40),
@@ -108,5 +115,35 @@ describe('Recibo compacto con la procedencia del proveedor', () => {
     if (scenario === 'duplicate evidence') receipt.evidence.push(receipt.evidence[0]);
     if (scenario === 'retry') Object.assign(receipt.e2e, { retries: 1 });
     expect(() => verifyCiReceipt(receipt, run, commit, repository, head)).toThrow();
+  });
+});
+
+describe('Fuente de recalibración E2E', () => {
+  const bytes = (path: string) => new TextEncoder().encode('contenido de ' + path);
+  const timed = () => {
+    const { receipt } = fixture();
+    receipt.e2e.shards = 2;
+    receipt.evidence = receipt.evidence.filter((e) => !e.artifact.startsWith('e2e-tiempos-'));
+    for (const shard of [1, 2])
+      for (const path of ['e2e-results.json', '.validation/e2e-execution.json']) {
+        const artifact = 'e2e-tiempos-' + shard;
+        receipt.evidence.push({ artifact, path, sha256: sha256(bytes(join('evidencia/42', artifact, path))) });
+      }
+    return receipt;
+  };
+
+  it('acepta los tiempos que aprobó el veredicto y devuelve el SHA probado, no el de la cabeza', () => {
+    expect(recalibrationSource(timed(), 42, 'evidencia/42', bytes)).toEqual({ runId: 42, sourceSha: source, directory: 'evidencia/42' });
+  });
+
+  it.each(['otra ejecución', 'relanzada', 'recibo local', 'fragmento sin recibo', 'bytes distintos'])('rechaza: %s', (fault) => {
+    const receipt = timed();
+    let read = bytes;
+    if (fault === 'otra ejecución') receipt.ci!.runId = 43;
+    if (fault === 'relanzada') receipt.ci!.attempt = 2;
+    if (fault === 'recibo local') receipt.scope = 'local-reconciliation';
+    if (fault === 'fragmento sin recibo') receipt.evidence.pop();
+    if (fault === 'bytes distintos') read = (path) => bytes(path.replace('tiempos-2', 'tiempos-1'));
+    expect(() => recalibrationSource(receipt, 42, 'evidencia/42', read)).toThrow();
   });
 });

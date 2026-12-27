@@ -1,0 +1,59 @@
+# Recalibra el reparto de la E2E entre fragmentos (docs/TESTING.md, «Revisar el coste E2E sin reducir la cobertura»).
+# Autentica tres ejecuciones completas de CI por su recibo de aceptación, descarga sus tiempos, los contrasta con el recibo,
+# los verifica con tools/ci/recalibrate-e2e.ts e imprime el archivo de pesos resultante. No escribe en el repositorio: el
+# archivo entra por un PR normal, con su CI completa.
+name: Recalibrar el reparto E2E
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Tres ID de ejecuciones de CI completas, en verde y sin reintentos, separados por espacios
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recalibrar:
+    name: pesos a partir de tres ejecuciones completas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Autenticar tres ejecuciones de CI y descargar sus tiempos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          set -euo pipefail
+          for run in $RUNS; do
+            if ! [[ "$run" =~ ^[0-9]+$ ]]; then echo "ID de ejecución inválido: $run"; exit 1; fi
+          done
+          for run in $RUNS; do
+            head="$(gh run view "$run" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)"
+            # Proveedor, flujo ci.yml, veredicto aprobado y recibo de esa cabeza (tools/workspace/ci.ts).
+            npm run --silent workspace:ci -- --run "$run" --head "$head" --out "recibos/$run"
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'e2e-tiempos-*' --dir "evidencia/$run"
+          done
+          node --import tsx tools/ci/recalibration-manifest.ts recibos evidencia manifiesto.json $RUNS
+      - name: Verificar las tres ejecuciones y calcular la mediana por prueba
+        run: node --import tsx tools/ci/recalibrate-e2e.ts manifiesto.json tools/ci/e2eTimingWeights.json
+      - name: La colección completa sigue repartida una sola vez con los pesos nuevos
+        run: node --import tsx tools/ci/verify-e2e-shards.ts
+      - name: Imprimir el archivo de pesos (cada línea tras «PESOS|») y su SHA-256
+        run: |
+          sha256sum tools/ci/e2eTimingWeights.json
+          sed 's/^/PESOS|/' tools/ci/e2eTimingWeights.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: e2e-timing-weights
+          path: tools/ci/e2eTimingWeights.json
+          retention-days: 14
+          if-no-files-found: error
