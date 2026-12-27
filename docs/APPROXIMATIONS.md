@@ -431,9 +431,12 @@ Los valores de `S0028_TISSUE_LOOK` (grasa perirrenal y visceral, contenido del e
 mirando las ventanas para que los órganos se separen como en una ecografía, no se midieron. El TAC dice que el estómago y el colon
 de esta persona están llenos; no dice cómo suena ese contenido.
 
-La luz gástrica combina agrupación leve (σ 0,5) y un 3 % de nodos de amplitud 9 veces mayor en la retícula de 0,42 mm.
-Con la base 0,45 de s0028 y el factor común 0,3, el fondo queda a −17 dB y las partículas a +2 dB respecto a la
-amplitud nominal del hígado antes del filtrado [ESTIMADO]: una suspensión de ecos finos, no puntos sueltos. El duodeno y el resto del delgado comparten el material (384).
+La luz gástrica conserva la agrupación leve (σ 0,5) y un 3 % de nodos a ×9 en la retícula de 0,42 mm (578).
+Con la base 0,45 de s0028 y el factor común 0,3, el fondo queda a −17 dB y las partículas a +2 dB respecto al hígado nominal
+antes de modular la concentración. En cada plano de elevación, un ruido de valor material de paso 3,5 mm centrado en cero (n)
+desplaza la consulta del moteado en 0,42·n mm por eje y multiplica la amplitud por 0,678·exp(3,5·n). La potencia media del
+factor es aproximadamente uno antes de mezclar los planos y filtrar. Es una suspensión fija y heterogénea [ESTIMADO],
+sin sedimentación ni burbuja gástrica (363). El duodeno y el resto del delgado comparten el material (384).
 
 ### s0028: corazón sano (545)
 
