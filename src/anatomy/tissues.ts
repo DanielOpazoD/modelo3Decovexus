@@ -272,8 +272,8 @@ export const TISSUES: TissueProps[] = [
     bone: false,
     speckleClump: 1.0,
   },
-  // Líquido y moco con burbujas: casi anecoico, con ecos puntuales brillantes («cielo estrellado», ASRA 2019), aquí fijos: no se mueven. Atenúa poco, como el
-  // líquido: NEEDS_CALIBRATION, sin medidas de este medio. Un contenido que atenuaba más dejaba una sombra lisa hasta el fondo (decisión 310).
+  // Líquido y moco con burbujas, con ecos puntuales fijos («cielo estrellado», ASRA 2019). Atenuación de la tabla
+  // común (310), con multiplicador propio en s0028 (355). NEEDS_CALIBRATION, sin medidas de este medio.
   {
     name: 'contenido gástrico (estimado)',
     c: 1482,
@@ -283,7 +283,8 @@ export const TISSUES: TissueProps[] = [
     backscatter: 0.12,
     gas: false,
     bone: false,
-    speckleClump: 3,
+    // [ESTIMADO] Fondo con agrupación leve. Los ecos aislados provienen de nodos de 0,42 mm en strongScatter.
+    speckleClump: 0.5,
   },
 ];
 

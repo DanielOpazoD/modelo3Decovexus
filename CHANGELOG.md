@@ -5,6 +5,7 @@ detalles de cada decisión están en `docs/DECISIONS.md` (número entre parénte
 
 ## [Sin publicar]
 
+- Imagen. El contenido del estómago se ve como líquido con ecos finos en suspensión. Antes parecía una masa a guijarros (578).
 - Imagen. El centro brillante del riñón (el seno renal) se ve más parejo, sin manchas ni puntos blancos sueltos, y deja ver mejor sus vasos (577).
 - Imagen. Las paredes de los vasos se ven enteras: el contorno brillante de las ramas de la porta, el anillo de la aorta y las dos líneas finas de la cava. Antes se perdían donde el haz las veía de canto. Los diámetros no cambian (576).
 - Imagen. Bajo el pulmón que se ve entre las costillas aparecen las líneas A (las repeticiones de la línea pleural, cada una más tenue) y el gris de debajo se va apagando con la profundidad. Antes era un abanico gris plano hasta el fondo, sin líneas (575).

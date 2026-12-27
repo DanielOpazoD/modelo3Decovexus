@@ -581,3 +581,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [575](DECISIONS.md#L13946) | Bajo el pulmón, líneas A a la vista y una neblina que se apaga | vigente |
 | [576](DECISIONS.md#L13959) | Las paredes de la porta, la aorta y la cava se ven enteras | vigente |
 | [577](DECISIONS.md#L13972) | El seno renal, brillante y parejo | vigente |
+| [578](DECISIONS.md#L13985) | El contenido gástrico, una suspensión de ecos finos | vigente |

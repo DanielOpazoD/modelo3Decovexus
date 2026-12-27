@@ -485,10 +485,10 @@ export interface StrongScatterers {
  */
 export const STRONG_SCATTERERS: Partial<Record<Tissue, StrongScatterers>> = {
   [Tissue.Liver]: { fraction: 0.012, gain: 4.5, level: 0.946 },
-  // Decisión 332: el contenido gástrico, líquido con ecos puntuales («cielo estrellado»): el fondo baja ×0,2 (−14 dB, −32 dB frente al
-  // hígado, como un líquido) y el 0,3 % de los nodos son burbujas o partículas ×80 sobre él. Con solo grumos, la potencia interpolada
-  // entre nodos tapizaba la luz a −17 dB y parecía una masa. Fracción y ganancias [EXTRAPOLACIÓN PROPIA]; s0028 no lo usa (`personShader`)
-  [Tissue.GastricContents]: { fraction: 0.003, gain: 80, level: 0.2 },
+  // [ESTIMADO] Contenido gástrico de s0028 (base 0,45): fondo a −17 dB frente al hígado y un 3 % de nodos a +2 dB, que la PSF funde
+  // en una suspensión de ecos finos. El 0,3 % a ×80 de la 332 daba destellos de +17 dB en esta persona, y un 0,6 % a ×24, puntos
+  // sueltos y regulares.
+  [Tissue.GastricContents]: { fraction: 0.03, gain: 9, level: 0.3 },
 };
 
 /**

@@ -46,7 +46,7 @@ Medido en el candidato basado en main `abbed38f` el 2026-12-27 con `tools/docs/e
 | `FRAG_RAWFIELD`           |       10 |     136 |          33 % |         29 % |
 | `FRAG_RAWFIELD_ECHO`      |       16 |     137 |          35 % |         29 % |
 | `FRAG_RAWFIELD_CLASS`     |       10 |     136 |          35 % |         28 % |
-| `FRAG_RAWFIELD_ELEVATION` |       15 |     137 |          35 % |         27 % |
+| `FRAG_RAWFIELD_ELEVATION` |       15 |     137 |          35 % |         28 % |
 | `FRAG_RAWFIELD_GRADIENT`  |       15 |     138 |          36 % |         27 % |
 | `FRAG_TRANS_HITS`         |        6 |     101 |          37 % |         32 % |
 | `FRAG_TRANS_HITS_GRID`    |       11 |     102 |          35 % |         31 % |

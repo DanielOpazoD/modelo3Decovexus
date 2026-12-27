@@ -13981,3 +13981,16 @@ hígado). Se elige esto.
 Cambian las huellas de los programas de B.
 **Verificación.** `retroTexture` (potencia media 1, 1,6 dB), `sinusTextureScale` (recorrido del 98 % central entre 7 y 11 dB; escalón < 3 dB) y `tissueSpeckle`; láminas. Diagnóstico e
 implementación de Astra 6.3 max; integración y capturas de Claude.
+
+## 578. El contenido gástrico, una suspensión de ecos finos
+
+**Contexto.** El contenido del estómago de s0028 salía a guijarros: `personShader` le quitaba los dispersores puntuales (332) y la agrupación de intensidad 3 dibujaba grumos de milímetros, como una
+masa sólida a trozos.
+**Opciones.** Un 0,6 % de nodos a ×24 (propuesta de Astra: puntos sueltos y regulares, como un estampado); un 3 % de nodos a +2 dB sobre un fondo a −17 dB, que la PSF funde en una suspensión fina.
+Se elige esto tras comparar las tres láminas.
+**Decisión.** Agrupación 3 → 0,5 y `strongScatter` del contenido gástrico con fracción 0,03, ganancia 9 y nivel 0,3 [ESTIMADO]; s0028 deja de quitar los dispersores. Se conservan las cinco capas de
+la pared (312) y la atenuación del contenido (355).
+**Consecuencias.** En la epigástrica el estómago se ve como líquido con ecos finos en suspensión. El duodeno y el delgado comparten el material (384) y cambian igual; el adulto procedural de las
+pruebas comparte la tabla. El presupuesto recupera 57 B.
+**Verificación.** `defaultStomach` (dispersores en las dos miradas de B; fondo y partículas en su banda), `gastricWall` y `s0028TissueLook`; lámina ampliada de las tres variantes. Diagnóstico e
+implementación de Astra 6.3 max; densidad, integración y capturas de Claude.

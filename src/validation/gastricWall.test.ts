@@ -75,8 +75,9 @@ describe('estómago con algo de líquido (decisión 310)', () => {
 
   it('el contenido no es una cavidad anecoica ni una masa: ecos puntuales y dispersos, y atenúa como el líquido', () => {
     const g = TISSUES[Tissue.GastricContents];
-    // Ecos puntuales: pocos dispersores dominantes, mucho más que el colon; por debajo del hígado en potencia, por encima del líquido
-    expect(g.speckleClump).toBeGreaterThan(TISSUES[Tissue.ColonicContents].speckleClump!);
+    // La concentración interpolada del fondo queda por debajo del colon. Las partículas las prueba defaultStomach.
+    expect(g.speckleClump).toBeGreaterThan(0);
+    expect(g.speckleClump).toBeLessThan(TISSUES[Tissue.ColonicContents].speckleClump!);
     expect(g.backscatter).toBeGreaterThan(TISSUES[Tissue.Fluid].backscatter * 10);
     expect(g.backscatter).toBeLessThan(TISSUES[Tissue.Liver].backscatter / 2);
     // Sin sombra lisa hasta el fondo: una travesía de 30 mm a 3,5 MHz, ida y vuelta, queda bajo 10 dB

@@ -116,8 +116,8 @@ Cava superior (172): ley regional D=28·sigmoid((P_unión−P_pleural−4)/6) mm
 ## Vísceras del abdomen (178, 312 y 332)
 
 Son estimados las propiedades acústicas de páncreas y bazo, las cápsulas de 0,35 mm, la pared vesical de 2,5 mm y los cinco
-estratos digestivos (2 mm intestino delgado, 2,5 mm colon; el estómago, cinco capas en 4–6 mm, decisión 312; su contenido, líquido
-a −32 dB del hígado con un 0,3 % de dispersores fuertes). El gas no tiene distribución calibrada ni peristalsis. Los repartos de
+estratos digestivos (2 mm intestino delgado, 2,5 mm colon y cinco capas en 4–6 mm en el estómago, decisión 312). El contenido
+gástrico combina un fondo tenue con partículas fijas. El gas no tiene distribución calibrada ni peristalsis. Los repartos de
 flujo de las ramas y conectores no segmentados son extrapolaciones, no un árbol hemodinámico calibrado.
 
 ## Contacto continuo sobre el perfil corporal registrado (184)
@@ -430,6 +430,10 @@ que pasan por los nodos medidos: entre nodos, la curva es una interpolación [EX
 Los valores de `S0028_TISSUE_LOOK` (grasa perirrenal y visceral, contenido del estómago y del colon) son de aspecto: se eligieron
 mirando las ventanas para que los órganos se separen como en una ecografía, no se midieron. El TAC dice que el estómago y el colon
 de esta persona están llenos; no dice cómo suena ese contenido.
+
+La luz gástrica combina agrupación leve (σ 0,5) y un 3 % de nodos de amplitud 9 veces mayor en la retícula de 0,42 mm.
+Con la base 0,45 de s0028 y el factor común 0,3, el fondo queda a −17 dB y las partículas a +2 dB respecto a la
+amplitud nominal del hígado antes del filtrado [ESTIMADO]: una suspensión de ecos finos, no puntos sueltos. El duodeno y el resto del delgado comparten el material (384).
 
 ### s0028: corazón sano (545)
 
