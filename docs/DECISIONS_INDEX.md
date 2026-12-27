@@ -595,3 +595,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [589](DECISIONS.md#L14124) | La cápsula anterior del hígado es una línea discreta | vigente |
 | [590](DECISIONS.md#L14137) | Main hereda el veredicto de un árbol idéntico ya aprobado | vigente |
 | [591](DECISIONS.md#L14150) | CI en dos gradas: esencial en cada PR, completa cada noche | vigente |
+| [592](DECISIONS.md#L14162) | El Color entra gradualmente hacia fuera, sin quitar lo que ya se pintaba | vigente |

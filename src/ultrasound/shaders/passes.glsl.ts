@@ -1807,9 +1807,9 @@ void main() {
     // El gris que decide se promedia alrededor: con el del propio píxel, el moteado dejaba el borde del vaso en dientes de sierra
     float q = 0.0;
     for (int i = 0; i < 9; i++) q += displayGrey(texture(uEnv, uv + (vec2(i % 3, i / 3) - 1.0) * vec2(0.012, 0.006)).r, r);
-    if (power > uColorThreshold && q < 9.0 * uColorPriority) {
-      col = colorVelocityMap(f, mag);
-    }
+    // Entrada gradual hacia fuera (decision 592): todo lo que pasaba el corte sigue opaco; el ultimo cuarto de potencia bajo el
+    // umbral (con la ganancia de fabrica el ruido sin sangre no llega) y el cuarto de gris sobre la prioridad se mezclan con el B
+    col = mix(col, colorVelocityMap(f, mag), smoothstep(0.75 * uColorThreshold, uColorThreshold, power) * (1.0 - smoothstep(uColorPriority, 1.25 * uColorPriority, q / 9.0)));
   }
   oColor = vec4(col, g);
 }
