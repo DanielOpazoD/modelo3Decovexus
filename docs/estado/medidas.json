@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "date": "2026-12-27",
- "main": "816db9a7",
+ "main": "ee3130ce",
  "rows": [
   {
    "what": "`abdominal-body.bin`",
@@ -49,7 +49,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 283615
+   "actual": 283647
   },
   {
    "what": "`candidate-manifest.bin`",
@@ -121,7 +121,7 @@
    "unit": "B",
    "decision": null,
    "source": "tools/ci/bundleBudgets.ts",
-   "actual": 31736
+   "actual": 31977
   },
   {
    "what": "`highPass.js`",
@@ -305,7 +305,7 @@
    "unit": "B",
    "decision": 567,
    "source": "tools/ci/personBundles.ts",
-   "actual": 1156556
+   "actual": 1156829
   },
   {
    "what": "Descarga del paquete s0028 (gzip)",
@@ -409,11 +409,11 @@
    "name": "FRAG_RAWFIELD",
    "tokenLimit": 1385000,
    "branchLimit": 11060,
-   "tokens": 462098,
-   "branches": 3219,
+   "tokens": 464036,
+   "branches": 3222,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "82324cbd6566f8266ca98e417f6b8144c56322b8b0545c3201f93ac054fc85a9"
+   "sourceSha256": "c76d4e56aecaf38223b2f053ce7a78dae54f5eabb829d43a2aaf1a921aaf51aa"
   },
   {
    "name": "FRAG_RAWFIELD_ECHO",
@@ -423,7 +423,7 @@
    "branches": 1368,
    "slots": 137,
    "samplers": 16,
-   "sourceSha256": "ed9486895d865d9295b52b06d3e478c974ed6169a90f667b946189990e11c6df"
+   "sourceSha256": "28b611d254b3d8f29a5cf5a857ede575cbe528f2a36cb3466d8a37dd8f67b62d"
   },
   {
    "name": "FRAG_RAWFIELD_CLASS",
@@ -433,7 +433,7 @@
    "branches": 1071,
    "slots": 136,
    "samplers": 10,
-   "sourceSha256": "50735723d9955a97027bf9570ac651592a05ac0673b36a49d0e510c3e48fefff"
+   "sourceSha256": "d965cea7298e5454d2b2ccfbecd488834b1a86cbb30e25fd6fd12ffa29de8117"
   },
   {
    "name": "FRAG_RAWFIELD_ELEVATION",
@@ -443,7 +443,7 @@
    "branches": 1056,
    "slots": 137,
    "samplers": 15,
-   "sourceSha256": "7263a820e00438825a7503cd5bc4620d76844bbd1b76f4fc8238e1a7db25922d"
+   "sourceSha256": "5052781a9738b6fc6ea847f3daa2d80dbd634e32d54a5537b518463b3dccd965"
   },
   {
    "name": "FRAG_RAWFIELD_GRADIENT",
@@ -453,7 +453,7 @@
    "branches": 747,
    "slots": 138,
    "samplers": 15,
-   "sourceSha256": "006ff2447e3506836b7a6087ce12be443856820053d1d48750967a2dc068e87e"
+   "sourceSha256": "7077f888b5affa43476426babafa19c8bfd3e0bac4c2d7904f78e5878d2210d8"
   },
   {
    "name": "FRAG_TRANS_HITS",

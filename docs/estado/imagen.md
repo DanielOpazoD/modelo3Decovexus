@@ -1,6 +1,6 @@
 # Estado vigente: imagen
 
-Actualizado: 2026-12-27 sobre main `816db9a7`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
+Actualizado: 2026-12-27 sobre main `ee3130ce`. Cómo se forma hoy la imagen en la GPU, qué programas la componen y qué
 techos los limitan. La explicación de cada pasada está en `docs/ARCHITECTURE.md`; las decisiones, en `docs/DECISIONS.md`.
 
 ## Pasadas por cuadro
@@ -39,11 +39,11 @@ samplers y ranuras de uniforms: decisión 317):
 
 <!-- programas: generado por tools/docs/estado.ts -->
 
-Medido en el candidato basado en main `816db9a7` el 2026-12-27 con `tools/docs/estado.ts`.
+Medido en el candidato basado en main `ee3130ce` el 2026-12-27 con `tools/docs/estado.ts`.
 
 | Programa                  | Samplers | Ranuras | Uso de tokens | Uso de ramas |
 | ------------------------- | -------: | ------: | ------------: | -----------: |
-| `FRAG_RAWFIELD`           |       10 |     136 |          33 % |         29 % |
+| `FRAG_RAWFIELD`           |       10 |     136 |          34 % |         29 % |
 | `FRAG_RAWFIELD_ECHO`      |       16 |     137 |          35 % |         29 % |
 | `FRAG_RAWFIELD_CLASS`     |       10 |     136 |          35 % |         28 % |
 | `FRAG_RAWFIELD_ELEVATION` |       15 |     137 |          35 % |         28 % |
