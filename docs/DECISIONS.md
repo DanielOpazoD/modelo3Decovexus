@@ -14104,8 +14104,8 @@ primera sumaba la pendiente ancha de la 542 sin compensar su amplitud; la segund
 **Opciones.** Bajar la base medial 20 dB (en GPU la línea casi desaparecía); bajar toda la cara lisa (apagaba las líneas A de la 575); normalizar el espejo como la cortical y dejar la base medial
 en un nivel intermedio. Se elige esto.
 **Decisión.** `Interface.Pleura` de s0028 lleva ganancia 0,42 = 0,21/0,5: devuelve a la especular su escala 1/s y a la difusa su amplitud de tabla (−7,5 dB), como la cortical en la 583
-[EXTRAPOLACIÓN PROPIA]. La cara lisa sin espejo pasa de 8 a 2,2 (−11 dB) a menos de 15 mm de la línea media, con fundido hasta 25 mm [ESTIMADO, calibrado en GPU].
-**Consecuencias.** Las dos líneas siguen siendo lo más brillante del corte, pero finas. La pleura intercostal y sus líneas A no cambian. No cambian el espejo ni la sombra. 103 B.
+[EXTRAPOLACIÓN PROPIA]; alcanza a toda cara de esa interfaz. La cara lisa sin espejo pasa además de 8 a 2,2 a menos de 15 mm de la línea media, con fundido hasta 25 mm: −18,8 dB netos [ESTIMADO, calibrado en GPU].
+**Consecuencias.** Las dos líneas quedan finas y brillantes. La pleura intercostal y la cara del gas bajan 7,5 dB: la línea pleural sigue en el blanco, algo más fina, con sus líneas A. No cambian el espejo ni la sombra. 103 B.
 **Verificación.** `s0028TissueLook`, `s0028WallGpu`, dos mutantes y capturas en GPU real. Reparto medial de Astra 6.3 max; normalización, niveles e integración de Claude.
 
 ## 588. La columna se ve como una línea brillante con su sombra
@@ -14124,12 +14124,12 @@ nivel de la cortical e integración de Claude.
 ## 589. La cápsula anterior del hígado es una línea discreta
 
 **Contexto.** El responsable marcó el borde anterior del hígado como demasiado ecogénico. Donde la grasa preperitoneal toca el hígado coinciden el peritoneo (R = 0,132) y la cápsula (R = 0,030),
-separados 0,7 mm: una sola línea 18 a 21 dB sobre el parénquima, de 1,1–1,2 mm, también de refilón.
+separados 0,7 mm: una sola línea 20 a 22 dB sobre el parénquima, de 1,1–1,2 mm, también de refilón.
 **Opciones.** Bajar toda la cápsula o todas las fascias (apagaba la hepatorrenal y la pared); bajar solo ese contacto 17,7 dB (en GPU la línea se perdía en el moteado); bajarlo 10,5 dB. Se elige
 esto.
 **Decisión.** `S0028_LIVER_SEAM_GAIN` = 0,3 escala las dos caras del contacto grasa preperitoneal–hígado [ESTIMADO, calibrado en GPU]. No cambian impedancia, rugosidad, espesor ni atenuación, ni el
 resto de la cápsula.
-**Consecuencias.** El borde anterior del hígado queda como una línea fina, unos 10 dB sobre el parénquima, en la portal subcostal y la subcostal. El diafragma, la hepatorrenal y las fascias de la
-pared no cambian.
+**Consecuencias.** El borde anterior del hígado queda como una línea fina, 10 a 12 dB sobre el parénquima, en la portal subcostal, la subcostal y el tramo de la hepatorrenal con ese mismo
+contacto. El diafragma, Morison y las fascias de la pared no cambian.
 **Verificación.** `s0028Capsule` (contraste del contacto y medio exterior), `liverCapsuleMedium`, un mutante y capturas en GPU real. Diagnóstico e implementación de Astra 6.3 max; nivel e
 integración de Claude.

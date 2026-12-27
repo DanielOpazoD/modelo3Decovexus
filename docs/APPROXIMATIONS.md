@@ -664,8 +664,8 @@ Donde entre la pared conocida y el hígado hay grasa del TAC, la línea del peri
 normal de la cara interna de la pared, que ahí es casi paralela. Donde la carta no conoce la pared no se dibuja.
 
 [ESTIMADO] En este contacto, peritoneo en grasa de pared y cápsula frente a él comparten una ganancia de amplitud
-de 0,3. Los dos pulsos quedan a unos 0,7 mm entre sí y se ven como una sola línea. A partir de los 18–19 dB
-medidos sobre el parénquima en incidencia oblicua se estiman unos 10 dB con el fondo intacto; con 0,13 (3–4 dB) la línea
+de 0,3. Los dos pulsos quedan a unos 0,7 mm entre sí y se ven como una sola línea. A partir de los 20–22 dB
+medidos sobre el parénquima en incidencia oblicua se estiman 10–12 dB con el fondo intacto; con 0,13 (3–4 dB) la línea
 se perdía en el moteado. Es una calibración de imagen, sin cambios en impedancia, rugosidad, espesor o atenuación.
 
 ### s0028: diafragma bajo el pulmón y grasa epicárdica (380, corregida por la 532)

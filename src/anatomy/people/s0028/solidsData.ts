@@ -74,8 +74,8 @@ export const S0028_GUT_LAYER_FADE: Readonly<Record<number, number>> = {
 export const S0028_LIVER_SEAM_MM = 4;
 /**
  * [ESTIMADO] Amplitud del contacto grasa preperitoneal–hígado, en ambas caras del mismo límite sin resolver (379).
- * En portal subcostal y subcostal el pico oblicuo supera la mediana hepática en 18–19 dB. Con −10,5 dB en el eco
- * y el moteado intacto se estiman unos 10 dB de contraste: una línea fina y discreta. Con −17,7 dB (0,13) se perdía
+ * En portal subcostal y subcostal el pico oblicuo supera la mediana hepática en 20–22 dB. Con −10,5 dB en el eco
+ * y el moteado intacto se estiman 10–12 dB de contraste: una línea fina y discreta. Con −17,7 dB (0,13) se perdía
  * en el moteado (GPU real). No se modifica la impedancia de los tejidos.
  */
 export const S0028_LIVER_SEAM_GAIN = 0.3;
