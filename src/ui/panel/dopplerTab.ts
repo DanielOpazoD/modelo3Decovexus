@@ -248,7 +248,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
     }),
   );
 
-  const toggle = (body: HTMLElement) => body.parentElement!.querySelector<HTMLButtonElement>('.section-toggle')!;
+  const toggle = (body: HTMLElement) => body.parentElement!.querySelector<HTMLButtonElement>('button.section-toggle')!;
   // El botón de arranque desaparece al activar un modo. El foco sigue en el panel, incluso si estaba plegado.
   const activate = (mode: 'color' | 'pw', body: HTMLElement) => {
     ctx.store.set({ mode, tab: 'doppler' });
