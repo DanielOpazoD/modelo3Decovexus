@@ -46,7 +46,7 @@ smoke.spec.ts › modos por teclado, «Medir» y una toma rechazada que no borra
 smoke.spec.ts › el speckle del parénquima hepático tiene la estadística del hígado: casi de Rayleigh, con la cola de sus dispersores fuertes
 smoke.spec.ts › ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no deja costura
 smoke.spec.ts › tríplex (decisión 66): el color sigue en pantalla con el PW, la puerta nace en la caja y la caja la acompaña
-smoke.spec.ts › casos trampa (decisión 82): el alumno lee la viñeta, marca el contexto y ve el aviso; la trampa es del docente
+smoke.spec.ts › casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus mediciones; la trampa es del docente
 smoke.spec.ts › intervenciones docentes (decisión 79): bolo y PEEP mueven el lazo del simulador vivo y «Reiniciar paciente» vuelve al caso
 smoke.spec.ts › cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve el cursor del ECG; al final, el cuadro congelado
 spectralConsole.spec.ts › de Color a tríplex, a B + PW y vuelta, con la misma puerta

@@ -18,7 +18,7 @@ import { recordingGl } from './support/recordingGl';
 
 /**
  * Cableado del contexto clínico en la consola (decisión 82), con un DOM falso: la sección «Contexto clínico» de la
- * pestaña Resultado (viñeta, una casilla por confusor, lo marcado en el grado y en el resultado, y cuándo se borra) y lo que
+ * pestaña Resultado (viñeta, mediciones sin ajustes manuales y borrado al cambiar de caso) y lo que
  * solo ve el docente en su pestaña. Las pestañas son las de la app; el panel se sustituye por lo mínimo que la pestaña le
  * pide (secciones, sincronización, estado y un simulador con el id del caso). Con el mismo panel, la pestaña Medir sobre una
  * sesión real comprueba también la serie de adquisición que abre un cambio de caso.
@@ -83,7 +83,11 @@ function fakePanel(sim: object, debug = false) {
 
 function mountMeasure(caseId: string, debug = false) {
   const sim = {
-    patient: { id: caseId, respiratoryPattern: 'quiet' },
+    patient: {
+      id: caseId,
+      ventilation: caseId === 'mechanical-ventilation' ? 'positive-pressure' : 'spontaneous',
+      respiratoryPattern: 'quiet',
+    },
     pw: { enabled: false },
     acquisitionEpoch: 0,
     acquisitionFrameAfter: null as number | null,
@@ -97,7 +101,6 @@ function mountMeasure(caseId: string, debug = false) {
   const tab = new MeasureTab(ctx, host as unknown as HTMLElement, new FakeElement('span') as unknown as HTMLElement);
   const byClass = (c: string) => findAll(host, (e) => e.classList.contains(c));
   const boxes = () => findAll(host, (e) => e.tagName === 'INPUT' && e.type === 'checkbox');
-  const box = (label: string) => boxes().find((b) => b.parentElement!.textContent === label)!;
   return {
     tab,
     sim,
@@ -108,7 +111,6 @@ function mountMeasure(caseId: string, debug = false) {
     history: () => byClass('measurement-history')[0],
     sections,
     boxes,
-    box,
     result: () => byClass('result')[0].innerHTML,
     /** El anunciador del grado no queda en la pestaña: con los ajustes cerrados no se anunciaría. El arranque lo pone en el examen. */
     live: () => {
@@ -118,7 +120,7 @@ function mountMeasure(caseId: string, debug = false) {
     vignette: () => byClass('vignette')[0].textContent,
     /** Otro caso (la sesión reconstruye el simulador y el panel avisa a la pestaña) o el mismo reiniciado. */
     load: (id: string) => {
-      sim.patient = { id, respiratoryPattern: 'quiet' };
+      sim.patient = { id, ventilation: id === 'mechanical-ventilation' ? 'positive-pressure' : 'spontaneous', respiratoryPattern: 'quiet' };
       tab.onSimulatorChanged();
     },
     button: (text: string) => findAll(host, (e) => e.tagName === 'BUTTON' && e.textContent === text)[0],
@@ -284,25 +286,11 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).not.toContain('línea de base');
   });
 
-  it('«Contexto clínico» va antes del resultado, con la viñeta del caso y una casilla sin marcar por confusor', () => {
+  it('«Contexto clínico» va antes del resultado, con la viñeta del caso sin casillas ni ajustes implícitos', () => {
     const m = mountMeasure('abdominal-hypertension');
     expect(m.sections).toEqual(['Contexto clínico', 'Resultado']);
     expect(m.vignette()).toBe(CASE_VIGNETTES['abdominal-hypertension']);
-    expect(m.boxes().map((b) => b.parentElement!.textContent)).toEqual([
-      'ERC avanzada o diálisis',
-      'Cirrosis',
-      'Fibrilación auricular',
-      'Sin ECG',
-      'Ventilación con presión positiva',
-      'Presión intraabdominal alta',
-      'Deportista',
-    ]);
-    expect(m.boxes().every((b) => !b.checked)).toBe(true);
-    // el grupo tiene nombre (la leyenda) y cada casilla el suyo (su etiqueta la envuelve)
-    const group = m.boxes()[0].parentElement!.parentElement!;
-    expect(group.tagName).toBe('FIELDSET');
-    expect(group.children[0].tagName).toBe('LEGEND');
-    // sin nada marcado ni medido: sin avisos, y la línea del mVExUS
+    expect(m.boxes()).toHaveLength(0);
     expect(m.result()).not.toContain('ctx-warn');
     expect(m.result()).toContain('mVExUS (sin riñón): <b>—</b>');
     // el resumen para el lector de pantalla está en una región viva
@@ -316,109 +304,105 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.measured({ hepatic: SEVERE_HV, portal, renal: MONOPHASIC_RV });
     m.tab.setIvcCaliper(31);
     expect(m.result()).toContain('VExUS 3 <span class="small">completo</span>');
-    m.box('Cirrosis').click();
-    let r = m.result();
-    // la S invertida y el riñón grave siguen dando el 3: la cirrosis aplana la suprahepática, no la invierte (un grado,
-    // no un intervalo: «con el contexto»)
-    expect(r).toContain('VExUS 3 <span class="small">con el contexto</span>');
-    expect(r).toContain('<b>Porta · no fiable</b> — cirrosis: la pulsatilidad portal no sigue a la PAD');
-    expect(r).toContain('<b>Suprahepática · aviso</b> — cirrosis:');
-    let lines = r.split('</div>');
-    expect(lines.find((l) => l.includes('Porta: 13.0/8.0'))).toContain('(leve)');
-    expect(lines.find((l) => l.includes('Porta: 13.0/8.0'))).toContain('· no fiable');
-    expect(lines.find((l) => l.includes('VSH: S'))).not.toContain('no fiable');
-    expect(lines.find((l) => l.includes('Renal: máx. sist.'))).not.toContain('no fiable');
-    expect(m.live().textContent).toBe('VExUS 3, con el contexto');
-    // con la suprahepática normal, que la cirrosis puede ocultar, sí deja de contar: el intervalo lo abre el riñón
+    expect(m.result()).toContain('Porta: 13.0/8.0');
+    expect(m.result()).toContain('(leve)');
+    expect(m.live().textContent).toBe('Cava 31,0 mm. VExUS 3, completo');
+    expect(m.result()).not.toContain('no fiable');
+    expect(m.result()).not.toContain('cirrosis');
+    // En la interpretación con contexto del docente se conservan las dos direcciones del sesgo.
+    const ctx = { cirrhosis: true };
+    const input = { ivcMaxDiameterMm: 31, hepatic: 'severe', portalPulsatilityFraction: 38, renal: 'monophasic' } as const;
+    const r = classifyVexusC(input, ctx);
+    expect(r.grade).toBe(3);
+    const lines = contextResultLines(r, classifyModifiedVexus(input, ctx)).join('');
+    expect(lines).toContain('<b>Porta · no fiable</b> — cirrosis: la pulsatilidad portal no sigue a la PAD');
+    expect(lines).toContain('<b>Suprahepática · aviso</b> — cirrosis:');
+    const normal = { ...input, hepatic: 'normal' } as const;
+    const alt = classifyVexusC(normal, ctx);
+    expect(alt.gradeRange).toEqual([2, 3]);
+    expect(contextResultLines(alt, classifyModifiedVexus(normal, ctx)).join('')).toContain('<b>Suprahepática · no fiable</b> — cirrosis:');
     m.measured({ hepatic: NORMAL_HV, portal, renal: MONOPHASIC_RV });
     m.tab.renderResult();
-    r = m.result();
-    expect(r).toContain('VExUS 2–3 <span class="small">intervalo por el contexto</span>');
-    expect(r).toContain('<b>Suprahepática · no fiable</b> — cirrosis:');
-    lines = r.split('</div>');
-    expect(lines.find((l) => l.includes('VSH: S'))).toContain('· no fiable');
-    m.box('Cirrosis').click();
+    expect(m.result()).toContain('VExUS 2 <span class="small">completo</span>');
     expect(m.result()).not.toContain('no fiable');
   });
 
-  it('presión intraabdominal alta: la VCI pequeña da el intervalo en vez del grado 0 falso, con el aviso y el mVExUS', () => {
+  it('la presión abdominal del caso no ajusta automáticamente el grado ni el mVExUS del alumno', () => {
     const m = mountMeasure('abdominal-hypertension');
     m.measured({ hepatic: SEVERE_HV, portal: NORMAL_PV, renal: CONTINUOUS_RV });
     m.tab.setIvcCaliper(14.5);
     expect(m.result()).toContain('VExUS 0 <span class="small">cava < 2 cm</span>');
-    m.box('Presión intraabdominal alta').click();
-    const r = m.result();
-    expect(r).toContain('VExUS 0–2 <span class="small">intervalo por el contexto</span>');
-    expect(r).toContain('<b>VCI · aviso</b> — presión intraabdominal alta: la VCI puede ser pequeña con la PAD alta');
-    expect(r).toContain('mVExUS (sin riñón): <b>0–2</b> <span class="small">intervalo por el contexto</span>');
-    expect(r).not.toContain('del corte de 20 mm');
-    expect(m.live().textContent).toBe('VExUS 0–2, intervalo por el contexto');
-    // sin el riñón medido, «incompleto»: falta una medida, no solo el contexto
-    m.measured({ hepatic: SEVERE_HV, portal: NORMAL_PV });
-    m.tab.renderResult();
-    expect(m.result()).toContain('VExUS 0–3 <span class="small">incompleto</span>');
-    // a ±2 mm del corte, la nota
+    expect(m.result()).toContain('mVExUS (sin riñón): <b>0</b>');
+    expect(m.live().textContent).toBe('Cava 14,5 mm. VExUS 0, cava < 2 cm');
+    expect(m.result()).not.toContain('presión intraabdominal alta');
+    expect(m.result()).not.toContain('del corte de 20 mm');
+    const input = { ivcMaxDiameterMm: 14.5, hepatic: 'severe', portalPulsatilityFraction: 22, renal: 'continuous' } as const;
+    const ctx = { raisedIntraAbdominalPressure: true };
+    const res = classifyVexusC(input, ctx);
+    expect(res.gradeRange).toEqual([0, 2]);
+    const lines = contextResultLines(res, classifyModifiedVexus(input, ctx)).join('');
+    expect(lines).toContain('<b>VCI · aviso</b> — presión intraabdominal alta: la VCI puede ser pequeña con la PAD alta');
+    expect(lines).toContain('mVExUS (sin riñón): <b>0–2</b> <span class="small">intervalo por el contexto</span>');
+    const missing = classifyVexusC({ ...input, renal: 'not-assessed' }, ctx);
+    expect(missing.gradeRange).toEqual([0, 3]);
+    expect(missing.status).toBe('incomplete');
     m.tab.setIvcCaliper(21);
     expect(m.result()).toContain('VCI a ±2 mm del corte de 20 mm');
   });
 
-  it('ERC y deportista solo quitan el hallazgo grave: con el riñón y la porta normales el grado no se abre', () => {
+  it('ERC y deportista mantienen los avisos del clasificador sin volcarlos al intento', () => {
     const m = mountMeasure('normal-adult');
     m.measured({ hepatic: NORMAL_HV, portal: NORMAL_PV, renal: CONTINUOUS_RV });
     m.tab.setIvcCaliper(24);
-    m.box('ERC avanzada o diálisis').click();
-    m.box('Deportista').click();
-    const r = m.result();
-    expect(r).toContain('VExUS 1 <span class="small">completo</span>');
-    expect(r).not.toContain('no fiable');
-    expect(r).toContain('<b>Renal · aviso</b>');
-    expect(r).toContain('<b>VCI · aviso</b> — deportista: la VCI puede estar dilatada sin PAD alta');
+    expect(m.result()).toContain('VExUS 1 <span class="small">completo</span>');
+    expect(m.result()).not.toContain('ctx-warn');
+    const input = { ivcMaxDiameterMm: 24, hepatic: 'normal', portalPulsatilityFraction: 22, renal: 'continuous' } as const;
+    const ctx = { advancedCkd: true, athlete: true };
+    const res = classifyVexusC(input, ctx);
+    expect(res.grade).toBe(1);
+    const lines = contextResultLines(res, classifyModifiedVexus(input, ctx)).join('');
+    expect(lines).not.toContain('no fiable');
+    expect(lines).toContain('<b>Renal · aviso</b>');
+    expect(lines).toContain('<b>VCI · aviso</b> — deportista: la VCI puede estar dilatada sin PAD alta');
   });
 
-  it('otro caso desmarca todo y cambia la viñeta; reiniciar el mismo, intervenir o «Borrar mediciones» no tocan lo marcado', () => {
+  it('borrar, intervenir o reiniciar limpia las medidas y conserva la viñeta hasta cambiar el caso', () => {
     const m = mountMeasure('abdominal-hypertension');
-    m.box('Presión intraabdominal alta').click();
-    m.box('Cirrosis').click();
-    const warnings = () => (m.result().match(/ctx-warn/g) ?? []).length;
-    expect(warnings()).toBe(3);
-    // intervención docente: la historia no cambia (el panel solo borra las mediciones)
-    m.tab.setIvcCaliper(9);
-    m.tab.clearMeasurements();
-    expect(m.box('Presión intraabdominal alta').checked).toBe(true);
-    expect(warnings()).toBe(3);
-    m.button('Borrar mediciones').click();
-    expect(m.box('Cirrosis').checked).toBe(true);
-    // «Reiniciar paciente»: el mismo caso, las mediciones fuera y lo marcado sigue
-    m.tab.setIvcCaliper(9);
-    m.load('abdominal-hypertension');
-    expect(m.result()).toContain('VCI: — ');
-    expect(m.box('Cirrosis').checked).toBe(true);
-    expect(warnings()).toBe(3);
-    // otro caso: nada marcado, sin avisos y la viñeta nueva
+    for (const clear of [
+      () => m.tab.clearMeasurements(),
+      () => m.button('Borrar mediciones').click(),
+      () => m.load('abdominal-hypertension'),
+    ]) {
+      m.tab.setIvcCaliper(9);
+      expect(m.result()).toContain('9,0 mm');
+      clear();
+      expect(m.result()).toContain('VCI: — ');
+      expect(m.boxes()).toHaveLength(0);
+      expect(m.vignette()).toBe(CASE_VIGNETTES['abdominal-hypertension']);
+    }
     m.load('normal-adult');
-    expect(m.boxes().every((b) => !b.checked)).toBe(true);
-    expect(warnings()).toBe(0);
+    expect(m.boxes()).toHaveLength(0);
+    expect(m.result()).not.toContain('ctx-warn');
     expect(m.vignette()).toBe(CASE_VIGNETTES['normal-adult']);
   });
 
-  it('el rótulo de VCI M sigue la casilla respiratoria del alumno, conserva los calibres y no revela la verdad', () => {
-    for (const caseId of ['normal-adult', 'mechanical-ventilation']) {
-      const m = mountMeasure(caseId);
-      m.measureM();
-      const spontaneous = m.result();
-      const grade = m.live().textContent;
-      expect(spontaneous).toContain('máx 24,0 · mín 18,0 mm → colapso <b>25 %</b>');
-      expect(spontaneous).not.toContain('variación respiratoria');
-      expect(spontaneous).not.toContain('verdad');
-      m.box('Ventilación con presión positiva').click();
-      expect(m.result()).toContain('máx 24,0 · mín 18,0 mm → variación respiratoria <b>25 %</b>');
-      expect(m.result()).toContain('puede alterar la VCI');
-      expect(m.result()).not.toContain('colapso');
-      expect(m.result()).not.toContain('verdad');
-      expect(m.live().textContent).toBe(grade);
-      m.box('Ventilación con presión positiva').click();
-      expect(m.result()).toBe(spontaneous);
-    }
+  it('el rótulo de VCI M respeta la ventilación, conserva los calibres y no revela la verdad ni ajusta el grado', () => {
+    const m = mountMeasure('normal-adult');
+    m.measureM();
+    const grade = m.live().textContent;
+    expect(m.result()).toContain('máx 24,0 · mín 18,0 mm → colapso <b>25 %</b>');
+    expect(m.result()).not.toContain('variación respiratoria');
+    expect(m.result()).not.toContain('verdad');
+    m.load('mechanical-ventilation');
+    m.measureM();
+    expect(m.result()).toContain('máx 24,0 · mín 18,0 mm → variación respiratoria <b>25 %</b>');
+    expect(m.result()).not.toContain('colapso');
+    expect(m.result()).not.toContain('verdad');
+    expect(m.result()).not.toContain('ctx-warn');
+    expect(m.live().textContent).toBe(grade);
+    m.load('normal-adult');
+    m.measureM();
+    expect(m.result()).toContain('colapso <b>25 %</b>');
   });
 
   it('la verdad del modo M sigue al modo docente al encenderlo y al apagarlo, también en las series archivadas', () => {

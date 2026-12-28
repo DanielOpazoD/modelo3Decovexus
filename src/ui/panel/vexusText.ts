@@ -146,11 +146,11 @@ export function gradeValueText(r: VexusResult): string {
   return r.grade !== null ? String(r.grade) : r.gradeRange ? `${r.gradeRange[0]}–${r.gradeRange[1]}` : '—';
 }
 
-/** Un confusor del contexto clínico: una casilla de la pestaña Resultado (decisión 82). */
+/** Un confusor del contexto clínico del docente (decisión 82). */
 export type ContextFlag = keyof VexusContext;
 
 /**
- * Rótulos de las casillas del contexto clínico, en su orden en la pestaña Resultado. Es un `Record` sobre todas las claves
+ * Rótulos del contexto clínico de la pestaña Docente. Es un `Record` sobre todas las claves
  * de `VexusContext`: un confusor nuevo en el clasificador sin rótulo aquí no compila.
  */
 export const CONTEXT_LABELS: Readonly<Record<ContextFlag, string>> = {
@@ -172,11 +172,6 @@ export function contextText(ctx: VexusContext): string {
 
 export function territoryText(t: Territory): string {
   return t === 'ivc' ? 'VCI' : t === 'hepatic' ? 'Suprahepática' : t === 'portal' ? 'Porta' : 'Renal';
-}
-
-/** Territorios que el contexto vuelve poco fiables: cuentan como no evaluados para el grado. */
-export function excludedTerritories(r: VexusResult): Set<Territory> {
-  return new Set(r.warnings.filter((w) => w.excluded).map((w) => w.territory));
 }
 
 /**

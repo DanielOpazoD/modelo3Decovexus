@@ -1199,7 +1199,7 @@ test('modo alumno ciego con ?alumno: sin diagnóstico en pantalla; el docente lo
   expect(errors2).toEqual([]);
 });
 
-test('casos trampa (decisión 82): el alumno lee la viñeta, marca el contexto y ve el aviso; la trampa es del docente', async ({ page }) => {
+test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus mediciones; la trampa es del docente', async ({ page }) => {
   // Dos arranques (alumno y docente), como el modo ciego: con SwiftShader cada uno compila los programas
   budget(120_000, 2);
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&alumno=1');
@@ -1209,9 +1209,8 @@ test('casos trampa (decisión 82): el alumno lee la viñeta, marca el contexto y
   await page.getByRole('tab', { name: 'Resultado' }).click({ force: true });
   // la viñeta del caso, con lo que el operador sabe
   await expect(page.locator('.vignette')).toContainText('Presión vesical 16 mmHg');
-  const iap = page.getByRole('checkbox', { name: 'Presión intraabdominal alta' });
-  await expect(iap).not.toBeChecked();
-  await expect(page.getByRole('group', { name: 'Confusores del paciente' }).getByRole('checkbox')).toHaveCount(7);
+  await expect(page.getByRole('group', { name: 'Confusores del paciente' })).toHaveCount(0);
+  await expect(page.locator('.vignette').locator('..').locator('input')).toHaveCount(0);
   // modo alumno: ni el nombre del caso ni la trampa en pantalla ni en el DOM; las explicaciones de las trampas tampoco en
   // ningún JS que haya descargado (viajan con la pestaña Docente, que no se carga). El nombre de los casos sí va en el JS
   // principal, como el de siempre (`blind-mode-screen-only`)
@@ -1247,17 +1246,24 @@ test('casos trampa (decisión 82): el alumno lee la viñeta, marca el contexto y
     ])
       expect(js, `${src}: ${leak}`).not.toContain(leak);
   }
-  await iap.check({ force: true });
+  // Solo una medición real habilita la revisión. Tomamos dos puntos en la imagen.
+  await expect(page.getByRole('button', { name: 'Revisar intento', exact: true })).toHaveCount(0);
+  await page.locator('#measure').click({ force: true });
+  const sector = (await page.locator('#gl').boundingBox())!;
+  for (const y of [0.45, 0.55]) await page.mouse.click(sector.x + sector.width / 2, sector.y + sector.height * y);
+  await page.getByRole('tab', { name: 'Resultado' }).click({ force: true });
   const result = page.locator('.result');
   await expect(result).toHaveText('La interpretación está disponible al revisar el intento.');
   await expect(result).not.toContainText('presión intraabdominal alta: la VCI puede ser pequeña con la PAD alta');
   await page.getByRole('button', { name: 'Revisar intento', exact: true }).click({ force: true });
-  await expect(result).toContainText('presión intraabdominal alta: la VCI puede ser pequeña con la PAD alta');
+  await expect(result).toContainText(/VCI: [\d,]+ mm/);
+  await expect(result).not.toContainText('presión intraabdominal alta');
+  await expect(result.locator('.ctx-warn')).toHaveCount(0);
   await expect(page.locator('.result')).toContainText('mVExUS (sin riñón)');
-  // otro caso: la casilla se desmarca, el aviso se va y la viñeta es la suya
+  // Otro caso vuelve a ocultar la interpretación y descarta las medidas.
   await page.selectOption('#case-select', 'normal-adult');
   await expect(page.locator('.vignette')).toContainText('taller de ecografía', { timeout: 30_000 });
-  await expect(iap).not.toBeChecked();
+  await expect(result).toHaveText('La interpretación está disponible al revisar el intento.');
   await expect(page.locator('.result')).not.toContainText('presión intraabdominal alta');
   expect(errors).toEqual([]);
 
