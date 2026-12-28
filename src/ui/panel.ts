@@ -148,8 +148,8 @@ export class ControlPanel implements PanelContext {
     this.#tabs.get('docente')!.hidden = !st.debug;
     if (st.debug) void this.#loadTeacher();
     this.#doppler.empty.hidden = modeHasColor(st.mode) || modeHasPw(st.mode);
-    this.#doppler.color.hidden = !modeHasColor(st.mode);
-    this.#doppler.pw.hidden = !modeHasPw(st.mode);
+    for (const section of this.#doppler.color) section.hidden = !modeHasColor(st.mode);
+    for (const section of this.#doppler.pw) section.hidden = !modeHasPw(st.mode);
     this.#mSection.hidden = st.mode !== 'M';
     this.#measure.applyStore(st);
     this.sync();

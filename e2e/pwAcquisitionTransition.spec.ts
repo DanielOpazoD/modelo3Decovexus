@@ -65,6 +65,7 @@ test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capt
   expect(await spectralPixels(page)).toBeGreaterThan(100);
   await test.info().attach('pw-before-change', { body: await page.locator('#spectrum').screenshot(), contentType: 'image/png' });
   await page.getByRole('tab', { name: 'Doppler' }).click();
+  await page.getByRole('button', { name: 'Ajustes de PW', exact: true }).click();
   await setSlider(page, 'Línea de base', '0.2');
   await page.getByRole('button', { name: 'Invertir espectro', exact: true }).click();
   expect(await snapshot(page)).toEqual(initial);

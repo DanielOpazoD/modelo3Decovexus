@@ -54,13 +54,17 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
     await expect(page.locator('.result')).toContainText(/Renal: máx\. sist\. \d+\.\d · diást\. \d+\.\d/);
     await expect(page.locator('.result')).toContainText(caseId === 'normal-adult' ? '→ continuo' : '→ monofásico (solo D)');
     await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Avanzado', exact: true })).toHaveAttribute('aria-expanded', 'false');
+    const pwOptions = page.getByRole('button', { name: 'Ajustes de PW', exact: true });
+    await expect(pwOptions).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('slider', { name: 'Línea de base', exact: true })).toBeHidden();
+    await pwOptions.click();
     await expect(page.getByRole('slider', { name: 'Línea de base', exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`${caseId}-renal-pw.png`) });
     await page.getByRole('slider', { name: 'Línea de base', exact: true }).evaluate((el: HTMLInputElement) => {
       el.value = '0.4';
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
+    await pwOptions.click();
   }
   // Switching windows must replace manual baseline/scale, rather than leak renal settings into VSH.
   await pickWindow(page, 'intercostal');

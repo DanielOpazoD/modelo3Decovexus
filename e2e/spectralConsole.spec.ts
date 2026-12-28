@@ -225,6 +225,46 @@ test('de Color a tríplex, a B + PW y vuelta, con la misma puerta', async ({ pag
   await color.click();
   await expectFrame(true);
   expect(await gate()).toEqual(placed);
+
+  const tab = page.getByRole('tab', { name: 'Doppler', exact: true });
+  const panel = page.locator('#tabpanel-doppler');
+  const settings = (mode: string) => panel.getByRole('button', { name: `Ajustes de ${mode}`, exact: true });
+  const fits = async () => {
+    const scroll = page.locator('#panel .console-scroll');
+    expect(await scroll.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+    expect(await scroll.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  };
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(panel.getByRole('slider')).toHaveCount(5);
+    await expect(panel.getByRole('button', { name: 'Autoescala' })).toBeVisible();
+    await expect(panel.locator('#pw-target')).toHaveValue('renal');
+    await fits();
+    await settings('Color').press('Enter');
+    await expect(panel.getByRole('button', { name: 'Invertir mapa' })).toBeVisible();
+    await fits();
+    await settings('PW').press('Enter');
+    await expect(settings('PW')).toBeFocused();
+    await expect(settings('Color')).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel.getByRole('slider', { name: 'Volumen del audio' })).toBeVisible();
+    await fits();
+    await settings('PW').press('Enter');
+  }
+  expect(await gate()).toEqual(placed);
+  // Al arrancar desde el panel, el botón desaparece. El foco sigue en la sección que se acaba de activar.
+  for (const [mode, section, button] of [
+    ['Color', 'Doppler color', color],
+    ['PW', 'Doppler pulsado', pw],
+  ] as const) {
+    await page.locator('#mode-b').click();
+    await tab.click();
+    await panel.getByRole('button', { name: `Activar ${mode}` }).press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(panel.getByRole('button', { name: section, exact: true })).toBeFocused();
+  }
   expect(errors).toEqual([]);
 });
 
