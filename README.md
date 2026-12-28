@@ -34,6 +34,9 @@ criterios para decidir están en [`docs/MISION.md`](docs/MISION.md).
 
 ## Ejecutar
 
+Fotos de los 8 casos y las 11 ventanas: [bitácora](docs/bitacora/bitacora-vexus.html) (descargar y abrir; retrata la
+versión `e80d69f6`).
+
 Para retomar trabajo: [continuidad](docs/CONTINUIDAD.md),
 [entorno y mediciones](docs/engineering/workspace.md) y [contribución](CONTRIBUTING.md).
 `npm run workspace:doctor` comprueba el entorno local sin instalar ni modificar nada.

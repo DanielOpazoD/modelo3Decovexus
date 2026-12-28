@@ -17,3 +17,6 @@ docs/fidelity/baseline.json
 
 # Documento externo original, no código de la aplicación; conservar sus bytes.
 docs/referencia-local/VExUS_Especificacion_Simulador_Alta_Fidelidad.html
+
+# Bitácora de fotos generada fuera del repositorio; conservar sus bytes.
+docs/bitacora/bitacora-vexus.html
