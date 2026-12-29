@@ -58,8 +58,10 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(modebar).not.toContainText(/cm\/s|mm\/s|Puerta/);
   const sector = page.locator('#gl');
   const colorHeight = (await sector.boundingBox())!.height;
-  // «Medir» abre el PW del paso; con él abierto, congela y mide.
+  // «Activar PW» abre el PW del paso y «Medir» congela y mide.
+  await expect(page.locator('#measure')).toHaveAccessibleName('Activar PW');
   await page.locator('#measure').click();
+  await expect(page.locator('#measure')).toHaveAccessibleName('Medir');
   await expect(page.locator('#doppler-change')).toHaveText('Ajuste automático · Color ±40 cm/s');
   await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
   // Con el Color abierto, la puerta nace en el centro de su caja (decisión 66), no a los 4 cm de partida.
@@ -131,7 +133,9 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await tools.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(tools.locator('#pw-review-status')).toContainText(/latidos utilizables · Manual PW/);
   await expect(page.locator('.result').first()).toHaveText('La interpretación está disponible al revisar el intento.');
+  await expect(page.locator('#exam-value')).toHaveText('Revisar intento');
   await tools.getByRole('button', { name: 'Revisar intento', exact: true }).click();
+  await expect(page.locator('#exam-value')).toHaveText('VExUS — · VCI no medida');
   await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
   await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');

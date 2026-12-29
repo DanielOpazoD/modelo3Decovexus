@@ -260,6 +260,7 @@ button.secondary {
 }
 
 .exam {
+  counter-reset: step;
   grid-row: 2;
   padding: 4px 12px 8px;
 }
@@ -314,9 +315,8 @@ button.secondary {
 [aria-expanded='false'] > .chevron {
   transform: rotate(-45deg);
 }
-/* Cuatro pasos: cada uno, su nombre y su resultado; las otras ventanas, solo en el paso abierto. */
+/* Cuatro territorios y el grado. Solo se despliegan las ventanas del territorio activo. */
 .steps {
-  counter-reset: step;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 2px;
@@ -398,17 +398,11 @@ button.secondary {
   border-color: var(--win);
 }
 #exam-grade {
-  justify-content: space-between;
-  width: 100%;
-  height: 36px;
-  margin-top: 4px;
-  padding: 0 8px;
-  font-weight: 600;
-  color: var(--text);
+  border-top-color: var(--border);
+  border-radius: 0;
 }
-#exam-grade::after {
+#exam-grade:enabled::after {
   content: '›';
-  color: var(--muted);
 }
 .nav-block {
   grid-row: 3 / 6;
@@ -1233,6 +1227,7 @@ button.secondary.on,
 .modebar .primary {
   height: 32px;
   min-width: 88px;
+  padding: 4px;
 }
 /* [2D | M | Color | PW]: Color y PW pueden estar activos a la vez (tríplex); M los excluye */
 
@@ -1525,7 +1520,7 @@ button.mode.active {
   .step {
     display: contents;
   }
-  .step-head {
+  .step .step-head {
     flex: auto;
     justify-content: center;
     width: auto;
@@ -1535,7 +1530,7 @@ button.mode.active {
   .step-name {
     font-size: 13px;
   }
-  .step-value {
+  .step .step-value {
     text-align: center;
   }
   .step.active .step-head {
@@ -1545,7 +1540,7 @@ button.mode.active {
     order: 1;
     padding: 0;
   }
-  .step-value,
+  .step .step-value,
   .win-options,
   .modes,
   .knobs {
@@ -1603,7 +1598,7 @@ button.mode.active {
     min-width: 0;
   }
   .steps,
-  .step-head,
+  .step .step-head,
   .modebar,
   .field-row,
   .seg {

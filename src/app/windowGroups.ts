@@ -8,7 +8,7 @@ import { S0028_POINTS, type StartPoint } from './startPoints';
 export const WINDOW_GROUPS = [
   {
     id: 'ivc',
-    label: 'Cava',
+    label: 'Subcostal',
     windows: [
       ['subxiphoid', 'Eje largo'],
       ['epigastric', 'Eje corto'],
