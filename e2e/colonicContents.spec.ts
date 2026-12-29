@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, windowAcquired, pickWindow } from './support';
 import { Tissue } from '../src/anatomy/tissues';
 
 test('hepatorenal colon acquires echoes without vascular flow, including probe movement (normal-adult)', async ({ page }, info) => {
   budget(120000);
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await pickWindow(page, 'hepatorenal');
   await windowAcquired(page, 'hepatorenal');
   const inspect = async () => {
@@ -59,6 +59,7 @@ test('hepatorenal colon acquires echoes without vascular flow, including probe m
     }, Tissue.ColonicContents);
   };
   const reports = [await inspect()];
+  await page.getByRole('button', { name: 'Sonda', exact: true }).click();
   for (const [name, field] of [
     ['Rotación', 'yaw'],
     ['Basculación', 'rock'],

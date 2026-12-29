@@ -585,7 +585,7 @@ button.secondary {
 .img-hud,
 .control output,
 .cine-bar span,
-.console-foot span,
+#runtime-info,
 .debug,
 .tgc-band label {
   font: 12px/16px var(--mono);
@@ -1011,7 +1011,6 @@ input[type='range'] {
   color: var(--muted);
 }
 .probe-position-text {
-  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   padding: 8px;
@@ -1041,6 +1040,12 @@ input[type='range'] {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.compact button {
+  padding-inline: 4px;
+}
+#tabpanel-adquirir .section-body {
+  gap: 4px;
 }
 .seg,
 .modes {
@@ -1107,12 +1112,10 @@ button.secondary.on,
   padding-inline: 4px;
   font-size: 12px;
 }
-.debug {
+.debug,
+.readings {
   white-space: pre-wrap;
-  color: var(--muted);
-  background: var(--bg);
-  border-radius: 8px;
-  padding: 8px;
+  overflow-wrap: anywhere;
 }
 .result {
   display: grid;
@@ -1252,10 +1255,6 @@ button.mode.active {
 }
 #audio-toggle:not(.on) .wave {
   opacity: 0.35;
-}
-.console-foot span {
-  color: var(--faint);
-  white-space: nowrap;
 }
 
 /* Tres territorios sobre un único tiempo; modal docente de referencia fisiológica. */

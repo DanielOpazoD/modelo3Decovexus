@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, pickWindow, windowAcquired } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, pickWindow, windowAcquired } from './support';
 
 // Decisión 573: la cara del pulmón que no hace espejo (547), detrás de la cava en la subxifoidea de s0028. Salía a grumos de
 // cuatro líneas y a un tercio de su brillo: la mirada 0 cortaba su pulso en el borde de la fila gruesa y las dirigidas no la dibujaban.
 test('la línea pleural sin espejo es continua y la dibujan las tres miradas', async ({ page }) => {
   budget(180_000);
   await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await pickWindow(page, 'subxiphoid');
   await windowAcquired(page, 'subxiphoid');
   await page.evaluate(() => window.__vexusTest!.advance(0.5));
@@ -51,7 +51,7 @@ test('la línea pleural sin espejo es continua y la dibujan las tres miradas', a
 test('bajo la pleura de la pared, las líneas A destacan y la neblina se apaga con la profundidad', async ({ page }) => {
   budget(180_000);
   await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await pickWindow(page, 'intercostal');
   await windowAcquired(page, 'intercostal');
   await page.evaluate(() => window.__vexusTest!.advance(0.5));

@@ -3,7 +3,7 @@ import { GASTRIC_WALL } from '../src/anatomy/organs/abdomen';
 import { S0028_BUNDLE } from '../src/anatomy/people/s0028/descriptor';
 import { S0028_GUT_LAYER_FADE } from '../src/anatomy/people/s0028/solidsData';
 import { Tissue } from '../src/anatomy/tissues';
-import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, windowAcquired, pickWindow } from './support';
 
 const STOMACH = 1; // su rótulo en el campo digestivo
 const field = S0028_BUNDLE.fields.find((f) => f.name === 'digestiveTract')!;
@@ -13,7 +13,7 @@ test('epigastric stomach: folded wall and contents agree on CPU/GPU, without flo
 }, info) => {
   budget(120000);
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await pickWindow(page, 'epigastric');
   await windowAcquired(page, 'epigastric');
   const result = await page.evaluate(

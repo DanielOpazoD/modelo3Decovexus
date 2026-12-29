@@ -308,7 +308,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const pose = planes.get(planeKey());
       if (pose) goToPlane(pose);
     };
-    $('tabpanel-adquirir').prepend(bookmarks);
+    $('probe-reset').after(bookmarks);
+    $('probe-position').after($('runtime-info'));
     bindPopover($<HTMLButtonElement>('nav-help'), $('nav-help-pop'));
     bindCollapsible($<HTMLButtonElement>('cut-toggle'), $('cut-block'), false);
     let lastFps = 0;

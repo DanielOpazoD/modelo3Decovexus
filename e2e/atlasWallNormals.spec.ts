@@ -1,15 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget } from './support';
 
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`pared Atlas: caras y normales del modelo compartido coinciden con GPU, ${caseId}`, async ({ page }, info) => {
     budget(300_000);
     const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
     await page.selectOption('#case-select', caseId);
-    await page
-      .locator('button', { hasText: /Apnea\s*esp/ })
-      .first()
-      .click();
+    await requestExpiratoryApnea(page);
     const rows = [];
     for (const options of [
       { startPoint: 'hepatorenal' },

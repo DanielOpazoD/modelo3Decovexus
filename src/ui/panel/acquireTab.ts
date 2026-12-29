@@ -1,20 +1,20 @@
 import type { RespiratoryPattern } from '../../physiology/patientState';
 import { PROBE_LIFT_LIMITS } from '../../probe/probe';
-import { note, slider } from '../controls';
+import { button, note, row, slider } from '../controls';
 import type { PanelContext } from './context';
 import { sweepRow } from './dopplerTab';
 import { buildImageAdvanced, IMAGE_ADVANCED_INFO } from './imageControls';
 import { buildProbePositionCopy } from './probePosition';
 
 /**
- * Pestaña Adquirir: la sonda (ángulos y presión), la respiración y los mandos avanzados de la imagen, plegados;
- * arriba, con el modo M, su barrido (decisión 80). La profundidad y la ganancia están en la barra inferior y las
- * ventanas, en los pasos del examen. Devuelve la sección del modo M, que el panel muestra solo en ese modo.
+ * La sonda empieza abierta. La profundidad, la ganancia y la apnea espiratoria siguen en la barra.
+ * Devuelve la sección de barrido que el panel muestra solo en modo M.
  */
 export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement {
   const s = ctx.sim;
   const m = ctx.section(p, 'Modo M', {
-    info: 'Arrastra la línea M, haz clic donde la quieras o, con la imagen enfocada (Tab), usa ← →. Para la colapsabilidad de la VCI, pulsa Medir.',
+    collapsed: true,
+    info: 'Arrastra la línea M, haz clic donde la quieras o, con la imagen enfocada (Tab), usa ← →. Mide la VCI en la franja M.',
   });
   sweepRow(ctx, m);
 
@@ -66,22 +66,27 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
       format: (v) => `${v.toFixed(1)} mm`,
     }),
   );
-  const pos = note(probe);
+  const reset = row(probe);
+  reset.id = 'probe-reset';
+  ctx.track(button(reset, 'Ángulos y presión a cero', () => ctx.setPose({ ...s().pose, yaw: 0, rock: 0, tilt: 0, lift: 0 })));
+  buildRespirationControls(ctx, p);
+  buildImageAdvanced(ctx, ctx.section(p, 'Imagen', { collapsed: true, info: IMAGE_ADVANCED_INFO }));
+
+  const technical = ctx.section(p, 'Datos técnicos', { collapsed: true });
+  const pos = note(technical);
+  pos.id = 'probe-position';
   ctx.track({
     sync: () =>
       (pos.textContent = `φ ${((s().pose.phi * 180) / Math.PI).toFixed(0)}° · z ${(s().pose.z / 10).toFixed(1)} cm · acoplamiento ${(s().renderer.meanCoupling() * 100).toFixed(0)} %`),
   });
-  buildProbePositionCopy(ctx, probe);
-
-  buildRespirationControls(ctx, p);
-
-  buildImageAdvanced(ctx, ctx.section(p, 'Imagen', { collapsed: true, info: IMAGE_ADVANCED_INFO }));
+  buildProbePositionCopy(ctx, technical);
   return m.parentElement!;
 }
 
 /** Las cuatro maniobras; la apnea espiratoria, la del Doppler, se pide también en la barra. */
 export function buildRespirationControls(ctx: PanelContext, p: HTMLElement): void {
   const resp = ctx.section(p, 'Respiración', {
+    collapsed: true,
     info: 'La cava se mide respirando; el Doppler, en apnea espiratoria, también en la barra.',
   });
   ctx

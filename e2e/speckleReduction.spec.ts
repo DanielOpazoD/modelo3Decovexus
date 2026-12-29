@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, pickWindow, windowAcquired, withinFrames } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, pickWindow, windowAcquired, withinFrames } from './support';
 import { Tissue } from '../src/anatomy/tissues';
 import { detailMetrics, detailWitnesses, type SpeckleInternals } from './speckleProbe';
 import { GREY_CURVE } from '../src/ultrasound/greyMap';
@@ -11,7 +11,7 @@ import { GREY_CURVE } from '../src/ultrasound/greyMap';
 test('la reducción de moteado cambia solo la presentación del modo B', async ({ page }, info) => {
   budget(180000);
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await pickWindow(page, 'intercostal');
   await windowAcquired(page, 'intercostal');
   const result = await page.evaluate(
@@ -120,7 +120,7 @@ test('la reducción de moteado cambia solo la presentación del modo B', async (
 test('cambiar de nivel arranca la persistencia con el cuadro nuevo, sin mezclar niveles', async ({ page }) => {
   budget(120000);
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await pickWindow(page, 'intercostal');
   await page.waitForFunction(() => (window.__vexusTest?.framesRendered() ?? 0) > 3);
   const result = await page.evaluate(() => {
