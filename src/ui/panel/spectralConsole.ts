@@ -44,7 +44,7 @@ export class SpectralConsole {
   #ready = false;
   #span: SpectralInterval | null = null;
   #liveBeat = -Infinity;
-  #liveMessage: [text: string, includesCount: boolean] | null = null;
+  #liveMessage: [text: string, hideProgress: boolean] | null = null;
   #message = '';
   #editor: SpectralEditor | null = null;
   #editorFailure = '';
@@ -164,7 +164,7 @@ export class SpectralConsole {
   #aim(): string {
     const vein = this.#target.value === 'renal' ? 'el par arteria-vena' : 'la vena';
     const s = this.sim();
-    return `${s.apnea || s.breathing ? 'Pulsa' : 'Pide apnea y pulsa'} sobre ${vein}`;
+    return `${s.apnea || s.breathing ? 'Pulsa' : 'Pide apnea espiratoria y pulsa'} sobre ${vein}`;
   }
 
   #liveQuality(beat: number, end: number, count: number): void {
@@ -212,24 +212,25 @@ export class SpectralConsole {
       this.#liveMessage = this.#waiting ? [this.measurements.pwQuality(quality), true] : ['Revisa la puerta y la señal', false];
       return;
     }
-    // Sin señal estable se repite el gesto, no un recuento que no sube. Respirando, el vaso sale de la puerta y vuelve: su borde da
-    // también velocidades nulas o plegadas, y ningún mando lo arregla.
-    if (s.breathing ? quality.issue && quality.issue !== 'few-beats' : unsteady(quality.issue)) {
-      this.#liveMessage = [s.breathing ? 'El paciente respira: pulsa «Medir»' : this.#aim(), true];
-      return;
+    // Respirando, el vaso puede salir de la puerta y volver. Al pasar su borde también se ven velocidades nulas o plegadas.
+    // Los latidos adquiridos siguen contando, pero solo una toma medible los presenta como utilizables.
+    if (s.breathing && quality.issue !== 'few-beats') {
+      this.#liveMessage = ['El paciente respira: pulsa «Medir»', false];
+    } else if (unsteady(quality.issue)) {
+      const signal = quality.issue === 'no-signal' ? 'Sin señal' : 'Señal inestable';
+      this.#liveMessage = [`${signal} · Recoloca la puerta`, false];
+    } else if (quality.issue === 'aliasing') {
+      // En el tope, solo un eco que vuelva antes deja subir la PRF (decisión 551).
+      this.#liveMessage = [rescale(scale + 1) ? 'Plegado · Sube la escala PW' : 'Plegado · Reduce la profundidad', false];
+    } else if (quality.issue === 'wall-filter') {
+      this.#liveMessage = [quality.wallFilterLow ? 'Filtro ya bajo · Repite en apnea' : 'Baja el filtro de pared', false];
+    } else if (!s.apnea && !s.breathing) {
+      this.#liveMessage = ['Pide apnea espiratoria', false];
+    } else if (this.#waiting || quality.issue === 'few-beats') {
+      this.#liveMessage = [this.#waiting ? 'Midiendo en apnea' : 'Espera sin mover la puerta', false];
+    } else {
+      this.#liveMessage = [`Pulsa «Medir» · ${usableBeatsText(quality)}`, true];
     }
-    const hint =
-      quality.issue === 'aliasing'
-        ? // En el tope, solo un eco que vuelva antes deja subir la PRF (decisión 551).
-          rescale(scale + 1)
-          ? 'Revisa la escala PW · '
-          : 'Reduce la profundidad · '
-        : quality.issue === 'wall-filter'
-          ? 'Revisa el filtro de pared · '
-          : this.#waiting
-            ? 'Midiendo en apnea · '
-            : '';
-    this.#liveMessage = [hint + usableBeatsText(quality), true];
   }
 
   sync(): void {
@@ -379,7 +380,7 @@ export class SpectralConsole {
     const value =
       m.kind === 'portal'
         ? `Pulsatilidad ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}`
-        : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`;
+        : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`.replaceAll('.', ',');
     this.#message = `${value} · ${usableBeatsText(m.quality)}`;
     if (m.kind === 'renal' && m.rvsi) {
       if ('issue' in m.rvsi) this.#message += ` · ${rvsiText(m.rvsi)}`;

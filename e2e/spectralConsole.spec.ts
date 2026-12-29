@@ -33,6 +33,7 @@ test('una toma sin flujo dice por qué sin encoger la imagen', async ({ page }) 
   const sector = page.locator('#sector-wrap');
   const height = (await sector.boundingBox())!.height;
   await acquired(page);
+  await expect(page.locator('#pw-placement')).toHaveText('Sin señal · Recoloca la puerta');
   await page.locator('#measure').click();
   await expect(page.locator('#pw-placement')).toHaveText('no medible: no hay flujo en la puerta (¿está sobre el vaso?)');
   expect((await sector.boundingBox())!.height).toBe(height);
@@ -326,13 +327,13 @@ test.describe('PW en pantalla táctil', () => {
     await placeGate(Math.PI / 6, 125);
     await withinSimSeconds(page, 4, 'la puerta en tejido avisa durante la adquisición', async () => {
       const value = await quality.innerText();
-      return value === 'Pulsa sobre la vena' || value;
+      return value === 'Sin señal · Recoloca la puerta' || value;
     });
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
     await placeGate(0, 90);
     await withinSimSeconds(page, 8, 'la nueva puerta acumula cuatro latidos utilizables', async () => {
       const value = await quality.innerText();
-      return value === '4 de 4 latidos utilizables' || value;
+      return value === 'Pulsa «Medir» · 4 de 4 latidos utilizables' || value;
     });
     await expect(page.locator('#pw-progress')).toBeHidden();
     await page.locator('#measure').tap();

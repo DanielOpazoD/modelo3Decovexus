@@ -105,7 +105,7 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvMiddle', 'hvRight']))).toBe(true);
   await withinSimSeconds(page, 10, 'cuatro latidos con la puerta quieta', async () => {
     const said = await page.locator('#pw-placement').innerText();
-    return said === '4 de 4 latidos utilizables' || said;
+    return said === 'Pulsa «Medir» · 4 de 4 latidos utilizables' || said;
   });
   await expect(row).toBeFocused();
   await page.keyboard.press('Space');
