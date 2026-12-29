@@ -18,17 +18,24 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
     { grey: 0.49, around: 0.49, power: 1, sign: 1, opacity: 1 },
     { grey: 0.625, around: 0.625, power: 1, sign: 1, opacity: 0 },
   ];
-  const samples: { grey: number; around: number; power: number; sign: number; opacity?: number }[] = [
+  const samples: { grey: number; around: number; power: number; sign: number; opacity?: number; ramp?: [number, number] }[] = [
     ...uniform,
     { grey: 0.8, around: 0.2, power: 1, sign: 1 },
     { grey: 0.2, around: 0.8, power: 1, sign: 1 },
     ...graded,
+    // Dos filas separadas 1 px. El umbral medio (0,0875) corta la rampa a 1/4 o 3/4 del píxel.
+    // La banda smoothstep es simétrica, así que su integral deja 3/4 o 1/4 del mapa.
+    { grey: 0.2, around: 0.2, power: 0, sign: 1, ramp: [0, 0.35], opacity: 0.75 },
+    { grey: 0.2, around: 0.2, power: 0, sign: -1, ramp: [0, 0.35 / 3], opacity: 0.25 },
+    { grey: 0.8, around: 0.8, power: 0, sign: 1, ramp: [0.35, 0], opacity: 0 },
+    { grey: 0.2, around: 0.2, power: 0, sign: 1, ramp: [-0.35, 0.35], opacity: 0 },
   ];
   const result = await page.evaluate(
     ({ shader, samples }) => {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 1;
       const gl = canvas.getContext('webgl2', { antialias: false })!;
+      if (!gl.getExtension('OES_texture_float_linear')) throw Error('El ensayo necesita interpolación de texturas de coma flotante');
       const compile = (kind: number, source: string) => {
         const s = gl.createShader(kind)!;
         gl.shaderSource(s, source);
@@ -52,7 +59,7 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
       const u = (name: string) => gl.getUniformLocation(program, name);
       for (const [name, value] of Object.entries({
         uScale: 1,
-        uCurvR: 0,
+        uCurvR: 60, // A 1,5 mm de profundidad la curvatura dentro del píxel es < 0,003 mm.
         uHalfSector: 1,
         uDepth: 10,
         uPrf: 1000,
@@ -68,16 +75,17 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
         gl.uniform1f(u(name), value);
       gl.uniform1fv(u('uTgc[0]'), new Float32Array(8));
       gl.uniform2f(u('uCanvas'), 1, 1);
-      gl.uniform2f(u('uApex'), 0.5, -1);
-      gl.uniform4f(u('uBox'), -1, 1, 0, 10);
+      gl.uniform2f(u('uApex'), 0.5, -61);
+      gl.uniform4f(u('uBox'), -1, 1, 0.5, 2.5);
       gl.uniform1i(u('uColorOn'), 1);
       gl.uniform1i(u('uColorInvert'), 0);
       const textures = [0, 1].map((unit) => {
         const t = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + unit);
         gl.bindTexture(gl.TEXTURE_2D, t);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        const filter = unit === 1 ? gl.LINEAR : gl.NEAREST;
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
         return t;
       });
       gl.uniform1i(u('uEnv'), 0);
@@ -90,11 +98,11 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
         const texels = Array.from({ length: N * N }, (_, i) => [env(i === 38 * N + 127 ? s.grey : s.around), 0, 0, 1]).flat();
         for (const [unit, size, data] of [
           [0, N, texels],
-          [1, 1, [0, s.sign * s.power, 0, 0]],
+          [1, 1, (s.ramp ?? [s.power]).flatMap((v) => [0, s.sign * v, 0, 0])],
         ] as const) {
           gl.activeTexture(gl.TEXTURE0 + unit);
           gl.bindTexture(gl.TEXTURE_2D, textures[unit]);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, size, size, 0, gl.RGBA, gl.FLOAT, new Float32Array(data));
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, size, data.length / (size * 4), 0, gl.RGBA, gl.FLOAT, new Float32Array(data));
         }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         const px = new Uint8Array(4);
@@ -115,7 +123,10 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
   expect(result.error).toBe(0);
   for (const [i, s] of samples.entries()) {
     const px = result.pixels[i];
+    expect(Math.abs(px[3] - Math.round(s.grey * 255)), JSON.stringify(s)).toBeLessThanOrEqual(1);
     if (s.opacity !== undefined) {
+      if (s.opacity > 0) expect(s.sign * (px[0] - px[2]), JSON.stringify(s)).toBeGreaterThan(0);
+      else expect(px[0]).toEqual(px[2]);
       // El canal dominante del mapa a media escala (rojo 1, azul 1; raíz de 0,5) mezclado con el gris del píxel.
       const full = Math.sqrt(0.5) * 255,
         grey = s.grey * 255;

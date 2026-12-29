@@ -14225,3 +14225,11 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Alternativas.** En el eje largo a 19 cm, la desviación de grises del hígado cayó a 12,36 en [CI](https://github.com/DanielOpazoD/modelo3Decovexus/actions/runs/52560314494/job/162625592180), por debajo del mínimo de 12,5. Con el paciente A en apnea, pantalla de 1280 × 800 y Ajustes abierto, a 18,5 cm se midió 12,41 y a 18 cm, 12,64. Se conservan los límites de textura y la ganancia.
 
 **Verificación.** Comparar las once ventanas de los ocho pacientes en modo B y apnea espiratoria, con tres miradas y la misma pose. Revisar en Color la focalizada renal. Los clics del examen siguen los mismos puntos de la imagen a la nueva escala y exigen los mismos diámetros y grados. Comprobar el margen de PW en tríplex y la continuidad pleural sin cambiar umbrales.
+
+## 598. Cobertura del píxel en el borde del Doppler Color
+
+**Contexto.** En la ventana renal C, un borde oblicuo avanza por escalones. Evaluar solo el centro convierte una fracción de vaso en un píxel entero o vacío y dificulta seguir la rama interlobar.
+**Decisión.** En la conversión a pantalla, estimar la cobertura con cuatro puntos interiores y mantener la fase central, la prioridad de B y el umbral de potencia (592). Aproximación de presentación sobre el campo adquirido.
+**Consecuencias.** La transición puede ocupar una fracción de píxel a ambos lados del borde. No se cambian flujo, caja, gris, escala, cine ni medición. No estima el diámetro del vaso.
+**Alternativas.** En la renal C a 1280 × 720, el error medio de cobertura frente a 16 × 16 muestras fue de 9,06 puntos porcentuales con una lectura central, 2,39 con cuatro en cuadrícula y 1,54 con cuatro rotadas.
+**Verificación.** En las ocho tomas sin C hubo menos error de borde sin inversión de color ni cambio en el gris B. En GPU, las rampas de 1/4 y 3/4 fallaban con la lectura central. Se comprueban también cancelación exacta, gris brillante y ambas direcciones.
