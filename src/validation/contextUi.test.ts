@@ -4,6 +4,7 @@ import { caseTeacherNotes } from '../app/teacherNotes';
 import { defaultEquipment, type Simulator } from '../app/simulator';
 import { defaultPose } from '../probe/probe';
 import { Store } from '../app/store';
+import { CASE_IDS } from '../cases';
 import { CASE_TEACHING } from '../cases/teaching';
 import { CASE_VIGNETTES } from '../cases/vignettes';
 import type { Syncable } from '../ui/controls';
@@ -52,10 +53,11 @@ function fakePanel(sim: object, debug = false) {
       return s;
     },
     sync: () => syncables.forEach((s) => s.sync()),
-    section: (parent, title) => {
+    section: (parent, title, opts) => {
       const sec = document.createElement('section');
       const body = document.createElement('div');
       sec.append(title, body);
+      if (opts?.info) sec.append(opts.info);
       parent.appendChild(sec);
       sections.push(title);
       return body;
@@ -736,18 +738,27 @@ function fakeTeacherSim(caseId: string) {
 }
 
 describe('Pestaña Docente: lo que solo ve el docente (decisión 82)', () => {
-  it('las notas de PIA y cirrosis explican el contexto del caso sin pedir controles retirados', () => {
+  it('cada caso deja el mecanismo y la pregunta a la vista y reserva la explicación para el ⓘ', () => {
     const el = new FakeElement('div');
-    for (const id of ['abdominal-hypertension', 'cirrhosis-pulmonary-hypertension']) {
-      renderCaseNotes(el as unknown as HTMLElement, caseTeacherNotes(id, true));
-      expect(el.textContent).not.toMatch(/\b(?:casillas?|marca(?:r|da|do)?|selecciona(?:r|da|do)?)\b/i);
-      expect(el.textContent).toContain('caso inicial');
+    const info = document.createTextNode('');
+    for (const id of CASE_IDS) {
+      const notes = CASE_TEACHING[id];
+      renderCaseNotes(el as unknown as HTMLElement, info, caseTeacherNotes(id, true));
+      expect(notes.mechanism, id).toMatch(/\S/);
+      expect(notes.question, id).toMatch(/^¿.+\?$/);
+      expect(el.textContent, id).toContain(notes.mechanism);
+      expect(el.textContent, id).toContain(notes.question);
+      const explanation = notes.trap === null ? notes.reference : notes.trap;
+      expect(info.textContent, id).toContain(explanation);
+      expect(el.textContent, id).not.toContain(explanation);
+      expect(el.textContent + info.textContent, id).not.toMatch(/\b(?:casillas?|marca(?:r|da|do)?|selecciona(?:r|da|do)?)\b/i);
+      expect(info.textContent, id).toContain('caso inicial');
       if (id === 'abdominal-hypertension') {
-        expect(el.textContent).toContain('0–2');
-        expect(el.textContent).toContain('sin comprimir el riñón ni su vena');
-      } else {
-        expect(el.textContent).toContain('excluye la porta y conserva la S invertida');
-        expect(el.textContent).toContain('efecto ausente del modelo');
+        expect(info.textContent).toContain('0–2');
+        expect(info.textContent).toContain('sin comprimir el riñón ni su vena');
+      } else if (id === 'cirrhosis-pulmonary-hypertension') {
+        expect(info.textContent).toContain('excluye la porta y conserva la S invertida');
+        expect(info.textContent).toContain('efecto ausente del modelo');
       }
     }
   });
@@ -769,22 +780,27 @@ describe('Pestaña Docente: lo que solo ve el docente (decisión 82)', () => {
     expect(text).toContain('«Resultado» usa solo las medidas del alumno');
   });
 
-  it('las notas del caso: el nombre, los confusores reales y la trampa; para el alumno, nada', () => {
+  it('las notas y su ayuda cambian con el paciente y ambas se borran al volver al alumno', () => {
     const el = new FakeElement('div');
-    renderCaseNotes(el as unknown as HTMLElement, caseTeacherNotes('abdominal-hypertension', true));
+    const info = document.createTextNode('');
+    renderCaseNotes(el as unknown as HTMLElement, info, caseTeacherNotes('abdominal-hypertension', true));
+    const pia = CASE_TEACHING['abdominal-hypertension'];
     expect(el.children.map((c) => c.textContent)).toEqual([
       'Trampa · PIA alta con fallo derecho',
       'Contexto real: Presión intraabdominal alta',
-      CASE_TEACHING['abdominal-hypertension'].trap,
+      pia.mechanism,
+      pia.question,
     ]);
-    renderCaseNotes(el as unknown as HTMLElement, caseTeacherNotes('af-moderate-congestion', true));
-    expect(el.children.map((c) => c.textContent).slice(1)).toEqual([
-      'Contexto real: Fibrilación auricular',
-      'Caso de referencia, sin trampa.',
-    ]);
-    renderCaseNotes(el as unknown as HTMLElement, caseTeacherNotes('abdominal-hypertension', false));
+    expect(info.textContent).toContain(pia.trap);
+    renderCaseNotes(el as unknown as HTMLElement, info, caseTeacherNotes('af-moderate-congestion', true));
+    const af = CASE_TEACHING['af-moderate-congestion'];
+    expect(el.children.map((c) => c.textContent).slice(1)).toEqual(['Contexto real: Fibrilación auricular', af.mechanism, af.question]);
+    expect(info.textContent).toContain('Caso de referencia, sin trampa.');
+    expect(info.textContent).not.toContain(pia.trap);
+    renderCaseNotes(el as unknown as HTMLElement, info, caseTeacherNotes('af-moderate-congestion', false));
     expect(el.childNodes).toHaveLength(0);
     expect(el.textContent).toBe('');
+    expect(info.textContent).toBe('');
   });
 
   it('pulsar la PEEP ya pedida no es una intervención: ni la registra ni archiva las mediciones', () => {
@@ -824,6 +840,21 @@ describe('Pestaña Docente: lo que solo ve el docente (decisión 82)', () => {
     }
   });
 
+  it('al cambiar de caso borra las lecturas previas antes del siguiente cuadro docente', () => {
+    const sim = fakeTeacherSim('abdominal-hypertension');
+    const { ctx } = fakePanel(sim, true);
+    const host = new FakeElement('div');
+    const tab = new TeacherTab(ctx, host as unknown as HTMLElement);
+    ctx.sync();
+    const readings = findAll(host, (e) => e.classList.contains('debug') || e.classList.contains('readings'));
+    expect(readings).toHaveLength(3);
+    for (const el of readings) el.textContent = 'lectura anterior';
+    sim.patient = { id: 'cirrhosis-pulmonary-hypertension' };
+    tab.onSimulatorChanged();
+    expect(host.textContent).toContain(CASE_TEACHING['cirrhosis-pulmonary-hypertension'].question);
+    for (const el of readings) expect(el.textContent).toBe('');
+  });
+
   it('al apagar el modo docente se vacían las notas y el estado del lazo, también en el DOM oculto', () => {
     const sim = fakeTeacherSim('abdominal-hypertension');
     const { ctx, store } = fakePanel(sim, true);
@@ -832,7 +863,9 @@ describe('Pestaña Docente: lo que solo ve el docente (decisión 82)', () => {
     ctx.sync();
     const notes = () => findAll(host, (e) => e.classList.contains('case-notes'))[0].textContent;
     const loop = () => findAll(host, (e) => e.classList.contains('loop-state'))[0].textContent;
-    expect(notes()).toContain('VCI comprimida: el cálculo literal de grado 0');
+    const explanation = 'VCI comprimida: el cálculo literal de grado 0';
+    expect(notes()).toContain(CASE_TEACHING['abdominal-hypertension'].question);
+    expect(host.textContent).toContain(explanation);
     expect(loop()).toContain('14.0 mmHg · caso 14.0');
     // la verdad que pintó el bucle (`renderDebug`, que aquí no corre: necesita el simulador entero)
     const truth = findAll(host, (e) => e.classList.contains('debug'))[0];
@@ -840,6 +873,7 @@ describe('Pestaña Docente: lo que solo ve el docente (decisión 82)', () => {
     store.set({ debug: false });
     ctx.sync();
     expect(notes()).toBe('');
+    expect(host.textContent).not.toContain(explanation);
     expect(truth.textContent).toBe('');
     // quedan los rótulos de las filas, sin ningún valor del caso
     expect(loop()).not.toMatch(/\d/);
@@ -849,10 +883,14 @@ describe('Pestaña Docente: lo que solo ve el docente (decisión 82)', () => {
     ctx.sync();
     expect(loop()).not.toMatch(/\d/);
     expect(notes()).toBe('');
+    expect(host.textContent).not.toContain(explanation);
+    expect(host.textContent).not.toContain('La porta subestima');
     // y al volver al modo docente, todo otra vez
     store.set({ debug: true });
     ctx.sync();
-    expect(notes()).toContain('La porta subestima');
+    expect(notes()).toContain(CASE_TEACHING['cirrhosis-pulmonary-hypertension'].question);
+    expect(host.textContent).toContain('La porta subestima');
+    expect(host.textContent).not.toContain(explanation);
     expect(loop()).toContain('caso 14.0');
   });
 });

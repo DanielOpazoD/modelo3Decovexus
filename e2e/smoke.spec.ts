@@ -1213,11 +1213,12 @@ test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus me
   // modo alumno: ni el nombre del caso ni la trampa en pantalla ni en el DOM; las explicaciones de las trampas tampoco en
   // ningún JS que haya descargado (viajan con la pestaña Docente, que no se carga). El nombre de los casos sí va en el JS
   // principal, como el de siempre (`blind-mode-screen-only`)
+  const question = '¿Por qué una cava pequeña no descarta congestión?';
   const student = await page.locator('body').innerText();
-  for (const leak of ['Trampa', 'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación', 'Contexto real'])
+  for (const leak of [question, 'Trampa', 'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación', 'Contexto real'])
     expect(student, leak).not.toContain(leak);
   const html = await page.content();
-  for (const leak of ['Trampa ·', 'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación', 'Contexto real'])
+  for (const leak of [question, 'Trampa ·', 'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación', 'Contexto real'])
     expect(html, leak).not.toContain(leak);
   const scripts = await page.evaluate(() => [
     ...new Set([
@@ -1239,6 +1240,7 @@ test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus me
   for (const src of scripts) {
     const js = await (await page.request.get(src)).text();
     for (const leak of [
+      question,
       'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación',
       'La porta subestima',
       'VExUS 2 con discordancia entre territorios',
@@ -1276,7 +1278,18 @@ test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus me
   // cuadro de SwiftShader que tenga ocupado el hilo principal
   await expect(notes).toContainText('Trampa · PIA alta con fallo derecho', { timeout: 30_000 });
   await expect(notes).toContainText('Contexto real: Presión intraabdominal alta');
-  await expect(notes).toContainText('VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación');
+  await expect(notes).toContainText('La presión abdominal comprime la cava');
+  await expect(notes).toContainText(question);
+  const info = page.getByRole('button', { name: 'Ayuda: Caso y trampa', exact: true });
+  const explanation = 'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación';
+  await expect(info).toHaveAccessibleDescription(/VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación/);
+  await info.press('Enter');
+  const tip = page.locator('.tip').filter({ hasText: explanation });
+  await expect(tip).toBeVisible();
+  await expect(tip).toBeInViewport({ ratio: 1 });
+  await info.press('Escape');
+  await expect(tip).toBeHidden();
+  await expect(info).toBeFocused();
   // el panel docente se escribe con la cadencia de 250 ms; la verdad fisiológica pide más de 8 s de simulación
   // (`advance`: tiempo de simulación sin dibujar, no de reloj)
   await withinFrames(page, 20, 'estado del lazo del caso', contains(page, '.loop-state', 'caso 14.0'));
@@ -1287,8 +1300,7 @@ test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus me
   await expect(notes).toHaveText('');
   await expect(page.locator('.loop-state')).not.toContainText('caso');
   const after = await page.content();
-  for (const leak of ['VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación', 'VERDAD FISIOLÓGICA'])
-    expect(after, leak).not.toContain(leak);
+  for (const leak of [question, explanation, 'VERDAD FISIOLÓGICA']) expect(after, leak).not.toContain(leak);
   expect(errors2).toEqual([]);
 });
 

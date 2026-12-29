@@ -316,12 +316,12 @@ export class ControlPanel implements PanelContext {
  * clic lo fija hasta perder el foco (pantallas táctiles). Es la descripción accesible del botón
  * (`aria-describedby`); el nombre queda corto, «Ayuda: <sección>».
  */
-function infoTip(title: string, text: string): [HTMLButtonElement, HTMLElement] {
+function infoTip(title: string, text: string | Text): [HTMLButtonElement, HTMLElement] {
   const tip = element('div');
   tip.className = 'tip';
   tip.id = controlId(`ayuda-${title}`);
   tip.setAttribute('role', 'tooltip');
-  tip.textContent = text;
+  tip.append(text);
   const b = element('button');
   b.type = 'button';
   b.className = 'info';
