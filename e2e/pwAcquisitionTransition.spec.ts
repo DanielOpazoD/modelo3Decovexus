@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, measurePw, frames } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, measurePw, frames } from './support';
 
 const snapshot = (page: Page) =>
   page.evaluate(() => {
@@ -40,10 +40,7 @@ async function setSlider(page: Page, name: string, value: string) {
 test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capturas guardadas', async ({ page }) => {
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=1');
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   await page.keyboard.press('p');
   expect(
     await page.evaluate(() => {

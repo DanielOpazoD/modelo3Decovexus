@@ -63,6 +63,15 @@ export async function pickWindow(page: Page, id: string, act: 'click' | 'tap' = 
   await card[act]();
 }
 
+/** Pide la maniobra concreta en Ajustes. El botón de la barra alternaría la apnea si ya estaba activa. */
+export async function requestExpiratoryApnea(page: Page): Promise<void> {
+  const respiration = page.getByRole('button', { name: 'Respiración', exact: true });
+  if ((await respiration.getAttribute('aria-expanded')) !== 'true') await respiration.click();
+  const hold = page.getByRole('button', { name: 'Apnea espiratoria', exact: true });
+  await hold.click();
+  await expect(hold).toHaveAttribute('aria-pressed', 'true');
+}
+
 /** Deja pasar `n` cuadros: la consola PW cuenta la señal nueva desde el cuadro que vio el último cambio de puerta. */
 export async function frames(page: Page, n = 2): Promise<void> {
   const from = await framesRendered(page);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { captureBMode } from '../tools/fidelity/captureBMode';
-import { bootWithoutErrors, budget, windowAcquired, pickWindow } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, windowAcquired, pickWindow } from './support';
 
 const groups = [
   ['subxiphoid', 'epigastric', 'intercostal', 'subcostal'],
@@ -12,7 +12,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       budget(240_000);
       const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
       await page.selectOption('#case-select', caseId);
-      await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+      await requestExpiratoryApnea(page);
       for (const id of windows) {
         await pickWindow(page, id);
         // La ventana del riñón entra con Color (decisión 540); aquí se guarda su 2D.

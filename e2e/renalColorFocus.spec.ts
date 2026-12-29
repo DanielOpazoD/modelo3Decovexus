@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { captureNoiseFloorsDb, columnBandEnvelopes } from '../src/doppler/spectral';
 import { COLOR_DISPLAY_THRESHOLD } from '../src/ultrasound/renderer';
-import { bootWithoutErrors, budget, pickWindow, windowAcquired } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, pickWindow, windowAcquired } from './support';
 
 test('el foco electrónico cambia el volumen de Color en el par interlobar de s0028', async ({ page }) => {
   budget(180_000);
@@ -39,7 +39,7 @@ test('en el par interlobar una sola puerta recoge las dos bandas que localiza el
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno');
   await page.selectOption('#case-select', 'normal-adult');
   await pickWindow(page, 'hepatorenal');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).first().click();
+  await requestExpiratoryApnea(page);
   await page.locator('#mode-color').click();
   await page.locator('#mode-pw').click();
   const result = await page.evaluate((threshold) => {
@@ -98,7 +98,7 @@ test('la imagen final conserva los dos sentidos del Color renal en cada cuadro (
   budget(240_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
   await page.selectOption('#case-select', 'normal-adult');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await pickWindow(page, 'renal');
   // La ventana del riñón entra con Color (decisión 540): se espera a su anatomía antes de contar.
   await windowAcquired(page, 'renal');

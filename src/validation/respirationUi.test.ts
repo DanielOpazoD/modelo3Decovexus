@@ -59,6 +59,24 @@ function mount(held?: boolean, caseId: CaseId = 'normal-adult') {
 }
 
 describe('respiración del paciente en la sesión (decisión 535)', () => {
+  it('Adquirir abre solo la sonda y al cambiar de sección conserva la maniobra respiratoria', () => {
+    const { control, pattern, store } = mount();
+    const headings = ['Sonda', 'Respiración', 'Imagen', 'Datos técnicos', 'Modo M'];
+    const open = () => headings.filter((label) => control(label).getAttribute('aria-expanded') === 'true');
+    expect(open()).toEqual(['Sonda']);
+    control('Respiración').click();
+    expect(open()).toEqual(['Respiración']);
+    control('Profunda').click();
+    store.set({ mode: 'M' });
+    for (const title of ['Imagen', 'Modo M', 'Datos técnicos', 'Sonda']) {
+      control(title).click();
+      expect(open()).toEqual([title]);
+      expect(pattern()).toBe('deep');
+    }
+    control('Sonda').click();
+    expect(open()).toEqual([]);
+  });
+
   it('arranca respirando; otro caso o «Reiniciar paciente» lo encuentran respirando aunque se pidiera apnea', () => {
     const { session, panel, pattern } = mount();
     expect(session.sim.apnea).toBe(false);

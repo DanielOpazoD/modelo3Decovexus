@@ -1,7 +1,7 @@
 import { spectralSnapshot } from './spectralSnapshot';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, withinFrames } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, checkAfterEach, withinFrames } from './support';
 
 checkAfterEach();
 test('comparación venosa: reloj único, cursor, pausa, escala y cierre accesible sin cambiar al paciente', async ({ page }, info) => {
@@ -394,10 +394,7 @@ test('PW comparado: calidad visible sin marcas y recuperación al ampliar escala
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&docente=1');
   await page.selectOption('#case-select', 'severe-congestion');
   await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().patient.id)).toBe('severe-congestion');
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   await page.locator('#debug-toggle').check({ force: true });
   await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
   const before = await page.evaluate(() => {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, measurePw, frames } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, measurePw, frames } from './support';
 
 async function snapshot(page: Page) {
   return page.evaluate(() => {
@@ -89,10 +89,7 @@ test('captura congelada conserva alineación al invertir, desplazar baseline, re
   // Keep the 180 s work allowance separate from compilation, as the shared CI budget requires.
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   await page.keyboard.press('p');
   expect(
     await page.evaluate(() => {

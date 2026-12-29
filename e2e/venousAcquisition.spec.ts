@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, withinFrames } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, checkAfterEach, withinFrames } from './support';
 
 checkAfterEach();
 for (const caseId of ['normal-adult', 'severe-congestion'])
@@ -10,10 +10,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       budget(120_000);
       const errors = await bootWithoutErrors(page, '?e2e=1&docente=1');
       await page.selectOption('#case-select', caseId);
-      await page
-        .locator('button', { hasText: /Apnea\s*esp/ })
-        .first()
-        .click();
+      await requestExpiratoryApnea(page);
       await page.locator('#debug-toggle').check({ force: true });
       await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
       await page.evaluate(() => window.__vexusTest!.advance(30));

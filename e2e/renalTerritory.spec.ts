@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, measurePw, frames } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, measurePw, frames } from './support';
 
 for (const caseId of ['normal-adult', 'severe-congestion'] as const)
   test(`puerta arterial renal ${caseId}: no certifica continuidad venosa por error`, async ({ page }, testInfo) => {
@@ -7,10 +7,7 @@ for (const caseId of ['normal-adult', 'severe-congestion'] as const)
     await page.setViewportSize({ width: 1440, height: 1000 });
     const errors = await bootWithoutErrors(page, '?e2e=1&docente=1');
     await page.selectOption('#case-select', caseId);
-    await page
-      .locator('button', { hasText: /Apnea\s*esp/ })
-      .first()
-      .click();
+    await requestExpiratoryApnea(page);
     await page.locator('#mode-pw').click();
     expect(
       await page.evaluate(() => {
@@ -77,7 +74,7 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
 
   await page.selectOption('#case-select', 'severe-congestion');
   await expect.poll(() => page.evaluate(() => window.__vexusTest!.sim().patient.id)).toBe('severe-congestion');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await page.evaluate(() => {
     const t = window.__vexusTest!;
     t.advance(Math.max(0, 30 - t.sim().physiology.clock.t));

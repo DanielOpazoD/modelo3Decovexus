@@ -5,6 +5,7 @@ import { startupEntry } from '../src/app/startupTrace';
 import {
   BOOT_MS,
   bootWithoutErrors,
+  requestExpiratoryApnea,
   budget,
   checkAfterEach,
   stashLoggedErrors,
@@ -216,10 +217,7 @@ test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)
   // CI observó operaciones GPU de20–46s: plazo operativo de arranque+trabajo, no tolerancia de señal.
   budget(120_000);
   const errors = await bootWithoutErrors(page);
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   await page.keyboard.press('p');
   // píxeles del trazado de la captura (ámbar, #ffd166) en el espectro: el mapa de grises del espectro no llega a ese tono
   const tracePixels = () =>
@@ -261,10 +259,7 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   // ?docente: al final se abre la pestaña Docente (en producción la casilla solo aparece así)
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&docente=1');
   // Técnica del operador: apnea espiratoria (pestaña Adquirir) antes de medir la suprahepática
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   await page.keyboard.press('p');
   await expect(page.locator('#mode-pw')).toHaveClass(/active/);
   // el HUD se escribe en cada cuadro
@@ -335,12 +330,14 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   await page.locator('#debug-toggle').check({ force: true });
   await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
   expect(await simTime(page)).toBeGreaterThan(8);
+  await page.getByRole('button', { name: 'Verdad fisiológica', exact: true }).click({ force: true });
   await withinFrames(
     page,
     20,
     'panel docente con el reloj y la verdad',
     contains(page, '.debug', /t [\d.]+ s · latido[\s\S]*VERDAD FISIOLÓGICA \(últimos 6 s\)[\s\S]*Grado C de referencia: /),
   );
+  await expect(page.locator('.debug')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -452,10 +449,7 @@ test('las normales de la GPU coinciden con el gradiente de la distancia de TS en
   budget(240_000);
   const errors = await bootWithoutErrors(page);
   // apnea espiratoria: los planos cortan la anatomía en la misma posición que el gemelo de TS
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   const views = [
     { startPoint: 'subxiphoid' },
     { startPoint: 'intercostal' },
@@ -539,10 +533,7 @@ test('ecos de interfaz: paredes y cápsula brillan y el espejo diafragmático no
   // preperitoneal y el peritoneo parietal a 0,7 mm), con techo para que no se blanquee; el espejo queda a ≤ 0,01 mm de la pleura.
   budget(300_000);
   const errors = await bootWithoutErrors(page);
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   const seen = { peritoneum: 0, diaphragm: 0, lumen: 0 };
   // paredes de vaso casi perpendiculares (< 15°): +14 dB con GPU real; sin eco de interfaz, el moteado solo da ~4 dB
   const tubePeaks: number[] = [];
@@ -725,10 +716,7 @@ test('pared (decisión 62): líneas brillantes, grasa hipoecoica con septos, mú
   // 12,7 dB, y 6,8 el moteado solo.
   budget(300_000);
   const errors = await bootWithoutErrors(page);
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   for (const startPoint of ['subxiphoid', 'epigastric', 'flank'] as const) {
     const s = await page.evaluate((id) => window.__vexusTest!.fidelity({ startPoint: id, display: true, compound: false }), startPoint);
     const w = s.display!.wall;
@@ -933,10 +921,7 @@ test('el moteado del hígado persiste al inclinar la sonda medio grado y se renu
   budget(240_000);
   const errors = await bootWithoutErrors(page);
   // apnea espiratoria: entre cuadros solo se mueve la sonda
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   const r = await page.evaluate(() => {
     const h = window.__vexusTest!;
     return {
@@ -961,10 +946,7 @@ test('el fundido del ancla del moteado no da saltos: la textura y la correlació
   // parecerse al anterior (un fundido mal cableado daría un destello o un salto de grano).
   budget(240_000);
   const errors = await bootWithoutErrors(page);
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   // Hacia los dos lados: hasta la 561 el apoyo de la sonda saltaba 2,7 mm a +15° y la imagen con él.
   for (const stepDeg of [-1, 1]) {
     const frames = await page.evaluate(
@@ -1018,10 +1000,7 @@ test('sin contacto no hay Doppler: el color y el espectro se apagan al levantar 
   // PW 24 dB sobre el suelo en contacto y 7,5 dB (el valor del ruido puro) levantada.
   budget(240_000);
   const errors = await bootWithoutErrors(page);
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   const r = await page.evaluate(() => {
     const T = window.__vexusTest!;
     const out: Record<string, number | boolean | null> = {};
@@ -1061,10 +1040,7 @@ test('sin contacto no hay Doppler: el color y el espectro se apagan al levantar 
 test('tríplex (decisión 66): el color sigue en pantalla con el PW, la puerta nace en la caja y la caja la acompaña', async ({ page }) => {
   budget(240_000);
   const errors = await bootWithoutErrors(page);
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   await page.evaluate(() => window.__vexusTest!.goToStartPoint('renal'));
   await page.locator('#mode-color').click();
   // con el color solo, una puerta fuera de la caja no la mueve (la caja no sigue a una puerta que no se ve)
@@ -1128,10 +1104,7 @@ test('color realista (decisión 70): sin bloques de celda, grano correlado y rel
   // iguales, y la correlación cae con la distancia (un grano de tamaño finito).
   budget(240_000);
   const errors = await bootWithoutErrors(page);
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   // la suprahepática izquierda, casi a lo largo del haz
   await page.evaluate(() => window.__vexusTest!.goToStartPoint('subcostal'));
   await page.locator('#mode-color').click();
@@ -1291,15 +1264,19 @@ test('intervenciones docentes (decisión 79): bolo y PEEP mueven el lazo del sim
   page,
 }) => {
   budget(180_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&docente=1');
   // `force`: con render por software el hilo principal no deja a los elementos «estables»
   await page.locator('#debug-toggle').check({ force: true });
   await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
+  await page.getByRole('button', { name: 'Intervenciones', exact: true }).click({ force: true });
   const interventionStatus = page.getByRole('tabpanel', { name: 'Docente' }).getByRole('status');
   const loop = () => page.evaluate(() => window.__vexusTest!.circulation());
   expect(await loop()).toMatchObject({ caseId: 'normal-adult', rapMeanMmHg: 5, fluidTargetMl: 0, peepTargetCmH2O: 0, interventions: 0 });
   await page.getByRole('button', { name: 'Añadir 500 mL', exact: true }).click({ force: true });
   await expect(interventionStatus.filter({ hasText: 'Adición de 500 mL al modelo en curso' })).toBeVisible();
+  await expect(page.locator('#tabpanel-docente .section-toggle[aria-expanded="true"]')).toHaveText('Intervenciones');
+  expect(await page.locator('.console-scroll').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   expect(await loop()).toMatchObject({ fluidTargetMl: 500, interventions: 1 });
   // 30 s de simulación sin renderizar (tiempo docente acelerado: el bolo llega en ~30 s): la PAD sube ~3 mmHg
   await page.evaluate(() => window.__vexusTest!.advance(30));
@@ -1349,6 +1326,7 @@ test('el anuncio docente no mueve Reiniciar paciente entre apuntar y hacer clic'
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&docente=1');
   await page.locator('#debug-toggle').check({ force: true });
   await page.getByRole('tab', { name: 'Docente' }).click({ force: true });
+  await page.getByRole('button', { name: 'Intervenciones', exact: true }).click({ force: true });
   const reset = page.getByRole('button', { name: 'Reiniciar paciente', exact: true });
   await reset.scrollIntoViewIfNeeded();
   // El handler vacía el anuncio y lo repone 50 ms después. Medir en el mismo turno observa la región vacía,

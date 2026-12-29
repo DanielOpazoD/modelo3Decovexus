@@ -73,6 +73,8 @@ export class TeacherTab {
     return this.#venous?.dialog.open ?? false;
   }
   #debugEl!: HTMLElement;
+  #acquisition!: HTMLElement;
+  #diagnostics!: HTMLElement;
   #caseEl!: HTMLElement;
   /** Caso y modo de lo que solo ve el docente, ya pintado (se repinta solo si cambian). */
   #caseKey = '';
@@ -108,21 +110,26 @@ export class TeacherTab {
     this.#caseEl = element('div');
     this.#caseEl.className = 'case-notes';
     caseSec.appendChild(this.#caseEl);
-    this.#buildInterventions(p);
-    const comparison = this.#ctx.section(p, 'Comparación venosa');
-    button(row(comparison), 'Abrir comparación venosa', () => {
-      this.#venous ??= new VenousViewer(this.#ctx, comparison);
+    button(row(caseSec), 'Abrir comparación venosa', () => {
+      this.#venous ??= new VenousViewer(this.#ctx, caseSec);
       this.#venous.open();
     });
-    const sec = this.#ctx.section(p, 'Verdad fisiológica y adquisición');
-    note(sec, 'Oculto al alumno; la verdad del caso y lo adquirido se calculan por separado.');
-    this.#debugEl = element('div');
-    this.#debugEl.className = 'debug';
-    sec.appendChild(this.#debugEl);
+    this.#buildInterventions(p);
+    const sec = this.#ctx.section(p, 'Verdad fisiológica', {
+      collapsed: true,
+      info: 'Solo para el docente. La verdad del caso y los datos adquiridos se calculan por separado.',
+    });
+    this.#debugEl = note(sec);
+    this.#debugEl.classList.add('debug');
+    this.#acquisition = note(this.#ctx.section(p, 'Estado y adquisición', { collapsed: true }));
+    this.#acquisition.classList.add('readings');
     const diag = this.#ctx.section(p, 'Diagnóstico', {
+      collapsed: true,
       info: 'Versión, commit, navegador, GPU, caso, equipo y últimos errores, en un JSON. Sin datos del usuario.',
     });
     button(row(diag), 'Descargar diagnóstico', () => this.onExportDiagnostics());
+    this.#diagnostics = note(diag);
+    this.#diagnostics.classList.add('readings');
     this.#ctx.track({ sync: () => this.#applyTeacherMode() });
   }
 
@@ -133,6 +140,7 @@ export class TeacherTab {
   #buildInterventions(p: HTMLElement): void {
     const sim = this.#ctx.sim;
     const sec = this.#ctx.section(p, 'Intervenciones', {
+      collapsed: true,
       info:
         `La PAD media sale del cruce del retorno venoso con la curva de Starling del VD; las ondas conservan su forma. ` +
         `Las perturbaciones de volumen usan una cinética sintética acelerada ×${FLUID_TIME_ACCELERATION}; no modelan ` +
@@ -140,6 +148,7 @@ export class TeacherTab {
         `vuelve al caso. Cada intervención borra las mediciones de «Resultado»: el grado no mezcla el antes y el después.`,
     });
     const fluids = row(sec);
+    fluids.classList.add('compact');
     const fluidButtons: Array<{ el: HTMLButtonElement; sign: 1 | -1 }> = [
       {
         el: button(fluids, `Añadir ${FLUID_STEP_ML.bolusSmall} mL`, () =>
@@ -192,7 +201,7 @@ export class TeacherTab {
       .setAttribute('aria-labelledby', peepLabel.id);
     sec.appendChild(peepRow);
     // Los controles quedan antes de los valores y anuncios variables: al reaparecer el status no mueve el clic de reinicio.
-    button(row(sec), 'Reiniciar paciente', () => {
+    button(fluids, 'Reiniciar paciente', () => {
       const error = this.onResetPatient();
       this.#announce(error ? `No se pudo reiniciar el paciente: ${errorMessage(error)}` : 'Paciente reiniciado: vuelve al caso.');
       this.#ctx.sync();
@@ -250,6 +259,8 @@ export class TeacherTab {
     }
     this.#clearAnnouncement();
     this.#debugEl.textContent = '';
+    this.#acquisition.textContent = '';
+    this.#diagnostics.textContent = '';
     for (const el of Object.values(this.#loopRows)) el.textContent = '';
   }
 
@@ -359,16 +370,14 @@ export class TeacherTab {
         errs.map((e) => `  [${e.source}] ${e.message}${e.count > 1 ? ` ×${e.count}` : ''}`).join('\n') +
         '\n'
       : '';
+    this.#diagnostics.textContent = errTxt + eqTxt + gpuTxt;
     this.#debugEl.textContent =
-      errTxt +
-      eqTxt +
-      gpuTxt +
-      `t ${t.toFixed(2)} s · latido ${s.beatIndex} · fase ${s.cardiacPhase.toFixed(2)} · resp ${s.resp.volume.toFixed(2)}\n` +
+      `t ${t.toFixed(2)} s · latido ${s.beatIndex} · fase ${s.cardiacPhase.toFixed(2)} · resp ${s.resp.volume.toFixed(2)}\n` + truth;
+    this.#acquisition.textContent =
       `P_AD ${s.pRa.toFixed(1)} · P_VCI ${s.pIvc.toFixed(1)} (Ptm ${s.pIvcTransmural.toFixed(1)}) · P_hep ${s.pHepatic.toFixed(1)} · P_abd ${s.pAbd.toFixed(1)} mmHg\n` +
       `Lazo: PAD media ${loop.rapMeanMmHg.toFixed(1)} (llenado ${loop.fillingRapMmHg.toFixed(1)}) · Pmsf ${loop.pmsfMmHg.toFixed(1)} mmHg · GC ${((loop.cardiacOutputMlS * 60) / 1000).toFixed(2)} L/min\n` +
       `Q_hv ${s.qHepaticVein.toFixed(1)} · Q_pv ${s.qPortal.toFixed(1)} · Q_ha ${s.qHepaticArtery.toFixed(1)} mL/s · VCI AP/lat ${ivcDiameterText(s.ivc.dApMm)}/${s.ivc.dLatMm.toFixed(1)} mm\n` +
       `u VSH dcha ${(s.velocities.hvRight / 10).toFixed(1)} · porta ${(s.velocities.pvTrunk / 10).toFixed(1)} · VCI ${(s.velocities.ivcSupra / 10).toFixed(1)} · v. interlobar ${(s.velocities.interlobarVein2 / 10).toFixed(1)} cm/s\n` +
-      gateTxt +
-      truth;
+      gateTxt;
   }
 }

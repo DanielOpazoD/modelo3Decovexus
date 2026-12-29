@@ -4,9 +4,16 @@
  * El estado se anuncia con `aria-expanded` en el botón.
  */
 
-/** El botón pliega o despliega `block` (clase `collapsed`). */
-export function bindCollapsible(toggle: HTMLButtonElement, block: HTMLElement, open = true): void {
+/** Cada grupo conserva el cierre de su última sección abierta, sin simular otro clic ni desplazar el foco. */
+const closeSection = new WeakMap<HTMLElement, () => void>();
+
+/** El botón pliega o despliega `block`. Si pertenece a un grupo, solo uno queda abierto. */
+export function bindCollapsible(toggle: HTMLButtonElement, block: HTMLElement, open = true, group?: HTMLElement): void {
   const set = (o: boolean): void => {
+    if (o && group) {
+      closeSection.get(group)?.();
+      closeSection.set(group, () => set(false));
+    }
     block.classList.toggle('collapsed', !o);
     toggle.setAttribute('aria-expanded', String(o));
   };

@@ -290,7 +290,8 @@ export class ControlPanel implements PanelContext {
     toggle.setAttribute('aria-controls', body.id);
     s.append(head, body);
     parent.appendChild(s);
-    bindCollapsible(toggle, s, !opts.collapsed);
+    const accordion = parent.id === 'tabpanel-adquirir' || parent.id === 'tabpanel-docente';
+    bindCollapsible(toggle, s, !opts.collapsed, accordion ? parent : undefined);
     return body;
   }
 

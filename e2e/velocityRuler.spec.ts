@@ -1,14 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, windowAcquired, withinSimSeconds, pickWindow } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, windowAcquired, withinSimSeconds, pickWindow } from './support';
 
 test('escala PW lateral: cero, inversión, tamaño y ECG alineados', async ({ page }, testInfo) => {
   budget(180_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
-  await page
-    .locator('button', { hasText: /Apnea\s*esp/ })
-    .first()
-    .click();
+  await requestExpiratoryApnea(page);
   // Settle physiology before enabling the expensive IQ observer. Only the following
   // eight seconds are needed for this ruler/viewport test, not thirty discarded seconds.
   const warmup = await page.evaluate(() => {
@@ -156,7 +153,7 @@ test('escala PW lateral: cero, inversión, tamaño y ECG alineados', async ({ pa
 test('la línea de base PW se encuadra en ambos sentidos y cede al mando manual', async ({ page }) => {
   budget(220_000);
   const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   await pickWindow(page, 'splenorenal');
   await windowAcquired(page, 'splenorenal');
   await page.evaluate(() => window.__vexusTest!.advance(8));

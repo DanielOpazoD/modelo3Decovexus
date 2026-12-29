@@ -4,6 +4,7 @@ import { bootWithoutErrors, budget, expectSameImage } from './support';
 
 test('copiar posición conserva mandos exactos y distingue la imagen congelada', async ({ page }) => {
   budget(20_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
   const errors = await bootWithoutErrors(page, '?e2e=app');
   let copied = '';
   // Captura solo el texto escrito por este botón; no lee ni altera el portapapeles del usuario.
@@ -19,11 +20,24 @@ test('copiar posición conserva mandos exactos y distingue la imagen congelada',
     s.setPose({ ...s.pose, phi: 3.019419873456789, z: -40.0000123456789 });
   });
   await page.getByRole('button', { name: 'Congelar', exact: true }).click();
+  const technical = page.getByRole('button', { name: 'Datos técnicos', exact: true });
+  await expect(technical).toHaveAttribute('aria-expanded', 'false');
+  const details = page.locator('#status, #build-info, #probe-position');
+  await expect(details).toHaveCount(3);
+  for (const item of await details.all()) await expect(item).toBeHidden();
+  await expect(page.getByText('Copiar posición', { exact: true })).toBeHidden();
   await page.getByRole('slider', { name: 'Rotación', exact: true }).press('ArrowRight');
   const before = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
     return structuredClone({ pose: s.pose, equipment: s.equipment, t: s.physiology.clock.t, pixels: [...s.renderer.readDisplay().gray] });
   });
+  await technical.press('Enter');
+  await expect(technical).toBeFocused();
+  await expect(technical).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: 'Sonda', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  for (const item of await details.all()) await expect(item).toBeVisible();
+  await expect(page.locator('#probe-position')).toContainText('acoplamiento');
+  expect(await page.locator('.console-scroll').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   await page.getByRole('button', { name: 'Copiar posición', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Posición actual copiada' })).toBeVisible();
   const value = JSON.parse(copied) as ProbePositionInput & { scope: string; units: object };
@@ -50,6 +64,7 @@ test('copiar posición conserva mandos exactos y distingue la imagen congelada',
 test('portapapeles denegado o ausente ofrece texto seleccionado sin afirmar que lo copió', async ({ page }) => {
   budget(20_000);
   const errors = await bootWithoutErrors(page, '?e2e=app');
+  await page.getByRole('button', { name: 'Datos técnicos', exact: true }).click();
   for (const unavailable of [false, true]) {
     await page.evaluate((missing) => {
       Object.defineProperty(navigator, 'clipboard', {

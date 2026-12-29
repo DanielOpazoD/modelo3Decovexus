@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, budget, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
+import { bootWithoutErrors, requestExpiratoryApnea, budget, windowAcquired, withinFrames, withinSimSeconds, pickWindow } from './support';
 
 for (const caseId of ['normal-adult', 'severe-congestion'])
   test(`pressure control commands the full physical lift range, ${caseId}`, async ({ page }, info) => {
@@ -112,7 +112,7 @@ test('la intercostal distingue la pérdida de apoyo de la sombra costal', async 
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno');
   await pickWindow(page, 'intercostal');
   await windowAcquired(page, 'intercostal');
-  await page.getByRole('button', { name: 'Apnea espiratoria', exact: true }).click();
+  await requestExpiratoryApnea(page);
   const pose = await page.evaluate(() => window.__vexusTest!.sim().pose);
   const rock = pose.rock - (8 * Math.PI) / 180;
   const warning = page.locator('#contact-warning');

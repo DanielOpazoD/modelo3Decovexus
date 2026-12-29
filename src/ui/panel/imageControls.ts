@@ -9,7 +9,9 @@ export const IMAGE_ADVANCED_INFO =
   `Composición espacial: promedia tres miradas (0° y ±${COMPOUND.steerDeg}°); el moteado pierde contraste ` +
   'con el mismo grano y las sombras se acortan; se apaga con el color. Armónica (THI): emite a 1,75 MHz y forma la imagen con ' +
   'el armónico de 3,5 MHz del propio tejido: menos neblina y reverberación, algo más de ruido en profundidad; el color y el PW ' +
-  'siguen en fundamental. TGC, de superficial a profundo: amplifica ecos y ruido por igual; no recupera lo que la atenuación extinguió.';
+  'siguen en fundamental. TGC amplifica ecos y ruido por igual. No recupera lo que la atenuación extinguió. ' +
+  'La reducción de moteado suaviza la imagen 2D sin cambiar la adquisición. ' +
+  'Se suspende con Color. PW y M no la usan.';
 
 /** Profundidad y ganancia, siempre a la vista en la barra inferior. */
 export function buildImageKnobs(ctx: PanelContext, sec: HTMLElement): void {
@@ -80,12 +82,13 @@ export function buildImageAdvanced(ctx: PanelContext, sec: HTMLElement): void {
       format: (v) => ['No', 'Media', 'Alta'][v],
     }),
   );
-  note(sec, 'Procesado del equipo: suaviza el moteado sin tocar la adquisición. Se suspende con Color; PW y M no lo usan.');
+  const switches = row(sec);
+  switches.classList.add('compact');
   // Composición espacial (decisión 58): el conmutador; con el color encendido no se forma
   ctx.track(
     button(
-      row(sec),
-      'Composición espacial',
+      switches,
+      'Composición',
       () => ctx.dispatch({ type: 'compound', enabled: !s().bmode.compound }),
       () => s().bmode.compound,
     ),
@@ -93,7 +96,7 @@ export function buildImageAdvanced(ctx: PanelContext, sec: HTMLElement): void {
   // Armónica tisular (decisión 77): el conmutador; solo cambia el modo B
   ctx.track(
     button(
-      row(sec),
+      switches,
       'Armónica (THI)',
       () => ctx.dispatch({ type: 'harmonic', enabled: !s().bmode.harmonic }),
       () => s().bmode.harmonic,
