@@ -35,6 +35,7 @@ export interface Navigator3DOptions {
   getRespCaudalMm: () => number;
   /** Calibres del caso (escala de radio por vaso y sección de la VCI) en régimen. */
   getCaliber: () => VesselCaliber;
+  onContextChange?: (state: 'lost' | 'restored') => void;
 }
 
 /** Campo de visión vertical de la cámara (grados) en un lienzo apaisado o cuadrado. */
@@ -426,12 +427,16 @@ export class Navigator3D {
 
   private onContextLost = (): void => {
     errorLog.report('navegador3d', 'contexto WebGL 3D perdido');
+    this.renderer.domElement.hidden = true;
+    this.opts.onContextChange?.('lost');
   };
 
   /** three rehace su estado (`initGLContext`): el fondo vuelve a negro y la escena estática no tiene recursos. */
   private onContextRestored = (): void => {
     this.renderer.setClearColor(CLEAR_COLOR);
     this.dirty = true;
+    this.renderer.domElement.hidden = false;
+    this.opts.onContextChange?.('restored');
   };
 
   private onWheel = (e: WheelEvent): void => {

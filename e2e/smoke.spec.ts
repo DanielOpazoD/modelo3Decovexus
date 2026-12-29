@@ -396,6 +396,9 @@ test('el navegador 3D sobrevive a la pérdida de su contexto WebGL: la registra 
   // el bucle solo pone valla en el contexto 3D cuando este envió un dibujo (`renderRevision`)
   const navFences = () => page.evaluate(() => window.gpuProgress?.find((row) => row.canvas === 'nav3d')?.fences ?? 0);
   await expect.poll(navFences, { timeout: BOOT_MS }).toBeGreaterThan(0);
+  const notice = page.locator('#nav3d').getByRole('alert');
+  const layers = page.locator('#nav-layers');
+  await layers.focus();
   await page.evaluate(() => {
     const gl = document.querySelector<HTMLCanvasElement>('#nav3d canvas')!.getContext('webgl2')!;
     const ext = gl.getExtension('WEBGL_lose_context')!;
@@ -405,10 +408,17 @@ test('el navegador 3D sobrevive a la pérdida de su contexto WebGL: la registra 
   await expect
     .poll(() => page.evaluate(() => window.__vexusTest!.loggedErrors()), { timeout: 30_000 })
     .toContain('navegador3d: contexto WebGL 3D perdido');
+  await expect(page.locator('#nav3d canvas')).toBeHidden();
+  await expect(notice).toHaveText('Recuperando 3D…');
+  await expect(notice).toBeVisible();
+  await expect(layers).toBeFocused();
   const lost = await navFences();
   await page.evaluate(() => (window as unknown as { __lc3d: WEBGL_lose_context }).__lc3d.restoreContext());
   // sin interacción: la restauración marca la escena estática y el bucle la vuelve a enviar
   await expect.poll(navFences, { timeout: BOOT_MS }).toBeGreaterThan(lost);
+  await expect(page.locator('#nav3d canvas')).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await expect(layers).toBeFocused();
   await test.info().attach('navegador-3d-restaurado', { body: await page.locator('#nav3d canvas').screenshot(), contentType: 'image/png' });
   await clockRuns(page, 'el reloj sigue tras recuperar el contexto 3D');
   expect(errors).toEqual([]);
