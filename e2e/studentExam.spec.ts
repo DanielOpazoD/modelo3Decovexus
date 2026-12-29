@@ -22,9 +22,15 @@ async function calipers(page: Page, x: number, y1: number, y2: number) {
 
 // Avanza el reloj de adquisición sin esperar al renderizado de cada cuadro en SwiftShader.
 // La consola detecta la nueva puerta antes de contar los latidos.
-async function sample(page: Page, x: number, y: number) {
+async function sample(page: Page, x: number, y: number, depthMm?: number) {
   await point(page, x, y);
   await frames(page);
+  if (depthMm) {
+    const depth = page.getByRole('slider', { name: 'Profundidad', exact: true });
+    await depth.fill(String(depthMm));
+    await expect(depth).toHaveValue(String(depthMm));
+    await frames(page);
+  }
   // La autoescala puede cambiar la PRF y reiniciar el recuento. Solo medir latidos de la nueva escala.
   const progress = page.locator('#pw-progress');
   for (let i = 0; i < 3; i++) {
@@ -82,7 +88,10 @@ for (const patient of ['A', 'D']) {
         await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
         await expect(page.locator('[data-step="renal"] .step-value')).toBeEmpty();
       }
-      await sample(page, x, y);
+      // En D la porta está a 9,5 cm. Tras colocar la puerta, acortar el campo deja margen a la autoescala
+      // para que el pico no se pliegue en tríplex. Un aviso de profundidad sigue invalidando la captura.
+      await sample(page, x, y, severe && vessel === 'portal' ? 115 : undefined);
+      await expect(placement).toBeVisible();
       await expect(placement).toHaveText('4 de 4 latidos utilizables');
       await measure.click();
       await expect(page.locator('#pw-review-status')).toContainText('4 de 4 latidos utilizables');
@@ -103,7 +112,7 @@ for (const patient of ['A', 'D']) {
       ]) {
         await page.setViewportSize({ width, height });
         await frames(page);
-        await expect(result.locator('.grade')).toBeInViewport();
+        await expect(result.locator('.grade')).toBeInViewport({ ratio: 1 });
         await page.screenshot({ path: test.info().outputPath(`grado-${width}x${height}.png`) });
       }
     }
