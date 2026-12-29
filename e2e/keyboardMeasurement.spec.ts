@@ -11,8 +11,8 @@ const live = (page: Page) =>
 
 /**
  * El protocolo con el teclado (objetivo 6), sin ratón ni ganchos de posición: en vivo, las flechas sobre la imagen enfocada
- * llevan la puerta PW; en el paso de la cava, «Medir» pasa el foco a la imagen, flechas e Intro miden y el foco vuelve al botón.
- * En los demás pasos el foco no sale de «Medir» entre abrir el PW, que pide la apnea, y tomar la medida.
+ * llevan la puerta PW. «Medir VCI» pasa el foco a la imagen, flechas e Intro miden y el foco vuelve al botón.
+ * En los demás pasos el botón conserva el foco cuando cambia de «Activar PW» a «Medir».
  */
 test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la imagen enfocada', async ({ page }) => {
   budget(120_000);
@@ -31,7 +31,9 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   expect(after.pose).toEqual(before.pose);
   await page.keyboard.press('2');
 
-  const row = page.getByRole('button', { name: 'Medir', exact: true });
+  const row = page.locator('#measure');
+  await expect(row).toHaveRole('button');
+  await expect(row).toHaveAccessibleName('Medir VCI');
   const output = page.locator('[data-step="ivc"] .step-value');
   const freeze = page.locator('#freeze');
   // Intro mantenida: la primera pulsación arma y pasa el foco a la imagen; su repetición no fija puntos. El primer punto
@@ -50,6 +52,7 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(output).toHaveText('10,0 mm');
+  await expect(page.locator('#exam-value')).toHaveText(/^VExUS 0 · cava < 2 cm$/);
   await expect(row).toBeFocused();
   // Esc tras el primer punto cancela sin medir, conserva la medida anterior (decisión 435) y también devuelve el foco
   await page.keyboard.press('Enter');
@@ -69,18 +72,22 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
     'Imagen de la serie anterior: reanuda y adquiere una imagen nueva antes de medir.',
   );
   await expect(output).toHaveText('');
+  await expect(page.locator('#exam-value')).toHaveText('Pendiente');
+  await expect(page.locator('#exam-grade')).toBeDisabled();
 
-  // «Medir» abre el PW del paso y conserva el foco hasta que hay latidos: el segundo Espacio mide
+  // El botón conserva el foco hasta que hay latidos y el segundo Espacio mide.
   await page.locator('[data-step="hepatic"]').press('Enter');
   await windowAcquired(page, 'intercostal');
+  await expect(row).toHaveAccessibleName('Activar PW');
   await row.focus();
   await page.keyboard.press('Space');
   await expect.poll(async () => (await live(page)).pw.enabled).toBe(true);
   await expect(row).toBeDisabled();
   await expect(row).toBeFocused();
+  await expect(row).toHaveAccessibleName('Medir');
   await page.keyboard.press('Space');
   await expect(freeze).toHaveAttribute('aria-pressed', 'false');
-  // La apnea la pidió «Medir» al abrir el PW (decisión 544); la puerta, sobre la vena para que la toma valga (decisión 540).
+  // «Activar PW» pidió la apnea (decisión 544). La puerta va sobre la vena para que la toma valga (decisión 540).
   await expect(page.locator('#apnea')).toHaveAttribute('aria-pressed', 'true');
   await withinSimSeconds(page, 3, 'anatomía adquirida en apnea', () =>
     page.evaluate(() => {

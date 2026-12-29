@@ -262,11 +262,16 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       result: (step) => panel.measurements.examResult(step),
     });
     const grade = $<HTMLButtonElement>('exam-grade');
+    const gradeValue = $('exam-value');
+    const measureBtn = $<HTMLButtonElement>('measure');
     panel.track({
       sync: () => {
         exam.sync();
-        syncText(grade, panel.measurements.examGrade);
-        grade.hidden = !grade.textContent;
+        // La primera medida puede bastar. En modo ciego el resumen solo ofrece revisar el intento.
+        const summary = panel.measurements.examGrade;
+        syncText(gradeValue, summary || 'Pendiente');
+        grade.disabled = !summary;
+        syncText(measureBtn, modeHasPw(store.get().mode) ? 'Medir' : exam.step === 'ivc' ? 'Medir VCI' : 'Activar PW');
       },
     });
     grade.onclick = () => {
@@ -496,7 +501,6 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     // Un solo botón para medir lo del paso: mide y guarda el espectro con PW, arma el calibrador de la cava (sobre la
     // imagen o sobre la franja M) y, en los demás pasos, abre antes el PW. Tras un clic del ratón suelta el foco: Espacio
     // sigue congelando.
-    const measureBtn = $<HTMLButtonElement>('measure');
     const holdBreath = () => panel.setRespiration('apnea-expiratory');
     measureBtn.addEventListener('click', (e) => {
       if (measureBtn.ariaDisabled === 'true') return;

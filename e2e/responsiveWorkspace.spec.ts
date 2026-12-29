@@ -130,7 +130,10 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
           expect(contrasts.find((s) => s.selector === selector)!.backgroundLuminance, selector).toBeLessThan(0.1);
         await expect(page.locator('#sector-wrap')).not.toContainText(/pacientes sintéticos|no utilizar para diagnóstico/i);
         await expect(page.locator('.win-card')).toHaveCount(WINDOW_GROUPS.reduce((n, group) => n + group.windows.length, 0));
-        const lastStep = page.locator('.step-head').last();
+        // Sin mediciones, el grado se ve y queda fuera del recorrido de Tab hasta que se pueda consultar.
+        await expect(page.locator('#exam-grade')).toBeVisible();
+        await expect(page.locator('#exam-grade')).toBeDisabled();
+        const lastStep = page.locator('#start-points .step-head').last();
         await lastStep.focus();
         await expect(lastStep).toBeFocused();
         await expect(lastStep).toBeInViewport();

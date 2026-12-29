@@ -101,7 +101,7 @@ describe('Tarjetas de ventanas: la ventana actual', () => {
 
 describe('El examen en cuatro pasos (212 y 534)', () => {
   it('ofrece cuatro grupos y once accesos únicos, compartidos con las marcas 3D', () => {
-    expect(WINDOW_GROUPS.map((group) => group.label)).toEqual(['Cava', 'Suprahepática', 'Porta', 'Riñón']);
+    expect(WINDOW_GROUPS.map((group) => group.label)).toEqual(['Subcostal', 'Suprahepática', 'Porta', 'Riñón']);
     expect(WINDOW_GROUPS.map((group) => group.windows.map(([id]) => id))).toEqual([
       ['subxiphoid', 'epigastric', 'heart4c', 'aortaSagittal'],
       ['intercostal', 'subcostal'],

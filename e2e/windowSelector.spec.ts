@@ -15,9 +15,16 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   await expect(page.locator('#settings')).toBeHidden();
   await expect(page.locator('#cut-block')).toBeHidden();
   await expect(page.locator('.step-head').first()).toHaveAttribute('aria-expanded', 'true');
-  // «Medir» con el ratón no se queda el foco: Espacio congela, y los dos puntos dan el diámetro en el paso.
+  const grade = page.locator('#exam-grade');
+  await expect(grade).toBeInViewport();
+  await expect(grade).toBeDisabled();
+  await expect(grade.locator('.step-name')).toHaveText('Grado');
+  await expect(grade.locator('.step-value')).toHaveText('Pendiente');
+  // «Medir VCI» con el ratón no se queda el foco. Espacio congela y los dos puntos dan el diámetro en el paso.
   const freeze = page.locator('#freeze');
-  await page.locator('#measure').click();
+  const measure = page.locator('#measure');
+  await expect(measure).toHaveAccessibleName('Medir VCI');
+  await measure.click();
   await expect(page.locator('.measure-hint')).toContainText('las dos paredes de la cava');
   await page.keyboard.press('Space');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
@@ -25,20 +32,24 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   for (const dy of [0.5, 0.55]) await page.mouse.click(image.x + image.width / 2, image.y + image.height * dy);
   const cava = page.locator('[data-step="ivc"] .step-value');
   await expect(cava).toHaveText(/^\d+,\d mm$/);
+  await expect(grade).toBeEnabled();
+  await expect(grade.locator('.step-value')).toHaveText(/^VExUS \d/);
   // El lector de pantalla lo oye con los ajustes cerrados: el anunciador está en el examen.
   await expect(page.locator('.exam [aria-live="polite"]')).toHaveText(new RegExp(`^Cava ${await cava.innerText()}\\. VExUS `));
-  // En M, fuera de la cava, «Medir» también hace lo del paso: abre el PW y no guarda otra cava.
+  // En M, fuera de la cava, el botón ofrece abrir el PW y no guarda otra cava.
   const before = await cava.innerText();
   await page.locator('[data-step="portal"]').click();
   await page.locator('#mode-m').click();
-  await expect(page.locator('#measure')).toBeEnabled();
-  await page.locator('#measure').click();
+  await expect(measure).toBeEnabled();
+  await expect(measure).toHaveAccessibleName('Activar PW');
+  await measure.click();
   await expect(page.locator('#mode-pw')).toHaveAttribute('aria-pressed', 'true');
+  await expect(measure).toHaveAccessibleName('Medir');
   await expect(page.locator('.measure-hint')).toBeHidden();
   await expect(cava).toHaveText(before);
   const menu = page.locator('#start-points');
   const expected = [
-    ['Cava', ['Eje largo', 'Eje corto', 'Corazón', 'Aorta']],
+    ['Subcostal', ['Eje largo', 'Eje corto', 'Corazón', 'Aorta']],
     ['Suprahepática', ['Intercostal', 'Subcostal']],
     ['Porta', ['Intrahepática', 'Subcostal']],
     ['Riñón', ['Focalizada', 'Hepatorrenal', 'Esplenorrenal']],
@@ -51,6 +62,7 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
     await expect(step.locator('.step-name')).toHaveText(name);
     expect((await step.boundingBox())!.height).toBeGreaterThanOrEqual(32);
     await step.click();
+    await expect(measure).toHaveAccessibleName(k === 0 ? 'Medir VCI' : 'Activar PW');
     // Solo el paso activo enseña sus ventanas.
     await expect(menu.locator('.step-head[aria-expanded="true"]')).toHaveCount(1);
     await expect(menu.locator('.win-card:visible')).toHaveText([...labels]);
@@ -59,9 +71,9 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
       expect(box!.height).toBeGreaterThanOrEqual(32);
     }
   }
-  // En «Corazón» no hay cava que medir: «Medir» lleva antes la sonda a su eje largo y no guarda una cámara como cava.
+  // En «Corazón» no hay cava que medir. «Medir VCI» lleva antes la sonda a su eje largo y no guarda una cámara como cava.
   await steps.first().click();
-  await menu.getByRole('button', { name: 'Corazón · Cava', exact: true }).click();
+  await menu.getByRole('button', { name: 'Corazón · Subcostal', exact: true }).click();
   await windowAcquired(page, 'heart4c');
   await page.locator('#measure').click();
   await windowAcquired(page, 'subxiphoid');
