@@ -1,0 +1,112 @@
+import { expect, test, type Page } from '@playwright/test';
+import { bootWithoutErrors, budget, checkAfterEach, frames, windowAcquired } from './support';
+
+checkAfterEach();
+test.use({ viewport: { width: 1280, height: 720 } });
+
+// Fracciones del lienzo elegidas al mirar los planos en apnea. No consultamos el diámetro del motor
+// ni la identidad o las coordenadas internas de los vasos. Un cambio de plano exige volver a mirarlo.
+async function point(page: Page, x: number, y: number) {
+  const box = (await page.locator('#gl').boundingBox())!;
+  await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+}
+
+async function calipers(page: Page, x: number, y1: number, y2: number) {
+  await page.locator('#measure').click();
+  await point(page, x, y1);
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+  await point(page, x, y2);
+  await expect(page.locator('#exam-value')).toHaveText('Revisar intento');
+  await page.locator('#exam-grade').click();
+}
+
+// Avanza el reloj de adquisición sin esperar al renderizado de cada cuadro en SwiftShader.
+// La consola detecta la nueva puerta antes de contar los latidos.
+async function sample(page: Page, x: number, y: number) {
+  await point(page, x, y);
+  await frames(page);
+  // La autoescala puede cambiar la PRF y reiniciar el recuento. Solo medir latidos de la nueva escala.
+  const progress = page.locator('#pw-progress');
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => window.__vexusTest!.advance(5.5));
+    await frames(page);
+    if ((await progress.textContent()) === '4 de 4 latidos adquiridos') return;
+  }
+  await expect(progress).toHaveText('4 de 4 latidos adquiridos');
+}
+
+for (const patient of ['A', 'D']) {
+  test(`Paciente ${patient}: de los dos puntos de la cava y las tres puertas PW al grado revisado`, async ({ page }) => {
+    budget(180_000);
+    const errors = await bootWithoutErrors(page, '?e2e=app&alumno&apnea', { desk: false });
+    const result = page.locator('.result');
+    const grade = page.locator('#exam-value');
+    const measure = page.locator('#measure');
+    const severe = patient === 'D';
+    if (severe) {
+      await page.selectOption('#case-select', { label: 'Paciente D' });
+      await frames(page, 3);
+      // Dos puntos en tejido dan una distancia real. Repetir en el mismo cuadro cambia la interpretación.
+      await calipers(page, 0.42, 0.25, 0.31);
+      await expect(result).toContainText('VCI: 10,8 mm');
+      await expect(grade).toHaveText('VExUS 0 · cava < 2 cm');
+      await page.locator('#settings-toggle').click();
+      await frames(page);
+      await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+      await calipers(page, 0.58, 0.572, 0.726);
+      await expect(grade).toHaveText('VExUS 1–3 · incompleto');
+    } else {
+      await calipers(page, 0.58, 0.612, 0.692);
+      await expect(grade).toHaveText('VExUS 0 · cava < 2 cm');
+    }
+    const diameter = await page.locator('[data-step="ivc"] .step-value').innerText();
+    expect(diameter).toBe(severe ? '27,7 mm' : '14,4 mm');
+
+    for (const [vessel, view, x, y] of [
+      ['hepatic', 'intercostal', 0.527, 0.415],
+      ['portal', 'portal', 0.53, 0.611],
+      ['renal', 'renal', 0.491, 0.494],
+    ] as const) {
+      await page.locator(`[data-step="${vessel}"]`).click();
+      await windowAcquired(page, view);
+      if (vessel !== 'renal') await page.locator('#mode-color').click();
+      await measure.click();
+      await expect(page.locator('#pw-target')).toHaveValue(vessel);
+      await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'true');
+      await frames(page);
+      const placement = page.locator('#pw-placement');
+      if (severe && vessel === 'renal') {
+        await sample(page, 0.5, 0.125);
+        await measure.click();
+        await expect(placement).toContainText('no hay flujo');
+        await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
+        await expect(page.locator('[data-step="renal"] .step-value')).toBeEmpty();
+      }
+      await sample(page, x, y);
+      await expect(placement).toHaveText('4 de 4 latidos utilizables');
+      await measure.click();
+      await expect(page.locator('#pw-review-status')).toContainText('4 de 4 latidos utilizables');
+      await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+      await expect(grade).toHaveText('Revisar intento');
+    }
+    await page.locator('#exam-grade').click();
+    await expect(result).toContainText(`VCI: ${diameter}`);
+    await expect(result).toContainText(severe ? 'Suprahepática: grave (S invertida)' : 'Suprahepática: normal (S>D)');
+    await expect(result).toContainText(severe ? /Porta: 1\d\d,\d %/ : /Porta: [12]?\d,\d %/);
+    await expect(result).toContainText(severe ? 'Renal: monofásico (solo D)' : 'Renal: continuo');
+    await expect(result.locator('[data-review-pw]')).toHaveCount(3);
+    await expect(grade).toHaveText(severe ? 'VExUS 3 · completo' : 'VExUS 0 · cava < 2 cm');
+    if (severe) {
+      for (const [width, height] of [
+        [1280, 720],
+        [1440, 900],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await frames(page);
+        await expect(result.locator('.grade')).toBeInViewport();
+        await page.screenshot({ path: test.info().outputPath(`grado-${width}x${height}.png`) });
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}

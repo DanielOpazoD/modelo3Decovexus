@@ -13,7 +13,8 @@ import { examine } from './support/s0028ExamChain';
 import { acquire, openSession, placeGate, probeAt } from './support/studentChain';
 
 /**
- * La cadena del alumno de `examChain.test.ts` sobre s0028 (decisión 392): puerta PW desde sus propias ventanas → espectro →
+ * El diámetro de la VCI aquí es de referencia. El recorrido con calibrador y puertas por clic está en e2e/studentExam.spec.ts.
+ * La cadena Doppler de `examChain.test.ts` sobre s0028 (decisión 392): puerta PW desde sus propias ventanas → espectro →
  * medida → grado VExUS, con la misma técnica (suprahepática y porta a ±40 cm/s, renal hasta el límite de la profundidad).
  * Hasta la decisión 392 nadie la había pasado por esta persona: el área de flujo de sus suprahepáticas, la de su TAC (3,4 mm de
  * radio la derecha), hacía la VSH 2,7 veces más rápida que la del adulto de referencia; se plegaba a la escala de partida y la
@@ -23,7 +24,7 @@ beforeAll(() => {
   loadS0028();
 }, 60_000);
 
-describe('s0028: cadena completa del alumno desde sus ventanas (decisión 392)', () => {
+describe('s0028: tres Doppler adquiridos y VCI de referencia (decisión 392)', () => {
   it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {
     const session = openSession(SEVERE_CONGESTION, 'apnea-expiratory');
     while (session.engine.clock.t < 30) session.engine.step();
