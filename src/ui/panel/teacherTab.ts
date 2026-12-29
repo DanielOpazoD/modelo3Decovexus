@@ -102,9 +102,7 @@ export class TeacherTab {
 
   #build(p: HTMLElement): void {
     const caseSec = this.#ctx.section(p, 'Caso y trampa', {
-      info:
-        'El nombre del caso, los confusores que tiene de verdad y por ' +
-        'qué engaña. El alumno solo ve la viñeta; esto no llega a su pantalla ni a su DOM.',
+      info: 'Estas notas describen el caso inicial. En «Resultado», el alumno interpreta la viñeta y el grado calculado con sus medidas.',
     });
     this.#caseEl = element('div');
     this.#caseEl.className = 'case-notes';
@@ -116,7 +114,9 @@ export class TeacherTab {
     this.#buildInterventions(p);
     const sec = this.#ctx.section(p, 'Verdad fisiológica', {
       collapsed: true,
-      info: 'Solo para el docente. La verdad del caso y los datos adquiridos se calculan por separado.',
+      info:
+        'La referencia usa los últimos 6 s del motor. La estimación con contexto aplica las reglas docentes del proyecto a esa referencia. ' +
+        'El intento del alumno puede corresponder a otro momento.',
     });
     this.#debugEl = note(sec);
     this.#debugEl.classList.add('debug');
@@ -322,7 +322,7 @@ export class TeacherTab {
         const m = measurePhysiologyTruth(sim.physiology, { fromT: t - 6, toT: t });
         const veins = { ivcMaxDiameterMm: m.ivcMaxMm, hepatic: m.hepaticPattern, portalPulsatilityFraction: m.portalPF };
         const g = classifyVexusC({ ...veins, renal: m.renalPattern });
-        // el grado que da la verdad con los confusores reales del caso marcados (decisión 82)
+        // Las dos lecturas usan la misma ventana del motor. Solo la segunda incorpora el contexto del caso.
         const context = caseTeacherNotes(sim.patient.id, true)?.context ?? {};
         const gc = classifyVexusC({ ...veins, renal: m.renalPattern }, context);
         truth =
@@ -334,7 +334,9 @@ export class TeacherTab {
           `  Porta ${velocityText(m.pvMax)}/${velocityText(m.pvMin)} cm/s → PF ${portalPulsatilityText(m.portalPF)}\n` +
           `  V. interlobar S/D/mín ${velocityText(m.rvS)}/${velocityText(m.rvD)}/${velocityText(m.rvMin)} cm/s → ${renalText(m.renalPattern)}\n` +
           `  Velocidades medias de la sección: el espectro traza el centro de la luz, unas 1,5 veces más\n` +
-          `  Grado C de referencia: ${gradeValueText(g)} · con el contexto del caso: ${gradeValueText(gc)} (mVExUS ${gradeValueText(classifyModifiedVexus(veins, context))})\n`;
+          `  Grado C de referencia: ${gradeValueText(g)} (motor)\n` +
+          `  Con el contexto del caso, el proyecto estima C ${gradeValueText(gc)} y mVExUS ${gradeValueText(classifyModifiedVexus(veins, context))}.\n` +
+          '  «Resultado» usa solo las medidas del alumno.\n';
       } catch (e) {
         truth = `VERDAD FISIOLÓGICA: — (${errorMessage(e)})\n`;
       }

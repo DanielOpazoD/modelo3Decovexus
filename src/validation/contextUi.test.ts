@@ -736,6 +736,39 @@ function fakeTeacherSim(caseId: string) {
 }
 
 describe('Pestaña Docente: lo que solo ve el docente (decisión 82)', () => {
+  it('las notas de PIA y cirrosis explican el contexto del caso sin pedir controles retirados', () => {
+    const el = new FakeElement('div');
+    for (const id of ['abdominal-hypertension', 'cirrhosis-pulmonary-hypertension']) {
+      renderCaseNotes(el as unknown as HTMLElement, caseTeacherNotes(id, true));
+      expect(el.textContent).not.toMatch(/\b(?:casillas?|marca(?:r|da|do)?|selecciona(?:r|da|do)?)\b/i);
+      expect(el.textContent).toContain('caso inicial');
+      if (id === 'abdominal-hypertension') {
+        expect(el.textContent).toContain('0–2');
+        expect(el.textContent).toContain('sin comprimir el riñón ni su vena');
+      } else {
+        expect(el.textContent).toContain('excluye la porta y conserva la S invertida');
+        expect(el.textContent).toContain('efecto ausente del modelo');
+      }
+    }
+  });
+
+  it('distingue el grado de los últimos 6 s del motor, la estimación docente y las medidas del alumno', () => {
+    const rec = recordingGl({ width: 320, height: 240 });
+    const { sim } = new SimulationSession(rec.canvas, 'abdominal-hypertension', fixtureInstalled(), true);
+    const { ctx, store } = fakePanel(sim, true);
+    const host = new FakeElement('div');
+    const tab = new TeacherTab(ctx, host as unknown as HTMLElement);
+    store.set({ tab: 'docente' });
+    ctx.sync();
+    for (let i = 0; i < 90; i++) sim.advance(0.1);
+    tab.renderDebug();
+    const text = findAll(host, (e) => e.classList.contains('debug'))[0].textContent;
+    expect(text).toContain('últimos 6 s');
+    expect(text).toContain('Grado C de referencia: 0 (motor)');
+    expect(text).toContain('Con el contexto del caso, el proyecto estima C 0–2 y mVExUS 0–2');
+    expect(text).toContain('«Resultado» usa solo las medidas del alumno');
+  });
+
   it('las notas del caso: el nombre, los confusores reales y la trampa; para el alumno, nada', () => {
     const el = new FakeElement('div');
     renderCaseNotes(el as unknown as HTMLElement, caseTeacherNotes('abdominal-hypertension', true));
