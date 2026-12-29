@@ -31,7 +31,12 @@ Medido en el candidato basado en main `23d0aa52` el 2026-12-27 con `tools/docs/e
 variar los picos entre latidos (decisión 449). La matriz `examChain.test.ts` verifica la misma relación sobre la IQ de FA con
 respiración tranquila.
 
-`s0028ExamChain.test.ts` reproduce el aliasing de la D suprahepática a ±40 cm/s en el caso de PIA alta y verifica que
+`e2e/studentExam.spec.ts` mide la VCI y sitúa las tres puertas PW por clic en A y D en apnea. En D repite el calibre
+sobre el mismo cuadro y comprueba el rechazo de una puerta sin flujo antes de recolocarla. El alumno revisa el grado
+de sus tomas. Las posiciones se eligieron mirando la imagen a 1280 × 720. Si cambia el plano, hay que volver a mirarlo.
+
+`s0028ExamChain.test.ts` aísla los tres Doppler usando el diámetro de referencia de la VCI. Reproduce el aliasing
+de la D suprahepática a ±40 cm/s en el caso de PIA alta y verifica que
 la S invertida se mide a ±80 cm/s (decisión 451). `examChain.test.ts` comprueba el examen completo con la escala suficiente.
 
 `pwLowPrfPortal.test.ts` verifica cotas o rechazo en tres señales IQ lentas con valle conocido en cero, un control

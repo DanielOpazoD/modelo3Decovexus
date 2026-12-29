@@ -52,6 +52,8 @@ smoke.spec.ts › cine (decisión 80): congelar y retroceder ~1 s cambia la imag
 spectralConsole.spec.ts › de Color a tríplex, a B + PW y vuelta, con la misma puerta
 startupContexts.spec.ts › reports a failed 3D module and still starts the ultrasound loop
 startupFailure.spec.ts › GPU failure aborts boot and preserves evidence
+studentExam.spec.ts › Paciente A: de los dos puntos de la cava y las tres puertas PW al grado revisado
+studentExam.spec.ts › Paciente D: de los dos puntos de la cava y las tres puertas PW al grado revisado
 subcostalMovement.spec.ts › subcostal ivcInfra has a transhepatic near field and continuously acquired frames
 venousAcquisition.spec.ts › ventana renal pareada: cambia puerta, conserva paciente y no oculta calidad
 venousViewer.spec.ts › comparación venosa: reloj único, cursor, pausa, escala y cierre accesible sin cambiar al paciente
