@@ -44,7 +44,7 @@ import { CLUTTER, SIDELOBE_PHASE_GLSL } from '../clutter';
 import { RECEIVER_GLSL, RECEIVER_NOISE_GLSL, glslFloat } from '../receiver';
 import { HARMONIC_GLSL } from '../harmonic';
 import { STEERING_GLSL } from '../steering';
-import { M_PULSE_GRAIN_DB, M_SAMPLES } from '../mmode';
+import { M_COLUMNS, M_PULSE_GRAIN_DB, M_SAMPLES } from '../mmode';
 import { DOPPLER_LATERAL_FACTOR } from '../beamModel';
 import { TGC_BANDS } from '../tgcBands';
 
@@ -1882,8 +1882,9 @@ uniform float uH;         // alto de la franja (px)
 out vec4 oColor;
 void main() {
   float s = texelFetch(uSlots, ivec2(gl_FragCoord.x, 0), 0).r;
-  int row = min(${M_SAMPLES - 1}, int((1.0 - gl_FragCoord.y / uH) * ${M_SAMPLES}.0));
-  float g = s < 0.0 ? 0.0 : texelFetch(uStrip, ivec2(int(s), row), 0).r;
+  // En el centro exacto de la columna, LINEAR interpola solo en profundidad, sin mezclar pulsos.
+  vec2 uv = vec2((s + 0.5) / ${M_COLUMNS}.0, 1.0 - gl_FragCoord.y / uH);
+  float g = s < 0.0 ? 0.0 : texture(uStrip, uv).r;
   oColor = vec4(g, g, g, 1.0);
 }
 `;
