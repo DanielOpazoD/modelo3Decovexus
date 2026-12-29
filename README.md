@@ -98,6 +98,11 @@ en modo docente).
   siempre; reúne intervenciones —bolo, diurético y PEEP— sobre la aurícula de lazo cerrado,
   «Reiniciar paciente», verdad fisiológica y estado de la adquisición). Las explicaciones
   están detrás del ⓘ de cada sección.
+- En **Resultado**, el grado C y el mVExUS se calculan solo con las medidas del alumno.
+  La viñeta orienta la interpretación clínica. En **Docente**, la referencia procede de los últimos 6 s del motor,
+  que pueden diferir del momento de la toma. La estimación con contexto aplica las reglas docentes del proyecto a
+  esa misma referencia y deja intacto el intento. Por ejemplo, con presión intraabdominal alta, una VCI menor de
+  20 mm da un grado literal de 0 que por sí solo no descarta congestión.
 - **Modos**: `2` B, `M` modo M (clic en la imagen coloca la línea M, que también se arrastra; su franja
   profundidad × tiempo va debajo del ECG, con el barrido en la sección «Modo M» de Adquirir), `C` Color (clic en la
   imagen centra la caja), `P` PW (clic coloca la puerta), `Espacio` congela, `H` oculta el torso 3D, `[ ]`
@@ -140,7 +145,7 @@ hígado, vesícula, VCI, suprahepáticas, porta con pared periportal, vía bilia
 pirámides y seno) → sonda 6DOF con acoplamiento y pared blanda → modo B en GPU (PSF con
 número F, grafo de pasadas validado) → color por celdas con varianza de Kasai y cadencia física → PW
 con volumen de muestra 3D, espectro y audio → medición del alumno (envolvente por percentil de banda
-contigua) → VExUS C con el contexto clínico que marca el alumno. Ocho casos con el mismo motor: cuatro de
+contigua) → VExUS C basado en las medidas del alumno. Ocho casos con el mismo motor: cuatro de
 referencia (sano, congestión grave, FA con congestión moderada y congestión grave con flujo portal invertido, decisión 394) y cuatro trampa con viñeta (presión intraabdominal alta, IT grave con PAD casi normal, ventilación mecánica y
 cirrosis con fallo derecho; decisión 82). Los casos llevan su nombre; con `?alumno` en la dirección se muestran como
 «Paciente A, B…» para un examen a ciegas (decisión 393).

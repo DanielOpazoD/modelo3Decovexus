@@ -21,17 +21,12 @@ export const CASE_TEACHING: Readonly<Record<CaseId, CaseTeaching>> = {
   'abdominal-hypertension': {
     context: { raisedIntraAbdominalPressure: true },
     trap:
-      'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación. La presión intraabdominal, por encima de la PAD, comprime la VCI abdominal (≈ 14–16 mm, ≈ 11 en la imagen, y ' +
-      'colapsable) con la PAD media en 13–14 mmHg. La suprahepática no encaja con esa VCI: desemboca en la cava justo bajo ' +
-      'el diafragma, por encima del tramo comprimido, y en el simulador las ondas de la aurícula le llegan sin pasar por él, ' +
-      'así que conserva la S invertida de la IT funcional con la PAD alta. ' +
-      'La PIA estrecha también la luz suprahepática y acelera la D: si se pliega, sube la escala PW. ' +
-      'Una S invertida sola no prueba la congestión (la IT la da también sin ella): lo que impide concluir grado 0 ' +
-      'es esa discordancia con la viñeta (presión vesical 16, oliguria, VD disfuncionante). Con «Presión ' +
-      'intraabdominal alta» marcada, una VCI < 20 mm ya no cierra el grado en 0: el resultado da el intervalo (0–2 con ' +
-      'las tres venas medidas). La porta muestra una PF de ≈ 24–26 % y el riñón conserva el flujo continuo en apnea espiratoria. En el simulador la ' +
-      'PIA amortigua las ondas que les llegan de la aurícula; en la clínica, además, comprime la vena renal y el riñón, y ' +
-      'eso el simulador no lo hace.',
+      'VCI comprimida: el cálculo literal de grado 0 no cierra la interpretación. ' +
+      'La PIA (presión vesical de 16 mmHg) supera la PAD media (13–14). La VCI colapsable mide 14–16 mm (≈ 11 en imagen). ' +
+      'La VSH desemboca bajo el diafragma, por encima de la compresión. La IT funcional invierte la S, que aislada no prueba congestión. ' +
+      'Si la D se pliega al estrecharse la VSH, sube la escala PW. En apnea espiratoria, PF 24–26 % y flujo renal continuo. ' +
+      'El modelo atenúa las ondas sin comprimir el riñón ni su vena. Con los tres Doppler del caso inicial, el proyecto estima un grado de 0–2. ' +
+      'Contrástalo con la oliguria y la disfunción del VD.',
   },
   'tricuspid-regurgitation': {
     context: {},
@@ -55,11 +50,9 @@ export const CASE_TEACHING: Readonly<Record<CaseId, CaseTeaching>> = {
   'cirrhosis-pulmonary-hypertension': {
     context: { cirrhosis: true },
     trap:
-      'La porta subestima. La resistencia intrahepática (gradiente portal ≈ 15 mmHg) amortigua la pulsatilidad que llega ' +
-      'a la porta: PF ≈ 32–35 % (leve; en apnea el alumno mide ≈ 34–42 %) con la PAD media en 17–18 mmHg, cuando el mismo ' +
-      'corazón sin cirrosis da 69–76 %. La suprahepática (S invertida) y el riñón (monofásico) siguen graves: no concluir ' +
-      'con la porta sola. Con «Cirrosis» marcada, la porta deja de contar, pero la S invertida sí (la cirrosis aplana la ' +
-      'suprahepática, no la invierte) y el grado sigue en 3. En el cirrótico la suprahepática también puede salir plana: ' +
-      'el simulador no lo modela.',
+      'La porta subestima la congestión. La resistencia intrahepática (gradiente portal ≈ 15 mmHg) amortigua la pulsatilidad. ' +
+      'Con PAD media de 17–18 mmHg, la PF del motor es 32–35 % (leve). Sin cirrosis sería 69–76 %. En apnea, el alumno suele medir 34–42 %. ' +
+      'La cirrosis puede aplanar la onda suprahepática, efecto ausente del modelo. La estimación docente excluye la porta y conserva ' +
+      'la S invertida. Junto con el flujo renal monofásico, explica el grado 3 del caso inicial.',
   },
 };
