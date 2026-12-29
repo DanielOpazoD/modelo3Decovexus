@@ -10,7 +10,7 @@ export interface SectionOptions {
   /** Plegada al empezar (los mandos avanzados). */
   collapsed?: boolean;
   /** Explicación larga, detrás del ⓘ de la cabecera en vez de un bloque de texto fijo. */
-  info?: string;
+  info?: string | Text;
 }
 
 /**

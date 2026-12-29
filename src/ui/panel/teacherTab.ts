@@ -49,20 +49,23 @@ export function elapsedText(i: AppliedIntervention, t: number): string {
   return `hace ${s.toFixed(0)} s de simulación`;
 }
 
-/**
- * Bloque «Caso y trampa» del docente (decisión 82): el nombre del caso, sus confusores reales y por qué engaña. Sin notas (modo alumno) queda vacío: ni en el DOM oculto.
- */
-export function renderCaseNotes(el: HTMLElement, notes: CaseTeacherNotes | null): void {
+/** El ⓘ conserva la explicación del caso inicial. Al salir de Docente se vacían ambos textos. */
+export function renderCaseNotes(el: HTMLElement, info: Text, notes: CaseTeacherNotes | null): void {
   el.textContent = '';
+  info.textContent = '';
   if (!notes) return;
   const name = element('div');
   name.className = 'case-name';
   name.textContent = notes.label;
-  const context = element('div');
+  const context = element('p');
   context.textContent = `Contexto real: ${contextText(notes.context)}`;
-  const trap = element('p');
-  trap.textContent = notes.trap ?? 'Caso de referencia, sin trampa.';
-  el.append(name, context, trap);
+  const mechanism = element('div');
+  mechanism.textContent = notes.mechanism;
+  const question = element('strong');
+  question.textContent = notes.question;
+  el.append(name, context, mechanism, question);
+  const explanation = notes.trap === null ? `Caso de referencia, sin trampa. ${notes.reference}` : notes.trap;
+  info.textContent = `Notas del caso inicial. ${explanation} «Resultado» usa solo las medidas del alumno.`;
 }
 
 /** Pestaña Docente: verdad fisiológica, intervenciones y estado de la adquisición (solo con la casilla activada). */
@@ -75,6 +78,7 @@ export class TeacherTab {
   #acquisition!: HTMLElement;
   #diagnostics!: HTMLElement;
   #caseEl!: HTMLElement;
+  readonly #caseInfo = document.createTextNode('');
   /** Caso y modo de lo que solo ve el docente, ya pintado (se repinta solo si cambian). */
   #caseKey = '';
   /** Valores del estado del lazo (una fila por magnitud). */
@@ -101,9 +105,7 @@ export class TeacherTab {
   }
 
   #build(p: HTMLElement): void {
-    const caseSec = this.#ctx.section(p, 'Caso y trampa', {
-      info: 'Estas notas describen el caso inicial. En «Resultado», el alumno interpreta la viñeta y el grado calculado con sus medidas.',
-    });
+    const caseSec = this.#ctx.section(p, 'Caso y trampa', { info: this.#caseInfo });
     this.#caseEl = element('div');
     this.#caseEl.className = 'case-notes';
     caseSec.appendChild(this.#caseEl);
@@ -232,6 +234,7 @@ export class TeacherTab {
 
   /** Cambio de caso o reinicio: el aviso de la intervención anterior ya no vale y las notas pasan al caso nuevo. */
   onSimulatorChanged(): void {
+    this.#clearReadings();
     this.#venous?.clear();
     this.#venous?.update();
     this.#clearAnnouncement();
@@ -251,16 +254,20 @@ export class TeacherTab {
     if (key === this.#caseKey) return;
     this.#caseKey = key;
     this.#venous?.update();
-    renderCaseNotes(this.#caseEl, caseTeacherNotes(id, teacher));
+    renderCaseNotes(this.#caseEl, this.#caseInfo, caseTeacherNotes(id, teacher));
     if (teacher) {
       this.#renderLoop();
       return;
     }
     this.#clearAnnouncement();
+    this.#clearReadings();
+    for (const el of Object.values(this.#loopRows)) el.textContent = '';
+  }
+
+  #clearReadings(): void {
     this.#debugEl.textContent = '';
     this.#acquisition.textContent = '';
     this.#diagnostics.textContent = '';
-    for (const el of Object.values(this.#loopRows)) el.textContent = '';
   }
 
   #apply(i: Intervention): void {

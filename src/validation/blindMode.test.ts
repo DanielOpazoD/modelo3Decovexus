@@ -60,7 +60,7 @@ describe('Modo alumno ciego: viñeta y notas del docente (decisión 82)', () => 
       expect(caseTeacherNotes(c.id, false), c.id).toBeNull();
       const notes = caseTeacherNotes(c.id, true)!;
       const teaching = CASE_TEACHING[c.id as keyof typeof CASE_TEACHING];
-      expect(notes).toEqual({ label: c.label, context: teaching.context, trap: teaching.trap });
+      expect(notes).toEqual({ label: c.label, ...teaching });
     }
     expect(caseTeacherNotes('desconocido', true)).toBeNull();
   });
