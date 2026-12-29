@@ -312,7 +312,8 @@ button.secondary {
   transform: translateY(-2px) rotate(45deg);
   transition: transform 0.15s;
 }
-[aria-expanded='false'] > .chevron {
+[aria-expanded='false'] > .chevron,
+details:not([open]) > summary > .chevron {
   transform: rotate(-45deg);
 }
 /* Cuatro territorios y el grado. Solo se despliegan las ventanas del territorio activo. */
@@ -1145,7 +1146,7 @@ button.secondary.on,
 }
 /* Contexto clínico de la pestaña Resultado */
 .vignette {
-  margin: 0;
+  margin: 0 0 8px;
   white-space: pre-line;
 }
 .vignette::first-line {
@@ -1156,11 +1157,17 @@ button.secondary.on,
   grid-template-columns: 1fr 1fr;
   gap: 4px;
 }
+.measurement-history:empty {
+  display: none;
+}
 .result summary {
+  min-height: 32px;
   color: var(--accent);
   font-weight: 600;
+  padding-block: 2px;
+}
+summary {
   cursor: pointer;
-  padding-block: 4px;
 }
 /* Deja el botón junto al resumen. El detalle desplegado conserva todo el ancho. */
 .result details:not([open]) {

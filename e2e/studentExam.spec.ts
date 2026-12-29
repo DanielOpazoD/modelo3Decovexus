@@ -114,6 +114,33 @@ for (const patient of ['A', 'D']) {
         await frames(page);
         await expect(result.locator('.grade')).toBeInViewport({ ratio: 1 });
         await page.screenshot({ path: test.info().outputPath(`grado-${width}x${height}.png`) });
+        const context = page.locator('#tabpanel-medir summary').first();
+        const panel = page.locator('.console-scroll');
+        const fits = async () => {
+          const excess = await panel.evaluate((el) => Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth));
+          expect(excess).toBe(0);
+        };
+        await expect(context).toHaveText('Contexto clínico');
+        await expect(page.locator('.vignette')).toBeVisible();
+        await fits();
+        const rows = result.locator('summary');
+        await expect(rows).toHaveCount(3);
+        for (let i = 0; i < 3; i++) {
+          const row = rows.nth(i);
+          await row.press(i === 1 ? 'Space' : 'Enter');
+          await expect(row).toBeFocused();
+          await expect(page.locator('.vignette')).toBeHidden();
+          await expect(result.locator('details[open] summary')).toHaveText(await row.innerText());
+          await expect(result.locator('.grade')).toBeInViewport({ ratio: 1 });
+          await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+          await fits();
+          if (i === 1) await page.screenshot({ path: test.info().outputPath(`detalle-porta-${width}x${height}.png`) });
+        }
+        await context.press('Space');
+        await expect(context).toBeFocused();
+        await expect(result.locator('details[open]')).toHaveCount(0);
+        await expect(page.locator('.vignette')).toBeVisible();
+        await fits();
       }
     }
     expect(errors).toEqual([]);

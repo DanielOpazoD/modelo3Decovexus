@@ -122,6 +122,7 @@ export class MeasureTab {
   #mPoints: MMark[] = [];
   #ivcM: (IvcCollapse & { truth: IvcCollapse | null; pixels: [number, number]; respiratoryCycle: boolean }) | null = null;
   #caseId = '';
+  readonly #context = element('details');
   #vignetteEl!: HTMLElement;
   #stamps: Stamps = {};
   #historyEl!: HTMLElement;
@@ -274,6 +275,7 @@ export class MeasureTab {
     const id = this.#ctx.sim().patient.id;
     if (id !== this.#caseId) {
       this.#caseId = id;
+      this.#context.open = true;
       this.#vignetteEl.textContent = caseVignette(id);
     }
     this.clearMeasurements();
@@ -436,12 +438,23 @@ export class MeasureTab {
   }
 
   #buildContext(parent: HTMLElement): void {
-    const sec = this.#ctx.section(parent, 'Contexto clínico');
+    // El contexto y los tres detalles comparten el acordeón nativo. Al leer uno, el grado sigue a la vista.
+    const sec = this.#context;
+    sec.className = 'section';
+    sec.name = 'medidas';
+    sec.open = true;
+    const summary = element('summary');
+    summary.className = 'section-toggle';
+    summary.setAttribute('data-native-space', '');
+    const arrow = element('span');
+    arrow.className = 'chevron';
+    summary.append(arrow, 'Contexto clínico');
     this.#caseId = this.#ctx.sim().patient.id;
     this.#vignetteEl = element('p');
     this.#vignetteEl.className = 'vignette';
     this.#vignetteEl.textContent = caseVignette(this.#caseId);
-    sec.appendChild(this.#vignetteEl);
+    sec.append(summary, this.#vignetteEl);
+    parent.appendChild(sec);
   }
 
   #renderCapture(): void {
@@ -655,7 +668,7 @@ export class MeasureTab {
       const value = this.examResult(t);
       if (!value) return `<div>${inner}</div>`;
       const label = `${territoryText(t)}: ${value}${previous && !link ? ' · captura previa' : ''}`;
-      return `<div class="row"><details name="medidas"><summary>${label}</summary>${inner}</details>${link}</div>`;
+      return `<div class="row"><details name="medidas"><summary data-native-space>${label}</summary>${inner}</details>${link}</div>`;
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
       m && m.quality.issue ? `${name}: <b>${this.pwQuality(m.quality)}</b>` : null;
