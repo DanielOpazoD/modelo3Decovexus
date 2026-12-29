@@ -147,7 +147,7 @@
   "presets": {
     "subxiphoid": {
       "bmode": {
-        "depthMm": 165,
+        "depthMm": 190,
         "focusMm": 85,
         "gainDb": 0,
         "dynamicRangeDb": 70,
@@ -183,7 +183,7 @@
     },
     "epigastric": {
       "bmode": {
-        "depthMm": 180,
+        "depthMm": 195,
         "focusMm": 115,
         "gainDb": 0,
         "dynamicRangeDb": 70,
@@ -255,7 +255,7 @@
     },
     "subcostal": {
       "bmode": {
-        "depthMm": 165,
+        "depthMm": 185,
         "focusMm": 85,
         "gainDb": 0,
         "dynamicRangeDb": 70,
@@ -327,7 +327,7 @@
     },
     "portal": {
       "bmode": {
-        "depthMm": 160,
+        "depthMm": 185,
         "focusMm": 100,
         "gainDb": -2,
         "dynamicRangeDb": 65,
@@ -399,7 +399,7 @@
     },
     "renal": {
       "bmode": {
-        "depthMm": 170,
+        "depthMm": 180,
         "focusMm": 90,
         "gainDb": -2,
         "dynamicRangeDb": 65,
@@ -435,7 +435,7 @@
     },
     "hepatorenal": {
       "bmode": {
-        "depthMm": 165,
+        "depthMm": 185,
         "focusMm": 90,
         "gainDb": -2,
         "dynamicRangeDb": 65,
@@ -507,7 +507,7 @@
     },
     "splenorenal": {
       "bmode": {
-        "depthMm": 160,
+        "depthMm": 180,
         "focusMm": 90,
         "gainDb": -2,
         "dynamicRangeDb": 65,
@@ -543,7 +543,7 @@
     },
     "aortaSagittal": {
       "bmode": {
-        "depthMm": 170,
+        "depthMm": 190,
         "focusMm": 90,
         "gainDb": 0,
         "dynamicRangeDb": 70,
@@ -579,7 +579,7 @@
     },
     "heart4c": {
       "bmode": {
-        "depthMm": 165,
+        "depthMm": 195,
         "focusMm": 100,
         "gainDb": 0,
         "dynamicRangeDb": 70,

@@ -1619,7 +1619,7 @@ test('modo M (decisión 80): línea M sobre la VCI subxifoidea; su banda cambia 
   await page.locator('#mode-m').click();
   await expect(page.locator('#mode-m')).toHaveClass(/active/);
   await expect(page.locator('#mmode')).toBeVisible();
-  // Barrido a 25 mm/s y, con el teclado, de 18 a 16 cm de profundidad, como la ventana de la cava (16,5).
+  // Barrido a 25 mm/s y, con el teclado, de 18 a 16 cm de profundidad en el banco de modo M.
   const acquire = page.locator('#tabpanel-adquirir');
   const mode = acquire.getByRole('button', { name: 'Modo M', exact: true });
   await expect(mode).toHaveAttribute('aria-expanded', 'false');

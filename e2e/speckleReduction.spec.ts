@@ -158,7 +158,7 @@ test('conserva bordes, luces de 3 mm y líneas pos-PSF en las tres fases nativas
   await bootWithoutErrors(page, '?e2e=app');
   await expect.poll(() => page.locator('#gl').evaluate((c: HTMLCanvasElement) => [c.width, c.height])).toEqual([712, 657]);
   // Guardas del banco, por nivel (decisión 313): el propietario aprobó perder este detalle a cambio de un filtro visible; no puede empeorar sin que se note.
-  // A 16,5 cm, la profundidad con que arranca s0028, se pierde algo más que a los 18 de aquella decisión
+  // A 16,5 cm, la profundidad del ensayo original de s0028, se pierde algo más que a los 18 de aquella decisión
   // (`speckle-reduction-detail-shallow`): guardas propias con lo medido.
   const guards = {
     165: { 1: { edge: 0.22, contrast: 0.94, peak: 0.88 }, 2: { edge: 0.5, contrast: 0.88, peak: 0.79 } },

@@ -148,7 +148,7 @@ for (const severe of [false, true]) {
     };
     const report = await page.evaluate(capture, { fat: Tissue.Fat, muscle: Tissue.Muscle });
     const tag = JSON.stringify(report);
-    expect(bmode.depthMm).toBe(160);
+    expect(bmode.depthMm).toBe(185);
     expect(report.settings.gainDb).toBe(6);
     expect(
       report.after.every((f) => f.blood > 400),

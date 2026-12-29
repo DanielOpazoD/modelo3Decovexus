@@ -600,3 +600,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [594](DECISIONS.md#L14188) | Bajo la pleura cercana hay un velo con grano, no un fondo casi negro | vigente |
 | [595](DECISIONS.md#L14201) | El contorno pericárdico se distingue mejor en oblicuo | vigente |
 | [596](DECISIONS.md#L14209) | Un eco tenue suaviza el paso de la pared venosa a la luz en modo B | vigente |
+| [597](DECISIONS.md#L14217) | Más profundidad al abrir nueve ventanas del examen | vigente |
