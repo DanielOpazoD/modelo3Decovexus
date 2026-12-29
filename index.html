@@ -10,15 +10,15 @@
   <body>
     <div id="app" class="app">
       <header class="topbar">
-        <span class="brand">
+        <b class="brand">
           <img src="/brand/vexus-lab-mark.png" alt="" width="24" height="24" />
           VExUS LAB
-        </span>
+        </b>
         <span id="live-chip" class="chip live">LIVE</span>
-        <label class="field"
-          >Caso
-          <select id="case-select"></select
-        ></label>
+        <div class="field">
+          <select id="case-select" aria-label="Caso"></select>
+          <b id="case-name" aria-hidden="true"></b>
+        </div>
       </header>
 
       <section class="exam" aria-labelledby="exam-title">

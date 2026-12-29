@@ -57,6 +57,25 @@ describe('Contexto clínico de los casos (decisión 82)', () => {
     expect(Object.keys(CASE_TEACHING).sort()).toEqual([...CASE_IDS].sort());
   });
 
+  it('separa edad y ritmo, ventilación e historia en bloques de hasta 25 palabras y mantiene los datos de interpretación', () => {
+    for (const id of CASE_IDS) {
+      const lines = CASE_VIGNETTES[id].split('\n');
+      expect(lines[0], id).toMatch(/^(Varón|Mujer), \d+ años · ECG /);
+      expect(lines[1], id).toMatch(/Respira espontáneamente|ventilación controlada/);
+      expect(lines.length, id).toBeGreaterThanOrEqual(3);
+      for (const line of lines) {
+        expect(line.trim(), id).not.toBe('');
+        expect(line.split(/\s+/).length, id).toBeLessThanOrEqual(25);
+      }
+    }
+    expect(CASE_VIGNETTES['af-moderate-congestion']).toContain('fibrilación auricular a unos 95 lpm');
+    expect(CASE_VIGNETTES['refractory-right-heart-failure']).toContain('IT masiva por cable de marcapasos · VD muy dilatado');
+    expect(CASE_VIGNETTES['abdominal-hypertension']).toContain('Presión vesical 16 mmHg');
+    expect(CASE_VIGNETTES['tricuspid-regurgitation']).toContain('FEVI conservada');
+    expect(CASE_VIGNETTES['mechanical-ventilation']).toContain('PEEP 12 cmH₂O y frecuencia 16/min');
+    expect(CASE_VIGNETTES['cirrhosis-pulmonary-hypertension']).toContain('La ascitis está controlada con diuréticos');
+  });
+
   it('una viñeta corta por caso; las trampas llevan su explicación y su nombre lo dice', () => {
     for (const id of CASE_IDS) {
       const vignette = CASE_VIGNETTES[id];
