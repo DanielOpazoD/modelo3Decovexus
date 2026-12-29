@@ -37,6 +37,8 @@ import {
   territoryText,
 } from './vexusText';
 
+const IVC_REVIEW = '¿Un punto en cada pared?';
+
 interface AcquisitionContext {
   epoch: number;
   time: number;
@@ -409,7 +411,7 @@ export class MeasureTab {
     this.liveEl.className = 'sr-only';
     this.liveEl.setAttribute('aria-live', 'polite');
     this.#buildContext(p);
-    const res = this.#ctx.section(p, 'Resultado');
+    const res = this.#ctx.section(p, 'Grado según tus medidas');
     this.#reviewButton = button(res, 'Revisar intento', () => this.review()).el;
     this.#resultEl = element('div');
     this.#resultEl.className = 'result';
@@ -671,6 +673,7 @@ export class MeasureTab {
       this.#seriesNote ? `<div class="small">${this.#seriesNote}</div>` : '',
       !n ? '<div class="pending-measures">' : '',
       `<div>VCI: ${ivcMax !== null ? mm(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
+      res.ivcDilated !== null ? `<div class="small">Medida guardada. ${IVC_REVIEW}</div>` : '',
       mM
         ? !mM.respiratoryCycle
           ? '<div>VCI modo M: sin ciclo respiratorio completo. Sin apnea, reanuda y espera un ciclo; si no cabe, reduce el barrido.</div>'
@@ -707,10 +710,13 @@ export class MeasureTab {
     this.#paint(this.#resultEl, this.#painted);
     // el lector de pantalla oye el grado nuevo al medir, no cada repintado
     const summary = this.awaitingReview
-      ? `${n} medidas guardadas. La interpretación está disponible al revisar el intento.`
+      ? `${n === 1 ? '1 medida guardada' : `${n} medidas guardadas`}. La interpretación está disponible al revisar el intento.`
       : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
-    if (this.#ivcNew || !this.liveEl.textContent.endsWith(summary))
-      this.liveEl.textContent = (this.#ivcNew ? `Cava ${this.examResult('ivc')}. ` : '') + summary;
+    if (this.#ivcNew || !this.liveEl.textContent.endsWith(summary)) {
+      const saved = this.awaitingReview ? '' : 'Medida guardada. ';
+      const ivc = this.#ivcNew && res.ivcDilated !== null ? `Cava ${this.examResult('ivc')}. ${saved}${IVC_REVIEW} ` : '';
+      this.liveEl.textContent = ivc + summary;
+    }
     this.#ivcNew = false;
     this.#ctx.sync();
   }

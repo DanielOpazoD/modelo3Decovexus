@@ -195,6 +195,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     const m = mountMeasure('normal-adult');
     m.tab.setIvcCaliper(-1);
     expect(m.result()).toContain('entrada inválida');
+    expect(m.result()).not.toContain('Medida guardada');
     expect(m.result()).not.toContain('VExUS 0 ');
     m.measured({
       hepatic: { ...NORMAL_HV, sPeak: 0, pattern: 'indeterminate' },
@@ -207,6 +208,27 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).toContain('incompleto');
     expect(m.result()).not.toContain('S invertida');
     expect(m.result()).not.toContain('bifásico (S+D)');
+  });
+
+  it('pide comprobar las paredes sin certificar la técnica ni revelar el grado antes de revisar', () => {
+    vi.stubGlobal('location', { search: '?alumno' });
+    const m = mountMeasure('refractory-right-heart-failure');
+    const prompt = 'Medida guardada. ¿Un punto en cada pared?';
+    for (const [mm, grade] of [
+      [10.8, '0'],
+      [27.7, '1–3'],
+    ] as const) {
+      m.tab.setIvcCaliper(mm);
+      expect(m.tab.examGrade).toBe('Revisar intento');
+      expect(m.live().textContent).toContain('¿Un punto en cada pared? 1 medida guardada.');
+      expect(m.live().textContent).not.toContain('VExUS');
+      m.tab.review();
+      expect(m.result()).toContain(prompt);
+      expect(m.result()).toContain(`VExUS ${grade} `);
+    }
+    m.tab.clearMeasurements();
+    m.tab.review();
+    expect(m.result()).not.toContain(prompt);
   });
 
   it('una PF inmediatamente inferior al umbral no se presenta redondeada en la siguiente categoría', () => {
@@ -288,7 +310,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
 
   it('«Contexto clínico» va antes del resultado, con la viñeta del caso sin casillas ni ajustes implícitos', () => {
     const m = mountMeasure('abdominal-hypertension');
-    expect(m.sections).toEqual(['Contexto clínico', 'Resultado']);
+    expect(m.sections).toEqual(['Contexto clínico', 'Grado según tus medidas']);
     expect(m.vignette()).toBe(CASE_VIGNETTES['abdominal-hypertension']);
     expect(m.boxes()).toHaveLength(0);
     expect(m.result()).not.toContain('ctx-warn');
@@ -306,7 +328,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).toContain('VExUS 3 <span class="small">completo</span>');
     expect(m.result()).toContain('Porta: 13.0/8.0');
     expect(m.result()).toContain('(leve)');
-    expect(m.live().textContent).toBe('Cava 31,0 mm. VExUS 3, completo');
+    expect(m.live().textContent).toBe('Cava 31,0 mm. Medida guardada. ¿Un punto en cada pared? VExUS 3, completo');
     expect(m.result()).not.toContain('no fiable');
     expect(m.result()).not.toContain('cirrosis');
     // En la interpretación con contexto del docente se conservan las dos direcciones del sesgo.
@@ -333,7 +355,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.tab.setIvcCaliper(14.5);
     expect(m.result()).toContain('VExUS 0 <span class="small">cava < 2 cm</span>');
     expect(m.result()).toContain('mVExUS (sin riñón): <b>0</b>');
-    expect(m.live().textContent).toBe('Cava 14,5 mm. VExUS 0, cava < 2 cm');
+    expect(m.live().textContent).toBe('Cava 14,5 mm. Medida guardada. ¿Un punto en cada pared? VExUS 0, cava < 2 cm');
     expect(m.result()).not.toContain('presión intraabdominal alta');
     expect(m.result()).not.toContain('del corte de 20 mm');
     const input = { ivcMaxDiameterMm: 14.5, hepatic: 'severe', portalPulsatilityFraction: 22, renal: 'continuous' } as const;
@@ -589,7 +611,7 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
   it('la cava recién medida se anuncia con su diámetro delante del grado; el grado siguiente, solo', () => {
     const m = mountMeasure('normal-adult');
     m.tab.setIvcCaliper(18);
-    expect(m.live().textContent).toBe('Cava 18,0 mm. VExUS 0, cava < 2 cm');
+    expect(m.live().textContent).toBe('Cava 18,0 mm. Medida guardada. ¿Un punto en cada pared? VExUS 0, cava < 2 cm');
     m.button('Borrar mediciones').click();
     expect(m.live().textContent).toBe('VExUS —, VCI no medida');
   });

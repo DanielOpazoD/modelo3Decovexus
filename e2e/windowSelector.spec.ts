@@ -35,7 +35,10 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   await expect(grade).toBeEnabled();
   await expect(grade.locator('.step-value')).toHaveText(/^VExUS \d/);
   // El lector de pantalla lo oye con los ajustes cerrados: el anunciador está en el examen.
-  await expect(page.locator('.exam [aria-live="polite"]')).toHaveText(new RegExp(`^Cava ${await cava.innerText()}\\. VExUS `));
+  await expect(page.locator('.exam [aria-live="polite"]')).toHaveText(
+    `Cava ${await cava.innerText()}. Medida guardada. ¿Un punto en cada pared? VExUS 0, cava < 2 cm`,
+  );
+  await expect(measure).toHaveAccessibleName('Repetir VCI');
   // En M, fuera de la cava, el botón ofrece abrir el PW y no guarda otra cava.
   const before = await cava.innerText();
   await page.locator('[data-step="portal"]').click();
@@ -62,7 +65,7 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
     await expect(step.locator('.step-name')).toHaveText(name);
     expect((await step.boundingBox())!.height).toBeGreaterThanOrEqual(32);
     await step.click();
-    await expect(measure).toHaveAccessibleName(k === 0 ? 'Medir VCI' : 'Activar PW');
+    await expect(measure).toHaveAccessibleName(k === 0 ? 'Repetir VCI' : 'Activar PW');
     // Solo el paso activo enseña sus ventanas.
     await expect(menu.locator('.step-head[aria-expanded="true"]')).toHaveCount(1);
     await expect(menu.locator('.win-card:visible')).toHaveText([...labels]);
@@ -71,7 +74,7 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
       expect(box!.height).toBeGreaterThanOrEqual(32);
     }
   }
-  // En «Corazón» no hay cava que medir. «Medir VCI» lleva antes la sonda a su eje largo y no guarda una cámara como cava.
+  // En «Corazón» no hay cava que medir. Al repetir vuelve al eje largo y no guarda una cámara como cava.
   await steps.first().click();
   await menu.getByRole('button', { name: 'Corazón · Subcostal', exact: true }).click();
   await windowAcquired(page, 'heart4c');
