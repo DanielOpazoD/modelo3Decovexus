@@ -305,7 +305,8 @@ export class SpectralConsole {
     const s = this.sim();
     const revision = s.pwChain.revision;
     this.#editorFailure = '';
-    this.#manual.disabled = true;
+    // Solo la primera apertura espera una carga. Deshabilitar el botón al cerrar le quita el foco.
+    this.#manual.disabled = !this.#editor;
     try {
       this.#editor ??= await this.createEditor();
       if (s === this.sim() && revision === s.pwChain.revision && s.frozen && !this.#manual.hidden) {

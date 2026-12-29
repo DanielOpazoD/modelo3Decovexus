@@ -84,6 +84,9 @@ describe('Reparto del teclado', () => {
     expect(ok({ key: 'w' })).toBe(true);
     expect(ok({ key: ' ', target: { tagName: 'BUTTON' } })).toBe(true);
     expect(ok({ key: ' ', target: { tagName: 'BUTTON', dataset: { nativeSpace: '' } } })).toBe(false);
+    const grouped = { tagName: 'BUTTON', closest: (s: string) => (s === '[data-native-space]' ? {} : null) };
+    expect(ok({ key: ' ', target: grouped })).toBe(false);
+    expect(ok({ key: 'w', target: grouped })).toBe(true);
     expect(ok({ key: ' ', target: range })).toBe(true);
     for (const key of ['ArrowLeft', 'Home', 'End']) expect(ok({ key, target: range })).toBe(false);
     for (const tagName of ['TEXTAREA', 'SELECT']) expect(ok({ key: 'ArrowLeft', target: { tagName } })).toBe(false);
