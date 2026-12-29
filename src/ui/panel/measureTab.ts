@@ -493,6 +493,8 @@ export class MeasureTab {
   /** Abre el resultado completo y le da el foco: en una pantalla estrecha queda bajo la imagen y hay que llegar a él. */
   showResult(): void {
     this.#ctx.store.set({ tab: 'medir', settings: true });
+    const section = this.#resultEl.parentElement?.parentElement;
+    section?.querySelector<HTMLButtonElement>('.section-toggle[aria-expanded="false"]')?.click();
     this.#resultEl.focus();
   }
 
