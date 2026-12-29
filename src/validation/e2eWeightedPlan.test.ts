@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { shardLists, verifyShardExecution } from '../../tools/ci/e2ePlanIO';
 import { balanceTests, selectorsOf, verifyExecutedReport, type ExecutedReport } from '../../tools/ci/e2eWeightedPlan';
 const tests = (ids: string[]) => ids.map((id) => ({ id, selector: `[chromium] › a.spec.ts › ${id}` }));
-const report = (): ExecutedReport => ({
+const report = (id = 'a'): ExecutedReport => ({
   errors: [],
   suites: [
     {
       specs: [
         {
-          id: 'a',
+          id,
           ok: true,
           tests: [{ projectId: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed', retry: 0 }] }],
         },
@@ -74,6 +75,42 @@ describe('asignación por coste sin seleccionar menos pruebas', () => {
   });
 });
 describe('veredicto basado en ejecución real', () => {
+  it('el mismo reparto exige listas nativas en check y en el corredor, sin relanzarlas en el veredicto', () => {
+    const input = tests(['a/chromium', 'b/chromium']);
+    const { shards } = balanceTests(input, {}, 2);
+    const calls: number[] = [];
+    const list = (index: number, selectors: string) => {
+      calls.push(index);
+      expect(selectors).toBe(input[index - 1].selector + '\n');
+      return report(index === 1 ? 'a' : 'b');
+    };
+    const checked = shardLists(shards, undefined, list);
+    expect(calls.splice(0)).toEqual([1, 2]);
+    expect(shardLists(shards, 2, list)).toEqual(checked);
+    expect(calls.splice(0)).toEqual([2]);
+    expect(shardLists(shards, 'veredicto', list)).toEqual(checked);
+    expect(calls).toEqual([]);
+    for (const target of [undefined, 2]) expect(() => shardLists(shards, target, () => report('a'))).toThrow();
+    for (const index of [NaN, 0, 1.5, 3]) expect(() => shardLists(shards, index, list)).toThrow('Invalid execution shard');
+  });
+  it('rechaza otra procedencia o partición y los informes cruzados aunque la unión sea la correcta', () => {
+    const all = ['a/chromium', 'b/chromium'];
+    const plan = { grada: 'esencial' as const, total: 2, count: 2, all, shards: all.map((id) => [id]) };
+    const metadata = { index: 1, total: 2, sourceSha: 'sha', plan };
+    expect(verifyShardExecution(plan, 1, 'sha', metadata, report())).toEqual([all[0]]);
+    for (const change of [{ index: 2 }, { total: 3 }, { sourceSha: 'otro' }])
+      expect(() => verifyShardExecution(plan, 1, 'sha', { ...metadata, ...change }, report())).toThrow('identity');
+    for (const change of [
+      { grada: 'completa' as const },
+      { count: 3 },
+      { total: 3 },
+      { all: [...all].reverse() },
+      { shards: [...plan.shards].reverse() },
+    ])
+      expect(() => verifyShardExecution(plan, 1, 'sha', { ...metadata, plan: { ...plan, ...change } }, report())).toThrow('identity');
+    expect(() => verifyShardExecution(plan, 1, 'sha', metadata, report('b'))).toThrow();
+    expect(() => verifyShardExecution(plan, 2, 'sha', { ...metadata, index: 2 }, report('a'))).toThrow();
+  });
   it('acepta únicamente el conjunto esperado, pasado una sola vez', () => {
     expect(verifyExecutedReport(report(), ['a/chromium'])).toEqual(['a/chromium']);
     expect(() => verifyExecutedReport(report(), ['missing/chromium'])).toThrow();
