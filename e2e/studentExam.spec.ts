@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootWithoutErrors, budget, checkAfterEach, frames, windowAcquired } from './support';
+import { bootWithoutErrors, budget, checkAfterEach, frames, windowAcquired, withinFrames } from './support';
 
 checkAfterEach();
 test.use({ viewport: { width: 1280, height: 720 } });
@@ -23,19 +23,40 @@ async function calipers(page: Page, x: number, y1: number, y2: number) {
 // Avanza el reloj de adquisición sin esperar al renderizado de cada cuadro en SwiftShader.
 // La consola detecta la nueva puerta antes de contar los latidos.
 async function sample(page: Page, x: number, y: number, depthMm?: number) {
+  const progress = page.locator('#pw-progress');
+  const gate = async () => (await page.locator('#hud-br').innerText()).match(/Puerta PW [\d.,]+ cm/)?.[0];
+  // Las cuatro colocaciones cambian la profundidad. El HUD pertenece al cuadro adquirido.
+  await withinFrames(page, 3, 'puerta PW en el cuadro', async () => (await gate()) !== undefined || 'sin puerta');
+  const previous = await gate();
   await point(page, x, y);
-  await frames(page);
+  await withinFrames(page, 3, 'puerta nueva y contador reiniciado', async () => {
+    const current = await gate();
+    return (
+      (!!current && current !== previous && (await progress.textContent()) === '0 de 4 latidos adquiridos') || 'sigue la toma anterior'
+    );
+  });
   if (depthMm) {
     const depth = page.getByRole('slider', { name: 'Profundidad', exact: true });
     await depth.fill(String(depthMm));
     await expect(depth).toHaveValue(String(depthMm));
-    await frames(page);
+    await withinFrames(
+      page,
+      3,
+      'profundidad adquirida',
+      async () => (await page.locator('#hud-tr').innerText()).replace(',', '.').includes(`${depthMm / 10} cm`) || 'profundidad pendiente',
+    );
   }
   // La autoescala puede cambiar la PRF y reiniciar el recuento. Solo medir latidos de la nueva escala.
-  const progress = page.locator('#pw-progress');
   for (let i = 0; i < 3; i++) {
     await page.evaluate(() => window.__vexusTest!.advance(5.5));
-    await frames(page);
+    // Si la consola ya reconoce una toma utilizable, otro cuadro es redundante. En caso de reajuste esperamos ambos.
+    await frames(page, 1);
+    if (
+      (await progress.textContent()) === '4 de 4 latidos adquiridos' &&
+      (await page.locator('#pw-placement').innerText()).includes('4 de 4 latidos utilizables')
+    )
+      return;
+    await frames(page, 1);
     if ((await progress.textContent()) === '4 de 4 latidos adquiridos') return;
   }
   await expect(progress).toHaveText('4 de 4 latidos adquiridos');
@@ -79,6 +100,7 @@ for (const patient of ['A', 'D']) {
       await measure.click();
       await expect(page.locator('#pw-target')).toHaveValue(vessel);
       await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'true');
+      // Al abrir el espectro cambia la altura del sector. La puerta inicial puede aparecer antes del nuevo encuadre.
       await frames(page);
       const placement = page.locator('#pw-placement');
       if (severe && vessel === 'renal') {
