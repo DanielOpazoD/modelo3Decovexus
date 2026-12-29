@@ -1,8 +1,8 @@
 import { ecgX, SweepTimeline } from './sweep';
 import { drawCursor } from './mModeView';
 import { nyquistVelocityCms } from '../core/units';
-import { spectralBinAt } from './spectralAxis';
-import { consolePower } from './spectralPresentation';
+import { spectrumRowGrey } from './spectralAxis';
+import { consolePower, spectralGrey } from './spectralPresentation';
 import { colorMapRgb } from '../ultrasound/colorMap';
 import type { Simulator } from '../app/simulator';
 import type { RenalStasisCycle } from '../doppler/renalStasis';
@@ -318,7 +318,10 @@ export class SpectrogramView {
     }
     // Columnas nuevas → el tramo de píxeles de su intervalo de tiempo
     const fft = replay?.fftSize ?? sim.spectral.fftSize;
-    const noiseCorrectionDb = spectralDisplayOffsetDb(fft);
+    // La ganancia ya se aplicó a la IQ. Convertir el brillo una sola vez por frecuencia.
+    const contrast = { gainDb: spectralDisplayOffsetDb(fft), dynamicRangeDb: 45 };
+    const grey = new Uint8Array(fft);
+    const shift = pw.invert ? -baselineShift : baselineShift;
     const dtCol = (replay?.hop ?? sim.spectral.hop) / pw.prfHz;
     for (const [i, col] of columns.entries()) {
       // Old bins must never be relabelled with the current Nyquist scale.
@@ -330,18 +333,10 @@ export class SpectrogramView {
       const colPx = x1 - x0;
       if (colPx <= 0) continue;
       const power = consolePower(col, columns[i - 1], dtCol);
+      for (let k = 0; k < fft; k++) grey[k] = spectralGrey(power[k], contrast);
       const strip = this.#offCtx.createImageData(colPx, H);
       for (let y = 0; y < H; y++) {
-        // Muestreo en el centro del píxel y vecindad circular de la FFT.
-        // En esta consola invertir también refleja la posición de la base.
-        const kk = spectralBinAt((y + 0.5) / H, fft, pw.invert ? -baselineShift : baselineShift, pw.invert);
-        const db = power[kk];
-        // Mapeo de brillo: 45 dB de rango sobre el suelo de ruido a ganancia 0 (la
-        // ganancia ya multiplica la IQ, así que el ruido sube con ella).
-        let g = (db + noiseCorrectionDb + 52) / 45;
-        g = Math.max(0, Math.min(1, g));
-        g = Math.pow(g, 1.4);
-        const v = Math.round(g * 255);
+        const v = spectrumRowGrey(grey, (y + 0.5) / H, shift, pw.invert);
         for (let x = 0; x < colPx; x++) {
           const idx = (y * colPx + x) * 4;
           strip.data[idx] = v;

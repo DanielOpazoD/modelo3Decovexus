@@ -11,10 +11,25 @@ export function spectralAxis(nyquistCms: number, baselineShift: number) {
 }
 
 /** FFT-shifted bins remain periodic at PRF. Use pixel centers to avoid sampling the duplicated Nyquist edge. */
-export function spectralBinAt(rowFraction: number, fftSize: number, baselineShift: number, invert = false): number {
+function binPosition(rowFraction: number, fftSize: number, baselineShift: number, invert: boolean): number {
   const binFraction = invert ? rowFraction - baselineShift : 1 - rowFraction + baselineShift;
   const wrapped = ((binFraction % 1) + 1) % 1;
-  return Math.round(wrapped * fftSize) % fftSize;
+  return wrapped * fftSize;
+}
+
+export function spectralBinAt(rowFraction: number, fftSize: number, baselineShift: number, invert = false): number {
+  return Math.round(binPosition(rowFraction, fftSize, baselineShift, invert)) % fftSize;
+}
+
+/** Interpola solo el brillo visible. En el límite con el negro conserva el corte del bin más cercano. */
+export function spectrumRowGrey(grey: Uint8Array, rowFraction: number, baselineShift: number, invert: boolean): number {
+  const pos = binPosition(rowFraction, grey.length, baselineShift, invert);
+  const k = Math.floor(pos),
+    f = pos - k;
+  const a = grey[k],
+    b = grey[(k + 1) % grey.length];
+  if (!a || !b) return f < 0.5 ? a : b;
+  return Math.round(a + f * (b - a));
 }
 
 /** Major ticks in velocity units, independent of the acquired spectrum. */
