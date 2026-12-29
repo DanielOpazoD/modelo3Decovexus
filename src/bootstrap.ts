@@ -277,7 +277,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         const summary = panel.measurements.examGrade;
         syncText(gradeValue, summary || 'Pendiente');
         grade.disabled = !summary;
-        syncText(measureBtn, modeHasPw(store.get().mode) ? 'Medir' : exam.step === 'ivc' ? 'Medir VCI' : 'Activar PW');
+        const ivcAction = panel.measurements.examResult('ivc') ? 'Repetir VCI' : 'Medir VCI';
+        syncText(measureBtn, modeHasPw(store.get().mode) ? 'Medir' : exam.step === 'ivc' ? ivcAction : 'Activar PW');
       },
     });
     grade.onclick = () => {

@@ -359,7 +359,6 @@ button.secondary {
   border-color: var(--accent);
 }
 .step.done .step-head::before {
-  content: '✓';
   color: var(--accent-ink);
   background: var(--accent);
   border-color: var(--accent);
@@ -1163,8 +1162,9 @@ button.secondary.on,
   cursor: pointer;
   padding-block: 4px;
 }
-.result .row {
-  justify-content: space-between;
+/* Deja el botón junto al resumen. El detalle desplegado conserva todo el ancho. */
+.result details:not([open]) {
+  flex: 1;
 }
 /* Notas del caso en la pestaña Docente: nombre, confusores reales y trampa */
 .case-notes {
