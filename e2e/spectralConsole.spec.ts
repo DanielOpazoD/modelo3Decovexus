@@ -114,6 +114,15 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   }
   await page.setViewportSize(desk);
   const edit = tools.getByRole('button', { name: 'Calibradores PW', exact: true });
+  // Con la toma congelada, Espacio activa el botón enfocado y no reanuda el examen.
+  await edit.press('Space');
+  await expect(edit).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+  await expect(tools.locator('#pw-beat')).toBeFocused();
+  await edit.press('Space');
+  await expect(edit).toHaveAttribute('aria-expanded', 'false');
+  await expect(edit).toBeFocused();
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
   await edit.click();
   await expect(edit).toHaveAttribute('aria-expanded', 'true');
   await trace.press('ArrowDown');
