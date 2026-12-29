@@ -72,16 +72,16 @@ for (const patient of ['A', 'D']) {
       await page.selectOption('#case-select', { label: 'Paciente D' });
       await frames(page, 3);
       // Dos puntos en tejido dan una distancia real. Repetir en el mismo cuadro cambia la interpretación.
-      await calipers(page, 0.42, 0.25, 0.31);
+      await calipers(page, 0.4263, 0.2313, 0.2866);
       await expect(result).toContainText('VCI: 10,8 mm');
       await expect(grade).toHaveText('VExUS 0 · cava < 2 cm');
       await page.locator('#settings-toggle').click();
       await frames(page);
       await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
-      await calipers(page, 0.58, 0.572, 0.726);
+      await calipers(page, 0.5737, 0.5279, 0.6698);
       await expect(grade).toHaveText('VExUS 1–3 · incompleto');
     } else {
-      await calipers(page, 0.58, 0.612, 0.692);
+      await calipers(page, 0.5737, 0.5648, 0.6385);
       await expect(grade).toHaveText('VExUS 0 · cava < 2 cm');
     }
     const diameter = await page.locator('[data-step="ivc"] .step-value').innerText();
@@ -89,8 +89,8 @@ for (const patient of ['A', 'D']) {
 
     for (const [vessel, view, x, y] of [
       ['hepatic', 'intercostal', 0.527, 0.415],
-      ['portal', 'portal', 0.53, 0.611],
-      ['renal', 'renal', 0.491, 0.494],
+      ['portal', 'portal', 0.5262, 0.5351],
+      ['renal', 'renal', 0.4915, 0.4691],
     ] as const) {
       await page.locator(`[data-step="${vessel}"]`).click();
       await windowAcquired(page, view);

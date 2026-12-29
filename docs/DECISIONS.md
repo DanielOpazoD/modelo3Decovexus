@@ -14213,3 +14213,15 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Decisión.** Con sangre en los tres planos, `venousWallTail` suma un eco gaussiano en B. Ganancias de 2,3 en cava y venas de pared fina y 1,4 en porta [ESTIMADO]. Inactivo en Color y M.
 **Consecuencias.** Mejora discreta, más visible al ampliar. La tabla por cara reduce el coste de 460 a 296 bytes de JS. En la rama portal simulada de 4 mm el contraste baja de 7,58 a 6,56 dB.
 **Verificación.** Claude midió en GPU antes de compactar 82/25/5 → 80/33/18 de gris en la cava. `s0028VenousTail` falla sin eco. `s0028TissueLook` mide hasta 0,290 mm de cambio de calibre.
+
+## 597. Más profundidad al abrir nueve ventanas del examen
+
+**Contexto.** Al empezar la exploración, la confluencia de la cava y la aurícula, el borde profundo del corazón y la bifurcación portal quedan cerca del límite del sector. Al alejar demasiado la vista se gana sombra vertebral y cuesta más distinguir los vasos pequeños.
+
+**Decisión.** Cambia solo la profundidad de partida en `windowPreset`. En centímetros, los ejes largo y corto de la cava pasan de 16,5 a 18 y de 18 a 19,5. Corazón pasa de 16,5 a 19,5 y aorta de 17 a 19. La suprahepática subcostal pasa de 16,5 a 18,5 y la porta intrahepática de 16 a 18,5. En riñón, la focalizada pasa de 17 a 18, la hepatorrenal de 16,5 a 18,5 y la esplenorrenal de 16 a 18. La suprahepática intercostal conserva 20 y la porta subcostal 19 por su encuadre y el margen de escala PW. Se conservan las dos posiciones históricas de calibración.
+
+**Consecuencias.** Cada ventana abre igual en A–H. La sonda, el foco y la caja de Color siguen en su sitio. La mayor profundidad reduce el tamaño aparente y puede limitar la frecuencia de repetición. El operador conserva el ajuste manual, incluida la reducción del campo para medir la porta de D. Son preferencias de exploración del simulador, sin validación clínica.
+
+**Alternativas.** En el eje largo a 19 cm, la desviación de grises del hígado cayó a 12,36 en [CI](https://github.com/DanielOpazoD/modelo3Decovexus/actions/runs/52560314494/job/162625592180), por debajo del mínimo de 12,5. Con el paciente A en apnea, pantalla de 1280 × 800 y Ajustes abierto, a 18,5 cm se midió 12,41 y a 18 cm, 12,64. Se conservan los límites de textura y la ganancia.
+
+**Verificación.** Comparar las once ventanas de los ocho pacientes en modo B y apnea espiratoria, con tres miradas y la misma pose. Revisar en Color la focalizada renal. Los clics del examen siguen los mismos puntos de la imagen a la nueva escala y exigen los mismos diámetros y grados. Comprobar el margen de PW en tríplex y la continuidad pleural sin cambiar umbrales.

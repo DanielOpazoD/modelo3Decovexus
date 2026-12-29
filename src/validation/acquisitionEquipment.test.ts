@@ -91,7 +91,8 @@ describe('estado solicitado y relojes efectivos', () => {
     const plus = (s: EquipmentSettings, mode: 'color' | 'pw') => apply(s, dopplerScaleCommand(s, profile, mode, scale(s, mode) + 1));
     const preset = apply(defaultEquipment(), ...windowPreset('subcostal', f0));
     // PW con la puerta a 145 mm en una imagen de 16,5 cm: la petición de 40 cm/s solo alcanza 38.
-    const pw = apply(preset, { type: 'mode', mode: 'pw' }, { type: 'placeGate', theta: 0, r: 145 });
+    const shallow = apply(preset, { type: 'bmode', patch: { depthMm: 165 } });
+    const pw = apply(shallow, { type: 'mode', mode: 'pw' }, { type: 'placeGate', theta: 0, r: 145 });
     const relax = (s: EquipmentSettings) => apply(s, { type: 'bmode', patch: { depthMm: 100 } }, { type: 'placeGate', theta: 0, r: 50 });
     expect(scale(pw, 'pw')).toBe(38);
     expect(plus(pw, 'pw').pw.prfHz).toBe(pw.pw.prfHz);

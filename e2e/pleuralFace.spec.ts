@@ -32,7 +32,7 @@ test('la línea pleural sin espejo es continua y la dibujan las tres miradas', a
       compound: peaks(renderer.readEnvelope({ source: 'compound' })),
     };
   });
-  expect(rows.depth).toBe(165);
+  expect(rows.depth).toBe(180);
   const median = (v: number[]): number => [...v].sort((a, b) => a - b)[v.length >> 1];
   // Salto relativo mayor entre líneas vecinas: a grumos pasaba de 0,7 (0,34 → 0,09); lisa no llega a 0,3.
   const jump = (v: number[]): number => Math.max(...v.slice(1).map((x, i) => Math.abs(x - v[i]) / Math.max(x, v[i])));

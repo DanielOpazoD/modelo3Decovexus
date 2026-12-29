@@ -6,22 +6,22 @@ import { portalPreset } from './portalPreset';
 import { renalPreset } from './renalPreset';
 import type { StartPoint } from './startPoints';
 
-// El objetivo y su contexto posterior deben caber al respirar y abanicar la sonda. La caja de Color ciñe su órgano (decisión 542).
+// Profundidad de exploración por plano (597), sin mover el foco ni la caja de Color del órgano (542).
 type Framing = readonly [depthMm: number, focusMm: number, territory?: 'portal' | 'renal', box?: readonly number[]];
 const FRAMING: Record<StartPoint['id'], Framing> = {
-  subxiphoid: [165, 85],
-  epigastric: [180, 115],
+  subxiphoid: [180, 85],
+  epigastric: [195, 115],
   flank: [205, 120],
   intercostal: [200, 125],
-  subcostal: [165, 85, undefined, [-0.14, 0.34, 46, 112]],
-  portal: [160, 100, 'portal', [-0.28, 0.12, 55, 115]],
+  subcostal: [185, 85, undefined, [-0.14, 0.34, 46, 112]],
+  portal: [185, 100, 'portal', [-0.28, 0.12, 55, 115]],
   portalTrunk: [180, 130, 'portal'],
   portalSubcostal: [190, 100, 'portal'],
-  renal: [170, 90, 'renal', [-0.42, 0.22, 58, 120]],
-  hepatorenal: [165, 90, 'renal', [-0.18, 0.46, 57, 113]],
-  splenorenal: [160, 90, 'renal', [-0.34, 0.24, 63, 116]],
-  aortaSagittal: [170, 90],
-  heart4c: [165, 100],
+  renal: [180, 90, 'renal', [-0.42, 0.22, 58, 120]],
+  hepatorenal: [185, 90, 'renal', [-0.18, 0.46, 57, 113]],
+  splenorenal: [180, 90, 'renal', [-0.34, 0.24, 63, 116]],
+  aortaSagittal: [190, 90],
+  heart4c: [195, 100],
 };
 
 /** Explicit starting equipment per window, independent of case/diagnosis and prior window.

@@ -59,18 +59,47 @@ it('cada ventana reemplaza los ajustes heredados sin elegir vaso ni cambiar modo
 });
 
 it.each([
-  ['portal', 160, 100],
+  ['subxiphoid', 180, 85],
+  ['epigastric', 195, 115],
+  ['heart4c', 195, 100],
+  ['aortaSagittal', 190, 90],
+  ['intercostal', 200, 125],
+  ['subcostal', 185, 85],
+  ['portal', 185, 100],
   ['portalSubcostal', 190, 100],
-  ['subxiphoid', 165, 85],
-  ['hepatorenal', 165, 90],
-  ['aortaSagittal', 170, 90],
-  ['heart4c', 165, 100],
+  ['renal', 180, 90],
+  ['hepatorenal', 185, 90],
+  ['splenorenal', 180, 90],
 ] as const)('encuadra %s con espacio posterior al objetivo', (id, depthMm, focusMm) => {
   const equipment = windowPreset(id, CONVEX_C35.f0Doppler).reduce(
     (current, command) => reduceEquipment(current, command, ctx),
     defaultEquipment(),
   );
   expect(equipment.bmode).toMatchObject({ depthMm, focusMm });
+});
+
+// Profundidades de puerta medidas en s0028Windows.test.ts. La escala efectiva depende del tiempo de ida y vuelta de B y PW.
+it.each([
+  ['intercostal', 84],
+  ['subcostal', 69],
+  ['portal', 77],
+  ['portalSubcostal', 96],
+  ['renal', 86],
+] as const)('en %s el tríplex conserva ±40 cm/s de PW con la puerta a %i mm', (id, r) => {
+  const { geometry: tr, colorLineSpacingRad } = CONVEX_C35_PROFILE;
+  const preset = windowPreset(id, tr.f0Doppler).reduce((e, cmd) => reduceEquipment(e, cmd, ctx), defaultEquipment());
+  const triplex = reduceEquipment(preset, { type: 'mode', mode: 'triplex' }, ctx);
+  const sample = reduceEquipment(triplex, { type: 'placeGate', theta: 0, r }, ctx);
+  const cache = new AcquisitionEquipment();
+  const scale = (settings: typeof sample) => {
+    const { pw, schedule } = cache.get(settings, tr.lines, colorLineSpacingRad, ctx.cMmS);
+    expect(schedule.mode).toBe('Triplex');
+    expect(pw.depthMm).toBe(r);
+    return nyquistVelocityCms(pw.prfHz, tr.f0Doppler);
+  };
+  expect(scale(sample)).toBeCloseTo(40);
+  // Con la misma puerta a 24 cm de campo ya no cabe la PRF solicitada en ninguno de los cinco planos.
+  expect(scale(reduceEquipment(sample, { type: 'bmode', patch: { depthMm: 240 } }, ctx))).toBeLessThan(40);
 });
 
 it.each(['renal', 'hepatorenal', 'splenorenal'] as const)('en %s de s0028 abrir PW conserva la escala Color del par interlobar', (id) => {

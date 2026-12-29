@@ -227,7 +227,7 @@ describe('Factores del eco de interfaz', () => {
     expect(echo(h) / echo(-h)).toBeCloseTo(2, 6);
     expect(echo(h, 1, Interface.VeinLumen)).toBe(echo(-h, 1, Interface.VeinLumen));
     expect(echo(h, Math.SQRT1_2)).toBeLessThan(echo(h) / 100);
-    const dr = 165 / 1024; // paso de la subxifoidea (windowPreset y la retícula B)
+    const dr = 165 / 1024; // paso de la retícula B a los 16,5 cm del ensayo original
     for (const short of [false, true]) {
       const sigma = axialSigmaMm(100, bmodeBeam(CONVEX_C35_PROFILE, { harmonic: true }, short)) / dr;
       const radius = Math.ceil(2.5 * sigma);

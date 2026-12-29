@@ -111,7 +111,7 @@ for (const viewport of [
       await page.locator('#mode-pw').click();
       await layoutReady(page);
       await verifyLegend(page);
-      // Al aparecer Audio, el ancho de la barra debe seguir dando para el rótulo y el valor de 16,5 cm.
+      // Al aparecer Audio, la profundidad de partida y su rótulo deben seguir cabiendo en la barra.
       await expect(page.locator('#audio-toggle')).toBeVisible();
       const room = await page
         .locator('#image-knobs .control')
