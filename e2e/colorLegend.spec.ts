@@ -111,6 +111,18 @@ for (const viewport of [
       await page.locator('#mode-pw').click();
       await layoutReady(page);
       await verifyLegend(page);
+      // Al aparecer Audio, el ancho de la barra debe seguir dando para el rótulo y el valor de 16,5 cm.
+      await expect(page.locator('#audio-toggle')).toBeVisible();
+      const room = await page
+        .locator('#image-knobs .control')
+        .first()
+        .evaluate((control) => {
+          const text = document.createRange();
+          text.selectNodeContents(control.querySelector('label')!);
+          return control.querySelector('output')!.getBoundingClientRect().left - text.getBoundingClientRect().right;
+        });
+      expect(room).toBeGreaterThan(0);
+      await page.getByRole('button', { name: 'Ajustes de Color', exact: true }).click();
       await page.getByRole('button', { name: 'Invertir mapa', exact: true }).click();
       await withinSimSeconds(page, 1, 'mapa invertido adquirido', async () =>
         page.evaluate(() => window.__vexusTest!.sim().displayed.color.invert || 'pendiente'),

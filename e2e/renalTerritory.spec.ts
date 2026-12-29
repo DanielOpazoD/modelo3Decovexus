@@ -93,6 +93,7 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
   await page.locator('#mode-pw').click();
   const dopplerTab = page.getByRole('tab', { name: 'Doppler', exact: true });
   await dopplerTab.click();
+  await page.getByRole('button', { name: 'Ajustes de PW', exact: true }).click();
   const freeze = page.locator('#freeze');
   const capture = async (filter: number, scale: number) => {
     await setSlider('Escala', scale);

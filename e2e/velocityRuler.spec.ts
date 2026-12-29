@@ -37,7 +37,10 @@ test('escala PW lateral: cero, inversión, tamaño y ECG alineados', async ({ pa
       el.value = '40';
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
-  await expect(page.getByRole('button', { name: 'Avanzado', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  const settings = page.getByRole('button', { name: 'Ajustes de PW', exact: true });
+  await expect(settings).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('slider', { name: 'Línea de base', exact: true })).toBeHidden();
+  await settings.click();
   await expect(page.getByRole('slider', { name: 'Línea de base', exact: true })).toBeVisible();
   await page.getByRole('slider', { name: 'Línea de base', exact: true }).evaluate((el: HTMLInputElement) => {
     el.value = '0.25';
@@ -142,7 +145,7 @@ test('escala PW lateral: cero, inversión, tamaño y ECG alineados', async ({ pa
   expect(label).not.toContain('-80.0 a 80.0');
   await testInfo.attach('acquired-scale', { body: JSON.stringify(sampling, null, 2), contentType: 'application/json' });
   await page.screenshot({ path: testInfo.outputPath('venous-pw-lateral-scale-renal.png') });
-  await page.getByRole('button', { name: 'Avanzado', exact: true }).click();
+  await expect(settings).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('slider', { name: 'Corrección angular', exact: true }).fill('60');
   // La corrección de 60° duplica la velocidad rotulada para la misma PRF adquirida.
   await expect(page.locator('#pw-scale')).toHaveAccessibleName(
@@ -169,6 +172,7 @@ test('la línea de base PW se encuadra en ambos sentidos y cede al mando manual'
       input.value = '65';
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
+  await page.getByRole('button', { name: 'Ajustes de PW', exact: true }).click();
   const auto = page.getByRole('button', { name: 'Base automática', exact: true });
   await expect(auto).toHaveAttribute('aria-pressed', 'true');
   const state = () =>

@@ -1001,19 +1001,8 @@ input[type='range'] {
   flex: 1;
 }
 /* Paso − / + con su rótulo (tamaño de la caja de color) */
-.stepper {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  color: var(--muted);
-}
-.stepper span {
-  margin-right: 4px;
-}
 .stepper button {
   width: 32px;
-  padding: 4px 0;
 }
 .unit {
   font: 12px var(--mono);
@@ -1110,14 +1099,19 @@ button.secondary.on,
   height: 104px;
 }
 .empty {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
   margin-top: 16px;
-  padding: 16px;
-  text-align: center;
-  border: 1px dashed var(--border);
-  border-radius: 8px;
+}
+.empty button {
+  flex: 1;
+  height: 36px;
+}
+#tabpanel-doppler .section-body {
+  gap: 4px;
+  padding-bottom: 8px;
+}
+#tabpanel-doppler .section .row button {
+  padding-inline: 4px;
+  font-size: 12px;
 }
 .debug {
   white-space: pre-wrap;
@@ -1217,15 +1211,24 @@ button.secondary.on,
 /* Profundidad y ganancia: las dos únicas que se tocan todo el rato */
 .knobs {
   display: flex;
-  gap: 16px;
-  margin-left: 8px;
+  gap: 12px;
 }
 .knobs .control {
-  flex: 0 1 128px;
-  width: auto;
-  min-width: 0;
+  width: 132px;
+}
+.knobs .control,
+.row > .control {
   font-size: 12px;
   line-height: 16px;
+  gap: 2px 4px;
+}
+.row > .control {
+  flex: 1;
+  min-width: 0;
+}
+.modebar .secondary {
+  padding-inline: 4px;
+  gap: 4px;
 }
 .modebar .primary {
   height: 32px;
@@ -1234,9 +1237,9 @@ button.secondary.on,
 /* [2D | M | Color | PW]: Color y PW pueden estar activos a la vez (tríplex); M los excluye */
 
 button.mode {
-  min-width: 64px;
+  min-width: 52px;
   height: 32px;
-  padding: 0 16px;
+  padding: 0 12px;
   font-weight: 600;
   color: var(--muted);
   background: transparent;

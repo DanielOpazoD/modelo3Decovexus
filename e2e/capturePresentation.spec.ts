@@ -135,6 +135,8 @@ test('captura congelada conserva alineación al invertir, desplazar baseline, re
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => window.__vexusTest!.sim().frozen)).toBe(true);
   await page.getByRole('tab', { name: 'Doppler' }).click();
+  const settings = page.getByRole('button', { name: 'Ajustes de PW', exact: true });
+  await settings.click();
   await page.getByRole('button', { name: 'Invertir espectro', exact: true }).click();
   await page.evaluate(() => {
     const ctx = document.querySelector<HTMLCanvasElement>('#spectrum')!.getContext('2d')!;
@@ -169,7 +171,7 @@ test('captura congelada conserva alineación al invertir, desplazar baseline, re
   await page.getByRole('button', { name: 'Invertir espectro', exact: true }).click();
   expect(await page.evaluate(() => window.__vexusTest!.sim().frozen)).toBe(true);
   await expectTransformed(page, initial);
-  await page.getByRole('button', { name: 'Avanzado', exact: true }).click();
+  await expect(settings).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('slider', { name: 'Línea de base', exact: true }).evaluate((input) => {
     (input as HTMLInputElement).value = '0.25';
     input.dispatchEvent(new Event('input', { bubbles: true }));
