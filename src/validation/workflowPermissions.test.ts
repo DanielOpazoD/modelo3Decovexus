@@ -200,6 +200,15 @@ const bash = (text: string, env: Record<string, string>, cwd?: string) =>
   spawnSync('bash', ['-e', '-c', text], { cwd, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...env } });
 
 describe('CI en dos gradas: esencial en cada PR y push, completa cada noche y a mano (decisión 591)', () => {
+  it('solo el navegador usa un checkout parcial y recibe el simulador, las pruebas y la planificación', () => {
+    const { e2e, ...rest } = ci.jobs;
+    const directories = e2e.match(/^ +sparse-checkout: \|\n((?: {12}\S+\n)+)/m)?.[1];
+    expect(directories?.trim().split(/\s+/)).toEqual(['.github', '.githooks', 'e2e', 'public', 'src', 'tools']);
+    expect(e2e).not.toMatch(/^ +(filter|sparse-checkout-cone-mode):/m);
+    expect(e2e).toContain('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"');
+    for (const [name, job] of Object.entries(rest)) expect(job, name).not.toContain('sparse-checkout:');
+  });
+
   it('la grada sale del evento, y solo la nocturna y el lanzamiento a mano miden la batería completa', () => {
     expect(ci.header).toMatch(/^ {2}schedule:\n {4}- cron: '\d+ \d+ \* \* \*'$/m);
     expect(ci.header).toMatch(/^ {2}workflow_dispatch:$/m);

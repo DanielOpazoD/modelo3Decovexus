@@ -252,6 +252,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # El modo cono conserva la raíz (lockfile, configuración y HTML). Las 16 copias del navegador
+          # no necesitan las capturas históricas ni la maqueta separada. Check y cobertura siguen completos.
+          sparse-checkout: |
+            .github
+            .githooks
+            e2e
+            public
+            src
+            tools
       - name: Checkout del contenedor con ruta y SHA explícitos
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
