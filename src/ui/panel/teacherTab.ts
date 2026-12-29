@@ -50,8 +50,7 @@ export function elapsedText(i: AppliedIntervention, t: number): string {
 }
 
 /**
- * Bloque «Caso y trampa» del docente (decisión 82): el nombre del caso, sus confusores reales (las casillas que el
- * alumno debería marcar en «Resultado») y por qué engaña. Sin notas (modo alumno) queda vacío: ni en el DOM oculto.
+ * Bloque «Caso y trampa» del docente (decisión 82): el nombre del caso, sus confusores reales y por qué engaña. Sin notas (modo alumno) queda vacío: ni en el DOM oculto.
  */
 export function renderCaseNotes(el: HTMLElement, notes: CaseTeacherNotes | null): void {
   el.textContent = '';
@@ -102,7 +101,7 @@ export class TeacherTab {
   #build(p: HTMLElement): void {
     const caseSec = this.#ctx.section(p, 'Caso y trampa', {
       info:
-        'El nombre del caso, los confusores que tiene de verdad (las casillas que el alumno debería marcar en «Resultado») y por ' +
+        'El nombre del caso, los confusores que tiene de verdad y por ' +
         'qué engaña. El alumno solo ve la viñeta; esto no llega a su pantalla ni a su DOM.',
     });
     this.#caseEl = element('div');

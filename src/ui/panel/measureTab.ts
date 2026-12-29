@@ -14,7 +14,7 @@ import type { ProtocolVessel } from '../../doppler/vesselIdentity';
 import type { SpectralInterval } from '../../doppler/renalStasis';
 import { captureOverlay, type CaptureOverlay, type PwReplay } from '../captureOverlay';
 import { portalBeatSummary } from '../portalBeatSummary';
-import { classifyModifiedVexus, classifyVexusC, type Territory, type VexusContext, type VexusResult } from '../../vexus/classification';
+import { classifyModifiedVexus, classifyVexusC, type Territory, type VexusResult } from '../../vexus/classification';
 import { button, element, note, row } from '../controls';
 import type { PanelContext } from './context';
 import type { CineArchive } from '../../ultrasound/renderer';
@@ -22,10 +22,7 @@ import type { Simulator, EquipmentSettings } from '../../app/simulator';
 import type { ProbePose } from '../../probe/probe';
 import type { RespiratoryPattern } from '../../physiology/patientState';
 import {
-  CONTEXT_FLAGS,
-  CONTEXT_LABELS,
   contextResultLines,
-  excludedTerritories,
   gradeValueText,
   hepaticPeaksText,
   ivcDiameterText,
@@ -37,7 +34,7 @@ import {
   resultStatusText,
   velocityText,
   unconfirmedVessel,
-  type ContextFlag,
+  territoryText,
 } from './vexusText';
 
 interface AcquisitionContext {
@@ -91,10 +88,9 @@ function acquisitionStamp(sim: Simulator, image = false): AcquisitionStamp {
 }
 
 /**
- * Pestaña Resultado: contexto clínico del caso (viñeta y confusores que marca el alumno, decisión 82) y resultado.
+ * Pestaña Resultado: viñeta del caso e interpretación de las mediciones del alumno.
  * Guarda las mediciones adquiridas y da a cada paso del examen la suya (`examResult`, decisión 534);
- * `clearMeasurements` las borra al cambiar de caso para no mezclar pacientes, y el contexto marcado se borra con el
- * caso. Con el calibrador armado, `captureCard` lo dice sobre la imagen.
+ * `clearMeasurements` las borra al cambiar de caso para no mezclar pacientes. Con el calibrador armado, `captureCard` lo dice sobre la imagen.
  */
 export class MeasureTab {
   #observations: typeof CaptureMeasurements | null = null;
@@ -105,7 +101,7 @@ export class MeasureTab {
   readonly captureCard = element('div');
   #resultEl!: HTMLElement;
   /**
-   * Resumen del grado para los lectores de pantalla (`aria-live`): cambia al medir o al marcar un confusor. El arranque lo
+   * Resumen del grado para los lectores de pantalla (`aria-live`): cambia al medir. El arranque lo
    * pone en el examen, a la vista: dentro de los ajustes cerrados no se anunciaría.
    */
   readonly liveEl = element('div');
@@ -123,9 +119,6 @@ export class MeasureTab {
   /** VCI en modo M (decisión 80): los puntos de los calibres y el resultado con la verdad de su ventana. */
   #mPoints: MMark[] = [];
   #ivcM: (IvcCollapse & { truth: IvcCollapse | null; pixels: [number, number]; respiratoryCycle: boolean }) | null = null;
-  /** Confusores marcados por el alumno (decisión 82): empiezan sin marcar y se borran al cambiar de caso. */
-  #context: VexusContext = {};
-  /** Caso de la viñeta y del contexto marcado. */
   #caseId = '';
   #vignetteEl!: HTMLElement;
   #stamps: Stamps = {};
@@ -269,11 +262,7 @@ export class MeasureTab {
     return had;
   }
 
-  /**
-   * El simulador cambió (caso nuevo o «Reiniciar paciente»): se borran las mediciones; con otro caso, además, el
-   * contexto marcado y la viñeta pasan a los suyos. Reiniciar el mismo paciente o intervenir no cambia su historia: lo
-   * marcado sigue.
-   */
+  /** Reinicia las mediciones y actualiza la viñeta al cambiar de paciente. */
   onSimulatorChanged(): void {
     // Un calibrador armado marcaría sobre la franja vacía del paciente nuevo.
     this.#ctx.store.set({ tool: 'none' });
@@ -283,10 +272,9 @@ export class MeasureTab {
     const id = this.#ctx.sim().patient.id;
     if (id !== this.#caseId) {
       this.#caseId = id;
-      this.#context = {};
       this.#vignetteEl.textContent = caseVignette(id);
     }
-    this.clearMeasurements(); // sincroniza las casillas y vuelve a pintar el resultado
+    this.clearMeasurements();
   }
 
   /**
@@ -422,7 +410,7 @@ export class MeasureTab {
     this.liveEl.setAttribute('aria-live', 'polite');
     this.#buildContext(p);
     const res = this.#ctx.section(p, 'Resultado');
-    this.#reviewButton = button(row(res), 'Revisar intento', () => this.review()).el;
+    this.#reviewButton = button(res, 'Revisar intento', () => this.review()).el;
     this.#resultEl = element('div');
     this.#resultEl.className = 'result';
     this.#resultEl.tabIndex = -1;
@@ -443,48 +431,13 @@ export class MeasureTab {
     this.renderResult();
   }
 
-  /**
-   * «Contexto clínico» (decisión 82): la viñeta del caso, que ve también el alumno, y una casilla por confusor. Lo
-   * marcado entra en el grado (`classifyVexusC` con el contexto): un territorio poco fiable cuenta como no evaluado y
-   * el resultado dice por qué.
-   */
   #buildContext(parent: HTMLElement): void {
-    const sec = this.#ctx.section(parent, 'Contexto clínico', {
-      info:
-        'Marca los confusores del paciente. Cada uno deja sin evaluar solo el hallazgo que puede falsear, y el grado pasa a ' +
-        'intervalo: la ERC avanzada o la diálisis, un riñón grave; el deportista, una porta grave; la cirrosis, la porta ' +
-        'siempre y la suprahepática si no está invertida. La FA, la falta de ECG y la ventilación con presión positiva solo ' +
-        'avisan; con presión intraabdominal alta, una VCI < 20 mm no cierra el grado en 0. mVExUS: el grado sin el riñón ' +
-        '(Martin 2025).',
-    });
+    const sec = this.#ctx.section(parent, 'Contexto clínico');
     this.#caseId = this.#ctx.sim().patient.id;
     this.#vignetteEl = element('p');
     this.#vignetteEl.className = 'vignette';
     this.#vignetteEl.textContent = caseVignette(this.#caseId);
     sec.appendChild(this.#vignetteEl);
-    const group = element('fieldset');
-    group.className = 'checks';
-    const legend = element('legend');
-    legend.textContent = 'Confusores del paciente';
-    group.appendChild(legend);
-    for (const flag of CONTEXT_FLAGS) {
-      const label = element('label');
-      const box = element('input');
-      box.type = 'checkbox';
-      box.addEventListener('change', () => this.#setContextFlag(flag, box.checked));
-      label.append(box, document.createTextNode(CONTEXT_LABELS[flag]));
-      group.appendChild(label);
-      this.#ctx.track({ sync: () => (box.checked = this.#context[flag] === true) });
-    }
-    sec.appendChild(group);
-  }
-
-  #setContextFlag(flag: ContextFlag, on: boolean): void {
-    const next = { ...this.#context };
-    if (on) next[flag] = true;
-    else delete next[flag];
-    this.#context = next;
-    this.renderResult();
   }
 
   #renderCapture(): void {
@@ -678,25 +631,25 @@ export class MeasureTab {
         ? 'Busca una vena más paralela al haz. Si el filtro de pared pasa de 20 Hz o la escala de ±40 cm/s, bájalos. Vuelve a capturar.'
         : '';
     const ivcMax = this.#ivcMaxMm;
-    // el contexto marcado entra en el grado: un territorio poco fiable cuenta como no evaluado (decisión 82)
+    // Solo las medidas del intento. El contexto real queda en la vista docente.
     const veins = {
       ivcMaxDiameterMm: ivcMax,
       hepatic: h ? h.pattern : 'not-assessed',
       portalPulsatilityFraction: p ? p.pulsatilityFraction : null,
     } as const;
-    const res: VexusResult = classifyVexusC({ ...veins, renal: k ? k.pattern : 'not-assessed' }, this.#context);
-    const literal = classifyVexusC({ ...veins, renal: k ? k.pattern : 'not-assessed' });
-    const modified = classifyModifiedVexus(veins, this.#context);
-    const excluded = excludedTerritories(res);
-    // una línea por territorio, marcada si el contexto la vuelve poco fiable
+    const res: VexusResult = classifyVexusC({ ...veins, renal: k ? k.pattern : 'not-assessed' });
+    const modified = classifyModifiedVexus(veins);
     const line = (t: Territory, inner: string) => {
       const stamp = this.#stamps[t];
       const previous = stamp?.kind === 'pw' && stamp.revision !== this.#ctx.sim().pwChain.revision;
       const saved = this.#savedPw[t as ProtocolVessel];
       const link = saved
-        ? ` <button type="button" class="secondary" data-review-pw="${t}" data-native-space>${PW_LINKS[t as ProtocolVessel]}</button>`
+        ? `<button type="button" class="secondary" aria-label="${PW_LINKS[t as ProtocolVessel]}" data-review-pw="${t}" data-native-space>Ver toma</button>`
         : '';
-      return `<div>${inner}${link}${excluded.has(t) ? ' <span class="small unreliable">· no fiable</span>' : ''}${previous && !link ? ' <span class="small">· captura previa</span>' : ''}</div>`;
+      const value = this.examResult(t);
+      if (!value) return `<div>${inner}</div>`;
+      const label = `${territoryText(t)}: ${value}${previous && !link ? ' · captura previa' : ''}`;
+      return `<div class="row"><details name="medidas"><summary>${label}</summary>${inner}</details>${link}</div>`;
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
       m && m.quality.issue ? `${name}: <b>${this.pwQuality(m.quality)}</b>` : null;
@@ -712,19 +665,16 @@ export class MeasureTab {
     this.#badge.textContent = String(n);
     this.#badge.hidden = n === 0;
     this.#examGrade = !n ? '' : this.awaitingReview ? 'Revisar intento' : `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
-    this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#historyViews.length || Object.keys(this.#context).length);
-    const status = `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
-    const literalStatus = `VExUS ${gradeValueText(literal)} · ${resultStatusText(literal)}`;
+    this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#historyViews.length);
     const lines = [
       `<div class="grade">VExUS ${gradeValueText(res)} <span class="small">${resultStatusText(res)}</span></div>`,
-      // solo si el contexto marcado cambia el resultado (decisión 541)
-      literalStatus === status ? '' : `<div class="small">Sin contar el contexto: ${literalStatus}</div>`,
       this.#seriesNote ? `<div class="small">${this.#seriesNote}</div>` : '',
+      !n ? '<div class="pending-measures">' : '',
       `<div>VCI: ${ivcMax !== null ? mm(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
       mM
         ? !mM.respiratoryCycle
           ? '<div>VCI modo M: sin ciclo respiratorio completo. Sin apnea, reanuda y espera un ciclo; si no cabe, reduce el barrido.</div>'
-          : `<div>VCI modo M: máx ${mm(mM.maxMm)} · mín ${mm(mM.minMm)} mm → ${this.#context.positivePressureVentilation ? 'variación respiratoria' : 'colapso'} <b>${mM.ciPct.toFixed(0)} %</b>${mTruth}<div class="small">Resolución: ${mM.pixels.map((v) => v.toFixed(1).replace('.', ',')).join('–')} %; excluye pared y error físico.</div></div>`
+          : `<div>VCI modo M: máx ${mm(mM.maxMm)} · mín ${mm(mM.minMm)} mm → ${this.#ctx.sim().patient.ventilation === 'positive-pressure' ? 'variación respiratoria' : 'colapso'} <b>${mM.ciPct.toFixed(0)} %</b>${mTruth}<div class="small">Resolución: ${mM.pixels.map((v) => v.toFixed(1).replace('.', ',')).join('–')} %; excluye pared y error físico.</div></div>`
         : '',
       line(
         'hepatic',
@@ -747,6 +697,7 @@ export class MeasureTab {
             ? `Renal: máx. sist. ${velocityText(k.sPeak)} · diást. ${velocityText(k.dPeak)} · mín ${velocityText(k.vMin)} cm/s → <b>${renalText(k.pattern)}</b> <span class="small">(${k.beats} latidos)${k.rvsi ? ` · ${rvsiText(k.rvsi)}` : ''}</span>`
             : 'Renal: —'),
       ),
+      !n ? '</div>' : '',
       renalHint ? `<div class="small">${renalHint}</div>` : '',
       ...Object.values(this.#manualNotes).map((text) => `<div class="small">${text}</div>`),
       ...contextResultLines(res, modified),
@@ -754,7 +705,7 @@ export class MeasureTab {
     this.#shownDebug = this.#ctx.store.get().debug;
     this.#painted = [lines.join(''), mTruth]; // texto generado por el programa a partir de números
     this.#paint(this.#resultEl, this.#painted);
-    // el lector de pantalla oye el grado nuevo al medir o al marcar un confusor, no cada repintado
+    // el lector de pantalla oye el grado nuevo al medir, no cada repintado
     const summary = this.awaitingReview
       ? `${n} medidas guardadas. La interpretación está disponible al revisar el intento.`
       : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
