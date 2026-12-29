@@ -29,7 +29,6 @@ afterEach(() => vi.unstubAllGlobals());
 
 function fakePanel(sim: object, debug = false) {
   const syncables: Syncable[] = [];
-  const sections: string[] = [];
   const store = new Store({
     mode: 'B',
     tab: 'medir',
@@ -57,7 +56,6 @@ function fakePanel(sim: object, debug = false) {
       const body = document.createElement('div');
       sec.append(title, body);
       parent.appendChild(sec);
-      sections.push(title);
       return body;
     },
     // como Panel.segmented: un botón por opción que llama a `set` en cada clic, también en el ya pulsado
@@ -78,7 +76,7 @@ function fakePanel(sim: object, debug = false) {
     },
     cancelCaliper: vi.fn(),
   };
-  return { ctx, sections, store };
+  return { ctx, store };
 }
 
 function mountMeasure(caseId: string, debug = false) {
@@ -96,7 +94,7 @@ function mountMeasure(caseId: string, debug = false) {
     equipment: defaultEquipment(),
     renderer: { displayedFrame: null as { n: number } | null },
   };
-  const { ctx, sections, store } = fakePanel(sim, debug);
+  const { ctx, store } = fakePanel(sim, debug);
   const host = new FakeElement('div');
   const tab = new MeasureTab(ctx, host as unknown as HTMLElement, new FakeElement('span') as unknown as HTMLElement);
   const byClass = (c: string) => findAll(host, (e) => e.classList.contains(c));
@@ -109,7 +107,8 @@ function mountMeasure(caseId: string, debug = false) {
     /** El aviso del calibrador armado, sobre la imagen (role=status). */
     status: () => findAll(tab.captureCard as unknown as FakeElement, (e) => e.getAttribute('role') === 'status')[0],
     history: () => byClass('measurement-history')[0],
-    sections,
+    sections: host.children.map((section) => section.childNodes[0].textContent),
+    context: host.children[0] as unknown as HTMLDetailsElement,
     boxes,
     result: () => byClass('result')[0].innerHTML,
     /** El anunciador del grado no queda en la pestaña: con los ajustes cerrados no se anunciaría. El arranque lo pone en el examen. */
@@ -324,6 +323,9 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
   it('«Contexto clínico» va antes del resultado, con la viñeta del caso sin casillas ni ajustes implícitos', () => {
     const m = mountMeasure('abdominal-hypertension');
     expect(m.sections).toEqual(['Contexto clínico', 'Grado según tus medidas']);
+    expect(m.context.tagName).toBe('DETAILS');
+    expect(m.context.name).toBe('medidas');
+    expect(m.context.open).toBe(true);
     expect(m.vignette()).toBe(CASE_VIGNETTES['abdominal-hypertension']);
     expect(m.boxes()).toHaveLength(0);
     expect(m.result()).not.toContain('ctx-warn');
