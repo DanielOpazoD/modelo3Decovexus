@@ -448,7 +448,9 @@ test('al revisar el cine, la puerta PW y la línea M pertenecen al cuadro que se
         ),
       )
       .toEqual([true, true]);
-    await expect(page.locator('#hud-br')).toContainText(`Puerta PW ${(depthMm / 10).toFixed(1)} cm · ${gateMm.toFixed(1)} mm`);
+    await expect(page.locator('#hud-br')).toContainText(
+      `Puerta PW ${(depthMm / 10).toFixed(1)} cm · ${gateMm.toFixed(1)} mm`.replaceAll('.', ','),
+    );
   };
   const line = async (theta: number) => {
     await expect

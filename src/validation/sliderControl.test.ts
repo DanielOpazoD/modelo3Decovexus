@@ -36,10 +36,12 @@ describe('Deslizador', () => {
     const [input] = findAll(host, (e) => e.tagName === 'INPUT');
     const [out] = findAll(host, (e) => e.tagName === 'OUTPUT');
     expect(out.textContent).toBe('±10 cm/s');
+    expect(input.getAttribute('aria-valuetext')).toBe('±10 cm/s');
     input.value = '50';
     input.dispatch('input');
     expect(value).toBe(30);
     expect(out.textContent).toBe('±30 cm/s');
+    expect(input.getAttribute('aria-valuetext')).toBe('±30 cm/s');
     expect(input.value).toBe('30');
   });
 

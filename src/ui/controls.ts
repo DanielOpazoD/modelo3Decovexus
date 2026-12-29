@@ -64,8 +64,14 @@ export function slider(parent: HTMLElement, spec: SliderSpec): Syncable {
     // Límites antes del valor: el navegador recorta el valor al rango vigente.
     input.min = bound(spec.min);
     input.max = bound(spec.max);
-    input.value = String(spec.get());
-    out.textContent = fmt(spec.get());
+    const value = spec.get();
+    input.value = String(value);
+    // La lectura accesible lleva las mismas unidades que el panel (p. ej. cm aunque el mando opere en mm).
+    const text = fmt(value);
+    if (out.textContent !== text) {
+      out.textContent = text;
+      input.setAttribute('aria-valuetext', text);
+    }
   };
   // `:active` no sirve para saberlo: el navegador no lo mantiene mientras el dedo arrastra
   let drag = false;

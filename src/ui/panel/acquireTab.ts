@@ -19,7 +19,7 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
   sweepRow(ctx, m);
 
   const probe = ctx.section(p, 'Sonda', {
-    info: 'Arrastra la piel 3D o el sector 2D. W A S D desliza · Q E rota · ← → bascula · ↑ ↓ inclina · R F presión · ⇧ fino.',
+    info: 'Arrastra la piel 3D o el sector 2D. W A S D desliza · Q E rota · ← → bascula · ↑ ↓ inclina · R F presión. Mantén Mayús para afinar con el teclado.',
   });
   const deg = (v: number) => `${v.toFixed(0)}°`;
   ctx.track(
@@ -63,12 +63,13 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
       step: 0.5,
       get: () => -s().pose.lift,
       set: (v) => ctx.setPose({ ...s().pose, lift: -v }),
-      format: (v) => `${v.toFixed(1)} mm`,
+      format: (v) => `${v < 0 ? 'Separación ' : v > 0 ? 'Compresión ' : ''}${Math.abs(v).toFixed(1).replace('.', ',')} mm`,
     }),
   );
+  note(probe, 'En cada barra, ← → ajustan 1° o 0,5 mm.');
   const reset = row(probe);
   reset.id = 'probe-reset';
-  ctx.track(button(reset, 'Ángulos y presión a cero', () => ctx.setPose({ ...s().pose, yaw: 0, rock: 0, tilt: 0, lift: 0 })));
+  ctx.track(button(reset, 'Poner ángulos y presión a cero', () => ctx.setPose({ ...s().pose, yaw: 0, rock: 0, tilt: 0, lift: 0 })));
   buildRespirationControls(ctx, p);
   buildImageAdvanced(ctx, ctx.section(p, 'Imagen', { collapsed: true, info: IMAGE_ADVANCED_INFO }));
 
@@ -77,7 +78,7 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
   pos.id = 'probe-position';
   ctx.track({
     sync: () =>
-      (pos.textContent = `φ ${((s().pose.phi * 180) / Math.PI).toFixed(0)}° · z ${(s().pose.z / 10).toFixed(1)} cm · acoplamiento ${(s().renderer.meanCoupling() * 100).toFixed(0)} %`),
+      (pos.textContent = `φ ${((s().pose.phi * 180) / Math.PI).toFixed(0)}° · z ${(s().pose.z / 10).toFixed(1).replace('.', ',')} cm · acoplamiento ${(s().renderer.meanCoupling() * 100).toFixed(0)} %`),
   });
   buildProbePositionCopy(ctx, technical);
   return m.parentElement!;

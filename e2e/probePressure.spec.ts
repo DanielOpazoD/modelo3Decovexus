@@ -17,13 +17,16 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       // el mando debe ejecutar sus extremos y exponer toda la separación.
       await expect(slider).toHaveAttribute('min', '-25');
       await expect(slider).toHaveAttribute('max', '6');
-      for (const [key, pressure] of [
-        ['End', 6],
-        ['Home', -25],
+      const readout = slider.locator('..').locator('output');
+      for (const [key, pressure, reading] of [
+        ['End', 6, 'Compresión 6,0 mm'],
+        ['Home', -25, 'Separación 25,0 mm'],
       ] as const) {
         await slider.focus();
         await slider.press(key);
         await expect(slider).toHaveValue(String(pressure));
+        await expect(readout).toHaveText(reading);
+        await expect(slider).toHaveAttribute('aria-valuetext', reading);
         await withinFrames(page, 12, `adquisición de presión ${pressure}`, async () =>
           page.evaluate((p) => {
             const s = window.__vexusTest!.sim();
@@ -44,6 +47,14 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
         }),
       );
       await expect(slider).toHaveValue('0');
+      await expect(readout).toHaveText('0,0 mm');
+      await slider.press('ArrowRight');
+      await expect(slider).toHaveCSS('outline-style', 'solid');
+      await expect(slider).toHaveValue('0.5');
+      await expect(readout).toHaveText('Compresión 0,5 mm');
+      await slider.press('ArrowLeft');
+      await expect(slider).toHaveValue('0');
+      await expect(readout).toHaveText('0,0 mm');
       await page.screenshot({ path: info.outputPath(`pressure-${caseId}-${viewport.width}.png`) });
     }
     expect(errors).toEqual([]);

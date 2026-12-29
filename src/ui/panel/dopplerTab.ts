@@ -132,7 +132,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
       step: 0.5,
       get: () => s().pw.gateMm,
       set: (v) => ctx.dispatch({ type: 'pw', patch: { gateMm: v } }),
-      format: (v) => `${v.toFixed(1)} mm`,
+      format: (v) => `${v.toFixed(1).replace('.', ',')} mm`,
     }),
   );
 
@@ -153,7 +153,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
     sync: () => {
       const hz = s().color.wallFilterHz;
       const velocity = velocityFromShiftMmS(hz, s().transducer.f0Doppler, 0) / 10;
-      cutoff.textContent = `Filtro ${Math.round(hz)} Hz ≈ ${velocity.toFixed(1)} cm/s axiales. Atenuación gradual. No es un límite de velocidad absoluta.`;
+      cutoff.textContent = `Filtro ${Math.round(hz)} Hz ≈ ${velocity.toFixed(1).replace('.', ',')} cm/s axiales. Atenuación gradual. No es un límite de velocidad absoluta.`;
     },
   });
   const cr = row(colorSettings);

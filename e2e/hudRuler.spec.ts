@@ -36,7 +36,12 @@ for (const [width, height] of [
     for (const frozen of [false, true]) {
       if (frozen) {
         await page.locator('#freeze').click();
-        await withinFrames(page, 3, 'FREEZE', async () => (await page.locator('#live-chip').textContent()) === 'FREEZE' || 'aún en vivo');
+        await withinFrames(
+          page,
+          3,
+          'Congelado',
+          async () => (await page.locator('#live-chip').textContent()) === 'Congelado' || 'aún en vivo',
+        );
       }
       // El espectro encoge el contenedor al instante y el lienzo se reajusta en el cuadro siguiente: se espera a que la
       // lectura se repita igual, con el espectro en pantalla y los dos rótulos visibles.

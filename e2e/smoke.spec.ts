@@ -202,14 +202,14 @@ test('ventanas (decisión 83): Intro en una tarjeta, mantenida como con el dedo,
   budget(90_000);
   const errors = await bootWithoutErrors(page);
   const card = page.locator('[data-window="epigastric"]');
-  const readout = page.getByText(/^φ -?\d+° · z -?[\d.]+ cm · acoplamiento/);
+  const readout = page.getByText(/^φ -?\d+° · z -?\d+,\d cm · acoplamiento/);
   const readoutIs = (want: string, yes: boolean) => async (): Promise<true | string> => {
     const s = (await readout.textContent()) ?? '';
     return s.includes(want) === yes || `lectura «${s}»`;
   };
   // la e2e arranca en la pose por defecto (φ 166°, z 0,8 cm), lejos de la epigástrica (φ 89°, z −3,7 cm); la lectura se
   // escribe con la cadencia de 250 ms del panel
-  await withinFrames(page, 20, 'la sonda empieza lejos de la epigástrica', readoutIs('φ 89° · z -3.7 cm', false));
+  await withinFrames(page, 20, 'la sonda empieza lejos de la epigástrica', readoutIs('φ 89° · z -3,7 cm', false));
   // el eje corto es la segunda ventana de la cava, el paso abierto al arrancar
   await card.focus();
   // Intro mantenida unos cuadros, como con el dedo (≈ 0,1 s son 6 cuadros a 60 fps): antes cualquier tecla mantenida
@@ -227,7 +227,7 @@ test('ventanas (decisión 83): Intro en una tarjeta, mantenida como con el dedo,
   await page.keyboard.up('Enter');
   // el deslizamiento acerca la pose con una constante de 0,3 s (`ProbeAnimator`): de 77° de distancia a < 0,2° en
   // ~1,8 s de simulación; se le dan 4, más la cadencia del panel
-  await withinSimSeconds(page, 4, 'la sonda llega a la epigástrica', readoutIs('φ 89° · z -3.7 cm', true));
+  await withinSimSeconds(page, 4, 'la sonda llega a la epigástrica', readoutIs('φ 89° · z -3,7 cm', true));
   // llegada: la tarjeta queda resaltada como la ventana en la que está la sonda (su punto y su giro)
   await withinFrames(
     page,
@@ -1523,6 +1523,7 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
 }) => {
   budget(300_000);
   const errors = await bootWithoutErrors(page, '?e2e=app');
+  await expect(page.locator('#live-chip')).toHaveText('En vivo');
   // el anillo guarda cuadros a ≤ 20 Hz del reloj de la simulación (con SwiftShader, todos: ≤ 0,25 s por cuadro)
   const span = () =>
     page.evaluate(() => {
@@ -1539,7 +1540,12 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   const shownT = () => page.evaluate(() => window.__vexusTest!.sim().renderer.cineShownFrame?.t ?? null);
   await page.keyboard.press(' ');
   // el rótulo y el cine se dibujan en el cuadro siguiente
-  await withinFrames(page, 2, 'FREEZE', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || (await textOf(page, '#live-chip')));
+  await withinFrames(
+    page,
+    2,
+    'Congelado',
+    async () => (await textOf(page, '#live-chip')) === 'Congelado' || (await textOf(page, '#live-chip')),
+  );
   await expect(page.locator('#cine')).toBeVisible();
   // congelada, el cine está en su último cuadro: el congelado
   await withinFrames(page, 2, 'el cine muestra un cuadro', async () => (await shownT()) !== null || 'ninguno');
@@ -1590,6 +1596,7 @@ test('cine (decisión 80): congelar y retroceder ~1 s cambia la imagen y mueve e
   // al descongelar el cine se va y la imagen vuelve a correr
   await page.keyboard.press(' ');
   await expect(page.locator('#cine')).toBeHidden();
+  await expect(page.locator('#live-chip')).toHaveText('En vivo');
   expect(errors).toEqual([]);
 });
 
@@ -1701,7 +1708,12 @@ test('modo M (decisión 80): línea M sobre la VCI subxifoidea; su banda cambia 
   await page.mouse.move(line!.x, line!.y);
   await page.mouse.down();
   await page.keyboard.press(' ');
-  await withinFrames(page, 2, 'FREEZE durante drag M', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || 'aún no congelado');
+  await withinFrames(
+    page,
+    2,
+    'Congelado durante drag M',
+    async () => (await textOf(page, '#live-chip')) === 'Congelado' || 'aún no congelado',
+  );
   await page.mouse.move(line!.x + 50, line!.y);
   expect(await theta()).toBe(heldTheta);
   await page.mouse.up();
@@ -1722,7 +1734,12 @@ test('modo M (decisión 80): línea M sobre la VCI subxifoidea; su banda cambia 
   await measure.focus();
   await page.keyboard.press('Space');
   await expect(page.locator('.measure-hint')).toContainText('Calibre 1/2, punto 1/2');
-  await withinFrames(page, 2, 'FREEZE', async () => (await textOf(page, '#live-chip')) === 'FREEZE' || (await textOf(page, '#live-chip')));
+  await withinFrames(
+    page,
+    2,
+    'Congelado',
+    async () => (await textOf(page, '#live-chip')) === 'Congelado' || (await textOf(page, '#live-chip')),
+  );
   // la luz de la VCI en la franja que se ve (el lienzo #mmode), en el centro del tramo de cada columna: el núcleo oscuro
   // (la racha más larga de grises < 50 cerca de la luz) y sus bordes donde el gris cruza la mitad entre la luz y el pico
   // de la pared (en 3 mm), interpolados: donde el operador pone los calibres, de borde interno a borde interno

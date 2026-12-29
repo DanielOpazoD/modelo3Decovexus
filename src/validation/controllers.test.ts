@@ -37,16 +37,17 @@ describe('HUD', () => {
     const p = hudText({ ...base, gate: { depthMm: 95, gateMm: 4 }, frozen: true, atrialFibrillation: true });
     expect(p.topLeft[0]).toBe('Adulto sano · congelada');
     expect(p.topRight[0]).toContain('FA');
-    expect(p.bottomRight).toEqual(['Puerta PW 9.5 cm · 4.0 mm']);
+    expect(p.bottomRight).toEqual(['Puerta PW 9,5 cm · 4,0 mm']);
   });
   it('tríplex (decisión 66): la cadencia del color acompaña a la geometría de la puerta', () => {
     const t = hudText({ ...base, color: { ...base.color, enabled: true }, gate: { depthMm: 95, gateMm: 4 }, frozen: true });
-    expect(t.bottomRight).toEqual(['Color · 8 Hz', 'Puerta PW 9.5 cm · 4.0 mm']);
+    expect(t.bottomRight).toEqual(['Color · 8 Hz', 'Puerta PW 9,5 cm · 4,0 mm']);
   });
   it('modo M (decisión 80): su barrido se lee en la esquina del sector', () => {
     expect(hudText({ ...base, mSweepMmS: 50 }).bottomRight).toEqual(['M 50 mm/s']);
   });
   it('«THI» delante de la frecuencia con la armónica tisular (decisión 77)', () => {
+    expect(hudText({ ...base, depthMm: 165 }).topRight[1]).toBe('16,5 cm · 3,5 MHz · G 0 dB');
     expect(hudText({ ...base, harmonic: true }).topRight[1]).toBe('18 cm · THI 3,5 MHz · G 0 dB');
     expect(hudText(base).topRight[1]).not.toContain('THI');
   });

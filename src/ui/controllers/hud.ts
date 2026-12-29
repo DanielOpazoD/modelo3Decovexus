@@ -27,7 +27,7 @@ export interface HudText {
   bottomRight: string[];
 }
 
-const mhz = (v: number) => v.toFixed(1).replace('.', ',');
+const oneDecimal = (v: number) => v.toFixed(1).replace('.', ',');
 
 /**
  * Lo que el HUD dice de la imagen sale del cuadro mostrado (`Simulator.displayed`), como la regla y la barra de color:
@@ -47,13 +47,13 @@ export function hudImage(sim: Pick<Simulator, 'displayed' | 'colorTiming'>): Pic
 export function hudText(v: HudInput): HudText {
   const bottomRight: string[] = [];
   if (v.color.enabled) bottomRight.push(`Color · ${v.color.frameHz.toFixed(0)} Hz`);
-  if (v.gate) bottomRight.push(`Puerta PW ${(v.gate.depthMm / 10).toFixed(1)} cm · ${v.gate.gateMm.toFixed(1)} mm`);
+  if (v.gate) bottomRight.push(`Puerta PW ${oneDecimal(v.gate.depthMm / 10)} cm · ${oneDecimal(v.gate.gateMm)} mm`);
   if (v.mSweepMmS !== undefined) bottomRight.push(`M ${v.mSweepMmS} mm/s`);
   return {
     topLeft: [v.patientLabel + (v.frozen ? ' · congelada' : '')],
     topRight: [
       `FC ${Math.round(v.heartRateBpm)} lpm · ${v.atrialFibrillation ? 'FA' : 'Sinusal'}`,
-      `${v.depthMm / 10} cm · ${v.harmonic ? 'THI ' : ''}${mhz(v.transducerMHz)} MHz · G ${v.gainDb} dB`,
+      `${String(v.depthMm / 10).replace('.', ',')} cm · ${v.harmonic ? 'THI ' : ''}${oneDecimal(v.transducerMHz)} MHz · G ${v.gainDb} dB`,
     ],
     bottomRight,
   };
