@@ -22,7 +22,7 @@ async function calipers(page: Page, x: number, y1: number, y2: number) {
 
 // Avanza el reloj de adquisición sin esperar al renderizado de cada cuadro en SwiftShader.
 // La consola detecta la nueva puerta antes de contar los latidos.
-async function sample(page: Page, x: number, y: number, depthMm?: number) {
+async function sample(page: Page, x: number, y: number, hint: string, depthMm?: number) {
   const progress = page.locator('#pw-progress');
   const gate = async () => (await page.locator('#hud-br').innerText()).match(/Puerta PW [\d.,]+ cm/)?.[0];
   // Las cuatro colocaciones cambian la profundidad. El HUD pertenece al cuadro adquirido.
@@ -46,20 +46,18 @@ async function sample(page: Page, x: number, y: number, depthMm?: number) {
       async () => (await page.locator('#hud-tr').innerText()).replace(',', '.').includes(`${depthMm / 10} cm`) || 'profundidad pendiente',
     );
   }
-  // La autoescala puede cambiar la PRF y reiniciar el recuento. Solo medir latidos de la nueva escala.
+  // La autoescala puede reiniciar el recuento. Guía y contador deben coincidir en el mismo cuadro, también en tejido.
+  const capture = page.locator('#pw-placement, #pw-progress');
+  const complete = '4 de 4 latidos adquiridos';
   for (let i = 0; i < 3; i++) {
     await page.evaluate(() => window.__vexusTest!.advance(5.5));
-    // Si la consola ya reconoce una toma utilizable, otro cuadro es redundante. En caso de reajuste esperamos ambos.
-    await frames(page, 1);
-    if (
-      (await progress.textContent()) === '4 de 4 latidos adquiridos' &&
-      (await page.locator('#pw-placement').innerText()).includes('4 de 4 latidos utilizables')
-    )
-      return;
-    await frames(page, 1);
-    if ((await progress.textContent()) === '4 de 4 latidos adquiridos') return;
+    for (let frame = 0; frame < 2; frame++) {
+      await frames(page, 1);
+      const [placement, count] = await capture.allTextContents();
+      if (placement === hint && count === complete) return;
+    }
   }
-  await expect(progress).toHaveText('4 de 4 latidos adquiridos');
+  await expect(capture).toHaveText([hint, complete]);
 }
 
 for (const patient of ['A', 'D']) {
@@ -104,7 +102,8 @@ for (const patient of ['A', 'D']) {
       await frames(page);
       const placement = page.locator('#pw-placement');
       if (severe && vessel === 'renal') {
-        await sample(page, 0.5, 0.125);
+        await sample(page, 0.5, 0.125, 'Sin señal · Recoloca la puerta');
+        await expect(placement).toBeVisible();
         await measure.click();
         await expect(placement).toContainText('no hay flujo');
         await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
@@ -112,9 +111,10 @@ for (const patient of ['A', 'D']) {
       }
       // En D la porta está a 9,5 cm. Tras colocar la puerta, acortar el campo deja margen a la autoescala
       // para que el pico no se pliegue en tríplex. Un aviso de profundidad sigue invalidando la captura.
-      await sample(page, x, y, severe && vessel === 'portal' ? 115 : undefined);
+      const ready = 'Pulsa «Medir» · 4 de 4 latidos utilizables';
+      await sample(page, x, y, ready, severe && vessel === 'portal' ? 115 : undefined);
       await expect(placement).toBeVisible();
-      await expect(placement).toHaveText('Pulsa «Medir» · 4 de 4 latidos utilizables');
+      await expect(placement).toHaveText(ready);
       await measure.click();
       const status = page.locator('#pw-review-status');
       await expect(status).toBeVisible();

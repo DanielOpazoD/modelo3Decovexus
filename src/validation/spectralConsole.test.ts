@@ -110,6 +110,7 @@ function mount() {
     patches.push(command.patch);
     sim.equipment = { ...sim.equipment, pw: { ...sim.equipment.pw, ...command.patch } };
     apply();
+    view.sync(); // El equipo notifica a la consola antes de volver al cuadro que pidió la escala.
   };
   const measure = Object.assign(new FakeElement('button'), { ariaDisabled: null }) as unknown as HTMLButtonElement;
   const view = new SpectralConsole(
@@ -170,7 +171,9 @@ function mount() {
       }
       sim.physiology.clock.t += dt;
       view.sync();
+      const first = { progress: el('pw-progress').textContent, disabled: measure.ariaDisabled };
       view.tick(true);
+      return first;
     },
     setPw: (enabled: boolean) => (sim.pw.enabled = enabled),
     manualScale: () => (sim.pw.scaleAuto = false),
@@ -266,6 +269,23 @@ describe('Consola PW: guía en vivo', () => {
 });
 
 describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
+  it('al reajustar la escala descarta los cuatro latidos y bloquea Medir en ese mismo cuadro', () => {
+    const m = mount();
+    m.load();
+    m.imageDepth(110);
+    expect(m.scale()).toBe(40);
+    const first = m.flow(4.1, 39);
+    expect(m.scale()).toBeGreaterThan(50);
+    expect(first).toEqual({ progress: '0 de 4 latidos adquiridos', disabled: 'true' });
+    m.view.measure();
+    expect(m.preparePw).not.toHaveBeenCalled();
+    expect(m.savePw).not.toHaveBeenCalled();
+    expect(m.store.get().frozen).toBe(false);
+    m.flow(4.1, 39);
+    expect(m.available()).toBe(true);
+    expect(m.el('pw-placement').textContent).toBe('Pulsa «Medir» · 4 de 4 latidos utilizables');
+  });
+
   it('la porta que llega al borde amplía la escala en el primer latido; una vena lenta la devuelve a la de su ventana', () => {
     const m = mount();
     m.load();

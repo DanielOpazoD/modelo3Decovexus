@@ -237,7 +237,8 @@ export class SpectralConsole {
     const s = this.sim();
     const pw = s.pw;
     const st = this.store.get();
-    const scope = [s, pw.enabled, s.acquisitionEpoch, s.pwChain.revision, s.pose, pw.theta, pw.depthMm, pw.gateMm, s.bmode.focusMm];
+    const revision = s.pwChain.revision;
+    const scope = [s, pw.enabled, s.acquisitionEpoch, revision, s.pose, pw.theta, pw.depthMm, pw.gateMm, s.bmode.focusMm];
     if (scope.some((value, i) => value !== this.#scope[i])) {
       const newSim = s !== this.#scope[0];
       const newSeries = newSim || s.acquisitionEpoch !== this.#scope[2];
@@ -260,7 +261,11 @@ export class SpectralConsole {
     const beats = this.#span && s.physiology.rhythm.beatsBetween(...this.#span);
     const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
     if (!s.apnea || !pw.enabled || st.frozen || this.#waiting !== s.acquisitionEpoch) this.#waiting = 0;
-    if (!st.frozen && beats?.length) this.#liveQuality(beats.at(-1)!.tR, end, n);
+    if (!st.frozen && beats?.length) {
+      this.#liveQuality(beats.at(-1)!.tR, end, n);
+      // Al cambiar la escala, el equipo ya llamó a sync() con la nueva toma. No volver a publicar la anterior.
+      if (s.pwChain.revision !== revision) return;
+    }
     const live = !st.frozen && n ? this.#liveMessage : null;
     syncText(
       this.#placement,
