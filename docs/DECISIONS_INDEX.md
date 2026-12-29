@@ -601,3 +601,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [595](DECISIONS.md#L14201) | El contorno pericárdico se distingue mejor en oblicuo | vigente |
 | [596](DECISIONS.md#L14209) | Un eco tenue suaviza el paso de la pared venosa a la luz en modo B | vigente |
 | [597](DECISIONS.md#L14217) | Más profundidad al abrir nueve ventanas del examen | vigente |
+| [598](DECISIONS.md#L14229) | Cobertura del píxel en el borde del Doppler Color | vigente |

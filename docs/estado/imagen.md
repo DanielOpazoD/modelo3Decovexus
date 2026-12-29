@@ -32,6 +32,8 @@ La pasada B añade un eco tenue junto a la pared venosa cuando los tres planos d
 En la cava subxifoidea del adulto sano, la media de gris en x = 447–453, y = 294 pasó de 5 a 18 en las capturas
 de 700 × 623 del candidato inicial. El centro siguió oscuro. El eco se desactiva en Color y M.
 
+Al convertir el Color a pantalla, G calcula la opacidad en cuatro puntos del píxel y conserva la fase de su centro (598). En ocho capturas reservadas de riñón, porta y suprahepática, el error medio absoluto de rojo menos azul frente a una integración de 16 × 16 puntos bajó de 7,56 a 1,32 niveles en 11.875 píxeles de borde. El campo complejo de Color y el canal de gris B coincidieron byte a byte. [Detalle renal](../evidence/ola3-color/Color-renal.png).
+
 ## Programas
 
 `src/ultrasound/shaders/passes.glsl.ts` exporta los programas de la imagen (`FRAG_*` y `VERT_*`). La anatomía GLSL es una sola fuente

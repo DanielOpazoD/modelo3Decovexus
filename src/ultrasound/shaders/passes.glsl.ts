@@ -1799,17 +1799,28 @@ void main() {
   float g = displayGrey(env, r);
   vec3 col = vec3(g);
   if (uColorOn == 1 && theta >= uBox.x && theta <= uBox.y && r >= uBox.z && r <= uBox.w) {
-    vec4 c = texture(uColor, (vec2(theta, r) - uBox.xz) / (uBox.yw - uBox.xz));
-    float power = length(c.xy);
+    vec2 span = uBox.yw - uBox.xz;
+    vec2 pos = (vec2(theta, r) - uBox.xz) / span;
+    vec2 c = texture(uColor, pos).xy;
+    // Si las fases se cancelan en el centro no hay dirección que presentar.
+    if (dot(c, c) == 0.0) { oColor = vec4(col, g); return; }
     float f = atan(c.y, c.x) * uPrf / 6.2831853;
     if (uColorInvert == 1) f = -f;
     float mag = min(abs(f) / (0.5 * uPrf), 1.0);
     // El gris que decide se promedia alrededor: con el del propio píxel, el moteado dejaba el borde del vaso en dientes de sierra
     float q = 0.0;
     for (int i = 0; i < 9; i++) q += displayGrey(texture(uEnv, uv + (vec2(i % 3, i / 3) - 1.0) * vec2(0.012, 0.006)).r, r);
-    // Entrada gradual hacia fuera (decision 592): todo lo que pasaba el corte sigue opaco; el ultimo cuarto de potencia bajo el
-    // umbral (con la ganancia de fabrica el ruido sin sangre no llega) y el cuarto de gris sobre la prioridad se mezclan con el B
-    col = mix(col, colorVelocityMap(f, mag), smoothstep(0.75 * uColorThreshold, uColorThreshold, power) * (1.0 - smoothstep(uColorPriority, 1.25 * uColorPriority, q / 9.0)));
+    // Cobertura de un píxel (598). Proyectar ±(1,3)/8 y ±(3,-1)/8 al sector con la tangente y el radio locales.
+    // Se promedia solo la opacidad (592). La fase central conserva el signo, incluso junto al aliasing.
+    vec2 radial = d / rho;
+    vec2 tangent = vec2(-radial.y, radial.x);
+    vec2 unit = 0.125 / (uScale * vec2(rho, 1.0) * span);
+    vec2 a = unit * vec2(dot(tangent, vec2(1, 3)), dot(radial, vec2(1, 3)));
+    vec2 b = unit * vec2(dot(tangent, vec2(3, -1)), dot(radial, vec2(3, -1)));
+    vec4 power = vec4(length(texture(uColor, pos + a).xy), length(texture(uColor, pos - a).xy),
+                      length(texture(uColor, pos + b).xy), length(texture(uColor, pos - b).xy));
+    float coverage = dot(vec4(0.25), smoothstep(0.75 * uColorThreshold, uColorThreshold, power));
+    col = mix(col, colorVelocityMap(f, mag), coverage * (1.0 - smoothstep(uColorPriority, 1.25 * uColorPriority, q / 9.0)));
   }
   oColor = vec4(col, g);
 }
