@@ -362,6 +362,13 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     let mountNavigator: (() => WebGL2RenderingContext | undefined) | undefined;
     let navigatorTurnRequested = false;
 
+    function navigatorAlert(message: string): HTMLElement {
+      navStatus.className = 'banner';
+      navStatus.setAttribute('role', 'alert');
+      navStatus.textContent = message;
+      return navStatus;
+    }
+
     function navigatorFailed(error: unknown): void {
       if (signal.aborted) return;
       errorLog.report('navegador3d', error);
@@ -372,10 +379,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       } catch (cleanupError) {
         errorLog.report('navegador3d', cleanupError);
       }
-      navStatus.className = 'banner';
-      navStatus.setAttribute('role', 'alert');
-      navStatus.textContent = 'Vista 3D no disponible';
-      navHost.replaceChildren(navStatus);
+      navHost.replaceChildren(navigatorAlert('Vista 3D no disponible'));
     }
 
     function loadNavigator(): void {
@@ -402,6 +406,10 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
                   getDepthMm: () => sim().renderer.displayedFrame?.bmode.depthMm ?? sim().bmode.depthMm,
                   getRespCaudalMm: () => (sim().renderer.displayedFrame?.anatomy.sample ?? sim().sample).resp.diaphragmCaudalMm,
                   getCaliber: () => sim().anatomy.caliberFor(sim().renderer.displayedFrame?.anatomy.sample ?? sim().sample),
+                  onContextChange: (state) => {
+                    if (state === 'lost') navHost.append(navigatorAlert('Recuperando 3D…'));
+                    else navStatus.remove();
+                  },
                 },
                 surfaces,
               );
