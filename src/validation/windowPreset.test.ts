@@ -59,7 +59,7 @@ it('cada ventana reemplaza los ajustes heredados sin elegir vaso ni cambiar modo
 });
 
 it.each([
-  ['subxiphoid', 190, 85],
+  ['subxiphoid', 180, 85],
   ['epigastric', 195, 115],
   ['heart4c', 195, 100],
   ['aortaSagittal', 190, 90],

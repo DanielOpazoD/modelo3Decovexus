@@ -7,7 +7,7 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
   budget(180_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('190');
+  await expect(page.getByLabel('Profundidad', { exact: true })).toHaveValue('180');
   const acquiredScales = () =>
     page.evaluate(() => {
       const s = window.__vexusTest!.sim();

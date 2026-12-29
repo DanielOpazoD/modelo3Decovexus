@@ -9,7 +9,7 @@ import type { StartPoint } from './startPoints';
 // Profundidad de exploración por plano (597), sin mover el foco ni la caja de Color del órgano (542).
 type Framing = readonly [depthMm: number, focusMm: number, territory?: 'portal' | 'renal', box?: readonly number[]];
 const FRAMING: Record<StartPoint['id'], Framing> = {
-  subxiphoid: [190, 85],
+  subxiphoid: [180, 85],
   epigastric: [195, 115],
   flank: [205, 120],
   intercostal: [200, 125],

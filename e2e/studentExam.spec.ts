@@ -74,16 +74,16 @@ for (const patient of ['A', 'D']) {
       await page.selectOption('#case-select', { label: 'Paciente D' });
       await frames(page, 3);
       // Dos puntos en tejido dan una distancia real. Repetir en el mismo cuadro cambia la interpretación.
-      await calipers(page, 0.43, 0.2204, 0.2729);
+      await calipers(page, 0.4263, 0.2313, 0.2866);
       await expect(result).toContainText('VCI: 10,8 mm');
       await expect(grade).toHaveText('VExUS 0 · cava < 2 cm');
       await page.locator('#settings-toggle').click();
       await frames(page);
       await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
-      await calipers(page, 0.57, 0.5022, 0.637);
+      await calipers(page, 0.5737, 0.5279, 0.6698);
       await expect(grade).toHaveText('VExUS 1–3 · incompleto');
     } else {
-      await calipers(page, 0.57, 0.5372, 0.6072);
+      await calipers(page, 0.5737, 0.5648, 0.6385);
       await expect(grade).toHaveText('VExUS 0 · cava < 2 cm');
     }
     const diameter = await page.locator('[data-step="ivc"] .step-value').innerText();

@@ -147,7 +147,7 @@
   "presets": {
     "subxiphoid": {
       "bmode": {
-        "depthMm": 190,
+        "depthMm": 180,
         "focusMm": 85,
         "gainDb": 0,
         "dynamicRangeDb": 70,
