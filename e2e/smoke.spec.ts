@@ -1601,7 +1601,14 @@ test('modo M (decisión 80): línea M sobre la VCI subxifoidea; su banda cambia 
   await expect(page.locator('#mode-m')).toHaveClass(/active/);
   await expect(page.locator('#mmode')).toBeVisible();
   // Barrido a 25 mm/s y, con el teclado, de 18 a 16 cm de profundidad, como la ventana de la cava (16,5).
-  await page.getByRole('button', { name: '25', exact: true }).click();
+  const acquire = page.locator('#tabpanel-adquirir');
+  const mode = acquire.getByRole('button', { name: 'Modo M', exact: true });
+  await expect(mode).toHaveAttribute('aria-expanded', 'false');
+  await mode.click();
+  await expect(mode).toHaveAttribute('aria-expanded', 'true');
+  const speed = acquire.getByRole('group', { name: 'Barrido', exact: true }).getByRole('button', { name: '25', exact: true });
+  await speed.click();
+  await expect(speed).toHaveAttribute('aria-pressed', 'true');
   for (let k = 0; k < 2; k++) await page.keyboard.press('[');
   await withinFrames(page, 2, 'profundidad adquirida', contains(page, '#hud-tr', '16 cm'));
   // La franja M encoge el contenedor de la imagen al instante (CSS); el lienzo y la geometría presentada se reajustan en
