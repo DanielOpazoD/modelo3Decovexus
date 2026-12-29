@@ -117,6 +117,46 @@ describe('una escala PW solo rotula su propia adquisición', () => {
     expect(strip.data[0]).toBeGreaterThan(0);
   });
 
+  it('ampliar reparte el gradiente entre filas visibles sin crear señal en los huecos', () => {
+    for (const invert of [false, true]) {
+      const s = setup();
+      // Tres filas por bin. La base desplazada alinea los centros con las filas 1, 4, ... incluso en Nyquist.
+      s.visible.element.height = 384;
+      Object.assign(s.pw, { invert, baselineShift: 0.5 / 128 });
+      const col = s.columns[0];
+      col.powerDb.fill(-42);
+      col.powerDb[0] = -15;
+      col.powerDb.fill(-200, 30, 50);
+      const original = col.powerDb.slice();
+      s.view.draw(s.sim, [col], 1, 3);
+      const [strip] = s.offscreen.context.putImageData.mock.calls[0] as [{ data: Uint8ClampedArray }];
+      const at = (row: number) => strip.data[(row % 384) * (strip.data.length / 384)];
+      let nyquist = 0,
+        gap = 0;
+      for (let y = 1; y < 384; y += 3) {
+        const a = at(y),
+          b = at(y + 3);
+        if (a && b) {
+          expect(at(y + 1)).toBe(Math.round((2 * a + b) / 3));
+          expect(at(y + 2)).toBe(Math.round((a + 2 * b) / 3));
+          if (a !== b) {
+            if (y < 12 || y > 372) nyquist++;
+            else gap++;
+          }
+        } else {
+          expect(at(y + 1)).toBe(a);
+          expect(at(y + 2)).toBe(b);
+        }
+      }
+      // El promedio de la consola deja dos gradientes a cada lado del pico y otros dos en cada borde del hueco.
+      expect(nyquist).toBe(4);
+      expect(gap).toBe(4);
+      // De las 20 frecuencias apagadas solo las dos extremas reciben potencia de la vecina (557).
+      expect(Array.from({ length: 384 }, (_, y) => at(y)).filter((v) => v === 0)).toHaveLength(18 * 3);
+      expect(col.powerDb).toEqual(original);
+    }
+  });
+
   it('el borde de Nyquist es periódico y cada píxel muestrea su centro al mover la base o invertir', () => {
     for (const invert of [false, true])
       for (const baselineShift of [-0.2, 0, 0.25]) {
