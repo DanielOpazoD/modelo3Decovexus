@@ -76,7 +76,8 @@ async function textContrast(page: Page) {
         .map((v) => v / 255)
         .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
         .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-    return ['.brand', '#case-select', '.tab.active', '#mode-b', '#cine-time', '#hud-tl span', '#hud-tr span'].map((selector) => {
+    const selectors = ['.brand', '#case-select', '#case-name', '.tab.active', '#mode-b', '#cine-time', '#hud-tl span', '#hud-tr span'];
+    return selectors.map((selector) => {
       const element = document.querySelector<HTMLElement>(selector)!;
       const ancestors: HTMLElement[] = [];
       for (let node: HTMLElement | null = element; node; node = node.parentElement) ancestors.unshift(node);
@@ -85,7 +86,9 @@ async function textContrast(page: Page) {
         // El lienzo es un hermano bajo los avisos: el peor eco posible es blanco,
         // aunque el fondo CSS del centro sea negro. No fingir contraste con ese negro.
         if (node.id === 'sector-wrap') background = [255, 255, 255];
-        background = over(rgba(getComputedStyle(node).backgroundColor), background);
+        // El rótulo multilínea se superpone al select en la misma celda.
+        const surface = node.id === 'case-name' ? document.querySelector('#case-select')! : node;
+        background = over(rgba(getComputedStyle(surface).backgroundColor), background);
       }
       const color = over(rgba(getComputedStyle(element).color), background);
       const [hi, lo] = [luminance(color), luminance(background)].sort((a, b) => b - a);

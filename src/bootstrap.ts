@@ -76,6 +76,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const status = $<HTMLElement>('status');
     const liveChip = $<HTMLElement>('live-chip');
     const caseSelect = $<HTMLSelectElement>('case-select');
+    const caseName = $('case-name');
     const sectorWrap = $<HTMLElement>('sector-wrap');
     const contactWarning = $('contact-warning');
     let contactSide = 0;
@@ -98,6 +99,11 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
      */
     function labelCases(teacher: boolean): void {
       for (const o of Array.from(caseSelect.options)) o.textContent = shownCaseLabel(o.value, teacher, location.search);
+      showSelectedCase();
+    }
+    /** El rótulo multilínea refleja la opción visible, también en modo ciego y al revertir un cambio fallido. */
+    function showSelectedCase(): void {
+      caseName.textContent = caseSelect.selectedOptions[0].text;
     }
     labelCases(false);
 
@@ -734,6 +740,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
           caseSelect.value = prev.caseId;
           store.set({ caseId: prev.caseId });
         }
+        showSelectedCase();
       }
       if (st.debug !== prev.debug) applyTeacherMode(st.debug);
       spectralConsole.sync();

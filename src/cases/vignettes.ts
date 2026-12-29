@@ -9,19 +9,19 @@ import type { CaseId } from './index';
  */
 export const CASE_VIGNETTES: Readonly<Record<CaseId, string>> = {
   'normal-adult':
-    'Varón de 30 años sin antecedentes ni medicación, voluntario en un taller de ecografía. Respira espontáneamente; ECG en ritmo sinusal.',
+    'Varón, 30 años · ECG sinusal\nRespira espontáneamente.\nVoluntario en un taller de ecografía. Sin antecedentes ni medicación.',
   'severe-congestion':
-    'Mujer de 72 años con disnea progresiva, edemas en las piernas y oliguria desde hace dos semanas; la creatinina sube desde el ingreso. Respira espontáneamente; ECG en ritmo sinusal.',
+    'Mujer, 72 años · ECG sinusal\nRespira espontáneamente.\nDisnea progresiva, edemas en piernas y oliguria desde hace dos semanas. Creatinina en ascenso desde el ingreso.',
   'af-moderate-congestion':
-    'Varón de 68 años con palpitaciones y disnea de una semana. ECG: fibrilación auricular a unos 95 lpm. Respira espontáneamente.',
+    'Varón, 68 años · ECG con fibrilación auricular a unos 95 lpm\nRespira espontáneamente.\nUna semana de palpitaciones y disnea.',
   'refractory-right-heart-failure':
-    'Varón de 66 años con insuficiencia tricuspídea masiva por un cable de marcapasos y el ventrículo derecho muy dilatado; tercer ingreso del año. Disnea de reposo, edemas hasta los muslos e ictericia leve; la creatinina se duplicó en una semana pese a furosemida en perfusión. Respira espontáneamente; ECG sinusal.',
+    'Varón, 66 años · ECG sinusal\nRespira espontáneamente.\nTercer ingreso del año. Disnea en reposo, edemas hasta los muslos e ictericia leve.\nIT masiva por cable de marcapasos · VD muy dilatado. Creatinina al doble en una semana pese a furosemida en perfusión.',
   'abdominal-hypertension':
-    'Varón de 64 años en el segundo día tras una laparotomía urgente por obstrucción intestinal: abdomen distendido y tenso, oliguria. Presión vesical 16 mmHg. Tiene hipertensión pulmonar con disfunción del ventrículo derecho e insuficiencia tricuspídea. Respira espontáneamente; ECG en ritmo sinusal.',
+    'Varón, 64 años · ECG sinusal\nRespira espontáneamente.\nDía 2 tras laparotomía urgente por obstrucción intestinal. Abdomen tenso y distendido. Oliguria. Presión vesical 16 mmHg.\nHipertensión pulmonar con disfunción del VD e IT.',
   'tricuspid-regurgitation':
-    'Varón de 59 años en control por insuficiencia tricuspídea grave (ecocardiograma del mes pasado, FEVI conservada). Asintomático, sin edemas y con el peso estable con su diurético habitual. Respira espontáneamente; ECG en ritmo sinusal.',
+    'Varón, 59 años · ECG sinusal\nRespira espontáneamente.\nControl por IT grave. Eco del mes pasado con FEVI conservada. Asintomático, sin edemas. Peso estable con su diurético habitual.',
   'mechanical-ventilation':
-    'Mujer de 52 años intubada en la UCI por una neumonía grave, sedada, en ventilación controlada por volumen: PEEP 12 cmH₂O y frecuencia 16/min. Balance hídrico neutro en las últimas 48 h; ECG en ritmo sinusal.',
+    'Mujer, 52 años · ECG sinusal\nUCI · Intubada y sedada · ventilación controlada por volumen.\nNeumonía grave. PEEP 12 cmH₂O y frecuencia 16/min. Balance hídrico neutro en las últimas 48 h.',
   'cirrhosis-pulmonary-hypertension':
-    'Varón de 61 años con cirrosis alcohólica y varices esofágicas ligadas; la ascitis está controlada con diuréticos. Un ecocardiograma reciente mostró hipertensión pulmonar con el ventrículo derecho dilatado. Ingresa por disnea y edemas en las piernas. Respira espontáneamente; ECG en ritmo sinusal.',
+    'Varón, 61 años · ECG sinusal\nRespira espontáneamente.\nIngreso por disnea y edemas en piernas. Cirrosis alcohólica y varices esofágicas ligadas. La ascitis está controlada con diuréticos.\nEco reciente con hipertensión pulmonar y VD dilatado.',
 };

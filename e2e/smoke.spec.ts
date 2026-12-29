@@ -125,6 +125,31 @@ test('cambia de caso y el HUD lo refleja', async ({ page }) => {
   await withinFrames(page, 2, 'HUD con el nombre del caso', hudOr('#hud-tl', 'Congestión venosa grave'));
   await page.selectOption('#case-select', 'af-moderate-congestion');
   await withinFrames(page, 2, 'HUD con «FA»', hudOr('#hud-tr', 'FA'));
+
+  // El nombre largo debe caber en el selector cerrado, también al cambiar de caso con el teclado.
+  const cases = page.getByRole('combobox', { name: 'Caso', exact: true });
+  await cases.press('ArrowDown');
+  await expect(cases).toHaveValue('refractory-right-heart-failure');
+  await expect(cases).toBeFocused();
+  const name = page.locator('#case-name');
+  await expect(name).toHaveText('Congestión venosa grave con flujo portal invertido');
+  await expect(name).toBeVisible();
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const lines = await name.evaluate((el) => {
+      const box = document.querySelector('#case-select')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return Array.from(
+        range.getClientRects(),
+        (r) => r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom,
+      );
+    });
+    expect(lines).toEqual([true, true]);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -1181,6 +1206,7 @@ test('modo alumno ciego con ?alumno: sin diagnóstico en pantalla; el docente lo
   await expect(page.locator('#debug-toggle')).toBeHidden();
   await page.selectOption('#case-select', 'severe-congestion');
   await withinFrames(page, 2, 'HUD con «Paciente B»', contains(page, '#hud-tl', 'Paciente B'));
+  await expect(page.locator('#case-name')).toHaveText('Paciente B');
   const body = await page.locator('body').innerText();
   for (const d of diagnoses) expect(body, d).not.toContain(d);
   const options = await page.locator('#case-select option').allTextContents();
