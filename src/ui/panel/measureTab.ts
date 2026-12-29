@@ -291,6 +291,8 @@ export class MeasureTab {
       this.renderResult();
       return OLD_SERIES;
     }
+    // Dos pulsaciones en el mismo punto no sustituyen una medida previa. El aviso se anuncia sobre la imagen.
+    if (mm === 0) return 'Los puntos coinciden. Repite la medida de la VCI.';
     if (mm !== null) {
       this.#ivcCaliperMm = mm;
       this.#ivcNew = true;

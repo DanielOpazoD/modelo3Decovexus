@@ -210,6 +210,19 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).not.toContain('bifásico (S+D)');
   });
 
+  it('dos puntos coincidentes no cuentan como medida ni sustituyen la anterior en modo alumno', () => {
+    vi.stubGlobal('location', { search: '?alumno' });
+    const m = mountMeasure('normal-adult');
+    expect(m.tab.setIvcCaliper(0)).toContain('Los puntos coinciden');
+    expect(m.tab.examResult('ivc')).toBe('');
+    expect(m.tab.examGrade).toBe('');
+    expect(m.live().textContent).not.toContain('1 medida guardada');
+    m.tab.setIvcCaliper(14);
+    expect(m.tab.setIvcCaliper(0)).toContain('Repite la medida');
+    expect(m.tab.examResult('ivc')).toBe('14,0 mm');
+    expect(m.tab.examGrade).toBe('Revisar intento');
+  });
+
   it('pide comprobar las paredes sin certificar la técnica ni revelar el grado antes de revisar', () => {
     vi.stubGlobal('location', { search: '?alumno' });
     const m = mountMeasure('refractory-right-heart-failure');

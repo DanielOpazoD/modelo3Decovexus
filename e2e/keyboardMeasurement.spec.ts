@@ -63,6 +63,13 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   await expect(page.locator('.measure-hint')).toBeHidden();
   await expect(output).toHaveText('10,0 mm');
 
+  // Intro dos veces sobre el mismo punto produce un aviso accesible y mantiene la distancia anterior.
+  await expect(row).toHaveAccessibleName('Repetir VCI');
+  for (const key of ['Enter', 'Enter', 'Enter']) await page.keyboard.press(key);
+  await expect(page.locator('#sector-wrap .banner[role="alert"]')).toHaveText('Los puntos coinciden. Repite la medida de la VCI.');
+  await expect(output).toHaveText('10,0 mm');
+  await expect(row).toBeFocused();
+
   // Otro paciente con la imagen anterior congelada: el calibre se rechaza y lo dice sobre la imagen
   await page.selectOption('#case-select', 'severe-congestion');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
