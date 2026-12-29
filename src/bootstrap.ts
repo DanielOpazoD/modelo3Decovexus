@@ -723,7 +723,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         freezeLayoutPending = true;
         app.classList.toggle('frozen', st.frozen);
         showDopplerChange('');
-        liveChip.textContent = st.frozen ? 'FREEZE' : 'LIVE';
+        liveChip.textContent = st.frozen ? 'Congelado' : 'En vivo';
         liveChip.className = `chip ${st.frozen ? 'freeze' : 'live'}`;
       }
       if (st.audio !== prev.audio) setPressed(audioBtn, st.audio);

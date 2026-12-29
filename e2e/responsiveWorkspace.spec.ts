@@ -76,7 +76,19 @@ async function textContrast(page: Page) {
         .map((v) => v / 255)
         .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
         .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-    const selectors = ['.brand', '#case-select', '#case-name', '.tab.active', '#mode-b', '#cine-time', '#hud-tl span', '#hud-tr span'];
+    const selectors = [
+      '.brand',
+      '#live-chip',
+      '#case-select',
+      '#case-name',
+      '.tab.active',
+      '#mode-b',
+      '.knobs output',
+      '#measure',
+      '#cine-time',
+      '#hud-tl span',
+      '#hud-tr span',
+    ];
     return selectors.map((selector) => {
       const element = document.querySelector<HTMLElement>(selector)!;
       const ancestors: HTMLElement[] = [];
@@ -158,11 +170,27 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
             await card.press('Tab');
           }
         }
-        await expect(page.locator('#overlay')).toBeFocused();
-        await page.locator('#overlay').press('Tab');
+        const image = page.locator('#overlay');
+        await expect(image).toBeFocused();
+        await expect(image).toHaveCSS('outline-style', 'solid');
+        expect(
+          await image.evaluate((e) => {
+            const style = getComputedStyle(e);
+            return parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+          }),
+          'el contorno queda dentro del sector incluso si se recorta al congelar',
+        ).toBeLessThanOrEqual(0);
+        await image.press('Tab');
         await expect(page.locator('#cine')).toBeFocused();
         await page.locator('#cine').press('Tab');
-        await expect(page.locator('#mode-b')).toBeFocused();
+        const mode = page.locator('#mode-b');
+        await expect(mode).toBeFocused();
+        await expect(mode).toHaveAttribute('aria-pressed', 'true');
+        await expect(mode).not.toHaveCSS('box-shadow', 'none');
+        await expect(mode).not.toHaveCSS(
+          'background-color',
+          await page.locator('#measure').evaluate((e) => getComputedStyle(e).backgroundColor),
+        );
         expect(await cases.locator('option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value))).toEqual(
           expect.arrayContaining(['normal-adult', 'severe-congestion']),
         );

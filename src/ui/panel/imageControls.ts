@@ -22,7 +22,7 @@ export function buildImageKnobs(ctx: PanelContext, sec: HTMLElement): void {
       ...EQUIPMENT_LIMITS.depthMm,
       get: () => s().bmode.depthMm,
       set: (v) => ctx.dispatch({ type: 'bmode', patch: { depthMm: v } }),
-      format: (v) => `${v / 10} cm`,
+      format: (v) => `${String(v / 10).replace('.', ',')} cm`,
     }),
   );
   ctx.track(
@@ -47,7 +47,7 @@ export function buildImageAdvanced(ctx: PanelContext, sec: HTMLElement): void {
       step: 5,
       get: () => s().bmode.focusMm,
       set: (v) => ctx.dispatch({ type: 'bmode', patch: { focusMm: v } }),
-      format: (v) => `${(v / 10).toFixed(1)} cm`,
+      format: (v) => `${(v / 10).toFixed(1).replace('.', ',')} cm`,
     }),
   );
   ctx.track(
@@ -67,7 +67,7 @@ export function buildImageAdvanced(ctx: PanelContext, sec: HTMLElement): void {
       step: 0.05,
       get: () => s().bmode.persistence,
       set: (v) => ctx.dispatch({ type: 'bmode', patch: { persistence: v } }),
-      format: (v) => v.toFixed(2),
+      format: (v) => v.toFixed(2).replace('.', ','),
     }),
   );
   // Reducción de moteado (decisión 313): procesado del equipo, solo en la presentación del modo B
