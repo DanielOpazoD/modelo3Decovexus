@@ -26,6 +26,8 @@ for (let i = 0; i < Math.round(14 / engine.clock.dt); i++) engine.step();
 const T_NOW = engine.clock.t;
 const ALL_BEATS = engine.rhythm.beatsBetween(T_NOW - 12, T_NOW + 2);
 const CAPTURE = engine.rhythm.beatsBetween(T_NOW - 7, T_NOW).slice(-4);
+// La captura es fija. Vena y arteria comparten las mismas ventanas en todas las muestras IQ.
+const WINDOWS = ALL_BEATS.map(beatWindows);
 
 const raisedCos = (t: number, a: number, b: number): number =>
   t <= a || t >= b ? 0 : 0.5 - 0.5 * Math.cos((2 * Math.PI * (t - a)) / (b - a));
@@ -38,8 +40,7 @@ const hump = (u: number): number => Math.sqrt(Math.max(0, Math.sin(Math.PI * u))
 function vein(t: number, s: number, d: number, gapMs: number | null, base = 0): number {
   if (gapMs === null) {
     let v = base;
-    for (const b of ALL_BEATS) {
-      const w = beatWindows(b);
+    for (const w of WINDOWS) {
       v += s * raisedCos(t, w.sWindow[0], w.sWindow[1]) + d * raisedCos(t, w.dWindow[0], w.dWindow[1]);
     }
     return v;
@@ -47,7 +48,7 @@ function vein(t: number, s: number, d: number, gapMs: number | null, base = 0): 
   const g = gapMs / 1000;
   for (let i = 0; i + 1 < ALL_BEATS.length; i++) {
     const b = ALL_BEATS[i];
-    const w = beatWindows(b);
+    const w = WINDOWS[i];
     const z1 = 0.5 * (w.sWindow[1] + w.dWindow[0]);
     const sa = b.tAtrialContraction + g / 2;
     const sb = z1 - g / 2;
@@ -71,8 +72,7 @@ function rng(seed: number): () => number {
 /** Amplitud de la arteria vecina frente a la vena: en la puerta de la interlobar 1 pesa un 4 % de la potencia (0,2²). */
 const ARTERY_LEVEL = 0.2;
 /** La arteria interlobar del sano: se aleja de la sonda sin pararse, de 14 cm/s en diástole a 40 en sístole. */
-const interlobarArtery = (t: number): number =>
-  ALL_BEATS.reduce((v, b) => v - 26 * raisedCos(t, beatWindows(b).sWindow[0] - 0.05, beatWindows(b).sWindow[1]), -14);
+const interlobarArtery = (t: number): number => WINDOWS.reduce((v, w) => v - 26 * raisedCos(t, w.sWindow[0] - 0.05, w.sWindow[1]), -14);
 
 /**
  * Espectro de la vena `v(t)` (cm/s, hacia la sonda) adquirido a `prf`: dispersores que cruzan el haz
