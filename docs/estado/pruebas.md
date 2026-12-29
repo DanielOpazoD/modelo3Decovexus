@@ -67,14 +67,13 @@ ampliar plazos (decisión 322).
 
 ## CI y recibo
 
-- Trabajos: `check` (lint, tipos, build y presupuesto), `core` (pruebas con cobertura en cuatro fragmentos) y `coverage`
-  (los reúne y juzga los umbrales, 574), `matrix-validation`, `triplex-early` y la e2e en dieciséis fragmentos con un trabajador cada uno; plazos en `docs/estado/presupuestos.md`.
-- Las fases de validación dejan informes JSON con sello de fase, commit y SHA-256; el cierre comprueba sus bytes y la
-  lista completa de archivos (`docs/TESTING.md`).
-- La e2e corre sin repeticiones y con `failOnFlakyTests`: un fallo ya impide integrar. El veredicto protegido de `main`
-  exige `check`, la cobertura reunida de los cuatro fragmentos de core (574), la matriz, el tríplex y todos los fragmentos e2e; después, el recibo de aceptación verifica la ejecución
-  de cada prueba prevista una sola vez (`tools/ci/write-acceptance-receipt.ts`).
-- `main` exige el veredicto; ninguna PR se fusiona sin él (decisión 322).
+- En cada PR, `check` comprueba formato, lint, tipos, build, presupuesto y las listas nativas de Playwright de ambas gradas.
+  Los cuatro fragmentos de `core` entregan la cobertura a `coverage`. La grada completa incluye además las pruebas lentas y la matriz IQ.
+- Los 16 fragmentos e2e validan su propia lista y ejecutan las pruebas con un trabajador cada uno, sin reintentos.
+  El veredicto vuelve a recoger la colección actual una vez y reconstruye el reparto. Contrasta el SHA, la grada, el índice
+  y el reparto de cada informe con lo previsto. Cada prueba debe haber pasado exactamente una vez.
+- El veredicto protegido exige todos los trabajos de la grada y comprueba también los informes de cobertura.
+  Solo entonces se publica el recibo de aceptación. La reutilización de un veredicto exige un árbol idéntico según las reglas de la CI.
 
 ## Guardas estáticas recientes
 
