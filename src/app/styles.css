@@ -718,9 +718,10 @@ details:not([open]) > summary > .chevron {
   gap: 2px 8px;
   min-height: 32px;
   font-size: 12px;
-  line-height: 15px;
+  line-height: 16px;
 }
 .pw-line button {
+  padding-inline: 6px;
   flex: none;
   height: 32px;
 }
@@ -744,17 +745,8 @@ details:not([open]) > summary > .chevron {
   max-width: max-content;
 }
 #pw-review-status {
+  text-wrap: balance;
   font-weight: 600;
-}
-/* Dos líneas caben en la fila: un aviso más largo haría crecer la consola y encoger la imagen. Entero, en su `title`. En pantallas
-   estrechas la imagen tiene altura propia y el aviso se lee completo. */
-@media (min-width: 1001px) {
-  #pw-review-status:not([hidden]) {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
 }
 #pw-review-status[data-rejected] {
   color: #ffd29a;
@@ -771,6 +763,9 @@ details:not([open]) > summary > .chevron {
 .spectrum[tabindex] {
   cursor: crosshair;
   touch-action: none;
+}
+#pw-rvsi-span {
+  max-width: 9em;
 }
 #pw-progress,
 #pw-rvsi-span {

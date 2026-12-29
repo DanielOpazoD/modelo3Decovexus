@@ -330,7 +330,7 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   await page.evaluate(() => window.__vexusTest!.advance(7));
   await expect(page.locator('.result')).toContainText('VSH: —');
   const taken = await capture();
-  expect(taken.said).toMatch(/^S -?\d+\.\d · D -?\d+\.\d/);
+  expect(taken.said).toMatch(/^S -?\d+,\d · D -?\d+,\d/);
   expect(taken.saved).toBe(true);
   // Un valor numérico con el visto bueno de la calidad: «VSH: —» o «no medible» no pasan
   const good = /VSH: S -?\d+\.\d · D -?\d+\.\d/;

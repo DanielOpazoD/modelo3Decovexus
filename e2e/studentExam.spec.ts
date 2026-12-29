@@ -114,9 +114,14 @@ for (const patient of ['A', 'D']) {
       // para que el pico no se pliegue en tríplex. Un aviso de profundidad sigue invalidando la captura.
       await sample(page, x, y, severe && vessel === 'portal' ? 115 : undefined);
       await expect(placement).toBeVisible();
-      await expect(placement).toHaveText('4 de 4 latidos utilizables');
+      await expect(placement).toHaveText('Pulsa «Medir» · 4 de 4 latidos utilizables');
       await measure.click();
-      await expect(page.locator('#pw-review-status')).toContainText('4 de 4 latidos utilizables');
+      const status = page.locator('#pw-review-status');
+      await expect(status).toBeVisible();
+      await expect(status).toContainText('4 de 4 latidos utilizables');
+      if (severe && vessel === 'hepatic') await expect(status).toHaveText(/^S -\d+,\d · D \d+,\d cm\/s · 4 de 4 latidos utilizables$/);
+      if (severe && vessel === 'portal') await expect(status).toHaveText(/^Pulsatilidad 1\d\d,\d % · 4 de 4 latidos utilizables$/);
+      expect(await status.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true);
       await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
       await expect(grade).toHaveText('Revisar intento');
     }
