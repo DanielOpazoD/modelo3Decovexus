@@ -181,6 +181,50 @@ it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y den
   expect([...scene.vessels, ...scene.ducts].reduce((n, v) => n + v.tube.nodes.length, 0)).toBeLessThanOrEqual(MAX_NODES);
 });
 
+it('las catorce ramas nacen dentro de la luz de origen, también cuando nacen de otra rama (606)', () => {
+  const own = scene.vessels.filter((v) => v.flowFactor !== undefined && v.tube.nodes.length > 2 && v.id.startsWith('pv'));
+  // Topología del esqueleto del TAC. Los números son índices de otras ramas de la misma tabla.
+  const source = [
+    'pvLeftLateral',
+    'pvLeft',
+    1,
+    'pvLeft',
+    'pvLeftMedial',
+    'pvRightPosterior',
+    'pvRightPosterior',
+    'pvRightAnterior',
+    7,
+    7,
+    'pvRightAnterior',
+    'pvRightAnterior',
+    'pvRightAnterior',
+    'pvRightPosterior',
+  ] as const;
+  expect(own).toHaveLength(source.length);
+  source.forEach((parent, i) => {
+    const tube = (typeof parent === 'number' ? own[parent] : scene.vesselById.get(parent)!).tube;
+    const nodes = own[i].tube.nodes,
+      root = nodes[0];
+    const [id, measured] = S0028_PORTAL_BRANCHES[i];
+    const at = placed(id, measured[0]);
+    const offset = toAxis(tube.nodes, at);
+    if (id === 'pvRightPosterior' || offset <= 1) expectRoot(id, root.p, measured[0]);
+    else {
+      // Proyección mínima sobre la madre correcta. La décima sigue a la octava, también corregida.
+      expect(offset).toBeLessThan(i === 9 ? 5.4 : 4.3);
+      expect(Math.hypot(...root.p.map((x, k) => x - at[k]))).toBeCloseTo(offset, 6);
+      expect(root.r).toBeLessThanOrEqual(tubeQuery(root.p, { ...tube, shape: undefined }).r + 1e-6);
+    }
+    expect(toAxis(tube.nodes, root.p), String(i)).toBeLessThan(1);
+    expect(tubeQuery(root.p, tube).d).toBeLessThan(0);
+    for (const [j, n] of nodes.entries()) {
+      if (j) expect(n.p).toEqual(placed(id, measured[j]));
+      expect(n.r).toBeGreaterThan(0);
+      expect(n.r).toBeLessThanOrEqual(root.r);
+    }
+  });
+});
+
 it('las ramas portales son las de su TAC: cuatro de segundo orden que nacen de su tronco y catorce más que cuelgan de ellas', () => {
   // Decisión 357: antes eran las de la otra persona, arrastradas a los troncos de s0028.
   for (const [child, parent] of [
@@ -204,7 +248,6 @@ it('las ramas portales son las de su TAC: cuatro de segundo orden que nacen de s
   own.forEach((v, i) => {
     const [mother, nodes] = S0028_PORTAL_BRANCHES[i];
     expect(v.id).toBe(mother);
-    expectRoot(mother, v.tube.nodes[0].p, nodes[0]);
     // Comparten la pared periportal de su madre, más fina, y su punta se apaga sin bola.
     expect(v.wallTissue).toBe(scene.vesselById.get(mother)!.wallTissue);
     expect(v.tube.nodes.at(-1)!.r).toBeLessThan(1);

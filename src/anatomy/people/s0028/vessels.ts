@@ -573,6 +573,29 @@ function openHepaticTrunks(vessels: VesselDef[]): void {
   }
 }
 
+/**
+ * El esqueleto del TAC enumera las madres antes que sus ramas. Una rama puede nacer de otra,
+ * aunque ambas compartan el id de un tronco. Tras alisar, reunimos solo los orígenes que se
+ * apartan más de 1 mm del eje y evitamos un ensanchamiento al salir de él (606).
+ */
+function joinPortalBranches(vessels: VesselDef[]): void {
+  const axes: TubeNode[][] = [];
+  for (const v of vessels) {
+    if (!v.id.startsWith('pv')) continue;
+    const nodes = v.tube.nodes;
+    if (v.flowFactor !== undefined) {
+      const root = nodes[0];
+      const { axis, hit } = axes.map((axis) => ({ axis, hit: closest(axis, root.p) })).sort((a, b) => a.hit.d - b.hit.d)[0];
+      if (hit.d > 1) {
+        root.p = hit.point;
+        const limit = Math.min(root.r, radiusAt(axis, hit.s));
+        for (const n of nodes) n.r = Math.min(n.r, limit);
+      }
+    }
+    axes.push(nodes);
+  }
+}
+
 /** La izquierda conserva sus seis tramos (605) para respetar la reserva de la red renal. */
 function segmentLimit(id: VesselDef['id']): number {
   if (id === 'hvLeft') return 6;
@@ -594,6 +617,7 @@ export function smoothS0028Vessels(vessels: VesselDef[]): void {
   openHepaticTrunks(vessels);
   shapeIvcBetweenMeasurementSites(vessels);
   for (const v of vessels) if (!/^(ivc|hv|renal)/.test(v.id)) setNodes(v, v.tube.nodes.map(liftPedicle));
+  joinPortalBranches(vessels);
 }
 
 /** Centro del cuerpo de la vesícula en ayunas de s0028 (decisión 413), en mm LAS: hacia él se busca el cístico. */

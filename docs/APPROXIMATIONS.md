@@ -739,13 +739,20 @@ grosor fijos, hasta 110 mm de polo a polo. Su seno es el del TAC estirado igual,
 aplanan contra hígado, intestino, psoas, vasos y pared donde los pisarían. Es un riñón de adulto promedio sobre la posición de
 esta persona, no una medida.
 
+### s0028: origen de las ramas portales (606)
+
+[EXTRAPOLACIÓN PROPIA] Tras alisar los vasos, el eje portal previo más próximo aproxima la unión del esqueleto.
+Se proyectan nueve orígenes desplazados más de 1 mm, hasta 5,39 mm en la rama que nace de otra corregida.
+El radio se limita al de salida y al del eje receptor sin mover los puntos distales. Se conserva el modelo de
+velocidad por vaso. La continuidad geométrica no garantiza señal Doppler en un corte oblicuo.
+
 ### s0028: uniones de la porta en curva (385 y 568)
 
 La mesentérica entra en el tronco en la dirección de este, la porta derecha termina en el origen de su rama anterior y la continúa, y la
 posterior se abre en curva. Los nodos medidos junto a cada unión ceden hasta 4 mm, y los orígenes de las ramas propias de la posterior
-y de la suprahepática media, hasta 5; los demás, menos de 0,5. La mesentérica pierde su ondulación (2 mm a la altura de z = −120) y ya
+y de la suprahepática media, hasta 5. Salvo la decisión 606, los demás ceden menos de 0,5. La mesentérica pierde su ondulación (2 mm a la altura de z = −120) y ya
 no pasa por el centro de la confluencia. El calibre decrece de forma lineal en el tronco (11,4 mm) y la derecha; las
-demás ramas conservan el suyo. La media llega recta al tronco común en sus últimos 25 mm y pasa 2 mm más cerca de una rama
+demás ramas conservan el suyo con el límite de la decisión 606. La media llega recta al tronco común en sus últimos 25 mm y pasa 2 mm más cerca de una rama
 portal medial izquierda: en la insuficiencia derecha refractaria solo las separa la pared.
 Regularización pedagógica (decisión 361), no medida.
 
