@@ -368,7 +368,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [362](DECISIONS.md#L11815) | La pleura de s0028 solo refleja como espejo en la base del pulmón | vigente |
 | [363](DECISIONS.md#L11826) | El estómago de s0028 no lleva burbuja de gas | vigente |
 | [364](DECISIONS.md#L11837) | Lo no rotulado dentro de la cavidad de s0028 se dibuja como grasa visceral | la caja, superada por la 563 |
-| [365](DECISIONS.md#L11849) | Las suprahepáticas de s0028 se abren hacia la cava | el calibre, acotado por la 530 |
+| [365](DECISIONS.md#L11849) | Las suprahepáticas de s0028 se abren hacia la cava | el calibre, acotado por la 530 y regularizado tras el alisado por la 605 |
 | [366](DECISIONS.md#L11860) | La pared de s0028 se lee por capas: fascias continuas y músculo más oscuro que la grasa | vigente |
 | [367](DECISIONS.md#L11872) | El páncreas de s0028 es algo más ecogénico que el hígado | vigente |
 | [368](DECISIONS.md#L11880) | La cortical de las vértebras de s0028 se dibuja, con su arco brillante y su sombra | vigente |
@@ -608,3 +608,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [602](DECISIONS.md#L14262) | Registro lateral al deslizar la sonda dentro del plano | vigente |
 | [603](DECISIONS.md#L14271) | La pared posterior de la cava antes de la aurícula | vigente |
 | [604](DECISIONS.md#L14281) | La entrada de la cava en movimiento entre adquisiciones | vigente |
+| [605](DECISIONS.md#L14290) | Apertura de las suprahepáticas después de alisar el eje | vigente |

@@ -592,3 +592,19 @@ it('la porta no acelera del tronco a sus ramas, como en los sanos medidos (decis
   // Las dos ramas siguen repartiéndose todo el caudal.
   expect(shares.pvRight + shares.pvLeft).toBeCloseTo(1, 9);
 });
+
+it.each(['hvLeft', 'hvMiddle', 'hvRight'])('%s se abre hacia la confluencia también tras el alisado', (id) => {
+  const nodes = axis(scene, id);
+  const end = nodes.at(-1)!;
+  expect(end.r).toBeCloseTo(4, 9);
+  // Desde cualquier nodo, el calibre conserva al menos la apertura lineal hasta la boca.
+  // Antes, en la izquierda se mantenían 2,8 mm durante más de 30 mm y todo el ascenso quedaba al final.
+  let remaining = 0;
+  for (let i = nodes.length - 2; i >= 0; i--) {
+    const a = nodes[i],
+      b = nodes[i + 1];
+    const d = Math.hypot(...a.p.map((x, k) => x - b.p[k]));
+    remaining += d;
+    expect((b.r - a.r) * remaining, id + ' tramo ' + i).toBeGreaterThanOrEqual((end.r - a.r) * d - 1e-8);
+  }
+});

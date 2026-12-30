@@ -262,7 +262,11 @@ export function layVein(id: string, n: TubeNode): TubeNode {
       const away = n.p[0] * normal[0] + n.p[1] * normal[1] + n.p[2] * normal[2] - offset,
         laid = (1 - smoothstep(10, 30, Math.abs(away))) * smoothstep(0, 12, distance(n.p, confluence)),
         kept = id === 'hvRightPosterior' ? 1 - smoothstep(0, 12, distance(n.p, tubeNode(S0028_TRUNKS.hvRightPosterior[1].at(-1)!).p)) : 1;
-      return { ...n, p: add(n.p, normal, -0.85 * away * laid * kept) };
+      const p = add(n.p, normal, -0.85 * away * laid * kept);
+      // [EXTRAPOLACIÓN PROPIA] La izquierda pasa por delante y por encima de la rama lateral de la porta.
+      // La curva se anula en la confluencia y en la punta, sin desplazamiento lateral (605).
+      const lift = id === 'hvLeft' ? 1 - smoothstep(0, 35, distance(n.p, [-6, 32, -40])) : 0;
+      return { ...n, p: lift ? add(p, [0, 3, 3], lift) : p };
     }
   return n;
 }
@@ -285,6 +289,7 @@ function bendBeforeConfluence(vessels: VesselDef[]): void {
   trunkOf(vessels, 'hvMiddle')!.tube.nodes.splice(6, 2);
 }
 
+const HEPATIC_TRUNKS = new Set(['hvRight', 'hvMiddle', 'hvLeft']);
 /** Calibre mínimo (radio, mm) con que una suprahepática principal llega a la cava, y tramo final en que se abre hasta él. */
 const HEPATIC_MOUTH_MM = 4;
 const HEPATIC_FLARE_MM = 25;
@@ -296,17 +301,16 @@ const TRIBUTARY_MOUTH_MM = 2.9;
  * derecha llegaba a 7,2 mm a medio trayecto y se estrechaba a 5,6 antes de la cava: en la imagen, un palo en lugar de una vena que
  * se abre al confluir. Desde la decisión 530 una curva las acota por arriba: a medio trayecto quedan algo más finas que en el TAC.
  * El tronco común no es más fino que las venas que recibe. Los nodos van de la punta a la unión. El radio de
- * referencia (el área de flujo) no cambia: el Doppler es el mismo.
+ * referencia (el área de flujo) no cambia. La velocidad local sí depende de la sección donde se coloque la puerta.
  */
 function flareHepaticVeins(vessels: VesselDef[]): void {
-  const main = new Set(['hvRight', 'hvMiddle', 'hvLeft']);
   let mouth = 0;
   for (const v of vessels) {
     if (!v.id.startsWith('hv') || v.id === 'hvCommonTrunk') continue;
     const nodes = v.tube.nodes,
       s = arcs(nodes),
       length = s[s.length - 1],
-      open = main.has(v.id) && v.flowFactor === undefined;
+      open = HEPATIC_TRUNKS.has(v.id) && v.flowFactor === undefined;
     let widest = 0;
     setNodes(
       v,
@@ -552,22 +556,42 @@ export function smoothAxis(nodes: readonly TubeNode[], maxSegments = S0028_TUBE_
 }
 
 /**
+ * [EXTRAPOLACIÓN PROPIA] En los tramos rectos el alisado puede saltarse los nodos
+ * de la apertura (365). Desde cada sección, la siguiente debe abrirse al menos
+ * en proporción al recorrido que falta hasta la boca. No se toca ningún extremo.
+ */
+function openHepaticTrunks(vessels: VesselDef[]): void {
+  for (const id of HEPATIC_TRUNKS) {
+    const nodes = trunkOf(vessels, id)!.tube.nodes;
+    const s = arcs(nodes),
+      last = nodes.length - 1;
+    for (let i = 1; i < last; i++) {
+      const prev = nodes[i - 1].r;
+      const fraction = (s[i] - s[i - 1]) / (s[last] - s[i - 1]);
+      nodes[i].r = Math.max(nodes[i].r, prev + fraction * (nodes[last].r - prev));
+    }
+  }
+}
+
+/** La izquierda conserva sus seis tramos (605) para respetar la reserva de la red renal. */
+function segmentLimit(id: VesselDef['id']): number {
+  if (id === 'hvLeft') return 6;
+  if (id in S0028_TRUNKS) return S0028_TUBE_SEGMENTS;
+  if (id === 'splenicArtery') return 9;
+  if (id === 'portalSmv') return 11;
+  return 10;
+}
+
+/**
  * Los troncos de las máscaras y los vasos que los acompañan con su eje curvo. Después se ajusta el perfil de la VCI a sus
  * tramos de medida (decisión 464). Las ramas procedurales ya están colocadas.
  */
 export function smoothS0028Vessels(vessels: VesselDef[]): void {
   for (const v of vessels)
-    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con diez (la arteria esplénica, con nueve; la
-    // mesentérica, con once, porque su curva sigue dentro del tronco): los
-    // nodos de la escena tienen techo (`MAX_NODES`) y las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
+    // Las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
     if (v.flowFactor === undefined && (v.id in S0028_TRUNKS || SMOOTHED.includes(v.id)))
-      setNodes(
-        v,
-        smoothAxis(
-          v.tube.nodes,
-          v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : v.id === 'splenicArtery' ? 9 : v.id === 'portalSmv' ? 11 : 10,
-        ),
-      );
+      setNodes(v, smoothAxis(v.tube.nodes, segmentLimit(v.id)));
+  openHepaticTrunks(vessels);
   shapeIvcBetweenMeasurementSites(vessels);
   for (const v of vessels) if (!/^(ivc|hv|renal)/.test(v.id)) setNodes(v, v.tube.nodes.map(liftPedicle));
 }

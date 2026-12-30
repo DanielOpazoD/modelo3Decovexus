@@ -11846,7 +11846,7 @@ paquete de s0028 sube 16 KiB (a 1.132.544 B): es la única persona con trabajo n
 dice que todo eso sea grasa.
 **Verificación.** `s0028SolidsClassify` y `s0028SolidsMotion` (lo admiten solo con su rótulo), láminas de las ocho ventanas.
 
-## 365. Las suprahepáticas de s0028 se abren hacia la cava [Estado: el calibre, acotado por la 530]
+## 365. Las suprahepáticas de s0028 se abren hacia la cava [Estado: el calibre, acotado por la 530 y regularizado tras el alisado por la 605]
 
 **Contexto.** En las ventanas subcostal e intercostal las suprahepáticas parecían palos: finas y de calibre casi constante.
 Medido en su TAC, la derecha llegaba a 7,2 mm a medio trayecto y se estrechaba a 5,6 antes de la cava; la media, a 4,8.
@@ -14286,3 +14286,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Consecuencias.** Se descarta la historia de todo el cuadro. Puede aumentar el grano durante el movimiento rápido a baja cadencia. La sonda conserva sus controles independientes.
 **Verificación.** Comprobar que tras 200 ms de eyección en apnea o de descenso del diafragma desaparece la estela, que el control de 16 ms y el de otro órgano no cambian y que se recuperan las tres miradas.
 **Resultado.** En A a 1280 × 720, el gris medio de los 820 píxeles que pasaron de tejido a sangre en un radio de 25 mm bajó de 80,34 a 53,95. En sentido inverso subió de 65,78 a 102,03. Los controles a 16 ms y portal en apnea quedaron idénticos a ambas resoluciones. Sin reinicios en 37.440 intervalos a 60 Hz simulados.
+
+## 605. Apertura de las suprahepáticas después de alisar el eje
+
+**Contexto.** El reparto por curvatura de la 354 podía saltar la apertura de la 365. En la izquierda quedaban 32 mm con radio basal de 2,8 mm. La derecha también presentaba una meseta.
+**Opciones.** Ensanchar sin modificar el recorrido agravaba el solapamiento con la rama portal lateral de 1,84 a 2,84 mm bajo la envolvente de dilatación.
+**Decisión.** Tras el alisado, abrir los troncos principales al menos en proporción al arco que falta hasta la boca. Conservar radios mayores y extremos. Curvar localmente la izquierda en dirección anterior y craneal para salvar la porta. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** La izquierda conserva sus siete nodos y la derecha cambia ocho radios. Se mantienen la media, las tributarias y las velocidades de referencia. Pueden variar el ángulo Doppler y la fracción de sangre de una puerta fija.
+**Verificación.** Las pruebas de apertura fallaban antes en izquierda y derecha. Se comprueban los calibres y la separación de las dos luces con los máximos independientes de cada caso.
+**Resultado.** En ocho casos durante 21 s, el margen mínimo estimado entre la izquierda y la porta lateral fue 0,908 mm. En 64 cortes centrales subcostales y subxifoideos se conserva la comunicación con la cava. Se descartó una variante más craneal que producía un salto de brillo de 0,413 en la pleura tras la cava.
