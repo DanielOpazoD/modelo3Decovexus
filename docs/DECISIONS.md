@@ -14277,3 +14277,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Verificación.** Revisar ambos planos subcostales al respirar y abanicar, el latido y el control portal. Rechazar si se interrumpe la luz, cambia la clasificación del calibre o empeora la separación del tabique.
 **Resultado.** A al inspirar, de 2,44 a 1,15 mm en el modelo y de 2,88 a 0,63 mm en B a gris 60 (1280 × 720). A 1440 × 900, de 2,75 a 0,63 mm. La vista portal subcostal de control quedó idéntica. En A al espirar con la suprahepática inclinada +2°, el retroceso geométrico aumentó de 1,61 a 1,80 mm.
 **Descarte.** Afilar solo la entrada perdía el borde vecino. Ensanchar el extremo abdominal hasta 9,6 mm dejaba apenas 0,62 mm hasta la pleura de D en una malla de 0,5 mm. Con 8,5 mm se conservan los 1,72 mm iniciales.
+
+## 604. La entrada de la cava en movimiento entre adquisiciones
+
+**Contexto.** En A con la sonda quieta y en apnea, el cuadro de 20,132 s mezcla la aurícula al final de la eyección con dos tomas de hace al menos 200 ms.
+**Opciones.** Descartar por tiempo también perdería adquisiciones compatibles en diástasis y fuera de la unión.
+**Decisión.** Si el sector alcanza el inicio de la cava torácica, comparar el origen del mismo punto en el atlas cardíaco en las dos adquisiciones. Si supera el paso local entre líneas, cortar la composición y la persistencia, también en el cine. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Se descarta la historia de todo el cuadro. Puede aumentar el grano durante el movimiento rápido a baja cadencia. La sonda conserva sus controles independientes.
+**Verificación.** Comprobar que tras 200 ms de eyección en apnea o de descenso del diafragma desaparece la estela, que el control de 16 ms y el de otro órgano no cambian y que se recuperan las tres miradas.
+**Resultado.** En A a 1280 × 720, el gris medio de los 820 píxeles que pasaron de tejido a sangre en un radio de 25 mm bajó de 80,34 a 53,95. En sentido inverso subió de 65,78 a 102,03. Los controles a 16 ms y portal en apnea quedaron idénticos a ambas resoluciones. Sin reinicios en 37.440 intervalos a 60 Hz simulados.
