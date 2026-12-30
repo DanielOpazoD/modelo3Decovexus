@@ -8,10 +8,11 @@ import { defaultEquipment } from '../app/simulator';
 import { windowPreset } from '../app/windowPreset';
 import { C_RECONSTRUCTION_MM_S, dopplerShiftHz, prfFromNyquistCms } from '../core/units';
 import { flowBandMinHz } from '../doppler/measureQuality';
-import { captureNoiseFloorsDb, halfPlaneEnvelopeHz } from '../doppler/spectral';
+import { captureNoiseFloorsDb, halfPlaneEnvelopeHz, spectralDisplayOffsetDb } from '../doppler/spectral';
 import { smoothSpectrum } from '../doppler/spectralMeasure';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
+import { consoleGrey, consolePower } from '../ui/spectralPresentation';
 import { classifyPortal, classifyVexusC } from '../vexus/classification';
 import { measurePhysiologyTruth } from '../vexus/measurements';
 import { AnatomyScene } from './support/legacyPerson/scene';
@@ -71,6 +72,15 @@ describe('s0028: tres Doppler adquiridos y VCI de referencia (decisión 392)', (
       return band(1) > dopplerShiftHz(100, f0Doppler) && band(-1) > dopplerShiftHz(20, f0Doppler);
     });
     expect(paired.length / cols.length).toBeGreaterThan(0.4);
+
+    // Contraste a ±40 cm/s (614). La banda arterial débil y la vena han de destacar a la vez.
+    const { columns, hop } = session.chain.spectral;
+    const visible = columns.filter((c, i) => {
+      const p = consolePower(c, columns[i - 1], hop / prfHz);
+      const grey = (v: number) => consoleGrey(p[Math.round((0.5 + v / 80) * p.length)] + spectralDisplayOffsetDb(p.length));
+      return Math.max(grey(10), grey(12), grey(14), grey(16)) > 70 && grey(-5) > 100 && grey(36) < 30;
+    });
+    expect(visible.length / columns.length).toBeGreaterThan(0.4);
   });
 
   it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {

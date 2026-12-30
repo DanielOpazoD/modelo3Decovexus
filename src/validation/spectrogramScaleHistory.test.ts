@@ -117,6 +117,28 @@ describe('una escala PW solo rotula su propia adquisición', () => {
     expect(strip.data[0]).toBeGreaterThan(0);
   });
 
+  it('el brillo de la banda débil no depende del lado ni de la potencia contralateral (614)', () => {
+    const paint = (invert: boolean, opposite: number) => {
+      const s = setup();
+      s.pw.invert = invert;
+      const col = s.columns[0];
+      col.powerDb.fill(-48);
+      col.powerDb.fill(-37, 92, 101);
+      col.powerDb.fill(opposite, 28, 37);
+      s.view.draw(s.sim, [col], 1, 3);
+      const [strip] = s.offscreen.context.putImageData.mock.calls[0] as [{ data: Uint8ClampedArray }];
+      const at = (y: number) => strip.data[(y * strip.data.length) / 100];
+      return [at(25), at(74), at(5)];
+    };
+    const [weak, strong, background] = paint(false, -26);
+    expect(weak).toBeGreaterThan(90);
+    expect(strong).toBeGreaterThan(weak);
+    expect(strong).toBeLessThan(255);
+    expect(background).toBeLessThan(5);
+    expect(paint(true, -26)).toEqual([strong, weak, background]);
+    expect(paint(false, -48)).toEqual([weak, background, background]);
+  });
+
   it('ampliar reparte el gradiente entre filas visibles sin crear señal en los huecos', () => {
     for (const invert of [false, true]) {
       const s = setup();

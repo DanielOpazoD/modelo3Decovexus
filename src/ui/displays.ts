@@ -2,7 +2,7 @@ import { ecgX, SweepTimeline } from './sweep';
 import { drawCursor } from './mModeView';
 import { nyquistVelocityCms } from '../core/units';
 import { spectrumRowGrey } from './spectralAxis';
-import { consolePower, spectralGrey } from './spectralPresentation';
+import { consoleGrey, consolePower } from './spectralPresentation';
 import { colorMapRgb } from '../ultrasound/colorMap';
 import type { Simulator } from '../app/simulator';
 import type { RenalStasisCycle } from '../doppler/renalStasis';
@@ -319,7 +319,7 @@ export class SpectrogramView {
     // Columnas nuevas → el tramo de píxeles de su intervalo de tiempo
     const fft = replay?.fftSize ?? sim.spectral.fftSize;
     // La ganancia ya se aplicó a la IQ. Convertir el brillo una sola vez por frecuencia.
-    const contrast = { gainDb: spectralDisplayOffsetDb(fft), dynamicRangeDb: 45 };
+    const offsetDb = spectralDisplayOffsetDb(fft);
     const grey = new Uint8Array(fft);
     const shift = pw.invert ? -baselineShift : baselineShift;
     const dtCol = (replay?.hop ?? sim.spectral.hop) / pw.prfHz;
@@ -333,7 +333,7 @@ export class SpectrogramView {
       const colPx = x1 - x0;
       if (colPx <= 0) continue;
       const power = consolePower(col, columns[i - 1], dtCol);
-      for (let k = 0; k < fft; k++) grey[k] = spectralGrey(power[k], contrast);
+      for (let k = 0; k < fft; k++) grey[k] = consoleGrey(power[k] + offsetDb);
       const strip = this.#offCtx.createImageData(colPx, H);
       for (let y = 0; y < H; y++) {
         const v = spectrumRowGrey(grey, (y + 0.5) / H, shift, pw.invert);
