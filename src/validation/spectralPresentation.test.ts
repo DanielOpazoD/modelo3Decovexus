@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { consolePower, presentationPower, spectralGrey } from '../ui/spectralPresentation';
-import type { SpectralColumn } from '../doppler/spectral';
+import { consoleGrey, consolePower, presentationPower, spectralGrey } from '../ui/spectralPresentation';
+import { spectralDisplayOffsetDb, type SpectralColumn } from '../doppler/spectral';
+import { receiverNoiseDb } from '../doppler/sampleVolume';
 const col = (t: number, db: number, prfHz = 2000): SpectralColumn => ({ t, powerDb: new Float32Array([db, db - 10]), prfHz });
 describe('presentación PW de potencia observada', () => {
   it('promedia potencia lineal y conserva una entrada constante, con sus unidades', () => {
@@ -39,6 +40,19 @@ describe('presentación PW de potencia observada', () => {
     expect(consolePower({ ...hole, t: 0.008 }, flat, 0.008)[3]).toBeCloseTo(10 * Math.log10(0.0075), 1);
     expect(consolePower({ ...hole, t: 0.1 }, flat, 0.008)[3]).toBeCloseTo(-23, 1);
     expect(consolePower({ ...hole, t: 0.008 }, { ...flat, prfHz: 3000 }, 0.008)[3]).toBeCloseTo(-23, 1);
+  });
+  it('la consola preserva el blanco y separa señales débiles del ruido a distintas FFT (614)', () => {
+    for (const n of [64, 128, 256]) {
+      const floor = receiverNoiseDb(0, n) + spectralDisplayOffsetDb(n);
+      expect(consoleGrey(floor - 1)).toBe(0);
+      expect(consoleGrey(floor)).toBe(1);
+      expect(consoleGrey(floor + 12)).toBeGreaterThan(90);
+    }
+    const levels = Array.from({ length: 101 }, (_, i) => consoleGrey(i - 90));
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    expect(consoleGrey(-8)).toBeLessThan(255);
+    expect(consoleGrey(-7)).toBe(255);
+    expect(consoleGrey(10)).toBe(255);
   });
   it('la compresión es monótona y recorta solamente brillo, no frecuencia ni velocidad', () => {
     for (const gainDb of [-6, 0, 15, 24])

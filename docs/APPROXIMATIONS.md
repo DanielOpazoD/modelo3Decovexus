@@ -44,6 +44,19 @@ Cuando el campo impide ampliar la escala PW, el aviso de plegado propone dejar a
 redondear hacia arriba al centímetro (613). Es un margen docente para conservar algo de contexto. El cambio manual de campo puede
 recortar la caja de Color o modificar el foco. La nueva señal se evalúa de nuevo, sin prometer que esa profundidad evite el plegado.
 
+### Contraste del espectro interlobar (614)
+
+El registro simultáneo de arteria y vena tiene como referencia cualitativa la [figura 1 de Husain-Syed y cols.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6898799/).
+El origen de cada banda depende de la puerta. En la toma de A se comprueba que no hay reflujo. En D el semiplano positivo
+puede contener también retorno venoso invertido. La consola aplica la misma curva a ambos lados en todas las ventanas,
+tanto en vivo como al congelar. El visor comparado conserva sus ajustes independientes.
+
+La curva se expresa en niveles de gris de 0 a 255 una vez normalizada la longitud de la FFT. A ganancia PW de 0 dB,
+el ruido medio por frecuencia del receptor (unos −48 dB) da un nivel. La pendiente sube de 1 a 12 niveles por dB cerca
+de −45 dB y baja a 4 cerca de −32 dB, hasta el blanco a −7 dB. Es una elección de presentación del simulador.
+Puede ocultar señal muy atenuada o destacar ruido si el usuario aumenta la ganancia. Las medidas utilizan la potencia adquirida.
+No hay calibración fotométrica con un ecógrafo ni evaluación perceptiva clínica.
+
 ### Ley transmural de las suprahepáticas (451)
 
 El área relativa es 1 a 2 mmHg transmurales, con área residual del 25 %. Crece 0,16 por mmHg con dos tramos de menor

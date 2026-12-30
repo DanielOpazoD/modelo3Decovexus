@@ -43,3 +43,14 @@ export function consolePower(c: SpectralColumn, before: SpectralColumn | undefin
 export function spectralGrey(db: number, p: SpectralPresentation): number {
   return Math.round(255 * Math.max(0, Math.min(1, (db + p.gainDb + 7 + p.dynamicRangeDb) / p.dynamicRangeDb)) ** 1.4);
 }
+
+/**
+ * Consola PW en vivo y congelada, tras normalizar a 128 muestras (614).
+ * Un nivel/dB cerca del ruido de Hann conserva los bordes tenues. A partir de
+ * unos 3 dB sobre el ruido, 12 niveles/dB para separar la banda débil y 4 para
+ * los ecos intensos sin adelantar la saturación.
+ */
+export function consoleGrey(db: number): number {
+  const weak = Math.max(db + 49, 12 * (db + 45));
+  return Math.round(Math.max(0, Math.min(weak, 255 + 4 * (db + 7), 255)));
+}
