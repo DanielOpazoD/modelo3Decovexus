@@ -90,6 +90,26 @@ En la portal subcostal se ve un antro poco distendido (478), la porta continua a
 PW estima la calidad por latido y amplía el espectro con su botón (504–505, 511). El espectro y la imagen conservan su tamaño al congelar y medir (534, corrige la 528). «Medir» pide la apnea si el paciente respira (544), guarda la toma válida y no congela la que no lo es (540). La franja renal abre alta para ver la arteria y la vena de la misma puerta. Base y autoescala consideran ambas bandas, con mandos manuales independientes (523). La autoescala amplía el rango en cualquiera de las tres venas y, en el tope, el aviso pide reducir la profundidad (551). «Marcar mi plano» recupera la pose por caso y ventana (504). Barrer con B + PW, sin Color, bajó la mediana de respuesta al barrer el riñón de 190 a 108 ms en Metal/M5 Max (513). [Espectro en el mismo latido](../fidelity/evidence/s0028-pw-renal-doble.webp)
 Color y PW llevan su escala junto a su señal; el sector rotula la puerta (506). El directo y el cine persisten el gris B y muestran el Color adquirido (507). El Color integra la sección del haz Doppler según foco y profundidad. [Barrido interlobar sin guías](../fidelity/evidence/s0028-haz-color-renal.webp). El PW renal conserva el rango al perder una banda. Si la vena sale de la puerta, la consola pide recolocarla. El RVSI señala las pausas corroboradas (512, 514, 524–526). «Revisar intento» recupera hasta 48 cuadros originales por territorio PW con sus trazados y ajustes (515). En los cinco planos hepáticos, Color mantiene ±40 cm/s al abrir PW salvo ajuste manual o límite físico (607). En el riñón conserva ±20 cm/s al abrir PW a ±40 cm/s. Una puerta de 4 mm centrada entre la arteria y la vena adquiere ambos espectros. En el barrido hepatorrenal normal se distinguieron ambos sentidos en 18 de 25 cuadros (527). [Color y PW en el mismo latido](../fidelity/evidence/s0028-par-interlobar-color-pw.webp)
 
+## Dispersión del par interlobar (616)
+
+Color y PW comparten el [perfil pulsátil arterial](../APPROXIMATIONS.md#perfil-pulsátil-interlobar-616).
+En A sin reflujo se comparó la desviación típica de la banda positiva ponderada por potencia por encima de 2,5 cm/s,
+restando el ruido del receptor. Se eligieron las columnas con velocidad media arterial entre el 55 y el 80 % del máximo
+y aceleración relativa superior a 2 s⁻¹ en valor absoluto. Con s0028 en apnea espiratoria se adquirieron 7 s tras 30 s
+de estabilización, con puerta de 4 mm, foco de 90 mm, escala ±40 cm/s y filtro de 20 Hz. Media de cuatro semillas
+(desplazamientos 0, 701, 490 y 47), con velocidades medias de 15,39 y 15,41 cm/s en las dos fases.
+
+| Centro de la puerta  | Al acelerar, antes → después | Al frenar, antes → después |
+| -------------------- | ---------------------------- | -------------------------- |
+| Arteria interlobar 2 | 4,49 → 4,21 cm/s             | 4,45 → 4,67 cm/s           |
+| Vena interlobar 2    | 6,15 → 5,88 cm/s             | 6,26 → 6,24 cm/s           |
+
+En el centro arterial las cuatro adquisiciones se rechazan para medir la vena. En el centro venoso el cambio de la banda
+arterial es más variable, incluso de signo según la semilla. El patrón venoso se conservó en A–H con la semilla de base.
+Las capturas de [A](../evidence/ola3-perfil/despues-renal-A-ampliado-1280x720.png) y
+[D](../evidence/ola3-perfil/despues-renal-D-ampliado-1280x720.png) ilustran la toma en la consola.
+En D el reflujo también puede contribuir al semiplano positivo.
+
 ## Escala vertical del espectro PW
 
 La consola y la revisión PW usan el brillo de las dos frecuencias contiguas del mismo instante para evitar franjas al ampliar. Si una está a negro, se mantiene la lectura de la más cercana. El promedio de potencia (557), el filtrado, los datos de medida y el audio siguen iguales. Esta interpolación de pantalla no aumenta la resolución espectral.

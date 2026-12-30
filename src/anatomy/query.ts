@@ -6,6 +6,15 @@ import { VESSEL_META, type VesselId } from '../physiology/vessels';
 import type { ProbeCompression } from './compression';
 import { RespiratoryDeformation } from './deformation';
 import { type AnatomyScene, type Classification, type FaceGeometry, type VesselCaliber } from './scene';
+import type { VesselDef } from './vesselTree';
+
+/** [EXTRAPOLACIÓN PROPIA] Perfil más plano al acelerar. Corrección de primer orden en el eje, acotada (616). */
+export function velocityProfileN(v: VesselDef, s: PhysiologySample): number {
+  if (VESSEL_META[v.id].system !== 'interlobarArtery') return v.profileN;
+  const nuMm2S = 4 / 1.05;
+  const shift = (v.refRadius ** 2 * s.interlobarAccelerationS) / (3 * nuMm2S);
+  return v.profileN + Math.max(-1, Math.min(1, shift));
+}
 
 /**
  * Consulta anatómica en coordenadas del MUNDO: deshace la compresión de la sonda
@@ -18,9 +27,8 @@ export interface WorldQuery extends Classification {
   /** Velocidad de la sangre en el punto (mm/s, mundo), null fuera de un vaso. */
   bloodVelocity: Vec3 | null;
   /**
-   * Base de flujo: tangente × (A_ref/A_local) × perfil(ρ). La velocidad en
-   * cualquier instante es flowBasis · u_ref(t) del vaso; permite actualizar
-   * dispersores sin reclasificar la geometría en cada tick.
+   * Base de flujo en esta muestra: tangente × flowFactor × perfil(ρ, t).
+   * La velocidad es flowBasis · u_ref(t). PW actualiza el perfil al reanclar.
    */
   flowBasis: Vec3 | null;
   /** Velocidad del tejido/vaso por respiración (mm/s, mundo). */
@@ -107,7 +115,7 @@ export class AnatomyQuery {
       // colectoras reciben tributarias y las ramas portales se dividen, de modo
       // que el caudal local escala con el área local; aplicar Q=cte en un tubo
       // afilado dispararía la velocidad periférica. Solo se aplica el perfil radial.
-      const n = def.profileN;
+      const n = velocityProfileN(def, s);
       const rho = Math.min(1, c.vesselHit.rho);
       const k = ((n + 2) / n) * (1 - Math.pow(rho, n)) * c.flowFactor;
       const t = c.vesselHit.tangent;

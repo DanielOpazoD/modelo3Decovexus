@@ -19,8 +19,11 @@ fracción como hipótesis revisable, sin fingir reconstrucción vascular complet
 
 ## Referencias y magnitudes distintas
 
-La velocidad media seccional Q/A no es el pico de una envolvente PW. En el perfil
-parabólico arterial el centro alcanza 2 × Q/A; con exponente venoso 3, 5/3 × Q/A.
+La velocidad media seccional Q/A no es el pico de una envolvente PW. El perfil
+parabólico arterial de 127 alcanzaba 2 × Q/A en el centro. Desde 297 el exponente
+arterial basal es 4 (1,5 × Q/A en el eje) y en 616 varía con la aceleración
+([aproximación](../APPROXIMATIONS.md#perfil-pulsátil-interlobar-616)).
+La vena conserva el exponente 3 y el máximo de 5/3 × Q/A.
 Después intervienen ángulo, puerta, PSF, señal, filtro, resolución y estimación.
 
 Lee y Gao (2020; 30 adultos, 60 riñones, edad media 26 años) comunicaron PSV/EDV

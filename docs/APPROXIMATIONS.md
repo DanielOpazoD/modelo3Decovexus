@@ -44,6 +44,26 @@ Cuando el campo impide ampliar la escala PW, el aviso de plegado propone dejar a
 redondear hacia arriba al centímetro (613). Es un margen docente para conservar algo de contexto. El cambio manual de campo puede
 recortar la caja de Color o modificar el foco. La nueva señal se evalúa de nuevo, sin prometer que esa profundidad evite el plegado.
 
+### Perfil pulsátil interlobar (616)
+
+[EXTRAPOLACIÓN PROPIA] La velocidad media U sigue siendo Q/A. En la arteria interlobar se aplana el perfil al acelerar
+y aumenta la dispersión al frenar. La dirección del efecto procede del análisis de flujo pulsátil en la arteria braquial
+de [Leguy y cols.](https://doi.org/10.1007/s11517-009-0473-9). Se toman de allí la viscosidad de 4 mPa·s y la densidad
+de 1050 kg/m³, que dan ν ≈ 3,81 mm²/s. Falta una medición equivalente del perfil interlobar humano.
+
+Con radio relativo ρ, la velocidad local es U (1 + 2/n) (1 − ρⁿ). En sección circular su media es U y su desviación típica
+es |U|/√(n + 1). Para estimar cuánto cambiar n, usamos el primer término transitorio del flujo laminar en un tubo rígido
+de radio R. Con media prescrita, la corrección al perfil parabólico es (R²/24ν) (dU/dt) (1 − ρ²) (3ρ² − 1).
+Su media es cero. En el eje, la derivada de 1 + 2/n en n = 4 vale −1/8. Igualar solo el cambio central da
+Δn = (R²/3ν) (dU/dt)/U sobre el perfil basal de 297. Se usa el radio de referencia del vaso y la diferencia hacia atrás
+entre dos muestras pulsátiles anterógradas. Las cuatro ramas comparten la misma aceleración relativa por el reparto fijo.
+
+Se limita Δn a ±1 por prudencia numérica. El perfil de la vena sigue en n = 3. Esta aproximación de baja frecuencia
+omite desfases de armónicos altos, separación y recirculación. La anchura observada depende también de la puerta,
+el haz, el ángulo, los dispersores y el procesado. La dispersión de la sección completa y el ancho espectral
+no son intercambiables. Los datos de [Gao y cols.](https://pmc.ncbi.nlm.nih.gov/articles/PMC3108792/) del polo medio
+con ángulo corregido solo sirven para contrastar velocidades arteriales.
+
 ### Contraste del espectro interlobar (614)
 
 El registro simultáneo de arteria y vena tiene como referencia cualitativa la [figura 1 de Husain-Syed y cols.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6898799/).

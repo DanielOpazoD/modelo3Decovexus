@@ -57,6 +57,8 @@ export interface PhysiologySample {
   pvRadiusScale: number;
   /** Radio aórtico respecto a la referencia diastólica (decisión 314). */
   aortaRadiusScale: number;
+  /** (dU/dt)/U en s⁻¹, común a las interlobares arteriales de reparto y área fijos (616). */
+  interlobarAccelerationS: number;
   /** Velocidad media espacial u = Q/A por vaso, mm/s, sentido fisiológico positivo. */
   velocities: Record<VesselId, number>;
 }
@@ -413,6 +415,9 @@ export class PhysiologyEngine {
       // Q en mL/s = 1000 mm³/s; u = Q/A en mm/s.
       velocities[id] = (q * 1000) / Math.max(1, areaMm2);
     }
+    // La inicialización en reposo no es una muestra del pulso. Diferencia hacia atrás solo en flujo anterógrado.
+    const u = velocities.interlobarArtery1;
+    const prior = this.current?.t ? this.current.velocities.interlobarArtery1 : 0;
     return {
       t,
       ecgMv: this.rhythm.ecg(t),
@@ -446,6 +451,7 @@ export class PhysiologyEngine {
       hvRadiusScale,
       pvRadiusScale,
       aortaRadiusScale,
+      interlobarAccelerationS: u > 0 && prior > 0 ? (u - prior) / (this.clock.dt * u) : 0,
       velocities,
     };
   }

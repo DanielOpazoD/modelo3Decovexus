@@ -1,3 +1,4 @@
+import { velocityProfileN } from '../anatomy/query';
 import { RespiratoryDeformation } from '../anatomy/deformation';
 import type { ProbeCompression } from '../anatomy/compression';
 import {
@@ -1065,6 +1066,7 @@ export class UltrasoundRenderer {
         this.sceneData[dst + 3] = scale;
         this.sceneData[dst + 8] = inputs.sample.velocities[v.id] * (v.flowFactor ?? 1);
         this.sceneData[dst + 9] = v.refRadius * scale;
+        this.sceneData[dst + 10] = velocityProfileN(v, inputs.sample);
         // H4: la forma orgánica con la dilatación del instante (la vena distendida se redondea, decisión 90)
         if (v.tube.shape) this.sceneData.set(tubeShapeTexel(v.tube, scale), dst + 16);
       }
