@@ -58,6 +58,45 @@ describe('persistencia: la historia solo se mezcla con su misma geometría', () 
     expect(sim.renderer.cineFrame(sim.renderer.cineCount - 1).persistenceEpoch).toBe(current);
   });
 
+  it('al bascular en el mismo plano acumula el giro y descarta las miradas al cruzar una línea', () => {
+    const { sim, frame } = rig(true);
+    const r = sim.renderer;
+    const rock = (degrees: number) => sim.setPose({ ...sim.pose, tilt: 0, rock: (degrees * Math.PI) / 180 });
+    rock(0);
+    frame();
+    frame();
+    frame();
+    // A 18 cm, el paso entre líneas es de 1,49 mm. El eje recorre 1,26 mm a 0,4° y 1,88 mm a 0,6°.
+    for (const degrees of [0.2, 0.4]) {
+      rock(degrees);
+      expect(frame()).toBeCloseTo(0.8, 6);
+      expect(r.compoundState().validCount).toBe(3);
+    }
+    for (const degrees of [0.6, -0.4]) {
+      const epoch = r.cineFrame(r.cineCount - 1).persistenceEpoch;
+      rock(degrees);
+      expect(frame()).toBe(0);
+      expect(r.cineFrame(r.cineCount - 1).persistenceEpoch).toBe(epoch + 1);
+      expect(r.compoundState()).toMatchObject({ look: 0, validCount: 1 });
+      for (const count of [2, 3]) {
+        expect(frame()).toBeCloseTo(0.8, 6);
+        expect(r.compoundState().validCount).toBe(count);
+      }
+    }
+  });
+
+  it('sin compuesto, el mismo giro de medio grado cruza una línea a 18 cm y queda por debajo a 10 cm', () => {
+    const { sim, frame } = rig();
+    for (const depthMm of [100, 180]) {
+      sim.equipment = { ...sim.equipment, bmode: { ...sim.bmode, depthMm } };
+      sim.setPose({ ...sim.pose, tilt: 0, rock: 0 });
+      expect(frame()).toBe(0);
+      sim.setPose({ ...sim.pose, rock: Math.PI / 360 });
+      expect(frame()).toBeCloseTo(depthMm === 100 ? 0.8 : 0, 6);
+      expect(frame()).toBeCloseTo(0.8, 6);
+    }
+  });
+
   it('al apretar o soltar en el mismo plano, la presión adquirida delimita la persistencia y las miradas', () => {
     const { sim, frame } = rig(true);
     const r = sim.renderer;

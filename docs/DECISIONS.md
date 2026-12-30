@@ -14250,3 +14250,11 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Decisión.** Aplicar a la variación acumulada de apoyo de la pose adquirida el mismo umbral de dos muestras axiales (0,35 mm a 18 cm). Cuando se supera, reiniciar juntas la composición y la persistencia. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** El primer cuadro puede verse más granulado. Al estabilizar la sonda se recuperan las tres miradas. La presión en mm representa el mando de hundimiento y separación, no una medida de fuerza ni del desplazamiento local del vaso.
 **Verificación.** Al comprimir y soltar, los seis primeros cuadros de A, F y G (dos resoluciones) coincidieron con la adquisición central sin persistencia, dentro del límite previsto de un nivel de gris. El modo B quieto en A no cambió y el cine separó los apoyos. Pendiente de revisión en movimiento con ecografistas.
+
+## 601. La basculación delimita la historia de la imagen B
+
+**Contexto.** En el eje corto de D, tras bascular 4°, la pared de la cava deja una franja gris dentro de la luz. A 1280 × 720 el interior da 54,5 niveles de gris frente a 13,1 en la adquisición central del instante.
+**Opciones.** El cambio de rodaja (481) puede ser nulo al girar dentro del plano. Descartar cada ajuste mínimo perdería el promediado incluso con la sonda casi quieta.
+**Decisión.** En `renderer.ts`, si el giro acumulado del eje desplaza su extremo más de una separación entre líneas al fondo del sector, reiniciar composición y persistencia. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Se espera que la pared siga al haz sin duplicarse. Durante el giro puede verse más grano. Sin pasadas nuevas. Pendiente de valorar en movimiento con ecografistas.
+**Verificación.** Los dos negativos de `persistenceHistory` fallaban antes. En las ocho comparaciones (A, B, D y G a dos resoluciones) el primer cuadro tras un giro de 1° a 4° coincidió con la adquisición central del instante (tolerancia prevista de un nivel de gris, diferencia máxima nula). En reposo y al ajustar 0,2° se conservó el modo B original.

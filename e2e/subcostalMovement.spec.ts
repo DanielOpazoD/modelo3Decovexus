@@ -118,6 +118,7 @@ for (const [id, target] of [
       const gpu = s.gpuQuery(new Float32Array(points), a.frame, true);
       return {
         pose: s.pose,
+        epoch: s.renderer.displayedFrame!.persistenceEpoch,
         mesenteryBeforeLiver,
         lungNearField,
         targetPoints,
@@ -132,10 +133,24 @@ for (const [id, target] of [
     expect(report.liverPoints).toBeGreaterThan(100);
     expect(report.gpuLiverPoints).toBeGreaterThan(100);
     // Drive the real controls, including fine rotation, rocking and fanning.
-    for (const name of ['Rotación', 'Basculación', 'Inclinación']) {
+    for (const name of ['Basculación', 'Rotación', 'Inclinación']) {
       const input = page.getByLabel(name, { exact: true });
       await input.focus();
-      for (let k = 0; k < 4; k++) await input.press('ArrowRight');
+      await input.press('ArrowRight');
+      if (name === 'Basculación') {
+        // Un solo paso ya desplaza el eje más de una línea en ambas ventanas.
+        await withinFrames(page, 4, 'primer paso de basculación sin ecos de la posición inicial', async () =>
+          page.evaluate(({ pose, epoch }) => {
+            const s = window.__vexusTest!.sim();
+            const f = s.renderer.displayedFrame;
+            return (
+              (s.pose.rock !== pose.rock && f?.anatomy.pose.rock === s.pose.rock && f.persistenceEpoch > epoch) ||
+              'sigue la adquisición o la historia anterior al giro'
+            );
+          }, report),
+        );
+      }
+      for (let k = 1; k < 4; k++) await input.press('ArrowRight');
       const before = await page.evaluate(() => window.__vexusTest!.framesRendered());
       await withinFrames(page, 4, `adquisición del movimiento manual ${name}`, async () =>
         page.evaluate((before) => {

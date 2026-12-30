@@ -1206,7 +1206,10 @@ export class UltrasoundRenderer {
       const swing = depth * length(sub(fr.elevation, history.elevation));
       // Al comprimir puede cambiar la profundidad de las paredes sin cambiar de plano (decisión 600).
       const lift = Math.abs(inputs.pose.lift - this.historyLift);
-      if (Math.max(slide + swing, lift) > (2 * depth) / FINE_DEPTH) {
+      // Al bascular dentro del plano, comparar el recorrido del eje con una línea al fondo (decisión 601).
+      const rock = depth * length(sub(fr.axial, history.axial));
+      const lineSpacing = (tr.curvatureRadius + depth) * ((2 * tr.halfSector) / (this.lines - 1));
+      if (Math.max(slide + swing, lift) > (2 * depth) / FINE_DEPTH || rock > lineSpacing) {
         this.ring.invalidate();
         this.persistValid = false;
       }
