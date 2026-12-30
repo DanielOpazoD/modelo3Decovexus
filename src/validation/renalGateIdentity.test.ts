@@ -99,6 +99,31 @@ describe('identidad renal: un espectro arterial fuerte no demuestra continuidad 
     expect(m.quality.issue).toBeNull();
     expect(m.quality.renalArterialDominance).toBeUndefined();
   });
+  it.each([false, true])('la orientación del latido incompleto no convierte la arteria en vena (INV %s)', (invert) => {
+    const last = beats.at(-1)!;
+    const end = last.tR + last.rr;
+    const take = (columns: SpectralColumn[], turn: boolean) => {
+      const gate = track(() => false).map((s) => ({
+        ...s,
+        renalProjection: turn && s.t >= end ? ([0.07, -0.06] as const) : ([-0.015, 0.012] as const),
+      }));
+      return captureProtocolVessel('renal', source(columns), rhythm, 5.4, { ...opts, invert }, gate)!;
+    };
+    const both = spectrum();
+    const stable = take(both, false);
+    const turned = take(both, true);
+    expect(stable.quality.issue).toBeNull();
+    expect(turned.quality.issue).toBeNull();
+    expect(turned.anterogradeSign).toBe(invert ? 1 : -1);
+    expect(turned.sPeak).toBe(stable.sPeak);
+    expect(turned.dPeak).toBe(stable.dPeak);
+
+    const arteryOnly = spectrum();
+    for (const c of arteryOnly) c.powerDb.fill(-80, 50, 59);
+    expect(take(arteryOnly, false).quality.issue).toBe('no-signal');
+    expect(take(arteryOnly, true).quality.issue).toBe('no-signal');
+  });
+
   it('considera solo la identidad de los latidos realmente medidos', () => {
     const t = track((v) => v < 2);
     for (const s of t) if (s.t < 2) s.vessels.interlobarArtery2 = 100;

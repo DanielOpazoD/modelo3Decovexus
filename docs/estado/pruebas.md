@@ -55,6 +55,8 @@ En E se modifica solo la presión abdominal para distinguir velocidad de caudal 
 En la focalizada del sano, `s0028ExamChain.test.ts` verifica el flujo venoso continuo y la presencia simultánea de las dos bandas en el centro venoso a 79,5 mm (611). El control sin reflujo evita atribuir toda señal positiva a la arteria en casos con inversión venosa.
 En la misma adquisición, a ±40 cm/s, se comprueba que las dos bandas superen juntas un contraste de referencia frente al fondo (614).
 `spectralPresentation.test.ts` controla el ruido nominal y el punto de saturación. `spectrogramScaleHistory.test.ts` exige conservar los bordes tenues y el interior negro de una pausa al ampliar e invertir.
+En `renalGateIdentity.test.ts` el banco 615 cambia únicamente la proyección del haz durante los 200 ms posteriores a cuatro latidos completos.
+Comprueba que se conserva la banda débil y que, si falta, la arteria no basta para aceptar la muestra. Se repite con INV.
 En caso de plegado, `spectralConsole.test.ts` contrasta el consejo con el calendario del equipo (613). Cubre las profundidades de las puertas de E y D, el ancho, el límite del mando y el encuadre sin espacio posterior.
 La cadena s0028 comprueba la puerta excéntrica renal a ±21 cm/s y la consola comprueba el RVSI automático junto a los calibradores manuales (512).
 
