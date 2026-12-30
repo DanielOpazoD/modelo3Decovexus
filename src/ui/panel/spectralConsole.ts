@@ -233,7 +233,7 @@ export class SpectralConsole {
     }
   }
 
-  sync(): void {
+  sync(measuring = false): void {
     const s = this.sim();
     const pw = s.pw;
     const st = this.store.get();
@@ -261,7 +261,10 @@ export class SpectralConsole {
     const beats = this.#span && s.physiology.rhythm.beatsBetween(...this.#span);
     const n = beats ? Math.min(CAPTURE_BEATS, beats.length) : 0;
     if (!s.apnea || !pw.enabled || st.frozen || this.#waiting !== s.acquisitionEpoch) this.#waiting = 0;
-    if (!st.frozen && beats?.length) {
+    // Entre la guía y el clic puede llegar otro latido. Cambiar la PRF aquí borraría la toma
+    // anunciada antes de que preparePw compruebe la señal actual (decisión 609).
+    const taking = measuring && this.#ready && s.apnea;
+    if (!st.frozen && beats?.length && !taking) {
       this.#liveQuality(beats.at(-1)!.tR, end, n);
       // Al cambiar la escala, el equipo ya llamó a sync() con la nueva toma. No volver a publicar la anterior.
       if (s.pwChain.revision !== revision) return;
@@ -334,7 +337,7 @@ export class SpectralConsole {
    * respirando, pide la apnea y la toma queda pendiente hasta congelar, soltar la apnea, salir del PW o empezar otra serie.
    */
   measure(): void {
-    this.sync();
+    this.sync(true);
     if (this.capture.ariaDisabled === 'true') return;
     const s = this.sim();
     if (s.breathing && !s.frozen) {
@@ -364,6 +367,7 @@ export class SpectralConsole {
    * pendiente no espera: retrasaría la que está por llegar.
    */
   #refuse(reason: string, until = this.#liveBeat): void {
+    this.#ready = false;
     if (this.sim().frozen) this.#message = reason;
     else {
       this.#liveMessage = [reason, true];
