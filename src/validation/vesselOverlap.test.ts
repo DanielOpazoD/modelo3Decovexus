@@ -93,3 +93,31 @@ it('el oráculo solo une vasos del mismo tipo con un extremo dentro de la luz de
   for (const [a, b, mutant] of cases)
     expect(lumenOverlaps(mutant), `${a} × ${b}`).toContainEqual(expect.stringMatching(new RegExp(`^(${a} × ${b}|${b} × ${a}):`)));
 });
+
+it('s0028: la suprahepática izquierda y la porta lateral conservan dos luces al dilatarse', () => {
+  // Envolvente conservadora. Ambos máximos pueden ocurrir en instantes distintos.
+  const vein = scene.vesselById.get('hvLeft')!.tube.nodes;
+  const portal = scene.vesselById.get('pvLeftLateral')!.tube;
+  for (const patient of CASES) {
+    const engine = new PhysiologyEngine(patient, scene.vesselAreas());
+    let hv = 0,
+      pv = 0;
+    for (let i = 0; i < 2500; i++) {
+      const s = engine.step();
+      hv = Math.max(hv, s.hvRadiusScale);
+      pv = Math.max(pv, s.pvRadiusScale);
+    }
+    let gap = Infinity;
+    for (let i = 1; i < vein.length; i++) {
+      const a = vein[i - 1],
+        b = vein[i];
+      const steps = Math.ceil(dist(a.p, b.p) * 4);
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        const p = add(a.p, scale(sub(b.p, a.p), t));
+        gap = Math.min(gap, tubeQuery(p, portal, pv).d - hv * (a.r + t * (b.r - a.r)));
+      }
+    }
+    expect(gap, patient.id).toBeGreaterThan(0.5);
+  }
+});

@@ -542,11 +542,18 @@ pared gástrica. La geometría representa un estado fijo. El torso omite la mall
 Dentro de la cavidad, un punto sin máscara ni grasa por densidad se dibuja como grasa (rotulado `grasa-estimada`), con el aspecto que
 le toca por su lugar (563). El TAC no lo afirma: es la hipótesis más simple para que el fondo no muestre la rejilla de 3 mm.
 
-### s0028: calibre idealizado de las suprahepáticas (365)
+### s0028: calibre idealizado de las suprahepáticas (365 y 605)
 
 El calibre de las suprahepáticas crece de la punta a la cava según una curva idealizada y nunca disminuye: las tres principales llegan con
 8 mm de diámetro y sus tributarias, con 5,8 como mucho (530). A medio trayecto quedan algo más finas que en su TAC (la derecha, 2,9–3,2 mm
 de radio donde mide 3,4–3,6). La curva, los 8 mm y los 25 mm del tramo en que se abren son cifras de aspecto, no medidas.
+
+[EXTRAPOLACIÓN PROPIA] Tras alisar los ejes, desde cada nodo de una vena principal se exige al menos el ensanchamiento
+proporcional a la distancia recorrida hacia su boca. Así se evita un tramo cilíndrico seguido de una apertura brusca.
+Esta regularización puede empezar antes de los últimos 25 mm. Ante el cruce de la izquierda con la rama portal lateral
+se desvía su eje hasta 4,5 mm hacia delante y arriba. La corrección se atenúa hasta anularse a 27 mm del cruce.
+Es una estimación geométrica para mantener separadas las luces al dilatarse. Se conserva la velocidad media de referencia.
+En una puerta fija pueden cambiar el ángulo Doppler, la fracción de sangre y el punto del perfil radial muestreado.
 
 ### Eco de las paredes vasculares de s0028
 
