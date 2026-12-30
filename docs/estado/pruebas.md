@@ -50,6 +50,7 @@ recuperación a ±80 cm/s en los mismos latidos. La e2e de la consola verifica c
 `renalStasis.test.ts` contrasta las pausas manuales y automáticas con el espectro, la resolución y la presencia de vena en la puerta (493, 512).
 En D, `portalReversal.test.ts` compara el caudal venoso renal bilateral con B en apnea y respiración tranquila, manteniendo la inversión portal y la comprobación de grado (610). La resistencia adicional se estima en 0,002 × max(0, |Q| − 60) mmHg·s/mL con Q en mL/s. Sus parámetros son de simulación y carecen de validación clínica.
 
+En la focalizada del sano, `s0028ExamChain.test.ts` verifica el flujo venoso continuo y la presencia simultánea de las dos bandas en el centro venoso a 79,5 mm (611). El control sin reflujo evita atribuir toda señal positiva a la arteria en casos con inversión venosa.
 La cadena s0028 comprueba la puerta excéntrica renal a ±21 cm/s y la consola comprueba el RVSI automático junto a los calibradores manuales (512).
 
 ## Tiempos
