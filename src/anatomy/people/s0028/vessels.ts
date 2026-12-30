@@ -264,8 +264,8 @@ export function layVein(id: string, n: TubeNode): TubeNode {
         kept = id === 'hvRightPosterior' ? 1 - smoothstep(0, 12, distance(n.p, tubeNode(S0028_TRUNKS.hvRightPosterior[1].at(-1)!).p)) : 1;
       const p = add(n.p, normal, -0.85 * away * laid * kept);
       // [EXTRAPOLACIÓN PROPIA] La izquierda pasa por delante y por encima de la rama lateral de la porta.
-      // La curva se apaga antes de la confluencia y de la punta, en el plano de la ventana (605).
-      const lift = id === 'hvLeft' ? 1 - smoothstep(0, 27, distance(n.p, [-6, 37, -35])) : 0;
+      // La curva se anula en la confluencia y en la punta, en el plano de la ventana (605).
+      const lift = id === 'hvLeft' ? 1 - smoothstep(0, 35, distance(n.p, [-6, 32, -40])) : 0;
       return { ...n, p: lift ? add(p, [-0.14, 2.7, 3.6], lift) : p };
     }
   return n;
@@ -573,23 +573,24 @@ function openHepaticTrunks(vessels: VesselDef[]): void {
   }
 }
 
+/** La izquierda conserva sus seis tramos (605) para respetar la reserva de la red renal. */
+function segmentLimit(id: VesselDef['id']): number {
+  if (id === 'hvLeft') return 6;
+  if (id in S0028_TRUNKS) return S0028_TUBE_SEGMENTS;
+  if (id === 'splenicArtery') return 9;
+  if (id === 'portalSmv') return 11;
+  return 10;
+}
+
 /**
  * Los troncos de las máscaras y los vasos que los acompañan con su eje curvo. Después se ajusta el perfil de la VCI a sus
  * tramos de medida (decisión 464). Las ramas procedurales ya están colocadas.
  */
 export function smoothS0028Vessels(vessels: VesselDef[]): void {
   for (const v of vessels)
-    // Los troncos medidos, con todos los tramos; los vasos que los acompañan, con diez (la arteria esplénica, con nueve; la
-    // mesentérica, con once, porque su curva sigue dentro del tronco): los
-    // nodos de la escena tienen techo (`MAX_NODES`) y las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
+    // Las ramas portales propias, cortas y ya ajustadas a cinco nodos, se quedan como están.
     if (v.flowFactor === undefined && (v.id in S0028_TRUNKS || SMOOTHED.includes(v.id)))
-      setNodes(
-        v,
-        smoothAxis(
-          v.tube.nodes,
-          v.id in S0028_TRUNKS ? S0028_TUBE_SEGMENTS : v.id === 'splenicArtery' ? 9 : v.id === 'portalSmv' ? 11 : 10,
-        ),
-      );
+      setNodes(v, smoothAxis(v.tube.nodes, segmentLimit(v.id)));
   openHepaticTrunks(vessels);
   shapeIvcBetweenMeasurementSites(vessels);
   for (const v of vessels) if (!/^(ivc|hv|renal)/.test(v.id)) setNodes(v, v.tube.nodes.map(liftPedicle));

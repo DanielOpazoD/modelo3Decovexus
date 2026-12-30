@@ -14292,6 +14292,6 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Contexto.** El reparto por curvatura de la 354 podía saltar la apertura de la 365. En la izquierda quedaban 32 mm con radio basal de 2,8 mm. La derecha también presentaba una meseta.
 **Opciones.** Ensanchar sin modificar el recorrido agravaba el solapamiento con la rama portal lateral de 1,84 a 2,84 mm bajo la envolvente de dilatación.
 **Decisión.** Tras el alisado, abrir los troncos principales al menos en proporción al arco que falta hasta la boca. Conservar radios mayores y extremos. Curvar localmente la izquierda en dirección anterior y craneal para salvar la porta. [EXTRAPOLACIÓN PROPIA]
-**Consecuencias.** La izquierda gana cuatro nodos y la derecha cambia ocho radios. Se mantienen la media, las tributarias y las velocidades de referencia. Pueden variar el ángulo Doppler y la fracción de sangre de una puerta fija.
+**Consecuencias.** La izquierda conserva sus siete nodos y la derecha cambia ocho radios. Se mantienen la media, las tributarias y las velocidades de referencia. Pueden variar el ángulo Doppler y la fracción de sangre de una puerta fija.
 **Verificación.** Las pruebas de apertura fallaban antes en izquierda y derecha. Se comprueban los calibres y la separación de las dos luces con los máximos independientes de cada caso.
-**Resultado.** En ocho casos durante 21 s, el margen mínimo estimado entre la izquierda y la porta lateral fue 1,40 mm. En 64 cortes centrales subcostales y subxifoideos se conserva la comunicación con la cava.
+**Resultado.** En ocho casos durante 21 s, el margen mínimo estimado entre la izquierda y la porta lateral fue 1,215 mm. En 64 cortes centrales subcostales y subxifoideos se conserva la comunicación con la cava.
