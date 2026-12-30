@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { M_SAMPLES } from '../src/ultrasound/mmode';
 import { bootWithoutErrors, budget, withinSimSeconds } from './support';
 
 test('modo M: el tejido quieto tiene grano de pulso a pulso, acotado (decisión 593)', async ({ page }) => {
@@ -38,5 +39,47 @@ test('modo M: el tejido quieto tiene grano de pulso a pulso, acotado (decisión 
   expect(tissue.length).toBeGreaterThan(40);
   expect(median(tissue)).toBeGreaterThan(3);
   expect(median(tissue)).toBeLessThan(14);
+
+  // Misma adquisición y eje temporal. Leer en la GPU una fila por muestra y comparar con las dos alturas de la consola.
+  const sampling = await page.evaluate((samples) => {
+    const r = window.__vexusTest!.sim().renderer;
+    const gl = r.gl;
+    const end = r.mStrip.time(r.mStrip.count - 1);
+    const span = end - r.mStrip.time(0) + 0.5; // incluir también el negro anterior al primer pulso
+    const width = 32;
+    const slots = r.mStrip.pixelSlots(end, span, width);
+    const read = (height: number) => {
+      if (height > gl.drawingBufferHeight) throw new Error('No cabe la franja de referencia');
+      r.drawMStrip(end, span, width, height);
+      const rgba = new Uint8Array(width * height * 4);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+      return (x: number, y: number) => rgba[(y * width + x) * 4];
+    };
+    const native = read(samples);
+    let worst = 0,
+      gap = 0,
+      contrast = 0;
+    for (const height of [245, 306]) {
+      const at = read(height);
+      for (let y = 0; y < height; y++) {
+        const pos = ((y + 0.5) * samples) / height - 0.5;
+        const row = Math.floor(pos);
+        for (let x = 0; x < width; x++) {
+          const a = native(x, row),
+            b = native(x, row + 1);
+          if (slots[x] < 0) gap = Math.max(gap, at(x, y));
+          contrast = Math.max(contrast, Math.abs(b - a));
+          worst = Math.max(worst, Math.abs(at(x, y) - Math.round(a + (b - a) * (pos - row))));
+        }
+      }
+    }
+    r.represent();
+    return { worst, gap, contrast, missing: slots.includes(-1), error: gl.getError() };
+  }, M_SAMPLES);
+  expect(sampling.error).toBe(0);
+  expect(sampling.missing).toBe(true);
+  expect(sampling.gap).toBe(0);
+  expect(sampling.contrast).toBeGreaterThan(10);
+  expect(sampling.worst).toBeLessThanOrEqual(1); // redondeo de la textura R8
   expect(errors).toEqual([]);
 });

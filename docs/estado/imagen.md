@@ -96,6 +96,8 @@ La consola y la revisión PW usan el brillo de las dos frecuencias contiguas del
 
 En cuatro señales sintéticas a cinco alturas (144 a 360 filas), la comparación con una transformada directa evaluada en el centro de cada fila dio un error medio de brillo de 10,75 a 5,80 sobre 255. Hubo 374 filas con señal visible en la referencia o la consola. En las 20 combinaciones se mantuvo el conjunto de filas negras.
 
+**Modo M (decisión 599).** La consola interpola el brillo en profundidad dentro de cada pulso de 512 muestras. Conserva el grano y los huecos. En A y G los bordes de la cava quedaron más cerca de la referencia a 1280 × 720 y 1440 × 900. En G a 176 filas empeoraron el borde y el ancho de la luz, y a 256 filas empeoró el ancho.
+
 ## Cadencia al mover la sonda (decisión 342)
 
 Con la sonda quieta el bucle va a 60 fps; al girarla o deslizarla, a 37–49 (Apple M4, Metal; antes 19–21; con carga ajena, 32–38

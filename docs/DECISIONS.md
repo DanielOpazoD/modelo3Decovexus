@@ -14233,3 +14233,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Consecuencias.** La transición puede ocupar una fracción de píxel a ambos lados del borde. No se cambian flujo, caja, gris, escala, cine ni medición. No estima el diámetro del vaso.
 **Alternativas.** En la renal C a 1280 × 720, el error medio de cobertura frente a 16 × 16 muestras fue de 9,06 puntos porcentuales con una lectura central, 2,39 con cuatro en cuadrícula y 1,54 con cuatro rotadas.
 **Verificación.** En las ocho tomas sin C hubo menos error de borde sin inversión de color ni cambio en el gris B. En GPU, las rampas de 1/4 y 3/4 fallaban con la lectura central. Se comprueban también cancelación exacta, gris brillante y ambas direcciones.
+
+## 599. Interpolación en profundidad de la franja M
+
+**Contexto.** Al representar 512 muestras en 245 o 306 filas, la muestra más cercana hacía saltar el borde visible de la cava al cambiar el alto de la consola.
+**Opciones.** Promediar el intervalo de cada píxel conservó mejor el brillo medio. En la toma A a 245 filas, la desviación media del borde respecto al pulso original fue 0,077 mm con la muestra más cercana, 0,035 mm con el promedio y 0,028 mm con interpolación lineal. Se priorizó la posición del borde.
+**Decisión.** En `FRAG_MSTRIP`, leer la textura R8 con filtro lineal en el centro exacto de la columna asignada al instante. Interpolar el brillo entre las dos profundidades vecinas.
+**Consecuencias.** Se conserva el eje temporal con sus huecos. La presentación usa una lectura de la misma textura sin añadir pasadas. En franjas bajas todavía pueden perderse ecos estrechos.
+**Verificación.** `mmodeGrain` compara la pantalla con las 512 filas nativas. La versión anterior se apartó hasta 33 niveles del brillo interpolado. La prueba de modo M en `smoke` conserva la comprobación del colapso respiratorio con los calibradores.
+**Alcance.** Frente a los bordes a mitad de contraste de la misma columna a 512 filas, la desviación media a 18 cm bajó de 0,077 a 0,028 mm en A respirando y de 0,126 a 0,030 mm en G en pausa espiratoria a 1280 × 720. A 1440 × 900 bajó de 0,069 a 0,022 y de 0,048 a 0,018 mm. En siete alturas adicionales mejoraron los bordes en 13 de 14 combinaciones y el ancho de la luz en 12 de 14. En G a 176 filas aumentó la desviación del borde de 0,110 a 0,126 mm y la del ancho de 0,152 a 0,251 mm. A 256 filas en G también aumentó la del ancho, de 0,029 a 0,051 mm. Son diferencias de presentación de dos tomas simuladas.
