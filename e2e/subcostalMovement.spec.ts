@@ -166,6 +166,29 @@ for (const [id, target] of [
       for (let k = 0; k < 4; k++) await input.press('ArrowLeft');
     }
     await page.screenshot({ path: info.outputPath('subcostal-after-manual-movements.png') });
+    // Separar la última inclinación del arrastre horizontal, que conserva la dirección del haz.
+    await withinFrames(page, 4, 'inclinación de vuelta adquirida', async () =>
+      page.evaluate(() => {
+        const s = window.__vexusTest!.sim();
+        return s.renderer.displayedAnatomy?.pose.tilt === s.pose.tilt || 'inclinación pendiente';
+      }),
+    );
+    const { x, y, width, height } = (await page.locator('#sector-wrap').boundingBox())!;
+    await page.mouse.move(x + width / 2, y + height / 2);
+    const previous = await page.evaluate(() => {
+      const f = window.__vexusTest!.sim().renderer.displayedFrame!;
+      return { z: f.anatomy.pose.z, epoch: f.persistenceEpoch };
+    });
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 + 12, y + height / 2);
+    await page.mouse.up();
+    await withinFrames(page, 4, 'arrastre sin ecos de la posición anterior', async () =>
+      page.evaluate(({ z, epoch }) => {
+        const s = window.__vexusTest!.sim();
+        const f = s.renderer.displayedFrame;
+        return (s.pose.z > z + 1 && f?.anatomy.pose.z === s.pose.z && f.persistenceEpoch > epoch) || 'sigue el apoyo anterior';
+      }, previous),
+    );
     expect(errors).toEqual([]);
     expect(await page.evaluate(() => window.__vexusTest!.loggedErrors())).toEqual([]);
   });

@@ -23,7 +23,7 @@ La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara q
 
 El cine y la línea M guardan y devuelven cuadros sin lecturas GPU → CPU (decisión 80). El cine guarda la envolvente en R16F y el color en RG32F (decisión 254). A0 y A1 se reutilizan mientras sus entradas no cambien (decisión 256).
 
-Si el apoyo cambia más de dos muestras axiales (600) o al bascular el eje se desplaza más de una línea al fondo del sector (601), el primer cuadro usa solo la nueva adquisición central. Al estabilizar la sonda, se recuperan las tres miradas. El cine respeta el corte entre posiciones.
+El modo B descarta ecos previos al cambiar el apoyo más de dos muestras axiales (600), al bascular más de una línea al fondo del sector (601) o al deslizarse lateralmente más de una línea en el foco (602). El primer cuadro usa solo la adquisición central. Al estabilizar la sonda, se recuperan las tres miradas. El cine respeta el corte entre posiciones.
 
 B y A0 se ejecutan en etapas en cualquier GPU (B: clasificación, elevación, gradiente y eco; decisión 406): el JIT de la CI
 compila cada una y la GPU nativa tarda menos que con el programa único. El índice vascular es una rejilla de 8 mm (decisión 397).
