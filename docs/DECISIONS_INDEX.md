@@ -609,3 +609,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [603](DECISIONS.md#L14271) | La pared posterior de la cava antes de la aurícula | vigente |
 | [604](DECISIONS.md#L14281) | La entrada de la cava en movimiento entre adquisiciones | vigente |
 | [605](DECISIONS.md#L14290) | Apertura de las suprahepáticas después de alisar el eje | vigente |
+| [606](DECISIONS.md#L14299) | Continuidad de las ramas portales en su origen | vigente |

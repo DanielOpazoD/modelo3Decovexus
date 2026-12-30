@@ -14295,3 +14295,13 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Consecuencias.** La izquierda conserva sus siete nodos y la derecha cambia ocho radios. Se mantienen la media, las tributarias y las velocidades de referencia. Pueden variar el ángulo Doppler y la fracción de sangre de una puerta fija.
 **Verificación.** Las pruebas de apertura fallaban antes en izquierda y derecha. Se comprueban los calibres y la separación de las dos luces con los máximos independientes de cada caso.
 **Resultado.** En ocho casos durante 21 s, el margen mínimo estimado entre la izquierda y la porta lateral fue 0,908 mm. En 64 cortes centrales subcostales y subxifoideos se conserva la comunicación con la cava. Se descartó una variante más craneal que producía un salto de brillo de 0,413 en la pleura tras la cava.
+
+## 606. Continuidad de las ramas portales en su origen
+
+**Contexto.** Al simplificar por separado los ejes del TAC (357), siete de catorce ramas portales quedaban con el centro de su origen fuera de la luz receptora. Una apenas solapaba 0,04 mm en A. Un cuello artificial puede simular pérdida de flujo al explorar la bifurcación.
+**Opciones.** Engrosar las ramas para rellenar los huecos invadiría el parénquima. Cambiar el tronco movería el sitio de medida.
+**Decisión.** Reunir los orígenes desplazados con el eje portal previo más próximo tras alisar y colocar el pedículo. Conservar el trayecto distal y limitar el radio al del vaso de origen. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Solo s0028. La señal de una puerta próxima puede cambiar por geometría. No se añaden tubos ni nodos y se mantienen áreas de referencia y fisiología.
+**Verificación.** En los ocho casos, cada origen debe caer dentro de la luz que lo alimenta. Rechazar conexiones a otro árbol o desplazamientos mayores que el error observado de reconstrucción. Revisar el mismo plano al respirar y al inclinar la sonda, el Color, el PW y los cruces vasculares.
+**Resultado.** En 21 s por caso, los orígenes fuera de su luz en algún instante pasan de 53 a 0 sobre 112 pares rama–caso. La coincidencia exacta con el TAC se sustituye en nueve orígenes por la proyección mínima sobre su vaso de origen, comprobado por separado. El desplazamiento máximo es 5,39 mm en una rama que sigue a otra corregida. Se conservan todos los puntos distales.
+**Calibración.** La PF portal en A–H fue 19, 71, 35, 142, 27, 36, 37 y 33 %. Se obtuvieron grados 0, 3, 1, 3, 0, 2, 1 y 3. En A y B, respectivamente, la VCI máxima fue 18,0 y 30,9 mm, S/D fue 1,39 y −0,30 y el flujo renal fue continuo y monofásico.
