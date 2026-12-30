@@ -77,17 +77,15 @@ export function captureProtocolVessel<K extends ProtocolVessel>(
   const columns = captureColumns(source.columns, t0);
   const renalBeats = kind === 'renal' ? acquiredBeats(columns, beats) : [];
   const arterialGate = renalBeats.some((b) => dominantGateSystem(gateTrack, b.tR, b.tR + b.rr) === 'interlobarArtery');
+  // La proyección del siguiente latido, aún incompleto, no puede elegir la banda de los anteriores.
+  const renalEnd = renalBeats.at(-1);
+  const direction = !arterialGate && renalEnd ? renalGateDirection(gateTrack, renalBeats[0].tR, renalEnd.tR + renalEnd.rr) : undefined;
   const m = (
     kind === 'hepatic'
       ? measureObservedHepatic(columns, beats, opts)
       : kind === 'portal'
         ? measureObservedPortal(columns, beats, opts)
-        : measureObservedRenal(
-            columns,
-            renalBeats,
-            opts,
-            arterialGate ? undefined : renalGateDirection(gateTrack, renalBeats[0]?.tR ?? tNow, tNow),
-          )
+        : measureObservedRenal(columns, renalBeats, opts, direction)
   ) as CaptureResult[K] | null;
   if (!m) return null;
   // la identidad se juzga en los latidos medidos, no en los 7 s: la puerta pudo estar antes en otro vaso. Sin ninguno (la
@@ -96,7 +94,6 @@ export function captureProtocolVessel<K extends ProtocolVessel>(
   const end = judged.at(-1);
   const found = end ? wrongGateVessel(kind, gateTrack, judged[0].tR, end.tR + end.rr) : null;
   if (found !== null) return rejected(m, { ...m.quality, issue: 'wrong-vessel', wrongVessel: { kind, found } });
-  const renalEnd = renalBeats.at(-1);
   if (
     !arterialGate &&
     renalEnd &&
