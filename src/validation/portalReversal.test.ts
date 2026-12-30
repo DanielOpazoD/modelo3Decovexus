@@ -15,11 +15,16 @@ import { AnatomyScene } from './support/legacyPerson/scene';
 function observe(patient: PatientState, pattern: RespiratoryPattern) {
   const p = { ...clonePatient(patient), respiratoryPattern: pattern };
   const e = new PhysiologyEngine(p, new AnatomyScene(p).vesselAreas(), { historySeconds: 20 });
-  let pvMin = Infinity,
+  let renalPeak = -Infinity,
+    renalMin = Infinity,
+    pvMin = Infinity,
     pvMax = -Infinity;
   while (e.clock.t < 18) {
     const s = e.step();
-    if (s.t >= 6) [pvMin, pvMax] = [Math.min(pvMin, mmsToCms(s.velocities.pvTrunk)), Math.max(pvMax, mmsToCms(s.velocities.pvTrunk))];
+    if (s.t < 6) continue;
+    renalPeak = Math.max(renalPeak, s.qRenalVein);
+    renalMin = Math.min(renalMin, s.qRenalVein);
+    [pvMin, pvMax] = [Math.min(pvMin, mmsToCms(s.velocities.pvTrunk)), Math.max(pvMax, mmsToCms(s.velocities.pvTrunk))];
   }
   const m = measurePhysiologyTruth(e, { fromT: 6, toT: 18 });
   const grade = classifyVexusC({
@@ -28,7 +33,15 @@ function observe(patient: PatientState, pattern: RespiratoryPattern) {
     portalPulsatilityFraction: m.portalPF,
     renal: m.renalPattern,
   });
-  return { m, pvMin, pvMax, grade, tag: `${patient.id}/${pattern}: ${JSON.stringify({ PF: m.portalPF, pvMin, pvMax, ivc: m.ivcMaxMm })}` };
+  return {
+    m,
+    pvMin,
+    pvMax,
+    renalPeak,
+    renalMin,
+    grade,
+    tag: `${patient.id}/${pattern}: ${JSON.stringify({ PF: m.portalPF, pvMin, pvMax, ivc: m.ivcMaxMm })}`,
+  };
 }
 
 describe('Congestión venosa grave con flujo portal invertido (decisión 394)', () => {
@@ -46,8 +59,14 @@ describe('Congestión venosa grave con flujo portal invertido (decisión 394)', 
       expect(r.m.renalPattern, r.tag).toBe('monophasic');
       expect(r.m.ivcMaxMm, r.tag).toBeGreaterThan(25);
       expect(r.grade.grade, r.tag).toBe(3);
+      // Regresión del modelo en mL/s bilaterales (610), sin convertir el pico en criterio de grado.
+      // La pérdida de carga debe atenuar el extremo previo de 86–89 sin recortar el reflujo ni igualar B y D.
+      expect(r.renalPeak).toBeLessThan(80);
+      expect(r.renalMin).toBeLessThan(-40);
       // Control: el caso grave del que parte no invierte la porta (PF 62/76 %, mínimo +3/+4 cm/s).
       const control = observe(SEVERE_CONGESTION, pattern);
+      expect(control.renalPeak).toBeGreaterThan(50);
+      expect(r.renalPeak).toBeGreaterThan(control.renalPeak + 8);
       expect(control.m.portalPF, control.tag).toBeLessThan(100);
       expect(control.pvMin, control.tag).toBeGreaterThan(0);
     });

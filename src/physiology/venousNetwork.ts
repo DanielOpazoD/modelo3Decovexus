@@ -372,6 +372,10 @@ export class VenousNetwork {
       const rIvc = k.rIvcToRa * collapseResistanceFactor(o.ivcDiameterEqMm / IVC_CRITICAL_DIAMETER_MM);
       // Término resistivo implícito: estable aunque el colapso multiplique R por 10⁴
       // (explícito exigiría h·R/L < 2); para calibres normales difiere en O((h·R/L)²).
+      // Pérdida adicional de carga al superar tres veces el flujo bilateral nominal (20 mL/s).
+      // 0,002 mmHg·s²/mL² aporta 1,4 mmHg a ±70 mL/s, opuesta al flujo en los dos sentidos.
+      // Aproximación agregada, sin umbral clínico (610). Tratar el término adicional de forma implícita.
+      const excessResistance = 0.002 * Math.max(0, Math.abs(s.qRenalVein) - 60);
       const dQrv = (o.pRenal - o.pIvc - k.rRenalVein * s.qRenalVein) / k.lRenalVein;
       [s.qHepaticVein, s.qIvcToRa] = stepCoupledOutflows(
         h,
@@ -380,7 +384,7 @@ export class VenousNetwork {
         pRa,
         k.rJunction,
       );
-      s.qRenalVein += dQrv * h;
+      s.qRenalVein = (s.qRenalVein + dQrv * h) / (1 + (h * excessResistance) / k.lRenalVein);
       // Compartimentos
       s.vSplanchnic += (qArtSp - o.qPortal) * h;
       s.vHepatic += (o.qPortal + o.qHepaticArtery - s.qHepaticVein) * h;

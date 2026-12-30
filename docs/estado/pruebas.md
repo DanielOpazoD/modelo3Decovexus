@@ -48,6 +48,8 @@ fantoma físico con la ley del haz B por profundidad y ángulo (decisión 460).
 La e2e de recuperación renal del visor comparado congela el historial a 29,4 s y comprueba aliasing a ±20 y
 recuperación a ±80 cm/s en los mismos latidos. La e2e de la consola verifica captura, calibradores y revisión ciega en s0028.
 `renalStasis.test.ts` contrasta las pausas manuales y automáticas con el espectro, la resolución y la presencia de vena en la puerta (493, 512).
+En D, `portalReversal.test.ts` compara el caudal venoso renal bilateral con B en apnea y respiración tranquila, manteniendo la inversión portal y la comprobación de grado (610). La resistencia adicional se estima en 0,002 × max(0, |Q| − 60) mmHg·s/mL con Q en mL/s. Sus parámetros son de simulación y carecen de validación clínica.
+
 La cadena s0028 comprueba la puerta excéntrica renal a ±21 cm/s y la consola comprueba el RVSI automático junto a los calibradores manuales (512).
 
 ## Tiempos

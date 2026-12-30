@@ -613,3 +613,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [607](DECISIONS.md#L14309) | Mantener la escala de Color al abrir PW en el hígado | vigente |
 | [608](DECISIONS.md#L14319) | Vecindad de la prioridad de Color en milímetros | vigente |
 | [609](DECISIONS.md#L14328) | Medir en la escala que muestra la guía de PW | vigente |
+| [610](DECISIONS.md#L14337) | Pérdida de presión al aumentar el caudal venoso renal | vigente |
