@@ -1807,9 +1807,11 @@ void main() {
     float f = atan(c.y, c.x) * uPrf / 6.2831853;
     if (uColorInvert == 1) f = -f;
     float mag = min(abs(f) / (0.5 * uPrf), 1.0);
-    // El gris que decide se promedia alrededor: con el del propio píxel, el moteado dejaba el borde del vaso en dientes de sierra
+    // Prioridad B (608): un grano aislado no decide. Mantener 1 mm sobre el arco y 0,5 mm en
+    // profundidad entre muestras para no promediar la pared con ambas luces al alejar el vaso.
+    vec2 spacing = vec2(0.5 / (rho * uHalfSector), 0.5 / uDepth);
     float q = 0.0;
-    for (int i = 0; i < 9; i++) q += displayGrey(texture(uEnv, uv + (vec2(i % 3, i / 3) - 1.0) * vec2(0.012, 0.006)).r, r);
+    for (int i = 0; i < 9; i++) q += displayGrey(texture(uEnv, uv + (vec2(i % 3, i / 3) - 1.0) * spacing).r, r);
     // Cobertura de un píxel (598). Proyectar ±(1,3)/8 y ±(3,-1)/8 al sector con la tangente y el radio locales.
     // Se promedia solo la opacidad (592). La fase central conserva el signo, incluso junto al aliasing.
     vec2 radial = d / rho;

@@ -18,7 +18,16 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
     { grey: 0.49, around: 0.49, power: 1, sign: 1, opacity: 1 },
     { grey: 0.625, around: 0.625, power: 1, sign: 1, opacity: 0 },
   ];
-  const samples: { grey: number; around: number; power: number; sign: number; opacity?: number; ramp?: [number, number] }[] = [
+  const samples: {
+    grey: number;
+    around: number;
+    power: number;
+    sign: number;
+    opacity?: number;
+    ramp?: [number, number];
+    band?: 'axial' | 'lateral';
+    depth?: number;
+  }[] = [
     ...uniform,
     { grey: 0.8, around: 0.2, power: 1, sign: 1 },
     { grey: 0.2, around: 0.8, power: 1, sign: 1 },
@@ -30,6 +39,16 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
     { grey: 0.8, around: 0.8, power: 0, sign: 1, ramp: [0.35, 0], opacity: 0 },
     { grey: 0.2, around: 0.2, power: 0, sign: 1, ramp: [-0.35, 0.35], opacity: 0 },
   ];
+  // Una franja continua sí decide (608). El mismo eco a 6 y 10 cm de profundidad,
+  // con pared brillante entre dos luces o luz oscura entre dos paredes.
+  for (const depth of [60, 100]) {
+    for (const band of ['axial', 'lateral'] as const) {
+      samples.push(
+        { grey: 0.8, around: 0.2, power: 1, sign: 1, opacity: 0, band, depth },
+        { grey: 0.2, around: 0.8, power: 1, sign: -1, opacity: 1, band, depth },
+      );
+    }
+  }
   const result = await page.evaluate(
     ({ shader, samples }) => {
       const canvas = document.createElement('canvas');
@@ -60,8 +79,6 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
       for (const [name, value] of Object.entries({
         uScale: 1,
         uCurvR: 60, // A 1,5 mm de profundidad la curvatura dentro del píxel es < 0,003 mm.
-        uHalfSector: 1,
-        uDepth: 10,
         uPrf: 1000,
         uColorThreshold: 0.1,
         uColorPriority: 0.5,
@@ -75,8 +92,6 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
         gl.uniform1f(u(name), value);
       gl.uniform1fv(u('uTgc[0]'), new Float32Array(8));
       gl.uniform2f(u('uCanvas'), 1, 1);
-      gl.uniform2f(u('uApex'), 0.5, -61);
-      gl.uniform4f(u('uBox'), -1, 1, 0.5, 2.5);
       gl.uniform1i(u('uColorOn'), 1);
       gl.uniform1i(u('uColorInvert'), 0);
       const textures = [0, 1].map((unit) => {
@@ -93,9 +108,22 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
       const pixels = samples.map((s) => {
         // Inversa analítica del mapa gris configurado: 2^((20log10(env)+60)/60)-1.
         const env = (grey: number) => 10 ** ((Math.log2(1 + grey) * 60 - 60) / 20);
-        // El píxel cae en uv = (0,5; 0,15): con 255 téxeles de lado, solo ese téxel lleva el gris propio
+        // Sin franja, solo el téxel de uv = (0,5; 0,15) lleva el gris propio.
         const N = 255;
-        const texels = Array.from({ length: N * N }, (_, i) => [env(i === 38 * N + 127 ? s.grey : s.around), 0, 0, 1]).flat();
+        const depth = s.depth ?? 1.5,
+          halfSector = s.band ? 0.6 : 1;
+        gl.uniform1f(u('uDepth'), s.band ? 2 * depth : 10);
+        gl.uniform1f(u('uHalfSector'), halfSector);
+        gl.uniform2f(u('uApex'), 0.5, 0.5 - 60 - depth);
+        gl.uniform4f(u('uBox'), -halfSector, halfSector, depth - 1, depth + 1);
+        // En el sector de 1,2 rad el centro de la franja está en (0,5; 0,5).
+        // Semianchos en mm entre el paso propuesto y el anterior, incluso al redondear al téxel.
+        const inside = (i: number) => {
+          if (!s.depth) return i === 38 * N + 127;
+          if (s.band === 'axial') return (Math.abs(Math.floor(i / N) - 127) * 2 * s.depth) / N <= 0.8;
+          return (Math.abs((i % N) - 127) * 1.2 * (60 + s.depth)) / N <= 1.2;
+        };
+        const texels = Array.from({ length: N * N }, (_, i) => [env(inside(i) ? s.grey : s.around), 0, 0, 1]).flat();
         for (const [unit, size, data] of [
           [0, N, texels],
           [1, 1, (s.ramp ?? [s.power]).flatMap((v) => [0, s.sign * v, 0, 0])],
@@ -126,7 +154,7 @@ test('la prioridad B protege tejido brillante aun con clutter potente y conserva
     expect(Math.abs(px[3] - Math.round(s.grey * 255)), JSON.stringify(s)).toBeLessThanOrEqual(1);
     if (s.opacity !== undefined) {
       if (s.opacity > 0) expect(s.sign * (px[0] - px[2]), JSON.stringify(s)).toBeGreaterThan(0);
-      else expect(px[0]).toEqual(px[2]);
+      else expect(px[0], JSON.stringify(s)).toEqual(px[2]);
       // El canal dominante del mapa a media escala (rojo 1, azul 1; raíz de 0,5) mezclado con el gris del píxel.
       const full = Math.sqrt(0.5) * 255,
         grey = s.grey * 255;
