@@ -9,8 +9,19 @@ test('la línea pleural sin espejo es continua y la dibujan las tres miradas', a
   await requestExpiratoryApnea(page);
   await pickWindow(page, 'subxiphoid');
   await windowAcquired(page, 'subxiphoid');
-  await page.evaluate(() => window.__vexusTest!.advance(0.5));
-  await page.locator('#freeze').click();
+  // Medio segundo sin adquirir puede dejar la historia en otra fase cardíaca (604).
+  // Tomar tres cuadros a 60 Hz y congelar en la misma tarea, sin otro salto del reloj entre miradas.
+  await page.evaluate(() => {
+    const h = window.__vexusTest!;
+    const s = h.sim();
+    h.advance(0.5);
+    for (let i = 0; i < 3; i++) {
+      s.advance(1 / 60);
+      s.render();
+    }
+    document.querySelector<HTMLButtonElement>('#freeze')!.click();
+  });
+  await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
   const rows = await page.evaluate(() => {
     const sim = window.__vexusTest!.sim();
     const renderer = sim.renderer;
@@ -28,10 +39,12 @@ test('la línea pleural sin espejo es continua y la dibujan las tres miradas', a
     };
     return {
       depth,
+      valid: renderer.compoundState().valid,
       looks: [0, 1, 2].map((slot) => peaks(renderer.readLookEnvelope(slot))),
       compound: peaks(renderer.readEnvelope({ source: 'compound' })),
     };
   });
+  expect(rows.valid).toEqual([true, true, true]);
   expect(rows.depth).toBe(180);
   const median = (v: number[]): number => [...v].sort((a, b) => a - b)[v.length >> 1];
   // Salto relativo mayor entre líneas vecinas: a grumos pasaba de 0,7 (0,34 → 0,09); lisa no llega a 0,3.
