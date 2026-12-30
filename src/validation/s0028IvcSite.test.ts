@@ -1,6 +1,7 @@
 import { beforeAll, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
 import { S0028_TUBE_SEGMENTS } from '../anatomy/people/s0028/vessels';
+import { HEART_FIELDS } from '../anatomy/people/s0028/heartModel';
 import { tubeQuery } from '../anatomy/primitives';
 import { AnatomyQuery } from '../anatomy/query';
 import { vesselApScale } from '../anatomy/scene';
@@ -159,6 +160,29 @@ it('s0028: la VCI conserva dos tramos de medida y recupera el perfil entre ellos
     for (const z of [lo, hi]) expect(nodes.find((n) => Math.abs(n.p[2] - z) < 1e-6)?.r, `ancla z ${z}`).toBe(reference);
     for (const n of nodes.filter((n) => n.p[2] >= lo && n.p[2] <= hi)) expect(n.r, `z ${n.p[2].toFixed(1)}`).toBe(reference);
   }
+});
+
+it('s0028: la pared posterior no forma una bolsa al pasar de la cava abdominal a la torácica', () => {
+  // Corte sagital material por la cava, a ambos lados de la unión en z 14,9. El control del tabique empieza en z 17,5.
+  // [ESTIMADO] Hasta el labio puede expresarse la mitad del aumento regional de radio y el resto al entrar
+  // en la aurícula. Sin esa holgura se penalizaría la expansión real del modelo con hipertensión abdominal.
+  // Para cambios pequeños el límite es la resolución del modelo cardíaco.
+  for (const { id, scene, query, hi, lo } of extremes)
+    for (const s of [hi, lo]) {
+      const cal = query.caliberFor(s);
+      const radialGain = (s.ivcSupra!.dApMm - s.ivc.dApMm) / 2;
+      let anterior = -Infinity;
+      let retreat = 0;
+      for (let z = 5; z <= 18; z += 0.5) {
+        let y = -18;
+        while (y < 10 && scene.classify([-10, y, z], cal).tissue !== Tissue.Blood) y += 0.25;
+        const tag = `${id} t=${s.t} z=${z}`;
+        expect(y, tag).toBeLessThan(10);
+        anterior = Math.max(anterior, y);
+        retreat = Math.max(retreat, anterior - y);
+      }
+      expect.soft(retreat, `${id} t=${s.t}`).toBeLessThanOrEqual(Math.max(HEART_FIELDS.pitchMm, radialGain / 2));
+    }
 });
 
 it('s0028: el pulmón no toca la cava ni en su calibre máximo de cada caso (decisión 558)', () => {

@@ -467,7 +467,7 @@ Generado por `npm run docs:index` — no editar a mano.
 | [461](DECISIONS.md#L12937) | El haz B ajusta la apertura de recepción según la profundidad | vigente |
 | [462](DECISIONS.md#L12946) | El banco local de rendimiento usa el M5 Max con Metal | vigente |
 | [463](DECISIONS.md#L12953) | El segundo foco DTU amplía la recepción profunda de B fundamental | vigente |
-| [464](DECISIONS.md#L12961) | La cava de s0028 recupera su perfil entre los sitios de medida | el tramo del hilio, ampliado por la 529 |
+| [464](DECISIONS.md#L12961) | La cava de s0028 recupera su perfil entre los sitios de medida | tramo del hilio ampliado por la 529 y extremos de la unión revisados en la 603 |
 | [465](DECISIONS.md#L12969) | Metal interpola los mismos nodos de pared que TypeScript | vigente |
 | [466](DECISIONS.md#L12980) | La hepatorrenal de s0028 desplaza la sombra del colon al borde caudal | vigente |
 | [467](DECISIONS.md#L12990) | El polo superior derecho acompaña al riñón al inspirar | vigente |
@@ -606,3 +606,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [600](DECISIONS.md#L14246) | El apoyo de la sonda delimita la historia de la imagen B | vigente |
 | [601](DECISIONS.md#L14254) | La basculación delimita la historia de la imagen B | vigente |
 | [602](DECISIONS.md#L14262) | Registro lateral al deslizar la sonda dentro del plano | vigente |
+| [603](DECISIONS.md#L14271) | La pared posterior de la cava antes de la aurícula | vigente |
