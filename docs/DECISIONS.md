@@ -14258,3 +14258,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Decisión.** En `renderer.ts`, si el giro acumulado del eje desplaza su extremo más de una separación entre líneas al fondo del sector, reiniciar composición y persistencia. [EXTRAPOLACIÓN PROPIA]
 **Consecuencias.** Se espera que la pared siga al haz sin duplicarse. Durante el giro puede verse más grano. Sin pasadas nuevas. Pendiente de valorar en movimiento con ecografistas.
 **Verificación.** Los dos negativos de `persistenceHistory` fallaban antes. En las ocho comparaciones (A, B, D y G a dos resoluciones) el primer cuadro tras un giro de 1° a 4° coincidió con la adquisición central del instante (tolerancia prevista de un nivel de gris, diferencia máxima nula). En reposo y al ajustar 0,2° se conservó el modo B original.
+
+## 602. Registro lateral al deslizar la sonda dentro del plano
+
+**Contexto.** En D, al arrastrar 6 mm en eje corto, el borde previo parece otra pared. El centro visible de la cava se retrasa 4,17–5,96 mm respecto a la sección simulada a 1280 × 720.
+**Opciones.** Ni el cambio de rodaja (481) ni el giro (601) detectan una traslación paralela. El paso al fondo es demasiado ancho para representar el muestreo en el foco.
+**Decisión.** En `renderer.ts`, proyectar el desplazamiento acumulado de la cara sobre el eje lateral de la primera adquisición. Superado un intervalo entre líneas en el foco, reiniciar composición y persistencia. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** El borde debe seguir a la sonda desde el primer cuadro. Mismo plano, reloj, tejido y mandos en cada comparación. Puede aumentar el grano durante el barrido. Pendiente de valoración con ecografistas.
+**Verificación.** Exigir una diferencia máxima de un nivel de gris frente a la toma central del instante al deslizar 3–6 mm en A, B, D y G. En D debe disminuir el error del centro a niveles 40, 60 y 80. Rechazar si cambian el reposo o el ajuste de 0,35 mm, o no vuelven las tres miradas al detenerse.
+**Resultado.** Ambas pruebas de arrastre fallaban antes. Las ocho tomas tras deslizar coincidieron con la referencia y los cuatro controles quedaron idénticos. En D a gris 60, la desviación media del centro bajó de 5,61 a 0,31 mm y de 5,56 a 0,31 mm a 1280 × 720 y 1440 × 900. A gris 40, la del borde izquierdo subió de 0,87 a 1,01 y de 0,87 a 1,02 mm.

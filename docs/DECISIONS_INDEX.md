@@ -605,3 +605,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [599](DECISIONS.md#L14237) | Interpolación en profundidad de la franja M | vigente |
 | [600](DECISIONS.md#L14246) | El apoyo de la sonda delimita la historia de la imagen B | vigente |
 | [601](DECISIONS.md#L14254) | La basculación delimita la historia de la imagen B | vigente |
+| [602](DECISIONS.md#L14262) | Registro lateral al deslizar la sonda dentro del plano | vigente |

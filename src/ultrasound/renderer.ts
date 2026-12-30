@@ -1202,14 +1202,19 @@ export class UltrasoundRenderer {
       this.ring.invalidate();
       this.persistValid = false;
     } else if (history) {
-      const slide = Math.abs(dot(sub(fr.face, history.face), history.elevation));
+      const shift = sub(fr.face, history.face);
+      const slide = Math.abs(dot(shift, history.elevation));
       const swing = depth * length(sub(fr.elevation, history.elevation));
       // Al comprimir puede cambiar la profundidad de las paredes sin cambiar de plano (decisión 600).
       const lift = Math.abs(inputs.pose.lift - this.historyLift);
       // Al bascular dentro del plano, comparar el recorrido del eje con una línea al fondo (decisión 601).
       const rock = depth * length(sub(fr.axial, history.axial));
-      const lineSpacing = (tr.curvatureRadius + depth) * ((2 * tr.halfSector) / (this.lines - 1));
-      if (Math.max(slide + swing, lift) > (2 * depth) / FINE_DEPTH || rock > lineSpacing) {
+      const angularStep = (2 * tr.halfSector) / (this.lines - 1);
+      const lineSpacing = (tr.curvatureRadius + depth) * angularStep;
+      // Al deslizar sin girar, el desplazamiento lateral también alcanza el foco (decisión 602).
+      const lateral = Math.abs(dot(shift, history.lateral));
+      const focalSpacing = (tr.curvatureRadius + inputs.bmode.focusMm) * angularStep;
+      if (Math.max(slide + swing, lift) > (2 * depth) / FINE_DEPTH || rock > lineSpacing || lateral > focalSpacing) {
         this.ring.invalidate();
         this.persistValid = false;
       }

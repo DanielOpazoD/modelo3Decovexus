@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Simulator } from '../app/simulator';
 import { NORMAL_ADULT } from '../cases';
 import { clonePatient } from '../physiology/patientState';
+import { slideProbe } from '../probe/translation';
 import { FRAG_PERSIST } from '../ultrasound/shaders/passes.glsl';
 import { fixtureInstalled } from './support/legacyPerson/state';
 import { recordingGl } from './support/recordingGl';
@@ -56,6 +57,36 @@ describe('persistencia: la historia solo se mezcla con su misma geometría', () 
     expect(current).toBe(before + 1);
     expect(frame()).toBeCloseTo(0.8, 6);
     expect(sim.renderer.cineFrame(sim.renderer.cineCount - 1).persistenceEpoch).toBe(current);
+  });
+
+  it.each([true, false])('el arrastre lateral acumula el recorrido hasta cruzar una línea en el foco, compuesto=%s', (compound) => {
+    const { sim, frame } = rig(compound);
+    const r = sim.renderer;
+    const start = { ...sim.pose, yaw: 0, rock: 0, tilt: 0 };
+    const slide = (mm: number) => sim.setPose(slideProbe(start, mm, 0, sim.scene.torso, sim.transducer));
+    // El mismo recorrido de 1,05 mm cruza una línea a 85 mm de foco (0,90 mm), pero no a 150 mm (1,30 mm).
+    for (const focusMm of [150, 85]) {
+      sim.equipment = { ...sim.equipment, bmode: { ...sim.bmode, focusMm } };
+      slide(0);
+      frame();
+      for (const mm of [0.35, 0.7]) {
+        slide(mm);
+        expect(frame()).toBeCloseTo(0.8, 6);
+      }
+      const epoch = r.cineFrame(r.cineCount - 1).persistenceEpoch;
+      for (const [step, mm] of [1.05, 0].entries()) {
+        slide(mm);
+        expect(frame()).toBeCloseTo(focusMm === 85 ? 0 : 0.8, 6);
+        expect(r.cineFrame(r.cineCount - 1).persistenceEpoch).toBe(epoch + (focusMm === 85 ? step + 1 : 0));
+        if (compound && focusMm === 85) {
+          expect(r.compoundState()).toMatchObject({ look: 0, validCount: 1 });
+          for (const count of [2, 3]) {
+            expect(frame()).toBeCloseTo(0.8, 6);
+            expect(r.compoundState().validCount).toBe(count);
+          }
+        }
+      }
+    }
   });
 
   it('al bascular en el mismo plano acumula el giro y descarta las miradas al cruzar una línea', () => {
