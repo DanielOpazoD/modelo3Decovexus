@@ -40,6 +40,10 @@ La segunda supera los 23,1 ± 6,0 cm/s de voluntarios sanos de [Sudhamshu y cols
 La IT masiva con inversión portal y la hipertensión abdominal con fallo derecho requieren comparadores propios. Las diferencias de ángulo,
 respiración y población limitan la comparación. Se conserva la incertidumbre sobre ambos extremos sin imponer máximos diagnósticos.
 
+Cuando el campo impide ampliar la escala PW, el aviso de plegado propone dejar al menos 15 mm tras el extremo de la puerta y
+redondear hacia arriba al centímetro (613). Es un margen docente para conservar algo de contexto. El cambio manual de campo puede
+recortar la caja de Color o modificar el foco. La nueva señal se evalúa de nuevo, sin prometer que esa profundidad evite el plegado.
+
 ### Ley transmural de las suprahepáticas (451)
 
 El área relativa es 1 a 2 mmHg transmurales, con área residual del 25 %. Crece 0,16 por mmHg con dos tramos de menor

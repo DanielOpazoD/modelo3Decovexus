@@ -183,6 +183,11 @@ function mount() {
       apply();
       view.sync();
     },
+    gate: (depthMm: number, gateMm: number) => {
+      sim.equipment = { ...sim.equipment, pw: { ...sim.equipment.pw, depthMm, gateMm } };
+      apply();
+      view.sync();
+    },
     imageDepth: (depthMm: number) => {
       sim.equipment = { ...sim.equipment, bmode: { ...sim.equipment.bmode, depthMm } };
       apply();
@@ -344,7 +349,7 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     const asked = m.patches.length;
     m.flow(4.1, 60);
     expect(m.patches).toHaveLength(asked);
-    expect(m.el('pw-placement').textContent).toBe('Plegado · Reduce la profundidad');
+    expect(m.el('pw-placement').textContent).toBe('Plegado · Prueba 11 cm de profundidad');
     expect(m.el('pw-progress').hidden).toBe(false);
     expect(m.el('pw-progress').textContent).toBe('4 de 4 latidos adquiridos');
     m.view.measure();
@@ -366,7 +371,7 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     manual.askScale(80);
     manual.flow(4.1, 60);
     expect(manual.scale()).toBe(top);
-    expect(manual.el('pw-placement').textContent).toBe('Plegado · Reduce la profundidad');
+    expect(manual.el('pw-placement').textContent).toBe('Plegado · Prueba 11 cm de profundidad');
 
     // La calidad de la porta declara plegado antes de que el trazado llegue al borde: la autoescala no actúa y la profundidad no ayuda.
     const inside = mount();
@@ -376,6 +381,46 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     inside.flow(4.1, 20);
     expect(inside.patches).toHaveLength(0);
     expect(inside.el('pw-placement').textContent).toBe('Plegado · Sube la escala PW');
+  });
+
+  it.each([
+    // Puertas en mm. La anchura importa cuando el extremo distal cruza el paso de cm.
+    [200, 77, 4, 10],
+    [220, 95, 4, 12],
+    [200, 82, 4, 10],
+    [200, 82, 10, 11],
+    [200, 15, 4, 6],
+  ])('con campo %i y puerta a %i de %i propone %i cm sin tocar la escala manual', (field, depth, width, cm) => {
+    const m = mount();
+    m.load();
+    m.reject('aliasing');
+    m.imageDepth(field);
+    m.gate(depth, width);
+    m.askScale(120);
+    const top = m.scale();
+    m.flow(4.1, 60);
+    expect(m.el('pw-placement').textContent).toBe(`Plegado · Prueba ${cm} cm de profundidad`);
+    expect(m.patches).toHaveLength(0);
+    expect(m.scale()).toBe(top);
+    expect(cm * 10).toBeGreaterThanOrEqual(depth + width / 2 + 15);
+    m.imageDepth(cm * 10);
+    expect(m.scale()).toBeGreaterThan(top);
+  });
+
+  it.each([
+    [110, 90],
+    [200, 195],
+    [75, 10],
+  ])('sin margen de campo o de escala a %i mm y puerta a %i no pide recortar', (field, depth) => {
+    const m = mount();
+    m.load();
+    m.reject('aliasing');
+    m.imageDepth(field);
+    m.gate(depth, 4);
+    m.askScale(120);
+    m.flow(4.1, 60);
+    expect(m.el('pw-placement').textContent).toBe('Plegado · Prueba otro plano');
+    expect(m.patches).toHaveLength(0);
   });
 
   it('las muestras del sitio anterior, aún en las primeras columnas tras mover la puerta, no cambian la escala', () => {

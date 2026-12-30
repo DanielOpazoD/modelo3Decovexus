@@ -1,6 +1,6 @@
 import { controlsById, setUnavailable, syncText } from '../controls';
 import { dopplerScaleBounds, dopplerScaleCommand, windowPwPrfHz } from '../../app/dopplerScale';
-import type { EquipmentCommand } from '../../app/equipment';
+import { EQUIPMENT_LIMITS, type EquipmentCommand } from '../../app/equipment';
 import { clamp } from '../../core/vec3';
 import { autoScaleFactor } from '../../doppler/autoBaseline';
 import { errorLog } from '../../app/errorLog';
@@ -220,8 +220,12 @@ export class SpectralConsole {
       const signal = quality.issue === 'no-signal' ? 'Sin señal' : 'Señal inestable';
       this.#liveMessage = [`${signal} · Recoloca la puerta`, false];
     } else if (quality.issue === 'aliasing') {
-      // En el tope, solo un eco que vuelva antes deja subir la PRF (decisión 551).
-      this.#liveMessage = [rescale(scale + 1) ? 'Plegado · Sube la escala PW' : 'Plegado · Reduce la profundidad', false];
+      // En el tope físico, dejar al menos 15 mm tras la puerta completa al proponer un campo más corto (613).
+      const far = s.pw.depthMm + s.pw.gateMm / 2;
+      const cm = Math.ceil(Math.max(EQUIPMENT_LIMITS.depthMm.min, far + 15) / 10);
+      const canShorten = cm * 10 < s.equipment.bmode.depthMm && scale < dopplerScaleBounds('pw', s.pw.angleCorrection)[1];
+      const advice = rescale(scale + 1) ? 'Sube la escala PW' : canShorten ? `Prueba ${cm} cm de profundidad` : 'Prueba otro plano';
+      this.#liveMessage = [`Plegado · ${advice}`, false];
     } else if (quality.issue === 'wall-filter') {
       this.#liveMessage = [quality.wallFilterLow ? 'Filtro ya bajo · Repite en apnea' : 'Baja el filtro de pared', false];
     } else if (!s.apnea && !s.breathing) {

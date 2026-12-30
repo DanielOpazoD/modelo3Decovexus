@@ -616,3 +616,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [610](DECISIONS.md#L14337) | Pérdida de presión al aumentar el caudal venoso renal | vigente |
 | [611](DECISIONS.md#L14347) | Plano del par interlobar en la ventana renal focalizada | vigente |
 | [612](DECISIONS.md#L14357) | Transmisión de la presión y velocidades en las tres venas | vigente |
+| [613](DECISIONS.md#L14366) | Profundidad de prueba al agotarse la escala PW | vigente |
