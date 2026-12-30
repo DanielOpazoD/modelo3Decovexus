@@ -611,3 +611,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [605](DECISIONS.md#L14290) | Apertura de las suprahepáticas después de alisar el eje | vigente |
 | [606](DECISIONS.md#L14299) | Continuidad de las ramas portales en su origen | vigente |
 | [607](DECISIONS.md#L14309) | Mantener la escala de Color al abrir PW en el hígado | vigente |
+| [608](DECISIONS.md#L14319) | Vecindad de la prioridad de Color en milímetros | vigente |
