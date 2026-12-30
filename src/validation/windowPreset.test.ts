@@ -5,7 +5,7 @@ import { windowPreset } from '../app/windowPreset';
 import { S0028_POINTS } from '../app/startPoints';
 import { reduceEquipment } from '../app/equipment';
 import { defaultEquipment } from '../app/simulator';
-import { C_RECONSTRUCTION_MM_S, nyquistVelocityCms } from '../core/units';
+import { C_RECONSTRUCTION_MM_S, nyquistVelocityCms, prfFromNyquistCms } from '../core/units';
 import { CONVEX_C35 } from '../probe/probe';
 import { TGC_BANDS } from '../ultrasound/tgcBands';
 
@@ -102,18 +102,31 @@ it.each([
   expect(scale(reduceEquipment(sample, { type: 'bmode', patch: { depthMm: 240 } }, ctx))).toBeLessThan(40);
 });
 
-it.each(['renal', 'hepatorenal', 'splenorenal'] as const)('en %s de s0028 abrir PW conserva la escala Color del par interlobar', (id) => {
-  const profile = CONVEX_C35_PROFILE;
-  const tr = profile.geometry;
+it.each([
+  ['renal', 20],
+  ['hepatorenal', 20],
+  ['splenorenal', 20],
+  ['portal', 40],
+  ['portalTrunk', 40],
+  ['portalSubcostal', 40],
+  ['intercostal', 40],
+  ['subcostal', 40],
+] as const)('en %s de s0028 abrir y cerrar PW conserva Color a ±%i cm/s', (id, initial) => {
+  const { geometry: tr, colorLineSpacingRad } = CONVEX_C35_PROFILE;
   const settings = windowPreset(id, tr.f0Doppler).reduce((e, cmd) => reduceEquipment(e, cmd, ctx), defaultEquipment());
   const cache = new AcquisitionEquipment();
-  const scales = [false, true].map((pwEnabled) => {
-    const enabled = { ...settings, color: { ...settings.color, enabled: true }, pw: { ...settings.pw, enabled: pwEnabled } };
-    const { color, pw } = cache.get(enabled, tr.lines, profile.colorLineSpacingRad, ctx.cMmS);
-    expect(nyquistVelocityCms(pw.prfHz, tr.f0Doppler)).toBeCloseTo(40);
-    expect(pw.gateMm).toBe(4);
-    return nyquistVelocityCms(color.prfHz, tr.f0Doppler);
-  });
-  expect(scales[1]).toBeCloseTo(scales[0]);
-  expect(scales[1]).toBeCloseTo(20);
+  for (const manual of [false, true]) {
+    const colorSettings = { ...settings.color, enabled: true };
+    if (manual) colorSettings.prfHz = prfFromNyquistCms(20, tr.f0Doppler);
+    const scales = [false, true, false].map((enabled) => {
+      const mode = { ...settings, color: colorSettings, pw: { ...settings.pw, enabled } };
+      const { color, pw } = cache.get(mode, tr.lines, colorLineSpacingRad, ctx.cMmS);
+      expect(nyquistVelocityCms(pw.prfHz, tr.f0Doppler)).toBeCloseTo(40);
+      expect(pw.gateMm).toBe(4);
+      return nyquistVelocityCms(color.prfHz, tr.f0Doppler);
+    });
+    expect(scales[1]).toBeCloseTo(scales[0]);
+    expect(scales[2]).toBeCloseTo(scales[0]);
+    expect(scales[1]).toBeCloseTo(manual ? 20 : initial);
+  }
 });

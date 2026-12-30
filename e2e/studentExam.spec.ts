@@ -70,7 +70,15 @@ for (const patient of ['A', 'D']) {
     const severe = patient === 'D';
     if (severe) {
       await page.selectOption('#case-select', { label: 'Paciente D' });
-      await frames(page, 3);
+      await withinFrames(page, 3, 'primera adquisición de D', () =>
+        page.evaluate(() => {
+          const s = window.__vexusTest!.sim();
+          return (
+            (s.patient.id === 'refractory-right-heart-failure' && s.renderer.displayedAnatomy?.seed === s.patient.seed) ||
+            'sigue el caso anterior'
+          );
+        }),
+      );
       // Dos puntos en tejido dan una distancia real. Repetir en el mismo cuadro cambia la interpretación.
       await calipers(page, 0.4263, 0.2313, 0.2866);
       await expect(result).toContainText('VCI: 10,8 mm');
@@ -98,8 +106,19 @@ for (const patient of ['A', 'D']) {
       await measure.click();
       await expect(page.locator('#pw-target')).toHaveValue(vessel);
       await expect(page.locator('#mode-color')).toHaveAttribute('aria-pressed', 'true');
-      // Al abrir el espectro cambia la altura del sector. La puerta inicial puede aparecer antes del nuevo encuadre.
-      await frames(page);
+      // Esperar la adquisición tríplex en el nuevo encuadre, sin exigir dos cuadros más
+      // si la GPU ya terminó mientras se comprobaban los mandos.
+      await withinFrames(page, 3, 'tríplex en el sector redimensionado', () =>
+        page.evaluate(() => {
+          const r = window.__vexusTest!.sim().renderer,
+            f = r.displayedFrame;
+          const sector = document.getElementById('sector-wrap')!;
+          return (
+            (f?.pwCursor && f.colorFrame && r.display.height === Math.floor(sector.clientHeight * Math.min(devicePixelRatio, 2))) ||
+            'falta el cuadro tríplex'
+          );
+        }),
+      );
       const placement = page.locator('#pw-placement');
       if (severe && vessel === 'renal') {
         await sample(page, 0.5, 0.125, 'Sin señal · Recoloca la puerta');
