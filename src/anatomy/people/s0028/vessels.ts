@@ -264,9 +264,9 @@ export function layVein(id: string, n: TubeNode): TubeNode {
         kept = id === 'hvRightPosterior' ? 1 - smoothstep(0, 12, distance(n.p, tubeNode(S0028_TRUNKS.hvRightPosterior[1].at(-1)!).p)) : 1;
       const p = add(n.p, normal, -0.85 * away * laid * kept);
       // [EXTRAPOLACIÓN PROPIA] La izquierda pasa por delante y por encima de la rama lateral de la porta.
-      // La curva se anula en la confluencia y en la punta, en el plano de la ventana (605).
+      // La curva se anula en la confluencia y en la punta, sin desplazamiento lateral (605).
       const lift = id === 'hvLeft' ? 1 - smoothstep(0, 35, distance(n.p, [-6, 32, -40])) : 0;
-      return { ...n, p: lift ? add(p, [-0.14, 2.7, 3.6], lift) : p };
+      return { ...n, p: lift ? add(p, [0, 3, 3], lift) : p };
     }
   return n;
 }

@@ -551,7 +551,7 @@ de radio donde mide 3,4–3,6). La curva, los 8 mm y los 25 mm del tramo en que 
 [EXTRAPOLACIÓN PROPIA] Tras alisar los ejes, desde cada nodo de una vena principal se exige al menos el ensanchamiento
 proporcional a la distancia recorrida hacia su boca. Así se evita un tramo cilíndrico seguido de una apertura brusca.
 Esta regularización puede empezar antes de los últimos 25 mm. Ante el cruce de la izquierda con la rama portal lateral
-se desvía su eje hasta 4,5 mm hacia delante y arriba. La corrección se atenúa hasta anularse a 35 mm del centro del ajuste.
+se desplaza su eje hasta 3 mm hacia delante y 3 mm hacia arriba. La corrección se atenúa hasta anularse a 35 mm del centro del ajuste.
 Es una estimación geométrica para mantener separadas las luces al dilatarse. Se conserva la velocidad media de referencia.
 En una puerta fija pueden cambiar el ángulo Doppler, la fracción de sangre y el punto del perfil radial muestreado.
 
