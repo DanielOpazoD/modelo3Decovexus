@@ -79,6 +79,10 @@ En modo M, la guía B y la franja usan σ fundamental de 0,23 mm en la cara (494
 La respuesta armónica se deriva por la banda del eco. La estimación acerca el pulso fundamental al del fantoma de hilos.
 El banco externo no midió el modo M ni la armónica. [Referencia del pulso](fidelity/independent-psf.md#pulso-axial-para-m).
 
+### Cambio de apoyo y ecos previos (decisión 600)
+
+[EXTRAPOLACIÓN PROPIA] Para descartar ecos de otra compresión se usa la variación del mando de apoyo desde el inicio de la historia. Se reutiliza la tolerancia de dos muestras axiales de la decisión 481. Es un criterio de registro de imagen. La deformación real depende del tejido, de la profundidad y del contacto. En movimiento sostenido puede haber menos promediado que en reposo. Falta contrastarlo en secuencias de exploración con ecografistas.
+
 ## Doppler pulsado y audio (`src/doppler`, `src/audio`)
 
 | Elemento                                                 | Aproximación                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Cómo mejorar                                                                                                             |

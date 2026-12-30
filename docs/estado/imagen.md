@@ -21,9 +21,9 @@ La tabla `FRAME_PASSES` de `src/ultrasound/passGraph.ts` es la fuente: declara q
 | R       | reducción de moteado de la presentación                                                                         | 313                   |
 | G, P, S | conversión de barrido con la TGC (`TGC_BANDS` = 8) y los grises, persistencia de la misma rodaja y presentación | 10, 80, 432, 438, 481 |
 
-Fuera del grafo: el cine y la línea M guardan y devuelven cuadros sin lecturas GPU → CPU (decisión 80); el cine guarda la
-envolvente en R16F y el color en RG32F (decisión 254). A0 y A1 se reutilizan mientras sus entradas no cambien
-(decisión 256).
+El cine y la línea M guardan y devuelven cuadros sin lecturas GPU → CPU (decisión 80). El cine guarda la envolvente en R16F y el color en RG32F (decisión 254). A0 y A1 se reutilizan mientras sus entradas no cambien (decisión 256).
+
+Al variar el apoyo más de dos muestras axiales, el primer cuadro usa solo ecos del nuevo apoyo (decisión 600). Con la sonda estable, el compuesto recupera las tres miradas. El cine conserva el corte entre apoyos.
 
 B y A0 se ejecutan en etapas en cualquier GPU (B: clasificación, elevación, gradiente y eco; decisión 406): el JIT de la CI
 compila cada una y la GPU nativa tarda menos que con el programa único. El índice vascular es una rejilla de 8 mm (decisión 397).

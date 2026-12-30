@@ -603,3 +603,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [597](DECISIONS.md#L14217) | Más profundidad al abrir nueve ventanas del examen | vigente |
 | [598](DECISIONS.md#L14229) | Cobertura del píxel en el borde del Doppler Color | vigente |
 | [599](DECISIONS.md#L14237) | Interpolación en profundidad de la franja M | vigente |
+| [600](DECISIONS.md#L14246) | El apoyo de la sonda delimita la historia de la imagen B | vigente |
