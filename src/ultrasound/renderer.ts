@@ -1,3 +1,4 @@
+import { RespiratoryDeformation } from '../anatomy/deformation';
 import type { ProbeCompression } from '../anatomy/compression';
 import {
   BOWEL_BASE,
@@ -405,6 +406,31 @@ interface AtlasHitStages {
   grid: RenderTarget;
   initial: RenderTarget;
   refine: [RenderTarget, RenderTarget];
+}
+
+/**
+ * Desregistro en la entrada de la cava entre las dos adquisiciones, aunque la sonda esté quieta (604).
+ * [EXTRAPOLACIÓN PROPIA] Solo si la sección alcanza la boca. Se evalúa en un punto del mundo cuánto
+ * cambió su origen en el atlas cardíaco al deshacer la respiración y el latido de cada instante.
+ */
+function inletMoved(scene: AnatomyScene, inputs: FrameInputs, previous: PhysiologySample | undefined, angularStep: number): boolean {
+  const { sample, frame, transducer: tr } = inputs;
+  const heart = scene.person?.cpu.regional;
+  if (!heart || !previous?.ventricles || !sample.ventricles || previous.t === sample.t) return false;
+  const { p, r } = scene.vesselById.get('ivcSupra')!.tube.nodes[0];
+  const motion = new RespiratoryDeformation(scene);
+  motion.compression = inputs.compression;
+  const point = motion.toWorld(p, sample.resp);
+  const v = sub(point, frame.curvatureCenter);
+  if (Math.abs(dot(v, frame.elevation)) > r * inputs.caliber.radiusScale('ivcSupra')) return false;
+  const x = dot(v, frame.lateral),
+    y = dot(v, frame.axial),
+    range = Math.hypot(x, y);
+  if (range < tr.curvatureRadius || range > tr.curvatureRadius + inputs.bmode.depthMm || Math.abs(Math.atan2(x, y)) > tr.halfSector)
+    return false;
+  const before = heart.heartMaterial(motion.toMaterial(point, previous.resp), previous.ventricles);
+  const now = heart.heartMaterial(p, sample.ventricles);
+  return length(sub(before, now)) > range * angularStep;
 }
 
 const isS0028 = (scene: AnatomyScene) => scene.identity.person === 's0028';
@@ -1214,7 +1240,12 @@ export class UltrasoundRenderer {
       // Al deslizar sin girar, el desplazamiento lateral también alcanza el foco (decisión 602).
       const lateral = Math.abs(dot(shift, history.lateral));
       const focalSpacing = (tr.curvatureRadius + inputs.bmode.focusMm) * angularStep;
-      if (Math.max(slide + swing, lift) > (2 * depth) / FINE_DEPTH || rock > lineSpacing || lateral > focalSpacing) {
+      if (
+        Math.max(slide + swing, lift) > (2 * depth) / FINE_DEPTH ||
+        rock > lineSpacing ||
+        lateral > focalSpacing ||
+        inletMoved(this.scene, inputs, this.lastFrame?.anatomy.sample, angularStep)
+      ) {
         this.ring.invalidate();
         this.persistValid = false;
       }

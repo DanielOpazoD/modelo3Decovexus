@@ -675,6 +675,13 @@ alguna era un rasgo real de esta persona, se pierde.
 Un elemento acopla si toca la piel, aunque su línea recorra la pared de canto. La tabla de compresión interpola entre nodos y ahí
 puede deformar algo la pared; antes esas líneas se apagaban para no mostrarlo.
 
+### Historia de la entrada de la cava durante el latido (604)
+
+[EXTRAPOLACIÓN PROPIA] Para estimar si dos adquisiciones siguen alineadas, se usa el centro de la primera sección torácica de
+la cava y su radio lateral como margen de elevación. Se compara el mismo punto del mundo a través de las dos deformaciones
+respiratorias y cardíacas, con el contacto actual. Es una estimación local. No sigue cada pared ni corrige desplazamientos
+acumulados de varios cuadros. El reinicio afecta al sector entero y puede hacer más visible el grano.
+
 ### s0028 y el solape de los tramos de la cava (603)
 
 Se conserva el eje abdominal del TAC. Los extremos de radio basal 8,5 y 7 mm y el inicio del tramo torácico 2 mm a la

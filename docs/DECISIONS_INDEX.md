@@ -607,3 +607,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [601](DECISIONS.md#L14254) | La basculación delimita la historia de la imagen B | vigente |
 | [602](DECISIONS.md#L14262) | Registro lateral al deslizar la sonda dentro del plano | vigente |
 | [603](DECISIONS.md#L14271) | La pared posterior de la cava antes de la aurícula | vigente |
+| [604](DECISIONS.md#L14281) | La entrada de la cava en movimiento entre adquisiciones | vigente |
