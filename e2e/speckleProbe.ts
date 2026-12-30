@@ -6,7 +6,7 @@ import type { Transducer } from '../src/probe/probe';
 export interface SpeckleInternals {
   speckleReduction(b: BModeSettings, c: ColorSettings, tr: Transducer): void;
   scanConvert(b: BModeSettings, c: ColorSettings, cf: CineFrame['colorFrame'], tr: Transducer): void;
-  passPersistence(inputs: Pick<FrameInputs, 'bmode' | 'color'>): void;
+  passPersistence(inputs: Pick<FrameInputs, 'bmode' | 'color' | 'frame' | 'pose'>): void;
   present(target: RenderTarget): void;
   tEnv: RenderTarget;
   tColor: RenderTarget;

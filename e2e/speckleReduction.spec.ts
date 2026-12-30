@@ -231,16 +231,17 @@ test('el mando suspendido no reinicia Color, y activar o suspender R sí descart
     };
     const colorB = { ...s.bmode, persistence: 0.8, speckleReduction: 1 as const },
       colorC = { ...s.color, enabled: true };
+    const plane = { frame: s.frame, pose: s.pose };
     const histories: Uint8Array[] = [];
     for (const level of [1, 2] as const) {
       upload(1);
       p.scanConvert(colorB, colorC, cf, s.transducer);
       p.persistSpeckle = -1;
-      p.passPersistence({ bmode: colorB, color: colorC });
+      p.passPersistence({ ...plane, bmode: colorB, color: colorC });
       upload(-1);
       const b = { ...colorB, speckleReduction: level };
       p.scanConvert(b, colorC, cf, s.transducer);
-      p.passPersistence({ bmode: b, color: colorC });
+      p.passPersistence({ ...plane, bmode: b, color: colorC });
       histories.push(rgba());
     }
     const coloredPixels = Array.from({ length: histories[0].length / 4 }, (_, i) => i * 4).filter(
@@ -253,7 +254,7 @@ test('el mando suspendido no reinicia Color, y activar o suspender R sí descart
       p.scanConvert(b, c, enabled ? cf : null, s.transducer);
       p.present(p.tScan);
       const current = r.readDisplay().gray.slice();
-      p.passPersistence({ bmode: b, color: c });
+      p.passPersistence({ ...plane, bmode: b, color: c });
       p.present(p.tPersist[p.persistIndex]);
       return changed(current, r.readDisplay().gray);
     };

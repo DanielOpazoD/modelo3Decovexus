@@ -51,7 +51,8 @@ export function windowPreset(id: StartPoint['id'], f0Hz: number): readonly Equip
         theta1: 0.25,
         r0: 60,
         r1: 120,
-        prfHz: prfFromNyquistCms(30, f0Hz),
+        // La misma escala inicial en Color y tríplex para las suprahepáticas (607).
+        prfHz: id === 'intercostal' || id === 'subcostal' ? windowPwPrfHz(f0Hz) : prfFromNyquistCms(30, f0Hz),
         wallFilterHz: 50,
         gainDb: 6,
         invert: false,

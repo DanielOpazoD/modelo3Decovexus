@@ -14305,3 +14305,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Verificación.** En los ocho casos, cada origen debe caer dentro de la luz que lo alimenta. Rechazar conexiones a otro árbol o desplazamientos mayores que el error observado de reconstrucción. Revisar el mismo plano al respirar y al inclinar la sonda, el Color, el PW y los cruces vasculares.
 **Resultado.** En 21 s por caso, los orígenes fuera de su luz en algún instante pasan de 53 a 0 sobre 112 pares rama–caso. La coincidencia exacta con el TAC se sustituye en nueve orígenes por la proyección mínima sobre su vaso de origen, comprobado por separado. El desplazamiento máximo es 5,39 mm en una rama que sigue a otra corregida. Se conservan todos los puntos distales.
 **Calibración.** La PF portal en A–H fue 19, 71, 35, 142, 27, 36, 37 y 33 %. Se obtuvieron grados 0, 3, 1, 3, 0, 2, 1 y 3. En A y B, respectivamente, la VCI máxima fue 18,0 y 30,9 mm, S/D fue 1,39 y −0,30 y el flujo renal fue continuo y monofásico.
+
+## 607. Mantener la escala de Color al abrir PW en el hígado
+
+**Contexto.** En las dos ventanas suprahepáticas el Color empezaba a ±30 cm/s y en las tres portales a ±35. Al abrir PW, el reloj compartido lo llevaba a ±40 y al cerrarlo volvía al valor inicial. El mismo flujo cambiaba de tono.
+**Opciones.** Bajar la escala PW arriesga plegar el espectro. Retocar el mapa de color separaría la leyenda de lo adquirido.
+**Decisión.** Compartir la escala inicial de PW en estas cinco ventanas. Conservar el filtro, la ganancia, la caja y la puerta, y dejar el ajuste manual y los límites físicos en vigor. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Los flujos lentos pueden verse más oscuros antes de activar PW. El tríplex sigue teniendo su propia cadencia. El ajuste renal permanece en ±20 cm/s.
+**Verificación.** Comprobar la escala adquirida al entrar y salir de PW, la señal en las dos venas y las columnas del espectro a igual puerta. Repetir con ajuste manual y comprobar que el aviso sigue apareciendo si el reloj fuerza un cambio. Verificar la transición de persistencia con el plano real de la sonda.
+**Resultado.** Las cinco ventanas reproducían el salto antes del cambio. En A, a 1280 × 720 y 1440 × 900, se conservan las 522 columnas del espectro y el volumen de muestra tanto en la porta derecha como en la suprahepática derecha. En G la respiración aleja la porta de la misma puerta y el control sigue sin captar sangre en ese instante. La prueba de persistencia se corrigió para incluir el plano y la pose que faltaban en la nocturna de 7d9b4055.

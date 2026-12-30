@@ -12,6 +12,21 @@ import {
 
 checkAfterEach();
 
+// El ajuste inicial ya coincide con el tríplex. Pedimos ±35 explícitamente para seguir
+// comprobando el aviso cuando el reloj obliga a cambiar una escala elegida a mano (607).
+async function manualPortalScale(page: Page) {
+  const overlay = page.locator('#overlay');
+  await expect(overlay).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
+  await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
+  const bar = page.locator('[id^="ctl-seccion-doppler-color-"]').getByRole('slider', { name: 'Escala', exact: true });
+  await bar.evaluate((el: HTMLInputElement) => {
+    el.value = '35';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(overlay).toHaveAccessibleDescription('Escala Color de −35 a +35 cm/s');
+  await page.getByRole('tab', { name: 'Adquirir', exact: true }).click();
+}
+
 async function acquired(page: Page) {
   await withinSimSeconds(page, 8, 'cuatro latidos después de colocar la puerta', async () => {
     const status = await page.locator('#pw-progress').textContent();
@@ -54,7 +69,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('#nav-block')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Volver al inicio de esta ventana' })).toBeVisible();
   await page.locator('#mode-color').click();
-  await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −35 a +35 cm/s');
+  await manualPortalScale(page);
   const modebar = page.getByRole('toolbar', { name: 'Modo y equipo' });
   await expect(modebar).not.toContainText(/cm\/s|mm\/s|Puerta/);
   const sector = page.locator('#gl');
@@ -291,6 +306,7 @@ test.describe('PW en pantalla táctil', () => {
     await pickWindow(page, 'portalSubcostal', 'tap');
     await windowAcquired(page, 'portalSubcostal');
     await page.locator('#mode-color').tap();
+    await manualPortalScale(page);
     await page.locator('#mode-pw').tap();
     await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
     // El aviso del ajuste automático no tapa la lectura de la puerta.
@@ -357,7 +373,9 @@ test.describe('PW en pantalla táctil', () => {
     await pickWindow(page, 'portalSubcostal', 'tap');
     await windowAcquired(page, 'portalSubcostal');
     await page.locator('#mode-color').tap();
+    await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
     await page.locator('#mode-pw').tap();
+    await expect(page.locator('#doppler-change')).toHaveText('');
     await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
     await page.getByRole('tab', { name: 'Doppler', exact: true }).tap();
     const bar = page.locator('[id^="ctl-seccion-doppler-color-"]').getByRole('slider', { name: 'Escala', exact: true });
