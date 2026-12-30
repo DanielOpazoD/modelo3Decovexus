@@ -151,7 +151,6 @@ function shapeIvcBetweenMeasurementSites(vessels: VesselDef[]): void {
   const ivc = trunkOf(vessels, 'ivcInfra');
   if (!supra || !ivc) return;
   const reference = supra.refRadius;
-  const inlet = supra.tube.nodes[0];
   const ends = IVC_MEASUREMENT_SPANS.flat();
   const nodes = ivc.tube.nodes.flatMap((n, k, all) => {
     const next = all[k + 1];
@@ -170,12 +169,16 @@ function shapeIvcBetweenMeasurementSites(vessels: VesselDef[]): void {
       const z = n.p[2];
       const distanceToSite = Math.min(...IVC_MEASUREMENT_SPANS.map(([lo, hi]) => Math.max(0, lo - z, z - hi)));
       const weight = smoothstep(0, IVC_PROFILE_TRANSITION_MM, distanceToSite);
-      // La entrada torácica ya aporta su propia luz. El extremo abdominal se afila dentro de ella, sin una segunda tapa visible.
-      const joining = smoothstep(IVC_MEASUREMENT_SPANS[1][1], inlet.p[2], z);
-      const r = n.r + joining * (0.75 * inlet.r - n.r);
+      const r = z > IVC_MEASUREMENT_SPANS[1][1] ? 0.85 * reference : n.r;
       return { ...n, r: reference + weight * (r - reference) };
     }),
   );
+  // [EXTRAPOLACIÓN PROPIA] Los extremos se solapan fuera de los sitios de medida (603).
+  // Al desplazar la entrada torácica hacia la izquierda y la cabeza, el eje del TAC sigue
+  // cubierto y se reduce el saliente posterior de la cava al inspirar.
+  const inlet = supra.tube.nodes[0];
+  inlet.p = add(inlet.p, [2, 0, 1.5]);
+  inlet.r = 0.7 * reference;
 }
 
 /**

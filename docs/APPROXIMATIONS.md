@@ -675,6 +675,14 @@ alguna era un rasgo real de esta persona, se pierde.
 Un elemento acopla si toca la piel, aunque su línea recorra la pared de canto. La tabla de compresión interpola entre nodos y ahí
 puede deformar algo la pared; antes esas líneas se apagaban para no mostrarlo.
 
+### s0028 y el solape de los tramos de la cava (603)
+
+Se conserva el eje abdominal del TAC. Los extremos de radio basal 8,5 y 7 mm y el inicio del tramo torácico 2 mm a la
+izquierda y 1,5 mm por encima del último punto abdominal son [EXTRAPOLACIÓN PROPIA]. Se eligieron comparando el contorno,
+la entrada auricular, el tabique y la pleura en la anatomía de s0028. Los dos tramos responden a sus presiones regionales.
+En el solape se conserva la selección del vaso por distancia a la luz. El modelo no resuelve el flujo dentro de la aurícula.
+Los cambios locales de calibre y dirección en esa unión no están calibrados para medir allí el diámetro ni la velocidad.
+
 ### s0028: pulmón retirado de la cava y diafragma por delante del pulmón (375)
 
 El pulmón se retira de la cava más llena de los ocho casos (558; 17 ml menos que en el TAC), lo justo para la pared del vaso y una lámina

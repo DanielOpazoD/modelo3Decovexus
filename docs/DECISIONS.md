@@ -12958,7 +12958,7 @@ Los bancos de cápsula, interfaz, moteado, pared y pleura fijan su apertura de r
 **Consecuencias.** PSF, penumbra y refracción comparten el perfil. TS y GLSL buscan hasta 43 líneas para cubrir el cono de 41 más su margen. La prueba espectral compara a igual recepción.
 **Verificación.** A 120–140 mm la mediana de PSF B pasa de 3,37 a 3,04 mm, con Hann a 2,93 mm. Barrido pareado y bucle real de s0028 en Metal.
 
-## 464. La cava de s0028 recupera su perfil entre los sitios de medida [Estado: el tramo del hilio, ampliado por la 529]
+## 464. La cava de s0028 recupera su perfil entre los sitios de medida [Estado: tramo del hilio ampliado por la 529 y extremos de la unión revisados en la 603]
 
 **Contexto.** Al respirar en la subxifoidea, el tramo de radio fijo se ve como una banda de paredes paralelas. En los cines reales se reconocen estrechamientos locales y una transición hacia las confluencias.
 **Opciones.** Recuperar el TAC completo falsea el calibre docente en dos sitios. Se conserva su perfil entre esas zonas y se compara en movimiento.
@@ -14267,3 +14267,13 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Consecuencias.** El borde debe seguir a la sonda desde el primer cuadro. Mismo plano, reloj, tejido y mandos en cada comparación. Puede aumentar el grano durante el barrido. Pendiente de valoración con ecografistas.
 **Verificación.** Exigir una diferencia máxima de un nivel de gris frente a la toma central del instante al deslizar 3–6 mm en A, B, D y G. En D debe disminuir el error del centro a niveles 40, 60 y 80. Rechazar si cambian el reposo o el ajuste de 0,35 mm, o no vuelven las tres miradas al detenerse.
 **Resultado.** Ambas pruebas de arrastre fallaban antes. Las ocho tomas tras deslizar coincidieron con la referencia y los cuatro controles quedaron idénticos. En D a gris 60, la desviación media del centro bajó de 5,61 a 0,31 mm y de 5,56 a 0,31 mm a 1280 × 720 y 1440 × 900. A gris 40, la del borde izquierdo subió de 0,87 a 1,01 y de 0,87 a 1,02 mm.
+
+## 603. La pared posterior de la cava antes de la aurícula
+
+**Contexto.** En A al inspirar (18,856 s, eje largo) asoma una punta junto a la aurícula que puede parecer una dilatación focal. El extremo redondo torácico sobresale por detrás del tramo abdominal afilado. En G apenas ocurre.
+**Opciones.** Mover el eje desplazaría también el borde anterior. Mezclar los dos calibres fisiológicos perdería la respuesta regional a la respiración.
+**Decisión.** Solapar los extremos en la unión (radios basales abdominal y torácico de 8,5 y 7 mm). Conservar el eje del TAC y desplazar solo el inicio del tramo torácico 2 mm a la izquierda y 1,5 mm hacia la cabeza. [EXTRAPOLACIÓN PROPIA]
+**Consecuencias.** Se espera reducir el retroceso posterior de A al inspirar al menos un vóxel cardíaco (1,15 mm) en la geometría de ese instante. La copia pública del TAC solo orienta la relación espacial. Pendiente de revisión con ecografistas.
+**Verificación.** Revisar ambos planos subcostales al respirar y abanicar, el latido y el control portal. Rechazar si se interrumpe la luz, cambia la clasificación del calibre o empeora la separación del tabique.
+**Resultado.** A al inspirar, de 2,44 a 1,15 mm en el modelo y de 2,88 a 0,63 mm en B a gris 60 (1280 × 720). A 1440 × 900, de 2,75 a 0,63 mm. La vista portal subcostal de control quedó idéntica. En A al espirar con la suprahepática inclinada +2°, el retroceso geométrico aumentó de 1,61 a 1,80 mm.
+**Descarte.** Afilar solo la entrada perdía el borde vecino. Ensanchar el extremo abdominal hasta 9,6 mm dejaba apenas 0,62 mm hasta la pleura de D en una malla de 0,5 mm. Con 8,5 mm se conservan los 1,72 mm iniciales.

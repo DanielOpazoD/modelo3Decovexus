@@ -132,15 +132,20 @@ it('los troncos de s0028 son los de sus máscaras, en el sentido del flujo y den
     }
     if (!HEPATIC.includes(id) && !id.startsWith('pv')) {
       for (const n of drawn) {
-        const minRadius = id === 'ivcInfra' && n.p[2] > 5 ? 7.5 : Math.min(...radii);
+        const minRadius = id === 'ivcInfra' && n.p[2] > 5 ? 8.5 : Math.min(...radii);
         expect(n.r, id).toBeGreaterThanOrEqual(minRadius - 1e-9);
       }
       expect(drawn[0].r, id).toBe(radii[0]);
       if (id === 'ivcInfra') {
-        // Después del sitio de medida, la terminación estimada entra en la luz torácica sin una tapa mayor que el conducto.
-        expect(drawn.at(-1)!.p[2]).toBeGreaterThan(5);
-        expect(drawn.at(-1)!.r).toBe(7.5);
-        expect(drawn.at(-1)!.r).toBeLessThan(axis(scene, 'ivcSupra')[0].r);
+        // La entrada torácica se solapa con el extremo del eje abdominal del TAC (603).
+        const mouth = drawn.at(-1)!;
+        const inlet = axis(scene, 'ivcSupra')[0];
+        expect(mouth.p[2]).toBeGreaterThan(5);
+        expect(mouth.r).toBe(8.5);
+        expect(inlet.r).toBe(7);
+        expect(inlet.p[2]).toBeGreaterThan(mouth.p[2]);
+        expect(tubeQuery(mouth.p, scene.vesselById.get('ivcSupra')!.tube).d).toBeLessThan(0);
+        expect(tubeQuery(inlet.p, v.tube).d).toBeLessThan(0);
       } else expect(drawn.at(-1)!.r, id).toBe(radii.at(-1));
     }
     // El área de flujo es la medida, salvo en las suprahepáticas y la porta derecha: la de referencia del adulto (decisiones 392 y 551).
@@ -338,7 +343,10 @@ it('solo se mueven los troncos y los vasos que nacían de ellos; cada uno sigue 
     // Los radios son los suyos: iguales nodo a nodo, o lineales entre ellos si su eje se dibuja como curva. Los tres vasos
     // retrazados (decisión 354) llevan los de su tabla, dentro del calibre de su clase.
     if (['portalSmv', 'sma', 'renalArteryRight'].includes(id)) for (const n of nodes) expect(n.r > 1.9 && n.r <= 5, id).toBe(true);
-    else if (nodes.length === old.length)
+    else if (id === 'ivcSupra') {
+      // Solo se afila la entrada. El hiato y la porción auricular conservan todos sus radios.
+      expect(nodes.map((n) => n.r)).toEqual([7, ...old.slice(1).map((n) => n.r)]);
+    } else if (nodes.length === old.length)
       expect(
         nodes.map((n) => n.r),
         id,
