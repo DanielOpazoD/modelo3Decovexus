@@ -58,6 +58,51 @@ describe('persistencia: la historia solo se mezcla con su misma geometría', () 
     expect(sim.renderer.cineFrame(sim.renderer.cineCount - 1).persistenceEpoch).toBe(current);
   });
 
+  it('al apretar o soltar en el mismo plano, la presión adquirida delimita la persistencia y las miradas', () => {
+    const { sim, frame } = rig(true);
+    const r = sim.renderer;
+    const epoch = () => r.cineFrame(r.cineCount - 1).persistenceEpoch;
+    frame();
+    frame();
+    frame();
+    const before = epoch();
+    // A 18 cm, dos muestras son 0,35 mm. La historia parte del apoyo inicial, no del último paso.
+    for (const lift of [-0.15, -0.3]) {
+      sim.setPose({ ...sim.pose, lift });
+      expect(frame()).toBeCloseTo(0.8, 6);
+      expect(r.compoundState().validCount).toBe(3);
+    }
+    for (const lift of [-0.45, -6, 0]) {
+      const previous = epoch();
+      sim.setPose({ ...sim.pose, lift });
+      expect(frame()).toBe(0);
+      expect(epoch()).toBe(previous + 1);
+      expect(r.compoundState()).toMatchObject({ look: 0, validCount: 1 });
+      for (const count of [2, 3]) {
+        expect(frame()).toBeCloseTo(0.8, 6);
+        expect(r.compoundState().validCount).toBe(count);
+      }
+    }
+    expect(epoch()).toBe(before + 3);
+  });
+
+  it('al reconstruir el cine recuerda el apoyo de ese cuadro aunque el compuesto esté apagado', () => {
+    const { sim, canvas, frame } = rig();
+    sim.setPose({ ...sim.pose, lift: -3 });
+    frame();
+    frame();
+    sim.setPose({ ...sim.pose, lift: 0 });
+    frame();
+    sim.frozen = true;
+    sim.renderer.cineSeal();
+    canvas.width -= 16;
+    sim.renderer.showCine(0);
+    sim.renderer.cineExit();
+    sim.frozen = false;
+    expect(frame()).toBe(0);
+    expect(frame()).toBeCloseTo(0.8, 6);
+  });
+
   it('un abanico gradual descarta las miradas de la rodaja anterior al acumular dos muestras', () => {
     const { sim, frame } = rig(true);
     frame();

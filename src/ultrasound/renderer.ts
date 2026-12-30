@@ -482,8 +482,9 @@ export class UltrasoundRenderer {
   private persistDepth = Number.NaN;
   private persistValid = false;
   private persistenceEpoch = 0;
-  /** Plano de la primera adquisición que sigue pesando. */
+  /** Plano y apoyo de la primera adquisición que sigue pesando. */
   private historyPlane: ProbeFrame | null = null;
+  private historyLift = 0;
   /**
    * Destinos de prueba de `PassRepeat`, dos por pasada. Solo existen si se ha pedido medir con
    * repeticiones (`frameCostMs`); `dispose` los libera.
@@ -1203,7 +1204,9 @@ export class UltrasoundRenderer {
     } else if (history) {
       const slide = Math.abs(dot(sub(fr.face, history.face), history.elevation));
       const swing = depth * length(sub(fr.elevation, history.elevation));
-      if (slide + swing > (2 * depth) / FINE_DEPTH) {
+      // Al comprimir puede cambiar la profundidad de las paredes sin cambiar de plano (decisión 600).
+      const lift = Math.abs(inputs.pose.lift - this.historyLift);
+      if (Math.max(slide + swing, lift) > (2 * depth) / FINE_DEPTH) {
         this.ring.invalidate();
         this.persistValid = false;
       }
@@ -1469,6 +1472,7 @@ export class UltrasoundRenderer {
         const restored = this.cineFrame(i);
         this.persistDepth = restored.bmode.depthMm;
         this.historyPlane = restored.anatomy.frame;
+        this.historyLift = restored.anatomy.pose.lift;
       }
     }
     this.cineShown = { index: i, w: W, h: H };
@@ -2082,6 +2086,7 @@ export class UltrasoundRenderer {
     const keep = this.persistValid && level === this.persistSpeckle && inputs.bmode.depthMm === this.persistDepth;
     if (!keep) {
       this.historyPlane = inputs.frame;
+      this.historyLift = inputs.pose.lift;
       this.persistenceEpoch++;
     }
     this.persistSpeckle = level;

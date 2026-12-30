@@ -18,11 +18,24 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
       await expect(slider).toHaveAttribute('min', '-25');
       await expect(slider).toHaveAttribute('max', '6');
       const readout = slider.locator('..').locator('output');
+      // El cambio de caso borra el cuadro anterior. Que el cambio de tamaño tampoco cuente como cambio de presión.
+      const serial = await page.evaluate(() => window.__vexusTest!.sim().renderer.acquisitionSerial);
+      await withinFrames(page, 12, 'primer cuadro del caso a este tamaño', async () =>
+        page.evaluate(
+          ({ id, serial }) => {
+            const s = window.__vexusTest!.sim();
+            const frame = s.renderer.displayedFrame;
+            return (s.patient.id === id && frame && frame.n > serial && frame.anatomy.pose.lift === 0) || 'falta la referencia sin presión';
+          },
+          { id: caseId, serial },
+        ),
+      );
       for (const [key, pressure, reading] of [
         ['End', 6, 'Compresión 6,0 mm'],
         ['Home', -25, 'Separación 25,0 mm'],
       ] as const) {
         await slider.focus();
+        const epoch = await page.evaluate(() => window.__vexusTest!.sim().renderer.displayedFrame!.persistenceEpoch);
         await slider.press(key);
         await expect(slider).toHaveValue(String(pressure));
         await expect(readout).toHaveText(reading);
@@ -34,6 +47,8 @@ for (const caseId of ['normal-adult', 'severe-congestion'])
             return (s.pose.lift === -p && acquired?.pose.lift === -p) || 'mando y adquisición aún no coinciden';
           }, pressure),
         );
+        // La imagen adquirida con el nuevo apoyo ya no arrastra los ecos del anterior.
+        expect(await page.evaluate(() => window.__vexusTest!.sim().renderer.displayedFrame!.persistenceEpoch)).toBeGreaterThan(epoch);
       }
       // El control real debe devolver la pose y la imagen desde la separación a contacto.
       await slider.evaluate((element: HTMLInputElement) => {
