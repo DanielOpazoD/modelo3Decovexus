@@ -158,7 +158,7 @@ function mount() {
     patches,
     scale: () => Math.round(sim.pwNyquistCms()),
     /** Una vena de velocidad constante (cm/s) desde ahora; se registra a la PRF de cada momento. */
-    flow: (dt: number, cms: number) => {
+    flow: (dt: number, cms: number, sync = true) => {
       const fft = 128;
       const fraction = cms / (2 * sim.pwNyquistCms());
       for (let t = 0; t < dt; t += 0.02) {
@@ -170,6 +170,7 @@ function mount() {
         sim.spectral.columns.push({ t: sim.physiology.clock.t + t, prfHz: sim.pw.prfHz, powerDb });
       }
       sim.physiology.clock.t += dt;
+      if (!sync) return;
       view.sync();
       const first = { progress: el('pw-progress').textContent, disabled: measure.ariaDisabled };
       view.tick(true);
@@ -269,6 +270,30 @@ describe('Consola PW: guía en vivo', () => {
 });
 
 describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
+  it.each(['válida', 'plegada', 'otra serie'])('entre la guía y Medir llega un pico nuevo con señal %s', (signal) => {
+    const m = mount();
+    m.load();
+    m.view.selectStep('renal');
+    m.imageDepth(110);
+    m.flow(4.1, 20);
+    expect(m.el('pw-placement').textContent).toBe('Pulsa «Medir» · 4 de 4 latidos utilizables');
+    // La adquisición avanza entre dos actualizaciones de la guía. El pico pediría otra PRF en vivo.
+    m.flow(1, 39, false);
+    if (signal === 'plegada') m.reject('aliasing');
+    if (signal === 'otra serie') m.intervene();
+    m.view.measure();
+    expect(m.patches).toHaveLength(0);
+    expect(m.store.get().frozen).toBe(signal === 'válida');
+    expect(m.savePw).toHaveBeenCalledTimes(signal === 'válida' ? 1 : 0);
+    if (signal === 'otra serie') {
+      expect(m.preparePw).not.toHaveBeenCalled();
+      expect(m.available()).toBe(false);
+    } else {
+      expect(m.preparePw).toHaveBeenCalledWith('renal', expect.any(Number), 5.1);
+      if (signal === 'plegada') expect(m.el('pw-placement').textContent).toBe('motivo aliasing');
+    }
+  });
+
   it('al reajustar la escala descarta los cuatro latidos y bloquea Medir en ese mismo cuadro', () => {
     const m = mount();
     m.load();

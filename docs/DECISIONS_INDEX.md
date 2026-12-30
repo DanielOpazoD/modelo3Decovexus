@@ -612,3 +612,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [606](DECISIONS.md#L14299) | Continuidad de las ramas portales en su origen | vigente |
 | [607](DECISIONS.md#L14309) | Mantener la escala de Color al abrir PW en el hígado | vigente |
 | [608](DECISIONS.md#L14319) | Vecindad de la prioridad de Color en milímetros | vigente |
+| [609](DECISIONS.md#L14328) | Medir en la escala que muestra la guía de PW | vigente |
