@@ -137,9 +137,10 @@ export const S0028_POINTS: readonly StartPoint[] = [
     // Decisiones 395 y 516: eje largo para las interlobares. El apoyo y el balanceo esquivan el borde de la 11.ª costilla.
     phi: 3.23173,
     z: -129.9244,
-    yaw: -0.35732,
-    rock: 0.24186,
-    tilt: -0.14178,
+    // Orientación fina para incluir la arteria vecina sin perder el eje de la vena (611).
+    yaw: -0.36332,
+    rock: 0.24286,
+    tilt: -0.13878,
     hint: 'Riñón derecho en eje largo, coronal desde la línea axilar media. Sigue el par en Color y centra la puerta PW entre arteria y vena.',
   },
   {

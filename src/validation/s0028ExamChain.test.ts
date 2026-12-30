@@ -3,7 +3,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadS0028 } from '../../tools/anatomy/s0028Windows';
 import { buildVesselTree } from '../anatomy/vesselTree';
 import { ABDOMINAL_HYPERTENSION, AF_MODERATE_CONGESTION, NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
-import { prfFromNyquistCms } from '../core/units';
+import { reduceEquipment } from '../app/equipment';
+import { defaultEquipment } from '../app/simulator';
+import { windowPreset } from '../app/windowPreset';
+import { C_RECONSTRUCTION_MM_S, dopplerShiftHz, prfFromNyquistCms } from '../core/units';
+import { flowBandMinHz } from '../doppler/measureQuality';
+import { captureNoiseFloorsDb, halfPlaneEnvelopeHz } from '../doppler/spectral';
+import { smoothSpectrum } from '../doppler/spectralMeasure';
 import { probeContact } from '../probe/contact';
 import { CONVEX_C35 } from '../probe/probe';
 import { classifyPortal, classifyVexusC } from '../vexus/classification';
@@ -25,6 +31,48 @@ beforeAll(() => {
 }, 60_000);
 
 describe('s0028: tres Doppler adquiridos y VCI de referencia (decisión 392)', () => {
+  it('en la focalizada del sano aparecen las dos bandas del par sin perder el flujo venoso continuo', () => {
+    const session = openSession(NORMAL_ADULT, 'apnea-expiratory');
+    while (session.engine.clock.t < 30) session.engine.step();
+    const contact = probeAt(session, 'renal');
+    const { f0Doppler, halfSector } = CONVEX_C35;
+    const { pw, bmode } = windowPreset('renal', f0Doppler).reduce(
+      (e, cmd) => reduceEquipment(e, cmd, { halfSectorRad: halfSector, cMmS: C_RECONSTRUCTION_MM_S }),
+      defaultEquipment(),
+    );
+    // La misma técnica que en el examen, sin buscar el centro arterial por separado.
+    const gate = placeGate(session, contact, ['interlobarVein1', 'interlobarVein2', 'interlobarVein3'], {
+      acoustic: false,
+      maxDepthMm: 170,
+    });
+    expect(gate?.vessel).toBe('interlobarVein2');
+    const { gateMm, prfHz, wallFilterHz } = pw;
+    const { captures, track } = acquire(session, contact, gate!, 'renal', {
+      gateMm,
+      prfHz,
+      wallFilterHz,
+      focusMm: bmode.focusMm,
+      seconds: 7,
+    });
+    const m = captures.at(-1)?.m;
+    expect(m?.quality.issue).toBeNull();
+    expect(m?.pattern).toBe('continuous');
+    expect(m?.anterogradeSign).toBe(-1);
+    expect(session.engine.samples.every((s) => s.qRenalVein >= 0)).toBe(true);
+    expect(track.some(({ vessels: v }) => v.interlobarArtery2 && v.interlobarVein2)).toBe(true);
+    // Solo en este control sin reflujo, banda positiva >10 cm/s mientras hay vena >2 cm/s.
+    // Regresión del encuadre (611), sin valor diagnóstico ni uso para clasificar el patrón.
+    const cols = smoothSpectrum(session.chain.spectral.columns);
+    const floors = captureNoiseFloorsDb(cols);
+    const paired = cols.filter((c, i) => {
+      const n = c.powerDb.length,
+        min = flowBandMinHz(wallFilterHz, prfHz, n);
+      const band = (sign: 1 | -1) => Math.abs(halfPlaneEnvelopeHz(c, n, floors[i], sign, min));
+      return band(1) > dopplerShiftHz(100, f0Doppler) && band(-1) > dopplerShiftHz(20, f0Doppler);
+    });
+    expect(paired.length / cols.length).toBeGreaterThan(0.4);
+  });
+
   it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {
     const session = openSession(SEVERE_CONGESTION, 'apnea-expiratory');
     while (session.engine.clock.t < 30) session.engine.step();

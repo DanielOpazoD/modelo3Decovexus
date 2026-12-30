@@ -83,10 +83,10 @@
       "label": "Renal",
       "phi": 3.23173,
       "z": -129.9244,
-      "yaw": -0.35732,
-      "tilt": -0.14178,
+      "yaw": -0.36332,
+      "tilt": -0.13878,
       "hint": "Riñón derecho en eje largo, coronal desde la línea axilar media. Sigue el par en Color y centra la puerta PW entre arteria y vena.",
-      "rock": 0.24186
+      "rock": 0.24286
     },
     {
       "id": "hepatorenal",
