@@ -26,6 +26,20 @@ citadas) es la referencia.
 | Casos trampa (`src/cases`)               | Cada trampa es un caso de referencia con solo el confusor (decisión 82): PIA 16 y PAD 14; IT 0,9, PAD 8,8 y VD 0,7; presión positiva con PEEP 12, FR 16 y PAD 8,4; resistencia intrahepática ×5 y distensibilidad 0,6. La cirrosis del modelo es esa resistencia (≥ 2 en `cases.test.ts`).                                                                                                                                                                                                                                                                                       | Discordancia robusta en respiración tranquila y en apnea; controles sin el confusor.                       | Casos publicados con PAD medida (PIA, IT, PEEP, gradiente portal).                                                              |
 | Porta invertida (`src/cases`)            | La congestión grave con IT 1,0 y PAD 22 (decisión 394): la onda v gigante invierte la porta en sístole (−15 a +27 cm/s, PF 130–155 %).                                                                                                                                                                                                                                                                                                                                                                                                                                           | Los tres territorios graves y la VCI dilatada salen del motor; control: el caso grave no la invierte.      | Casos publicados con PAD, IT y Doppler portal medidos en el mismo paciente.                                                     |
 
+### Presión y amplitud Doppler (612)
+
+En D, la insuficiencia tricuspídea y la presión auricular cambian el pulso que llega al riñón y la inversión portal.
+La [comparación tras 610](evidence/ola3-presion/despues-presion-1280x720.png) muestra oscilaciones del motor.
+La fracción renal de volumen retrógrado sobre anterógrado sigue alrededor del 40 %. Es un resultado pendiente de calibración humana.
+El RVSI mide la fracción de tiempo sin drenaje venoso y puede diferir de ese cociente de volúmenes.
+
+En el banco PW, con la misma puerta y cinco tomas solapadas en apnea, se pliegan a ±40 cm/s la porta de D y la suprahepática de E.
+A ±64 cm/s en el banco de señal, sin el límite de tiempo del tríplex, se midieron 37,1–38,1 cm/s en la porta y 43–44 cm/s de D diastólica en E.
+La primera excede los 16–33 cm/s de diez pacientes con presión derecha elevada de [Shih y cols.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4611553/).
+La segunda supera los 23,1 ± 6,0 cm/s de voluntarios sanos de [Sudhamshu y cols.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4100667/).
+La IT masiva con inversión portal y la hipertensión abdominal con fallo derecho requieren comparadores propios. Las diferencias de ángulo,
+respiración y población limitan la comparación. Se conserva la incertidumbre sobre ambos extremos sin imponer máximos diagnósticos.
+
 ### Ley transmural de las suprahepáticas (451)
 
 El área relativa es 1 a 2 mmHg transmurales, con área residual del 25 %. Crece 0,16 por mmHg con dos tramos de menor
