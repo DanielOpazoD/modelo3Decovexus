@@ -98,6 +98,18 @@ for (const patient of ['A', 'D']) {
     const diameter = await page.locator('[data-step="ivc"] .step-value').innerText();
     expect(diameter).toBe(severe ? '27,7 mm' : '14,4 mm');
 
+    const shown = () =>
+      page.evaluate(() => {
+        const f = window.__vexusTest!.sim().renderer.displayedFrame!;
+        return {
+          t: f.t,
+          pose: f.anatomy.pose,
+          gate: f.pwCursor,
+          depth: f.bmode.depthMm,
+          scale: document.querySelector('#pw-scale')!.getAttribute('aria-label'),
+        };
+      });
+    const takes: Awaited<ReturnType<typeof shown>>[] = [];
     for (const [vessel, view, x, y] of [
       ['hepatic', 'intercostal', 0.527, 0.415],
       ['portal', 'portal', 0.5262, 0.5351],
@@ -140,6 +152,7 @@ for (const patient of ['A', 'D']) {
       await measure.click();
       const status = page.locator('#pw-review-status');
       await expect(status).toBeVisible();
+      if (severe) takes.push(await shown());
       await expect(status).toContainText('4 de 4 latidos utilizables');
       if (severe && vessel === 'hepatic') await expect(status).toHaveText(/^S -\d+,\d · D \d+,\d cm\/s · 4 de 4 latidos utilizables$/);
       if (severe && vessel === 'portal')
@@ -156,6 +169,19 @@ for (const patient of ['A', 'D']) {
     await expect(result.locator('[data-review-pw]')).toHaveCount(3);
     await expect(grade).toHaveText(severe ? 'VExUS 3 · completo' : 'VExUS 0 · cava < 2 cm');
     if (severe) {
+      // Leer las marcas realmente dibujadas en el espectro de esta presentación. Cambiar solo
+      // el nombre o incluso el cuadro B sin cambiar la curva no debe bastar.
+      const marks = await page.evaluateHandle(() => {
+        const ctx = document.querySelector<HTMLCanvasElement>('#spectrum')!.getContext('2d')!;
+        const draw = ctx.fillText.bind(ctx);
+        const labels = new Set<string>();
+        ctx.fillText = (...args) => {
+          if (args[0].startsWith('PW ±')) labels.clear();
+          else labels.add(args[0]);
+          draw(...args);
+        };
+        return labels;
+      });
       for (const [width, height] of [
         [1280, 720],
         [1440, 900],
@@ -178,7 +204,24 @@ for (const patient of ['A', 'D']) {
         for (let i = 0; i < 3; i++) {
           const row = rows.nth(i);
           await row.press(i === 1 ? 'Space' : 'Enter');
+          const territory = ['hepatic', 'portal', 'renal'][i];
+          await expect(page.locator('#pw-archive-label')).toHaveText('Toma guardada · ' + ['Suprahepática', 'Porta', 'Renal'][i]);
+          await expect(page.locator('#pw-archive')).toBeVisible();
+          await expect(page.locator('#pw-capture')).toBeHidden();
+          await expect(page.locator('.step.active .step-head')).toHaveAttribute('data-step', territory);
+          await expect(page.locator('.win-options:visible')).toHaveCount(0);
           await expect(row).toBeFocused();
+          expect(await shown()).toEqual(takes[i]);
+          await expect(page.locator('#image-knobs')).toBeHidden();
+          await expect(page.locator('#hud-tr')).toContainText(String(takes[i].depth / 10).replace('.', ',') + ' cm ·');
+          await frames(page, 1);
+          expect(await shown()).toEqual(takes[i]);
+          const labels = await marks.evaluate((set) => Array.from(set));
+          if (territory === 'portal') expect(labels).toEqual(expect.arrayContaining(['Vmáx', 'Vmín']));
+          else {
+            expect(labels).toContain('D');
+            expect(labels).not.toContain('Vmáx');
+          }
           await expect(page.locator('.vignette')).toBeHidden();
           await expect(result.locator('details[open] summary')).toHaveText(await row.innerText());
           await expect(result.locator('.grade')).toBeInViewport({ ratio: 1 });
@@ -187,11 +230,24 @@ for (const patient of ['A', 'D']) {
           if (i === 1) await page.screenshot({ path: test.info().outputPath(`detalle-porta-${width}x${height}.png`) });
         }
         await context.press('Space');
+        await expect(page.locator('#pw-archive')).toBeHidden();
+        await expect(page.locator('[data-step="renal"]')).toHaveAttribute('aria-expanded', 'true');
+        expect(await shown()).toEqual(takes[2]);
         await expect(context).toBeFocused();
+        await expect(page.locator('#image-knobs')).toBeVisible();
         await expect(result.locator('details[open]')).toHaveCount(0);
         await expect(page.locator('.vignette')).toBeVisible();
         await fits();
       }
+      const portal = result.locator('[data-review-pw="portal"] summary');
+      await portal.click();
+      await expect(page.locator('#pw-archive')).toBeVisible();
+      expect(await shown()).toEqual(takes[1]);
+      await page.getByRole('button', { name: 'Cerrar toma' }).click();
+      await expect(portal).toBeFocused();
+      await expect(result.locator('details[open]')).toHaveCount(0);
+      expect(await shown()).toEqual(takes[2]);
+      await expect(grade).toHaveText('VExUS 3 · completo');
     }
     expect(errors).toEqual([]);
   });

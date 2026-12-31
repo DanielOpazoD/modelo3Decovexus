@@ -32,7 +32,7 @@ export interface PanelContext {
   sync(): void;
   /** Publica el espectro anotado en el mismo evento que el resultado, sin esperar otra pasada GPU. */
   onCapture?: () => void;
-  onReviewPw?: (capture: SavedPw | null, trigger?: HTMLButtonElement) => void;
+  onReviewPw?: (capture: SavedPw | null, detail?: HTMLDetailsElement | null) => void;
   /** Pide otra respiración al paciente, desde la barra o desde Ajustes. */
   setRespiration(pattern: RespiratoryPattern): void;
   /** La imagen enfocable: Medir le pasa el foco al armar el calibrador, que se mide con el teclado sobre ella. */

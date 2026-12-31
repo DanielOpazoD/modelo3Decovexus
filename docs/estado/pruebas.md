@@ -34,6 +34,7 @@ respiración tranquila.
 `e2e/studentExam.spec.ts` mide la VCI y sitúa las tres puertas PW por clic en A y D en apnea. En D repite el calibre
 sobre el mismo cuadro tras excluir del grado una distancia con el centro fuera de la VCI (619). Comprueba el rechazo de una puerta sin flujo antes de recolocarla. El alumno revisa el grado
 de sus tomas. Las posiciones se eligieron mirando la imagen a 1280 × 720. Si cambia el plano, hay que volver a mirarlo.
+En D la revisión contrasta los tres cuadros, la puerta, la profundidad, la escala y las marcas del espectro con el territorio abierto a 1280 × 720 y 1440 × 900 (621). `spectralConsole.spec.ts` verifica el regreso a la exploración y la pérdida del cine al recuperar WebGL.
 
 `s0028ExamChain.test.ts` aísla los tres Doppler usando el diámetro de referencia de la VCI. Reproduce el aliasing
 de la D suprahepática a ±40 cm/s en el caso de PIA alta y verifica que

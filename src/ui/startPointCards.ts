@@ -101,6 +101,8 @@ export class ExamSteps {
     value: HTMLElement;
   }> = [];
   #target: StartPoint;
+  /** El cine muestra un territorio sin mover la sonda ni cambiar el destino al reanudar. */
+  review?: Territory;
   #step: Territory = WINDOW_GROUPS[0].id;
 
   constructor(
@@ -180,12 +182,12 @@ export class ExamSteps {
       else card.removeAttribute('aria-current');
     }
     for (const { id, row, head, options, value } of this.#steps) {
-      const active = id === this.#step;
+      const active = id === (this.review ?? this.#step);
       const text = this.deps.result(id);
       row.classList.toggle('active', active);
       row.classList.toggle('done', !!text);
-      options.hidden = !active;
-      head.setAttribute('aria-expanded', String(active));
+      options.hidden = !active || !!this.review;
+      head.setAttribute('aria-expanded', String(!options.hidden));
       syncText(value, text);
     }
   }
