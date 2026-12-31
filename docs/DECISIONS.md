@@ -14471,3 +14471,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Refutación.** Usar la escala horizontal en ambas coordenadas del segundo punto hace fallar el control. Se conserva la prueba original.
 **Resultado.** En 27 pares fraccionarios el error es menor de 10⁻⁹ mm. En los 27 redondeados el máximo es 0,2684 mm. [Antes](evidence/ola4-distancias/antes-C35-1280x720.png) y [después](evidence/ola4-distancias/despues-C35-1280x720.png).
 **Límites.** Se verifica la geometría de las marcas. No incluye resolución acústica, reconocimiento de la pared ni incertidumbre clínica.
+
+## 625. Medir la respuesta a reflectores puntuales en las pasadas axial y lateral
+
+**Defecto.** Una anchura nominal correcta puede ocultar un error de muestreo en la GPU y hacer que dos estructuras parezcan resolubles.
+**Decisión.** Dos impulsos separados con amplitudes 1 y ¼ a 45, 90 y 135 mm nominales. C35 fundamental a 18 cm y foco a 90 mm. Aislar las pasadas C y D sin ruido, pedestal ni reverberación.
+**Predicción.** El pico queda en el reflector. El ancho a media amplitud difiere del nominal en menos de un paso por eje y la razón de picos conserva 12,04 dB dentro de 0,01 dB (dos potencias de dos en coma flotante).
+**Refutación.** Una dilatación axial o lateral al doble o perder el contraste debe hacer fallar el ensayo. Los controles no modifican el producto.
+**Límites.** Contraste de envolvente antes de la compresión. La resolución de imagen clínica con ruido y dispersión requiere un patrón físico independiente.
+**Resultado.** Máximo error axial 0,007 mm y lateral 0,122 mm. Los tres controles negativos fallan. [Predicción](evidence/ola4-reflectores/antes-B-1280x720.png) y [medición](evidence/ola4-reflectores/despues-B-1280x720.png).

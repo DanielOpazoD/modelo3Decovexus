@@ -59,3 +59,4 @@ venousAcquisition.spec.ts › ventana renal pareada: cambia puerta, conserva pac
 venousViewer.spec.ts › comparación venosa: reloj único, cursor, pausa, escala y cierre accesible sin cambiar al paciente
 wallTextureParity.spec.ts › línea alba, capas, septos y estrías de pared coinciden entre CPU y GLSL
 windowSelector.spec.ts › el examen son cuatro pasos con once ventanas, y Enter abre la porta subcostal en 2D
+pointResponse.spec.ts › C35: anchuras y contraste de dos reflectores en las pasadas axial y lateral
