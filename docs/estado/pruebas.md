@@ -95,6 +95,8 @@ ampliar plazos (decisión 322).
 - El veredicto protegido exige todos los trabajos de la grada y comprueba también los informes de cobertura.
   Solo entonces se publica el recibo de aceptación. La reutilización de un veredicto exige un árbol idéntico según las reglas de la CI.
 
+En E, `ivcWallPressure.test.ts` contrasta volumen, elipse, caudal y máximo AP a dos presiones abdominales (decisión 623).
+
 ## Guardas estáticas recientes
 
 - Registro de gemelos CPU/GLSL y CPU/Worker: cada par nombra su prueba de paridad (decisión 322, punto 5).

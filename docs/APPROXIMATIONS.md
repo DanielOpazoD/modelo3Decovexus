@@ -390,6 +390,26 @@ todos los patrones renales. No se trasladan esos coeficientes a una VCI humana c
 si estuvieran calibrados. La formulación, protocolo, negativos y frontera están en
 [el informe del ensayo](fidelity/ivc-wall-frontier.md); no sustituye la decisión 73.
 
+### VCI infrahepática del caso E (623)
+
+Se varió solo la presión intraabdominal basal (PIA) en E. La diferencia es el máximo absoluto entre
+diámetros equivalentes de la elipse visible y del volumen de la red dividido por la longitud.
+El máximo anteroposterior (AP) se mide aparte. Ventana de 30 a 42 s tras el inicio, paso de 4 ms.
+
+| Respiración       | PIA (mmHg) | Diferencia (mm) | Máximo AP (mm) |
+| ----------------- | ---------: | --------------: | -------------: |
+| Tranquila         |          6 |            1,88 |          29,84 |
+| Tranquila         |         16 |            6,08 |          14,29 |
+| Apnea espiratoria |          6 |            1,32 |          30,09 |
+| Apnea espiratoria |         16 |            3,59 |          15,47 |
+
+A los 34,152 s con PIA 16 y respiración tranquila, los diámetros equivalentes son 12,86 y 6,78 mm.
+La prueba reconstruye el área de almacenamiento desde dos elipses consecutivas mediante
+`A[n] + (A[n] − A[n−1]) / expm1(Δt / 0,2 s)`. El error máximo en diámetro queda por debajo de
+10⁻⁸ mm. Es precisión numérica. El retardo explica la separación entre señales, mientras que el
+cambio de PIA modifica también la red. La inversión solo sirve para auditar el modelo. No se aplica
+al calibre del alumno. El tiempo de respuesta sigue sin calibración humana (316).
+
 ### s0028: paquete B, pared y sólidos (317–321)
 
 P2 r2b (320) lleva la pared regional r1c a CPU, Worker del corte, 3D y GPU con una sola regla: proyección EDT

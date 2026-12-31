@@ -626,3 +626,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [620](DECISIONS.md#L14430) | Mostrar la variación de la pulsatilidad al congelar la porta | vigente |
 | [621](DECISIONS.md#L14439) | Revisar medición, cine y Doppler desde la misma fila | vigente |
 | [622](DECISIONS.md#L14448) | Retirar cuatro programas sin consumidor del navegador 3D | vigente |
+| [623](DECISIONS.md#L14457) | Separar presión abdominal y retardo de la pared cava en E | vigente |
