@@ -209,11 +209,11 @@ const S0028_PLEURA_GLSL = /* glsl */ `
  *  - cada ida y vuelta pleura–sonda vale R_t = 0,3 (la de la serie de la cortina, `PLEURA_RT`) por exp(−sen²α/0,06), con α la
  *    incidencia de esa mirada en la pleura del mundo: 0,7 a 8°, 0,1 a 20° y nada a 40°. [EXTRAPOLACIÓN PROPIA]
  *  - el espejo se apaga donde el haz reflejado vuelve a la piel (`mirrorDb`, `S0028_MIRROR_GLSL`).
- * Tras el gas sin espejo cada vuelta vale R_t (575), con un 50 % [ESTIMADO] de retorno proyectado en la pleura lisa (628).
+ * Tras el gas sin espejo cada vuelta vale R_t (575), con mezcla local de retorno disperso y proyectado (629).
  */
 const S0028_MIRROR_TAIL_GLSL = /* glsl */ ` if (dot(c.n, c.n) < 2.0) { gasSeg = float(s); gasKind = 1.5; }`;
-const S0028_REPLICA_GLSL = /* glsl */ `(mirrorHit < 0.0 ? PLEURA_RT * mix(0.5, 1.0, clamp(2.0 + g.z, 0.0, 1.0)) : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dir0)) / 0.06))`;
-const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? PLEURA_RT * mix(0.5, 1.0, clamp(2.0 + g.z, 0.0, 1.0)) : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dirK)) / 0.06))`;
+const S0028_REPLICA_GLSL = /* glsl */ `(mirrorHit < 0.0 ? PLEURA_RT * clamp(2.0 + g.z, 0.0, 1.0) : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dir0)) / 0.06))`;
+const S0028_REPLICA_STEERED_GLSL = /* glsl */ `(sMirror < 0.0 ? PLEURA_RT * clamp(2.0 + g.z, 0.0, 1.0) : PLEURA_RT * exp(-(0.5 + 0.5 * dot(dir, dirK)) / 0.06))`;
 
 // [ESTIMADO] El pulso entero en las tres miradas (573) excedía el blanco tras la cava: una banda gruesa en vez de una línea.
 // −11 dB en la base medial, calibrado en GPU real junto con la ganancia 0,42 de la interfaz (587): −18,8 dB netos. Se conserva
@@ -227,6 +227,11 @@ export function s0028PleuraReturn(beamCos: number): number {
   return Math.max(0, 2 * Math.min(1, Math.max(0, beamCos)) ** 2 - 1);
 }
 
+/** [ESTIMADO] Variación en parches de 3 mm. En incidencia normal ambas componentes vuelven a la sonda. @twin gas-intestinal */
+export function s0028PleuraBounce(beamCos: number, texture: number): number {
+  return mix(mix(0.35, 0.65, smoothstep(0.2, 0.8, texture)), 1, s0028PleuraReturn(beamCos));
+}
+
 /** Abscisa del punto de gas en el mundo, en mm. @twin gas-intestinal */
 export function s0028PleuraGain(xMm: number, beamCos: number): number {
   const lateral = smoothstep(...PLEURA_BLEND_MM, Math.abs(xMm));
@@ -237,14 +242,19 @@ export function s0028PleuraGain(xMm: number, beamCos: number): number {
  * Cara del pulmón que no hace espejo (decisión 547): línea lisa a la profundidad en que empieza el pulmón, con el brillo de la cara
  * hepática del diafragma que continúa. Con la cara a tramos del gas intestinal, 9 veces más débil, el diafragma de la esplenorrenal
  * desaparecía 16 mm antes de la pared posterior. Se apaga cuando el haz la roza: ahí daba un escalón por línea. [EXTRAPOLACIÓN PROPIA]
- * En .z va proyección − 2 ∈ [−2, −1]: sin estría y con la cola sucia propia de esta cara (`GAS_FACE.smoothFaceTail`, decisión 573).
+ * En .z va retorno − 2 ∈ [−2, −1]: sin estría y con la cola sucia propia de esta cara (`GAS_FACE.smoothFaceTail`, decisión 573).
  */
-const pleuraFace = (point: string, step: string): string => /* glsl */ `float lungGapMm=s28PT(toMaterial(${point}),2);
+const pleuraFace = (point: string, step: string): string => /* glsl */ `vec3 hitMat=toMaterial(${point});
+  float lungGapMm=s28PT(hitMat,2);
   if(lungGapMm<1.0){
-    float beamCos=0.5*(s28PT(toMaterial(${point}-2.0*normalize(${point}-uCurvC)),2)-lungGapMm);
+    vec3 nearMat=toMaterial(${point}-2.0*normalize(${point}-uCurvC));
+    float beamCos=0.5*(s28PT(nearMat,2)-lungGapMm);
     float pleuralCos=clamp(beamCos,0.0,1.0);
-    return vec3(clamp(-lungGapMm/max(beamCos,0.3),0.0,${step}),
-      mix(${PLEURA_GAIN.map(glslFloat).join(',')},smoothstep(${PLEURA_BLEND_MM.map(glslFloat).join(',')},abs(${point}.x)))*smoothstep(0.35,0.85,beamCos),max(0.0,2.0*pleuralCos*pleuralCos-1.0)-2.0);
+    float backMm=clamp(-lungGapMm/max(beamCos,0.3),0.0,${step});
+    vec3 patchMm=mix(hitMat,nearMat,0.5*backMm);
+    float diffusePart=mix(0.35,0.65,smoothstep(0.2,0.8,valueNoise(patchMm/3.0,uSeed+37.0)));
+    return vec3(backMm,
+      mix(${PLEURA_GAIN.map(glslFloat).join(',')},smoothstep(${PLEURA_BLEND_MM.map(glslFloat).join(',')},abs(${point}.x)))*smoothstep(0.35,0.85,beamCos),mix(diffusePart,1.0,max(0.0,2.0*pleuralCos*pleuralCos-1.0))-2.0);
   }`;
 
 /**
