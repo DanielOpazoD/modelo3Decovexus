@@ -88,6 +88,7 @@ function straightTube() {
     ({
       resp: { diaphragmCaudalMm: D, diaphragmVelocityMmS: v },
       velocities,
+      hvRecentSpeed: Math.abs(velocities.hvRight),
       hvRadiusScale: 1,
       pvRadiusScale: 1,
     }) as unknown as PhysiologySample;
@@ -155,6 +156,7 @@ function junctionTube() {
     ({
       resp: { diaphragmCaudalMm: D, diaphragmVelocityMmS: v },
       velocities,
+      pvRecentSpeed: Math.abs(velocities.pvTrunk),
       hvRadiusScale: 1,
       pvRadiusScale: 1,
     }) as unknown as PhysiologySample;
@@ -239,6 +241,8 @@ function crossedTubes(other: { id: string; tube: Tube }, velocities: Record<stri
     ({
       resp: { diaphragmCaudalMm: 0, diaphragmVelocityMmS: 0 },
       velocities,
+      hvRecentSpeed: Math.abs(velocities.hvRight),
+      pvRecentSpeed: Math.abs(velocities.pvTrunk ?? 0),
       hvRadiusScale: sample.scale,
       pvRadiusScale: 1,
     }) as unknown as PhysiologySample;
