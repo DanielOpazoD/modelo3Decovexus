@@ -966,8 +966,10 @@ vec2 steeredField() {
       if (curtain && sGas > sD) Tg = min(min(Tg, texture(uTrans2, uvG).y * coupling) * gain, tD * coupling);
       float amp = 0.0;
       for (int k = 2; k <= 4; k++) {
-        float z = (s - float(k) * sGas) / 1.2;
-        amp += pow(0.5, float(k - 1)) * pow(Tg, float(k)) * exp(-0.5 * z * z);
+        // La dispersión en D se multiplica por k. Conservar el área de la amplitud coherente antes de C (628).
+        float widthMm = g.z < 0.0 ? float(k) * IFACE_SIGMA_H : 1.2;
+        float z = (s - float(k) * (sGas - (g.z < 0.0 ? g.x : 0.0))) / widthMm;
+        amp += pow(0.5, float(k - 1)) * pow(Tg, float(k)) * exp(-0.5 * z * z) * (1.2 / widthMm);
       }
       tissue += vec2(amp * 0.9, 0.0);
       if (gasKind > 1.5)
@@ -1299,8 +1301,10 @@ ${init ? `  ${init}\n` : ''}  float theta = lineTheta(vUv.x);
       float Tg = (curtain && gasHit > D ? min(min(tg, texture(uTrans2, uvG).x) * gain, tD) : tg) * coupling;
       float a = 0.0;
       for (int k = 2; k <= 4; k++) {
-        float z = (r - float(k) * (gasHit - g.x)) / 1.2;
-        a += pow(0.5, float(k - 1)) * pow(Tg, float(k)) * exp(-0.5 * z * z);
+        // La dispersión en D se multiplica por k. Conservar el área de la amplitud coherente antes de C (628).
+        float widthMm = g.z < 0.0 ? float(k) * IFACE_SIGMA_H : 1.2;
+        float z = (r - float(k) * (gasHit - g.x)) / widthMm;
+        a += pow(0.5, float(k - 1)) * pow(Tg, float(k)) * exp(-0.5 * z * z) * (1.2 / widthMm);
       }
       tissue += vec2(a * (0.9 + ${glslFloat(GAS_FACE.replicaGain)} * g.y), 0.0);
       if (t1.w > 1.5) {

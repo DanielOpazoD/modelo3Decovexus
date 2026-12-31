@@ -4,7 +4,7 @@ import { minifyGlslBody } from '../../tools/build/glslMinify';
 import { RIGID_BASE } from '../anatomy/gpu/anatomy.glsl';
 import { BEHIND_HEART_GLSL } from '../anatomy/gpu/s0028Heart.glsl';
 import { personShader } from '../anatomy/gpu/personShader';
-import { s0028PleuraGain } from '../anatomy/gpu/s0028Wall.glsl';
+import { s0028PleuraGain, s0028PleuraReturn } from '../anatomy/gpu/s0028Wall.glsl';
 import { Interface } from '../anatomy/interfaces';
 import { S0028_INTERFACE_LOOK } from '../anatomy/people/s0028/gpu';
 import { S0028_FLANK_SUPPORT, S0028_RENAL_SUPPORT } from '../anatomy/people/s0028/respiratorySupport';
@@ -42,9 +42,9 @@ it('s0028 dibuja las fascias de la pared con reflectividad uniforme y solo refle
 
 it('la cara del pulmón que no hace espejo es una línea lisa, en las dos miradas y también compactada (547)', () => {
   // Antes de los tres ruidos del gas intestinal: donde empieza el pulmón, con ganancia según la incidencia y sin colas de cometa.
-  // El −1 del peso de la estría le da su propia cola (`GAS_FACE.smoothFaceTail`, decisión 573).
+  // El signo negativo del peso de la estría le da su propia cola (`GAS_FACE.smoothFaceTail`, decisión 573).
   const pleura =
-    /vec3\s+bowelGas\([^)]*\)\s*\{\s*float lungGapMm=s28PT\(toMaterial\(p\),2\);\s*if\(lungGapMm<1\.0\)\{[^}]*smoothstep\(0\.35,0\.85,beamCos\),-1\.0\);\s*\}/;
+    /vec3\s+bowelGas\([^)]*\)\s*\{\s*float lungGapMm=s28PT\(toMaterial\(p\),2\);\s*if\(lungGapMm<1\.0\)\{[^}]*smoothstep\(0\.35,0\.85,beamCos\),max\(0\.0,2\.0\*pleuralCos\*pleuralCos-1\.0\)-2\.0\);\s*\}/;
   const sources = [PASSES.FRAG_RAWFIELD, PASSES.FRAG_RAWFIELD_STEERED];
   for (const source of sources) {
     expect(personShader(source, { person: 's0028', bundle })).toMatch(pleura);
@@ -52,6 +52,15 @@ it('la cara del pulmón que no hace espejo es una línea lisa, en las dos mirada
     // La fuente común no la lleva.
     expect(source).not.toMatch(/lungGapMm/);
   }
+});
+
+it('cada retorno especular pierde la proyección que no vuelve a la sonda (628)', () => {
+  for (const deg of [0, 10, 25, 40, 45, 60, 90]) {
+    const incidence = (deg * Math.PI) / 180;
+    expect(s0028PleuraReturn(Math.cos(incidence))).toBeCloseTo(Math.max(0, Math.cos(2 * incidence)), 12);
+  }
+  expect(s0028PleuraReturn(-1)).toBe(0);
+  expect(s0028PleuraReturn(1.1)).toBe(1);
 });
 
 it('s0028 conserva la ganancia pleural intercostal y quita el exceso medial en las tres miradas', () => {
@@ -78,7 +87,7 @@ it('s0028 conserva la ganancia pleural intercostal y quita el exceso medial en l
   for (const source of [FRAG_RAWFIELD, FRAG_RAWFIELD_STEERED, FRAG_RAWFIELD_CACHED, FRAG_RAWFIELD_CACHED_STEERED]) {
     for (const variant of [source, minifyGlslBody([source], [], undefined, 'join')]) {
       expect(personShader(variant, { person: 's0028', bundle })).toContain(
-        `mix(${medial},8.0,smoothstep(15.0,25.0,abs(p.x)))*smoothstep(0.35,0.85,beamCos),-1.0)`,
+        `mix(${medial},8.0,smoothstep(15.0,25.0,abs(p.x)))*smoothstep(0.35,0.85,beamCos),max(0.0,2.0*pleuralCos*pleuralCos-1.0)-2.0)`,
       );
     }
   }
@@ -181,9 +190,9 @@ it('detrás de la pleura que hace espejo hay cola sucia, y las réplicas depende
   const at = (source: string, person: 's0028' | 'current') =>
     personShader(source, person === 's0028' ? { person, bundle } : { person }).replace(/\s+/g, '');
   const tail = 'gasSeg=float(s);gasKind=1.5;';
-  // Sin espejo, cada vuelta vale también R_t (decisión 575; era 0,5).
-  const look0 = 'pow((mirrorHit<0.0?PLEURA_RT:PLEURA_RT*exp(-(0.5+0.5*dot(dir,dir0))/0.06)),float(';
-  const steered = 'pow((sMirror<0.0?PLEURA_RT:PLEURA_RT*exp(-(0.5+0.5*dot(dir,dirK))/0.06)),float(';
+  // Sin espejo, la pleura proyecta parte de R_t en cada vuelta (628). El gas intestinal conserva R_t.
+  const look0 = 'pow((mirrorHit<0.0?PLEURA_RT*mix(0.5,1.0,clamp(2.0+g.z,0.0,1.0)):PLEURA_RT*exp(-(0.5+0.5*dot(dir,dir0))/0.06)),float(';
+  const steered = 'pow((sMirror<0.0?PLEURA_RT*mix(0.5,1.0,clamp(2.0+g.z,0.0,1.0)):PLEURA_RT*exp(-(0.5+0.5*dot(dir,dirK))/0.06)),float(';
   for (const source of [PASSES.FRAG_TRANS_HITS, PASSES.FRAG_TRANS_HITS_INITIAL]) {
     expect(at(source, 's0028').split(tail)).toHaveLength(2);
     expect(at(source, 'current')).not.toContain(tail);

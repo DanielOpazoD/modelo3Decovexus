@@ -314,7 +314,7 @@ describe('rama dirigida de la pasada B: geometría (decisión 58)', () => {
       'float rhoG = sqrt(uCurvR * uCurvR + sg * sg + 2.0 * sg * uSteer.z);',
       'float alphaG = phiK + uSteer.x - steerBeta(rhoG, a);',
       'float Tg = texture(uTrans3, vec2((alphaG + uHalfSector) / (2.0 * uHalfSector), (rhoG - uCurvR) / uDepth)).x * coupling;',
-      'float z = (s - float(k) * sGas) / 1.2;',
+      'float z = (s - float(k) * (sGas - (g.z < 0.0 ? g.x : 0.0))) / widthMm;',
       'scattererField(vec3(uK * 190.0, s * 0.9, 0.0), 0.6, uSeed + 3.0 + uLookSalt) * bowelGasTail(g.z, s - sGas, sGas) * Tg * exp(-(s - sGas) / 15.0)',
       'if (s < TRANSIENT_SKIP_MM)',
       'scattererField(vec3(uK * 190.0, s * 3.0, 1.0), 0.8, uSeed + 7.0 + uLookSalt) * TRANSIENT_AMPLITUDE * uTransientGain * exp(-s / TRANSIENT_DECAY_MM) * coupling',
