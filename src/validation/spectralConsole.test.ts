@@ -24,7 +24,7 @@ type Fake = FakeElement & { ariaDisabled: string | null; onclick: (e: { detail: 
 const F0 = CONVEX_C35_PROFILE.geometry.f0Doppler;
 const PW = { ...DEFAULT_PW, enabled: true, prfHz: windowPwPrfHz(F0) };
 
-function mount() {
+function mount(pulsatilityByBeat?: number[]) {
   const ids = new Map<string, Fake>();
   const el = (id: string) => {
     if (!ids.has(id)) ids.set(id, Object.assign(new FakeElement('button'), { ariaDisabled: null, onclick: () => undefined }));
@@ -81,7 +81,13 @@ function mount() {
       ({
         sim,
         stamp: { epoch: sim.acquisitionEpoch, revision: sim.pwChain.revision },
-        observation: { kind: 'portal', pulsatilityFraction: 17.1, quality: qualityOf(after, end) },
+        observation: {
+          kind: 'portal',
+          beats: qualityOf(after, end).beats,
+          pulsatilityByBeat,
+          pulsatilityFraction: 17.1,
+          quality: qualityOf(after, end),
+        },
         beats: [],
         overlay: {},
       }) as unknown as PreparedPw,
@@ -240,6 +246,15 @@ describe('Consola PW: guía en vivo', () => {
     expect(m.savePw).not.toHaveBeenCalled();
   });
 
+  it('muestra la dispersión de la PF observada sin adelantar la interpretación del cruce', () => {
+    const m = mount([12, 16, 18.2, 35]);
+    m.load();
+    m.advance(4);
+    m.view.measure();
+    expect(m.status()).toBe('PF mediana 17,1 % · rango 12,0–35,0 % · 4 de 4 latidos utilizables');
+    expect(m.savePw).toHaveBeenCalledTimes(1);
+  });
+
   it('distingue la espera de una muestra que ya se puede medir a mano y solo muestra un recuento', () => {
     const m = mount();
     m.load();
@@ -252,7 +267,7 @@ describe('Consola PW: guía en vivo', () => {
     expect(m.el('pw-progress').hidden).toBe(true);
     m.view.measure();
     expect(m.savePw).toHaveBeenCalledTimes(1);
-    expect(m.status()).toBe('Pulsatilidad 17,1 % · 3 de 3 latidos utilizables');
+    expect(m.status()).toBe('PF mediana 17,1 % · 3 de 3 latidos utilizables');
   });
 
   it.each([
@@ -463,7 +478,7 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
     m.tick(1);
     expect(m.savePw).toHaveBeenCalledTimes(1);
     expect(m.store.get().frozen).toBe(true);
-    expect(m.status()).toMatch(/^Pulsatilidad 17,1 %/);
+    expect(m.status()).toMatch(/^PF mediana 17,1 %/);
     m.tick(5);
     expect(m.savePw).toHaveBeenCalledTimes(1);
     expect(m.holdBreath).toHaveBeenCalledTimes(1);
@@ -677,7 +692,7 @@ describe('Consola PW: cambio de caso con la imagen congelada', () => {
     const m = mount();
     m.advance(5);
     m.view.measure();
-    expect(m.status()).toMatch(/^Pulsatilidad 17,1 %/);
+    expect(m.status()).toMatch(/^PF mediana 17,1 %/);
     m.nextPatient();
     expect(m.store.get().frozen).toBe(true);
     expect(m.status()).toBe('');

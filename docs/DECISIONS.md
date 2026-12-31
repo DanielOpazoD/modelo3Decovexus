@@ -14426,3 +14426,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límites.** Ayuda de supervisión propia del simulador. Un centro dentro no acredita las paredes, la perpendicularidad ni la fase respiratoria. No se modifica la franja M.
 **Refutación.** Rechazar si pasa el tejido de D, se bloquean las paredes de A o D, una distancia inválida desplaza el máximo M o cambia la sonda al consultar el cine.
 **Resultado.** En D, 10,8 mm sobre tejido pasan de [grado 0](evidence/ola4-vci/antes-tejido-1280x720.png) a [VCI no medida](evidence/ola4-vci/despues-tejido-1280x720.png). La [repetición](evidence/ola4-vci/despues-paredes-1280x720.png) recupera 27,7 mm en el mismo cuadro.
+
+## 620. Mostrar la variación de la pulsatilidad al congelar la porta
+
+**Defecto.** En C con FA, la consola mostraba una sola PF. En 4 de 24 registros la mediana y la de los extremos de Q/A de esos ciclos discrepan de categoría al 30 %. Los cuatro rangos observados cruzan el umbral.
+**Decisión.** Mostrar mediana y rango de las PF medidas por latido en toda toma portal aceptada. Reservar los umbrales y la recomendación para la revisión del alumno. Identificar las cotas inferiores cuando el filtro oculta el valle.
+**Predicción.** El operador ve la dispersión al decidir si repite. Señal, aceptación, PF, clases y grado son los mismos.
+**Límites.** Rango muestral, sin inferencia poblacional. El eje y Q/A difieren antes del procesamiento. El filtro más corto empeoró controles de flujo constante, por lo que se conserva el actual.
+**Refutación.** Descartar si se filtran umbrales antes de revisar, aparecen extremos sin datos completos, se confunden cotas con medidas o cambia la señal.
+**Resultado.** En C se conserva el [35,7 % inicial](evidence/ola4-fa/antes-portal-C-ampliado-1280x720.png) y se añade el [rango 31,3–38,5 %](evidence/ola4-fa/despues-portal-C-ampliado-1280x720.png). Coinciden las 1.169 columnas. El [banco](APPROXIMATIONS.md#variabilidad-de-la-pulsatilidad-portal-620) incluye 72 tomas de C y 10 de A.
