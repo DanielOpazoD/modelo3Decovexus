@@ -88,7 +88,7 @@ vec2 thoracicValue(vec3 p){
     vec3 f = at - vec3(cell);
     vec4 lo = s28DepthQuad(cell), hi = s28DepthQuad(cell + ivec3(0, 0, 1));
     vec2 l = mix(lo.xz, lo.yw, f.x), h = mix(hi.xz, hi.yw, f.x);
-    return mix(mix(l.x, l.y, f.y), mix(h.x, h.y, f.y), f.z) + 3.0 * length(q - at);
+    return mix(mix(l.x, l.y, f.y), mix(h.x, h.y, f.y), f.z) + 3.0 * length(q - at) - uWall.w;
   }`,
   );
   changed = replaceFunction(

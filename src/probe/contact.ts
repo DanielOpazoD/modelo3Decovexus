@@ -281,13 +281,18 @@ function measureFace(frame: ProbeFrame, tr: Transducer, t: Torso, W: number): Fa
         rs === null || face === null
           ? null
           : firstRegionalWallCrossing((r) => t.person!.regional!.s0028ContactInside(at(r)), rs, rs + WALL_SEARCH_FACTOR * 80);
-      const chart = rs === null || face === null ? undefined : t.person.regional.s0028WallAt(at(rs));
+      const chart = rs === null || face === null ? undefined : t.person.regional.s0028WallAt(at(rs), t.wallOffsetMm);
       nodes.push({
         rs,
         rW: crossing ?? Infinity,
-        fatMm: face === null ? 0 : chart?.kind === 'known' ? Math.max(0, chart.outerMm - 1.5) : CONTACT.fatShareUnknown * face.interfaceMm,
+        fatMm:
+          face === null
+            ? 0
+            : chart?.kind === 'known'
+              ? Math.max(0, chart.outerMm - 1.5)
+              : CONTACT.fatShareUnknown * (face.interfaceMm + (t.wallOffsetMm ?? 0)),
         gapElevation: gapE,
-        regionalTarget: crossing === null || face === null ? null : face.interfaceMm + CONTACT.wallTolMm,
+        regionalTarget: crossing === null || face === null ? null : face.interfaceMm + (t.wallOffsetMm ?? 0) + CONTACT.wallTolMm,
         wallSource: rs === null ? 'none' : crossing === null || face === null ? 'skin' : face.source,
       });
       continue;
@@ -341,7 +346,7 @@ export interface ProbeContact extends ProbeCompression {
 /** Contacto, marco efectivo y tabla de compresión de un cuadro, desde la pose. */
 export function probeContact(pose: ProbePose, tr: Transducer, t: Torso): ProbeContact {
   const rigidFrame = probeFrame({ ...pose, lift: Math.max(0, pose.lift) }, t, tr);
-  const regional = t.person?.regional?.s0028WallAt(rigidFrame.skinPoint);
+  const regional = t.person?.regional?.s0028WallAt(rigidFrame.skinPoint, t.wallOffsetMm);
   const W = t.person?.regional ? (regional?.kind === 'known' ? regional.interfaceMm : 0) : compressionPlateMm(t);
   const target = W + CONTACT.wallTolMm;
   // la sonda se hunde a lo largo de su eje (el operador empuja el mango): el plano de imagen no cambia, solo su

@@ -305,6 +305,7 @@ export class AnatomyScene {
     // Tronco 32 × 21 cm (adulto de IMC 25): la VCI queda a ≈ 12–13 cm del xifoides
     // la grasa preperitoneal es la parte más honda del espesor muscular del hábito (decisión 62)
     this.torso = {
+      wallOffsetMm: person.cpu.regional ? (patient.habitus.wallOffsetMm ?? 0) : undefined,
       person: person?.cpu,
       a: 160,
       b: 105,

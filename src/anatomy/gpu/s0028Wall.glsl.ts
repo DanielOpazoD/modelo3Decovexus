@@ -81,7 +81,7 @@ vec4 s28WallAt(vec3 p,out bool valid){
   float depth;vec3 g,s;vec2 xy,f;vec4 o,i,e;
   vec4 b=s28WallSurface(s28Project(p,depth,g,s,xy),o,i,e,f);
   valid=s28Valid(g,s,depth,b);
-  return vec4(b.xyz,-depth);
+  return vec4(b.xyz,-depth)+uWall.w;
 }
 // Cara y distancia de una muestra de la pared conocida: piel, fascia superficial de la grasa (a S28_SCARPA de su espesor), vaina
 // anterior (cara externa de la banda) y vaina posterior con el peritoneo (cara interna). La fascia se ve desde sus dos lados.
@@ -110,7 +110,7 @@ vec3 s28Grad(vec4 v,vec2 f,vec3 g,vec2 xy){
 vec3 s28FaceGradient(vec3 p,int k,out float sd,out bool valid){
   float depth;vec3 g,s;vec2 xy,f;vec4 o,i,e;
   vec2 rc=s28Project(p,depth,g,s,xy);
-  if(k==3){sd=-depth-1.5;valid=true;return -g;}
+  if(k==3){sd=-depth+uWall.w-1.5;valid=true;return -g;}
   vec4 b=s28WallSurface(rc,o,i,e,f);
   valid=s28Valid(g,s,depth,b);sd=-1000.0;
   if(!valid)return vec3(0.0);

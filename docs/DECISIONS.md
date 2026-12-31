@@ -14526,3 +14526,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Refutación.** Descartar si el velo se congela, se pierden las líneas A, se altera la anatomía o desaparece la caída distal. Comparar las dos bases con la sonda fija en ambas apneas.
 **Límites.** El grano es una aproximación volumétrica de reverberación difusa. No representa deslizamiento visceral independiente ni permite diagnosticar neumotórax.
 **Resultado.** Correlación mediana de la envolvente al final de ambas apneas entre 4 y 14 mm bajo la pleura. En 38 haces hepáticos baja de 1,00 a 0,36 y en 13 esplénicos de 0,96 a 0,33. Selección inicial con pleura y primera réplica visibles en ambas fases y variación de profundidad ≤2 mm. [Antes](evidence/ola4-cortina/antes-splenorenal-insp-1280x720.png) y [después](evidence/ola4-cortina/despues-splenorenal-insp-1280x720.png). La decorrelación detecta la textura fija, no demuestra desplazamiento clínico. El descenso de 30 mm de la apnea profunda no equivale a la amplitud local medida en [pacientes ventilados](https://doi.org/10.1186/s13089-023-00326-5).
+
+## 631. Biotipo de pared independiente del caso
+
+**Defecto.** Al repetir una exploración en s0028 siempre se encuentra el mismo espesor regional para la misma postura.
+**Hipótesis.** [EXTRAPOLACIÓN PROPIA] Variar la grasa subcutánea en −4, 0 o +4 mm moviendo la piel sobre el campo de distancia del atlas. La capa más fina de los 67 694 nodos conocidos mide 8,375 mm antes del cambio. Conservar la piel de 1,5 mm, el músculo, las vísceras y la fisiología.
+**Predicción.** En la misma ventana intercostal la pleura se aleja al aumentar la pared y las réplicas siguen su recorrido acústico. El modo de referencia conserva la imagen.
+**Refutación.** Descartar si cambia la anatomía profunda, la selección depende del diagnóstico, se mezclan mediciones o se invierte el orden de profundidades.
+**Límites.** Tres espesores docentes del mismo atlas. No representan percentiles, IMC ni tres pacientes reales.
+**Resultado.** Paciente A en apnea espiratoria, intercostal, mediana de los picos en 14 haces pares del 160 al 186. Pleura y primera réplica en mm en [pared fina](evidence/ola4-biotipos/fina-1280x720.png) 29,3 y 58,4, [referencia](evidence/ola4-biotipos/referencia-1280x720.png) 33,5 y 66,9 y [pared gruesa](evidence/ola4-biotipos/gruesa-1280x720.png) 37,7 y 75,3. El recorrido oblicuo difiere del cambio de espesor normal a la piel.

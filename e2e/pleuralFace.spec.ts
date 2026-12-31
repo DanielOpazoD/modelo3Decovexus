@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { bootWithoutErrors, requestExpiratoryApnea, budget, pickWindow, windowAcquired } from './support';
+import { frames, bootWithoutErrors, requestExpiratoryApnea, budget, pickWindow, windowAcquired } from './support';
 
 // Decisión 573: la cara del pulmón que no hace espejo (547), detrás de la cava en la subxifoidea de s0028. Salía a grumos de
 // cuatro líneas y a un tercio de su brillo: la mirada 0 cortaba su pulso en el borde de la fila gruesa y las dirigidas no la dibujaban.
@@ -138,4 +138,46 @@ test('bajo la pleura de la pared, las líneas A destacan y la neblina se apaga c
   expect(fourth / third, tag).toBeLessThan(0.5);
   // La neblina se apaga en pantalla: 6 dB o más en esos ~4 cm. Antes subía 5: un gris que crecía con la profundidad.
   expect(screenDropDb, tag).toBeGreaterThan(6);
+});
+
+test('el biotipo modifica la distancia pleural en el mismo paciente y se conserva al cambiar de caso', async ({ page }) => {
+  budget(180_000);
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028');
+  await pickWindow(page, 'intercostal');
+  await windowAcquired(page, 'intercostal');
+  const select = page.locator('#biotype');
+  await expect(select).toHaveValue('0');
+  const patient = await page.locator('#case-select').inputValue();
+  const depths: number[] = [];
+  for (const delta of [-4, 0, 4]) {
+    if (!(await page.locator('#settings').isVisible())) await page.locator('#settings-toggle').click();
+    if (!(await select.isVisible())) await page.getByRole('tab', { name: 'Adquirir' }).click();
+    await select.selectOption(String(delta));
+    await expect(page.locator('#case-select')).toHaveValue(patient);
+    await windowAcquired(page, 'intercostal');
+    await frames(page, 4);
+    depths.push(
+      await page.evaluate(() => {
+        const s = window.__vexusTest!.sim(),
+          env = s.renderer.readEnvelope({ source: 'compound' });
+        // Mismo abanico sin costilla que en el ensayo de las líneas A.
+        const peaks: number[] = [];
+        const step = s.bmode.depthMm / env.samples;
+        for (let line = 160; line <= 186; line += 2) {
+          let best = Math.round(18 / step);
+          for (let i = best + 1; i * step <= 48; i++) if (env.data[i * env.lines + line] > env.data[best * env.lines + line]) best = i;
+          peaks.push(step * best);
+        }
+        return peaks.sort((a, b) => a - b)[peaks.length >> 1];
+      }),
+    );
+  }
+  for (let i = 1; i < 3; i++) {
+    expect(depths[i] - depths[i - 1], JSON.stringify(depths)).toBeGreaterThan(2);
+    expect(depths[i] - depths[i - 1], JSON.stringify(depths)).toBeLessThan(8);
+  }
+  await page.selectOption('#case-select', 'severe-congestion');
+  await expect(select).toHaveValue('4');
+  expect(await page.evaluate(() => window.__vexusTest!.sim().scene.torso.wallOffsetMm)).toBe(4);
+  expect(errors).toEqual([]);
 });

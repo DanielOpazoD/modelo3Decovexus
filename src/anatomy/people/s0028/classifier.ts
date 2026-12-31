@@ -48,11 +48,11 @@ export function classifyWall(
       },
     };
   const regional = scene.person.cpu.regional!,
-    q = regional.s0028WallAt(m);
+    q = regional.s0028WallAt(m, scene.torso.wallOffsetMm);
   let solids = regional.s0028Owners(m, q);
   // La grasa no pisa el diafragma: junto a la base del pulmón, un vóxel «graso» es volumen parcial de aire y músculo. Ahí el punto
   // queda sin dueño y lo dibuja el diafragma, también junto al riñón (decisión 563).
-  if (solids.owners[0]?.id === 'compatible_fat' && s0028Diaphragm(regional, m, d) !== null)
+  if (solids.owners[0]?.id === 'compatible_fat' && s0028Diaphragm(regional, m, d - (scene.torso.wallOffsetMm ?? 0)) !== null)
     solids = { state: 'U', owners: [], kidneyMm: solids.kidneyMm };
   const owner = solids.owners[0]?.id;
   // P3: dos o más dueños independientes son conflicto: se conservan todos y no se elige material (U).
@@ -244,7 +244,7 @@ export function classifyInside(
     if (muscle.d < 0 && muscle.label > 0)
       return { ...NONE, tissue: muscle.label <= 2 ? Tissue.Psoas : Tissue.QuadratusLumborum, boundaryDistance: -muscle.d };
     // Diafragma de esta persona (decisión 348): la máscara de cada órgano ya ganó antes; no corta el hígado.
-    const dome = owner ? null : s0028Diaphragm(regional, m, -depth);
+    const dome = owner ? null : s0028Diaphragm(regional, m, -depth - (scene.torso.wallOffsetMm ?? 0));
     if (dome !== null) return renalFace(scene.classifyDiaphragm(dome, regional.s0028InsideWall(m) ?? Infinity), solids!, interior);
     // Lo que ninguna máscara reclama es grasa, la rotule o no el TAC (vóxel a vóxel salía a parches): cuál, lo dice su sitio (563).
     // Dentro de la cavidad es ecogénica (351 y 364): perirrenal, la más brillante, en torno al riñón, y mesentérica o pararrenal más

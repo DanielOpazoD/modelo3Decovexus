@@ -341,8 +341,11 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
-    panel.onResetPatient = () => {
-      const error = session.reloadCase();
+    const biotype = $<HTMLSelectElement>('biotype');
+    $('tabpanel-adquirir').prepend(biotype.parentElement!);
+    biotype.onchange = panel.onResetPatient = () => {
+      const error = session.reloadCase(+biotype.value);
+      if (error) biotype.value = String(sim().patient.habitus.wallOffsetMm ?? 0);
       if (error) banner.show(`No se pudo reiniciar el paciente: ${errorMessage(error)}`, 6000);
       return error;
     };

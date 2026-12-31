@@ -142,18 +142,18 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
   }
 
   /** φ y z fijos: sólo se corrige el radio. Fuera del soporte EDT queda perfil aproximado. */
-  function s0028SkinPoint(phi: number, z: number): Vec3 | undefined {
+  function s0028SkinPoint(phi: number, z: number, offset = 0): Vec3 | undefined {
     const seed = skinSeed(phi, z);
     if (!seed) return undefined;
     const at = (r: number): Vec3 => [seed[0] + r * Math.cos(phi), seed[1] + r * Math.sin(phi), z];
-    let lo = -3,
-      hi = 3;
+    let hi = offset ? 14 : 3,
+      lo = -hi;
     const a = s0028Depth(at(lo)),
       b = s0028Depth(at(hi));
-    if (a === undefined || b === undefined || a > 0 || b < 0) return seed;
+    if (a === undefined || b === undefined || a > offset || b < offset) return seed;
     for (let i = 0; i < 22; i++) {
       const mid = (lo + hi) / 2;
-      if (s0028Depth(at(mid))! < 0) lo = mid;
+      if (s0028Depth(at(mid))! < offset) lo = mid;
       else hi = mid;
     }
     return at((lo + hi) / 2);
@@ -188,7 +188,9 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
   const columnOf = (phi: number) => ((((phi / (2 * Math.PI)) % 1) + 1) % 1) * 512;
 
   /** Interpolación sólo con cuatro soportes geométricos válidos; región nearest independiente. */
-  function s0028WallSurface(phi: number, z: number, depthMm = 0): S0028WallSample {
+  function s0028WallSurface(phi: number, z: number, depthMm = 0, offset = 0): S0028WallSample {
+    // La carta sigue anclada al atlas. Sólo se desplaza el origen de las medidas (631).
+    depthMm += offset;
     if (!buffers) return { kind: 'unknown', reason: 'unloaded', depthMm };
     if (z < -210 || z > 60) return { kind: 'unknown', reason: 'domain', depthMm };
     const cell = chartCell(columnOf(phi), (z + 210) / 1.5);
@@ -197,10 +199,10 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
     return {
       kind: 'known',
       depthMm,
-      outerMm: cell.mix(0, 0),
-      superficialFasciaMm: 1.5 + S0028_SCARPA_FRACTION * (cell.mix(0, 0) - 1.5),
-      innerMm: cell.mix(0, 1),
-      interfaceMm: cell.mix(1, 0),
+      outerMm: cell.mix(0, 0) + offset,
+      superficialFasciaMm: 1.5 + S0028_SCARPA_FRACTION * (cell.mix(0, 0) + offset - 1.5),
+      innerMm: cell.mix(0, 1) + offset,
+      interfaceMm: cell.mix(1, 0) + offset,
       provenance: [
         PROVENANCE[Math.floor(code / 8) % 4],
         PROVENANCE[Math.floor(code / 32) % 4],
@@ -235,10 +237,10 @@ export function createWallQueries(assets: PersonAssets, source: ReturnType<typeo
    * Proyección directa sobre EDT; profundidad positiva hacia el interior. Con la celda D/E la consulta vale a cualquier
    * profundidad (más allá de la cara interna es interior del cuerpo); U sólo por celda U o fuera del dominio.
    */
-  function s0028WallAt(p: Vec3): S0028WallSample | undefined {
+  function s0028WallAt(p: Vec3, offset = 0): S0028WallSample | undefined {
     const q = directProjection(p);
     if ('kind' in q) return q;
-    return s0028WallSurface(Math.atan2(q.y, q.x), q.surface[2], -q.depth);
+    return s0028WallSurface(Math.atan2(q.y, q.x), q.surface[2], -q.depth, offset);
   }
 
   /** Frontera de la carta: 0 externa (fascia profunda), 1 interna (transversalis), 2 interfaz (peritoneo). */

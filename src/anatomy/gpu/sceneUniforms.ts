@@ -54,8 +54,8 @@ export const SCENE_UNIFORMS: readonly UniformSpec[] = [
   {
     name: 'uWall',
     type: 'vec4',
-    // piel, grasa, músculo (con la grasa preperitoneal), grasa preperitoneal (mm)
-    value: (s) => [s.torso.skinMm, s.torso.fatMm, s.torso.muscleMm, s.torso.preperitonealMm],
+    // piel, grasa, músculo (con la grasa preperitoneal), grasa preperitoneal (en s0028, desplazamiento cutáneo en mm)
+    value: (s) => [s.torso.skinMm, s.torso.fatMm, s.torso.muscleMm, s.torso.wallOffsetMm ?? s.torso.preperitonealMm],
   },
   {
     name: 'uDomeR',

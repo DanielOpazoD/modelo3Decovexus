@@ -359,6 +359,7 @@ export interface Spine extends CylinderZ {
 
 /** Elipse del tronco (sección transversal) y sus capas parietales. */
 export interface Torso {
+  wallOffsetMm?: number;
   person?: AnatomyPerson;
   /** Centro anteroposterior del registro común (mm); 0 en fixtures antiguos. */
   y0?: number;
@@ -772,7 +773,7 @@ export function torsoPhi(x: number, y: number, t: Torso): number {
 /** Distancia radial (mm, aproximada) desde la piel: negativa dentro del cuerpo. @twin tronco-primitivas */
 export function torsoDepth(p: Vec3, t: Torso): number {
   const source = t.person?.regional?.s0028Depth?.(p);
-  if (source !== undefined) return source;
+  if (source !== undefined) return source - (t.wallOffsetMm ?? 0);
   if (t.profile) return bodyDepth(p, t.profile);
   const y = p[1] - (t.y0 ?? 0);
   const u = p[0] / t.a;
@@ -822,7 +823,7 @@ export function torsoNormal(p: Vec3, t: Torso): Vec3 {
 
 /** Punto de la piel para un ángulo φ y altura z. */
 export function torsoSkinPoint(phi: number, z: number, t: Torso): Vec3 {
-  const source = t.person?.regional?.s0028SkinPoint?.(phi, z);
+  const source = t.person?.regional?.s0028SkinPoint?.(phi, z, t.wallOffsetMm);
   if (source) return source;
   if (t.profile) {
     const [r, , , cy] = bodySection(phi, z, t.profile);
