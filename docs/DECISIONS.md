@@ -14435,3 +14435,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límites.** Rango muestral, sin inferencia poblacional. El eje y Q/A difieren antes del procesamiento. El filtro más corto empeoró controles de flujo constante, por lo que se conserva el actual.
 **Refutación.** Descartar si se filtran umbrales antes de revisar, aparecen extremos sin datos completos, se confunden cotas con medidas o cambia la señal.
 **Resultado.** En C se conserva el [35,7 % inicial](evidence/ola4-fa/antes-portal-C-ampliado-1280x720.png) y se añade el [rango 31,3–38,5 %](evidence/ola4-fa/despues-portal-C-ampliado-1280x720.png). Coinciden las 1.169 columnas. El [banco](APPROXIMATIONS.md#variabilidad-de-la-pulsatilidad-portal-620) incluye 72 tomas de C y 10 de A.
+
+## 621. Revisar medición, cine y Doppler desde la misma fila
+
+**Defecto.** En D se podía abrir el detalle portal con el cuadro y la onda renal en pantalla. Solo el botón aparte «Ver toma» recuperaba el archivo (515).
+**Decisión.** Unir las dos acciones en el resumen nativo. Seguir la fila abierta del intento actual y reproducir sus cuadros, ECG y PW. El examen resalta ese territorio sin mover la sonda. Los mandos de adquisición quedan ocultos mientras se revisa.
+**Predicción.** Cambiar de fila conserva el foco y el origen al que volver. Cerrar recupera el estado previo. Sin cine, la fila lo indica.
+**Límites.** El archivo conserva el muestreo de 515. La reproducción corresponde a la medición de esa fila, sin certificar la interpretación clínica.
+**Refutación.** Rechazar si cambian el instante, la pose, la puerta o la escala respecto a la toma, si se dibujan marcas renales al abrir la porta o si se pierde el foco o el grado.
+**Resultado.** En D a 1280 × 720 y 1440 × 900 se recuperan las tres tomas y el grado 3 permanece. Al abrir la porta se pasa de [espectro renal](evidence/ola4-resultado/antes-porta-1280x720.png) a [espectro portal con Vmáx y Vmín](evidence/ola4-resultado/despues-porta-1280x720.png). El primer ensayo desviaba el foco al restaurar el cine. La restauración ya no lo mueve.

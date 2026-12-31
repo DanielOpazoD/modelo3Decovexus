@@ -36,6 +36,7 @@ import { MModeView } from './ui/mModeView';
 import type { Navigator3D } from './ui/navigator3d';
 import { ControlPanel, pressMode, tabAfterMode } from './ui/panel';
 import { buildImageKnobs } from './ui/panel/imageControls';
+import { territoryText } from './ui/panel/vexusText';
 import type { SavedPw } from './ui/panel/measureTab';
 import { SpectralConsole } from './ui/panel/spectralConsole';
 import { ProbeInput } from './ui/probeInput';
@@ -464,13 +465,13 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
     const pwArchive = $('pw-archive');
     const pwArchiveLabel = $('pw-archive-label');
     const pwArchiveClose = $<HTMLButtonElement>('pw-archive-close');
-    let reviewedPw: { take: SavedPw; wasFrozen: boolean; previousT: number | null; trigger?: HTMLButtonElement } | null = null;
+    let reviewedPw: { take: SavedPw; wasFrozen: boolean; previousT: number | null; detail: HTMLDetailsElement } | null = null;
     function showDopplerChange(message: string): void {
       const { mode } = store.get();
       const on = modeHasPw(mode);
       if (dopplerChange.textContent !== message) dopplerChange.textContent = message;
       pwArchive.hidden = !reviewedPw;
-      panelHost.inert = measureBtn.inert = !!reviewedPw;
+      panelHost.querySelector<HTMLElement>('.console-tabs')!.inert = measureBtn.inert = !!reviewedPw;
       pwActions.hidden = !reviewedPw && !on;
       pwCapture.hidden = !on || !!reviewedPw;
       app.classList.toggle('pw-on', on || !!reviewedPw);
@@ -631,6 +632,9 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       const previous = reviewedPw;
       if (!previous) return;
       reviewedPw = null;
+      previous.detail.open = false;
+      exam.review = undefined;
+      exam.sync();
       const { take } = previous;
       if (take.renderer === take.sim.renderer) take.renderer.selectCineArchive(null);
       showDopplerChange('');
@@ -638,33 +642,46 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       if (restore && previous.take.sim === sim()) {
         store.set({ frozen: previous.wasFrozen });
         cine.sync();
-        if (previous.previousT !== null) cine.seek(previous.previousT);
-        previous.trigger?.focus({ preventScroll: true });
+        if (previous.previousT !== null) cine.seek(previous.previousT, false);
       }
-      presentationDirty = true;
+      presentReview();
     }
-    pwArchiveClose.onclick = () => closePwReview(true);
-    panel.onReviewPw = (take, trigger) => {
-      if (!take) {
+    // Rótulos, puerta y trazas se actualizan desde el mismo cuadro, incluso si la GPU sigue ocupada.
+    function presentReview(): void {
+      presentationDirty = true;
+      drawAcquiredViews(sim(), performance.now(), false);
+      drawHud(sim(), 0);
+    }
+    pwArchiveClose.onclick = () => {
+      const row = reviewedPw?.detail;
+      closePwReview(true);
+      row?.querySelector('summary')?.focus({ preventScroll: true });
+    };
+    panel.onReviewPw = (take, detail) => {
+      if (!take || !detail) {
         closePwReview(true);
         return;
       }
+      if (reviewedPw?.detail === detail) return;
       if (take.sim !== sim() || take.renderer !== take.sim.renderer || gpu.lost) {
         banner.show('Cine guardado no disponible.', 3000);
         return;
       }
-      closePwReview(true);
-      reviewedPw = { take, wasFrozen: store.get().frozen, previousT: cine.cursorT(), trigger };
+      // Entre dos filas se conserva la posición anterior a la primera revisión.
+      reviewedPw = reviewedPw
+        ? { ...reviewedPw, take, detail }
+        : { take, wasFrozen: store.get().frozen, previousT: cine.cursorT(), detail };
+      exam.review = take.kind;
+      exam.sync();
       imageClick.cancelCaliper();
       store.set({ frozen: true, tool: 'none' });
       take.renderer.selectCineArchive(take.archive);
-      pwArchiveLabel.textContent = `Toma guardada · ${take.label}`;
+      pwArchiveLabel.textContent = `Toma guardada · ${territoryText(take.kind)}`;
       showDopplerChange('');
       spectrogram.reset();
       cine.sync();
       cine.tick();
-      presentationDirty = true;
-      pwArchiveClose.focus({ preventScroll: true });
+      presentReview();
     };
     const spectralConsole = new SpectralConsole(
       measureBtn,
@@ -737,6 +754,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       if (st.audio !== prev.audio) setPressed(audioBtn, st.audio);
       audioBtn.hidden = !st.audio && !modeHasPw(st.mode);
       if (st.settings !== prev.settings) {
+        if (!st.settings) closePwReview(true);
         settings.hidden = !st.settings;
         setPressed(settingsBtn, st.settings);
         settingsBtn.setAttribute('aria-expanded', String(st.settings));
@@ -917,6 +935,24 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       cutMap?.drawHighlight(overlay, s, !gpu.lost);
     }
 
+    function drawHud(s: Simulator, dt: number): void {
+      const h = hudText({
+        patientLabel: shownCaseLabel(s.patient.id, store.get().debug, location.search),
+        frozen: s.frozen,
+        heartRateBpm: reviewedPw
+          ? 60 / (s.renderer.displayedAnatomy?.sample ?? s.sample).rr
+          : heartRate.update(s.sample.lastR, s.sample.rr, dt),
+        atrialFibrillation: s.patient.rhythm === 'atrial-fibrillation',
+        transducerMHz: s.transducer.f0B / 1e6,
+        ...hudImage(s),
+        gate: s.displayedPwCursor,
+        mSweepMmS: s.displayedMLine === undefined ? undefined : s.pw.sweepMmS,
+      });
+      renderLines(hud.tl, h.topLeft);
+      renderLines(hud.tr, h.topRight);
+      renderLines(hud.br, h.bottomRight);
+    }
+
     function frame(now: number, dt: number): boolean {
       if (loopFrames === 0) markStartup('frame:begin');
       const s = sim();
@@ -956,21 +992,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       s.settleContact();
       if (!comparisonOpen) drawAcquiredViews(s, now, true);
       const t = s.physiology.clock.t;
-      const h = hudText({
-        patientLabel: shownCaseLabel(s.patient.id, store.get().debug, location.search),
-        frozen: s.frozen,
-        heartRateBpm: reviewedPw
-          ? 60 / (s.renderer.displayedAnatomy?.sample ?? s.sample).rr
-          : heartRate.update(s.sample.lastR, s.sample.rr, dt),
-        atrialFibrillation: s.patient.rhythm === 'atrial-fibrillation',
-        transducerMHz: s.transducer.f0B / 1e6,
-        ...hudImage(s),
-        gate: s.displayedPwCursor,
-        mSweepMmS: s.displayedMLine === undefined ? undefined : s.pw.sweepMmS,
-      });
-      renderLines(hud.tl, h.topLeft);
-      renderLines(hud.tr, h.topRight);
-      renderLines(hud.br, h.bottomRight);
+      drawHud(s, dt);
       frames++;
       frameTime += dt;
       if (now - lastStatus > 250) {

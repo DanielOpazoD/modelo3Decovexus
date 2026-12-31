@@ -93,3 +93,15 @@ it('applies wheel and keyboard history selection immediately and ignores history
   expect(renderer.showCine).toHaveBeenCalledTimes(calls);
   expect(cine.cursorT()).toBeNull();
 });
+
+it('restaura el cuadro sin quitar el foco del resultado y mantiene el enfoque al buscar desde el ECG', () => {
+  const { cine, slider, renderer, frames } = mount();
+  const row = new FakeElement('summary');
+  row.focus();
+  cine.seek(2.4, false);
+  expect(renderer.displayedFrame).toBe(frames[1]);
+  expect(document.activeElement).toBe(row);
+  cine.seek(2);
+  expect(renderer.displayedFrame).toBe(frames[0]);
+  expect(document.activeElement).toBe(slider);
+});

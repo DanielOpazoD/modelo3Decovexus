@@ -63,13 +63,10 @@ export interface PreparedPw {
 export interface SavedPw {
   readonly sim: Simulator;
   readonly renderer: Simulator['renderer'];
-  readonly label: string;
+  readonly kind: ProtocolVessel;
   readonly archive: CineArchive;
   readonly replay: PwReplay;
 }
-
-const PW_LABELS = { hepatic: 'Suprahepática', portal: 'Porta', renal: 'Vena interlobar' } as const;
-const PW_LINKS = { hepatic: 'Ver toma suprahepática', portal: 'Ver toma de la porta', renal: 'Ver toma renal' } as const;
 
 const OLD_SERIES = 'Imagen de la serie anterior: reanuda y adquiere una imagen nueva antes de medir.';
 /** Aviso del calibrador que volvió a empezar: da por primero el punto pendiente, así que se retira cuando se suelta. */
@@ -422,11 +419,16 @@ export class MeasureTab {
     this.#resultEl = element('div');
     this.#resultEl.className = 'result';
     this.#resultEl.tabIndex = -1;
-    this.#resultEl.onclick = ({ target }) => {
-      if (!(target instanceof HTMLButtonElement) || this.awaitingReview) return;
-      const saved = this.#savedPw[target.dataset.reviewPw as ProtocolVessel];
-      if (saved) this.#ctx.onReviewPw?.(saved, target);
-    };
+    // El acordeón nativo puede notificar cierre y apertura en cualquier orden. Manda la fila abierta
+    // del intento actual, nunca el historial ni la última ventana de adquisición (621).
+    this.#resultEl.addEventListener(
+      'toggle',
+      () => {
+        const open = Array.from(this.#resultEl.querySelectorAll('details')).find((row) => row.open);
+        this.#ctx.onReviewPw?.(this.#savedPw[open?.dataset.reviewPw as ProtocolVessel] ?? null, open);
+      },
+      true,
+    );
     res.appendChild(this.#resultEl);
     button(row(res), 'Borrar mediciones', () => {
       this.#ctx.store.set({ tool: 'none' });
@@ -620,7 +622,7 @@ export class MeasureTab {
       try {
         const renderer = sim.renderer;
         const archive = renderer.archiveCine(draft.start, stamp.time, draft.replay.pw);
-        if (archive) this.#savedPw[m.kind] = { sim, renderer, label: PW_LABELS[m.kind], archive, replay: draft.replay };
+        if (archive) this.#savedPw[m.kind] = { sim, renderer, kind: m.kind, archive, replay: draft.replay };
         else this.#seriesNote = 'Medida guardada sin cuadros del cine.';
       } catch (e) {
         errorLog.report('ui', e);
@@ -664,13 +666,10 @@ export class MeasureTab {
       const stamp = this.#stamps[t];
       const previous = stamp?.kind === 'pw' && stamp.revision !== this.#ctx.sim().pwChain.revision;
       const saved = this.#savedPw[t as ProtocolVessel];
-      const link = saved
-        ? `<button type="button" class="secondary" aria-label="${PW_LINKS[t as ProtocolVessel]}" data-review-pw="${t}" data-native-space>Ver toma</button>`
-        : '';
       const value = this.examResult(t);
       if (!value) return `<div>${inner}</div>`;
-      const label = `${territoryText(t)}: ${value}${previous && !link ? ' · captura previa' : ''}`;
-      return `<div class="row"><details name="medidas"><summary data-native-space>${label}</summary>${inner}</details>${link}</div>`;
+      const label = `${territoryText(t)}: ${value}${saved ? '' : (previous ? ' · captura previa' : '') + ' · sin cine'}`;
+      return `<details name="medidas"${saved ? ` data-review-pw="${t}"` : ''}><summary data-native-space>${label}</summary>${inner}</details>`;
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
       m && m.quality.issue ? `${name}: <b>${this.pwQuality(m.quality)}</b>` : null;

@@ -1151,9 +1151,11 @@ button.secondary.on,
 summary {
   cursor: pointer;
 }
-/* Deja el botón junto al resumen. El detalle desplegado conserva todo el ancho. */
-.result details:not([open]) {
-  flex: 1;
+/* Una sola acción abre la medición y la toma. */
+.result [data-review-pw]:not([open]) summary::after {
+  content: ' Ver toma';
+  white-space: nowrap;
+  font-weight: 400;
 }
 /* Notas del caso en la pestaña Docente: nombre, confusores reales y trampa */
 .case-notes {
@@ -1175,6 +1177,10 @@ summary {
 }
 
 /* --- barra inferior: modo segmentado, equipo y estado ------------------------ */
+/* La profundidad, ganancia y modos de exploración pueden diferir de la toma. Sus valores se leen sobre el cine. */
+.center:has(#pw-archive:not([hidden])) + .modebar > :not(.grow, #freeze, #settings-toggle) {
+  display: none;
+}
 .modebar {
   grid-row: 5;
   grid-column: 2 / 4;

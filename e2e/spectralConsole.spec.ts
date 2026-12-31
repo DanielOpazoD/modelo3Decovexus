@@ -187,23 +187,28 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   });
   await page.locator('#mode-b').click();
   await page.getByRole('tab', { name: /^Resultado/ }).click();
-  await page.getByRole('button', { name: 'Ver toma de la porta', exact: true }).click();
+  await page.locator('.result [data-review-pw="portal"] summary').click();
   await expect(page.locator('#pw-archive-label')).toHaveText('Toma guardada · Porta');
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#pw-scale')).toHaveAttribute('aria-label', originalScale!);
   expect(await shownFrame()).toEqual(original);
-  await expect(page.locator('#panel')).toHaveAttribute('inert', '');
+  // La revisión permite cambiar de fila, pero mantiene bloqueados el equipo y la medición.
+  await expect(page.locator('#panel [role=tablist]')).toHaveAttribute('inert', '');
+  await expect(page.locator('#measure')).toHaveAttribute('inert', '');
+  await expect(page.locator('.result [data-review-pw="portal"] summary')).toBeFocused();
   await page.screenshot({ path: info.outputPath('toma-portal-recuperada.png') });
   await page.locator('#cine').press('Home');
   expect((await shownFrame()).t).toBeLessThan(original.t);
   await page.getByRole('button', { name: 'Cerrar toma' }).click();
   await expect(page.locator('#pw-archive')).toBeHidden();
-  await expect(page.locator('#panel')).not.toHaveAttribute('inert', '');
+  await expect(page.locator('#panel [role=tablist]')).not.toHaveAttribute('inert', '');
+  await expect(page.locator('#measure')).not.toHaveAttribute('inert', '');
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#mode-b')).toHaveAttribute('aria-pressed', 'true');
   expect((await shownFrame()).t).toBeGreaterThan(original.t + 6);
-  const openSaved = page.getByRole('button', { name: 'Ver toma de la porta', exact: true });
+  const openSaved = page.locator('.result [data-review-pw="portal"] summary');
   await openSaved.click();
+  await expect(page.locator('#pw-archive')).toBeVisible();
   expectLoggedErrors(page, [/^gpu: contexto WebGL perdido$/]);
   await page.evaluate(() => {
     const loss = window.__vexusTest!.sim().renderer.gl.getExtension('WEBGL_lose_context')!;
