@@ -104,3 +104,4 @@ ampliar plazos (decisión 322).
   ([índice](../evidence/INDEX.md), decisión 322, punto 9).
 - Estas páginas de estado: `src/validation/estado.test.ts` exige que existan, que citen decisiones que existen y que
   sus cifras generadas sean las de `docs/estado/medidas.json`.
+- Three conserva los programas de cada material del navegador y verifica el acceso directo a los registros (decisión 622).
