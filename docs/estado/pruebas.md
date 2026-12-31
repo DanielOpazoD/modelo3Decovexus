@@ -101,6 +101,8 @@ El calibrador se contrasta con 54 mediciones de pares cartesianos en la C35 (dec
 
 La C35 se comprueba con dos reflectores por profundidad en WebGL (decisión 625).
 
+La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (decisión 626).
+
 ## Guardas estáticas recientes
 
 - Registro de gemelos CPU/GLSL y CPU/Worker: cada par nombra su prueba de paridad (decisión 322, punto 5).
