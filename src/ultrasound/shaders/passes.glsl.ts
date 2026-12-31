@@ -973,7 +973,7 @@ vec2 steeredField() {
       }
       tissue += vec2(amp * 0.9, 0.0);
       if (gasKind > 1.5)
-        tissue += scattererField(vec3(uK * 190.0, s * 0.9, 0.0), 0.6, uSeed + 3.0 + uLookSalt) * bowelGasTail(g.z, s - sGas, sGas) * Tg * exp(-(s - sGas) / ${glslFloat(GAS_FACE.tailEfoldMm)});
+        tissue += scattererField(g.z < 0.0 ? pleuralGrain(elem + dirK * (sGas - g.x), dirK, s - sGas + g.x) : vec3(uK * 190.0, s * 0.9, 0.0), g.z < 0.0 ? 1.0 : 0.6, uSeed + 3.0 + uLookSalt) * bowelGasTail(g.z, s - sGas, sGas) * Tg * exp(-(s - sGas) / ${glslFloat(GAS_FACE.tailEfoldMm)});
     }
     out2 = tissue * wTissue;
   }
@@ -1308,10 +1308,10 @@ ${init ? `  ${init}\n` : ''}  float theta = lineTheta(vUv.x);
       }
       tissue += vec2(a * (0.9 + ${glslFloat(GAS_FACE.replicaGain)} * g.y), 0.0);
       if (t1.w > 1.5) {
-        // Sombra sucia: cola de ecos incoherentes anclada a línea y profundidad (no al tejido),
+        // Sombra sucia: anclada al pulmón en la cara sin espejo (630), a línea y profundidad en el resto,
         // con nivel según la cara y su profundidad, apagándose con GAS_FACE.tailEfoldMm (decisión 575) [EXTRAPOLACIÓN PROPIA]
         // con las estrías (colas de cometa) de las líneas que las llevan (decisión 325)
-        vec2 tail = scattererField(vec3(vUv.x * 190.0, r * 0.9, 0.0), 0.6, uSeed + 3.0) * bowelGasTail(g.z, r - gasHit, gasHit) * Tg * exp(-(r - gasHit) / ${glslFloat(GAS_FACE.tailEfoldMm)});
+        vec2 tail = scattererField(g.z < 0.0 ? pleuralGrain(pointOnLine(dir0, gasHit - g.x), dir0, r - gasHit + g.x) : vec3(vUv.x * 190.0, r * 0.9, 0.0), g.z < 0.0 ? 1.0 : 0.6, uSeed + 3.0) * bowelGasTail(g.z, r - gasHit, gasHit) * Tg * exp(-(r - gasHit) / ${glslFloat(GAS_FACE.tailEfoldMm)});
         tissue += tail;
       }
     }

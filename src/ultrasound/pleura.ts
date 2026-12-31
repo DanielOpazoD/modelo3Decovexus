@@ -592,6 +592,11 @@ vec3 pleuraSeriesDepths(float s, float D) {
 }
 float aLineOrder(float s, float D) { return max(1.0, floor(s / D + 0.5)); }
 float slidingAmplitude(float h) { return SLIDING_AMP * exp(-h / SLIDING_EFOLD_MM); }
+// Retícula de slidingLattice para la cara sin espejo (630). El haz aproxima la normal en el retorno.
+// El cruce está en el mundo: la traslación caudal se descuenta una sola vez.
+vec3 pleuralGrain(vec3 hit, vec3 ray, float h) {
+  return (hit + vec3(0.0, 0.0, uResp.x)) / SLIDING_LAT_MM + ray * (h / SLIDING_AX_MM);
+}
 // Deslizamiento anclado al pulmón (bajado CURTAIN_Z0 − uCurtain.x), grano alargado a lo largo de la pleura
 vec2 slidingField(vec3 pD, float h, float salt) {
   vec3 m = toMaterial(pD);
