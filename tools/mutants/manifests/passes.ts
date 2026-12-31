@@ -50,8 +50,8 @@ export const passes: MutantManifest = {
       name: 'replicas-a-la-profundidad-de-la-fila',
       origin: 'decisión 575',
       breaks: 'Las líneas A se dibujan a múltiplos del centro de la fila gruesa del gas: salen a escalones de una línea a la siguiente.',
-      from: 'float z = (r - float(k) * (gasHit - g.x)) / 1.2;',
-      to: 'float z = (r - float(k) * gasHit) / 1.2;',
+      from: 'float z = (r - float(k) * (gasHit - g.x)) / widthMm;',
+      to: 'float z = (r - float(k) * gasHit) / widthMm;',
       tests: ['src/validation/gasFace.test.ts'],
     },
     {
