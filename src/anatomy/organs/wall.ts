@@ -388,7 +388,7 @@ export function wallFaceDepth(u: number, z: number, face: Interface, t: Torso): 
 export function wallFaceSd(m: Vec3, face: Interface, t: Torso): number {
   if (t.person?.regional) {
     if (face === Interface.SkinFat) return -torsoDepth(m, t) - 1.5;
-    const q = t.person.regional.s0028WallAt(m);
+    const q = t.person.regional.s0028WallAt(m, t.wallOffsetMm);
     if (q?.kind !== 'known') return NaN;
     switch (face) {
       case Interface.Scarpa:

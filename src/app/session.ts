@@ -51,9 +51,9 @@ export class SimulationSession {
    * «Reiniciar paciente» (decisión 79): vuelve a cargar el caso actual desde su definición, sin las intervenciones
    * ni la apnea pedida (vuelve a respirar); la sonda y el equipo se conservan, como en un cambio de caso.
    */
-  reloadCase(): unknown {
+  reloadCase(offset?: number): unknown {
     const id = this.current.patient.id;
-    return isCaseId(id) ? this.rebuild(id) : new Error(`caso desconocido: ${id}`);
+    return isCaseId(id) ? this.rebuild(id, offset) : new Error(`caso desconocido: ${id}`);
   }
 
   private patient(id: CaseId): PatientState {
@@ -62,11 +62,14 @@ export class SimulationSession {
     return patient;
   }
 
-  private rebuild(id: CaseId): unknown {
+  private rebuild(id: CaseId, offset = this.current.patient.habitus.wallOffsetMm ?? 0): unknown {
     const prev = this.current;
     let next: Simulator;
     try {
-      next = new Simulator(this.patient(id), this.canvas, prev.audio, prev.renderer, this.person);
+      const patient = this.patient(id);
+      if (![0, -4, 4].includes(offset)) throw new Error('Biotipo desconocido');
+      if (offset) patient.habitus.wallOffsetMm = offset;
+      next = new Simulator(patient, this.canvas, prev.audio, prev.renderer, this.person);
     } catch (e) {
       errorLog.report('caso', e);
       // si llegó a cambiarse la escena del renderizador compartido, vuelve a la del caso anterior; su imagen ya se borró

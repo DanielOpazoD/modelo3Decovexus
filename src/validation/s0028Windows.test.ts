@@ -17,7 +17,7 @@ import { Interface } from '../anatomy/interfaces';
 import { S0028_KIDNEY_FRAMES } from '../anatomy/people/s0028/cpu';
 import { S0028_BUNDLE } from '../anatomy/people/s0028/descriptor';
 import { S0028_INTERFACE_LOOK } from '../anatomy/people/s0028/gpu';
-import { torsoSkinPoint } from '../anatomy/primitives';
+import { torsoDepth, torsoSkinPoint } from '../anatomy/primitives';
 import { Tissue, TISSUES } from '../anatomy/tissues';
 import { bestGateOnVessel } from '../app/gatePlacement';
 import { S0028_POINTS, type StartPoint } from '../app/startPoints';
@@ -746,4 +746,25 @@ it('en color, la tríada de la subcostal portal enseña arteria y porta con fluj
   expect(mean(artery)).toBeLessThan(2 * mean(portal));
   // El colédoco es líquido quieto: sin velocidad en ningún punto.
   expect(share(duct, (s) => s.tissue === Tissue.Fluid && s.towards === null)).toBe(1);
+});
+
+it('los biotipos desplazan la piel en cada ventana y conservan la fascia profunda y el peritoneo', () => {
+  const { torso } = person.scene;
+  const wall = person.scene.person.cpu.regional!;
+  for (const { phi, z, id } of S0028_POINTS) {
+    const p = torsoSkinPoint(phi, z, torso);
+    const base = wall.s0028WallAt(p);
+    for (const wallOffsetMm of [-4, 4]) {
+      const variant = { ...torso, wallOffsetMm };
+      const skin = torsoSkinPoint(phi, z, variant);
+      expect(torsoDepth(skin, variant), id).toBeCloseTo(0, 3);
+      expect(torsoDepth(skin, torso), id).toBeCloseTo(wallOffsetMm, 3);
+      if (base?.kind !== 'known') continue;
+      const q = wall.s0028WallAt(p, wallOffsetMm);
+      if (q?.kind !== 'known') throw new Error(id);
+      expect(q.outerMm, id).toBeGreaterThan(q.superficialFasciaMm);
+      for (const key of ['outerMm', 'innerMm', 'interfaceMm'] as const)
+        expect(q[key] - q.depthMm, id).toBeCloseTo(base[key] - base.depthMm, 6);
+    }
+  }
 });

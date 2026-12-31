@@ -99,7 +99,7 @@ float diaDist(vec3 p,int k){return s28P(uThoracicAtlas,p,S28T_LO[k],S28T_DIM[k],
 float chestSd(vec3 p){return min(diaDist(p,2),diaDist(p,3));}
 // La regla de la lámina sobre el campo torácico k (2 pulmón, 3 corazón): mm a él o −1.
 float diaOf(vec3 m,int k){float d=diaDist(m,k);if(!(d>=0.0&&d<DIAPHRAGM_MM))return -1.0;
-  return diaDist(m+vec3(0.0,0.0,3.0),k)<d-1.0||(-torsoDepth(m)>${S0028_DIAPHRAGM_DEEP_MM.toFixed(1)}&&diaDist(m+vec3(0.0,-3.0,0.0),k)<d-1.0)?d:-1.0;}
+  return diaDist(m+vec3(0.0,0.0,3.0),k)<d-1.0||(-torsoDepth(m)-uWall.w>${S0028_DIAPHRAGM_DEEP_MM.toFixed(1)}&&diaDist(m+vec3(0.0,-3.0,0.0),k)<d-1.0)?d:-1.0;}
 // Solo bajo el pulmón (par de s0028Diaphragm).
 float s28Dia(vec3 m){return diaOf(m,2);}
 // Etiqueta nearest (gemela de sourceLabel): floor(q + 0,5) es Math.round para q ≥ 0.

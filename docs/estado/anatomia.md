@@ -8,7 +8,7 @@ en `docs/anatomia/relaciones-tac.md`.
 
 La fidelidad se mide contra un humano real, no contra un promedio (decisión 311). El programa tiene una sola anatomía:
 `s0028`, un TAC real (decisiones 340, 401 y 567). La lista de relaciones con su TAC se cumple en sus 21 filas
-(`docs/anatomia/relaciones-tac.md`).
+(`docs/anatomia/relaciones-tac.md`). Los tres biotipos de pared comparten ese TAC y varían sólo el panículo en −4, 0 o +4 mm (631).
 
 Las anatomías anteriores (`default`, con los atlas de BodyParts3D, y `legacy`) se retiraron en la decisión 567. Un enlace
 antiguo con `?abdomen=` o `?reference=` abre el simulador normal: el parámetro no se lee. La escena procedural sigue solo como

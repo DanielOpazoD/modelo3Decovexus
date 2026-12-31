@@ -82,6 +82,7 @@ export interface PatientState {
 
   // --- Hábito corporal y ventana ---
   habitus: {
+    wallOffsetMm?: number;
     subcutaneousFatMm: number;
     muscleMm: number;
   };

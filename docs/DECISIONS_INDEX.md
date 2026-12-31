@@ -634,3 +634,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [628](DECISIONS.md#L14502) | Formar las líneas A a partir de la cara pleural | vigente |
 | [629](DECISIONS.md#L14512) | Variación local de la coherencia de las líneas A | vigente |
 | [630](DECISIONS.md#L14521) | La textura de la cortina sigue el cruce pleural | vigente |
+| [631](DECISIONS.md#L14530) | Biotipo de pared independiente del caso | vigente |
