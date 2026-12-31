@@ -84,7 +84,7 @@ test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capt
     await expect.poll(() => spectralPixels(page)).toBe(0);
     await test.info().attach(`pw-empty-${name}`, { body: await page.locator('#spectrum').screenshot(), contentType: 'image/png' });
     await page.getByRole('tab', { name: 'Resultado' }).click();
-    // Lo medido no cambia. Se avisa de que es de antes con el botón de su toma o, si se guardó sin cuadros (sin GPU), con
+    // Lo medido no cambia. Se avisa de que es de antes con la fila de su toma o, si se guardó sin cuadros (sin GPU), con
     // «captura previa»: una de las dos cosas y nunca ambas (decisión 556).
     const text = (await page.locator('.result').textContent())!;
     expect(text.replace(' · captura previa', '')).toBe(captured);

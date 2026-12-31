@@ -668,7 +668,7 @@ export class MeasureTab {
       const saved = this.#savedPw[t as ProtocolVessel];
       const value = this.examResult(t);
       if (!value) return `<div>${inner}</div>`;
-      const label = `${territoryText(t)}: ${value}${saved ? '' : previous ? ' · captura previa sin cine' : ' · sin cine'}`;
+      const label = `${territoryText(t)}: ${value}${saved ? '' : (previous ? ' · captura previa' : '') + ' · sin cine'}`;
       return `<details name="medidas"${saved ? ` data-review-pw="${t}"` : ''}><summary data-native-space>${label}</summary>${inner}</details>`;
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
