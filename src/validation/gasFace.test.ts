@@ -157,9 +157,13 @@ describe('gas intestinal (decisión 325)', () => {
     expect(PASSES.FRAG_RAWFIELD).toContain(`tissue += vec2(a * (0.9 + ${glslFloat(GAS_FACE.replicaGain)} * g.y), 0.0);`);
     expect((0.9 + GAS_FACE.replicaGain * 8) / 0.9).toBeGreaterThan(40);
     // a múltiplos de la profundidad de la cara, no del centro de su fila gruesa: si no, la réplica sale a escalones entre líneas
-    expect(PASSES.FRAG_RAWFIELD).toContain('float z = (r - float(k) * (gasHit - g.x)) / 1.2;');
+    for (const source of [PASSES.FRAG_RAWFIELD, PASSES.STEERED_FIELD_GLSL]) {
+      expect(source).toContain('float widthMm = g.z < 0.0 ? float(k) * IFACE_SIGMA_H : 1.2;');
+      expect(source).toContain('exp(-0.5 * z * z) * (1.2 / widthMm);');
+    }
+    expect(PASSES.FRAG_RAWFIELD).toContain('float z = (r - float(k) * (gasHit - g.x)) / widthMm;');
     // las miradas dirigidas conservan las suyas: la pleura refleja fuera del eje
     expect(PASSES.STEERED_FIELD_GLSL).toContain('tissue += vec2(amp * 0.9, 0.0);');
-    expect(PASSES.STEERED_FIELD_GLSL).toContain('float z = (s - float(k) * sGas) / 1.2;');
+    expect(PASSES.STEERED_FIELD_GLSL).toContain('float z = (s - float(k) * (sGas - (g.z < 0.0 ? g.x : 0.0))) / widthMm;');
   });
 });

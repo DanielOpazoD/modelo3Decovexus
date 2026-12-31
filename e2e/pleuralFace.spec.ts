@@ -89,11 +89,17 @@ test('bajo la pleura de la pared, las líneas A destacan y la neblina se apaga c
     const out: number[][] = [];
     for (let line = 160; line <= 186; line += 2) {
       const [pleura, D] = peak(line, 8, 45);
+      const [second, position] = peak(line, 2 * D - 2.5, 2 * D + 2.5);
+      const step = depth / env.samples;
+      let width = step;
+      for (const sign of [-1, 1]) {
+        for (let i = 1; i * step < 5 && at(line, position + sign * i * step) >= second / 2; i++) width += step;
+      }
       const near = median(line, D + 4, D + 10),
         hazeThird = median(line, 2.4 * D, 2.6 * D);
       out.push([
         pleura,
-        peak(line, 2 * D - 2.5, 2 * D + 2.5)[0],
+        second,
         median(line, 1.4 * D, 1.6 * D),
         peak(line, 3 * D - 3, 3 * D + 3)[0],
         hazeThird,
@@ -102,6 +108,8 @@ test('bajo la pleura de la pared, las líneas A destacan y la neblina se apaga c
         // (0,30 dB/mm a 2,5 MHz), que hay que restarle.
         20 * Math.log10(near / hazeThird) - 0.3 * (1.5 * D - 7),
         near,
+        width,
+        Math.abs(position - 2 * D),
       ]);
     }
     return { depth, lines: env.lines, out };
@@ -111,6 +119,9 @@ test('bajo la pleura de la pared, las líneas A destacan y la neblina se apaga c
   const [pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb, hazeNear] = [0, 1, 2, 3, 4, 5, 6, 7].map(column);
   const tag = JSON.stringify({ pleura, second, hazeSecond, third, hazeThird, fourth, screenDropDb, hazeNear });
   expect(pleura, tag).toBeGreaterThan(5);
+  // [ESTIMADO] Regresión de 628 en esta escena, no un rango clínico. Antes, 3,5 mm a media altura.
+  expect(column(8), tag).toBeLessThan(2.8);
+  expect(column(9), tag).toBeLessThan(1);
   // La segunda línea A sale 14 dB o más sobre la neblina de entre la pleura y ella (antes no destacaba) y muy por debajo de la pleura:
   // 10 dB o más. Desde la 587 la cara lisa lleva la ganancia del espejo (−7,5 dB) y sus réplicas no: quedan 13 dB bajo ella (eran 21).
   // En pantalla la línea pleural sigue en el blanco y las líneas A no cambian.

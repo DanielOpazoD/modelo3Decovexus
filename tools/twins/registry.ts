@@ -1384,7 +1384,7 @@ export const TWINS: readonly TwinPair[] = [
     kind: 'cpu-glsl',
     cpu: [
       { file: 'src/ultrasound/gasFace.ts', symbols: ['bowelGas', 'bowelGasTail'] },
-      { file: 'src/anatomy/gpu/s0028Wall.glsl.ts', symbols: ['s0028PleuraGain'] },
+      { file: 'src/anatomy/gpu/s0028Wall.glsl.ts', symbols: ['s0028PleuraGain', 's0028PleuraReturn'] },
     ],
     gpu: [{ file: 'src/ultrasound/gasFace.ts', symbols: ['bowelGas', 'bowelGasTail'], templates: ['BOWEL_GAS_GLSL'] }],
     evidence: [
