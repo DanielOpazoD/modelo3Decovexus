@@ -73,6 +73,9 @@ it('el eco se apaga hacia el eje y respeta ramas finas, endocardio, arterias y v
 
 it('las cuatro variantes de B exigen sangre en los tres planos y usan la distancia por la normal del tubo', () => {
   for (const source of [FRAG_RAWFIELD, FRAG_RAWFIELD_STEERED, FRAG_RAWFIELD_CACHED, FRAG_RAWFIELD_CACHED_STEERED]) {
+    expect(source).toContain('c.tissue == T_BLOOD && (c.iface == IF_VEIN || c.iface == IF_PORTAL)');
+    for (const axis of ['x', 'y'])
+      expect(source).toContain(`if (sideT.${axis} != T_BLOOD) share.${axis} = min(share.${axis}, 1.0 - normalCdf(z.${axis}))`);
     expect(source).toContain('uElevFocus.y > 0.0 && c.iface >= IF_VEIN && c.iface <= IF_PORTAL');
     expect(source).toContain('c.kc > 0.0 && ivec3(c.tissue, sideT) == ivec3(T_BLOOD)');
     expect(source).toContain('venousSpreadMm = min(min(se, uElevFocus.y), 0.4 / c.kc)');

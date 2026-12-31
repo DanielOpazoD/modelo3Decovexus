@@ -630,3 +630,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [624](DECISIONS.md#L14466) | Comprobar distancias del calibrador con un fantoma cartesiano | vigente |
 | [625](DECISIONS.md#L14475) | Medir la respuesta a reflectores puntuales en las pasadas axial y lateral | vigente |
 | [626](DECISIONS.md#L14484) | Verificar velocidad PW con un blanco móvil de velocidad conocida | vigente |
+| [627](DECISIONS.md#L14493) | Estimar el volumen parcial venoso desde la luz | vigente |

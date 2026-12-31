@@ -14489,3 +14489,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Refutación.** Perder el factor de ida y vuelta o la corrección angular debe romper la concordancia. No asignar patrones ni velocidades a pacientes.
 **Límites.** Solo verifica escala y dirección de tonos puros. La distribución de flujo, el ángulo del vaso real y la validez clínica quedan fuera.
 **Resultado.** Las 36 adquisiciones pasan en 108 configuraciones. Omitir la vuelta falla en ambas PRF y omitir la corrección falla a 60°. [Patrón](evidence/ola4-velocidades/antes-PW-1280x720.png) y [medición](evidence/ola4-velocidades/despues-PW-1280x720.png).
+
+## 627. Estimar el volumen parcial venoso desde la luz
+
+**Defecto.** Si una muestra lateral cae en el parénquima, su borde más cercano puede ser otra estructura. El reparto podía llenar una rama de tejido ajeno a su geometría y dificultar distinguir la luz.
+**Decisión.** [EXTRAPOLACIÓN PROPIA] En B de s0028, estimar la salida en elevación de un cilindro local usando distancia, normal, eje y curvatura de la vena. Limitar el aporte lateral al menor entre el estimado desde el tejido y el permitido por la sección venosa. Conservar la clasificación lateral y el tratamiento de la VCI, arterias, Color y M.
+**Predicción.** Frente a una integración independiente, el peso debe seguir el cruce real del cilindro al desplazar o inclinar el haz. El aporte lateral nunca debe aumentar, tampoco si falta la distancia al borde del tejido.
+**Refutación.** Rechazar ante pérdida de separación sangre-tejido, sobreestimación visible del calibre o cambios lejos de las venas. Comparar suprahepática, porta y riñón sin variar ganancia ni anatomía.
+**Límites.** Aproximación local de haz y sección circular en ramas cónicas, curvadas y confluencias. No calibra la ecogenicidad clínica.
+**Resultado.** Descartada la sustitución íntegra del peso lateral porque elevó el gris de la segunda interlobar de 80,6 a 92,6. Con el límite, en el paciente A en apnea a 1280×720, la diferencia de gris entre entorno y luz pasa de 38,2 a 41,1 en la suprahepática derecha, de 17,4 a 24,1, de 8,7 a 11,3 y de 34,7 a 36,1 en las tres interlobares. El tronco portal queda en 85,9. Muestreo cada dos píxeles sobre la anatomía presentada, con pared y parénquima a ≤6 px por eje de la luz, misma pose, tiempo y ganancia. [Antes](evidence/ola4-contraste/antes-renal-1280x720.png) y [después](evidence/ola4-contraste/despues-renal-1280x720.png). Es una diferencia local sutil, sin demostrar utilidad diagnóstica.

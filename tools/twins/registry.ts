@@ -1270,6 +1270,7 @@ export const TWINS: readonly TwinPair[] = [
         symbols: [
           'normalCdf',
           'elevationShare',
+          'venousExitMm',
           'venousWallTail',
           'boundaryWithTubes',
           'curtainEdgeSigmaMm',
