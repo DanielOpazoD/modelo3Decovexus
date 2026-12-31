@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { elevationShare, elevSigmaMm } from '../ultrasound/pleura';
+import { elevationShare, elevSigmaMm, normalCdf, venousExitMm } from '../ultrasound/pleura';
 
 /** Cola de una gaussiana de σ más allá de x, por integración numérica (oráculo independiente de `normalCdf`). */
 function gaussianTail(x: number, sigma: number): number {
@@ -54,4 +54,26 @@ it('una luz de 4,4 mm centrada en el plano ya no pierde la mitad de su anchura p
   expect(darkWidth(false)).toBeGreaterThan(3.2);
   expect(tissue(1.5, true)).toBe(0.5);
   expect(tissue(1.5, false)).toBeLessThan(0.25);
+});
+
+it('la salida de una vena en elevación sigue el cruce del cilindro, incluso fuera del eje', () => {
+  const se = 2;
+  // Oráculo por barrido a 1 µm en el plano transversal de un cilindro de eje Z.
+  for (const radius of [0.8, 1.4, 3, 6]) {
+    for (const fraction of [0, 0.5, 0.9]) {
+      for (const axis of [0, 0.6, 0.95]) {
+        for (const angle of [0, Math.PI / 3, Math.PI / 2, Math.PI]) {
+          const x = radius * fraction;
+          const dx = Math.sqrt(1 - axis ** 2) * Math.cos(angle);
+          const dy = Math.sqrt(1 - axis ** 2) * Math.sin(angle);
+          let t = 0;
+          while (t < se && Math.hypot(x + t * dx, t * dy) < radius) t += 0.001;
+          const exit = venousExitMm(radius - x, radius, dx, axis, se);
+          expect(Math.abs(exit - t)).toBeLessThanOrEqual(0.001001);
+          expect(1 - normalCdf((exit * Math.SQRT2) / se)).toBeCloseTo(gaussianTail(t, se / Math.SQRT2), 2);
+        }
+      }
+    }
+  }
+  expect(venousExitMm(1, 1, 0, 1, se)).toBe(se);
 });

@@ -172,6 +172,19 @@ export function elevationShare(bd: number, se: number): number {
   return 1 - normalCdf((Math.max(se - bd, 0) * Math.SQRT2) / se);
 }
 
+/**
+ * [EXTRAPOLACIÓN PROPIA] Corte en elevación de una vena localmente cilíndrica (627).
+ * El rayo sale de la luz cuando |ρ·n + t·e_perp| = R. El plano lateral ya está fuera:
+ * si el cilindro local no alcanza el borde real en ese tramo, usar el extremo observado.
+ * @twin pleura
+ */
+export function venousExitMm(depth: number, radius: number, normalDot: number, axisDot: number, se: number): number {
+  const rho = Math.max(0, radius - depth);
+  const a = Math.max(1e-6, 1 - axisDot * axisDot);
+  const b = rho * normalDot;
+  return Math.min(se, (Math.sqrt(b * b + a * (radius * radius - rho * rho)) - b) / a);
+}
+
 /** [ESTIMADO] Alcance a 1/e en mm, acotado en profundidad para no velar el centro de la luz. */
 export const VENOUS_TAIL_MM = 2;
 /** [ESTIMADO] Como máximo el 40 % del radio local de curvatura. En el eje de un cilindro queda ≤ exp(−6,25). */
@@ -504,6 +517,19 @@ export function mediumFieldGlsl(cached: boolean, phased = false): string {
   // Reparto del haz en elevación (decisión 415): un cuarto a cada lado dentro de un mismo tejido; junto a un borde, la parte del
   // haz que de verdad cae al otro lado según la distancia del plano lateral a ese borde.
   vec2 share = vec2(sideT.x == c.tissue ? 0.25 : elevationShare(sideBd.x, se), sideT.y == c.tissue ? 0.25 : elevationShare(sideBd.y, se));
+  // El borde más cercano del parénquima puede ser ajeno al vaso. Estimar el cruce desde la luz.
+  if (uElevFocus.y > 0.0 && c.tissue == T_BLOOD && (c.iface == IF_VEIN || c.iface == IF_PORTAL) &&
+      c.kc > 0.0 && any(notEqual(sideT, ivec2(T_BLOOD)))) {
+    float R = 1.0 / c.kc;
+    float rho = max(0.0, R - c.ifd / length(c.n));
+    float axisDot = dot(c.tangent, uElev);
+    float a = max(1e-6, 1.0 - axisDot * axisDot);
+    float b = rho * dot(normalize(c.n), uElev);
+    vec2 exits = (sqrt(b*b + a*(R*R-rho*rho)) - vec2(b,-b)) / a;
+    vec2 z = min(exits / se, vec2(1.0)) * 1.41421356;
+    if (sideT.x != T_BLOOD) share.x = min(share.x, 1.0 - normalCdf(z.x));
+    if (sideT.y != T_BLOOD) share.y = min(share.y, 1.0 - normalCdf(z.y));
+  }
   float sideMag = (1.0 - share.x - share.y) * length(f0) + (share.x * length(f1) + share.y * length(f2));
   // venousWallTail: solo si ninguno de los tres planos ya aporta la pared o el tejido de detrás.
   if (uElevFocus.y > 0.0 && c.iface >= IF_VEIN && c.iface <= IF_PORTAL &&

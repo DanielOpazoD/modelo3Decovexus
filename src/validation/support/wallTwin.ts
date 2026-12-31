@@ -30,7 +30,15 @@ import { TISSUES, Tissue, attenuationDbPerCm } from '../../anatomy/tissues';
 import { cross, dot, normalize, type Vec3 } from '../../core/vec3';
 import { axialSigmaMm, lateralSigmaMm } from '../../ultrasound/beamModel';
 import { focalGain, frequencyRatio } from '../../ultrasound/beamEcho';
-import { ELEV_BD_MAX_MM, VENOUS_TAIL_MM, boundaryWithTubes, elevationShare, venousWallTail } from '../../ultrasound/pleura';
+import {
+  ELEV_BD_MAX_MM,
+  VENOUS_TAIL_MM,
+  boundaryWithTubes,
+  elevationShare,
+  normalCdf,
+  venousExitMm,
+  venousWallTail,
+} from '../../ultrasound/pleura';
 import { tubeGap } from './tubeGap';
 import { restTexture } from '../../ultrasound/restTexture';
 import { portalTriadGain } from '../../ultrasound/portalTriads';
@@ -439,10 +447,29 @@ export function wallTwin(
         if (borderMm > se + 0.5) return { f: fieldFor(m, c0.tissue), share: 0.25, tissue: c0.tissue };
         const c = sideAt(i, sgn, m);
         const tissue = modelTissue(scene, c.tissue, m, o.model);
+        let share = tissue === c0.tissue ? 0.25 : elevationShare(Math.min(c.boundaryDistance, ELEV_BD_MAX_MM), se);
+        if (
+          scene.identity.person === 's0028' &&
+          c0.tissue === Tissue.Blood &&
+          tissue !== Tissue.Blood &&
+          (c0.interface === Interface.VeinLumen || c0.interface === Interface.PortalLumen)
+        ) {
+          const fg = gradientAt(i, p);
+          if (fg?.axis && fg.curvature > 0) {
+            const exit = venousExitMm(
+              c0.interfaceDistance / fg.norm,
+              1 / fg.curvature,
+              sgn * dot(fg.normal, frame.elevation),
+              dot(fg.axis, frame.elevation),
+              se,
+            );
+            share = Math.min(share, 1 - normalCdf((exit * Math.SQRT2) / se));
+          }
+        }
         return {
           f: fieldFor(m, tissue),
           tissue,
-          share: tissue === c0.tissue ? 0.25 : elevationShare(Math.min(c.boundaryDistance, ELEV_BD_MAX_MM), se),
+          share,
         };
       };
       const f0 = fieldFor(p, c0.tissue);

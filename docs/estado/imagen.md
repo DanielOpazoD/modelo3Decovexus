@@ -28,7 +28,7 @@ El modo B descarta ecos previos al cambiar el apoyo más de dos muestras axiales
 B y A0 se ejecutan en etapas en cualquier GPU (B: clasificación, elevación, gradiente y eco; decisión 406): el JIT de la CI
 compila cada una y la GPU nativa tarda menos que con el programa único. El índice vascular es una rejilla de 8 mm (decisión 397).
 
-La pasada B añade un eco tenue junto a la pared venosa cuando los tres planos del haz solo recogen sangre (596).
+La pasada B añade un eco tenue junto a la pared venosa cuando los tres planos del haz solo recogen sangre (596). Si el plano lateral sale de una rama venosa, la sección local limita el tejido que puede contribuir a la luz en s0028 (627).
 En la cava subxifoidea del adulto sano, la media de gris en x = 447–453, y = 294 pasó de 5 a 18 en las capturas
 de 700 × 623 del candidato inicial. El centro siguió oscuro. El eco se desactiva en Color y M.
 
