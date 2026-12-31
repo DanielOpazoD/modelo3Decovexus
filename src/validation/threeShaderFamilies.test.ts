@@ -12,8 +12,21 @@ const THREE = join(ROOT, 'node_modules/three/src/renderers');
 const file = (name: string) => join(THREE, 'shaders', name);
 const read = (name: string) => readFileSync(file(name), 'utf8');
 // Independent expectations, not imported from the transform's removal list.
-const REMOVED = ['dashed', 'lambert', 'matcap', 'normal', 'phong', 'points', 'shadow', 'toon'];
-const PROGRAMS = ['linedashed', 'meshlambert', 'meshmatcap', 'meshnormal', 'meshphong', 'meshtoon', 'points', 'shadow'];
+const REMOVED = ['cube', 'depth', 'distance', 'equirect', 'dashed', 'lambert', 'matcap', 'normal', 'phong', 'points', 'shadow', 'toon'];
+const PROGRAMS = [
+  'cube',
+  'depth',
+  'distance',
+  'equirect',
+  'linedashed',
+  'meshlambert',
+  'meshmatcap',
+  'meshnormal',
+  'meshphong',
+  'meshtoon',
+  'points',
+  'shadow',
+];
 
 function sources(dir: string): SourceModule[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -150,6 +163,8 @@ describe('familias Three sin consumidor del navegador', () => {
     expect(used).toContain('ShaderMaterial');
     expect(() => assertConsumers(lib, ['MeshInventedMaterial'])).toThrow(/Unknown material dispatch/);
     expect(() => assertConsumers(lib, ['MeshPhongMaterial'])).toThrow(/Consumed shader family removed/);
+    for (const name of ['MeshDepthMaterial', 'MeshDistanceMaterial'])
+      expect(() => assertConsumers(lib, [name])).toThrow(/Consumed shader family removed/);
     const missingBasic = new Map(lib);
     missingBasic.delete('basic');
     expect(() => assertConsumers(missingBasic, ['MeshBasicMaterial'])).toThrow(/Consumed shader family removed/);
@@ -164,7 +179,20 @@ describe('familias Three sin consumidor del navegador', () => {
     );
   });
 
-  it('sólo retira ocho entradas de familia y sus dieciséis programas; conserva todas las demás', () => {
+  it('no hay lecturas directas de los cuatro programas fuera del registro', () => {
+    const refs = /\b(?:ShaderLib|ShaderChunk)\b/;
+    expect(
+      sources(join(ROOT, 'src'))
+        .filter(({ code }) => refs.test(code))
+        .map(({ path }) => path),
+    ).toEqual([]);
+    for (const { path, code } of sources(join(ROOT, 'node_modules/three/src'))) {
+      if (path === file('ShaderLib.js') || !refs.test(code)) continue;
+      expect(code, path).not.toMatch(/\b(?:ShaderLib|ShaderChunk)(?:\.|\[\s*['"])(?:cube|equirect|depth|distance)(?:_vert|_frag)?\b/);
+    }
+  });
+
+  it('sólo retira doce entradas de familia y sus veinticuatro programas; conserva todas las demás', () => {
     for (const [name, variable, removed] of [
       ['ShaderLib.js', 'ShaderLib', REMOVED],
       ['ShaderChunk.js', 'ShaderChunk', PROGRAMS.flatMap((name) => [`${name}_frag`, `${name}_vert`])],

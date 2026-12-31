@@ -14444,3 +14444,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límites.** El archivo conserva el muestreo de 515. La reproducción corresponde a la medición de esa fila, sin certificar la interpretación clínica.
 **Refutación.** Rechazar si cambian el instante, la pose, la puerta o la escala respecto a la toma, si se dibujan marcas renales al abrir la porta o si se pierde el foco o el grado.
 **Resultado.** En D a 1280 × 720 y 1440 × 900 se recuperan las tres tomas y el grado 3 permanece. Al abrir la porta se pasa de [espectro renal](evidence/ola4-resultado/antes-porta-1280x720.png) a [espectro portal con Vmáx y Vmín](evidence/ola4-resultado/despues-porta-1280x720.png). El primer ensayo desviaba el foco al restaurar el cine. La restauración ya no lo mueve.
+
+## 622. Retirar cuatro programas sin consumidor del navegador 3D
+
+**Contexto.** Quedaban 35 B de JS en producción. El registro de Three conservaba dos materiales exclusivos de sombras y dos programas de entorno sin uso.
+**Opciones.** El registro existente permite retirar entradas completas sin alterar el GLSL, la resolución, el búfer de profundidad ni los límites.
+**Decisión.** Excluir depth, distance, cube y equirect en threeShaderFamilies. Conservar backgroundCube, los includes y todos los materiales activos.
+**Predicción.** El caso C debe conservar captura, espectro y pulsatilidad a 1280 × 720 y 1440 × 900.
+**Refutación.** threeShaderFamilies.test.ts rechaza consumidores directos o materiales que necesiten los programas retirados y compara las entradas restantes con Three.
+**Resultado.** JS de 1.165.533 a 1.163.831 B sobre 1.165.568 B. Three de 363.808 a 362.106 B (gzip -n de 111.783 a 111.290 B). Porta [antes](evidence/ola4-margen/antes-portal-C-ampliado-1280x720.png) y [después](evidence/ola4-margen/despues-portal-C-ampliado-1280x720.png).

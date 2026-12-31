@@ -625,3 +625,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [619](DECISIONS.md#L14421) | Revisar el centro del calibre de la VCI en el cuadro medido | vigente |
 | [620](DECISIONS.md#L14430) | Mostrar la variación de la pulsatilidad al congelar la porta | vigente |
 | [621](DECISIONS.md#L14439) | Revisar medición, cine y Doppler desde la misma fila | vigente |
+| [622](DECISIONS.md#L14448) | Retirar cuatro programas sin consumidor del navegador 3D | vigente |

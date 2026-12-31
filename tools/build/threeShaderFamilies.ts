@@ -16,6 +16,12 @@ const UNUSED_FAMILIES = [
   ['dashed', 'linedashed'],
   ['normal', 'meshnormal'],
   ['shadow', 'shadow'],
+  // Sin mapas de sombras. No se toca el búfer de profundidad del navegador.
+  ['depth', 'depth'],
+  ['distance', 'distance'],
+  // Programas independientes, distintos de backgroundCube y los includes compartidos.
+  ['cube', 'cube'],
+  ['equirect', 'equirect'],
 ] as const;
 
 function removeExactlyOnce(code: string, pattern: RegExp): string {
