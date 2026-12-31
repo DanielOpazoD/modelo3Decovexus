@@ -1211,7 +1211,7 @@ test('modo alumno ciego con ?alumno: sin diagnóstico en pantalla; el docente lo
 test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus mediciones; la trampa es del docente', async ({ page }) => {
   // Dos arranques (alumno y docente), como el modo ciego: con SwiftShader cada uno compila los programas
   budget(120_000, 2);
-  const errors = await bootWithoutErrors(page, '?e2e=1&abdomen=s0028&alumno=1');
+  const errors = await bootWithoutErrors(page, '?e2e=app&apnea&abdomen=s0028&alumno=1');
   await page.selectOption('#case-select', 'abdominal-hypertension');
   await withinFrames(page, 2, 'HUD con «Paciente E»', contains(page, '#hud-tl', 'Paciente E'));
   // `force`: con render por software el hilo principal no deja a los elementos «estables»
