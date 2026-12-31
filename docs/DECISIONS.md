@@ -14453,3 +14453,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Predicción.** El caso C debe conservar captura, espectro y pulsatilidad a 1280 × 720 y 1440 × 900.
 **Refutación.** threeShaderFamilies.test.ts rechaza consumidores directos o materiales que necesiten los programas retirados y compara las entradas restantes con Three.
 **Resultado.** JS de 1.165.533 a 1.163.831 B sobre 1.165.568 B. Three de 363.808 a 362.106 B (gzip -n de 111.783 a 111.290 B). Porta [antes](evidence/ola4-margen/antes-portal-C-ampliado-1280x720.png) y [después](evidence/ola4-margen/despues-portal-C-ampliado-1280x720.png).
+
+## 623. Separar presión abdominal y retardo de la pared cava en E
+
+**Defecto.** Los negativos de 316 detectan que la elipse y el almacenamiento difieren, pero no cuantifican el efecto en E.
+**Decisión.** ivcWallPressure.test.ts reconstruye el área desde dos elipses y la contrasta con volumen y longitud. Controla también el caudal por la luz visible y el máximo AP de referencia.
+**Predicción.** En el mismo E, subir solo la PIA basal de 6 a 16 mmHg reduce el máximo AP y amplía la separación de diámetros equivalentes tanto en respiración tranquila como en apnea.
+**Refutación.** Un control con 190 ms en lugar de 200 falla en ambas condiciones. Se conservan los negativos de 316.
+**Resultado.** En 12.000 pasos, residuo inferior a 10⁻⁸ mm y error de caudal inferior a 10⁻⁸ ml/s. [Señales originales](evidence/ola4-pared/antes-VCI-E-1280x720.png) y [control inverso](evidence/ola4-pared/despues-VCI-E-1280x720.png).
+**Límites.** La constante de tiempo sigue sin validación humana. Se documentan los cuatro contrastes en APPROXIMATIONS.md y se mantiene el motor.
