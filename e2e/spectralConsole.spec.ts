@@ -118,7 +118,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   expect((await trace.boundingBox())!.height).toBe(compactHeight);
   expect((await sector.boundingBox())!.height).toBe(liveHeight);
   await expect(page.locator('#pw-placement')).toBeHidden();
-  await expect(tools.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
+  await expect(tools.locator('#pw-review-status')).toHaveText(/^PF mediana \d+,\d % · rango \d+,\d–\d+,\d % · 4 de 4 latidos utilizables$/);
   // Válida, queda guardada: «Guardar» solo vuelve para una lectura a mano (decisión 540).
   await expect(tools.getByRole('button', { name: 'Guardar', exact: true })).toBeHidden();
   // Con Ajustes abierto en una ventana estrecha los botones bajan de línea: ninguno queda bajo el cajón.
@@ -362,7 +362,9 @@ test.describe('PW en pantalla táctil', () => {
     });
     await expect(page.locator('#pw-progress')).toBeHidden();
     await page.locator('#measure').tap();
-    await expect(page.locator('#pw-review-status')).toHaveText(/Pulsatilidad [\d,]+ % · 4 de 4 latidos utilizables/);
+    await expect(page.locator('#pw-review-status')).toHaveText(
+      /^PF mediana \d+,\d % · rango \d+,\d–\d+,\d % · 4 de 4 latidos utilizables$/,
+    );
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });

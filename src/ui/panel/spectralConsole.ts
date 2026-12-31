@@ -1,3 +1,4 @@
+import { portalBeatSummary } from '../portalBeatSummary';
 import { controlsById, setUnavailable, syncText } from '../controls';
 import { dopplerScaleBounds, dopplerScaleCommand, windowPwPrfHz } from '../../app/dopplerScale';
 import { EQUIPMENT_LIMITS, type EquipmentCommand } from '../../app/equipment';
@@ -393,7 +394,7 @@ export class SpectralConsole {
     const m = draft.observation;
     const value =
       m.kind === 'portal'
-        ? `Pulsatilidad ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}`
+        ? `PF mediana ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}${portalBeatSummary(m, true)}`
         : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`.replaceAll('.', ',');
     this.#message = `${value} · ${usableBeatsText(m.quality)}`;
     if (m.kind === 'renal' && m.rvsi) {

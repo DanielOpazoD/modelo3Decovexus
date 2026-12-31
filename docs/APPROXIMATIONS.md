@@ -74,6 +74,32 @@ las pulsatilidades portales fueron 33,07 / 34,16 / 28,18 / 27,73 % antes y 31,16
 La referencia interna fue 35,75 / 31,46 / 31,15 / 32,82 %. La última toma sigue por debajo del umbral del 30 %.
 La variabilidad de una adquisición corta en FA limita la interpretación cerca del corte.
 
+### Variabilidad de la pulsatilidad portal (620)
+
+La PF de la consola es la mediana de 100 × (Vmáx − Vmín) / Vmáx por latido. El rango muestra el mínimo y el máximo
+de esas PF, sin extrapolar a otros latidos. En las cotas por filtro de pared se muestran los extremos de las cotas.
+Antes de revisar el intento no se indican cortes ni clases. El aviso de cruce en la revisión pide ampliar el registro.
+
+[Banco de señal](evidence/ola4-fa/pulsatilidad-portal.csv) sobre s0028. Se estabilizó 30 s en apnea espiratoria y se
+adquirieron 7 s con foco a 100 mm, puerta de 4 mm, filtro de 20 Hz, ±40 cm/s y sin corrección angular. Para los
+mismos cuatro ciclos completos de cada toma se compararon la envolvente PW y los extremos por latido del tronco
+portal en el eje (618) y en la velocidad media de sección Q/A. Todas las tomas fueron aceptadas. Los errores
+absolutos medios (EAM) están en puntos porcentuales. El desplazamiento se aplica a la semilla del caso.
+
+| Caso y plano                | Desplazamientos | EAM eje | EAM Q/A | Distinta clase que Q/A al 30 % | Rango cruza 30 % |
+| --------------------------- | --------------- | ------: | ------: | -----------------------------: | ---------------: |
+| C, intrahepático a 94,79 mm | 1801–1824       |    2,30 |    3,46 |                           4/24 |            21/24 |
+| C, misma puerta             | 3101–3116       |    2,22 |    3,37 |                           4/16 |            11/16 |
+| C, 0,5 mm más profunda      | 3101–3116       |    2,18 |    3,28 |                           4/16 |            11/16 |
+| C, subcostal a 90 mm        | 4101–4116       |    1,77 |    2,41 |                           4/16 |            11/16 |
+| A, intrahepático a 94,79 mm | 4101–4110       |    1,42 |    0,93 |                           0/10 |             0/10 |
+
+Los 16 desacuerdos de C están entre los 54 registros cuyo rango cruza el 30 %. Cruzar el corte no demuestra error.
+Son repeticiones de dos casos sintéticos, algunas con las mismas semillas. Falta contraste con trazados humanos.
+Se descartó limitar los 60 ms de suavizado al 7,5 % del RR más corto. En la segunda fila bajó el EAM frente a Q/A
+a 2,58 puntos, pero en subcostal el EAM frente al eje pasó de 1,77 a 1,81 y en un control sintético de flujo constante
+la PF espuria media subió de 5,57 a 6,08 puntos (24 semillas, banda de 15 dB, RR de 400, 650, 420 y 550 ms).
+
 ### Perfil pulsátil interlobar (616)
 
 [EXTRAPOLACIÓN PROPIA] La velocidad media U sigue siendo Q/A. En la arteria interlobar se aplana el perfil al acelerar

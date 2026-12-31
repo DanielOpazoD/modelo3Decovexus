@@ -142,7 +142,8 @@ for (const patient of ['A', 'D']) {
       await expect(status).toBeVisible();
       await expect(status).toContainText('4 de 4 latidos utilizables');
       if (severe && vessel === 'hepatic') await expect(status).toHaveText(/^S -\d+,\d · D \d+,\d cm\/s · 4 de 4 latidos utilizables$/);
-      if (severe && vessel === 'portal') await expect(status).toHaveText(/^Pulsatilidad 1\d\d,\d % · 4 de 4 latidos utilizables$/);
+      if (severe && vessel === 'portal')
+        await expect(status).toHaveText(/^PF mediana 1\d\d,\d % · rango \d+,\d–1\d\d,\d % · 4 de 4 latidos utilizables$/);
       expect(await status.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true);
       await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
       await expect(grade).toHaveText('Revisar intento');

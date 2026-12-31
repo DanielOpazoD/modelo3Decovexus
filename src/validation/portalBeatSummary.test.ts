@@ -6,6 +6,7 @@ describe('variabilidad de los latidos portales observados', () => {
     const m = { beats: 4, pulsatilityFraction: 39, pulsatilityByBeat: [20, 38, 40, 55] };
     const before = structuredClone(m);
     expect(portalBeatSummary(m)).toBe('rango entre 4 latidos 20,0–55,0 % · cruza 30/50 %: ampliar registro');
+    expect(portalBeatSummary(m, true)).toBe(' · rango 20,0–55,0 %');
     expect(m).toEqual(before);
   });
   it('conserva PF superior a 100 y no advierte cuando no hay cruce', () => {
@@ -26,12 +27,16 @@ describe('variabilidad de los latidos portales observados', () => {
     );
   });
   it('una PF medida con el valle en el filtro de pared se presenta como cota inferior', () => {
+    expect(
+      portalBeatSummary({ beats: 4, pulsatilityFraction: 88, pulsatilityByBeat: [85, 88, 88, 90], pulsatilityLowerBound: true }, true),
+    ).toBe(' · cotas 85,0–90,0 %');
     expect(portalBeatSummary({ beats: 4, pulsatilityFraction: 88, pulsatilityByBeat: [85, 88, 88, 90], pulsatilityLowerBound: true })).toBe(
       'cotas en 4 latidos 85,0–90,0 %',
     );
   });
   it('no informa rangos de datos incompletos o no finitos', () => {
     expect(portalBeatSummary({ beats: 4, pulsatilityFraction: 20 })).toBe('');
+    expect(portalBeatSummary({ beats: 4, pulsatilityFraction: 20, pulsatilityByBeat: [20, 20] }, true)).toBe('');
     for (const values of [[], [20], [20, NaN], [20, Infinity]])
       expect(portalBeatSummary({ beats: 2, pulsatilityFraction: 20, pulsatilityByBeat: values })).toBe('');
     expect(portalBeatSummary({ beats: 2, pulsatilityFraction: NaN, pulsatilityByBeat: [20, 20] })).toBe('');
