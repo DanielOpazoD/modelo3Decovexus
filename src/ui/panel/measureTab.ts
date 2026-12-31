@@ -424,7 +424,7 @@ export class MeasureTab {
     this.#resultEl.addEventListener(
       'toggle',
       () => {
-        const open = this.#resultEl.querySelector<HTMLDetailsElement>('details[open]');
+        const open = Array.from(this.#resultEl.querySelectorAll('details')).find((row) => row.open);
         this.#ctx.onReviewPw?.(this.#savedPw[open?.dataset.reviewPw as ProtocolVessel] ?? null, open);
       },
       true,
