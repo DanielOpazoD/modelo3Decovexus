@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AnatomyQuery } from '../anatomy/query';
+import { AnatomyQuery, velocityProfileN } from '../anatomy/query';
+import { add, cross, normalize, scale, sub } from '../core/vec3';
 import { AF_MODERATE_CONGESTION, NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { AORTA_MECHANICS, arterialCaliberAt } from '../physiology/arterialCaliber';
 import { PhysiologyEngine, type PhysiologySample } from '../physiology/engine';
@@ -37,8 +38,12 @@ describe('arterias del adulto sano frente a valores publicados', () => {
     for (const id of ids) {
       const v = seen.get(id)!;
       const cms = s.velocities[id] / 10;
-      v.max = Math.max(v.max, cms);
-      v.min = Math.min(v.min, cms);
+      // El máximo del perfil varía dentro del latido. Medirlo antes de buscar los extremos (616).
+      const def = scene.vesselById.get(id);
+      const n = def ? velocityProfileN(def, s) : 4;
+      const axis = cms * ((n + 2) / n);
+      v.max = Math.max(v.max, axis);
+      v.min = Math.min(v.min, axis);
       // Caudal con el área del instante: la aorta ya no tiene calibre fijo (decisión 314).
       const areaScale = id === 'aorta' ? s.aortaRadiusScale ** 2 : 1;
       v.sum += (cms * areas[id] * areaScale) / 100;
@@ -46,13 +51,8 @@ describe('arterias del adulto sano frente a valores publicados', () => {
     sumNetwork += s.qRenalArtery / 2;
     sumShown += (s.velocities.renalArteryRight * areas.renalArteryRight) / 1000;
   }
-  /** Máximo del perfil (n + 2)/n sobre la media de la sección. */
-  const center = (id: VesselId) => {
-    const def = scene.vesselById.get(id);
-    return def ? (def.profileN + 2) / def.profileN : 1.5;
-  };
-  const psv = (id: VesselId) => seen.get(id)!.max * center(id);
-  const low = (id: VesselId) => seen.get(id)!.min * center(id);
+  const psv = (id: VesselId) => seen.get(id)!.max;
+  const low = (id: VesselId) => seen.get(id)!.min;
   const meanFlow = (id: VesselId) => seen.get(id)!.sum / steps;
 
   it('interlobar: sistólica, mínimo e IR en el intervalo de los controles', () => {
@@ -63,6 +63,32 @@ describe('arterias del adulto sano frente a valores publicados', () => {
     const ri = 1 - low('interlobarArtery1') / psv('interlobarArtery1');
     expect(ri).toBeGreaterThan(0.55);
     expect(ri).toBeLessThan(0.63);
+  });
+
+  it('a igual velocidad media interlobar, la dispersión arterial crece al frenar y la venosa conserva su perfil', () => {
+    const query = new AnatomyQuery(scene);
+    // Sección circular sin ramas, muestreada en 64 anillos de igual área. Se integra el campo, no el descriptor.
+    const spread = (id: 'interlobarArtery1' | 'interlobarVein1', s: PhysiologySample) => {
+      const [a, b] = scene.vesselById.get(id)!.tube.nodes;
+      const mid = scale(add(a.p, b.p), 0.5);
+      const radial = scale(normalize(cross(sub(a.p, b.p), [0, 0, 1])), (a.r + b.r) / 2);
+      const speeds = Array.from({ length: 64 }, (_, i) => {
+        const q = query.classifyMaterial(add(mid, scale(radial, Math.sqrt((i + 0.5) / 64))), s);
+        expect(q.vessel).toBe(id);
+        return Math.hypot(...q.bloodVelocity!) / Math.abs(s.velocities[id]);
+      });
+      const avg = speeds.reduce((a, b) => a + b) / speeds.length;
+      expect(avg).toBeCloseTo(1, 3);
+      return Math.sqrt(speeds.reduce((sum, v) => sum + (v - avg) ** 2, 0) / speeds.length);
+    };
+    const u = (s: PhysiologySample) => s.velocities.interlobarArtery1;
+    const at = (sign: number) =>
+      engine.samples.find((s, i, all) => i > 0 && Math.abs(u(s) - 150) < 3 && sign * (u(s) - u(all[i - 1])) > 1)!;
+    const up = at(1),
+      down = at(-1);
+    expect(spread('interlobarArtery1', up)).toBeLessThan(0.43);
+    expect(spread('interlobarArtery1', down)).toBeGreaterThan(0.46);
+    for (const s of [up, down]) expect(spread('interlobarVein1', s)).toBeCloseTo(0.5, 3);
   });
 
   it('renal principal: sistólica y mínimo en el intervalo de los controles', () => {

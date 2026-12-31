@@ -3,7 +3,7 @@ import { SeededRandom } from '../core/random';
 import type { Vec3 } from '../core/vec3';
 import { dopplerShiftHz } from '../core/units';
 import { shapeMetric, tubeDistance, tubeNoise, type Tube, type TubeSection } from '../anatomy/primitives';
-import type { AnatomyQuery } from '../anatomy/query';
+import { type AnatomyQuery, velocityProfileN } from '../anatomy/query';
 import { vesselApScale, wallThicknessMm, type VesselCaliber } from '../anatomy/scene';
 import type { DuctDef, VesselDef } from '../anatomy/vesselTree';
 import type { PhysiologySample } from '../physiology/engine';
@@ -91,6 +91,8 @@ interface TubeGeom {
 /** Sección del instante de un vaso, la de `tubeQuery`: calibre, semieje AP y métrica de la forma orgánica (sin AP). */
 interface Section extends TubeSection {
   phys: PhysiologySample | null;
+  /** Exponente del perfil radial del instante (616). */
+  n: number;
 }
 
 /** Partícula de sangre sobre la línea de corriente de su tubo (decisión 294). */
@@ -109,11 +111,10 @@ interface Stream {
    * `classifyMaterial`. El de la siembra con esa sección: es constante a lo largo de la corriente (si cambiara en cada nodo
    * o casquete, la densidad por arco iría como 1/velocidad y se alejaría de una siembra nueva); en un casquete `rho` es la
    * distancia real, con la parte axial más allá del nodo extremo. Fuera de la luz k = 0: la corriente se detiene. Se
-   * recalculan en cada reanclaje; `n`, `ff`: exponente del perfil y flowFactor del vaso.
+   * recalculan en cada reanclaje con el perfil de la sección y el flowFactor del vaso (`ff`).
    */
   rho: number;
   k: number;
-  n: number;
   ff: number;
   sec: Section;
   /**
@@ -663,7 +664,8 @@ export class SampleVolumeIQ {
     const scale = duct ? 1 : caliber.radiusScale((def as VesselDef).id);
     const ap = duct ? def.tube.apScale : vesselApScale((def as VesselDef).id, def.tube.apScale, caliber);
     const shape = ap === 1 && def.tube.shape ? shapeMetric(def.tube.shape, scale) : null;
-    const sec: Section = { phys: this.phys, scale, ap, wt: shape ? shape.wt : null, c: shape ? shape.c : 1 };
+    const n = 'profileN' in def ? velocityProfileN(this.anatomy.scene.vesselById.get(def.id) ?? def, this.phys!) : 0;
+    const sec: Section = { phys: this.phys, n, scale, ap, wt: shape ? shape.wt : null, c: shape ? shape.c : 1 };
     this.sections.set(def, sec);
     return sec;
   }
@@ -691,7 +693,7 @@ export class SampleVolumeIQ {
     const o = st.off0;
     const rhoK = sectionDist(sec, o[0], o[1], o[2], 0, g.t[i]) / st.grow;
     st.rho = s < 0 || s > 1 ? sectionDist(sec, ox, oy, oz, s < 0 ? s * g.len[i] : (s - 1) * g.len[i], g.t[i]) / (r * st.grow) : rhoK;
-    st.k = st.rho < 1 && rhoK < 1 ? radialProfile(rhoK, st.n, st.ff) : 0;
+    st.k = st.rho < 1 && rhoK < 1 ? radialProfile(rhoK, sec.n, st.ff) : 0;
   }
 
   /**
@@ -706,9 +708,9 @@ export class SampleVolumeIQ {
     const found = scene.vesselTubeAt(m, caliber);
     if (!found || found.hit.d >= 0) return null;
     const { def, hit } = found;
-    const n = (scene.vesselById.get(def.id) ?? def).profileN;
+    const sec = this.sectionOf(def);
     const ff = def.flowFactor ?? 1;
-    const k = radialProfile(Math.min(1, hit.rho), n, ff);
+    const k = radialProfile(Math.min(1, hit.rho), sec.n, ff);
     const tg = hit.tangent;
     if (Math.abs(tg[0] * k - flowBasis[0]) + Math.abs(tg[1] * k - flowBasis[1]) + Math.abs(tg[2] * k - flowBasis[2]) > 1e-9) return null;
     const geom = tubeGeom(def.tube);
@@ -733,9 +735,8 @@ export class SampleVolumeIQ {
       off0: [perp[0], perp[1], perp[2]],
       rho: hit.rho,
       k,
-      n,
       ff,
-      sec: this.sectionOf(def),
+      sec,
       r,
       rel: 1,
       scaleSeed: scale,

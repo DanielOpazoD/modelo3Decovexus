@@ -6,7 +6,8 @@ import { ABDOMINAL_HYPERTENSION, AF_MODERATE_CONGESTION, NORMAL_ADULT, SEVERE_CO
 import { reduceEquipment } from '../app/equipment';
 import { defaultEquipment } from '../app/simulator';
 import { windowPreset } from '../app/windowPreset';
-import { C_RECONSTRUCTION_MM_S, dopplerShiftHz, prfFromNyquistCms } from '../core/units';
+import { C_RECONSTRUCTION_MM_S, dopplerShiftHz, nyquistVelocityCms, prfFromNyquistCms } from '../core/units';
+import { receiverNoiseDb } from '../doppler/sampleVolume';
 import { flowBandMinHz } from '../doppler/measureQuality';
 import { captureNoiseFloorsDb, halfPlaneEnvelopeHz, spectralDisplayOffsetDb } from '../doppler/spectral';
 import { smoothSpectrum } from '../doppler/spectralMeasure';
@@ -81,6 +82,36 @@ describe('s0028: tres Doppler adquiridos y VCI de referencia (decisión 392)', (
       return Math.max(grey(10), grey(12), grey(14), grey(16)) > 70 && grey(-5) > 100 && grey(36) < 30;
     });
     expect(visible.length / columns.length).toBeGreaterThan(0.4);
+
+    // 616. En esta toma sin reflujo, comparar la anchura de la banda positiva a velocidades arteriales similares.
+    // Usar la potencia de la FFT antes de la curva de gris, descontando el ruido y los primeros 2,5 cm/s.
+    const { samples, clock } = session.engine;
+    const u = samples.map((s) => s.velocities.interlobarArtery2);
+    const peak = Math.max(...u);
+    const n = columns[0].powerDb.length;
+    const bin = (2 * nyquistVelocityCms(prfHz, f0Doppler)) / n;
+    const noise = 10 ** (receiverNoiseDb(0, n) / 10);
+    const widths = { rising: [] as number[], falling: [] as number[] };
+    for (const { t, powerDb } of columns) {
+      const j = Math.round((t - samples[0].t) / clock.dt);
+      const rate = (u[j] - u[j - 1]) / (clock.dt * u[j]);
+      if (Math.abs(rate) <= 2 || u[j] <= 0.55 * peak || u[j] >= 0.8 * peak) continue;
+      let total = 0,
+        first = 0,
+        second = 0;
+      for (let k = n / 2 + Math.ceil(2.5 / bin); k < n; k++) {
+        const p = Math.max(0, 10 ** (powerDb[k] / 10) - noise);
+        const v = (k - n / 2) * bin;
+        total += p;
+        first += v * p;
+        second += v * v * p;
+      }
+      widths[rate > 0 ? 'rising' : 'falling'].push(Math.sqrt(second / total - (first / total) ** 2));
+    }
+    const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+    // Margen de un cuarto de bin para la media de muchas columnas de esta semilla. Antes 0,04 cm/s.
+    expect(Math.min(widths.rising.length, widths.falling.length)).toBeGreaterThan(40);
+    expect(avg(widths.falling) - avg(widths.rising)).toBeGreaterThan(0.25 * bin);
   });
 
   it('con apoyo oblicuo distingue el semiplano venoso incluso al subir el filtro de pared', () => {

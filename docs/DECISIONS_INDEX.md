@@ -619,3 +619,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [613](DECISIONS.md#L14366) | Profundidad de prueba al agotarse la escala PW | vigente |
 | [614](DECISIONS.md#L14375) | Visibilidad conjunta del par interlobar en la consola PW | vigente |
 | [615](DECISIONS.md#L14384) | La dirección del par renal corresponde a los ciclos adquiridos | vigente |
+| [616](DECISIONS.md#L14393) | Dispersión de velocidades durante el pulso arterial interlobar | vigente |

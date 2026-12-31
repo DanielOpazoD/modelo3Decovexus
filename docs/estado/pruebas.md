@@ -52,8 +52,11 @@ En D, `portalReversal.test.ts` compara el caudal venoso renal bilateral con B en
 
 En `s0028PortalReversal.test.ts` se cruzan dos presiones auriculares y dos intensidades de insuficiencia tricuspídea en D.
 En E se modifica solo la presión abdominal para distinguir velocidad de caudal (612). Se cuentan ciclos completos, sin duplicar la adquisición PW.
+En `arterialVelocities.test.ts` se integra la velocidad en 64 anillos de igual área al acelerar y frenar a una media similar (616).
+Se comprueban la conservación de Q/A, la dispersión arterial y venosa y los extremos instantáneos en el eje.
 En la focalizada del sano, `s0028ExamChain.test.ts` verifica el flujo venoso continuo y la presencia simultánea de las dos bandas en el centro venoso a 79,5 mm (611). El control sin reflujo evita atribuir toda señal positiva a la arteria en casos con inversión venosa.
 En la misma adquisición, a ±40 cm/s, se comprueba que las dos bandas superen juntas un contraste de referencia frente al fondo (614).
+En esa misma semilla se compara además la anchura de la banda positiva al acelerar y frenar, antes de aplicar el brillo (616).
 `spectralPresentation.test.ts` controla el ruido nominal y el punto de saturación. `spectrogramScaleHistory.test.ts` exige conservar los bordes tenues y el interior negro de una pausa al ampliar e invertir.
 En `renalGateIdentity.test.ts` el banco 615 cambia únicamente la proyección del haz durante los 200 ms posteriores a cuatro latidos completos.
 Comprueba que se conserva la banda débil y que, si falta, la arteria no basta para aceptar la muestra. Se repite con INV.
