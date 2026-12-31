@@ -517,13 +517,14 @@ vec4 s28WallAt(vec3 p,out bool valid){`,
   // Cambio deliberado de B (decisión 594, 6d663c862825a1b5 → 4404aec845249bf9): la cola incoherente tras la pleura lisa sin espejo
   // sube a 0,75 hasta 45 mm de trayecto y vuelve a 0,3 a los 90 mm. Sin esa cara en la línea las cuentas son las de antes.
   // Decisión 628 (4404aec845249bf9 → 79583c32920617dd): la pleura sin espejo propaga el ancho de la cara a cada múltiplo de D.
+  // Decisión 630 (79583c32920617dd → a217522c01ead1d4): la neblina pleural sigue al pulmón en las dos miradas.
   it('la mirada 0 conserva las huellas vigentes de A2, A y B', () => {
     const mainOf = (src: string): string => src.slice(src.lastIndexOf('\nvoid main() {'));
     const print = (src: string): string => createHash('sha256').update(mainOf(src)).digest('hex').slice(0, 16);
     expect(Object.fromEntries(LOOK_PAIRS.map((p) => [p.name, print(p.look0)]))).toEqual({
       FRAG_TRANS_PREFIX: '9bf980951743c341',
       FRAG_TRANSMISSION: '8e60c30b337d5edd',
-      FRAG_RAWFIELD: '79583c32920617dd',
+      FRAG_RAWFIELD: 'a217522c01ead1d4',
     });
     // y el resto de B es el mismo texto en los dos programas: solo cambian sus entradas y su main
     const inputs0 = 'uniform sampler2D uTrans0;\nuniform sampler2D uTrans1;\n';

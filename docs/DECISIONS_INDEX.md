@@ -633,3 +633,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [627](DECISIONS.md#L14493) | Estimar el volumen parcial venoso desde la luz | vigente |
 | [628](DECISIONS.md#L14502) | Formar las líneas A a partir de la cara pleural | vigente |
 | [629](DECISIONS.md#L14512) | Variación local de la coherencia de las líneas A | vigente |
+| [630](DECISIONS.md#L14521) | La textura de la cortina sigue el cruce pleural | vigente |

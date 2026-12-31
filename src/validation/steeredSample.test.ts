@@ -315,7 +315,7 @@ describe('rama dirigida de la pasada B: geometría (decisión 58)', () => {
       'float alphaG = phiK + uSteer.x - steerBeta(rhoG, a);',
       'float Tg = texture(uTrans3, vec2((alphaG + uHalfSector) / (2.0 * uHalfSector), (rhoG - uCurvR) / uDepth)).x * coupling;',
       'float z = (s - float(k) * (sGas - (g.z < 0.0 ? g.x : 0.0))) / widthMm;',
-      'scattererField(vec3(uK * 190.0, s * 0.9, 0.0), 0.6, uSeed + 3.0 + uLookSalt) * bowelGasTail(g.z, s - sGas, sGas) * Tg * exp(-(s - sGas) / 15.0)',
+      'scattererField(g.z < 0.0 ? pleuralGrain(elem + dirK * (sGas - g.x), dirK, s - sGas + g.x) : vec3(uK * 190.0, s * 0.9, 0.0), g.z < 0.0 ? 1.0 : 0.6, uSeed + 3.0 + uLookSalt) * bowelGasTail(g.z, s - sGas, sGas) * Tg * exp(-(s - sGas) / 15.0)',
       'if (s < TRANSIENT_SKIP_MM)',
       'scattererField(vec3(uK * 190.0, s * 3.0, 1.0), 0.8, uSeed + 7.0 + uLookSalt) * TRANSIENT_AMPLITUDE * uTransientGain * exp(-s / TRANSIENT_DECAY_MM) * coupling',
       'float coupling = texture(uCoupling, vec2(uK, 0.5)).r;',
@@ -333,7 +333,9 @@ describe('rama dirigida de la pasada B: geometría (decisión 58)', () => {
     expect(FRAG_RAWFIELD).toContain(
       'float Tg = (curtain && gasHit > D ? min(min(tg, texture(uTrans2, uvG).x) * gain, tD) : tg) * coupling;',
     );
-    expect(FRAG_RAWFIELD).toContain('scattererField(vec3(vUv.x * 190.0, r * 0.9, 0.0), 0.6, uSeed + 3.0)');
+    expect(FRAG_RAWFIELD).toContain(
+      'scattererField(g.z < 0.0 ? pleuralGrain(pointOnLine(dir0, gasHit - g.x), dir0, r - gasHit + g.x) : vec3(vUv.x * 190.0, r * 0.9, 0.0), g.z < 0.0 ? 1.0 : 0.6, uSeed + 3.0)',
+    );
     expect(FRAG_RAWFIELD).toContain('scattererField(vec3(vUv.x * 190.0, r * 3.0, 1.0), 0.8, uSeed + 7.0)');
   });
 });

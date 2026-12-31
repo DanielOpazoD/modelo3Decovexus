@@ -1135,3 +1135,15 @@ describe('banco de la cortina (fidelity.ts): líneas, hígado puro, borde y desl
     expect(moved.lines).toBe(lines);
   });
 });
+
+it('el grano de la cortina acompaña el descenso y el retardo pleural, sin avanzar en apnea (630)', () => {
+  const q = slidingLattice([100, 20, 5], [1, 0, 0], 0, 7);
+  for (const descent of [0, 1, 10, 30]) {
+    expect(slidingLattice([100, 20, 5 - descent], [1, 0, 0], descent, 7)).toEqual(q);
+    const fixed = slidingLattice([100, 20, 5], [1, 0, 0], descent, 7);
+    expect(fixed[2] - q[2]).toBeCloseTo(descent / SLIDING_LAT_MM, 10);
+  }
+  const deeper = slidingLattice([100, 20, 5], [1, 0, 0], 0, 8);
+  expect(q[0] - deeper[0]).toBeCloseTo(1 / SLIDING_AX_MM, 10);
+  expect(FRAG_RAWFIELD).toContain('(hit + vec3(0.0, 0.0, uResp.x)) / SLIDING_LAT_MM + ray * (h / SLIDING_AX_MM)');
+});
