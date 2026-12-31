@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EquipmentCommand } from '../app/equipment';
 import type { Simulator } from '../app/simulator';
 import { Store, type AppState } from '../app/store';
-import { defaultPose, type ProbePose, type Transducer } from '../probe/probe';
+import { CONVEX_C35, defaultPose, type ProbePose, type Transducer } from '../probe/probe';
 import { beamToPixel, pixelToBeam, sectorLayout } from '../ultrasound/sectorGeometry';
 
 /**
@@ -219,14 +219,14 @@ it('cambiar de modo desarma el calibrador: su aviso pedía marcar sobre otra ima
 describe('Cruz de teclado sobre la imagen', () => {
   const tr = { curvatureRadius: 50, halfSector: 0.6 } as Transducer;
 
-  async function mount(patch: Partial<AppState>, on: { pw?: boolean; mmode?: boolean } = {}) {
+  async function mount(patch: Partial<AppState>, on: { pw?: boolean; mmode?: boolean } = {}, probe = tr) {
     const { bindImageClick } = await import('../ui/controllers/imageClick');
     const renderer = {
-      display: sectorLayout(1000, 800, tr, 180, 12),
+      display: sectorLayout(1000, 800, probe, 180, 12),
       /** El cuadro en pantalla: otro objeto al recorrer el cine o en vivo. */
       displayedFrame: null as object | null,
-      beamToPixel: (theta: number, r: number) => beamToPixel(renderer.display, tr, theta, r),
-      pixelToBeam: (px: number, py: number, _tr: Transducer, depth: number) => pixelToBeam(renderer.display, tr, depth, px, py),
+      beamToPixel: (theta: number, r: number) => beamToPixel(renderer.display, probe, theta, r),
+      pixelToBeam: (px: number, py: number, _tr: Transducer, depth: number) => pixelToBeam(renderer.display, probe, depth, px, py),
     };
     const anatomy = {
       probeCompression: 'actual',
@@ -237,7 +237,7 @@ describe('Cruz de teclado sobre la imagen', () => {
     const sim = {
       anatomy,
       frozen: patch.frozen ?? false,
-      transducer: tr,
+      transducer: probe,
       pw: { enabled: !!on.pw, theta: 0, depthMm: 90 },
       mmode: { enabled: !!on.mmode, theta: 0 },
       color: { enabled: false },
@@ -246,7 +246,7 @@ describe('Cruz de teclado sobre la imagen', () => {
     };
     /** El lienzo o la profundidad cambian, como al redimensionar o con [ ]: la presentación se rehace. */
     const show = (width: number, height: number, depthMm: number) => {
-      renderer.display = sectorLayout(width, height, tr, depthMm, 12);
+      renderer.display = sectorLayout(width, height, probe, depthMm, 12);
       sim.displayed.bmode.depthMm = depthMm;
     };
     const store = new Store(initial(patch));
@@ -275,6 +275,11 @@ describe('Cruz de teclado sobre la imagen', () => {
     });
     return {
       click,
+      canvas,
+      mark: (clientX: number, clientY: number) => {
+        for (const type of ['pointerdown', 'pointerup'])
+          host.fire(type, { key: '', type, clientX, clientY, button: 0, pointerId: 1, pointerType: 'mouse' } as KeyInit);
+      },
       anatomy,
       outside,
       store,
@@ -288,17 +293,54 @@ describe('Cruz de teclado sobre la imagen', () => {
       press: (key: string, init: Partial<KeyInit> = {}) => image.fire('keydown', { key, ...init }),
       /** Evento de puntero en el eje de la imagen a `r` mm de la cara. */
       pointer: (type: string, r: number, init: { pointerId: number; pointerType: string }) => {
-        const p = beamToPixel(renderer.display, tr, 0, r);
+        const p = beamToPixel(renderer.display, probe, 0, r);
         return host.fire(type, { key: '', type, clientX: p.x, clientY: p.y, button: 0, ...init } as KeyInit);
       },
       focused: () => image.target.focus.mock.calls.length > 0,
       /** Clic del ratón en el eje de la imagen a `r` mm de la cara (con ⌘ o Ctrl, el calibrador sin armar la fila). */
       clickAt: (r: number, init: Partial<KeyInit> = {}) => {
-        const p = beamToPixel(renderer.display, tr, 0, r);
+        const p = beamToPixel(renderer.display, probe, 0, r);
         for (const type of ['pointerdown', 'click']) host.fire(type, { key: '', clientX: p.x, clientY: p.y, button: 0, ...init });
       },
     };
   }
+
+  it('fantoma C35: conserva 20 mm entre hilos al cambiar zoom y tamaño entre los dos puntos', async () => {
+    const { store, show, canvas, mark, calipers } = await mount({ frozen: true }, {}, CONVEX_C35);
+    // Coordenadas cartesianas desde el centro de curvatura. Patrón independiente de sectorLayout y beamToPixel.
+    const angle = (34 * Math.PI) / 180;
+    function wire(x: number, y: number, depth: number, width: number, height: number, round: boolean) {
+      show(width, height, depth);
+      canvas.width = width;
+      canvas.height = height;
+      // El lienzo puede estar estirado durante un cambio de presentación.
+      canvas.getBoundingClientRect = () => ({ left: 21, top: 13, width: 800, height: 500 });
+      const scale = Math.min((width - 24) / (2 * (60 + depth) * Math.sin(angle)), (height - 24) / (depth + 60 * (1 - Math.cos(angle))));
+      const sx = 800 / width,
+        sy = 500 / height;
+      const pixel = round ? Math.round : (v: number) => v;
+      mark(pixel(21 + 400 + x * scale * sx), pixel(13 + (12 + (y - 60 * Math.cos(angle)) * scale) * sy));
+      // Error máximo de un punto redondeado al píxel CSS más cercano.
+      return round ? (0.5 * Math.hypot(1 / sx, 1 / sy)) / scale : 0;
+    }
+    for (const round of [false, true])
+      for (const depth of [100, 140, 180])
+        for (const side of [-1, 0, 1])
+          for (const [dx, dy] of [
+            [0, 20],
+            [20, 0],
+            [12, 16],
+          ]) {
+            store.set({ tool: 'caliper' });
+            const y = 60 + depth - 40;
+            const x = side * 0.6 * y; // ±31°, a 3° del borde
+            const a = wire(x, y, depth, 800, 500, round);
+            const b = wire(x + (side > 0 ? -dx : dx), y + dy, depth + 20, 1000, 1200, round);
+            expect(store.get().tool).toBe('none');
+            expect(Math.abs(calipers.at(-1)! - 20)).toBeLessThanOrEqual(a + b + 1e-9);
+          }
+    expect(calipers).toHaveLength(54);
+  });
 
   it('con el calibrador (congelada): las flechas mueven la cruz 1 mm (⇧ 0,2) e Intro fija cada punto; no siguen', async () => {
     const { click, store, calipers, press } = await mount({ tool: 'caliper', frozen: true });

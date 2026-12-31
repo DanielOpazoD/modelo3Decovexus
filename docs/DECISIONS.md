@@ -14462,3 +14462,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Refutación.** Un control con 190 ms en lugar de 200 falla en ambas condiciones. Se conservan los negativos de 316.
 **Resultado.** En 12.000 pasos, residuo inferior a 10⁻⁸ mm y error de caudal inferior a 10⁻⁸ ml/s. [Señales originales](evidence/ola4-pared/antes-VCI-E-1280x720.png) y [control inverso](evidence/ola4-pared/despues-VCI-E-1280x720.png).
 **Límites.** La constante de tiempo sigue sin validación humana. Se documentan los cuatro contrastes en APPROXIMATIONS.md y se mantiene el motor.
+
+## 624. Comprobar distancias del calibrador con un fantoma cartesiano
+
+**Defecto.** La prueba de escala con teclado mide 10 mm en el eje y conserva las proporciones del lienzo. No detecta confundir los dos factores CSS.
+**Decisión.** keyboard.test.ts proyecta pares a 20 mm sin llamar al proyector de producción. Usa el controlador real con centro y laterales a ±31°, tres orientaciones y tres cambios de profundidad.
+**Predicción.** Cada marca redondeada aporta como máximo media diagonal de su píxel CSS en mm. Sin redondeo solo se admite error numérico.
+**Refutación.** Usar la escala horizontal en ambas coordenadas del segundo punto hace fallar el control. Se conserva la prueba original.
+**Resultado.** En 27 pares fraccionarios el error es menor de 10⁻⁹ mm. En los 27 redondeados el máximo es 0,2684 mm. [Antes](evidence/ola4-distancias/antes-C35-1280x720.png) y [después](evidence/ola4-distancias/despues-C35-1280x720.png).
+**Límites.** Se verifica la geometría de las marcas. No incluye resolución acústica, reconocimiento de la pared ni incertidumbre clínica.
