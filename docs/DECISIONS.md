@@ -14480,3 +14480,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Refutación.** Una dilatación axial o lateral al doble o perder el contraste debe hacer fallar el ensayo. Los controles no modifican el producto.
 **Límites.** Contraste de envolvente antes de la compresión. La resolución de imagen clínica con ruido y dispersión requiere un patrón físico independiente.
 **Resultado.** Máximo error axial 0,007 mm y lateral 0,122 mm. Los tres controles negativos fallan. [Predicción](evidence/ola4-reflectores/antes-B-1280x720.png) y [medición](evidence/ola4-reflectores/despues-B-1280x720.png).
+
+## 626. Verificar velocidad PW con un blanco móvil de velocidad conocida
+
+**Defecto.** Comprobar por separado la FFT y la regla deja sin vigilar la velocidad leída tras cambiar escala, ángulo o sentido de presentación.
+**Decisión.** Inyectar IQ sintética a partir del viaje de ida y vuelta de un blanco móvil a velocidad constante. Usar la FFT y el calibrador de pantalla. Sin ruido ni filtro de pared.
+**Predicción.** Antes de Nyquist, error máximo de medio bin por cuantización. Al superarlo se mide la frecuencia plegada. Invertir cambia el signo presentado y conserva el módulo con línea base centrada.
+**Refutación.** Perder el factor de ida y vuelta o la corrección angular debe romper la concordancia. No asignar patrones ni velocidades a pacientes.
+**Límites.** Solo verifica escala y dirección de tonos puros. La distribución de flujo, el ángulo del vaso real y la validez clínica quedan fuera.
+**Resultado.** Las 36 adquisiciones pasan en 108 configuraciones. Omitir la vuelta falla en ambas PRF y omitir la corrección falla a 60°. [Patrón](evidence/ola4-velocidades/antes-PW-1280x720.png) y [medición](evidence/ola4-velocidades/despues-PW-1280x720.png).
