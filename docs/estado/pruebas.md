@@ -60,6 +60,8 @@ En esa misma semilla se compara además la anchura de la banda positiva al acele
 `spectralPresentation.test.ts` controla el ruido nominal y el punto de saturación. `spectrogramScaleHistory.test.ts` exige conservar los bordes tenues y el interior negro de una pausa al ampliar e invertir.
 En `renalGateIdentity.test.ts` el banco 615 cambia únicamente la proyección del haz durante los 200 ms posteriores a cuatro latidos completos.
 Comprueba que se conserva la banda débil y que, si falta, la arteria no basta para aceptar la muestra. Se repite con INV.
+El banco 617 enfrenta dos bandas simultáneas del lado de la vena. Comprueba el contorno con y sin inversión,
+con ruido, espejo, una caída prolongada y un corte entre adquisiciones.
 En caso de plegado, `spectralConsole.test.ts` contrasta el consejo con el calendario del equipo (613). Cubre las profundidades de las puertas de E y D, el ancho, el límite del mando y el encuadre sin espacio posterior.
 La cadena s0028 comprueba la puerta excéntrica renal a ±21 cm/s y la consola comprueba el RVSI automático junto a los calibradores manuales (512).
 

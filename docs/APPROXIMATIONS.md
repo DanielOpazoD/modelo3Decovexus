@@ -84,6 +84,19 @@ Las capturas de [A](evidence/ola3-perfil/despues-renal-A-ampliado-1280x720.png) 
 [D](evidence/ola3-perfil/despues-renal-D-ampliado-1280x720.png) ilustran la toma en la consola.
 En D el reflujo también puede contribuir al semiplano positivo.
 
+### Continuidad del contorno venoso renal (617)
+
+Cuando dos bandas coexisten en el mismo semiplano, la lenta puede concentrar más potencia y atraer el contorno.
+Si la velocidad detectada cae a menos de la mitad de la de ambos flancos durante una ventana FFT como máximo
+(con tope de 50 ms), se busca otra banda en la misma columna. Los flancos deben compartir la misma rejilla de
+frecuencias, pertenecer a una adquisición continua y diferir en menos de dos intervalos de frecuencia más el 23 %
+de la menor velocidad. Se aplica la tolerancia de 566 a la banda candidata, con el umbral completo de detección
+y el rechazo habitual del espejo. Si no hay potencia suficiente, se mantiene la lectura original.
+
+Estas cotas son heurísticas del detector. Otra señal unilateral de velocidad parecida a la de los flancos puede
+inducir una atribución incorrecta. La ventana FFT limita la resolución temporal de las pausas. El trazado se calcula
+sobre la potencia adquirida, sin generar columnas, interpolar velocidades ni conceder nuevos latidos válidos.
+
 ### Contraste del espectro interlobar (614)
 
 El registro simultáneo de arteria y vena tiene como referencia cualitativa la [figura 1 de Husain-Syed y cols.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6898799/).

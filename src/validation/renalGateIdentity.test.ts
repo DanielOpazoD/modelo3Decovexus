@@ -3,6 +3,7 @@ import { captureProtocolVessel } from '../doppler/capture';
 import type { PwCaptureSource } from '../doppler/pwChain';
 import { receiverNoiseDb } from '../doppler/sampleVolume';
 import { qualityText } from '../doppler/qualityMessages';
+import { measureObservedRenal } from '../doppler/spectralMeasure';
 import type { SpectralColumn } from '../doppler/spectral';
 import type { GateVesselSample } from '../doppler/vesselIdentity';
 import type { Beat } from '../physiology/rhythm';
@@ -122,6 +123,34 @@ describe('identidad renal: un espectro arterial fuerte no demuestra continuidad 
     for (const c of arteryOnly) c.powerDb.fill(-80, 50, 59);
     expect(take(arteryOnly, false).quality.issue).toBe('no-signal');
     expect(take(arteryOnly, true).quality.issue).toBe('no-signal');
+  });
+
+  it.each([false, true])('solo sigue la banda venosa rápida si persiste durante una caída breve, inversión %s (617)', (invert) => {
+    // Una arteria al otro lado y una vena a 24–28 cm/s. Durante unos instantes domina una banda lenta del mismo lado.
+    const read = (db: number, length = 5, control?: 'mirror' | 'gap') => {
+      const cols = spectrum();
+      for (const [i, { powerDb: p }] of cols.entries()) {
+        const low = i >= 500 && i < 500 + length;
+        p.fill(-80);
+        p.fill(-35, 77, 89);
+        p.fill(low ? db : -36, 20, 27);
+        if (low) {
+          p.fill(-23, 58, 61);
+          if (control === 'mirror') p.fill(db, 102, 109);
+        }
+      }
+      if (control === 'gap') for (const c of cols.slice(500)) c.t += 0.1;
+      const m = measureObservedRenal(cols, beats, { ...opts, invert }, -1)!;
+      const v = m.trace[502].vScreen * (invert ? 1 : -1);
+      expect(m.flowDetected[502]).toBe(true);
+      return v;
+    };
+    expect(read(-80)).toBeLessThan(6);
+    expect(read(-72)).toBeLessThan(6);
+    expect(read(-36, 5, 'mirror')).toBeLessThan(6);
+    expect(read(-36, 5, 'gap')).toBeLessThan(6);
+    expect(read(-36, 15)).toBeLessThan(6);
+    expect(read(-36)).toBeGreaterThan(23);
   });
 
   it('considera solo la identidad de los latidos realmente medidos', () => {

@@ -327,32 +327,45 @@ function recoverRenalBand(
   flow: boolean[],
   masked: boolean,
 ) {
-  const margin = (opts.thresholdMarginDb ?? 12) - 3;
+  const margin = opts.thresholdMarginDb ?? 12;
   const toCms = (hz: number) => velocityFromShiftMmS(hz, opts.f0Hz, opts.angleCorrectionRad) / 10;
   let recovered = false;
   for (let i = 1; i < flow.length - 1;) {
-    if (flow[i] || !flow[i - 1]) {
+    // 617. Si domina de pronto otra banda lenta, buscar la rápida solo entre flancos cercanos.
+    // A diferencia de un hueco, aquí ya se detectó flujo. No relajar el umbral ni admitir señal espejo.
+    const split = !masked && flow[i] && 2 * v[i] < v[i - 1];
+    if (!flow[i - 1] || (flow[i] && !split)) {
       i++;
       continue;
     }
     let end = i + 1;
-    while (end < flow.length && !flow[end]) end++;
+    while (end < flow.length && (split ? flow[end] && 2 * v[end] < v[i - 1] : !flow[end])) end++;
     const binHz = columns[i].prfHz / opts.fftSize;
-    const hop = columns[i].t - columns[i - 1].t;
-    if (end === flow.length || columns[end].t - columns[i - 1].t - hop > (masked ? MASKED_BAND_S : 1 / binHz)) {
+    const limit = masked ? MASKED_BAND_S : split ? Math.min(MASKED_BAND_S, 1 / binHz) : 1 / binHz;
+    if (end === flow.length || !flow[end] || columns[end].t - columns[i].t > limit) {
       i = end;
       continue;
     }
     const floor = flowBandMinHz(opts.wallFilterHz ?? 25, columns[i].prfHz, opts.fftSize);
     const neighbor = Math.min(v[i - 1], v[end]);
     // Dos bins más la variación observada alrededor del valle de las tomas excéntricas.
-    const tolerance = 2 * toCms(binHz) + 0.23 * neighbor;
+    const binCms = toCms(binHz);
+    const tolerance = 2 * binCms + 0.23 * neighbor;
     const lower = Math.max(toCms(floor + binHz), neighbor - tolerance);
     const upper = Math.max(v[i - 1], v[end]) + tolerance;
+    if (
+      split &&
+      (Math.abs(v[i - 1] - v[end]) > tolerance ||
+        columns.slice(i, end + 1).some((c, j) => !contiguousSpectralColumns(columns[i + j - 1], c)))
+    ) {
+      i = end;
+      continue;
+    }
+    const fromHz = split ? (lower / binCms) * binHz : masked ? floor + binHz : floor;
+    const threshold = masked || split ? margin : margin - 3;
     for (; i < end; i++) {
-      const hz = masked
-        ? halfPlaneEnvelopeHz(columns[i], opts.fftSize, noiseFloorsDb[i], sign, floor + binHz, margin + 3, 0.92, false)
-        : halfPlaneEnvelopeHz(columns[i], opts.fftSize, noiseFloorsDb[i], sign, floor, margin);
+      if (split && 2 * v[i] >= neighbor) continue;
+      const hz = halfPlaneEnvelopeHz(columns[i], opts.fftSize, noiseFloorsDb[i], sign, fromHz, threshold, 0.92, !masked);
       const cms = toCms(hz);
       if (!(cms >= lower && cms <= upper)) continue;
       v[i] = cms;
