@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { velocityProfileN } from '../anatomy/query';
 import { NORMAL_ADULT, SEVERE_CONGESTION } from '../cases';
 import { PhysiologyEngine } from '../physiology/engine';
 import { hepaticFlowShares } from '../physiology/vessels';
@@ -44,6 +45,34 @@ describe('suprahepáticas: velocidad del Doppler y reparto entre colectoras', ()
     }
   });
 
+  it('la S del sano tiene menos dispersión al subir que al bajar a rapidez similar', () => {
+    const patient = { ...NORMAL_ADULT, respiratoryPattern: 'apnea-expiratory' as const };
+    const scene = new AnatomyScene(patient);
+    const e = new PhysiologyEngine(patient, scene.vesselAreas());
+    const def = scene.vesselById.get('hvRight')!;
+    while (e.clock.t < 8) e.step();
+    const beat = e.rhythm.beatsBetween(6, 8)[0];
+    const pulse = e.samples.filter((s) => s.t >= beat.tR && s.t < beat.tR + beat.rr);
+    const peak = Math.max(...pulse.map((s) => s.velocities.hvRight));
+    const at = pulse.findIndex((s) => s.velocities.hvRight === peak);
+    const spread = (i: number) => {
+      const n = velocityProfileN(def, pulse[i]);
+      // 64 anillos de igual área, con velocidad en unidades de la media de sección.
+      const v = Array.from({ length: 64 }, (_, k) => (1 + 2 / n) * (1 - ((k + 0.5) / 64) ** (n / 2)));
+      expect(v.reduce((a, b) => a + b) / 64).toBeCloseTo(1, 3);
+      return Math.sqrt(v.reduce((a, b) => a + (b - 1) ** 2, 0) / 64);
+    };
+    const up = pulse.findIndex((s) => s.velocities.hvRight >= 0.7 * peak);
+    const down = pulse.findIndex((s, i) => i > at && s.velocities.hvRight <= 0.7 * peak);
+    expect(up).toBeGreaterThan(0);
+    expect(up).toBeLessThan(at);
+    expect(down).toBeGreaterThan(at);
+    expect(Math.abs(pulse[up].velocities.hvRight - pulse[down].velocities.hvRight)).toBeLessThan(0.05 * peak);
+    expect(spread(up)).toBeLessThan(spread(down));
+    const stopped = { ...pulse[at], velocities: { ...pulse[at].velocities, hvRight: 0 }, hvRecentSpeed: 0 };
+    expect(velocityProfileN(def, stopped)).toBe(def.profileN);
+  });
+
   it('sano: la S en el eje queda en lo publicado', () => {
     const peak = (respiratoryPattern: 'apnea-expiratory' | 'quiet') => {
       const patient = { ...NORMAL_ADULT, respiratoryPattern };
@@ -55,7 +84,8 @@ describe('suprahepáticas: velocidad del Doppler y reparto entre colectoras', ()
         const s = engine.step();
         for (const id of ['hvRight', 'hvMiddle'] as const) {
           const def = scene.vesselById.get(id)!;
-          out[id] = Math.max(out[id], ((def.profileN + 2) / def.profileN) * (s.velocities[id] / 10));
+          const n = velocityProfileN(def, s);
+          out[id] = Math.max(out[id], ((n + 2) / n) * (s.velocities[id] / 10));
         }
       }
       return out;

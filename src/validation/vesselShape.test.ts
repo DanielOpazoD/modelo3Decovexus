@@ -11,7 +11,7 @@ import {
   tubeShapeTexel,
   type Tube,
 } from '../anatomy/primitives';
-import { AnatomyQuery } from '../anatomy/query';
+import { AnatomyQuery, velocityProfileN } from '../anatomy/query';
 import { Tissue } from '../anatomy/tissues';
 import { PW_GATE_VESSELS, tubeShapeClassOf } from '../anatomy/vesselTree';
 import { CASES, NORMAL_ADULT, PORTAL_REVERSAL_CONGESTION, SEVERE_CONGESTION } from '../cases';
@@ -299,7 +299,8 @@ describe('Forma orgánica de los vasos (decisión 90)', () => {
     expect(speeds.length).toBeGreaterThan(8);
     // el radio local cambia con la forma (su ruido a lo largo del eje) y la velocidad en el eje no: u·(n + 2)/n
     expect(Math.max(...radii) - Math.min(...radii)).toBeGreaterThan(0.03);
-    const peak = (Math.abs(engine.sample.velocities.hvMiddle) * (hv.profileN + 2)) / hv.profileN;
+    const n = velocityProfileN(hv, engine.sample);
+    const peak = (Math.abs(engine.sample.velocities.hvMiddle) * (n + 2)) / n;
     for (const s of speeds) expect(s / peak).toBeCloseTo(1, 6);
     // y el área que usa la fisiología no depende de la forma (radio de referencia)
     expect(scene.vesselAreas().hvMiddle).toBeCloseTo(Math.PI * hv.refRadius * hv.refRadius, 9);

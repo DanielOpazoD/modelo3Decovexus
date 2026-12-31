@@ -44,6 +44,36 @@ Cuando el campo impide ampliar la escala PW, el aviso de plegado propone dejar a
 redondear hacia arriba al centímetro (613). Es un margen docente para conservar algo de contexto. El cambio manual de campo puede
 recortar la caja de Color o modificar el foco. La nueva señal se evalúa de nuevo, sin prometer que esa profundidad evite el plegado.
 
+### Dispersión en las suprahepáticas y la porta (618)
+
+[EXTRAPOLACIÓN PROPIA] En [voluntarios sanos](https://pubmed.ncbi.nlm.nih.gov/1395374/) el Doppler de las suprahepáticas
+es pulsátil y refleja el ciclo cardíaco. En la porta, [un estudio de 46 voluntarios y 69 pacientes con cirrosis](https://pubmed.ncbi.nlm.nih.gov/11180179/)
+distingue la distribución transversal y la evolución temporal del caudal. Estos trabajos no calibran la ley temporal propuesta aquí.
+
+Para representar la inercia, el perfil radial normalizado de 616 usa aquí n = n₀ + (u − m)/(u + m).
+La rapidez u es el valor absoluto de Q/A en la suprahepática derecha (n₀ = 3) o en el tronco portal (n₀ = 4).
+Cada territorio tiene su propia media exponencial m hasta el instante actual. El reparto fijo y la escala común
+de las ramas permiten compartir el cambio relativo dentro de cada territorio. Al arrancar se iguala m a u. Si ambas son cero se usa el perfil basal.
+
+La escala de tiempo R²/(24ν) toma el coeficiente de la corrección central de 616 como referencia dimensional, con
+el radio equivalente del área actual del vaso de referencia y los mismos supuestos de viscosidad. Son 0,34 s a 5,6 mm.
+La normalización acota n entre 2 y 4 en suprahepáticas y entre 3 y 5 en la porta. Se supone el mismo retardo para todas las ramas. La velocidad se aplana
+cuando u supera su media reciente. El campo sigue el signo de Q y se anula con él. No se representa contraflujo
+cerca de la pared ni una solución completa de flujo pulsátil. La anchura de la banda adquirida depende también
+del ángulo, del haz y de la posición de la puerta. Pendiente de calibración con registros humanos.
+
+En el banco de señal de s0028 se tomaron 7 s en apnea tras 30 s, puerta de 4 mm, filtro de 20 Hz y escala de ±40 cm/s
+(±64 en la suprahepática de E y la porta de D). En A, el cociente entre desviación espacial y rapidez media pasó
+de 0,500 fijo a 0,474–0,577 en la suprahepática derecha, y de 0,447 fijo a 0,446–0,449 en el tronco portal.
+En las columnas PW entre el 65 y el 83 % del máximo de la rapidez media suprahepática, la desviación ponderada por potencia
+del ascenso y descenso pasó de 4,21 y 4,64 a 3,98 y 4,22 cm/s (restando ruido de recepción y omitiendo |v| < 2,5 cm/s).
+Es una comparación interna separada de las capturas de consola. No demuestra mayor exactitud de la medición.
+
+Con la semilla basal se mantuvieron los patrones de A–H. En C (fibrilación auricular), con semillas 0, 701, 490 y 47,
+las pulsatilidades portales fueron 33,07 / 34,16 / 28,18 / 27,73 % antes y 31,16 / 34,29 / 32,54 / 25,33 % después.
+La referencia interna fue 35,75 / 31,46 / 31,15 / 32,82 %. La última toma sigue por debajo del umbral del 30 %.
+La variabilidad de una adquisición corta en FA limita la interpretación cerca del corte.
+
 ### Perfil pulsátil interlobar (616)
 
 [EXTRAPOLACIÓN PROPIA] La velocidad media U sigue siendo Q/A. En la arteria interlobar se aplana el perfil al acelerar

@@ -59,6 +59,10 @@ export interface PhysiologySample {
   aortaRadiusScale: number;
   /** (dU/dt)/U en s⁻¹, común a las interlobares arteriales de reparto y área fijos (616). */
   interlobarAccelerationS: number;
+  /** Rapidez reciente de la suprahepática derecha (mm/s), referencia del perfil de sus colectoras. */
+  hvRecentSpeed: number;
+  /** Rapidez reciente del tronco portal (mm/s), con su propio radio e historia. */
+  pvRecentSpeed: number;
   /** Velocidad media espacial u = Q/A por vaso, mm/s, sentido fisiológico positivo. */
   velocities: Record<VesselId, number>;
 }
@@ -102,6 +106,12 @@ export const IVC_WALL_TAU_S = 0.2;
  * exigía conocer la R siguiente y en FA el pico sistólico seguía a la pausa que venía.
  */
 export const PULSE_MEAN_TAU_S = 3;
+
+/** [EXTRAPOLACIÓN PROPIA] Memoria del perfil venoso (618). Área en mm², τ = R²/(24ν) con ν en mm²/s. */
+function recentSpeed(speed: number, prior: number, area: number, dt: number): number {
+  const tau = area / (Math.PI * 24 * (4 / 1.05));
+  return prior + (speed - prior) * -Math.expm1(-dt / tau);
+}
 
 export class PhysiologyEngine {
   readonly clock: SimulationClock;
@@ -415,6 +425,8 @@ export class PhysiologyEngine {
       // Q en mL/s = 1000 mm³/s; u = Q/A en mm/s.
       velocities[id] = (q * 1000) / Math.max(1, areaMm2);
     }
+    const hv = Math.abs(velocities.hvRight);
+    const pv = Math.abs(velocities.pvTrunk);
     // La inicialización en reposo no es una muestra del pulso. Diferencia hacia atrás solo en flujo anterógrado.
     const u = velocities.interlobarArtery1;
     const prior = this.current?.t ? this.current.velocities.interlobarArtery1 : 0;
@@ -449,7 +461,13 @@ export class PhysiologyEngine {
       ivc: { dEqMm: dEq, dApMm: dAp, dLatMm: dLat },
       ivcSupra: supraIvcSection(this.ivcSupraWallAreaMm2),
       hvRadiusScale,
+      hvRecentSpeed: this.current?.t
+        ? recentSpeed(hv, this.current.hvRecentSpeed, this.areas.hvRight * hvRadiusScale ** 2, this.clock.dt)
+        : hv,
       pvRadiusScale,
+      pvRecentSpeed: this.current?.t
+        ? recentSpeed(pv, this.current.pvRecentSpeed, this.areas.pvTrunk * pvRadiusScale ** 2, this.clock.dt)
+        : pv,
       aortaRadiusScale,
       interlobarAccelerationS: u > 0 && prior > 0 ? (u - prior) / (this.clock.dt * u) : 0,
       velocities,

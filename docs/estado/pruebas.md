@@ -52,6 +52,9 @@ En D, `portalReversal.test.ts` compara el caudal venoso renal bilateral con B en
 
 En `s0028PortalReversal.test.ts` se cruzan dos presiones auriculares y dos intensidades de insuficiencia tricuspídea en D.
 En E se modifica solo la presión abdominal para distinguir velocidad de caudal (612). Se cuentan ciclos completos, sin duplicar la adquisición PW.
+En `hepaticFlowBudget.test.ts` se comparan las dispersiones de ambos flancos de S y se evalúa el pico en el eje
+con el perfil del instante (618), conservando los intervalos publicados. En `portalFlowBudget.test.ts` se comprueba
+que la dispersión varía menos en la porta del sano y se conservan los límites de velocidad de las tres ramas.
 En `arterialVelocities.test.ts` se integra la velocidad en 64 anillos de igual área al acelerar y frenar a una media similar (616).
 Se comprueban la conservación de Q/A, la dispersión arterial y venosa y los extremos instantáneos en el eje.
 En la focalizada del sano, `s0028ExamChain.test.ts` verifica el flujo venoso continuo y la presencia simultánea de las dos bandas en el centro venoso a 79,5 mm (611). El control sin reflujo evita atribuir toda señal positiva a la arteria en casos con inversión venosa.

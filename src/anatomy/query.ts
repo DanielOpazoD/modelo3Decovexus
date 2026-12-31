@@ -10,7 +10,15 @@ import type { VesselDef } from './vesselTree';
 
 /** [EXTRAPOLACIÓN PROPIA] Perfil más plano al acelerar. Corrección de primer orden en el eje, acotada (616). */
 export function velocityProfileN(v: VesselDef, s: PhysiologySample): number {
-  if (VESSEL_META[v.id].system !== 'interlobarArtery') return v.profileN;
+  const system = VESSEL_META[v.id].system;
+  if (system === 'hepaticVein' || system === 'portal') {
+    // Reparto y escala comunes. El perfil cambia con la rapidez, el sentido sigue a Q (618).
+    const hepatic = system === 'hepaticVein';
+    const speed = Math.abs(hepatic ? s.velocities.hvRight : s.velocities.pvTrunk);
+    const recent = hepatic ? s.hvRecentSpeed : s.pvRecentSpeed;
+    return v.profileN + (speed + recent === 0 ? 0 : (speed - recent) / (speed + recent));
+  }
+  if (system !== 'interlobarArtery') return v.profileN;
   const nuMm2S = 4 / 1.05;
   const shift = (v.refRadius ** 2 * s.interlobarAccelerationS) / (3 * nuMm2S);
   return v.profileN + Math.max(-1, Math.min(1, shift));

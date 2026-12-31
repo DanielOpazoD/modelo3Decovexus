@@ -621,3 +621,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [615](DECISIONS.md#L14384) | La dirección del par renal corresponde a los ciclos adquiridos | vigente |
 | [616](DECISIONS.md#L14393) | Dispersión de velocidades durante el pulso arterial interlobar | vigente |
 | [617](DECISIONS.md#L14402) | Caída breve del contorno renal hacia otra banda | vigente |
+| [618](DECISIONS.md#L14411) | Dispersión pulsátil de las suprahepáticas y la porta | vigente |
