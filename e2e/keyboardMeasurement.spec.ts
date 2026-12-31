@@ -46,7 +46,9 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   await expect(page.locator('.measure-hint')).toBeVisible();
   await expect(freeze).toHaveAttribute('aria-pressed', 'false');
   await expect(output).toHaveText('');
-  // A en el centro de la imagen (congela, 429), diez pasos de 1 mm y B en el mismo cuadro: mide y devuelve el foco al botón
+  // En el eje a 98–108 mm, con el punto medio en la luz. Desde el centro (90 mm) se quedaba en tejido al respirar.
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
+  // A sobre la imagen (congela, 429), diez pasos de 1 mm y B en el mismo cuadro: mide y devuelve el foco al botón
   await page.keyboard.press('Enter');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
   for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowDown');

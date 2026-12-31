@@ -617,6 +617,8 @@ modelo, no para el contorno de s0028.
   general usa la composición adquirida. Desde la decisión 127, la captura renal añade una guarda conservadora sobre
   los latidos realmente medidos: si domina una arteria interlobar, rechaza la medición venosa automática. El espectro
   pareado sigue visible para inspección; no se asegura que el estimador separe ambas componentes con fiabilidad.
+  En la VCI 2D (619) se excluye del grado la distancia con el centro fuera de la cava del cuadro mostrado.
+  Un centro dentro de la luz no verifica los extremos, el eje de medida ni la fase respiratoria.
 
 - **El modo ciego es de pantalla, no de código** (`blind-mode-screen-only`, decisión 82): el alumno no ve el nombre del
   caso, sus confusores reales ni la trampa en la pantalla ni en el DOM («Copiar posición» copia el rótulo ciego, no el id; decisión 426), y las explicaciones de las trampas con los

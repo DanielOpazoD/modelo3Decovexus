@@ -109,6 +109,7 @@ export class MeasureTab {
   readonly liveEl = element('div');
   /** Cava recién medida, por anunciar: nada más dice su diámetro (el del PW lo dice su línea). */
   #ivcNew = false;
+  #outsideIvc = false;
   #examGrade = '';
   private lastHepatic: ObservedHepatic | null = null;
   private lastPortal: ObservedPortal | null = null;
@@ -235,7 +236,7 @@ export class MeasureTab {
 
   /** Respirando, la imagen se congela en cualquier fase: manda el mayor de los diámetros medidos, en ella o en la franja M. */
   get #ivcMaxMm(): number | null {
-    const image = this.#ivcCaliperMm,
+    const image = this.#outsideIvc ? null : this.#ivcCaliperMm,
       strip = this.#ivcM?.maxMm ?? null;
     return image === null || (strip !== null && strip > image) ? strip : image;
   }
@@ -286,7 +287,7 @@ export class MeasureTab {
    * cancelar la conserva); con `frameChanged`, el calibrador volvió a empezar porque el cuadro cambió entre sus dos
    * puntos; sin él, el punto pendiente se soltó. Devuelve el aviso que falta sobre la imagen, o vacío.
    */
-  setIvcCaliper(mm: number | null, frameChanged = false): string {
+  setIvcCaliper(mm: number | null, frameChanged = false, outsideIvc = false): string {
     const sim = this.#ctx.sim();
     if (mm !== null && sim.acquisitionFrameAfter !== null && (sim.renderer.displayedFrame?.n ?? 0) <= sim.acquisitionFrameAfter) {
       this.#seriesNote = OLD_SERIES;
@@ -297,6 +298,7 @@ export class MeasureTab {
     if (mm === 0) return 'Los puntos coinciden. Repite la medida de la VCI.';
     if (mm !== null) {
       this.#ivcCaliperMm = mm;
+      this.#outsideIvc = outsideIvc;
       this.#ivcNew = true;
       this.#stamps.ivc = acquisitionStamp(sim, true);
       this.#closeReview();
@@ -349,7 +351,7 @@ export class MeasureTab {
   examResult(step: Territory): string {
     if (step === 'ivc') {
       const m = this.#ivcM;
-      const mm = this.#ivcMaxMm;
+      const mm = this.#ivcMaxMm ?? this.#ivcCaliperMm;
       if (mm === null) return '';
       return `${ivcDiameterText(mm, ',')} mm${m ? ` · ${m.respiratoryCycle ? `${m.ciPct.toFixed(0)} %` : 'sin ciclo respiratorio'}` : ''}`;
     }
@@ -675,6 +677,8 @@ export class MeasureTab {
     const n = [h, p, k, this.#ivcCaliperMm !== null, this.#ivcM].filter(Boolean).length;
     const mM = this.#ivcM;
     const mm = (v: number) => ivcDiameterText(v, ',');
+    const repeat =
+      this.#outsideIvc && this.#ivcCaliperMm !== null ? `${mm(this.#ivcCaliperMm)} mm · centro fuera de la VCI. Repite entre paredes.` : '';
     const beatSummary = p ? portalBeatSummary(p) : '';
     const [hvS, hvD] = h ? hepaticPeaksText(h.sPeak, h.dPeak) : [];
     // la verdad del motor, como las demás, solo con el modo docente (la quita `#paint`)
@@ -690,6 +694,7 @@ export class MeasureTab {
       this.#seriesNote ? `<div class="small">${this.#seriesNote}</div>` : '',
       !n ? '<div class="pending-measures">' : '',
       `<div>VCI: ${ivcMax !== null ? mm(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
+      repeat ? `<div class="ctx-warn"><b>${repeat}</b></div>` : '',
       res.ivcDilated !== null ? `<div class="small">Medida guardada. ${IVC_REVIEW}</div>` : '',
       mM
         ? !mM.respiratoryCycle
@@ -731,8 +736,8 @@ export class MeasureTab {
       : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
     if (this.#ivcNew || !this.liveEl.textContent.endsWith(summary)) {
       const saved = this.awaitingReview ? '' : 'Medida guardada. ';
-      const ivc = this.#ivcNew && res.ivcDilated !== null ? `Cava ${this.examResult('ivc')}. ${saved}${IVC_REVIEW} ` : '';
-      this.liveEl.textContent = ivc + summary;
+      const ivc = this.#ivcNew && (res.ivcDilated !== null || repeat) ? `Cava ${this.examResult('ivc')}. ${saved}${IVC_REVIEW} ` : '';
+      this.liveEl.textContent = (repeat && !this.awaitingReview ? repeat + ' ' : ivc) + summary;
     }
     this.#ivcNew = false;
     this.#ctx.sync();

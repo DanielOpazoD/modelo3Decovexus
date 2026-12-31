@@ -1,3 +1,4 @@
+import { pointOnLine } from '../../probe/probe';
 import type { EquipmentCommand } from '../../app/equipment';
 import type { Simulator } from '../../app/simulator';
 import type { Store } from '../../app/store';
@@ -29,7 +30,7 @@ export function bindImageClick(opts: {
    * El calibre medido; null con `frameChanged`: el primer punto era de otro cuadro y este empieza de nuevo; null solo:
    * el punto pendiente se soltó sin medir.
    */
-  setIvcCaliper: (mm: number | null, frameChanged?: boolean) => void;
+  setIvcCaliper: (mm: number | null, frameChanged?: boolean, outsideIvc?: boolean) => void;
   dispatch: (cmd: EquipmentCommand) => void;
 }): { cancelCaliper: () => void; readonly marks: object; drawMarks: (overlay: HTMLCanvasElement) => void } {
   const { host, canvas, keys, getSim, store, setIvcCaliper, dispatch } = opts;
@@ -96,7 +97,22 @@ export function bindImageClick(opts: {
     marks = { a, cross: b, done: true };
     const p = pixel(a),
       q = pixel(b);
-    setIvcCaliper(Math.hypot(q.x - p.x, q.y - p.y) / getSim().renderer.display.scale);
+    // Supervisión del centro geométrico en el cuadro mostrado, incluso en cine (619).
+    const mid = beamAt((p.x + q.x) / 2, (p.y + q.y) / 2);
+    const f = frame?.anatomy;
+    let outside = true;
+    if (f && mid) {
+      const { anatomy } = getSim();
+      const prior = anatomy.probeCompression;
+      try {
+        anatomy.setProbeCompression(f.compression);
+        const { vessel } = anatomy.classifyWorld(pointOnLine(f.frame, f.transducer, mid.theta, mid.r), f.sample);
+        outside = vessel !== 'ivcInfra' && vessel !== 'ivcSupra';
+      } finally {
+        anatomy.setProbeCompression(prior);
+      }
+    }
+    setIvcCaliper(Math.hypot(q.x - p.x, q.y - p.y) / getSim().renderer.display.scale, false, outside);
     store.set({ tool: 'none' });
   };
   /** En vivo, la puerta PW, la línea M o la caja de color al punto (θ, r) del haz; `coupled`: la caja acompaña a la puerta. */

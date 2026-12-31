@@ -218,8 +218,8 @@ export class ControlPanel implements PanelContext {
     this.onCapture?.();
   }
 
-  setIvcCaliper(mm: number | null, frameChanged = false): string {
-    return this.#measure.setIvcCaliper(mm, frameChanged);
+  setIvcCaliper(...args: Parameters<MeasureTab['setIvcCaliper']>): string {
+    return this.#measure.setIvcCaliper(...args);
   }
 
   /** Lo medido en la última captura PW, para el espectro (decisión 94). */

@@ -228,7 +228,14 @@ describe('Cruz de teclado sobre la imagen', () => {
       beamToPixel: (theta: number, r: number) => beamToPixel(renderer.display, tr, theta, r),
       pixelToBeam: (px: number, py: number, _tr: Transducer, depth: number) => pixelToBeam(renderer.display, tr, depth, px, py),
     };
+    const anatomy = {
+      probeCompression: 'actual',
+      setProbeCompression: vi.fn(),
+      classifyWorld: vi.fn(() => ({ vessel: 'ivcInfra' })),
+    };
+    const outside: (boolean | undefined)[] = [];
     const sim = {
+      anatomy,
       frozen: patch.frozen ?? false,
       transducer: tr,
       pw: { enabled: !!on.pw, theta: 0, depthMm: 90 },
@@ -258,7 +265,8 @@ describe('Cruz de teclado sobre la imagen', () => {
       keys: image.target as unknown as HTMLElement,
       getSim: () => sim as unknown as Simulator,
       store,
-      setIvcCaliper: (mm, frameChanged) => {
+      setIvcCaliper: (mm, frameChanged, off) => {
+        if (mm !== null) outside.push(off);
         if (mm === null && !frameChanged) return void released++;
         if (frameChanged) restarts.push(calipers.length);
         calipers.push(mm);
@@ -267,6 +275,8 @@ describe('Cruz de teclado sobre la imagen', () => {
     });
     return {
       click,
+      anatomy,
+      outside,
       store,
       calipers,
       restarts,
@@ -343,12 +353,13 @@ describe('Cruz de teclado sobre la imagen', () => {
   });
 
   it('un calibre es de un solo cuadro: el primer punto congela; si el cuadro cambia antes del segundo, vuelve a empezar y lo dice', async () => {
-    const { click, store, calipers, restarts, renderer, press } = await mount({ tool: 'caliper' });
+    const { click, store, calipers, restarts, renderer, press, anatomy, outside } = await mount({ tool: 'caliper' });
     renderer.displayedFrame = { n: 1, anatomy: { transducer: tr } };
     press('Enter'); // A en vivo: congela sobre el cuadro que se ve
     expect(store.get().frozen).toBe(true);
     for (let i = 0; i < 10; i++) press('ArrowDown');
-    renderer.displayedFrame = { n: 2, anatomy: { transducer: tr } }; // recorrer el cine (o descongelar) entre los dos puntos
+    const frame = { curvatureCenter: [0, 0, 0], axial: [0, 1, 0], lateral: [1, 0, 0] };
+    renderer.displayedFrame = { n: 2, anatomy: { transducer: tr, frame, sample: 'cuadro 2', compression: 'cine' } }; // recorrer el cine (o descongelar) entre los dos puntos
     // la cruz no se une con un punto de otro cuadro
     const path: number[][] = [];
     const to = (x: number, y: number) => path.push([x, y]);
@@ -365,6 +376,9 @@ describe('Cruz de teclado sobre la imagen', () => {
     for (let i = 0; i < 8; i++) press('ArrowUp');
     press('Enter'); // las dos paredes en el mismo cuadro
     expect(calipers[1]).toBeCloseTo(8, 9);
+    expect(outside).toEqual([false]);
+    expect(anatomy.setProbeCompression.mock.calls).toEqual([['cine'], ['actual']]);
+    expect(anatomy.classifyWorld).toHaveBeenCalledWith([0, 146, 0], 'cuadro 2');
     expect(restarts).toEqual([0]);
     expect(store.get().tool).toBe('none');
   });
