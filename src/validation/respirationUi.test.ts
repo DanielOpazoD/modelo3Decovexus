@@ -205,6 +205,9 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
     expect(result()).toContain('VCI: 24,3 mm');
     panel.setIvcCaliper(19.3);
     expect(result()).toContain('VCI: 24,3 mm');
+    panel.setIvcCaliper(32, false, true);
+    expect(result()).toContain('centro fuera de la VCI');
+    expect(result()).toContain('VCI: 24,3 mm');
   });
 
   it('una intervención sí cambia al paciente: archiva lo medido', () => {

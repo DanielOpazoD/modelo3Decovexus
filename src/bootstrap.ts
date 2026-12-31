@@ -602,8 +602,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       keys: overlay,
       getSim: sim,
       store,
-      setIvcCaliper: (mm, frameChanged) => {
-        const notice = reviewedPw ? '' : panel.setIvcCaliper(mm, frameChanged);
+      setIvcCaliper: (...args) => {
+        const notice = reviewedPw ? '' : panel.setIvcCaliper(...args);
         if (notice) banner.show(notice, 6000);
       },
       dispatch,

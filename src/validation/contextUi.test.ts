@@ -224,6 +224,30 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.tab.examGrade).toBe('Revisar intento');
   });
 
+  it('en tejido conserva la distancia pero excluye la toma del grado y permite repetir sin revelar la respuesta', () => {
+    vi.stubGlobal('location', { search: '?alumno' });
+    const m = mountMeasure('refractory-right-heart-failure');
+    m.tab.setIvcCaliper(27.7);
+    m.tab.setIvcCaliper(10.8, false, true);
+    expect(m.tab.examGrade).toBe('Revisar intento');
+    expect(m.result()).not.toContain('fuera de la VCI');
+    expect(m.live().textContent).not.toContain('fuera de la VCI');
+    m.tab.review();
+    expect(m.result()).toContain('10,8 mm');
+    expect(m.result()).toContain('centro fuera de la VCI');
+    expect(m.live().textContent).toContain('centro fuera de la VCI');
+    expect(m.tab.examGrade).toBe('VExUS — · VCI no medida');
+    expect(m.result()).not.toContain('cava < 2 cm');
+    m.tab.setIvcCaliper(27.7);
+    m.tab.review();
+    expect(m.tab.examGrade).toBe('VExUS 1–3 · incompleto');
+    expect(m.result()).not.toContain('centro fuera de la VCI');
+    m.tab.setIvcCaliper(10.8, false, true);
+    m.tab.clearMeasurements();
+    m.tab.review();
+    expect(m.result()).not.toContain('centro fuera de la VCI');
+  });
+
   it('pide comprobar las paredes sin certificar la técnica ni revelar el grado antes de revisar', () => {
     vi.stubGlobal('location', { search: '?alumno' });
     const m = mountMeasure('refractory-right-heart-failure');

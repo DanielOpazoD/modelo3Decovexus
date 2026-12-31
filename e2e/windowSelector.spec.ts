@@ -29,7 +29,12 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   await page.keyboard.press('Space');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
   const image = (await page.locator('#gl').boundingBox())!;
-  for (const dy of [0.5, 0.55]) await page.mouse.click(image.x + image.width / 2, image.y + image.height * dy);
+  // Puntos a 96 y 110 mm en la línea central del sector. No se consulta la identidad ni el calibre del vaso.
+  const ys = await page.evaluate(() => {
+    const s = window.__vexusTest!.sim();
+    return [96, 110].map((r) => s.renderer.beamToPixel(0, r, s.transducer).y / s.renderer.canvas.height);
+  });
+  for (const y of ys) await page.mouse.click(image.x + image.width / 2, image.y + image.height * y);
   const cava = page.locator('[data-step="ivc"] .step-value');
   await expect(cava).toHaveText(/^\d+,\d mm$/);
   await expect(grade).toBeEnabled();

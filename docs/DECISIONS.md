@@ -14417,3 +14417,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Verificación.** Refutar si cambia el sentido, se pierde el patrón en A–H o los picos en el eje salen de las referencias. Contrastar la señal con la misma puerta y revisar Color y PW en A y D.
 **Extensión.** El cambio solo en las suprahepáticas dejó la siguiente toma portal del examen de FA en la clase normal. No se ha aislado el mecanismo de esa interacción. Aplicar la misma ley a la porta con su propia historia y n basal 4. Verificar juntas ambas adquisiciones y rechazar si se pierde la clase o la inversión.
 **Resultado.** A–H conservan los patrones con la semilla basal y persiste una discrepancia en FA con otra semilla (ver [límites](APPROXIMATIONS.md#dispersión-en-las-suprahepáticas-y-la-porta-618)). En A la dispersión relativa de sección pasa de fija a 0,474–0,577 en la suprahepática ([antes](evidence/ola3-hepatico/antes-intercostal-A-ampliado-1280x720.png) y [después](evidence/ola3-hepatico/despues-intercostal-A-ampliado-1280x720.png)) y 0,446–0,449 en la porta ([antes](evidence/ola3-hepatico/antes-portal-A-ampliado-1280x720.png) y [después](evidence/ola3-hepatico/despues-portal-A-ampliado-1280x720.png)).
+
+## 619. Revisar el centro del calibre de la VCI en el cuadro medido
+
+**Defecto.** En D, dos puntos en parénquima (10,8 mm) cerraban el examen en grado 0. La distancia es válida pero su atribución a la VCI carece de respaldo.
+**Decisión.** Consultar la identidad anatómica en el punto medio del segmento 2D una vez al cerrar el calibre. Usar la muestra, la sonda y la compresión del cuadro mostrado. Evitar umbrales de diámetro que excluirían cavas pequeñas reales.
+**Predicción.** Con el centro fuera de la luz, conservar la distancia y excluirla de ambos grados. En el examen ciego reservar el motivo para la revisión. Repetir en las paredes debe recuperar la medida sin descongelar.
+**Límites.** Ayuda de supervisión propia del simulador. Un centro dentro no acredita las paredes, la perpendicularidad ni la fase respiratoria. No se modifica la franja M.
+**Refutación.** Rechazar si pasa el tejido de D, se bloquean las paredes de A o D, una distancia inválida desplaza el máximo M o cambia la sonda al consultar el cine.
+**Resultado.** En D, 10,8 mm sobre tejido pasan de [grado 0](evidence/ola4-vci/antes-tejido-1280x720.png) a [VCI no medida](evidence/ola4-vci/despues-tejido-1280x720.png). La [repetición](evidence/ola4-vci/despues-paredes-1280x720.png) recupera 27,7 mm en el mismo cuadro.
