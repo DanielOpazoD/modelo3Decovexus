@@ -96,6 +96,7 @@ button.secondary {
 }
 .topbar {
   flex-wrap: wrap;
+  justify-content: space-between;
   padding: 8px 12px;
 }
 .topbar .field {
@@ -263,20 +264,6 @@ button.secondary {
   grid-row: 2;
   padding: 4px 12px 8px;
 }
-.rail-title,
-.section-toggle {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.rail-title {
-  margin: 0;
-}
-.exam .rail-title {
-  padding: 4px 8px;
-}
 .section-title {
   flex: 1;
   min-width: 0;
@@ -284,6 +271,11 @@ button.secondary {
   font: inherit;
 }
 .section-toggle {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -353,11 +345,12 @@ details:not([open]) > summary > .chevron {
   text-align: center;
   color: var(--muted);
 }
-.step.active .step-head::before {
+.step-head:has(.sr-only)::after {
+  content: '✓';
+  margin-left: auto;
   color: var(--accent);
-  border-color: var(--accent);
 }
-.step.done .step-head::before {
+.step.active .step-head::before {
   color: var(--accent-ink);
   background: var(--accent);
   border-color: var(--accent);
@@ -381,7 +374,7 @@ details:not([open]) > summary > .chevron {
   padding: 0 6px 6px;
 }
 .win-card {
-  flex: 1 1 auto;
+  flex: 1;
   min-height: 32px;
   padding: 4px;
   font-size: 12px;
@@ -394,6 +387,9 @@ details:not([open]) > summary > .chevron {
 #exam-grade {
   border-top-color: var(--border);
   border-radius: 0;
+}
+#exam-grade:enabled {
+  color: var(--accent);
 }
 #exam-grade:enabled::after {
   content: '›';
@@ -1114,8 +1110,9 @@ button.secondary.on,
   font-size: 12px;
   font-weight: 400;
 }
-/* Solo para lectores de pantalla (el resumen del grado en `aria-live`) */
-.sr-only {
+/* El lector conserva el encabezado, los estados y los anuncios de medida. */
+.sr-only,
+#exam-grade:disabled .step-value {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1548,11 +1545,6 @@ button.mode {
   .step-value:empty,
   .modebar > .grow {
     display: none;
-  }
-  /* El título de la columna sobra con los pasos en fila; sigue para el lector de pantalla. */
-  .exam .rail-title {
-    padding: 0;
-    font-size: 0;
   }
   .torso-3d canvas {
     touch-action: pan-y !important;

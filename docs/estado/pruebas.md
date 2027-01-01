@@ -115,6 +115,6 @@ La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (
   sus cifras generadas sean las de `docs/estado/medidas.json`.
 - Three conserva los programas de cada material del navegador y verifica el acceso directo a los registros (decisión 622).
 - Resultado. `contextUi` distingue inversión, cota, rechazo y signo de pantalla. `studentExam` recorre A y D (635).
-- Exploración. `windowSelector` prueba los planos y `pleuralFace` el biotipo en Datos técnicos (636).
+- `windowSelector` comprueba planos, ejes y grado accesible (638). `pleuralFace` verifica el biotipo (636).
 - PW. `spectralConsole` prueba mandos, foco y latidos válidos. `renalInterruption` comprueba las marcas S y D
   por latido y `studentExam` distingue máximos renales de picos hepáticos (637).

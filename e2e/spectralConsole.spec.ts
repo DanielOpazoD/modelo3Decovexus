@@ -158,7 +158,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await tools.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(tools.locator('#pw-review-status')).toContainText(/\d\/\d válidos · Manual PW/);
   await expect(page.locator('.result').first()).toBeEmpty();
-  await expect(page.locator('#exam-value')).toHaveText('Revisar intento');
+  await expect(page.locator('#exam-value')).toHaveText('Revisar');
   await tools.getByRole('button', { name: 'Revisar intento', exact: true }).click();
   await expect(page.locator('#exam-value')).toHaveText('Ver medidas');
   await expect(page.locator('.result').first()).toContainText('Falta VCI');

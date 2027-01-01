@@ -133,7 +133,7 @@ export class ExamSteps {
         deps.onPick(sp);
         this.sync();
       };
-      const own = windows.map(([id, text]) => {
+      const own = windows.map(([id, text, short]) => {
         const sp = S0028_POINTS.find((point) => point.id === id)!;
         const card = element('button');
         card.type = 'button';
@@ -141,7 +141,7 @@ export class ExamSteps {
         card.dataset.window = id;
         card.style.setProperty('--win', sp.color);
         card.title = sp.hint;
-        card.textContent = text;
+        card.textContent = short ?? text;
         card.setAttribute('aria-label', `${text} · ${label}`);
         card.addEventListener('click', () => pick(sp));
         options.append(card);
@@ -188,6 +188,7 @@ export class ExamSteps {
       row.classList.toggle('done', !!text);
       options.hidden = !active || !!this.review;
       head.setAttribute('aria-expanded', String(!options.hidden));
+      value.classList.toggle('sr-only', text === 'Guardada');
       syncText(value, text);
     }
   }
