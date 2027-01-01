@@ -116,3 +116,5 @@ La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (
 - Three conserva los programas de cada material del navegador y verifica el acceso directo a los registros (decisión 622).
 - En Resultado, `contextUi.test.ts` comprueba la fila única de la porta sin VCI y distingue la inversión de una cota,
   un rechazo o un cambio de signo de pantalla. `studentExam.spec.ts` recorre el examen en A y D (635).
+- En Adquirir, `windowSelector.spec.ts` comprueba las acciones del plano y `pleuralFace.spec.ts` accede al biotipo
+  en Datos técnicos. `spectralConsole.spec.ts` comprueba los cinco mandos, las dos secciones y el foco en Doppler (636).

@@ -174,19 +174,39 @@
 
       <aside class="right" id="settings" aria-label="Ajustes" hidden>
         <label class="row"
-          >Biotipo · reinicia el caso
+          >Pared torácica · reinicia el caso
           <select id="biotype">
-            <option value="-4">Pared fina</option>
+            <option value="-4">Fina</option>
             <option value="0" selected>Referencia</option>
-            <option value="4">Pared gruesa</option>
+            <option value="4">Gruesa</option>
           </select>
         </label>
         <div id="panel" class="console"></div>
         <div id="window-bookmarks" class="window-bookmarks">
-          <button id="window-mark" type="button" class="secondary" data-native-space disabled>Marcar mi plano</button>
-          <button id="window-restore" type="button" class="secondary" data-native-space disabled>Volver a mi plano</button>
+          <button
+            id="window-mark"
+            aria-label="Marcar mi plano"
+            title="Marcar mi plano"
+            type="button"
+            class="secondary"
+            data-native-space
+            disabled
+          >
+            Marcar
+          </button>
+          <button
+            id="window-restore"
+            aria-label="Volver a mi plano"
+            title="Volver a mi plano"
+            type="button"
+            class="secondary"
+            data-native-space
+            disabled
+          >
+            Volver
+          </button>
           <button id="window-home" type="button" class="secondary" aria-label="Volver al inicio de esta ventana" data-native-space>
-            Inicio de ventana
+            Inicio
           </button>
         </div>
         <div class="console-foot">

@@ -14570,3 +14570,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límites.** [EXTRAPOLACIÓN PROPIA] Los extremos y la PF son medianas separadas. El espectro por sí solo no establece flujo hepatófugo ni descarta mezcla arterial.
 **Refutación.** Rechazar si una cota, un pliegue rechazado, una PF del 100 % o la inversión de pantalla bastan para indicar inversión, si se pierde un dato útil o el foco, o cambia la medición.
 **Resultado.** En C, de 255 a 134 caracteres en el contenido abierto. Comparación de [antes](evidence/ola6-fa/antes-1280x720.png) y [después](evidence/ola6-fa/despues-1280x720.png). En D se conserva el mínimo negativo y se explica [la inversión](evidence/ola6-porta/despues-1280x720.png). En ambos tamaños se conservan las 1.291 columnas de cada toma sin desbordamiento. La primera CI detectó una prueba que aún esperaba una PF tras una flecha. Ahora verifica ambas velocidades y la PF por separado.
+
+## 636. Dar prioridad a la sonda y a los mandos de uso diario
+
+**Defecto.** Al abrir Adquirir se ofrecía reiniciar el caso cambiando la pared antes de ver la sonda. Cuatro botones ocupaban hasta dos líneas y la ayuda de teclado repetía la del título.
+**Hipótesis.** Situar el biotipo en la sección técnica cerrada, con el aviso de reinicio. Acortar las acciones del plano y la sonda sin perder sus nombres accesibles, atajos ni estados. En Doppler, separar Color y Pulsado sin repetir el título de la pestaña.
+**Predicción.** Cuatro deslizadores al abrir y una fila de acciones de plano de una sola línea a 1280 y 1440. El acceso al biotipo exige abrir su sección.
+**Límite.** El hallazgo del ajuste menos frecuente requiere evaluación docente.
+**Refutación.** Rechazar si cambia el paciente al abrir la sección, falla el retorno a un plano, se pierde el control por teclado o un rótulo se trunca.
+**Resultado.** En [Adquirir](evidence/ola6-adquirir/despues-1280x720.png) la sonda abre con cuatro barras y las tres acciones del plano en una línea. [Tríplex](evidence/ola6-triplex/despues-1280x720.png) conserva cinco barras. Sin desbordamiento en diez capturas de escritorio a 1280 y 1440.

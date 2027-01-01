@@ -164,6 +164,8 @@ test.describe('Ventanas en pantalla táctil', () => {
     const mark = page.getByRole('button', { name: 'Marcar mi plano', exact: true });
     const restore = page.getByRole('button', { name: 'Volver a mi plano', exact: true });
     const home = page.getByRole('button', { name: 'Volver al inicio de esta ventana', exact: true });
+    await expect(page.locator('#window-bookmarks button')).toHaveText(['Marcar', 'Volver', 'Inicio']);
+    await expect(page.locator('#biotype')).toBeHidden();
     for (const control of [mark, restore, home]) await expect(page.locator('#settings').locator(control)).toBeVisible();
     await pickWindow(page, 'intercostal', 'tap');
     await windowAcquired(page, 'intercostal');

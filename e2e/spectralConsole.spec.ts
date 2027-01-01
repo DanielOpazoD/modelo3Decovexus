@@ -18,7 +18,7 @@ async function manualPortalScale(page: Page) {
   const overlay = page.locator('#overlay');
   await expect(overlay).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
   await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
-  const bar = page.locator('[id^="ctl-seccion-doppler-color-"]').getByRole('slider', { name: 'Escala', exact: true });
+  const bar = page.locator('[id^="ctl-seccion-color-"]').getByRole('slider', { name: 'Escala', exact: true });
   await bar.evaluate((el: HTMLInputElement) => {
     el.value = '35';
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -287,15 +287,15 @@ test('de Color a tríplex, a B + PW y vuelta, con la misma puerta', async ({ pag
     await settings('PW').press('Enter');
     await expect(settings('PW')).toBeFocused();
     await expect(settings('Color')).toHaveAttribute('aria-expanded', 'false');
-    await expect(panel.getByRole('slider', { name: 'Volumen del audio' })).toBeVisible();
+    await expect(panel.getByRole('slider', { name: 'Volumen', exact: true })).toBeVisible();
     await fits();
     await settings('PW').press('Enter');
   }
   expect(await gate()).toEqual(placed);
   // Al arrancar desde el panel, el botón desaparece. El foco sigue en la sección que se acaba de activar.
   for (const [mode, section, button] of [
-    ['Color', 'Doppler color', color],
-    ['PW', 'Doppler pulsado', pw],
+    ['Color', 'Color', color],
+    ['PW', 'Pulsado (PW)', pw],
   ] as const) {
     await page.locator('#mode-b').click();
     await tab.click();
@@ -389,7 +389,7 @@ test.describe('PW en pantalla táctil', () => {
     await expect(page.locator('#doppler-change')).toHaveText('');
     await expect(page.locator('#overlay')).toHaveAccessibleDescription('Escala Color de −40 a +40 cm/s');
     await page.getByRole('tab', { name: 'Doppler', exact: true }).tap();
-    const bar = page.locator('[id^="ctl-seccion-doppler-color-"]').getByRole('slider', { name: 'Escala', exact: true });
+    const bar = page.locator('[id^="ctl-seccion-color-"]').getByRole('slider', { name: 'Escala', exact: true });
     await bar.scrollIntoViewIfNeeded();
     // Toques reales: el navegador no mantiene `:active` en la barra mientras el dedo arrastra, y un DOM falso no lo reproduce.
     const box = (await bar.boundingBox())!;

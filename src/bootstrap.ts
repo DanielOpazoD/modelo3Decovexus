@@ -342,7 +342,7 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     const biotype = $<HTMLSelectElement>('biotype');
-    $('tabpanel-adquirir').prepend(biotype.parentElement!);
+    $('probe-position').before(biotype.parentElement!);
     biotype.onchange = panel.onResetPatient = () => {
       const error = session.reloadCase(+biotype.value);
       if (error) biotype.value = String(sim().patient.habitus.wallOffsetMm ?? 0);

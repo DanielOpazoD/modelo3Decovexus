@@ -453,9 +453,10 @@ details:not([open]) > summary > .chevron {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 4px;
-  padding: 8px 0 4px;
+  padding: 4px 0;
 }
 .window-bookmarks button {
+  background: var(--bg);
   justify-content: center;
   height: auto;
   min-height: 36px;

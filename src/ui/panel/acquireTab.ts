@@ -14,12 +14,12 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
   const s = ctx.sim;
   const m = ctx.section(p, 'Modo M', {
     collapsed: true,
-    info: 'Arrastra la línea M, haz clic donde la quieras o, con la imagen enfocada (Tab), usa ← →. Mide la VCI en la franja M.',
+    info: 'Mueve la línea con clic, arrastre o ← →. Mide la VCI en la franja M.',
   });
   sweepRow(ctx, m);
 
   const probe = ctx.section(p, 'Sonda', {
-    info: 'Arrastra la piel 3D o el sector 2D. W A S D desliza · Q E rota · ← → bascula · ↑ ↓ inclina · R F presión. Mantén Mayús para afinar con el teclado.',
+    info: 'Arrastra en 2D o 3D. WASD desliza · QE rota · ← → bascula · ↑ ↓ inclina · RF presión. Mayús afina. En las barras, ← → ajustan 1° o 0,5 mm.',
   });
   const deg = (v: number) => `${v.toFixed(0)}°`;
   ctx.track(
@@ -66,10 +66,11 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
       format: (v) => `${v < 0 ? 'Separación ' : v > 0 ? 'Compresión ' : ''}${Math.abs(v).toFixed(1).replace('.', ',')} mm`,
     }),
   );
-  note(probe, 'En cada barra, ← → ajustan 1° o 0,5 mm.');
   const reset = row(probe);
   reset.id = 'probe-reset';
-  ctx.track(button(reset, 'Poner ángulos y presión a cero', () => ctx.setPose({ ...s().pose, yaw: 0, rock: 0, tilt: 0, lift: 0 })));
+  const zero = button(reset, 'Poner a cero', () => ctx.setPose({ ...s().pose, yaw: 0, rock: 0, tilt: 0, lift: 0 }));
+  zero.el.ariaLabel = zero.el.title = 'Poner a cero ángulos y presión';
+  ctx.track(zero);
   buildRespirationControls(ctx, p);
   buildImageAdvanced(ctx, ctx.section(p, 'Imagen', { collapsed: true, info: IMAGE_ADVANCED_INFO }));
 
@@ -88,7 +89,7 @@ export function buildAcquireTab(ctx: PanelContext, p: HTMLElement): HTMLElement 
 export function buildRespirationControls(ctx: PanelContext, p: HTMLElement): void {
   const resp = ctx.section(p, 'Respiración', {
     collapsed: true,
-    info: 'La cava se mide respirando; el Doppler, en apnea espiratoria, también en la barra.',
+    info: 'VCI al respirar · Doppler en apnea espiratoria.',
   });
   ctx
     .segmented<RespiratoryPattern>(

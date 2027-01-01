@@ -134,7 +134,7 @@ for (const viewport of [
       await info.attach('color-triplex', { path, contentType: 'image/png' });
       // El equipo vivo cambia; la leyenda congelada conserva la PRF/paleta del píxel mostrado.
       await page.getByRole('button', { name: 'Invertir mapa', exact: true }).click();
-      const scale = page.locator('[id^="ctl-seccion-doppler-color-"]').getByRole('slider', { name: 'Escala', exact: true });
+      const scale = page.locator('[id^="ctl-seccion-color-"]').getByRole('slider', { name: 'Escala', exact: true });
       await scale.focus();
       // Hacia abajo: con el PW a ±40 el Color ya va a ±40 y no hay escala mayor que alcanzar (decisión 557)
       await scale.press('ArrowLeft');

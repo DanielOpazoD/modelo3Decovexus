@@ -152,6 +152,8 @@ test('el biotipo modifica la distancia pleural en el mismo paciente y se conserv
   for (const delta of [-4, 0, 4]) {
     if (!(await page.locator('#settings').isVisible())) await page.locator('#settings-toggle').click();
     if (!(await select.isVisible())) await page.getByRole('tab', { name: 'Adquirir' }).click();
+    if (!(await select.isVisible())) await page.getByRole('button', { name: 'Datos técnicos', exact: true }).click();
+    await expect(select).toBeVisible();
     await select.selectOption(String(delta));
     await expect(page.locator('#case-select')).toHaveValue(patient);
     await windowAcquired(page, 'intercostal');
