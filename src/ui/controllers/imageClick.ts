@@ -1,3 +1,5 @@
+import type { Classification } from '../../anatomy/scene';
+import { add, dot, length, scale, sub, type Vec3 } from '../../core/vec3';
 import { pointOnLine } from '../../probe/probe';
 import type { EquipmentCommand } from '../../app/equipment';
 import type { Simulator } from '../../app/simulator';
@@ -7,6 +9,25 @@ import { appKey } from '../keyRouting';
 
 /** Punto del haz: ángulo (rad, positivo hacia la izquierda de pantalla) y profundidad desde la cara (mm). */
 type Beam = { theta: number; r: number };
+
+/** true conserva el aviso de centro fuera de la VCI (619). */
+export type CaliperIssue = boolean | 'walls';
+
+/** [EXTRAPOLACIÓN PROPIA] Control docente de un segmento 2D en el cuadro adquirido (632). No estima ni corrige la distancia del alumno. */
+export function checkIvcWalls(a: Vec3, b: Vec3, sample: (point: Vec3) => Pick<Classification, 'vessel' | 'vesselHit'>): CaliperIssue {
+  const axis = sub(b, a);
+  const at = (t: number) => sample(add(a, scale(axis, t)));
+  const cava = ({ vessel }: Pick<Classification, 'vessel'>) => vessel === 'ivcInfra' || vessel === 'ivcSupra';
+  const center = at(0.5);
+  if (!cava(center)) return true;
+  const hit = center.vesselHit;
+  const mm = length(axis);
+  // ±2 mm en las paredes. En vasos pequeños las dos muestras interiores llegan como máximo al centro.
+  const t = Math.min(0.5, 2 / mm);
+  if (!hit || hit.rho > 0.5 || Math.abs(dot(axis, hit.tangent)) > 0.5 * mm) return 'walls';
+  return cava(at(t)) && !cava(at(-t)) && cava(at(1 - t)) && !cava(at(1 + t)) ? false : 'walls';
+}
+
 /** Sentido en pantalla de cada flecha. */
 const ARROWS: Partial<Record<string, [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 /** Color propio del calibrador: el ámbar es la caja de color (#ffd166) y la línea M (#ffc857); el turquesa, la puerta. */
@@ -30,7 +51,7 @@ export function bindImageClick(opts: {
    * El calibre medido; null con `frameChanged`: el primer punto era de otro cuadro y este empieza de nuevo; null solo:
    * el punto pendiente se soltó sin medir.
    */
-  setIvcCaliper: (mm: number | null, frameChanged?: boolean, outsideIvc?: boolean) => void;
+  setIvcCaliper: (mm: number | null, frameChanged?: boolean, outsideIvc?: CaliperIssue) => void;
   dispatch: (cmd: EquipmentCommand) => void;
 }): { cancelCaliper: () => void; readonly marks: object; drawMarks: (overlay: HTMLCanvasElement) => void } {
   const { host, canvas, keys, getSim, store, setIvcCaliper, dispatch } = opts;
@@ -97,17 +118,15 @@ export function bindImageClick(opts: {
     marks = { a, cross: b, done: true };
     const p = pixel(a),
       q = pixel(b);
-    // Supervisión del centro geométrico en el cuadro mostrado, incluso en cine (619).
-    const mid = beamAt((p.x + q.x) / 2, (p.y + q.y) / 2);
     const f = frame?.anatomy;
-    let outside = true;
-    if (f && mid) {
+    let outside: CaliperIssue = true;
+    if (f) {
       const { anatomy } = getSim();
       const prior = anatomy.probeCompression;
       try {
         anatomy.setProbeCompression(f.compression);
-        const { vessel } = anatomy.classifyWorld(pointOnLine(f.frame, f.transducer, mid.theta, mid.r), f.sample);
-        outside = vessel !== 'ivcInfra' && vessel !== 'ivcSupra';
+        const point = (c: Beam) => pointOnLine(f.frame, f.transducer, c.theta, c.r);
+        outside = checkIvcWalls(point(a), point(b), (v) => anatomy.classifyWorld(v, f.sample));
       } finally {
         anatomy.setProbeCompression(prior);
       }

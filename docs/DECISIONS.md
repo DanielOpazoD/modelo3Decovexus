@@ -14535,3 +14535,11 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Refutación.** Descartar si cambia la anatomía profunda, la selección depende del diagnóstico, se mezclan mediciones o se invierte el orden de profundidades.
 **Límites.** Tres espesores docentes del mismo atlas. No representan percentiles, IMC ni tres pacientes reales.
 **Resultado.** Paciente A en apnea espiratoria, intercostal, mediana de los picos en 14 haces pares del 160 al 186. Pleura y primera réplica en mm en [pared fina](evidence/ola4-biotipos/fina-1280x720.png) 29,3 y 58,4, [referencia](evidence/ola4-biotipos/referencia-1280x720.png) 33,5 y 66,9 y [pared gruesa](evidence/ola4-biotipos/gruesa-1280x720.png) 37,7 y 75,3. El recorrido oblicuo difiere del cambio de espesor normal a la piel.
+
+## 632. Exigir un cruce de la VCI entre dos paredes en el cuadro medido
+
+**Defecto.** En D, con el centro dentro, distancias de 13,2 y 19,1 mm en plena luz daban grado 0. Incluso se aceptaban 43 mm con los extremos lejos de las paredes.
+**Hipótesis.** [EXTRAPOLACIÓN PROPIA] Al cerrar el calibre 2D, exigir un paso luz–exterior en cada extremo a ±2 mm, centro en la mitad radial interna y hasta 30° de desviación respecto a la perpendicular al eje local. Conservar la distancia libre y excluir los trazos dudosos de ambos grados. Mantener el cegamiento de la 619.
+**Límites.** Tolerancias docentes para posicionar las cruces. No certifican el diámetro máximo, la fase ni el [sitio recomendado de medición](https://pmc.ncbi.nlm.nih.gov/articles/PMC11576717/#Fig5). No ajustar el resultado con el diámetro anatómico ni cambiar el modo M.
+**Refutación.** Descartar si pasa el tejido, un trazo interior, rasante u oblicuo, si se pierde la repetición de pared a pared de A o D o si se bloquean diámetros válidos a ambos lados de 20 mm en eje largo o corto.
+**Resultado.** En D los trazos de 10,8, 13,2, 19,1 y 43,0 mm quedan sin grado. Para 19,1 mm se pasa de [grado 0](evidence/ola5-vci/antes-D-edge-1280.png) a [VCI no medida](evidence/ola5-vci/despues-D-edge-1280.png). El mismo cuadro permite repetir a 27,7 mm. En A se conserva el grado 0 con 14,4 mm entre paredes.

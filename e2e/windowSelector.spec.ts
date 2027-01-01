@@ -6,7 +6,7 @@ checkAfterEach();
 
 test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcostal en 2D', async ({ page }, info) => {
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028', { desk: false });
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&apnea', { desk: false });
   await expect(page.getByRole('heading', { name: 'Examen', exact: true })).toBeVisible();
   await expect(page).toHaveTitle('VExUS LAB');
   await expect(page.locator('.brand')).toHaveText('VExUS LAB');
@@ -29,10 +29,10 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   await page.keyboard.press('Space');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
   const image = (await page.locator('#gl').boundingBox())!;
-  // Puntos a 96 y 110 mm en la línea central del sector. No se consulta la identidad ni el calibre del vaso.
+  // Paredes a 95 y 113 mm en apnea en la línea central del sector. No se consulta la identidad ni el calibre del vaso.
   const ys = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
-    return [96, 110].map((r) => s.renderer.beamToPixel(0, r, s.transducer).y / s.renderer.canvas.height);
+    return [95, 113].map((r) => s.renderer.beamToPixel(0, r, s.transducer).y / s.renderer.canvas.height);
   });
   for (const y of ys) await page.mouse.click(image.x + image.width / 2, image.y + image.height * y);
   const cava = page.locator('[data-step="ivc"] .step-value');

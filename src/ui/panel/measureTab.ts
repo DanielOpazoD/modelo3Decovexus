@@ -1,3 +1,4 @@
+import type { CaliperIssue } from '../controllers/imageClick';
 import { blindCaseNames, caseVignette } from '../../app/blindMode';
 import { errorLog } from '../../app/errorLog';
 import { modeHasPw } from '../../app/equipment';
@@ -106,7 +107,7 @@ export class MeasureTab {
   readonly liveEl = element('div');
   /** Cava recién medida, por anunciar: nada más dice su diámetro (el del PW lo dice su línea). */
   #ivcNew = false;
-  #outsideIvc = false;
+  #outsideIvc: CaliperIssue = false;
   #examGrade = '';
   private lastHepatic: ObservedHepatic | null = null;
   private lastPortal: ObservedPortal | null = null;
@@ -284,7 +285,7 @@ export class MeasureTab {
    * cancelar la conserva); con `frameChanged`, el calibrador volvió a empezar porque el cuadro cambió entre sus dos
    * puntos; sin él, el punto pendiente se soltó. Devuelve el aviso que falta sobre la imagen, o vacío.
    */
-  setIvcCaliper(mm: number | null, frameChanged = false, outsideIvc = false): string {
+  setIvcCaliper(mm: number | null, frameChanged = false, outsideIvc: CaliperIssue = false): string {
     const sim = this.#ctx.sim();
     if (mm !== null && sim.acquisitionFrameAfter !== null && (sim.renderer.displayedFrame?.n ?? 0) <= sim.acquisitionFrameAfter) {
       this.#seriesNote = OLD_SERIES;
@@ -677,7 +678,9 @@ export class MeasureTab {
     const mM = this.#ivcM;
     const mm = (v: number) => ivcDiameterText(v, ',');
     const repeat =
-      this.#outsideIvc && this.#ivcCaliperMm !== null ? `${mm(this.#ivcCaliperMm)} mm · centro fuera de la VCI. Repite entre paredes.` : '';
+      this.#outsideIvc && this.#ivcCaliperMm !== null
+        ? `${mm(this.#ivcCaliperMm)} mm · ${this.#outsideIvc === 'walls' ? 'revisa extremos y ángulo' : 'centro fuera de la VCI'}. Repite entre paredes.`
+        : '';
     const beatSummary = p ? portalBeatSummary(p) : '';
     const [hvS, hvD] = h ? hepaticPeaksText(h.sPeak, h.dPeak) : [];
     // la verdad del motor, como las demás, solo con el modo docente (la quita `#paint`)

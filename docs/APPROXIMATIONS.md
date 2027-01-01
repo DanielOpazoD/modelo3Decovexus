@@ -944,3 +944,10 @@ El espacio retroperitoneal derecho sigue hasta el 80 % de la excursión diafragm
 estático por fuera de la proyección del hueso y aproximan el movimiento conjunto de los polos. El factor y la
 extensión son estimaciones del simulador. **[EXTRAPOLACIÓN PROPIA]**.
 [Observación del movimiento renal por RM](https://pubmed.ncbi.nlm.nih.gov/15943515/).
+
+### Supervisión del calibre 2D de la VCI (632)
+
+**[EXTRAPOLACIÓN PROPIA]** En el cuadro congelado se busca un cambio de luz a exterior a ±2 mm de cada cruz,
+con punto medio en la mitad radial interna y hasta 30° de desviación de la perpendicular al eje. Es una ayuda
+para descartar trazos dudosos, sensible a errores junto a las confluencias. Una sección excéntrica leve puede
+pasar. El alumno sigue eligiendo el sitio, la fase y la distancia.
