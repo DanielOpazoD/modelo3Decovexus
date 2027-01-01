@@ -338,7 +338,7 @@ export class TeacherTab {
             ? `  VCI AP máx/mín ${ivcDiameterText(m.ivcMaxMm)}/${ivcDiameterText(m.ivcMinMm)} mm → colapso ${(m.ivcCollapse * 100).toFixed(0)} %\n`
             : `  VCI AP actual ${ivcDiameterText(s.ivc.dApMm)} mm · colapsabilidad respiratoria no aplicable: sin ciclo completo\n`) +
           `  VSH S/D/A ${hepaticPeaksText(m.hvS, m.hvD).join('/')}/${velocityText(m.hvA)} cm/s → ${patternText(m.hepaticPattern)}\n` +
-          `  Porta ${velocityText(m.pvMax)}/${velocityText(m.pvMin)} cm/s → PF ${portalPulsatilityText(m.portalPF)}\n` +
+          `  Porta · medianas ${velocityText(m.pvMax)}/${velocityText(m.pvMin)} cm/s · PF ${portalPulsatilityText(m.portalPF)}\n` +
           `  V. interlobar S/D/mín ${velocityText(m.rvS)}/${velocityText(m.rvD)}/${velocityText(m.rvMin)} cm/s → ${renalText(m.renalPattern)}\n` +
           `  Velocidades medias de la sección: el espectro traza el centro de la luz, unas 1,5 veces más\n` +
           `  Grado C de referencia: ${gradeValueText(g)} (motor)\n` +

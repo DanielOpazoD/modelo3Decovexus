@@ -176,15 +176,10 @@ export function classifyVexusC(input: VexusInputs, ctx: VexusContext = {}): Vexu
   // un hallazgo que el contexto quita cuenta como no evaluado para el intervalo (su clase se sigue informando)
   let severeCount = 0;
   let missingCount = 0;
-  if (excluded.has('hepatic')) missingCount++;
-  else if (hepaticClass === 'severe') severeCount++;
-  else if (!assessed.hepatic) missingCount++;
-  if (excluded.has('portal')) missingCount++;
-  else if (portalClass === 'severe') severeCount++;
-  else if (!assessed.portal) missingCount++;
-  if (excluded.has('renal')) missingCount++;
-  else if (renalClass === 'monophasic') severeCount++;
-  else if (!assessed.renal) missingCount++;
+  for (const territory of ['hepatic', 'portal', 'renal'] as const) {
+    if (excluded.has(territory) || !assessed[territory]) missingCount++;
+    else if (severe[territory]) severeCount++;
+  }
 
   const base = {
     portalClass,

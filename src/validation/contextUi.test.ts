@@ -269,6 +269,26 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).not.toContain(prompt);
   });
 
+  it('FA: advierte el cruce en la fila cerrada solo al revisar, sin dividir medianas ni cambiar el grado', () => {
+    vi.stubGlobal('location', { search: '?alumno' });
+    const m = mountMeasure('af-moderate-congestion');
+    for (const [pf, values, limit, grade] of [
+      [29.1, [28.7, 30.5, 29.5, 27.8], 30, 1],
+      [50, [48, 49, 51, 52], 50, 2],
+    ] as const) {
+      const portal = { ...NORMAL_PV, beats: 4, pulsatilityFraction: pf, pulsatilityByBeat: values };
+      m.measured({ hepatic: NORMAL_HV, portal, renal: CONTINUOUS_RV });
+      m.tab.setIvcCaliper(25);
+      expect(m.result()).not.toContain('cruza');
+      expect(m.tab.examResult('portal')).not.toContain('cruza');
+      m.tab.review();
+      expect(m.result()).toContain(`VExUS ${grade} `);
+      expect(m.result()).toContain(`Porta: ${pf.toFixed(1).replace('.', ',')} % · cruza ${limit} % · repite · sin cine</summary>`);
+      expect(m.result()).toContain('Medianas por latido · máx');
+      expect(m.result()).not.toContain('cm/s → PF');
+    }
+  });
+
   it('una PF inmediatamente inferior al umbral no se presenta redondeada en la siguiente categoría', () => {
     const m = mountMeasure('normal-adult');
     for (const [pf, threshold, label, below] of [
@@ -283,6 +303,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
       expect(m.result()).toContain(`(${label}, próximo al umbral)`);
       expect(m.result()).toContain(` · rango entre 4 latidos ${below}–${below} %`);
       expect(m.result()).not.toContain(`PF ${threshold} %`);
+      expect(m.result()).not.toContain('cruza');
     }
   });
 
@@ -367,7 +388,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.measured({ hepatic: SEVERE_HV, portal, renal: MONOPHASIC_RV });
     m.tab.setIvcCaliper(31);
     expect(m.result()).toContain('VExUS 3 <span class="small">completo</span>');
-    expect(m.result()).toContain('Porta: 13.0/8.0');
+    expect(m.result()).toContain('Medianas por latido · máx 13.0 · mín 8.0 cm/s · PF <b>38,0 %</b>');
     expect(m.result()).toContain('(leve)');
     expect(m.live().textContent).toBe('Cava 31,0 mm. Medida guardada. ¿Un punto en cada pared? VExUS 3, completo');
     expect(m.result()).not.toContain('no fiable');

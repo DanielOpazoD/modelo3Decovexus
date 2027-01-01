@@ -78,7 +78,7 @@ La variabilidad de una adquisición corta en FA limita la interpretación cerca 
 
 La PF de la consola es la mediana de 100 × (Vmáx − Vmín) / Vmáx por latido. El rango muestra el mínimo y el máximo
 de esas PF, sin extrapolar a otros latidos. En las cotas por filtro de pared se muestran los extremos de las cotas.
-Antes de revisar el intento no se indican cortes ni clases. El aviso de cruce en la revisión pide ampliar el registro.
+Antes de revisar el intento no se indican cortes ni clases. La fila de revisión pide repetir cuando los latidos cruzan un corte (634).
 
 [Banco de señal](evidence/ola4-fa/pulsatilidad-portal.csv) sobre s0028. Se estabilizó 30 s en apnea espiratoria y se
 adquirieron 7 s con foco a 100 mm, puerta de 4 mm, filtro de 20 Hz, ±40 cm/s y sin corrección angular. Para los
@@ -99,6 +99,19 @@ Son repeticiones de dos casos sintéticos, algunas con las mismas semillas. Falt
 Se descartó limitar los 60 ms de suavizado al 7,5 % del RR más corto. En la segunda fila bajó el EAM frente a Q/A
 a 2,58 puntos, pero en subcostal el EAM frente al eje pasó de 1,77 a 1,81 y en un control sintético de flujo constante
 la PF espuria media subió de 5,57 a 6,08 puntos (24 semillas, banda de 15 dB, RR de 400, 650, 420 y 550 ms).
+
+**Revisión por latido (634).** [EXTRAPOLACIÓN PROPIA] Comparación interna en C con FA, apnea espiratoria y plano
+portal intrahepático. A los 18 s se adquirieron 20 s a ±40 cm/s, filtro de 20 Hz, foco de 100 mm y puerta de 4 mm
+a 95,05 mm de profundidad. Se usaron doce desplazamientos de semilla (0–11) y cuatro posiciones a 0–3 mm en el arco
+desde −0,083864 rad. Por serie se hicieron trece lecturas cada segundo desde los 26 s, con redondeo al cuadro de 32 ms.
+Son ventanas solapadas de un mismo caso. Se compara la mediana de PF con la del tronco portal del motor en esos
+mismos ciclos, sin usar esta última en la interfaz.
+
+De 624 lecturas, 546 superaron el control de calidad. El error absoluto medio fue 2,47 puntos. El rango cruzó un corte
+en 342, incluidas 99 de las 103 discordancias de categoría. En las semillas 10 y 11, 60 de 84 aceptadas cruzaron un
+corte, incluidas 18 de las 19 discordancias. La diferencia también puede deberse a variación real o a la proyección.
+Calcular PF a partir de las medianas de velocidades cambiaría la clase medida en 35 de 546. Se conserva la mediana
+de las PF individuales. Repetir no garantiza concordancia. Se mantiene la medición original hasta una nueva captura.
 
 ### Perfil pulsátil interlobar (616)
 

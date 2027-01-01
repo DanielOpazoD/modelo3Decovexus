@@ -663,13 +663,13 @@ export class MeasureTab {
     } as const;
     const res: VexusResult = classifyVexusC({ ...veins, renal: k ? k.pattern : 'not-assessed' });
     const modified = classifyModifiedVexus(veins);
-    const line = (t: Territory, inner: string) => {
+    const line = (t: Territory, inner: string, warning = '') => {
       const stamp = this.#stamps[t];
       const previous = stamp?.kind === 'pw' && stamp.revision !== this.#ctx.sim().pwChain.revision;
       const saved = this.#savedPw[t as ProtocolVessel];
       const value = this.examResult(t);
       if (!value) return `<div>${inner}</div>`;
-      const label = `${territoryText(t)}: ${value}${saved ? '' : (previous ? ' · captura previa' : '') + ' · sin cine'}`;
+      const label = `${territoryText(t)}: ${value}${warning}${saved ? '' : (previous ? ' · captura previa' : '') + ' · sin cine'}`;
       return `<details name="medidas"${saved ? ` data-review-pw="${t}"` : ''}><summary data-native-space>${label}</summary>${inner}</details>`;
     };
     const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
@@ -681,7 +681,7 @@ export class MeasureTab {
       this.#outsideIvc && this.#ivcCaliperMm !== null
         ? `${mm(this.#ivcCaliperMm)} mm · ${this.#outsideIvc === 'walls' ? 'revisa extremos y ángulo' : 'centro fuera de la VCI'}. Repite entre paredes.`
         : '';
-    const beatSummary = p ? portalBeatSummary(p) : '';
+    const beatSummary = p ? portalBeatSummary(p, 'range') : '';
     const [hvS, hvD] = h ? hepaticPeaksText(h.sPeak, h.dPeak) : [];
     // la verdad del motor, como las demás, solo con el modo docente (la quita `#paint`)
     const mTruth = mM?.truth
@@ -714,8 +714,9 @@ export class MeasureTab {
         'portal',
         rejected(this.lastPortal, 'Porta') ??
           (p
-            ? `Porta: ${velocityText(p.vMax)}/${velocityText(p.vMin)} cm/s → PF <b>${portalPulsatilityText(p.pulsatilityFraction, p.pulsatilityLowerBound)}</b> <span class="small">(${portalText(res.portalClass)}${res.portalNearThreshold ? ', próximo al umbral' : ''}${p.pulsatilityLowerBound ? '; el valle cae en el filtro de pared: la PF real es mayor' : ''})${beatSummary ? ` · ${beatSummary}` : ''}. Sentido dominante; confirma la dirección anatómica.</span>`
+            ? `Medianas por latido · máx ${velocityText(p.vMax)} · mín ${velocityText(p.vMin)} cm/s · PF <b>${this.examResult('portal')}</b> <span class="small">(${portalText(res.portalClass)}${res.portalNearThreshold ? ', próximo al umbral' : ''}${p.pulsatilityLowerBound ? '; el valle cae en el filtro de pared: la PF real es mayor' : ''})${beatSummary ? ` · ${beatSummary}` : ''}. Sentido dominante; confirma la dirección anatómica.</span>`
             : 'Porta: —'),
+        p ? portalBeatSummary(p, 'warning') : '',
       ),
       line(
         'renal',
