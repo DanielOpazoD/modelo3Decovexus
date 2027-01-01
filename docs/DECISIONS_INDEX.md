@@ -642,3 +642,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [636](DECISIONS.md#L14574) | Dar prioridad a la sonda y a los mandos de uso diario | vigente |
 | [637](DECISIONS.md#L14583) | Separar el máximo sistólico de una onda S renal resuelta | vigente |
 | [638](DECISIONS.md#L14592) | Dar prioridad a las ventanas y a las medidas en el panel izquierdo | vigente |
+| [639](DECISIONS.md#L14601) | Reducir la barra a modos, valores y acciones | vigente |

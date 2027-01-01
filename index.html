@@ -133,11 +133,11 @@
       <footer class="modebar" role="toolbar" aria-label="Modo y equipo">
         <div class="modes" role="group" aria-label="Modo de imagen">
           <button id="mode-b" class="mode active" title="Modo B (2)" aria-pressed="true">2D</button>
-          <button id="mode-m" class="mode" title="Modo M (M): línea M sobre la imagen y su franja" aria-pressed="false">M</button>
+          <button id="mode-m" class="mode" title="Modo M (M)" aria-pressed="false">M</button>
           <button id="mode-color" class="mode" title="Doppler color (C)" aria-pressed="false">Color</button>
-          <button id="mode-pw" class="mode" title="Doppler pulsado (P); con Color, tríplex" aria-pressed="false">PW</button>
+          <button id="mode-pw" class="mode" title="Doppler pulsado (P) · Con Color, tríplex" aria-pressed="false">PW</button>
         </div>
-        <div id="image-knobs" class="knobs" title="Teclado: [ ] profundidad · − + ganancia"></div>
+        <div id="image-knobs" class="knobs" title="[ ] Profundidad · − + Ganancia"></div>
         <span class="grow"></span>
         <button id="audio-toggle" class="icon-btn" title="Audio Doppler" aria-label="Audio Doppler" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -149,26 +149,35 @@
           id="apnea"
           type="button"
           class="secondary"
-          title="Pedir al paciente apnea al final de la espiración; otra vez, que respire"
+          title="Apnea al final de la espiración · Pulsa de nuevo para respirar"
           aria-pressed="false"
         >
           Apnea
         </button>
-        <button id="freeze" class="secondary" title="Congelar la imagen (Espacio)" aria-pressed="false">
+        <button id="freeze" type="button" class="icon-btn" title="Congelar (Espacio)" aria-label="Congelar" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
-            <path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2" />
+            <path
+              class="ice"
+              d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.6 10.6l4.07-1.1-1.1-4.1M17.43 18.6l-1.1-4.1 4.07-1.1M6.57 18.6l1.1-4.1-4.07-1.1M20.4 10.6l-4.07-1.1 1.1-4.1"
+            />
+            <path class="play" d="M6 3l14 9-14 9Z" fill="currentColor" />
           </svg>
-          <span>Congelar</span>
         </button>
         <button id="measure" type="button" class="primary" data-native-space>Medir VCI</button>
-        <button id="settings-toggle" type="button" class="secondary" aria-controls="settings" aria-expanded="false">
+        <button
+          id="settings-toggle"
+          type="button"
+          class="icon-btn"
+          title="Ajustes"
+          aria-label="Ajustes"
+          aria-controls="settings"
+          aria-expanded="false"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
             <circle cx="15" cy="7" r="2" />
             <circle cx="9" cy="17" r="2" />
           </svg>
-          <span>Ajustes</span>
         </button>
       </footer>
 

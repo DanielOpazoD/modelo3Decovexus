@@ -14597,3 +14597,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límite.** La marca de guardado no acredita calidad clínica. Se mantienen explícitas las tomas no medibles.
 **Refutación.** Rechazar si se pierde una ventana, se anticipa el resultado ciego, se corta un caso o se altera la medida.
 **Resultado.** Se ganó 25 px de torso en ambos tamaños. La VCI siguió midiendo 18,0 mm en la misma toma. El lector conserva los dos nombres de eje y el estado inicial de Grado. [Antes](evidence/ola7-panel-inicio/antes-1280x720.png) y [después](evidence/ola7-panel-inicio/despues-1280x720.png).
+
+## 639. Reducir la barra a modos, valores y acciones
+
+**Defecto.** Congelar y Ajustes repetían su icono en texto. Al congelar se conservaba el copo para reanudar. Dos títulos competían con las unidades de los mandos.
+**Hipótesis.** Un copo para congelar, reproducción para reanudar y deslizadores para Ajustes. Mantener los nombres accesibles y dar ayuda al enfocar. Dar prioridad a las unidades y a la acción principal sin ocultar la apnea.
+**Predicción.** La fila se entiende en vivo, en cine y en tríplex. Se conservan áreas táctiles, valores, teclas, modos simultáneos y el botón principal contextual.
+**Límite.** La familiaridad de los iconos requiere evaluación con alumnos.
+**Refutación.** Rechazar si se pierde una etiqueta accesible, un control se corta, se tapa una cifra, cambia el tamaño de la imagen o se activa un modo distinto.
+**Resultado.** El foco muestra el nombre sin mover el deslizador. Se distinguen Congelar y Reanudar por icono y nombre accesible. Prueba de 320 a 1600 px en Chromium. [Antes](evidence/ola7-barra-triplex/antes-1280x720.png) y [después](evidence/ola7-barra-triplex/despues-1280x720.png).

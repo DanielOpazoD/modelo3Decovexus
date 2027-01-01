@@ -109,8 +109,7 @@ La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (
 - Registro de gemelos CPU/GLSL y CPU/Worker: cada par nombra su prueba de paridad (decisión 322, punto 5).
 - Manifiestos de mutantes comprobados contra el código; ejecución en el workflow complementario, fuera del veredicto
   protegido (decisión 322, punto 8; `tools/mutants/`).
-- Índice de la evidencia y prohibición de rutas absolutas en `docs/`
-  ([índice](../evidence/INDEX.md), decisión 322, punto 9).
+- [Índice de evidencia](../evidence/INDEX.md) y prohibición de rutas absolutas en `docs/` (decisión 322, punto 9).
 - Estas páginas de estado: `src/validation/estado.test.ts` exige que existan, que citen decisiones que existen y que
   sus cifras generadas sean las de `docs/estado/medidas.json`.
 - Three conserva los programas de cada material del navegador y verifica el acceso directo a los registros (decisión 622).
@@ -118,3 +117,4 @@ La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (
 - `windowSelector` comprueba planos, ejes y grado accesible (638). `pleuralFace` verifica el biotipo (636).
 - PW. `spectralConsole` prueba mandos, foco y latidos válidos. `renalInterruption` comprueba las marcas S y D
   por latido y `studentExam` distingue máximos renales de picos hepáticos (637).
+- `responsiveWorkspace` comprueba el foco, las ayudas y el cambio entre congelar y reanudar (639).
