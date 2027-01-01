@@ -14,9 +14,10 @@ export function portalBeatSummary(
     hi = Math.max(...values);
   const limits = `${pulsatilityValueText(lo)}–${pulsatilityValueText(hi)} %`;
   const label = m.pulsatilityLowerBound ? 'cotas' : 'rango';
+  if (mode === 'range') return `${m.beats} latidos · ${m.pulsatilityLowerBound ? 'cotas ' : ''}${limits}`;
   if (mode === 'compact') return ` · ${label} ${limits}`;
   const crossing = PF_THRESHOLDS.filter((t) => lo < t && hi >= t);
-  const warning = crossing.length ? ` · cruza ${crossing.join('/')} % · repite` : '';
+  const warning = crossing.length ? `Cruza ${crossing.join('/')} % · Repite` : '';
   if (mode === 'warning') return warning;
-  return `${label} ${m.pulsatilityLowerBound ? 'en' : 'entre'} ${m.beats} latidos ${limits}${mode === 'range' ? '' : warning}`;
+  return `${label} ${m.pulsatilityLowerBound ? 'en' : 'entre'} ${m.beats} latidos ${limits}${warning ? ' · ' + warning : ''}`;
 }

@@ -114,3 +114,5 @@ La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (
 - Estas páginas de estado: `src/validation/estado.test.ts` exige que existan, que citen decisiones que existen y que
   sus cifras generadas sean las de `docs/estado/medidas.json`.
 - Three conserva los programas de cada material del navegador y verifica el acceso directo a los registros (decisión 622).
+- En Resultado, `contextUi.test.ts` comprueba la fila única de la porta sin VCI y distingue la inversión de una cota,
+  un rechazo o un cambio de signo de pantalla. `studentExam.spec.ts` recorre el examen en A y D (635).

@@ -55,7 +55,7 @@ test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capt
   });
   await measurePw(page, 'portal');
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.result')).toContainText(/Porta: \d+\.\d\/\d+\.\d cm\/s/);
+  await expect(page.locator('.result')).toContainText(/Porta: PF \d+,\d %[\s\S]*Medianas · máx \d+\.\d · mín \d+\.\d cm\/s/);
   const captured = await page.locator('.result').textContent();
   const initial = await snapshot(page);
   expect(initial.columns.length).toBeGreaterThan(100);
@@ -100,7 +100,7 @@ test('PW congelado: filtro y ganancia invalidan la señal sin reinterpretar capt
     window.__vexusTest!.advance(3);
   });
   await measurePw(page, 'portal');
-  await expect(page.locator('.result')).toContainText(/Porta: \d+\.\d\/\d+\.\d cm\/s/);
+  await expect(page.locator('.result')).toContainText(/Porta: PF \d+,\d %[\s\S]*Medianas · máx \d+\.\d · mín \d+\.\d cm\/s/);
   await expect(page.locator('.result')).not.toContainText('captura previa');
   expect(errors).toEqual([]);
 });

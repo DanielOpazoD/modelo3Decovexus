@@ -55,7 +55,8 @@ for (const caseId of ['normal-adult', 'severe-congestion'] as const)
     // Rechazada: dice por qué y no se puede guardar, así que no llega al resultado.
     expect(said).toContain('arteria');
     expect(saved).toBe(false);
-    await expect(page.locator('.result')).toContainText('Renal: —');
+    await expect(page.locator('.result')).not.toContainText('Renal:');
+    await expect(page.locator('[data-step="renal"] .step-value')).toBeEmpty();
     await page.screenshot({ path: testInfo.outputPath(`venous-renal-arterial-rejected-${caseId}.png`) });
     expect(errors).toEqual([]);
   });

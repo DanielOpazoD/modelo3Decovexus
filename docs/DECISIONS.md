@@ -14561,3 +14561,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límites.** [EXTRAPOLACIÓN PROPIA] La dispersión de la muestra no cuantifica incertidumbre clínica ni descubre sesgos comunes. No se sustituye el criterio publicado por un corte nuevo.
 **Refutación.** Descartar si anticipa la interpretación al alumno, confunde cotas con valores, avisa por redondeo o afecta a una toma estable.
 **Resultado.** De las 546 ventanas aceptadas en C, 342 cruzan un corte, incluidas 99 de las 103 discordantes y las dos de la 633. El EAM sigue en 2,47 puntos. [Antes](evidence/ola6-fa/antes-1280x720.png) y [después](evidence/ola6-fa/despues-1280x720.png) coinciden las 1.291 columnas. Un bucle común para contar territorios ahorra espacio y conserva el resultado en 224.000 combinaciones de entradas y contexto.
+
+## 635. El resultado empieza por la medida que falta y explica la inversión portal
+
+**Defecto.** La revisión de una sola toma repetía VCI ausente, porta, PF y grado, mostraba tres filas vacías y no explicaba un 150 %. El signo de pantalla cambia con Invertir.
+**Hipótesis.** Una fila por toma, una sola indicación cuando falta VCI y el detalle al abrir. Si una toma aceptada mide PF > 100 % con mínimo negativo, señalar inversión respecto al sentido dominante y pedir verificar dirección y aliasing.
+**Predicción.** En C se ve el cruce sin repetir la PF. En D se entiende el signo sin convertir la magnitud en gravedad lineal. Sin VCI no se publican grados. Se conservan la revisión ciega, los rechazos, el historial y las advertencias clínicas.
+**Límites.** [EXTRAPOLACIÓN PROPIA] Los extremos y la PF son medianas separadas. El espectro por sí solo no establece flujo hepatófugo ni descarta mezcla arterial.
+**Refutación.** Rechazar si una cota, un pliegue rechazado, una PF del 100 % o la inversión de pantalla bastan para indicar inversión, si se pierde un dato útil o el foco, o cambia la medición.
+**Resultado.** En C, de 255 a 134 caracteres en el contenido abierto. Comparación de [antes](evidence/ola6-fa/antes-1280x720.png) y [después](evidence/ola6-fa/despues-1280x720.png). En D se conserva el mínimo negativo y se explica [la inversión](evidence/ola6-porta/despues-1280x720.png). En ambos tamaños se conservan las 1.291 columnas de cada toma sin desbordamiento. La primera CI detectó una prueba que aún esperaba una PF tras una flecha. Ahora verifica ambas velocidades y la PF por separado.

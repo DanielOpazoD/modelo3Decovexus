@@ -638,3 +638,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [632](DECISIONS.md#L14539) | Exigir un cruce de la VCI entre dos paredes en el cuadro medido | vigente |
 | [633](DECISIONS.md#L14547) | Repetir la PF portal dudosa en una puerta parcial | vigente |
 | [634](DECISIONS.md#L14556) | Hacer visible una PF que cambia de categoría entre latidos | vigente |
+| [635](DECISIONS.md#L14565) | El resultado empieza por la medida que falta y explica la inversión portal | vigente |

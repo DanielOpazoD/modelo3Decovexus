@@ -972,3 +972,12 @@ espectral completa y la PF por latido cruza el 30 o el 50 %, el supervisor pide 
 volumen acústico del simulador. No equivale al porcentaje de luz visible en el sector. Una variación real puede
 requerir repetición y un sesgo estable puede pasar este control. La PF de las tomas aceptadas sigue siendo la
 mediana de los latidos medidos.
+
+### Inversión en la revisión portal (635)
+
+La PF de un latido supera el 100 % si su mínimo es negativo respecto al flujo dominante y su máximo es positivo.
+Para mostrar «inversión transitoria» se exigen una toma aceptada sin cota, mediana de PF > 100 % y mediana de
+mínimos negativa. Es una regla de presentación conservadora [EXTRAPOLACIÓN PROPIA]. Puede omitir episodios
+aislados. Invertir la pantalla cambia la gráfica, sin alterar estas medidas. El sentido dominante no identifica la
+dirección anatómica. Un aliasing reconocido impide la clasificación y uno inadvertido podría simular inversión.
+La cifra no representa una escala lineal de gravedad.

@@ -51,8 +51,8 @@ test('preajustes por ventana: Color renal independiente, PW visible y línea de 
       window.__vexusTest!.sim().render();
     });
     await measurePw(page, 'renal');
-    await expect(page.locator('.result')).toContainText(/Renal: máx\. sist\. \d+\.\d · diást\. \d+\.\d/);
-    await expect(page.locator('.result')).toContainText(caseId === 'normal-adult' ? '→ continuo' : '→ monofásico (solo D)');
+    await expect(page.locator('.result')).toContainText(/Máx\. sist\. \d+\.\d · diást\. \d+\.\d/);
+    await expect(page.locator('.result')).toContainText(caseId === 'normal-adult' ? 'Renal: continuo' : 'Renal: monofásico (solo D)');
     await page.getByRole('tab', { name: 'Doppler', exact: true }).click();
     const pwOptions = page.getByRole('button', { name: 'Ajustes de PW', exact: true });
     await expect(pwOptions).toHaveAttribute('aria-expanded', 'false');

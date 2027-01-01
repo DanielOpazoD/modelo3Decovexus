@@ -415,7 +415,7 @@ export class MeasureTab {
     this.liveEl.className = 'sr-only';
     this.liveEl.setAttribute('aria-live', 'polite');
     this.#buildContext(p);
-    const res = this.#ctx.section(p, 'Grado según tus medidas');
+    const res = this.#ctx.section(p, 'Medidas');
     this.#reviewButton = button(res, 'Revisar intento', () => this.review()).el;
     this.#resultEl = element('div');
     this.#resultEl.className = 'result';
@@ -431,11 +431,11 @@ export class MeasureTab {
       true,
     );
     res.appendChild(this.#resultEl);
-    button(row(res), 'Borrar mediciones', () => {
+    button(row(res), 'Borrar', () => {
       this.#ctx.store.set({ tool: 'none' });
       this.#ctx.cancelCaliper?.(); // también el punto de ⌘/Ctrl+clic, que no arma herramienta
       this.clearMeasurements();
-    });
+    }).el.setAttribute('aria-label', 'Borrar mediciones');
     this.#historyEl = element('div');
     this.#historyEl.className = 'measurement-history';
     res.appendChild(this.#historyEl);
@@ -453,7 +453,7 @@ export class MeasureTab {
     summary.setAttribute('data-native-space', '');
     const arrow = element('span');
     arrow.className = 'chevron';
-    summary.append(arrow, 'Contexto clínico');
+    summary.append(arrow, 'Caso');
     this.#caseId = this.#ctx.sim().patient.id;
     this.#vignetteEl = element('p');
     this.#vignetteEl.className = 'vignette';
@@ -624,10 +624,10 @@ export class MeasureTab {
         const renderer = sim.renderer;
         const archive = renderer.archiveCine(draft.start, stamp.time, draft.replay.pw);
         if (archive) this.#savedPw[m.kind] = { sim, renderer, kind: m.kind, archive, replay: draft.replay };
-        else this.#seriesNote = 'Medida guardada sin cuadros del cine.';
+        else this.#seriesNote = 'Sin cuadros de cine.';
       } catch (e) {
         errorLog.report('ui', e);
-        this.#seriesNote = 'Medida guardada. No se pudo guardar el cine.';
+        this.#seriesNote = 'Error al guardar el cine.';
       }
     }
     this.#closeReview();
@@ -639,7 +639,7 @@ export class MeasureTab {
   }
 
   #paint(el: HTMLElement, [html, truth]: readonly [string, string]): void {
-    if (this.awaitingReview) el.textContent = 'La interpretación está disponible al revisar el intento.';
+    if (this.awaitingReview) el.textContent = this.#reviewButton.hidden ? 'Empieza por la VCI' : '';
     else el.innerHTML = this.#shownDebug ? html : html.replace(truth, '');
   }
 
@@ -663,17 +663,17 @@ export class MeasureTab {
     } as const;
     const res: VexusResult = classifyVexusC({ ...veins, renal: k ? k.pattern : 'not-assessed' });
     const modified = classifyModifiedVexus(veins);
-    const line = (t: Territory, inner: string, warning = '') => {
+    const line = (m: ObservedPortal | ObservedRenal | ObservedHepatic | null, inner: string, warning = '') => {
+      if (!m) return '';
+      const t = m.kind;
+      if (m.quality.issue) inner = this.pwQuality(m.quality);
       const stamp = this.#stamps[t];
       const previous = stamp?.kind === 'pw' && stamp.revision !== this.#ctx.sim().pwChain.revision;
-      const saved = this.#savedPw[t as ProtocolVessel];
+      const saved = this.#savedPw[t];
       const value = this.examResult(t);
-      if (!value) return `<div>${inner}</div>`;
-      const label = `${territoryText(t)}: ${value}${warning}${saved ? '' : (previous ? ' · captura previa' : '') + ' · sin cine'}`;
+      const label = `${territoryText(t)}: ${t === 'portal' && p ? 'PF ' : ''}${value}${warning ? ` <span>${warning}</span>` : ''}${saved ? '' : (previous ? ' · captura previa' : '') + ' · sin cine'}`;
       return `<details name="medidas"${saved ? ` data-review-pw="${t}"` : ''}><summary data-native-space>${label}</summary>${inner}</details>`;
     };
-    const rejected = (m: { quality: MeasurementQuality } | null, name: string) =>
-      m && m.quality.issue ? `${name}: <b>${this.pwQuality(m.quality)}</b>` : null;
     const n = [h, p, k, this.#ivcCaliperMm !== null, this.#ivcM].filter(Boolean).length;
     const mM = this.#ivcM;
     const mm = (v: number) => ivcDiameterText(v, ',');
@@ -682,6 +682,9 @@ export class MeasureTab {
         ? `${mm(this.#ivcCaliperMm)} mm · ${this.#outsideIvc === 'walls' ? 'revisa extremos y ángulo' : 'centro fuera de la VCI'}. Repite entre paredes.`
         : '';
     const beatSummary = p ? portalBeatSummary(p, 'range') : '';
+    // La inversión de pantalla no cambia el signo respecto a la banda dominante.
+    const reversal = p && p.vMin < 0 && p.pulsatilityFraction > 100;
+    const missingIvc = res.status === 'ivc-not-assessed';
     const [hvS, hvD] = h ? hepaticPeaksText(h.sPeak, h.dPeak) : [];
     // la verdad del motor, como las demás, solo con el modo docente (la quita `#paint`)
     const mTruth = mM?.truth
@@ -689,53 +692,55 @@ export class MeasureTab {
       : '';
     this.#badge.textContent = String(n);
     this.#badge.hidden = n === 0;
-    this.#examGrade = !n ? '' : this.awaitingReview ? 'Revisar intento' : `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
+    this.#examGrade = !n
+      ? ''
+      : this.awaitingReview
+        ? 'Revisar intento'
+        : missingIvc
+          ? 'Ver medidas'
+          : `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
     this.#reviewButton.hidden = !this.awaitingReview || !(n || this.#historyViews.length);
     const lines = [
-      `<div class="grade">VExUS ${gradeValueText(res)} <span class="small">${resultStatusText(res)}</span></div>`,
+      missingIvc
+        ? `<div class="need-ivc">${n ? 'Falta VCI' : 'Empieza por la VCI'}</div>`
+        : `<div class="grade">VExUS ${gradeValueText(res)} <span class="small">${resultStatusText(res)}</span></div>`,
       this.#seriesNote ? `<div class="small">${this.#seriesNote}</div>` : '',
-      !n ? '<div class="pending-measures">' : '',
-      `<div>VCI: ${ivcMax !== null ? mm(ivcMax) + ' mm' : '—'} ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
+      ivcMax === null
+        ? ''
+        : `<div>VCI: ${mm(ivcMax)} mm ${res.ivcDilated === null ? '' : res.ivcDilated ? '<span class="small">(≥ 20 mm: dilatada)</span>' : '<span class="small">(< 20 mm)</span>'}</div>`,
       repeat ? `<div class="ctx-warn"><b>${repeat}</b></div>` : '',
-      res.ivcDilated !== null ? `<div class="small">Medida guardada. ${IVC_REVIEW}</div>` : '',
+      res.ivcDilated !== null ? `<div class="small">${IVC_REVIEW}</div>` : '',
       mM
         ? !mM.respiratoryCycle
           ? '<div>VCI modo M: sin ciclo respiratorio completo. Sin apnea, reanuda y espera un ciclo; si no cabe, reduce el barrido.</div>'
           : `<div>VCI modo M: máx ${mm(mM.maxMm)} · mín ${mm(mM.minMm)} mm → ${this.#ctx.sim().patient.ventilation === 'positive-pressure' ? 'variación respiratoria' : 'colapso'} <b>${mM.ciPct.toFixed(0)} %</b>${mTruth}<div class="small">Resolución: ${mM.pixels.map((v) => v.toFixed(1).replace('.', ',')).join('–')} %; excluye pared y error físico.</div></div>`
         : '',
+      line(this.lastHepatic, h ? `S ${hvS} · D ${hvD} · A ${velocityText(h.aPeak)} cm/s · ${h.beats} latidos` : ''),
       line(
-        'hepatic',
-        rejected(this.lastHepatic, 'VSH') ??
-          (h
-            ? `VSH: S ${hvS} · D ${hvD} · A ${velocityText(h.aPeak)} cm/s → <b>${patternText(h.pattern)}</b> <span class="small">(${h.beats} latidos)</span>`
-            : 'VSH: —'),
-      ),
-      line(
-        'portal',
-        rejected(this.lastPortal, 'Porta') ??
-          (p
-            ? `Medianas por latido · máx ${velocityText(p.vMax)} · mín ${velocityText(p.vMin)} cm/s · PF <b>${this.examResult('portal')}</b> <span class="small">(${portalText(res.portalClass)}${res.portalNearThreshold ? ', próximo al umbral' : ''}${p.pulsatilityLowerBound ? '; el valle cae en el filtro de pared: la PF real es mayor' : ''})${beatSummary ? ` · ${beatSummary}` : ''}. Sentido dominante; confirma la dirección anatómica.</span>`
-            : 'Porta: —'),
+        this.lastPortal,
+        p
+          ? `<b>${portalText(res.portalClass)}</b>${res.portalNearThreshold ? ' · cerca del corte' : ''}${beatSummary ? ` · ${beatSummary}` : ''}
+<div>Medianas · máx ${velocityText(p.vMax)} · mín ${velocityText(p.vMin)} cm/s</div>
+<div class="small">${p.pulsatilityLowerBound ? 'PF mínima · valle bajo el filtro de pared' : reversal ? 'Inversión transitoria (PF > 100 %). Revisa dirección y aliasing.' : 'Verifica el sentido.'}</div>`
+          : '',
         p ? portalBeatSummary(p, 'warning') : '',
       ),
       line(
-        'renal',
-        rejected(this.lastRenal, 'Renal') ??
-          (k
-            ? `Renal: máx. sist. ${velocityText(k.sPeak)} · diást. ${velocityText(k.dPeak)} · mín ${velocityText(k.vMin)} cm/s → <b>${renalText(k.pattern)}</b> <span class="small">(${k.beats} latidos)${k.rvsi ? ` · ${rvsiText(k.rvsi)}` : ''}</span>`
-            : 'Renal: —'),
+        this.lastRenal,
+        k
+          ? `Máx. sist. ${velocityText(k.sPeak)} · diást. ${velocityText(k.dPeak)} · mín ${velocityText(k.vMin)} cm/s · ${k.beats} latidos${k.rvsi ? ` · ${rvsiText(k.rvsi)}` : ''}`
+          : '',
       ),
-      !n ? '</div>' : '',
       renalHint ? `<div class="small">${renalHint}</div>` : '',
       ...Object.values(this.#manualNotes).map((text) => `<div class="small">${text}</div>`),
-      ...contextResultLines(res, modified),
+      ...(missingIvc ? [] : contextResultLines(res, modified)),
     ];
     this.#shownDebug = this.#ctx.store.get().debug;
     this.#painted = [lines.join(''), mTruth]; // texto generado por el programa a partir de números
     this.#paint(this.#resultEl, this.#painted);
     // el lector de pantalla oye el grado nuevo al medir, no cada repintado
     const summary = this.awaitingReview
-      ? `${n === 1 ? '1 medida guardada' : `${n} medidas guardadas`}. La interpretación está disponible al revisar el intento.`
+      ? `${n === 1 ? '1 medida guardada' : `${n} medidas guardadas`}. Revisa el intento.`
       : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
     if (this.#ivcNew || !this.liveEl.textContent.endsWith(summary)) {
       const saved = this.awaitingReview ? '' : 'Medida guardada. ';
