@@ -14588,3 +14588,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límite.** La banda no resuelta puede contener flujo o ruido. Las marcas son ayudas del simulador, sin validación clínica.
 **Refutación.** Rechazar si se oculta la D, cambia una velocidad, el patrón o el grado, si se pierde una S clara o si una toma rechazada se presenta como válida.
 **Resultado.** En D se mantuvieron 4,7 y 29,4 cm/s y las 1.291 columnas en ambos tamaños ([antes](evidence/ola6-renal/antes-1280x720.png) y [después](evidence/ola6-renal/despues-1280x720.png)). Con una sístole en el suelo y tres resueltas, el ensayo IQ conserva las tres S y las cuatro D. Ninguna S en las tomas indeterminadas del ensayo.
+
+## 638. Dar prioridad a las ventanas y a las medidas en el panel izquierdo
+
+**Defecto.** «Examen» y «Pendiente» ocupaban espacio antes de empezar. El modo ciego repetía «Guardada» y anunciaba que se debía revisar incluso con cero medidas.
+**Hipótesis.** Conservar título y espera en accesibilidad, acortar los dos ejes con nombre completo accesible y dejar una marca por toma guardada sin interpretación. Destacar el paso actual y alinear el estado de adquisición.
+**Predicción.** Más altura útil para el torso en escritorio, once ventanas por teclado y el mismo diámetro visible. Grado solo se activa con medidas.
+**Límite.** La marca de guardado no acredita calidad clínica. Se mantienen explícitas las tomas no medibles.
+**Refutación.** Rechazar si se pierde una ventana, se anticipa el resultado ciego, se corta un caso o se altera la medida.
+**Resultado.** Se ganó 25 px de torso en ambos tamaños. La VCI siguió midiendo 18,0 mm en la misma toma. El lector conserva los dos nombres de eje y el estado inicial de Grado. [Antes](evidence/ola7-panel-inicio/antes-1280x720.png) y [después](evidence/ola7-panel-inicio/despues-1280x720.png).

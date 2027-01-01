@@ -16,7 +16,7 @@ async function calipers(page: Page, x: number, y1: number, y2: number) {
   await point(page, x, y1);
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
   await point(page, x, y2);
-  await expect(page.locator('#exam-value')).toHaveText('Revisar intento');
+  await expect(page.locator('#exam-value')).toHaveText('Revisar');
   await page.locator('#exam-grade').click();
 }
 
@@ -65,6 +65,7 @@ for (const patient of ['A', 'D']) {
     const result = page.locator('.result');
     const grade = page.locator('#exam-value');
     const measure = page.locator('#measure');
+    await expect(page.locator('.exam [aria-live="polite"]')).toHaveText('Empieza por la VCI');
     const severe = patient === 'D';
     if (severe) {
       await page.selectOption('#case-select', { label: 'Paciente D' });
@@ -174,7 +175,13 @@ for (const patient of ['A', 'D']) {
         await expect(status).toHaveText(/^PF mediana 1\d\d,\d % · rango \d+,\d–1\d\d,\d % · 4\/4 válidos$/);
       expect(await status.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true);
       await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
-      await expect(grade).toHaveText('Revisar intento');
+      await expect(grade).toHaveText('Revisar');
+      if (vessel !== 'portal') {
+        const step = page.locator(`[data-step="${vessel}"]`);
+        await expect(step).toHaveAccessibleName(/Guardada/);
+        await expect(step.locator('.step-value')).toHaveCSS('clip-path', 'inset(50%)');
+        expect(await step.evaluate((el) => getComputedStyle(el, '::after').content)).toContain('✓');
+      }
     }
     await page.locator('#exam-grade').click();
     await expect(result).toContainText(`VCI: ${diameter}`);

@@ -692,7 +692,7 @@ export class MeasureTab {
     this.#examGrade = !n
       ? ''
       : this.awaitingReview
-        ? 'Revisar intento'
+        ? 'Revisar'
         : missingIvc
           ? 'Ver medidas'
           : `VExUS ${gradeValueText(res)} · ${resultStatusText(res)}`;
@@ -737,7 +737,9 @@ export class MeasureTab {
     this.#paint(this.#resultEl, this.#painted);
     // el lector de pantalla oye el grado nuevo al medir, no cada repintado
     const summary = this.awaitingReview
-      ? `${n === 1 ? '1 medida guardada' : `${n} medidas guardadas`}. Revisa el intento.`
+      ? !n
+        ? 'Empieza por la VCI'
+        : `${n === 1 ? '1 medida guardada' : `${n} medidas guardadas`}. Revisa el intento.`
       : `VExUS ${gradeValueText(res)}, ${resultStatusText(res)}${renalHint ? `. Fases renales no resolubles. ${renalHint}` : ''}`;
     if (this.#ivcNew || !this.liveEl.textContent.endsWith(summary)) {
       const saved = this.awaitingReview ? '' : 'Medida guardada. ';

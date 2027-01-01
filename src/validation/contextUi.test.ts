@@ -224,7 +224,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.tab.setIvcCaliper(14);
     expect(m.tab.setIvcCaliper(0)).toContain('Repite la medida');
     expect(m.tab.examResult('ivc')).toBe('14,0 mm');
-    expect(m.tab.examGrade).toBe('Revisar intento');
+    expect(m.tab.examGrade).toBe('Revisar');
   });
 
   it('en tejido conserva la distancia pero excluye la toma del grado y permite repetir sin revelar la respuesta', () => {
@@ -232,7 +232,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     const m = mountMeasure('refractory-right-heart-failure');
     m.tab.setIvcCaliper(27.7);
     m.tab.setIvcCaliper(10.8, false, true);
-    expect(m.tab.examGrade).toBe('Revisar intento');
+    expect(m.tab.examGrade).toBe('Revisar');
     expect(m.result()).not.toContain('fuera de la VCI');
     expect(m.live().textContent).not.toContain('fuera de la VCI');
     m.tab.review();
@@ -262,7 +262,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
       [27.7, '1–3'],
     ] as const) {
       m.tab.setIvcCaliper(mm);
-      expect(m.tab.examGrade).toBe('Revisar intento');
+      expect(m.tab.examGrade).toBe('Revisar');
       expect(m.live().textContent).toContain('¿Un punto en cada pared? 1 medida guardada.');
       expect(m.live().textContent).not.toContain('VExUS');
       m.tab.review();

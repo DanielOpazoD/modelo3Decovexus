@@ -641,3 +641,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [635](DECISIONS.md#L14565) | El resultado empieza por la medida que falta y explica la inversión portal | vigente |
 | [636](DECISIONS.md#L14574) | Dar prioridad a la sonda y a los mandos de uso diario | vigente |
 | [637](DECISIONS.md#L14583) | Separar el máximo sistólico de una onda S renal resuelta | vigente |
+| [638](DECISIONS.md#L14592) | Dar prioridad a las ventanas y a las medidas en el panel izquierdo | vigente |

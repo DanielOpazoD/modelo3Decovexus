@@ -7,7 +7,9 @@ checkAfterEach();
 test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcostal en 2D', async ({ page }, info) => {
   budget(120_000);
   const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&apnea', { desk: false });
-  await expect(page.getByRole('heading', { name: 'Examen', exact: true })).toBeVisible();
+  const exam = page.getByRole('heading', { name: 'Examen', exact: true });
+  await expect(exam).toBeVisible();
+  await expect(exam).toHaveCSS('clip-path', 'inset(50%)');
   await expect(page).toHaveTitle('VExUS LAB');
   await expect(page.locator('.brand')).toHaveText('VExUS LAB');
   expect(await page.locator('.brand img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
@@ -20,6 +22,8 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   await expect(grade).toBeDisabled();
   await expect(grade.locator('.step-name')).toHaveText('Grado');
   await expect(grade.locator('.step-value')).toHaveText('Pendiente');
+  await expect(grade).toHaveAccessibleName(/Grado Pendiente/);
+  await expect(grade.locator('.step-value')).toHaveCSS('clip-path', 'inset(50%)');
   // «Medir VCI» con el ratón no se queda el foco. Espacio congela y los dos puntos dan el diámetro en el paso.
   const freeze = page.locator('#freeze');
   const measure = page.locator('#measure');
@@ -38,6 +42,7 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   const cava = page.locator('[data-step="ivc"] .step-value');
   await expect(cava).toHaveText(/^\d+,\d mm$/);
   await expect(grade).toBeEnabled();
+  await expect(grade.locator('.step-value')).toHaveCSS('clip-path', 'none');
   await expect(grade.locator('.step-value')).toHaveText(/^VExUS \d/);
   // El lector de pantalla lo oye con los ajustes cerrados: el anunciador está en el examen.
   await expect(page.locator('.exam [aria-live="polite"]')).toHaveText(
@@ -84,7 +89,7 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
     await expect(measure).toHaveAccessibleName(k === 0 ? 'Repetir VCI' : 'Activar PW');
     // Solo el paso activo enseña sus ventanas.
     await expect(menu.locator('.step-head[aria-expanded="true"]')).toHaveCount(1);
-    await expect(menu.locator('.win-card:visible')).toHaveText([...labels]);
+    await expect(menu.locator('.win-card:visible')).toHaveText(k === 0 ? ['Largo', 'Corto', 'Corazón', 'Aorta'] : [...labels]);
     for (const label of labels) {
       const box = await menu.getByRole('button', { name: `${label} · ${name}`, exact: true }).boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(32);
