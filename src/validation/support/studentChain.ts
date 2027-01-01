@@ -94,7 +94,7 @@ export interface AcquireOptions {
 export function acquire<K extends ProtocolVessel>(
   session: ChainSession,
   contact: ProbeContact,
-  best: GatePlacement,
+  best: { theta: number; r: number },
   kind: K,
   o: AcquireOptions,
 ): { captures: Array<{ t: number; m: CaptureResult[K] | null }>; track: GateVesselSample[] } {

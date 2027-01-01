@@ -46,6 +46,18 @@ describe('sangre portal que se va de la puerta durante una captura (decisión 29
     expect(portalGateDropout(steady(0.2), 0, 1, 0.25)).toBe(true);
     expect(portalGateDropout(steady(0.3), 0, 1, 0.25)).toBe(false);
   });
+  it.each([30, 50])('si la PF cruza el %s %%, una ventana espectral parcial obliga a repetir (633)', (cut) => {
+    const cross = [cut - 4, cut + 2, cut, cut + 7];
+    const fill = (weight: number) => [portal(0, weight), portal(0.25, weight)];
+    expect(portalGateDropout(fill(0.7), 0, 1, 0.25, cross)).toBe(true);
+    expect(portalGateDropout(fill(0.75), 0, 1, 0.25, cross)).toBe(false);
+    expect(portalGateDropout(fill(0.7), 0, 1, 0.25, [cut, cut + 2, cut + 5, cut + 1])).toBe(false);
+    expect(portalGateDropout(fill(0.7), 0, 1, 0.25, [cut - 1, cut - 5, cut - 6, cut - 0.01])).toBe(false);
+    const partial = [portal(0, 0.7), portal(0.24, 0.7), portal(0.25, 0.85), portal(0.5, 0.85)];
+    expect(portalGateDropout(partial, 0, 1, 0.25, cross)).toBe(false);
+    expect(portalGateDropout(partial, 0, 1, 0.24, cross)).toBe(true);
+    expect(portalGateDropout(partial, 0.25, 1, 0.24, cross)).toBe(false);
+  });
   it('la puerta sin sangre portal no dice nada: eso lo juzgan la identidad y la calidad', () => {
     expect(
       portalGateDropout(

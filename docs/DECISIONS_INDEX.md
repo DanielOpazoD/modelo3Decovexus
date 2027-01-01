@@ -636,3 +636,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [630](DECISIONS.md#L14521) | La textura de la cortina sigue el cruce pleural | vigente |
 | [631](DECISIONS.md#L14530) | Biotipo de pared independiente del caso | vigente |
 | [632](DECISIONS.md#L14539) | Exigir un cruce de la VCI entre dos paredes en el cuadro medido | vigente |
+| [633](DECISIONS.md#L14547) | Repetir la PF portal dudosa en una puerta parcial | vigente |

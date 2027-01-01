@@ -219,6 +219,38 @@ describe('s0028: tres Doppler adquiridos y VCI de referencia (decisión 392)', (
     }
   });
 
+  it('PIA alta: si la PF cruza el 30 % en una puerta parcial, recolocar permite medir los mismos cuatro latidos (633)', () => {
+    // Coordenadas de la auditoría, sin búsqueda de la puerta óptima ni corrección desde el motor.
+    const r = 95.05369850858168;
+    for (const offset of [0, 2]) {
+      const session = openSession(ABDOMINAL_HYPERTENSION, 'apnea-expiratory');
+      const { engine } = session;
+      while (engine.clock.t < 30) engine.step();
+      const contact = probeAt(session, 'portal');
+      const theta = -0.08386396664923707 + offset / (CONVEX_C35.curvatureRadius + r);
+      const { captures } = acquire(session, contact, { theta, r }, 'portal', {
+        seconds: 8,
+        focusMm: 100,
+        gateMm: 4,
+        wallFilterHz: 20,
+        prfHz: prfFromNyquistCms(40, CONVEX_C35.f0Doppler),
+      });
+      const m = captures.at(-1)!.m!;
+      expect(m.measuredBeats).toHaveLength(4);
+      const last = m.measuredBeats.at(-1)!;
+      const reference = measurePhysiologyTruth(engine, { fromT: m.measuredBeats[0].tR - 1e-6, toT: last.tR + last.rr + 1e-6 }).portalPF;
+      expect(classifyPortal(reference)).toBe('normal');
+      if (!offset) {
+        expect(m.quality.issue).toBe('intermittent');
+        expect(new Set(m.pulsatilityByBeat.map(classifyPortal))).toEqual(new Set(['normal', 'mild']));
+      } else {
+        expect(m.quality.issue).toBeNull();
+        expect(classifyPortal(m.pulsatilityFraction)).toBe(classifyPortal(reference));
+        expect(Math.abs(m.pulsatilityFraction - reference)).toBeLessThan(2);
+      }
+    }
+  });
+
   // La porta desde la ventana del menú que la enseña en eje largo (la subcostal, decisión 386): `portalTrunk` es un preset de
   // calibración fuera del menú. En apnea, la PF de la verdad en los tres casos (medido el 15-11-2026: 18/13, 70/76, 36/36).
   for (const base of [NORMAL_ADULT, SEVERE_CONGESTION, AF_MODERATE_CONGESTION])
