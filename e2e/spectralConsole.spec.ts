@@ -164,7 +164,8 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('.result').first()).toContainText('Falta VCI');
   await expect(page.locator('.result').first()).not.toContainText(/VExUS|VCI:|VSH:|Renal:/);
   await expect(page.locator('.result details')).toHaveCount(1);
-  await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
+  const manualResult = /Porta: PF \d+,\d %.*Manual PW · Vmáx -?\d+\.\d cm\/s · Vmín -?\d+\.\d cm\/s · Δt \d+ ms/s;
+  await expect(page.locator('.result').first()).toContainText(manualResult);
   await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
@@ -222,7 +223,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await page.evaluate(() => window.dispatchEvent(new Event('test:restore-ultrasound')));
   await expect(page.locator('#pw-archive')).toBeHidden();
   await expect(openSaved).toBeHidden();
-  await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
+  await expect(page.locator('.result').first()).toContainText(manualResult);
   await expect(page.locator('.result').first()).toContainText('Cine guardado perdido al recuperar la GPU.');
   await clockRuns(page, 'reanuda la exploración tras perder el cine guardado');
   expect(errors).toEqual([]);
