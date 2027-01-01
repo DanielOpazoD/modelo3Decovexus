@@ -118,3 +118,5 @@ La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (
   un rechazo o un cambio de signo de pantalla. `studentExam.spec.ts` recorre el examen en A y D (635).
 - En Adquirir, `windowSelector.spec.ts` comprueba las acciones del plano y `pleuralFace.spec.ts` accede al biotipo
   en Datos técnicos. `spectralConsole.spec.ts` comprueba los cinco mandos, las dos secciones y el foco en Doppler (636).
+- En PW, `renalInterruption.test.ts` comprueba por latido las marcas S y D, incluida una toma con una S sin resolver.
+  `studentExam.spec.ts` distingue máximos renales de picos hepáticos y `spectralConsole.test.ts` separa recuento y validez (637).

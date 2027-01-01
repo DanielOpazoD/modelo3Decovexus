@@ -22,11 +22,11 @@ import type { SpectralEditor } from './spectralEditor';
 const REFUSAL_SECONDS = 4;
 
 function acquiredBeatsText(count: number): string {
-  return `${count} de ${CAPTURE_BEATS} latidos adquiridos`;
+  return `${count}/${CAPTURE_BEATS} latidos`;
 }
 
 function usableBeatsText(q: MeasurementQuality): string {
-  return `${q.validBeats} de ${q.beats} latidos utilizables`;
+  return `${q.validBeats}/${q.beats} válidos`;
 }
 
 /**
@@ -232,9 +232,9 @@ export class SpectralConsole {
     } else if (!s.apnea && !s.breathing) {
       this.#liveMessage = ['Pide apnea espiratoria', false];
     } else if (this.#waiting || quality.issue === 'few-beats') {
-      this.#liveMessage = [this.#waiting ? 'Midiendo en apnea' : 'Espera sin mover la puerta', false];
+      this.#liveMessage = [this.#waiting ? 'Midiendo en apnea' : 'Mantén la puerta fija', false];
     } else {
-      this.#liveMessage = [`Pulsa «Medir» · ${usableBeatsText(quality)}`, true];
+      this.#liveMessage = [`Listo · ${usableBeatsText(quality)}`, true];
     }
   }
 
@@ -277,12 +277,7 @@ export class SpectralConsole {
     const live = !st.frozen && n ? this.#liveMessage : null;
     syncText(
       this.#placement,
-      live?.[0] ??
-        (!this.#target.value
-          ? 'La cava se mide en 2D o en M. Para el PW, elige otro paso del examen.'
-          : this.#waiting
-            ? 'Midiendo en apnea'
-            : this.#aim()),
+      live?.[0] ?? (!this.#target.value ? 'VCI en 2D o M · Elige otra vena para PW' : this.#waiting ? 'Midiendo en apnea' : this.#aim()),
     );
     if (!pw.enabled && this.#expand.ariaPressed === 'true') this.#expand.ariaPressed = 'false';
     this.#placement.hidden = st.frozen;
@@ -386,16 +381,19 @@ export class SpectralConsole {
     const manual = this.#editor?.annotation;
     if (!this.measurements.savePw(draft, manual)) {
       this.#clear();
-      this.#message = 'La adquisición cambió. Repite la toma.';
+      this.#message = 'Cambió la toma · Repite';
       return;
     }
     this.#savedMarks = manual ? (this.#editor?.marks ?? null) : null;
     this.#editor?.reset();
     const m = draft.observation;
+    const speed = (v: number) => velocityText(v).replace('.', ',');
     const value =
       m.kind === 'portal'
         ? `PF mediana ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}${portalBeatSummary(m, 'compact')}`
-        : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`.replaceAll('.', ',');
+        : m.kind === 'renal'
+          ? `Máx. sist. ${speed(m.sPeak)} · diást. ${speed(m.dPeak)} cm/s`
+          : `S ${speed(m.sPeak)} · D ${speed(m.dPeak)} cm/s`;
     this.#message = `${value} · ${usableBeatsText(m.quality)}`;
     if (m.kind === 'renal' && m.rvsi) {
       if ('issue' in m.rvsi) this.#message += ` · ${rvsiText(m.rvsi)}`;

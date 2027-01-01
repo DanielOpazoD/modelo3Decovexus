@@ -652,8 +652,8 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
     m.tab.applyStore({ ...m.store.get(), mode: 'pw' });
     await vi.waitFor(() => expect(m.tab.preparePw(tool)).not.toBe('Preparando medición…'));
     const message = m.tab.preparePw(tool);
-    expect(message).toMatch(/^Adquiere señal nueva: aún no hay un latido completo/);
-    expect(message).toContain('si está congelada, reanuda el PW');
+    expect(message).toMatch(/^Sin latidos completos\. Espera 4 con la puerta fija\./);
+    expect(message).toContain('Si está congelada, reanuda PW.');
     m.tab.renderResult();
     expect(m.result()).toBe(before);
   });

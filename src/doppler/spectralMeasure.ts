@@ -11,6 +11,7 @@ import {
   hepaticPatternFromPeaks,
   portalPulsatilityFraction,
   renalPatternFromPeaks,
+  renalSResolved,
   type HepaticPattern,
   type RenalPattern,
   type RenalSResolution,
@@ -1103,6 +1104,7 @@ export function measureObservedRenal(
   // la S junto al suelo de su banda no decide el patrón por debajo de lo que resuelve el espectro (decisión 447)
   const resolution = renalSResolution(columns, opts);
   const pattern = renalPatternFromPeaks(sPeak, dPeak, vMin, floorCms, resolution);
+  const showS = pattern === 'biphasic' || pattern === 'systolic-only' || pattern === 'continuous';
   return {
     kind: 'renal',
     // la arteria vecina siempre da señal: la calidad se juzga en el lado de la vena
@@ -1123,8 +1125,8 @@ export function measureObservedRenal(
     pattern,
     beats: sList.length,
     measuredBeats: measured,
-    // Retain the systolic-window maximum numerically; it is not a separate S wave in a D-only pattern.
-    marks: pattern === 'monophasic' ? marks.filter((m) => m.label !== 'S') : marks,
+    // La mediana no garantiza una S resuelta en cada latido. Conservar el máximo numérico incluso sin marca.
+    marks: marks.filter((m) => m.label !== 'S' || (showS && resolution && renalSResolved(Math.abs(m.vScreen), resolution))),
     anterogradeSign,
     trace,
     flowDetected: veinFlow,

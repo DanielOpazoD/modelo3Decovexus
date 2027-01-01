@@ -141,7 +141,7 @@ describe('texto de los lienzos en píxeles CSS (misión, objetivo 6)', () => {
       expect(all.map((t) => t.text)).toEqual(
         expect.arrayContaining(['5', '10', 'cm/s', 'ECG · resp', 'S', 'D', 'A', 'Sin adquisición nueva', '5 cm —', '0 cm/s']),
       );
-      expect(all.map((t) => t.text)).toContain('Pulsa para ir al cuadro');
+      expect(all.map((t) => t.text)).toContain('Elige un cuadro');
       for (const t of all) {
         expect(t.css, t.text).toBeGreaterThanOrEqual(12);
         expect(t.right, t.text).toBeLessThanOrEqual(t.W);
@@ -222,7 +222,7 @@ describe('texto de los lienzos en píxeles CSS (misión, objetivo 6)', () => {
   });
 
   it('el aviso de PW apagado se parte por palabras sin dejar «—» al principio de una línea', () => {
-    const text = 'Doppler pulsado desactivado — pulse PW y coloque la puerta en un vaso';
+    const text = 'Activa PW — coloca la puerta en el vaso';
     for (let width = 200; width <= 440; width += 4) {
       const s = scene(2);
       s.pw.enabled = false;

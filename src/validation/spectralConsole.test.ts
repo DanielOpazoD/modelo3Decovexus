@@ -221,16 +221,16 @@ describe('Consola PW: la toma en apnea', () => {
     const m = mount();
     m.breathe(false, true, 0.6);
     m.advance(3);
-    expect(m.el('pw-progress').textContent).toBe('3 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('3/4 latidos');
     expect(m.el('pw-placement').textContent).toBe('Pulsa sobre la vena');
     m.breathe(apnea, false, -0.6);
     m.advance(1);
-    expect(m.el('pw-progress').textContent).toBe('0 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('0/4 latidos');
     expect(m.available()).toBe(false);
     expect(m.el('pw-placement').textContent).toBe(hint);
     m.breathe(apnea, false, 0);
     m.advance(2);
-    expect(m.el('pw-progress').textContent).toBe('2 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('2/4 latidos');
     expect(m.available()).toBe(true);
   });
 });
@@ -242,7 +242,7 @@ describe('Consola PW: guía en vivo', () => {
     m.breathe(false, false, 0);
     m.advance(4);
     expect(m.el('pw-placement').textContent).toBe('Pide apnea espiratoria');
-    expect(m.el('pw-progress').textContent).toBe('4 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('4/4 latidos');
     expect(m.savePw).not.toHaveBeenCalled();
   });
 
@@ -251,7 +251,7 @@ describe('Consola PW: guía en vivo', () => {
     m.load();
     m.advance(4);
     m.view.measure();
-    expect(m.status()).toBe('PF mediana 17,1 % · rango 12,0–35,0 % · 4 de 4 latidos utilizables');
+    expect(m.status()).toBe('PF mediana 17,1 % · rango 12,0–35,0 % · 4/4 válidos');
     expect(m.savePw).toHaveBeenCalledTimes(1);
   });
 
@@ -259,15 +259,15 @@ describe('Consola PW: guía en vivo', () => {
     const m = mount();
     m.load();
     m.advance(2);
-    expect(m.el('pw-placement').textContent).toBe('Espera sin mover la puerta');
+    expect(m.el('pw-placement').textContent).toBe('Mantén la puerta fija');
     expect(m.el('pw-progress').hidden).toBe(false);
-    expect(m.el('pw-progress').textContent).toBe('2 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('2/4 latidos');
     m.advance(1);
-    expect(m.el('pw-placement').textContent).toBe('Pulsa «Medir» · 3 de 3 latidos utilizables');
+    expect(m.el('pw-placement').textContent).toBe('Listo · 3/3 válidos');
     expect(m.el('pw-progress').hidden).toBe(true);
     m.view.measure();
     expect(m.savePw).toHaveBeenCalledTimes(1);
-    expect(m.status()).toBe('PF mediana 17,1 % · 3 de 3 latidos utilizables');
+    expect(m.status()).toBe('PF mediana 17,1 % · 3/3 válidos');
   });
 
   it.each([
@@ -282,7 +282,7 @@ describe('Consola PW: guía en vivo', () => {
     m.advance(4);
     expect(m.el('pw-placement').textContent).toBe(hint);
     expect(m.el('pw-progress').hidden).toBe(false);
-    expect(m.el('pw-progress').textContent).toBe('4 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('4/4 latidos');
     m.view.measure();
     expect(m.savePw).not.toHaveBeenCalled();
     expect(m.store.get().frozen).toBe(false);
@@ -296,7 +296,7 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     m.view.selectStep('renal');
     m.imageDepth(110);
     m.flow(4.1, 20);
-    expect(m.el('pw-placement').textContent).toBe('Pulsa «Medir» · 4 de 4 latidos utilizables');
+    expect(m.el('pw-placement').textContent).toBe('Listo · 4/4 válidos');
     // La adquisición avanza entre dos actualizaciones de la guía. El pico pediría otra PRF en vivo.
     m.flow(1, 39, false);
     if (signal === 'plegada') m.reject('aliasing');
@@ -321,14 +321,14 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     expect(m.scale()).toBe(40);
     const first = m.flow(4.1, 39);
     expect(m.scale()).toBeGreaterThan(50);
-    expect(first).toEqual({ progress: '0 de 4 latidos adquiridos', disabled: 'true' });
+    expect(first).toEqual({ progress: '0/4 latidos', disabled: 'true' });
     m.view.measure();
     expect(m.preparePw).not.toHaveBeenCalled();
     expect(m.savePw).not.toHaveBeenCalled();
     expect(m.store.get().frozen).toBe(false);
     m.flow(4.1, 39);
     expect(m.available()).toBe(true);
-    expect(m.el('pw-placement').textContent).toBe('Pulsa «Medir» · 4 de 4 latidos utilizables');
+    expect(m.el('pw-placement').textContent).toBe('Listo · 4/4 válidos');
   });
 
   it('la porta que llega al borde amplía la escala en el primer latido; una vena lenta la devuelve a la de su ventana', () => {
@@ -340,10 +340,10 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     const wide = m.scale();
     expect(wide).toBeGreaterThan(50);
     expect(m.patches[0]).toMatchObject({ scaleAuto: true });
-    expect(m.el('pw-progress').textContent).toBe('0 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('0/4 latidos');
     m.flow(4.1, 39);
     expect(m.scale()).toBe(wide);
-    expect(m.el('pw-placement').textContent).toBe('Pulsa «Medir» · 4 de 4 latidos utilizables');
+    expect(m.el('pw-placement').textContent).toBe('Listo · 4/4 válidos');
     m.moveGate();
     m.flow(2.1, 12);
     expect(m.scale()).toBe(wide);
@@ -366,7 +366,7 @@ describe('Consola PW: la escala acompaña a la vena (decisión 551)', () => {
     expect(m.patches).toHaveLength(asked);
     expect(m.el('pw-placement').textContent).toBe('Plegado · Prueba 11 cm de profundidad');
     expect(m.el('pw-progress').hidden).toBe(false);
-    expect(m.el('pw-progress').textContent).toBe('4 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('4/4 latidos');
     m.view.measure();
     expect(m.store.get().frozen).toBe(false);
     expect(m.savePw).not.toHaveBeenCalled();
@@ -469,11 +469,11 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
     expect(m.available()).toBe(false);
     m.view.measure(); // un doble clic no pierde la toma pedida ni mide sin latidos
     m.advance(1.5); // suelta el aire
-    expect(m.el('pw-progress').textContent).toBe('0 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('0/4 latidos');
     m.tick(3);
     expect(m.el('pw-placement').textContent).toBe('Midiendo en apnea');
     expect(m.el('pw-progress').hidden).toBe(false);
-    expect(m.el('pw-progress').textContent).toBe('3 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('3/4 latidos');
     expect(m.preparePw).not.toHaveBeenCalled();
     m.tick(1);
     expect(m.savePw).toHaveBeenCalledTimes(1);
@@ -539,7 +539,7 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
     m.tick(1);
     expect(m.el('pw-placement').textContent).toBe('Midiendo en apnea');
     expect(m.el('pw-progress').hidden).toBe(false);
-    expect(m.el('pw-progress').textContent).toBe('3 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('3/4 latidos');
     expect(m.savePw).not.toHaveBeenCalled();
     m.tick(1);
     expect(m.savePw).toHaveBeenCalledTimes(1);
@@ -624,7 +624,7 @@ describe('Consola PW: «Medir» con el paciente respirando', () => {
     }
     m.reject('few-beats');
     m.advance(1);
-    expect(m.el('pw-placement').textContent).toBe('Espera sin mover la puerta');
+    expect(m.el('pw-placement').textContent).toBe('Mantén la puerta fija');
     expect(m.el('pw-progress').hidden).toBe(false);
     m.reject('intermittent');
     m.store.set({ frozen: true });
@@ -684,7 +684,7 @@ describe('Consola PW: cambio de caso con la imagen congelada', () => {
     m.store.set({ frozen: false });
     expect(m.available()).toBe(false);
     m.advance(2);
-    expect(m.el('pw-progress').textContent).toBe('2 de 4 latidos adquiridos');
+    expect(m.el('pw-progress').textContent).toBe('2/4 latidos');
     expect(m.available()).toBe(true);
   });
 

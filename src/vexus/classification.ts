@@ -270,6 +270,11 @@ export interface RenalSResolution {
   pauseCeilingCms?: number;
 }
 
+/** Lectura separada del suelo de la envolvente (447), tanto para el patrón como para cada marca. */
+export function renalSResolved(peak: number, resolution: RenalSResolution): boolean {
+  return peak > resolution.floorCms + 2 * resolution.stepCms;
+}
+
 /**
  * Patrón venoso intrarrenal a partir de los picos S y D (anterógrados, cm/s) y del mínimo
  * RESOLUBLE del ciclo: el valle sostenido lo bastante para verse en el espectro (una pausa más
@@ -314,7 +319,7 @@ export function renalPatternFromPeaks(
   if (sResolution) {
     const { floorCms: floor, stepCms: step } = sResolution;
     if (floor >= RENAL_BIPHASIC_S_FRACTION * vMax) return 'indeterminate';
-    if (sPeak <= floor + 2 * step) {
+    if (!renalSResolved(sPeak, sResolution)) {
       const highest = sPeak <= floor + step ? floor + RENAL_READING_EXCESS_BINS * step : sPeak;
       return highest < RENAL_BIPHASIC_S_FRACTION * dPeak ? 'monophasic' : 'indeterminate';
     }

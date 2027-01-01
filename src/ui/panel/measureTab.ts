@@ -71,8 +71,7 @@ export interface SavedPw {
 
 const OLD_SERIES = 'Imagen de la serie anterior: reanuda y adquiere una imagen nueva antes de medir.';
 /** Aviso del calibrador que volvió a empezar: da por primero el punto pendiente, así que se retira cuando se suelta. */
-const NO_BEAT =
-  'Adquiere señal nueva: aún no hay un latido completo. Espera 4 latidos con la puerta quieta; si está congelada, reanuda el PW.';
+const NO_BEAT = 'Sin latidos completos. Espera 4 con la puerta fija. Si está congelada, reanuda PW.';
 const CALIPER_RESTARTED = 'La imagen cambió entre los dos puntos: este pasa a ser el primero. Marca las dos paredes en el mismo cuadro.';
 
 function acquisitionStamp(sim: Simulator, image = false): AcquisitionStamp {
@@ -651,9 +650,7 @@ export class MeasureTab {
     const p = usable(this.lastPortal);
     const k = usable(this.lastRenal);
     const renalHint =
-      k?.pattern === 'indeterminate'
-        ? 'Busca una vena más paralela al haz. Si el filtro de pared pasa de 20 Hz o la escala de ±40 cm/s, bájalos. Vuelve a capturar.'
-        : '';
+      k?.pattern === 'indeterminate' ? 'Alinea haz y vena. Baja el filtro si supera 20 Hz y la escala si supera ±40 cm/s. Repite.' : '';
     const ivcMax = this.#ivcMaxMm;
     // Solo las medidas del intento. El contexto real queda en la vista docente.
     const veins = {
