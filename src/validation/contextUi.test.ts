@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { qualityText } from '../doppler/qualityMessages';
 import { SimulationSession } from '../app/session';
 import { caseTeacherNotes } from '../app/teacherNotes';
 import { defaultEquipment, type Simulator } from '../app/simulator';
@@ -176,7 +177,8 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.tab.setIvcCaliper(25);
     expect(m.tab.archiveMeasurements()).toBe(true);
     expect(m.result()).toContain('Nueva serie');
-    expect(m.result()).toContain('VCI: —');
+    expect(m.result()).toContain('Empieza por la VCI');
+    expect(m.result()).not.toContain('VCI:');
     expect(m.history().children).toHaveLength(1);
     const saved = m.history().children[0].children[2].innerHTML;
     expect(saved).toContain('25,0 mm');
@@ -186,7 +188,8 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     // el rechazo vuelve a quien llama: el resultado puede estar cerrado y se dice sobre la imagen
     expect(m.tab.setIvcCaliper(30)).toBe('Imagen de la serie anterior: reanuda y adquiere una imagen nueva antes de medir.');
     expect(m.result()).toContain('Imagen de la serie anterior');
-    expect(m.result()).toContain('VCI: —');
+    expect(m.result()).toContain('Empieza por la VCI');
+    expect(m.result()).not.toContain('VCI:');
     expect(m.history().children[0].children[2].innerHTML).toBe(saved);
     m.load('severe-congestion');
     expect(m.history().children).toHaveLength(0);
@@ -236,7 +239,9 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).toContain('10,8 mm');
     expect(m.result()).toContain('centro fuera de la VCI');
     expect(m.live().textContent).toContain('centro fuera de la VCI');
-    expect(m.tab.examGrade).toBe('VExUS — · VCI no medida');
+    expect(m.tab.examGrade).toBe('Ver medidas');
+    expect(m.result()).toContain('Falta VCI');
+    expect(m.result()).not.toContain('VExUS');
     expect(m.result()).not.toContain('cava < 2 cm');
     m.tab.setIvcCaliper(27.7);
     m.tab.review();
@@ -251,7 +256,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
   it('pide comprobar las paredes sin certificar la técnica ni revelar el grado antes de revisar', () => {
     vi.stubGlobal('location', { search: '?alumno' });
     const m = mountMeasure('refractory-right-heart-failure');
-    const prompt = 'Medida guardada. ¿Un punto en cada pared?';
+    const prompt = '¿Un punto en cada pared?';
     for (const [mm, grade] of [
       [10.8, '0'],
       [27.7, '1–3'],
@@ -269,6 +274,57 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     expect(m.result()).not.toContain(prompt);
   });
 
+  it('FA: advierte el cruce en la fila cerrada solo al revisar, sin dividir medianas ni cambiar el grado', () => {
+    vi.stubGlobal('location', { search: '?alumno' });
+    const m = mountMeasure('af-moderate-congestion');
+    for (const [pf, values, limit, grade] of [
+      [29.1, [28.7, 30.5, 29.5, 27.8], 30, 1],
+      [50, [48, 49, 51, 52], 50, 2],
+    ] as const) {
+      const portal = { ...NORMAL_PV, beats: 4, pulsatilityFraction: pf, pulsatilityByBeat: values };
+      m.measured({ hepatic: NORMAL_HV, portal, renal: CONTINUOUS_RV });
+      m.tab.setIvcCaliper(25);
+      expect(m.result()).not.toMatch(/cruza/i);
+      expect(m.tab.examResult('portal')).not.toMatch(/cruza/i);
+      m.tab.review();
+      expect(m.result()).toContain(`VExUS ${grade} `);
+      expect(m.result()).toContain(
+        `Porta: PF ${pf.toFixed(1).replace('.', ',')} % <span>Cruza ${limit} % · Repite</span> · sin cine</summary>`,
+      );
+      expect(m.result()).toContain('Medianas · máx');
+      expect(m.result()).not.toContain('cm/s → PF');
+    }
+  });
+
+  it('una sola toma ocupa una fila y el mínimo negativo explica la inversión sin atribuir sentido anatómico', () => {
+    const m = mountMeasure('normal-adult');
+    // El simulador falso no arma el PW que importa los mensajes de calidad.
+    vi.spyOn(m.tab, 'pwQuality').mockImplementation(qualityText);
+    const reversed = { ...NORMAL_PV, vMax: 20, vMin: -10, pulsatilityFraction: 150 };
+    for (const anterogradeSign of [1, -1]) {
+      m.measured({ portal: { ...reversed, anterogradeSign } });
+      m.tab.renderResult();
+      expect(m.result()).toContain('Falta VCI');
+      expect(m.result()).not.toMatch(/VExUS|VSH|Renal|hepatófug|—/);
+      expect(m.result().match(/150,0 %/g)).toHaveLength(1);
+      expect(m.result()).toContain('mín -10.0 cm/s');
+      expect(m.result()).toContain('Inversión transitoria');
+      expect(m.result()).toContain('dirección y aliasing');
+    }
+    for (const portal of [
+      { ...NORMAL_PV, anterogradeSign: -1 },
+      { ...reversed, vMin: 0, pulsatilityFraction: 100 },
+      { ...reversed, pulsatilityLowerBound: true },
+      { ...reversed, quality: { issue: 'aliasing' } },
+    ]) {
+      m.measured({ portal });
+      m.tab.renderResult();
+      expect(m.result()).not.toContain('Inversión');
+    }
+    expect(m.result()).toContain('aliasing');
+    expect(m.result()).not.toContain('150,0 %');
+  });
+
   it('una PF inmediatamente inferior al umbral no se presenta redondeada en la siguiente categoría', () => {
     const m = mountMeasure('normal-adult');
     for (const [pf, threshold, label, below] of [
@@ -279,10 +335,11 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
       const portal = { ...NORMAL_PV, pulsatilityFraction: pf, beats: 4, pulsatilityByBeat: [pf, pf, pf, pf] };
       m.measured({ hepatic: NORMAL_HV, portal, renal: CONTINUOUS_RV });
       m.tab.setIvcCaliper(25);
-      expect(m.result()).toContain(`PF <b>menos de ${threshold} %</b>`);
-      expect(m.result()).toContain(`(${label}, próximo al umbral)`);
-      expect(m.result()).toContain(` · rango entre 4 latidos ${below}–${below} %`);
+      expect(m.result()).toContain(`PF menos de ${threshold} %`);
+      expect(m.result()).toContain(`<b>${label}</b> · cerca del corte`);
+      expect(m.result()).toContain(` · 4 latidos · ${below}–${below} %`);
       expect(m.result()).not.toContain(`PF ${threshold} %`);
+      expect(m.result()).not.toMatch(/cruza/i);
     }
   });
 
@@ -304,7 +361,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.measured({ hepatic: { ...NORMAL_HV, aPeak: NaN }, portal: NORMAL_PV, renal: { ...CONTINUOUS_RV, vMin: NaN } });
     m.tab.setIvcCaliper(25);
     expect(m.result()).not.toContain('NaN');
-    expect(m.result()).toContain('VSH: S 25.0 · D 15.0 · A — cm/s');
+    expect(m.result()).toContain('S 25.0 · D 15.0 · A — cm/s');
     expect(m.result()).toContain('mín — cm/s');
   });
 
@@ -312,7 +369,7 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     const m = mountMeasure('severe-congestion');
     m.measured({ hepatic: { ...SEVERE_HV, sPeak: -0.04 }, portal: NORMAL_PV, renal: MONOPHASIC_RV });
     m.tab.setIvcCaliper(25);
-    expect(m.result()).toContain('VSH: S -0.0 · D 27.0');
+    expect(m.result()).toContain('S -0.0 · D 27.0');
     expect(m.result()).toContain('grave (S invertida)');
   });
 
@@ -320,7 +377,8 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     const m = mountMeasure('normal-adult');
     m.measured({ hepatic: { ...NORMAL_HV, sPeak: 25.04, dPeak: 25 }, portal: NORMAL_PV, renal: CONTINUOUS_RV });
     m.tab.setIvcCaliper(15);
-    expect(m.result()).toContain('VSH: S 25.04 · D 25.00 · A -4.0 cm/s → <b>normal (S>D)</b>');
+    expect(m.result()).toContain('S 25.04 · D 25.00 · A -4.0 cm/s');
+    expect(m.result()).toContain('Suprahepática: normal (S>D)');
   });
 
   it('una PF medida con el valle en el filtro de pared se presenta como cota inferior y cuenta como grave', () => {
@@ -328,8 +386,9 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     const portal = { ...OK, vMax: 20, vMin: 2.4, pulsatilityFraction: 88, pulsatilityLowerBound: true };
     m.measured({ hepatic: SEVERE_HV, portal, renal: MONOPHASIC_RV });
     m.tab.setIvcCaliper(25);
-    expect(m.result()).toContain('PF <b>≥ 88,0 %</b>');
-    expect(m.result()).toContain('(grave; el valle cae en el filtro de pared: la PF real es mayor)');
+    expect(m.result()).toContain('PF ≥ 88,0 %');
+    expect(m.result()).toContain('<b>grave</b>');
+    expect(m.result()).toContain('PF mínima · valle bajo el filtro de pared');
     expect(m.tab.examResult('portal')).toBe('≥ 88,0 %');
     expect(m.tab.examGrade).toBe('VExUS 3 · completo');
     expect(m.result()).toContain('VExUS 3');
@@ -341,21 +400,22 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     const portal = { ...OK, vMax: 24, vMin: 6.9, pulsatilityFraction: 71, pulsatilityLowerBound: true };
     m.measured({ hepatic: SEVERE_HV, portal, renal: MONOPHASIC_RV });
     m.tab.setIvcCaliper(25);
-    expect(m.result()).toContain('PF <b>≥ 71,0 %</b>');
-    expect(m.result()).toContain('el valle cae en el filtro de pared: la PF real es mayor');
+    expect(m.result()).toContain('PF ≥ 71,0 %');
+    expect(m.result()).toContain('PF mínima · valle bajo el filtro de pared');
     expect(m.result()).not.toContain('línea de base');
   });
 
   it('«Contexto clínico» va antes del resultado, con la viñeta del caso sin casillas ni ajustes implícitos', () => {
     const m = mountMeasure('abdominal-hypertension');
-    expect(m.sections).toEqual(['Contexto clínico', 'Grado según tus medidas']);
+    expect(m.sections).toEqual(['Caso', 'Medidas']);
     expect(m.context.tagName).toBe('DETAILS');
     expect(m.context.name).toBe('medidas');
     expect(m.context.open).toBe(true);
     expect(m.vignette()).toBe(CASE_VIGNETTES['abdominal-hypertension']);
     expect(m.boxes()).toHaveLength(0);
     expect(m.result()).not.toContain('ctx-warn');
-    expect(m.result()).toContain('mVExUS (sin riñón): <b>—</b>');
+    expect(m.result()).toContain('Empieza por la VCI');
+    expect(m.result()).not.toMatch(/VExUS|—/);
     // el resumen para el lector de pantalla está en una región viva
     expect(m.live().getAttribute('aria-live')).toBe('polite');
     expect(m.live().textContent).toBe('VExUS —, VCI no medida');
@@ -367,8 +427,9 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
     m.measured({ hepatic: SEVERE_HV, portal, renal: MONOPHASIC_RV });
     m.tab.setIvcCaliper(31);
     expect(m.result()).toContain('VExUS 3 <span class="small">completo</span>');
-    expect(m.result()).toContain('Porta: 13.0/8.0');
-    expect(m.result()).toContain('(leve)');
+    expect(m.result()).toContain('Medianas · máx 13.0 · mín 8.0 cm/s');
+    expect(m.result()).toContain('Porta: PF 38,0 %');
+    expect(m.result()).toContain('<b>leve</b>');
     expect(m.live().textContent).toBe('Cava 31,0 mm. Medida guardada. ¿Un punto en cada pared? VExUS 3, completo');
     expect(m.result()).not.toContain('no fiable');
     expect(m.result()).not.toContain('cirrosis');
@@ -431,15 +492,12 @@ describe('Pestaña Medir: contexto clínico (decisión 82)', () => {
 
   it('borrar, intervenir o reiniciar limpia las medidas y conserva la viñeta hasta cambiar el caso', () => {
     const m = mountMeasure('abdominal-hypertension');
-    for (const clear of [
-      () => m.tab.clearMeasurements(),
-      () => m.button('Borrar mediciones').click(),
-      () => m.load('abdominal-hypertension'),
-    ]) {
+    for (const clear of [() => m.tab.clearMeasurements(), () => m.button('Borrar').click(), () => m.load('abdominal-hypertension')]) {
       m.tab.setIvcCaliper(9);
       expect(m.result()).toContain('9,0 mm');
       clear();
-      expect(m.result()).toContain('VCI: — ');
+      expect(m.result()).toContain('Empieza por la VCI');
+      expect(m.result()).not.toContain('VCI:');
       expect(m.boxes()).toHaveLength(0);
       expect(m.vignette()).toBe(CASE_VIGNETTES['abdominal-hypertension']);
     }
@@ -519,7 +577,8 @@ describe('Pestaña Medir sobre la sesión: serie de adquisición al cambiar de c
       expect(rec.clears.at(-1)).toBeNull();
       tab.setIvcCaliper(15);
       expect(result()).toContain('Imagen de la serie anterior');
-      expect(result()).toContain('VCI: —');
+      expect(result()).toContain('Empieza por la VCI');
+      expect(result()).not.toContain('VCI:');
     }
     // el primer cuadro del paciente nuevo sí se mide
     session.sim.frozen = false;
@@ -561,7 +620,8 @@ describe('Pestaña Medir sobre la sesión: serie de adquisición al cambiar de c
     expect(rec.clears.at(-1)).toBeNull();
     tab.setIvcCaliper(15);
     expect(result()).toContain('Imagen de la serie anterior');
-    expect(result()).toContain('VCI: —');
+    expect(result()).toContain('Empieza por la VCI');
+    expect(result()).not.toContain('VCI:');
   });
 });
 
@@ -619,7 +679,7 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
 
   it('«Borrar mediciones» suelta también el punto de ⌘/Ctrl+clic, que no arma herramienta', () => {
     const m = mountMeasure('normal-adult');
-    m.button('Borrar mediciones').click();
+    m.button('Borrar').click();
     expect(m.cancelCaliper).toHaveBeenCalledTimes(1);
   });
 
@@ -653,7 +713,7 @@ describe('Pestaña Medir: captura sin un latido completo (decisión 292)', () =>
     const m = mountMeasure('normal-adult');
     m.tab.setIvcCaliper(18);
     expect(m.live().textContent).toBe('Cava 18,0 mm. Medida guardada. ¿Un punto en cada pared? VExUS 0, cava < 2 cm');
-    m.button('Borrar mediciones').click();
+    m.button('Borrar').click();
     expect(m.live().textContent).toBe('VExUS —, VCI no medida');
   });
 

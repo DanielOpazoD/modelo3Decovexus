@@ -265,13 +265,14 @@ test('lo medido a la vista sobre el espectro y el vaso equivocado (decisión 94)
   const wrong = await measurePw(page, 'hepatic');
   expect(wrong.said).toContain('vaso equivocado, la puerta está en la porta');
   expect(wrong.saved).toBe(false);
-  await expect(page.locator('.result')).toContainText('VSH: —');
+  await expect(page.locator('.result')).not.toContainText(/Suprahepática|VSH/);
+  await expect(page.locator('[data-step="hepatic"] .step-value')).toBeEmpty();
   // el paso de la porta sobre el mismo vaso sí mide, y su traza queda dibujada sobre el espectro congelado
   await frames(page);
   await page.evaluate(() => window.__vexusTest!.advance(8));
   await measurePw(page, 'portal');
   // La PF visible conserva un decimal con coma (272); no vuelve al entero que podía cruzar un umbral.
-  await expect(page.locator('.result')).toContainText(/Porta: \d+\.\d\/\d+\.\d cm\/s → PF \d+,\d %/);
+  await expect(page.locator('.result')).toContainText(/Porta: PF \d+,\d %[\s\S]*Medianas · máx \d+\.\d · mín \d+\.\d cm\/s/);
   await withinFrames(page, 3, 'traza de captura >30 píxeles', async () => {
     const n = await tracePixels();
     return n > 30 || `traza: ${n} píxeles`;
@@ -328,12 +329,13 @@ test('modos por teclado, «Medir» y una toma rechazada que no borra la buena', 
   ).toBe(true);
   await frames(page);
   await page.evaluate(() => window.__vexusTest!.advance(7));
-  await expect(page.locator('.result')).toContainText('VSH: —');
+  await expect(page.locator('.result')).not.toContainText(/Suprahepática|VSH/);
+  await expect(page.locator('[data-step="hepatic"] .step-value')).toBeEmpty();
   const taken = await capture();
   expect(taken.said).toMatch(/^S -?\d+,\d · D -?\d+,\d/);
   expect(taken.saved).toBe(true);
-  // Un valor numérico con el visto bueno de la calidad: «VSH: —» o «no medible» no pasan
-  const good = /VSH: S -?\d+\.\d · D -?\d+\.\d/;
+  // Un valor numérico con el visto bueno de la calidad: una fila vacía o «no medible» no pasan
+  const good = /Suprahepática: .*S -?\d+\.\d · D -?\d+\.\d/;
   await expect(page.locator('.result')).toContainText(good);
   const step = page.locator('[data-step="hepatic"] .step-value');
   await expect(step).not.toHaveText('');
@@ -1269,7 +1271,7 @@ test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus me
   for (const y of ys) await page.mouse.click(sector.x + sector.width / 2, sector.y + sector.height * y);
   await page.getByRole('tab', { name: 'Resultado' }).click({ force: true });
   const result = page.locator('.result');
-  await expect(result).toHaveText('La interpretación está disponible al revisar el intento.');
+  await expect(result).toBeEmpty();
   await expect(result).not.toContainText('presión intraabdominal alta: la VCI puede ser pequeña con la PAD alta');
   await page.getByRole('button', { name: 'Revisar intento', exact: true }).click({ force: true });
   await expect(result).toContainText(/VCI: [\d,]+ mm/);
@@ -1279,7 +1281,7 @@ test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus me
   // Otro caso vuelve a ocultar la interpretación y descarta las medidas.
   await page.selectOption('#case-select', 'normal-adult');
   await expect(page.locator('.vignette')).toContainText('taller de ecografía', { timeout: 30_000 });
-  await expect(result).toHaveText('La interpretación está disponible al revisar el intento.');
+  await expect(result).toHaveText('Empieza por la VCI');
   await expect(page.locator('.result')).not.toContainText('presión intraabdominal alta');
   expect(errors).toEqual([]);
 

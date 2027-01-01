@@ -145,7 +145,8 @@ describe('respiración del paciente en la sesión (decisión 535)', () => {
     panel.setIvcCaliper(18.2);
     expect(result()).toContain('VCI: 18,2 mm');
     panel.setRespiration('apnea-expiratory');
-    expect(result()).toContain('VCI: —');
+    expect(result()).toContain('Empieza por la VCI');
+    expect(result()).not.toContain('VCI:');
     expect(result()).toContain('repítela');
     expect(text()).not.toContain('18,2 mm');
     // repetida, ya no hay nada que retirar: el aviso no vuelve con la apnea del Doppler

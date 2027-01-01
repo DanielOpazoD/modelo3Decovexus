@@ -157,11 +157,15 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   const originalScale = await page.locator('#pw-scale').getAttribute('aria-label');
   await tools.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(tools.locator('#pw-review-status')).toContainText(/latidos utilizables · Manual PW/);
-  await expect(page.locator('.result').first()).toHaveText('La interpretación está disponible al revisar el intento.');
+  await expect(page.locator('.result').first()).toBeEmpty();
   await expect(page.locator('#exam-value')).toHaveText('Revisar intento');
   await tools.getByRole('button', { name: 'Revisar intento', exact: true }).click();
-  await expect(page.locator('#exam-value')).toHaveText('VExUS — · VCI no medida');
-  await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
+  await expect(page.locator('#exam-value')).toHaveText('Ver medidas');
+  await expect(page.locator('.result').first()).toContainText('Falta VCI');
+  await expect(page.locator('.result').first()).not.toContainText(/VExUS|VCI:|VSH:|Renal:/);
+  await expect(page.locator('.result details')).toHaveCount(1);
+  const manualResult = /Porta: PF \d+,\d %.*Manual PW · Vmáx -?\d+\.\d cm\/s · Vmín -?\d+\.\d cm\/s · Δt \d+ ms/s;
+  await expect(page.locator('.result').first()).toContainText(manualResult);
   await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
   await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
@@ -219,7 +223,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await page.evaluate(() => window.dispatchEvent(new Event('test:restore-ultrasound')));
   await expect(page.locator('#pw-archive')).toBeHidden();
   await expect(openSaved).toBeHidden();
-  await expect(page.locator('.result').first()).toContainText(/Porta.*Manual PW/);
+  await expect(page.locator('.result').first()).toContainText(manualResult);
   await expect(page.locator('.result').first()).toContainText('Cine guardado perdido al recuperar la GPU.');
   await clockRuns(page, 'reanuda la exploración tras perder el cine guardado');
   expect(errors).toEqual([]);

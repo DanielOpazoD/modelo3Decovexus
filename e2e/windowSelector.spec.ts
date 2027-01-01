@@ -46,14 +46,14 @@ test('el examen son cuatro pasos con once ventanas, y Enter abre la porta subcos
   await expect(measure).toHaveAccessibleName('Repetir VCI');
   // El acceso desde Grado recupera la revisión aunque se haya plegado y cerrado Ajustes.
   await grade.click();
-  const heading = page.getByRole('button', { name: 'Grado según tus medidas', exact: true });
+  const heading = page.getByRole('button', { name: 'Medidas', exact: true });
   await heading.click();
   await expect(page.locator('.result')).toBeHidden();
   await page.locator('#settings-toggle').click();
   await grade.press('Enter');
   await expect(heading).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.result')).toBeFocused();
-  await expect(page.locator('.result')).toContainText('Medida guardada. ¿Un punto en cada pared?');
+  await expect(page.locator('.result')).toContainText('¿Un punto en cada pared?');
   await page.locator('#settings-toggle').click();
   // En M, fuera de la cava, el botón ofrece abrir el PW y no guarda otra cava.
   const before = await cava.innerText();

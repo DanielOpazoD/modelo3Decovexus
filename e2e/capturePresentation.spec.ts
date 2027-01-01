@@ -161,7 +161,7 @@ test('captura congelada conserva alineación al invertir, desplazar baseline, re
     };
   });
   await measurePw(page, 'portal');
-  await expect(page.locator('.result')).toContainText(/Porta: \d+\.\d\/\d+\.\d cm\/s/);
+  await expect(page.locator('.result')).toContainText(/Porta: PF \d+,\d %[\s\S]*Medianas · máx \d+\.\d · mín \d+\.\d cm\/s/);
   const initial = await snapshot(page);
   expect(initial.points.length).toBeGreaterThan(30);
   await page.getByRole('tab', { name: 'Doppler' }).click();

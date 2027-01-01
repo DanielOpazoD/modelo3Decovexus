@@ -45,6 +45,7 @@ de flujo continuo y el descarte del espectro previo al cambiar la escala (decisi
 También verifica la recuperación de una cota con banda observable y el rechazo de reflectores lentos con pérdida
 de la puerta (decisión 459). El [banco pareado portal](../fidelity/PORTAL_ACQUISITION_AUDIT.md) resume 1.380 comparaciones.
 La consola y el resumen comprueban mediana, rango y cotas sin adelantar la interpretación. El [banco de PF en FA](../APPROXIMATIONS.md#variabilidad-de-la-pulsatilidad-portal-620) compara 72 tomas del caso C y 10 del A (620).
+En la revisión, `contextUi.test.ts` exige que la fila de PF cerrada avise al cruzar 30 o 50 % sin cambiar el grado ni anticipar la clase al alumno (634).
 El [banco de hilos DTU](../fidelity/independent-psf.md#banco-por-sector-y-profundidad) compara 129 emisiones de RF de un
 fantoma físico con la ley del haz B por profundidad y ángulo (decisión 460).
 La e2e de recuperación renal del visor comparado congela el historial a 29,4 s y comprueba aliasing a ±20 y
@@ -113,3 +114,5 @@ La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (
 - Estas páginas de estado: `src/validation/estado.test.ts` exige que existan, que citen decisiones que existen y que
   sus cifras generadas sean las de `docs/estado/medidas.json`.
 - Three conserva los programas de cada material del navegador y verifica el acceso directo a los registros (decisión 622).
+- En Resultado, `contextUi.test.ts` comprueba la fila única de la porta sin VCI y distingue la inversión de una cota,
+  un rechazo o un cambio de signo de pantalla. `studentExam.spec.ts` recorre el examen en A y D (635).

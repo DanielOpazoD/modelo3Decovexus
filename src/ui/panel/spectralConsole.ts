@@ -394,7 +394,7 @@ export class SpectralConsole {
     const m = draft.observation;
     const value =
       m.kind === 'portal'
-        ? `PF mediana ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}${portalBeatSummary(m, true)}`
+        ? `PF mediana ${portalPulsatilityText(m.pulsatilityFraction, m.pulsatilityLowerBound)}${portalBeatSummary(m, 'compact')}`
         : `S ${velocityText(m.sPeak)} · D ${velocityText(m.dPeak)} cm/s`.replaceAll('.', ',');
     this.#message = `${value} · ${usableBeatsText(m.quality)}`;
     if (m.kind === 'renal' && m.rvsi) {

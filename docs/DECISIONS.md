@@ -14552,3 +14552,21 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límites.** Control de calidad docente del volumen de muestra. Puede rechazar una toma correcta y no detecta un sesgo estable. El umbral geométrico no es una recomendación clínica.
 **Refutación.** Descartar si se pierde la inversión de D, se suprime la variabilidad con buena cobertura, se admite una señal antes rechazada o se altera una PF utilizable.
 **Resultado.** En 52 adquisiciones de A–H con desplazamientos de −2, 0 y 2 mm, incluidas repeticiones de E, pasan 31 de 43 antes aceptadas. Se excluyen las tres discrepancias de categoría y nueve concordantes. Los espectros y la PF son idénticos entre versiones. En otras 48 tomas con tiempos, posiciones y semillas diferentes pasan 41 de 46. Se excluye un error de A y cuatro concordantes. Persisten dos discrepancias limítrofes en C (28,3 y 29,1 % frente al 30,5 % interno). [Matriz de las dos series](evidence/ola5-portal/doppler-100.csv). Estas proporciones solo describen las puertas ensayadas.
+
+## 634. Hacer visible una PF que cambia de categoría entre latidos
+
+**Defecto.** En C con FA se midió 29,1 % con cuatro latidos de 28,7, 30,5, 29,5 y 27,8 %. La referencia interna de esos ciclos da 30,5 %. La fila cerrada oculta el cruce y una flecha sugiere recalcular la PF a partir de dos medianas independientes.
+**Hipótesis.** Mostrar al revisar el cruce observado y pedir otra toma desde la fila cerrada. Identificar la mediana de PF calculadas latido a latido, también en ritmo regular. Usar la señal sin conocer el diagnóstico.
+**Predicción.** Ambos registros discrepantes de la 633 mostrarán el aviso al revisar. No cambian muestras, PF, clases ni grado.
+**Límites.** [EXTRAPOLACIÓN PROPIA] La dispersión de la muestra no cuantifica incertidumbre clínica ni descubre sesgos comunes. No se sustituye el criterio publicado por un corte nuevo.
+**Refutación.** Descartar si anticipa la interpretación al alumno, confunde cotas con valores, avisa por redondeo o afecta a una toma estable.
+**Resultado.** De las 546 ventanas aceptadas en C, 342 cruzan un corte, incluidas 99 de las 103 discordantes y las dos de la 633. El EAM sigue en 2,47 puntos. [Antes](evidence/ola6-fa/antes-1280x720.png) y [después](evidence/ola6-fa/despues-1280x720.png) coinciden las 1.291 columnas. Un bucle común para contar territorios ahorra espacio y conserva el resultado en 224.000 combinaciones de entradas y contexto.
+
+## 635. El resultado empieza por la medida que falta y explica la inversión portal
+
+**Defecto.** La revisión de una sola toma repetía VCI ausente, porta, PF y grado, mostraba tres filas vacías y no explicaba un 150 %. El signo de pantalla cambia con Invertir.
+**Hipótesis.** Una fila por toma, una sola indicación cuando falta VCI y el detalle al abrir. Si una toma aceptada mide PF > 100 % con mínimo negativo, señalar inversión respecto al sentido dominante y pedir verificar dirección y aliasing.
+**Predicción.** En C se ve el cruce sin repetir la PF. En D se entiende el signo sin convertir la magnitud en gravedad lineal. Sin VCI no se publican grados. Se conservan la revisión ciega, los rechazos, el historial y las advertencias clínicas.
+**Límites.** [EXTRAPOLACIÓN PROPIA] Los extremos y la PF son medianas separadas. El espectro por sí solo no establece flujo hepatófugo ni descarta mezcla arterial.
+**Refutación.** Rechazar si una cota, un pliegue rechazado, una PF del 100 % o la inversión de pantalla bastan para indicar inversión, si se pierde un dato útil o el foco, o cambia la medición.
+**Resultado.** En C, de 255 a 134 caracteres en el contenido abierto. Comparación de [antes](evidence/ola6-fa/antes-1280x720.png) y [después](evidence/ola6-fa/despues-1280x720.png). En D se conserva el mínimo negativo y se explica [la inversión](evidence/ola6-porta/despues-1280x720.png). En ambos tamaños se conservan las 1.291 columnas de cada toma sin desbordamiento. La primera CI detectó una prueba que aún esperaba una PF tras una flecha. Ahora verifica ambas velocidades y la PF por separado.

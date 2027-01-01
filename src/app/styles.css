@@ -1101,7 +1101,9 @@ button.secondary.on,
 }
 .result {
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 .result .grade {
   font: 700 24px/32px var(--mono);
@@ -1123,6 +1125,9 @@ button.secondary.on,
   white-space: nowrap;
   border: 0;
 }
+.result details > b {
+  text-transform: capitalize;
+}
 .result .ctx-warn b {
   color: var(--warn);
 }
@@ -1133,11 +1138,6 @@ button.secondary.on,
 }
 .vignette::first-line {
   font-weight: 700;
-}
-.pending-measures {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
 }
 .measurement-history:empty {
   display: none;
@@ -1151,11 +1151,20 @@ button.secondary.on,
 summary {
   cursor: pointer;
 }
-/* Una sola acción abre la medición y la toma. */
-.result [data-review-pw]:not([open]) summary::after {
-  content: ' Ver toma';
-  white-space: nowrap;
-  font-weight: 400;
+.result details[open] {
+  background: var(--accent-soft);
+  padding: 6px 10px 10px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+.result summary span {
+  display: block;
+  font-size: 12px;
+}
+.result summary span,
+.need-ivc {
+  font-weight: 600;
+  color: var(--warn);
 }
 /* Notas del caso en la pestaña Docente: nombre, confusores reales y trampa */
 .case-notes {

@@ -82,9 +82,10 @@ for (const patient of ['A', 'D']) {
       // Dos puntos en tejido dan una distancia real. Repetir en el mismo cuadro cambia la interpretación.
       await calipers(page, 0.4263, 0.2313, 0.2866);
       await expect(result).toContainText('10,8 mm · centro fuera de la VCI. Repite entre paredes.');
-      await expect(result).toContainText('VCI: —');
+      await expect(result).toContainText('Falta VCI');
+      await expect(result).not.toContainText(/VCI:|VExUS/);
       await expect(result).not.toContainText('VExUS 0');
-      await expect(grade).toHaveText('VExUS — · VCI no medida');
+      await expect(grade).toHaveText('Ver medidas');
       await page.locator('#settings-toggle').click();
       await frames(page);
       await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
@@ -95,9 +96,10 @@ for (const patient of ['A', 'D']) {
       ] as const) {
         await calipers(page, 0.5737, y1, y2);
         await expect(result).toContainText(`${mm} mm · revisa extremos y ángulo. Repite entre paredes.`);
-        await expect(result).toContainText('VCI: —');
+        await expect(result).toContainText('Falta VCI');
+        await expect(result).not.toContainText(/VCI:|VExUS/);
         await expect(result).not.toContainText('VExUS 0');
-        await expect(grade).toHaveText('VExUS — · VCI no medida');
+        await expect(grade).toHaveText('Ver medidas');
         await page.locator('#settings-toggle').click();
         await frames(page);
         await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
@@ -178,7 +180,7 @@ for (const patient of ['A', 'D']) {
     await page.locator('#exam-grade').click();
     await expect(result).toContainText(`VCI: ${diameter}`);
     await expect(result).toContainText(severe ? 'Suprahepática: grave (S invertida)' : 'Suprahepática: normal (S>D)');
-    await expect(result).toContainText(severe ? /Porta: 1\d\d,\d %/ : /Porta: [12]?\d,\d %/);
+    await expect(result).toContainText(severe ? /Porta: PF 1\d\d,\d %/ : /Porta: PF [12]?\d,\d %/);
     await expect(result).toContainText(severe ? 'Renal: monofásico (solo D)' : 'Renal: continuo');
     await expect(result.locator('[data-review-pw]')).toHaveCount(3);
     await expect(grade).toHaveText(severe ? 'VExUS 3 · completo' : 'VExUS 0 · cava < 2 cm');
@@ -210,7 +212,7 @@ for (const patient of ['A', 'D']) {
           const excess = await panel.evaluate((el) => Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth));
           expect(excess).toBe(0);
         };
-        await expect(context).toHaveText('Contexto clínico');
+        await expect(context).toHaveText('Caso');
         await expect(page.locator('.vignette')).toBeVisible();
         await fits();
         const rows = result.locator('summary');
@@ -255,6 +257,8 @@ for (const patient of ['A', 'D']) {
       }
       const portal = result.locator('[data-review-pw="portal"] summary');
       await portal.click();
+      await expect(result.locator('[data-review-pw="portal"]')).toContainText('Inversión transitoria');
+      await expect(result.locator('[data-review-pw="portal"]')).toContainText('dirección y aliasing');
       await expect(page.locator('#pw-archive')).toBeVisible();
       expect(await shown()).toEqual(takes[1]);
       await page.getByRole('button', { name: 'Cerrar toma' }).click();
