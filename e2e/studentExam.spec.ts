@@ -31,9 +31,7 @@ async function sample(page: Page, x: number, y: number, hint: string, depthMm?: 
   await point(page, x, y);
   await withinFrames(page, 3, 'puerta nueva y contador reiniciado', async () => {
     const current = await gate();
-    return (
-      (!!current && current !== previous && (await progress.textContent()) === '0 de 4 latidos adquiridos') || 'sigue la toma anterior'
-    );
+    return (!!current && current !== previous && (await progress.textContent()) === '0/4 latidos') || 'sigue la toma anterior';
   });
   if (depthMm) {
     const depth = page.getByRole('slider', { name: 'Profundidad', exact: true });
@@ -48,7 +46,7 @@ async function sample(page: Page, x: number, y: number, hint: string, depthMm?: 
   }
   // La autoescala puede reiniciar el recuento. Guía y contador deben coincidir en el mismo cuadro, también en tejido.
   const capture = page.locator('#pw-placement, #pw-progress');
-  const complete = '4 de 4 latidos adquiridos';
+  const complete = '4/4 latidos';
   for (let i = 0; i < 3; i++) {
     await page.evaluate(() => window.__vexusTest!.advance(5.5));
     for (let frame = 0; frame < 2; frame++) {
@@ -161,7 +159,7 @@ for (const patient of ['A', 'D']) {
       }
       // En D la porta está a 9,5 cm. Tras colocar la puerta, acortar el campo deja margen a la autoescala
       // para que el pico no se pliegue en tríplex. Un aviso de profundidad sigue invalidando la captura.
-      const ready = 'Pulsa «Medir» · 4 de 4 latidos utilizables';
+      const ready = 'Listo · 4/4 válidos';
       await sample(page, x, y, ready, severe && vessel === 'portal' ? 115 : undefined);
       await expect(placement).toBeVisible();
       await expect(placement).toHaveText(ready);
@@ -169,10 +167,11 @@ for (const patient of ['A', 'D']) {
       const status = page.locator('#pw-review-status');
       await expect(status).toBeVisible();
       if (severe) takes.push(await shown());
-      await expect(status).toContainText('4 de 4 latidos utilizables');
-      if (severe && vessel === 'hepatic') await expect(status).toHaveText(/^S -\d+,\d · D \d+,\d cm\/s · 4 de 4 latidos utilizables$/);
+      await expect(status).toContainText('4/4 válidos');
+      if (vessel === 'renal') await expect(status).toHaveText(/^Máx\. sist\. \d+,\d · diást\. \d+,\d cm\/s · 4\/4 válidos$/);
+      if (severe && vessel === 'hepatic') await expect(status).toHaveText(/^S -\d+,\d · D \d+,\d cm\/s · 4\/4 válidos$/);
       if (severe && vessel === 'portal')
-        await expect(status).toHaveText(/^PF mediana 1\d\d,\d % · rango \d+,\d–1\d\d,\d % · 4 de 4 latidos utilizables$/);
+        await expect(status).toHaveText(/^PF mediana 1\d\d,\d % · rango \d+,\d–1\d\d,\d % · 4\/4 válidos$/);
       expect(await status.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true);
       await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
       await expect(grade).toHaveText('Revisar intento');

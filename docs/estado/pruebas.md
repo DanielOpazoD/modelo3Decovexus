@@ -114,7 +114,7 @@ La FFT y la escala PW se contrastan con blancos móviles de velocidad conocida (
 - Estas páginas de estado: `src/validation/estado.test.ts` exige que existan, que citen decisiones que existen y que
   sus cifras generadas sean las de `docs/estado/medidas.json`.
 - Three conserva los programas de cada material del navegador y verifica el acceso directo a los registros (decisión 622).
-- En Resultado, `contextUi.test.ts` comprueba la fila única de la porta sin VCI y distingue la inversión de una cota,
-  un rechazo o un cambio de signo de pantalla. `studentExam.spec.ts` recorre el examen en A y D (635).
-- En Adquirir, `windowSelector.spec.ts` comprueba las acciones del plano y `pleuralFace.spec.ts` accede al biotipo
-  en Datos técnicos. `spectralConsole.spec.ts` comprueba los cinco mandos, las dos secciones y el foco en Doppler (636).
+- Resultado. `contextUi` distingue inversión, cota, rechazo y signo de pantalla. `studentExam` recorre A y D (635).
+- Exploración. `windowSelector` prueba los planos y `pleuralFace` el biotipo en Datos técnicos (636).
+- PW. `spectralConsole` prueba mandos, foco y latidos válidos. `renalInterruption` comprueba las marcas S y D
+  por latido y `studentExam` distingue máximos renales de picos hepáticos (637).

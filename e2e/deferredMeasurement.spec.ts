@@ -41,8 +41,8 @@ test('PW diferido: no se descarga al arrancar y la toma preparada es síncrona',
   const next = async () => (taken = await measure()).said;
   await expect.poll(next, { timeout: 0 }).toBe('Preparando medición…');
   held.release();
-  await expect.poll(next, { timeout: 0 }).toMatch(/^(no medible|La vena salió)| latidos utilizables$/);
-  expect(taken.frozen).toBe(/latidos utilizables$/.test(taken.said ?? ''));
+  await expect.poll(next, { timeout: 0 }).toMatch(/^(no medible|La vena salió)| \d\/\d válidos$/);
+  expect(taken.frozen).toBe(/\d\/\d válidos$/.test(taken.said ?? ''));
   // Medir y repetir reutiliza la petición.
   expect(held.requests).toBe(1);
 });

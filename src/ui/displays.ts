@@ -233,7 +233,7 @@ export function drawEcg(
   ctx.font = labelFont(k);
   ctx.fillText('ECG · resp', 6 * k, 12 * k);
   if (cursorT !== null) {
-    ctx.fillText('Pulsa para ir al cuadro', 90 * k, 12 * k);
+    ctx.fillText('Elige un cuadro', 90 * k, 12 * k);
     drawCursor(ctx, ecgX(cursorT, tRight, secondsVisible, W), H, k);
   }
 }
@@ -301,7 +301,7 @@ export class SpectrogramView {
       ctx.fillStyle = '#6b7a88';
       ctx.font = labelFont(k);
       // por palabras, con la raya pegada a la anterior: ninguna línea empieza por «—»
-      const off = 'Doppler pulsado desactivado — pulse PW y coloque la puerta en un vaso'.split(/ (?!—)/);
+      const off = 'Activa PW — coloca la puerta en el vaso'.split(/ (?!—)/);
       wrapParts(ctx, off, W - 16 * k, ' ').forEach((line, i) => ctx.fillText(line, 8 * k, (16 + 14 * i) * k));
       return;
     }

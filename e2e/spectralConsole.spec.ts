@@ -30,7 +30,7 @@ async function manualPortalScale(page: Page) {
 async function acquired(page: Page) {
   await withinSimSeconds(page, 8, 'cuatro latidos después de colocar la puerta', async () => {
     const status = await page.locator('#pw-progress').textContent();
-    return status === '4 de 4 latidos adquiridos' || (status ?? 'sin adquisición');
+    return status === '4/4 latidos' || (status ?? 'sin adquisición');
   });
 }
 
@@ -118,7 +118,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   expect((await trace.boundingBox())!.height).toBe(compactHeight);
   expect((await sector.boundingBox())!.height).toBe(liveHeight);
   await expect(page.locator('#pw-placement')).toBeHidden();
-  await expect(tools.locator('#pw-review-status')).toHaveText(/^PF mediana \d+,\d % · rango \d+,\d–\d+,\d % · 4 de 4 latidos utilizables$/);
+  await expect(tools.locator('#pw-review-status')).toHaveText(/^PF mediana \d+,\d % · rango \d+,\d–\d+,\d % · 4\/4 válidos$/);
   // Válida, queda guardada: «Guardar» solo vuelve para una lectura a mano (decisión 540).
   await expect(tools.getByRole('button', { name: 'Guardar', exact: true })).toBeHidden();
   // Con Ajustes abierto en una ventana estrecha los botones bajan de línea: ninguno queda bajo el cajón.
@@ -156,7 +156,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   const original = await shownFrame();
   const originalScale = await page.locator('#pw-scale').getAttribute('aria-label');
   await tools.getByRole('button', { name: 'Guardar', exact: true }).click();
-  await expect(tools.locator('#pw-review-status')).toContainText(/latidos utilizables · Manual PW/);
+  await expect(tools.locator('#pw-review-status')).toContainText(/\d\/\d válidos · Manual PW/);
   await expect(page.locator('.result').first()).toBeEmpty();
   await expect(page.locator('#exam-value')).toHaveText('Revisar intento');
   await tools.getByRole('button', { name: 'Revisar intento', exact: true }).click();
@@ -168,7 +168,7 @@ test('consola PW de la porta: escalas, teclas, guardado y revisión en modo alum
   await expect(page.locator('.result').first()).toContainText(manualResult);
   await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
   await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'false');
-  await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
+  await expect(tools.locator('#pw-progress')).toHaveText('0/4 latidos');
   await expect(page.locator('#measure')).toBeDisabled();
   // Tras un clic del ratón, Espacio sigue siendo «Congelar».
   await expect(page.locator('#measure')).not.toBeFocused();
@@ -367,13 +367,11 @@ test.describe('PW en pantalla táctil', () => {
     await placeGate(0, 90);
     await withinSimSeconds(page, 8, 'la nueva puerta acumula cuatro latidos utilizables', async () => {
       const value = await quality.innerText();
-      return value === 'Pulsa «Medir» · 4 de 4 latidos utilizables' || value;
+      return value === 'Listo · 4/4 válidos' || value;
     });
     await expect(page.locator('#pw-progress')).toBeHidden();
     await page.locator('#measure').tap();
-    await expect(page.locator('#pw-review-status')).toHaveText(
-      /^PF mediana \d+,\d % · rango \d+,\d–\d+,\d % · 4 de 4 latidos utilizables$/,
-    );
+    await expect(page.locator('#pw-review-status')).toHaveText(/^PF mediana \d+,\d % · rango \d+,\d–\d+,\d % · 4\/4 válidos$/);
     await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
@@ -456,7 +454,7 @@ test('consola PW renal: índice manual, cambio de latido y rechazo técnico', as
   // Se vuelve a adquirir en la misma puerta y se elige porta a propósito. El modo alumno permite equivocarse de vaso.
   await tools.getByRole('button', { name: 'Repetir toma', exact: true }).click();
   await page.locator('#pw-target').selectOption('portal');
-  await expect(tools.locator('#pw-progress')).toHaveText('0 de 4 latidos adquiridos');
+  await expect(tools.locator('#pw-progress')).toHaveText('0/4 latidos');
   // La primera toma espera la adquisición del bucle en vivo. Para la segunda se integra la misma cadena IQ
   // de la sesión, con la sonda quieta. Cinco segundos cubren cuatro latidos de 70 lpm con margen de fase.
   await page.evaluate(() => window.__vexusTest!.advance(5));

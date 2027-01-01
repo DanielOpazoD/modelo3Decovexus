@@ -14579,3 +14579,12 @@ líneas A 147/67/34 → 148/69/36. `gasFace.test`, `steeredSample.test`, mutante
 **Límite.** El hallazgo del ajuste menos frecuente requiere evaluación docente.
 **Refutación.** Rechazar si cambia el paciente al abrir la sección, falla el retorno a un plano, se pierde el control por teclado o un rótulo se trunca.
 **Resultado.** En [Adquirir](evidence/ola6-adquirir/despues-1280x720.png) la sonda abre con cuatro barras y las tres acciones del plano en una línea. [Tríplex](evidence/ola6-triplex/despues-1280x720.png) conserva cinco barras. Sin desbordamiento en diez capturas de escritorio a 1280 y 1440.
+
+## 637. Separar el máximo sistólico de una onda S renal resuelta
+
+**Defecto.** En la toma renal de D el resumen decía «S 4,7» y el trazado marcaba solo D. Con resolución insuficiente aparecía S incluso en una medición indeterminada. El contador competía por espacio con estos datos.
+**Hipótesis.** Nombrar los máximos por fase, retirar S si el patrón no la sostiene o el latido no la resuelve (447) y resumir el recuento distinguiendo adquisición y validez. Mantener las S y D de la suprahepática.
+**Predicción.** Con máximos sistólicos de 4 a 5 bins no se rotula una S dudosa. Una S bifásica resuelta conserva la marca. En D quedan ambas cifras y la D.
+**Límite.** La banda no resuelta puede contener flujo o ruido. Las marcas son ayudas del simulador, sin validación clínica.
+**Refutación.** Rechazar si se oculta la D, cambia una velocidad, el patrón o el grado, si se pierde una S clara o si una toma rechazada se presenta como válida.
+**Resultado.** En D se mantuvieron 4,7 y 29,4 cm/s y las 1.291 columnas en ambos tamaños ([antes](evidence/ola6-renal/antes-1280x720.png) y [después](evidence/ola6-renal/despues-1280x720.png)). Con una sístole en el suelo y tres resueltas, el ensayo IQ conserva las tres S y las cuatro D. Ninguna S en las tomas indeterminadas del ensayo.

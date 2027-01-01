@@ -302,9 +302,24 @@ describe('una S en el suelo de la banda no es una onda (decisión 447)', () => {
       expect(m.quality.issue, tag).toBeNull();
       // la S es la lectura del suelo, 4 bins, y por sí sola pasa del 30 % de D
       expect(bins, tag).toBeCloseTo(4, 6);
+      expect(
+        m.marks.some((p) => p.label === 'S'),
+        tag,
+      ).toBe(false);
       expect(m.sPeak / m.dPeak, tag).toBeGreaterThanOrEqual(0.3);
       expect(m.pattern, tag).toBe('monophasic');
     }
+  });
+
+  it('en una toma bifásica marca las S claras y deja sin S el latido en el suelo', () => {
+    const [start, end] = beatWindows(CAPTURE[1]).sWindow;
+    const a = acquire((t) => vein(t, t >= start && t <= end ? 0 : 8, 12, null), prfFromNyquistCms(40, F0), 20, 20);
+    const m = measure(a, 0, 20);
+    expect(m.pattern).toBe('biphasic');
+    const systolic = m.marks.filter((p) => p.label === 'S');
+    expect(systolic).toHaveLength(m.beats - 1);
+    expect(systolic.every((p) => p.t < start || p.t > end)).toBe(true);
+    expect(m.marks.filter((p) => p.label === 'D')).toHaveLength(m.beats);
   });
 
   it('una S a un bin del suelo no decide «bifásico»; una S clara sobre él, sí', () => {
@@ -318,6 +333,14 @@ describe('una S en el suelo de la banda no es una onda (decisión 447)', () => {
       expect(bins, tag).toBeGreaterThan(4);
       expect(bins, tag).toBeLessThanOrEqual(5);
       expect(m.pattern, tag).toBe('indeterminate');
+      expect(
+        m.marks.filter((p) => p.label === 'S'),
+        tag,
+      ).toHaveLength(0);
+      expect(
+        m.marks.filter((p) => p.label === 'D'),
+        tag,
+      ).toHaveLength(m.beats);
     }
     // S/D 0,39 a ±40 y 0,5 y 0,56 a ±50: a más de un bin sobre la lectura del suelo
     for (const [scale, s, d] of [
@@ -328,6 +351,10 @@ describe('una S en el suelo de la banda no es una onda (decisión 447)', () => {
       const { m, bins, tag } = at(scale, s, d);
       expect(m.quality.issue, tag).toBeNull();
       expect(bins, tag).toBeGreaterThan(5);
+      expect(
+        m.marks.some((p) => p.label === 'S'),
+        tag,
+      ).toBe(true);
       expect(m.pattern, tag).toBe('biphasic');
     }
   });

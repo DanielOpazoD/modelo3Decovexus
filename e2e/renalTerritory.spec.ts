@@ -116,8 +116,7 @@ test('Medir orienta al alumno cuando el PW deja la fase renal sin resolver', asy
 
   await capture(95, 60);
   const result = page.locator('.result');
-  const hint =
-    'Busca una vena más paralela al haz. Si el filtro de pared pasa de 20 Hz o la escala de ±40 cm/s, bájalos. Vuelve a capturar.';
+  const hint = 'Alinea haz y vena. Baja el filtro si supera 20 Hz y la escala si supera ±40 cm/s. Repite.';
   const announcement = page.locator('[aria-live="polite"]').filter({ hasText: hint });
   await expect(result).toContainText('fases no resolubles');
   await expect(result).toContainText(hint);

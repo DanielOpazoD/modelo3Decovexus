@@ -207,7 +207,7 @@ test('el alumno mide la cava respirando y el Doppler en apnea, en el mismo grado
   expect(await page.evaluate(() => window.__vexusTest!.placeGate(['hvLeft']))).toBe(true);
   await withinSimSeconds(page, 8, 'cuatro latidos en apnea', async () => {
     const said = await page.locator('#pw-placement').innerText();
-    return said === 'Pulsa «Medir» · 4 de 4 latidos utilizables' || said;
+    return said === 'Listo · 4/4 válidos' || said;
   });
   await activate(page.locator('#measure'));
   await expect(value('hepatic')).not.toHaveText('');
@@ -237,7 +237,7 @@ test('con el PW abierto y el paciente respirando, un solo «Medir» pide la apne
     if ((await freeze.getAttribute('aria-pressed')) === 'true') return true;
     return page.locator('#pw-placement').innerText();
   });
-  await expect(page.locator('#pw-review-status')).toHaveText(/^S \d+,\d · D \d+,\d cm\/s · \d de 4 latidos utilizables$/);
+  await expect(page.locator('#pw-review-status')).toHaveText(/^S \d+,\d · D \d+,\d cm\/s · \d\/4 válidos$/);
   await expect(page.locator('[data-step="hepatic"] .step-value')).not.toHaveText('');
   expect(errors).toEqual([]);
 });

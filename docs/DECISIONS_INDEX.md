@@ -640,3 +640,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [634](DECISIONS.md#L14556) | Hacer visible una PF que cambia de categoría entre latidos | vigente |
 | [635](DECISIONS.md#L14565) | El resultado empieza por la medida que falta y explica la inversión portal | vigente |
 | [636](DECISIONS.md#L14574) | Dar prioridad a la sonda y a los mandos de uso diario | vigente |
+| [637](DECISIONS.md#L14583) | Separar el máximo sistólico de una onda S renal resuelta | vigente |
