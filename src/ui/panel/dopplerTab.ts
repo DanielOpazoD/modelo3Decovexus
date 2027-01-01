@@ -48,8 +48,8 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   const s = ctx.sim;
   const empty = row(p);
   empty.classList.add('empty');
-  const c = ctx.section(p, 'Doppler color', {
-    info: 'Mueve la caja arrastrando o con Tab y flechas. En tríplex sigue a la puerta PW. Si el color pasa de rojo a azul, sube la escala para descartar aliasing. El filtro atenúa el flujo lento. El ángulo de la sonda influye en el color.',
+  const c = ctx.section(p, 'Color', {
+    info: 'Arrastra la caja o usa Tab y flechas. En tríplex sigue la puerta. El color depende del ángulo. Si cambia de signo, sube la escala para descartar aliasing. El filtro atenúa el flujo lento.',
   });
   const color = row(c);
   ctx.track(
@@ -73,8 +73,8 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
     }),
   );
 
-  const w = ctx.section(p, 'Doppler pulsado', {
-    info: 'Coloca la puerta arrastrando o con Tab y flechas. La autoescala encuadra el trazado. El RVSI mide las pausas de la vena.',
+  const w = ctx.section(p, 'Pulsado (PW)', {
+    info: 'Arrastra la puerta o usa Tab y flechas. La autoescala encuadra el trazado. El RVSI mide las pausas venosas.',
   });
   const vessel = row(w);
   const target = element('select');
@@ -153,7 +153,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
     sync: () => {
       const hz = s().color.wallFilterHz;
       const velocity = velocityFromShiftMmS(hz, s().transducer.f0Doppler, 0) / 10;
-      cutoff.textContent = `Filtro ${Math.round(hz)} Hz ≈ ${velocity.toFixed(1).replace('.', ',')} cm/s axiales. Atenuación gradual. No es un límite de velocidad absoluta.`;
+      cutoff.textContent = `≈ ${velocity.toFixed(1).replace('.', ',')} cm/s axiales · atenuación gradual, sin corte absoluto.`;
     },
   });
   const cr = row(colorSettings);
@@ -238,7 +238,7 @@ export function buildDopplerTab(ctx: PanelContext, p: HTMLElement): DopplerPanel
   );
   ctx.track(
     slider(pwSettings, {
-      label: 'Volumen del audio',
+      label: 'Volumen',
       min: 0,
       max: 1,
       step: 0.05,

@@ -639,3 +639,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [633](DECISIONS.md#L14547) | Repetir la PF portal dudosa en una puerta parcial | vigente |
 | [634](DECISIONS.md#L14556) | Hacer visible una PF que cambia de categoría entre latidos | vigente |
 | [635](DECISIONS.md#L14565) | El resultado empieza por la medida que falta y explica la inversión portal | vigente |
+| [636](DECISIONS.md#L14574) | Dar prioridad a la sonda y a los mandos de uso diario | vigente |
