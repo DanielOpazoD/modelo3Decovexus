@@ -121,7 +121,14 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
   const errors = await bootWithoutErrors(page, '?e2e=app');
   const evidence: unknown[] = [];
   try {
-    await page.locator('#freeze').click();
+    const freeze = page.locator('#freeze');
+    await expect(freeze).toHaveAccessibleName('Congelar');
+    await expect(freeze.locator('.ice')).toBeVisible();
+    await expect(freeze.locator('.play')).toBeHidden();
+    await freeze.click();
+    await expect(freeze).toHaveAccessibleName('Reanudar');
+    await expect(freeze.locator('.play')).toBeVisible();
+    await expect(freeze.locator('.ice')).toBeHidden();
     await expect(page.locator('#cine-bar')).toBeVisible();
     const frozen = await acquired(page);
     expect(frozen.frozen).toBe(true);
@@ -187,6 +194,31 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
         await expect(mode).toBeFocused();
         await expect(mode).toHaveAttribute('aria-pressed', 'true');
         await expect(mode).not.toHaveCSS('box-shadow', 'none');
+        if (viewport.width === 1280) {
+          const knobs = page.locator('#image-knobs');
+          const depth = knobs.getByRole('slider', { name: 'Profundidad', exact: true });
+          const gain = knobs.getByRole('slider', { name: 'Ganancia', exact: true });
+          await expect(depth).toHaveAttribute('aria-valuetext', / cm$/);
+          await expect(gain).toHaveAttribute('aria-valuetext', / dB$/);
+          const position = await depth.boundingBox();
+          await page.locator('#mode-pw').press('Tab');
+          await expect(depth).toBeFocused();
+          await expect(knobs.locator('label').first()).toHaveCSS('font-size', '12px');
+          expect(await depth.boundingBox()).toEqual(position);
+          await depth.press('Tab');
+          await expect(gain).toBeFocused();
+          await expect(knobs.locator('label').last()).toHaveCSS('font-size', '12px');
+          for (const [previous, id, name] of [
+            ['apnea', 'freeze', 'Reanudar'],
+            ['measure', 'settings-toggle', 'Ajustes'],
+          ]) {
+            await page.locator('#' + previous).press('Tab');
+            const control = page.locator('#' + id);
+            await expect(control).toBeFocused();
+            await expect(control).toHaveAccessibleName(name);
+            expect(await control.evaluate((el) => getComputedStyle(el, '::after').content)).toContain(name);
+          }
+        }
         await expect(mode).not.toHaveCSS(
           'background-color',
           await page.locator('#measure').evaluate((e) => getComputedStyle(e).backgroundColor),
@@ -251,7 +283,7 @@ test('el espacio claro conserva mandos, lienzos y adquisición congelada de 320 
       const box = (await card.boundingBox())!;
       expect(box.x + box.width, (await card.textContent()) ?? '').toBeLessThanOrEqual(rail.x + rail.width);
     }
-    // La barra gana el botón de audio con el PW y el rótulo «Reanudar» al congelar: es su caso más ancho.
+    // La barra añade Audio con PW y pasa a Reanudar al congelar.
     await page.setViewportSize({ width: 1201, height: 800 });
     await page.locator('#mode-pw').click();
     await page.locator('#freeze').click();

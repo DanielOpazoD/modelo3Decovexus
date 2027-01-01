@@ -717,11 +717,6 @@ details:not([open]) > summary > .chevron {
   flex: none;
   height: 32px;
 }
-#pw-spectrum-size[aria-pressed='true'],
-#pw-rvsi-detail[aria-expanded='true'] {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
 #pw-manual .small,
 #pw-manual-value {
   font-size: 12px;
@@ -771,12 +766,16 @@ details:not([open]) > summary > .chevron {
   display: none;
 }
 /* Cine (decisión 80): el HUD inferior deja sitio al deslizador con la imagen congelada. */
+.field-row,
+.modebar,
 .cine-bar {
-  bottom: 8px;
-  width: min(420px, 60%);
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.cine-bar {
+  bottom: 8px;
+  width: min(420px, 60%);
   padding: 4px 12px;
   background: rgba(0, 0, 0, 0.85);
   border: 1px solid var(--border);
@@ -965,9 +964,6 @@ input[type='range'] {
 }
 /* Fila con rótulo, botonera y unidad (barrido del PW) */
 .field-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   color: var(--muted);
 }
 .grow {
@@ -1043,6 +1039,8 @@ input[type='range'] {
   background: transparent;
 }
 
+#pw-spectrum-size[aria-pressed='true'],
+#pw-rvsi-detail[aria-expanded='true'],
 .icon-btn.on,
 button.secondary.on,
 #cut-toggle[aria-expanded='true'],
@@ -1191,9 +1189,6 @@ summary {
 .modebar {
   grid-row: 5;
   grid-column: 2 / 4;
-  display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 0 12px;
   background: var(--panel);
   border-top: 1px solid var(--border);
@@ -1228,9 +1223,39 @@ summary {
   flex: 1;
   min-width: 0;
 }
-.modebar .secondary {
-  padding-inline: 4px;
-  gap: 4px;
+.modebar .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+.modebar .icon-btn:focus-visible::after {
+  content: attr(aria-label);
+  position: absolute;
+  transform: translateY(-36px);
+  z-index: 3;
+  background: var(--text);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+#settings-toggle::after {
+  right: 6px;
+}
+.frozen .ice,
+.app:not(.frozen) .play {
+  display: none;
+}
+@media (hover: hover) {
+  .knobs:not(:hover, :focus-within) label {
+    font-size: 0;
+  }
+  .knobs:not(:hover, :focus-within) label::before {
+    content: var(--symbol, '↕') / '';
+    vertical-align: top;
+    font-size: 16px;
+  }
+  .knobs .control:last-child {
+    --symbol: '◐';
+  }
 }
 .modebar .primary {
   height: 32px;
@@ -1566,18 +1591,17 @@ button.mode {
   .modes,
   .knobs {
     order: 1;
-    margin: 0;
   }
   .knobs .control {
     flex: 1;
   }
   .modes button.mode,
-  .modebar > button:not(.icon-btn) {
-    flex: 1;
+  .modebar > button {
+    flex: 1 auto;
     justify-content: center;
     height: 40px;
     min-width: 0;
-    padding: 4px 8px;
+    padding: 4px;
   }
   .console-scroll {
     overflow: visible;
@@ -1621,13 +1645,5 @@ button.mode {
   }
   .venous-viewer select {
     max-width: 100%;
-  }
-  /* Los cuatro mandos en una fila desde 320 px: el rótulo dice lo mismo que el icono */
-  .modebar > button:not(.icon-btn) {
-    flex: 1 auto;
-    padding: 4px;
-  }
-  .modebar > button:not(.icon-btn) svg {
-    display: none;
   }
 }

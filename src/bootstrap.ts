@@ -743,8 +743,8 @@ export async function start(person: InstalledPerson, signal: AbortSignal): Promi
         if (!st.frozen) closePwReview(false);
         sim().frozen = st.frozen;
         setPressed(freezeBtn, st.frozen);
-        freezeBtn.querySelector('span')!.textContent = st.frozen ? 'Reanudar' : 'Congelar';
-        freezeBtn.title = st.frozen ? 'Reanudar la exploración (Espacio)' : 'Congelar la imagen (Espacio)';
+        freezeBtn.ariaLabel = st.frozen ? 'Reanudar' : 'Congelar';
+        freezeBtn.title = `${freezeBtn.ariaLabel} (Espacio)`;
         // Hasta presentar el cine, conservar el aspecto adquirido de B y su anotación en el espacio disponible.
         glCanvas.style.height = overlay.style.height = 'auto';
         sectorWrap.style.overflow = 'clip';
