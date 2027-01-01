@@ -951,3 +951,11 @@ extensión son estimaciones del simulador. **[EXTRAPOLACIÓN PROPIA]**.
 con punto medio en la mitad radial interna y hasta 30° de desviación de la perpendicular al eje. Es una ayuda
 para descartar trazos dudosos, sensible a errores junto a las confluencias. Una sección excéntrica leve puede
 pasar. El alumno sigue eligiendo el sitio, la fase y la distancia.
+
+### Variación de la pulsatilidad portal con la puerta parcial (633)
+
+**[EXTRAPOLACIÓN PROPIA]** Si la sangre portal ocupa menos del 75 % del peso del haz durante una ventana
+espectral completa y la PF por latido cruza el 30 o el 50 %, el supervisor pide repetir. La ocupación procede del
+volumen acústico del simulador. No equivale al porcentaje de luz visible en el sector. Una variación real puede
+requerir repetición y un sesgo estable puede pasar este control. La PF de las tomas aceptadas sigue siendo la
+mediana de los latidos medidos.

@@ -1,3 +1,4 @@
+import { classifyPortal } from '../vexus/classification';
 import { VESSEL_META, type VesselId, type VesselSystem } from '../physiology/vessels';
 import type { GateComposition } from './sampleVolume';
 
@@ -115,10 +116,18 @@ export function hepaticGateDropout(track: readonly GateVesselSample[], t0: numbe
  * capturas se separan solas: o no bajan de 0,5 de su máximo o caen por debajo de 0,25. Tampoco vale la puerta que solo roza el
  * vaso (PORTAL_MIN_GATE_FILL): su envolvente la mueve la pared, no el flujo (decisión 553).
  */
-export function portalGateDropout(track: readonly GateVesselSample[], t0: number, t1: number, windowSeconds: number): boolean {
+export function portalGateDropout(
+  track: readonly GateVesselSample[],
+  t0: number,
+  t1: number,
+  windowSeconds: number,
+  pf: readonly number[] = [],
+): boolean {
   let peak = 0;
   for (const s of track) if (s.t >= t0 && s.t <= t1) peak = Math.max(peak, systemBlood(s, 'portal'));
-  return gateDropout(track, 'portal', t0, t1, windowSeconds, Math.max(peak && PORTAL_MIN_GATE_FILL, 0.5 * peak));
+  // [EXTRAPOLACIÓN PROPIA] Si los latidos cruzan un umbral de PF, tolerar hasta ¼ del haz fuera del vaso (633).
+  const minimum = new Set(pf.map(classifyPortal)).size > 1 ? 0.75 : PORTAL_MIN_GATE_FILL;
+  return gateDropout(track, 'portal', t0, t1, windowSeconds, Math.max(peak && minimum, 0.5 * peak));
 }
 
 /** Pérdida de una vena previamente observada sin huecos en el registro de la puerta. */

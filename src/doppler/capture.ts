@@ -90,36 +90,33 @@ export function captureProtocolVessel<K extends ProtocolVessel>(
   if (!m) return null;
   // la identidad se juzga en los latidos medidos, no en los 7 s: la puerta pudo estar antes en otro vaso. Sin ninguno (la
   // porta sin traza), en los adquiridos: otro vaso en la puerta manda antes que «no hay flujo» o «aliasing»
-  const judged = m.measuredBeats.length ? m.measuredBeats : acquiredBeats(columns, beats);
+  const { measuredBeats, quality } = m;
+  const judged = measuredBeats.length ? measuredBeats : acquiredBeats(columns, beats);
   const end = judged.at(-1);
-  const found = end ? wrongGateVessel(kind, gateTrack, judged[0].tR, end.tR + end.rr) : null;
-  if (found !== null) return rejected(m, { ...m.quality, issue: 'wrong-vessel', wrongVessel: { kind, found } });
+  if (!end) return m;
+  const from = judged[0].tR,
+    to = end.tR + end.rr;
+  const found = wrongGateVessel(kind, gateTrack, from, to);
+  if (found !== null) return rejected(m, { ...quality, issue: 'wrong-vessel', wrongVessel: { kind, found } });
   if (
     !arterialGate &&
     renalEnd &&
-    unsteady(m.quality.issue) &&
+    unsteady(quality.issue) &&
     renalGateExit(gateTrack, renalBeats[0].tR, renalEnd.tR + renalEnd.rr, opts.fftSize / opts.prfHz)
   )
-    return { ...m, quality: { ...m.quality, renalGateExit: true } };
-  if (!m.measuredBeats.length) return m;
-  const effective = m.measuredBeats;
-  const last = effective.at(-1)!;
+    return { ...m, quality: { ...quality, renalGateExit: true } };
+  if (!measuredBeats.length) return m;
   // Conserva el rechazo de las tomas centradas en arteria, incluso si coexiste otro problema espectral.
-  if (arterialGate) return { ...m, quality: { ...m.quality, issue: m.quality.issue ?? 'renal-identity', renalArterialDominance: true } };
+  if (arterialGate) return { ...m, quality: { ...quality, issue: quality.issue ?? 'renal-identity', renalArterialDominance: true } };
 
-  if (
-    kind !== 'renal' &&
-    m.quality.issue === null &&
-    columns.length &&
-    (kind === 'hepatic' ? hepaticGateDropout : portalGateDropout)(
-      gateTrack,
-      effective[0].tR,
-      last.tR + last.rr,
-      opts.fftSize / columns.at(-1)!.prfHz,
-    )
-  )
-    return rejected(m, { ...m.quality, issue: 'intermittent' });
-  if (kind === 'portal' && m.quality.issue === null && portalBranchShift(gateTrack, effective[0].tR, last.tR + last.rr))
-    return rejected(m, { ...m.quality, issue: 'inconsistent' });
+  if (kind === 'renal' || quality.issue) return m;
+  // Un latido medido siempre tiene columnas.
+  const windowSeconds = opts.fftSize / columns.at(-1)!.prfHz;
+  const dropout =
+    m.kind === 'portal'
+      ? portalGateDropout(gateTrack, from, to, windowSeconds, m.pulsatilityByBeat)
+      : hepaticGateDropout(gateTrack, from, to, windowSeconds);
+  if (dropout) return rejected(m, { ...quality, issue: 'intermittent' });
+  if (kind === 'portal' && portalBranchShift(gateTrack, from, to)) return rejected(m, { ...quality, issue: 'inconsistent' });
   return m;
 }
