@@ -88,6 +88,20 @@ for (const patient of ['A', 'D']) {
       await page.locator('#settings-toggle').click();
       await frames(page);
       await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+      // Aunque el centro esté en la cava, un tramo interior no acredita un diámetro (632).
+      for (const [y1, y2, mm] of [
+        [0.565, 0.6327, '13,2'],
+        [0.55, 0.6477, '19,1'],
+      ] as const) {
+        await calipers(page, 0.5737, y1, y2);
+        await expect(result).toContainText(`${mm} mm · revisa extremos y ángulo. Repite entre paredes.`);
+        await expect(result).toContainText('VCI: —');
+        await expect(result).not.toContainText('VExUS 0');
+        await expect(grade).toHaveText('VExUS — · VCI no medida');
+        await page.locator('#settings-toggle').click();
+        await frames(page);
+        await expect(page.locator('#freeze')).toHaveAttribute('aria-pressed', 'true');
+      }
       await calipers(page, 0.5737, 0.5279, 0.6698);
       await expect(grade).toHaveText('VExUS 1–3 · incompleto');
       await expect(result).not.toContainText('centro fuera de la VCI');

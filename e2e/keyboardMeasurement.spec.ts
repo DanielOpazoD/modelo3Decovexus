@@ -16,7 +16,7 @@ const live = (page: Page) =>
  */
 test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la imagen enfocada', async ({ page }) => {
   budget(120_000);
-  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028');
+  const errors = await bootWithoutErrors(page, '?e2e=app&abdomen=s0028&apnea');
   const image = page.locator('#overlay');
 
   // ↓ baja la puerta 1 mm; la imagen se queda la flecha y la sonda no se inclina
@@ -46,14 +46,14 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   await expect(page.locator('.measure-hint')).toBeVisible();
   await expect(freeze).toHaveAttribute('aria-pressed', 'false');
   await expect(output).toHaveText('');
-  // En el eje a 98–108 mm, con el punto medio en la luz. Desde el centro (90 mm) se quedaba en tejido al respirar.
-  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
-  // A sobre la imagen (congela, 429), diez pasos de 1 mm y B en el mismo cuadro: mide y devuelve el foco al botón
+  // En apnea, de pared a pared a 95–113 mm. El tramo interior 98–108 mm no es un diámetro (632).
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown');
+  // A sobre la imagen (congela, 429), dieciocho pasos de 1 mm y B en el mismo cuadro: mide y devuelve el foco al botón
   await page.keyboard.press('Enter');
   await expect(freeze).toHaveAttribute('aria-pressed', 'true');
-  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 18; i++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(output).toHaveText('10,0 mm');
+  await expect(output).toHaveText('18,0 mm');
   await expect(page.locator('#exam-value')).toHaveText(/^VExUS 0 · cava < 2 cm$/);
   await expect(row).toBeFocused();
   // Esc tras el primer punto cancela sin medir, conserva la medida anterior (decisión 435) y también devuelve el foco
@@ -63,13 +63,13 @@ test('la puerta PW y el calibrador de la VCI se colocan con el teclado sobre la 
   await page.keyboard.press('Escape');
   await expect(row).toBeFocused();
   await expect(page.locator('.measure-hint')).toBeHidden();
-  await expect(output).toHaveText('10,0 mm');
+  await expect(output).toHaveText('18,0 mm');
 
   // Intro dos veces sobre el mismo punto produce un aviso accesible y mantiene la distancia anterior.
   await expect(row).toHaveAccessibleName('Repetir VCI');
   for (const key of ['Enter', 'Enter', 'Enter']) await page.keyboard.press(key);
   await expect(page.locator('#sector-wrap .banner[role="alert"]')).toHaveText('Los puntos coinciden. Repite la medida de la VCI.');
-  await expect(output).toHaveText('10,0 mm');
+  await expect(output).toHaveText('18,0 mm');
   await expect(row).toBeFocused();
 
   // Otro paciente con la imagen anterior congelada: el calibre se rechaza y lo dice sobre la imagen

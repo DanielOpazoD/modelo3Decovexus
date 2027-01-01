@@ -1261,10 +1261,10 @@ test('casos trampa (decisión 82): el alumno lee la viñeta y revisa solo sus me
   await expect(page.getByRole('button', { name: 'Revisar intento', exact: true })).toHaveCount(0);
   await page.locator('#measure').click({ force: true });
   const sector = (await page.locator('#gl').boundingBox())!;
-  // Puntos a 96 y 110 mm en la línea central del sector. No se consulta la identidad ni el calibre del vaso.
+  // Paredes de E a 97 y 112 mm en la línea central del sector. No se consulta la identidad ni el calibre del vaso.
   const ys = await page.evaluate(() => {
     const s = window.__vexusTest!.sim();
-    return [96, 110].map((r) => s.renderer.beamToPixel(0, r, s.transducer).y / s.renderer.canvas.height);
+    return [97, 112].map((r) => s.renderer.beamToPixel(0, r, s.transducer).y / s.renderer.canvas.height);
   });
   for (const y of ys) await page.mouse.click(sector.x + sector.width / 2, sector.y + sector.height * y);
   await page.getByRole('tab', { name: 'Resultado' }).click({ force: true });

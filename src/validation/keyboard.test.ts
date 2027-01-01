@@ -231,9 +231,12 @@ describe('Cruz de teclado sobre la imagen', () => {
     const anatomy = {
       probeCompression: 'actual',
       setProbeCompression: vi.fn(),
-      classifyWorld: vi.fn(() => ({ vessel: 'ivcInfra' })),
+      classifyWorld: vi.fn(([, y]: number[]) => ({
+        vessel: Math.abs(y - 146) < 4 ? 'ivcInfra' : null,
+        vesselHit: { rho: Math.abs(y - 146) / 4, tangent: [1, 0, 0] },
+      })),
     };
-    const outside: (boolean | undefined)[] = [];
+    const outside: (boolean | 'walls' | undefined)[] = [];
     const sim = {
       anatomy,
       frozen: patch.frozen ?? false,

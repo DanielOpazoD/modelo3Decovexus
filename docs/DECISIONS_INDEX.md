@@ -635,3 +635,4 @@ Generado por `npm run docs:index` — no editar a mano.
 | [629](DECISIONS.md#L14512) | Variación local de la coherencia de las líneas A | vigente |
 | [630](DECISIONS.md#L14521) | La textura de la cortina sigue el cruce pleural | vigente |
 | [631](DECISIONS.md#L14530) | Biotipo de pared independiente del caso | vigente |
+| [632](DECISIONS.md#L14539) | Exigir un cruce de la VCI entre dos paredes en el cuadro medido | vigente |
